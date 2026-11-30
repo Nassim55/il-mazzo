@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rpNOPu6wN3yRFBRzd2dJ+W2Yl88NXguyGscx65YSuJ8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OByxGdP0ivEkN9ukfACXOw6SDAdt45UJ0necrw4kUKQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1683,7 +1683,7 @@
   .type-toggle { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; box-sizing: border-box; }
   .type-toggle .mode-option { flex: 1 1 auto; min-width: 0; }
   @media (max-width: 520px) { .type-toggle .mode-option { padding-left: 10px; padding-right: 10px; letter-spacing: 0.06em; font-size: 12px; } }
-  #type-hint:empty, #number-hint:empty { display: none; }
+  #type-hint:empty { display: none; }
   .type-key { margin: 12px auto 22px; max-width: 600px; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 13.5px; line-height: 1.55; color: var(--ink-faded); }
   .type-key em { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--ink-soft); }
   .literal-label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
@@ -8026,8 +8026,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { localStorage.setItem(VERB_PERSONS_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
   }
 
-  // Pairs (Preposizioni's fusion drills, Possessivi): singular, plural or both — each section
-  // its own setting, under its numberKey ('prepositions' for Preposizioni)
+  // Pairs (Preposizioni's fusion drills, Possessivi): the singular, or both — each section its own
+  // setting, under its numberKey ('prepositions' for Preposizioni), chosen on the Practise switch
   const PREP_NUMBERS = [['sg', 'Singolare'], ['pl', 'Plurale']];
   const numberKey = () => (SUBJECTS[subject] && SUBJECTS[subject].numberKey) || 'prepositions';
   function activeNumbers() {
@@ -14734,8 +14734,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     possessives: {
       kind: 'phrase', sentences: true, panel: 'possessives', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: POSS_GROUPS, keepPairs: true,   // chosen like the other sections (Nov 2026): La mappa, one Practise switch
-      numberKey: 'possessivi', numberLabel: 'Singolare · plurale',
-      numberNote: 'Most come in pairs: the singular, then its plural straight after — <em>il mio libro</em>, then <em>i miei libri</em>; <em>mia sorella</em>, then <em>le mie sorelle</em>.',
+      numberKey: 'possessivi',
       switchLabel: 'Possessivi', title: 'Possessivi', subtitle: 'Il Mazzo · I Possessivi',
       setupTitle: 'Choose your possessives',
       setupSub: 'In Italian the possessive agrees with the thing owned, not with the owner — <em>la sua casa</em> is his house or her house — and it takes the article: <em>il mio libro</em>, <em>la tua borsa</em>. One family member goes without (<em>mia madre</em>), and <em>loro</em> never changes. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
@@ -14755,7 +14754,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       assocKey: 'pronomi-assoc-v1'
     },
     prepositions: {
-      kind: 'phrase', sentences: true, panel: 'prepositions', doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true, numberToggle: true,
+      kind: 'phrase', sentences: true, panel: 'prepositions', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa, one Practise switch
       switchLabel: 'Preposizioni', title: 'Preposizioni', subtitle: 'Il Mazzo · Le Preposizioni',
       setupTitle: 'Choose your prepositions',
       setupSub: 'Italian prepositions rarely map onto one English word — <em>a</em> alone can be to, at or in. The fusion drills come in pairs, each with one easy verb: <em>I talk about the book</em> — the preposition joined to the article (<em>parlo del libro</em>) — then straight after, its plural (<em>parlo dei libri</em>). Everywhere else you write the Italian for the English, and after each answer you see it word for word. Every noun is from your deck; where Italian has more than one good way, any of them counts.',
@@ -16111,34 +16110,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!(opts && opts.keepPin)) backToCard();
   }
 
-  // ===== Preposizioni: singular, plural or both, for the fusion drills =====
-  function prepNumbersHTML() {
-    const on = activeNumbers();
-    return `
-      <div class="mode-label">${(SUBJECTS[subject] && SUBJECTS[subject].numberLabel) || 'Le articolate'}</div>
-      <div class="mode-toggle type-toggle" id="number-toggle" role="group" aria-label="Singular, plural or both">
-        ${PREP_NUMBERS.map(([k, label]) => `<button type="button" class="mode-option${on.includes(k) ? ' active' : ''}" data-num="${k}" aria-pressed="${on.includes(k)}">${label}</button>`).join('')}
-      </div>
-      <p class="person-hint" id="number-hint" aria-live="polite"></p>
-      <p class="type-key">${(SUBJECTS[subject] && SUBJECTS[subject].numberNote) || 'Each fusion drill is a pair, with one easy verb: the singular, then its plural straight after — <em>parlo del libro</em>, then <em>parlo dei libri</em>.'}</p>`;
-  }
-  function wireNumbers() {
-    const box = document.getElementById('number-toggle');
-    if (!box) return;
-    box.addEventListener('click', e => {
-      const b = e.target.closest('[data-num]');
-      if (!b) return;
-      const cur = activeNumbers(), k = b.dataset.num;
-      const next = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
-      const hint = document.getElementById('number-hint');
-      if (!next.length) { hint.textContent = 'Keep at least one.'; return; }
-      hint.textContent = '';
-      saveNumbers(next);
-      box.querySelectorAll('[data-num]').forEach(x => { const a = next.includes(x.dataset.num); x.classList.toggle('active', a); x.setAttribute('aria-pressed', String(a)); });
-      updateReadout();
-    });
-  }
-
   // ===== Section switch =====
   // The header (Nov 2026): each family opens its own menu of sections — on hover where there's a mouse, on a tap or
   // a key everywhere; Esc or a click elsewhere closes it. The bell opens Da fare: Ripasso del giorno, Il mazzo salvato.
@@ -16562,7 +16533,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     gameArea.innerHTML = `
       <div class="section-tools">
         ${cfg.typeFilter ? sentenceTypesHTML() : ''}
-        ${cfg.numberToggle ? prepNumbersHTML() : ''}
         ${modeOptions ? `<div class="setup-options">${modeOptions ? `<div class="opt"><span class="opt-label">Practise</span><div class="mode-toggle" id="mode-toggle">${modeOptions.map(([key, label]) => `<button type="button" class="mode-option${currentMode === key ? ' active' : ''}" data-mode="${key}">${label}</button>`).join('')}</div></div>` : ''}</div>` : ''}
       ${isVerbs ? `<div class="more-block verbs-block">
       <div class="person-picker" id="person-picker"${verbMode === 'conjugations' ? '' : ' hidden'}>
@@ -16623,14 +16593,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (isVerbs) wirePersonPicker();
     wireSentenceTypes();
     wireMipiaceFacets();
-    wireNumbers();
 
     // ===== Verbs: practice mode and direction (as in the verb game's setup) =====
     if (modeOptions) {
       gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(btn => {
         btn.addEventListener('click', () => {
           if (cfg.numeri || cfg.pronomi) { numeriSetMode(btn.dataset.mode); return; }
-          if (cfg.numberSwitch) {   // Possessivi: one card a phrase, or each with its plural straight after
+          if (cfg.numberSwitch) {   // Possessivi, Preposizioni: one card a phrase, or each with its plural straight after
             saveNumbers(btn.dataset.mode === 'both' ? ['sg', 'pl'] : ['sg']);
             gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.mode === btn.dataset.mode));
             updateReadout();
@@ -18615,7 +18584,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-11-30T17:35Z';
+  const BUILD = '2026-11-30T23:41Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

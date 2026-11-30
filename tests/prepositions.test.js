@@ -1,6 +1,6 @@
 // Preposizioni: the old preposizioni game rebuilt inside Il Mazzo — fusion drills and usage
 // cards from the deck's own words, a rule for every kind of slip (Why), the fusion table,
-// grouped themes, Ripasso and sync.
+// La mappa in six groups with one Practise switch (Nov 30), Ripasso and sync.
 const { boot, ok, done } = require('./harness');
 const { w, d, ev, errors, warns } = boot({ 'flipcards-subject': 'prepositions' });
 ok(errors.length === 0 && warns.length === 0, 'loads cleanly: every word of every card is in the deck, a small word or a name');
@@ -120,31 +120,34 @@ ev("capValue = ''; selectedNouns = new Set(); updateReadout();");
 const grid = ev('nounData.filter(n => n.mech).map(n => n.display)');
 ok(grid.length === 79 && grid.includes('Parlo del libro.') && !grid.includes('Parlo dei libri.') && ev('nounData.every(n => !/\\|pl$/.test(n.noun))'), 'the setup lists the singular only — the plural is its second card');
 
-const numBtn = k => d.querySelector(`#number-toggle [data-num="${k}"]`);
-ok(numBtn('sg').classList.contains('active') && numBtn('pl').classList.contains('active') && d.getElementById('number-toggle').compareDocumentPosition(d.getElementById('theme-row')) & 4,
-   'Singolare · Plurale at the top of the setup, both on to begin with');
-numBtn('pl').click();
+// ---- Chosen like Possessivi (Nov 30): La mappa, one Practise switch ----
+const groups = [...d.querySelectorAll('#noun-map .map-group')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
+ok(groups.join(' · ') === 'Le articolate: 5 · Dove: 6 · Di chi, di cosa: 5 · Quando: 4 · Con i verbi: 4 · Con, per, tra: 3', `La mappa: the 27 themes as rows under their six group headings (${groups.join(' · ')})`);
+const rows = [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.topic);
+ok(rows.join() === ev('PREP_THEMES.map(t => t.key).join()') && rows[0] === 'di-art', 'the rows keep their teaching order — the articolate first — whatever you know best');
+ok(d.getElementById('theme-row').hidden && d.getElementById('grid-fold').hidden && !d.getElementById('number-toggle') && !d.getElementById('weak-panel') && d.getElementById('map-panel'),
+   'no theme chips, no grid of phrases, no Singolare/Plurale toggle, no Da ripassare: the map is the way to choose');
+const modeBtn = k => d.querySelector(`#mode-toggle [data-mode="${k}"]`);
+ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singolare,Singolare e plurale' && modeBtn('both').classList.contains('active'),
+   'one Practise switch: Singolare · Singolare e plurale — both, to start with');
+modeBtn('sg').click();
 ev("selectedNouns = new Set(['parlo-del-libro', 'vado-al-mercato', 'vado-a-roma']); updateReadout();");
-ok(/3 phrases · 3 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')) && JSON.stringify(ev('verbPersonsSaved().prepositions')) === '["sg"]', 'Plurale off: singular cards only (and the choice is saved)');
-numBtn('sg').click();
-ok(/at least one/i.test(d.getElementById('number-hint').textContent) && ev("activeNumbers().join()") === 'sg', 'one always stays on');
-numBtn('pl').click(); numBtn('sg').click();
+ok(/3 phrases · 3 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')) && JSON.stringify(ev('verbPersonsSaved().prepositions')) === '["sg"]'
+   && !('possessivi' in ev('verbPersonsSaved()')) && modeBtn('sg').classList.contains('active'), 'Singolare: singular cards only — saved for this section, Possessivi\'s setting untouched');
 d.getElementById('start-btn').click();
-ok(ev("deck.filter(c => c.mech).every(c => c.number === 'pl')") && ev("deck.some(c => c.italian === 'Parlo dei libri.')"), 'Singolare off: just the plurals');
+ok(ev("deck.length === 3 && deck.every(c => c.number !== 'pl')"), '…and the round deals no plurals');
 d.getElementById('change-btn').click();
-numBtn('sg').click();
-ok(ev("activeNumbers().join()") === 'sg,pl' && ev("syncedKeys().get(VERB_PERSONS_KEY)") === 'assoc', 'back to both; the choice syncs with the verb persons');
-ev("selectedNouns = new Set(); updateReadout();");
-
-// ---- The setup: grouped themes, the table ----
-const heads = [...d.querySelectorAll('.theme-group-btn')];
-ok(heads.map(b => b.textContent.trim()).join('|') === 'Le articolate|Dove|Di chi, di cosa|Quando|Con i verbi|Con, per, tra' && d.querySelectorAll('#theme-chips .theme-chip').length === 27,
-   'the 27 themes sit under their six group headings, as in the old game');
-ev('selectedNouns = new Set(); updateReadout();');
-d.querySelector('[data-group="art"]').click();
-ok(ev('selectedNouns.size') === 79 && d.querySelector('[data-group="art"]').classList.contains('full'), 'a group heading picks its whole group (all 79 fusion pairs)');
-d.querySelector('[data-group="art"]').click();
-ok(ev('selectedNouns.size') === 0, 'and clicking it again clears it');
+modeBtn('both').click();
+ok(/3 phrases · 5 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')) && ev("activeNumbers().join()") === 'sg,pl' && ev("syncedKeys().get(VERB_PERSONS_KEY)") === 'assoc',
+   'Singolare e plurale: each pair with its plural straight after; the choice syncs with the verb persons');
+{
+  const P = boot({ 'flipcards-subject': 'prepositions', 'mazzo-verb-persons-v1': JSON.stringify({ prepositions: ['pl'] }) });
+  ok(P.ev("activeNumbers().join()") === 'sg,pl' && P.d.querySelector('#mode-toggle [data-mode="both"]').classList.contains('active'), "the old toggle's plural-only setting becomes both");
+}
+ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
+['di-art', 'a-art', 'da-art', 'in-art', 'su-art'].forEach(k => d.querySelector(`.map-row[data-topic="${k}"] .map-add`).click());
+ok(ev('selectedNouns.size') === 79 && ev('PREP_ITEMS.filter(n => n.mech).every(n => selectedNouns.has(n.noun))'), "＋ Add on the five articolate rows: all 79 fusion pairs in your hand");
+ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
 d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
 const cells = [...d.querySelectorAll('#chart-overlay .prep-panel .eg-cell')].map(c => c.textContent.trim());
 ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && cells.includes('sugli') && /Stay apart/.test(d.querySelector('#chart-overlay .prep-panel').textContent), 'Le regole: the 35 joined forms, and what stays apart (con, per, tra)');

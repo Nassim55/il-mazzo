@@ -40,9 +40,8 @@ ok(ev('weakestNouns(10)').includes('ci-vediamo') && rows().length === 7, `after 
 w.confirm = () => true;
 d.getElementById('reset-stats').click();
 ok(rows().length === 0 && /No mistakes logged yet\./.test(d.getElementById('weak-panel').textContent), 'reset progress → empty state');
-// Preposizioni has its own box and history
-w.localStorage.setItem('preposizioni-stats-v1', JSON.stringify({ 'parlo-del-cane': { seen: 6, wrong: 4 }, 'parlo-del-libro': { seen: 9, wrong: 1 } }));
+// Preposizioni chose by La mappa from Nov 30, like Possessivi: its panel does this job there
 d.querySelector('#subject-toggle [data-subject="prepositions"]').click();
-ok(d.querySelector('.setup-side #weak-panel') && JSON.stringify(ev('weakestNouns(10)').slice(0, 2)) === JSON.stringify(['parlo-del-cane', 'parlo-del-libro']) && rows().length === 2, `Preposizioni: its own box, from its own history`);
+ok(!d.getElementById('weak-panel') && !d.querySelector('.setup-side') && d.getElementById('map-panel'), 'Preposizioni: no box — La mappa\'s panel instead');
 ok(errors.length === 0 && warns.length === 0, `no runtime errors or warnings (${errors.join('; ')})`);
 done();

@@ -77,15 +77,6 @@ chip('saluti').click(); chip('tulei').click();
 chip('saluti').click();
 ok(B.nouns('tulei').every(B.has) && chip('tulei').classList.contains('full') && !chip('saluti').classList.contains('full') && B.card('tulei') && !B.card('saluti'),
    'Frasi: Saluti out by its chip — Tu o Lei, which shares phrases with it, stays whole');
-B = setUp('prepositions');
-const gbtn = B.d.querySelector('#theme-chips .theme-group-btn');
-if (gbtn) {
-  const g = gbtn.dataset.group, inG = B.ev(`THEMES.filter(t => t.group === ${JSON.stringify(g)}).map(t => t.key)`);
-  gbtn.click();
-  ok(inG.every(k => B.d.querySelector(`#theme-chips .theme-chip[data-theme="${k}"]`).classList.contains('full')) && gbtn.classList.contains('full'), 'a group button: all its themes in');
-  gbtn.click();
-  ok(B.ev('selectedNouns.size') === 0 && !gbtn.classList.contains('full'), '…and out again');
-}
 
 // ---- Practise the ones not yet known, a round, another section: the deck stays as it was ----
 B = setUp('nouns');
