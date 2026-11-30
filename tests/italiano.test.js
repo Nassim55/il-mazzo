@@ -29,7 +29,7 @@ knowIt('sentences', 'en-it', ['bevo-un-caffe']);
 ev('renderItalianoStrip()');
 const s = ev('italianoStats()');
 ok(s.understood === 4 && s.say === 3, `understood ${s.understood} (casa, rosso once — a noun one way, an adjective the other — bello, venti) — can say ${s.say} (casa, rosso, venti: the ones known English → Italian)`);
-ok(s.cover > 0 && s.cover < s.ceiling && Math.abs(s.ceiling - 0.545) < 0.01, `everyday Italian: ${(s.cover * 100).toFixed(2)}% so far, of a possible ${(s.ceiling * 100).toFixed(1)}% with every word in Il Mazzo`);
+ok(s.cover > 0 && s.cover < s.ceiling && Math.abs(s.ceiling - 0.568) < 0.01, `everyday Italian: ${(s.cover * 100).toFixed(2)}% so far, of a possible ${(s.ceiling * 100).toFixed(1)}% with every word in Il Mazzo`);
 ok(s.solid === 1 && s.patterns.length === 38 && s.patterns.find(x => x.state === 'solid').label === ev('SUBJECTS.possessives.themes[0].label'),
    `grammar: ${s.solid} of ${s.patterns.length} patterns solid — the Possessivi topic known in full`);
 ok(s.used >= 2 && s.kinds.find(k => k.k === 'number words').n === 1, `"Bevo un caffè." got right: its words count as used (${s.used}) — and venti counts as a number word`);

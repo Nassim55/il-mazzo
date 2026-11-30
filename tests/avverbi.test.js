@@ -8,11 +8,11 @@ const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly — every word ranked and in a topic, no English prompt or Italian word twice');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());   // Racconti (Nov 2026): a family of one, opened from its name
 ok(tabs.length === 14 && tabs[4] === 'Avverbi e congiunzioni' && tabs[5] === 'Numeri' && tabs[3] === 'Verbi irregolari' && d.getElementById('app-title').textContent === 'Avverbi e congiunzioni', 'a section of its own, in Parole after the verbs, before Numeri');
-ok(ev('AVV_ITEMS.length') === 112 && ev('AVV_ORDER.length') === 112 && ev('AVV_ORDER.slice(0, 4).join()') === 'e,non,che-cong,ma', `112 words, most common first (${ev('AVV_ORDER.slice(0, 6).map(k => AVV_ITEMS.find(n => n.noun === k).it).join(", ")')}…)`);
+ok(ev('AVV_ITEMS.length') === 300 && ev('AVV_ORDER.length') === 300 && ev('AVV_ORDER.slice(0, 4).join()') === 'e,non,che-cong,ma', `300 words, most common first (${ev('AVV_ORDER.slice(0, 6).map(k => AVV_ITEMS.find(n => n.noun === k).it).join(", ")')}…)`);
 const map = d.getElementById('noun-map');
-ok(map.querySelectorAll('.map-row').length === 3 && ['freq1', 'freq2', 'freq3'].every(k => map.querySelector(`.map-row[data-topic="${k}"]`))
-   && ev("SUBJECTS.avverbi.themes.map(t => t.label + ' ' + t.nouns.length).join()") === '1–50 50,51–100 50,101–112 12' && ev("SUBJECTS.avverbi.themes[0].nouns.slice(0, 4).join()") === 'e,non,che-cong,ma',
-   'La mappa, a line per 50 by frequency: the 50 most common (e, non, che, ma…), the next 50, the last 12');
+ok(map.querySelectorAll('.map-row').length === 6 && ['freq1', 'freq2', 'freq3', 'freq4', 'freq5', 'freq6'].every(k => map.querySelector(`.map-row[data-topic="${k}"]`))
+   && ev("SUBJECTS.avverbi.themes.map(t => t.label + ' ' + t.nouns.length).join()") === '1–50 50,51–100 50,101–150 50,151–200 50,201–250 50,251–300 50' && ev("SUBJECTS.avverbi.themes[0].nouns.slice(0, 4).join()") === 'e,non,che-cong,ma',
+   'La mappa, a line per 50 by frequency: the 50 most common (e, non, che, ma…), then five more of 50');
 d.getElementById('rules-btn').click();
 ok(d.querySelector('#chart-overlay .endings-title').textContent === 'Le parole piccole' && /Non comes first/.test(d.getElementById('chart-overlay').textContent) && /An accent changes the word/.test(d.getElementById('chart-overlay').textContent),
    'its chart, from Le regole by the title: where they go, and the traps');

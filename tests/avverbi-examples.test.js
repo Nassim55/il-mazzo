@@ -14,8 +14,8 @@ const { w, d, ev } = B;
 const items = ev('AVV_ITEMS.map(n => ({ key: n.noun, it: n.it, ex: n.example }))');
 const wordIn = (s, word) => new RegExp(`(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu').test(s);
 const bad = items.filter(n => !Array.isArray(n.ex) || n.ex.length !== 2 || !wordIn(n.ex[0], n.it) || !/[.!?]$/.test(n.ex[0]) || !n.ex[1]);
-ok(items.length === 112 && bad.length === 0, `every one of the ${items.length} words has an example, its word in it as written${bad.length ? ' — not: ' + bad.map(n => n.key).join(', ') : ''}`);
-ok(new Set(items.map(n => n.ex[0])).size === 112 && new Set(items.map(n => n.ex[1])).size === 112, 'no two sentences the same, in Italian or in English');
+ok(items.length === 300 && bad.length === 0, `every one of the ${items.length} words has an example, its word in it as written${bad.length ? ' — not: ' + bad.map(n => n.key).join(', ') : ''}`);
+ok(new Set(items.map(n => n.ex[0])).size === 300 && new Set(items.map(n => n.ex[1])).size === 300, 'no two sentences the same, in Italian or in English');
 // ---- A typed round ----
 const after = () => { const s = w.__spoken; const i = s.map(x => x.text).lastIndexOf('(cancel)'); return s.slice(i + 1).map(x => x.text); };
 ev(`clearHand(); topicsIn([SUBJECTS.avverbi.themes[0].key]); updateReadout();`);

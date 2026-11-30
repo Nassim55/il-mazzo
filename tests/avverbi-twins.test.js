@@ -20,7 +20,7 @@ const runsOk = deckKeys => groups.every(g => {
 let allGood = true, pairsSeen = 0;
 for (let i = 0; i < 40; i++) {
   const order = ev('inPlayOrder(shuffleDeck(SUBJECTS.avverbi.items.map(n => ({ noun: n.noun, key: n.noun }))))').map(c => c.noun);
-  if (order.length !== 112 || new Set(order).size !== 112 || !runsOk(order)) allGood = false;
+  if (order.length !== 300 || new Set(order).size !== 300 || !runsOk(order)) allGood = false;
   pairsSeen += order.filter((k, j) => j && ev(`AVV_TWIN_OF.get(${JSON.stringify(k)})`) !== undefined && ev(`AVV_TWIN_OF.get(${JSON.stringify(k)}) === AVV_TWIN_OF.get(${JSON.stringify(order[j - 1])})`)).length;
 }
 ok(allGood, 'the whole section shuffled 40 times: every card still there, each group always side by side');
