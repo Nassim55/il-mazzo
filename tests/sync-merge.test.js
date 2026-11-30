@@ -9,7 +9,7 @@ ok(errors.length === 0 && warns.length === 0, 'loads cleanly');
 
 // ---- What syncs ----
 const keys = ev('[...syncedKeys().keys()]');
-ok(keys.length === 127, `127 stores sync (${keys.length}) — Racconti (Nov 2026) took the first story's place: its three directions, schedules and notes, plus the words you marked and where you were in each story; I progressi added 15: a day-by-day history for each word section's three directions; Numeri 10, Pronomi 10 (its two ways to play and a third kept for listening — counters, schedules, histories — and its associations): its three directions' counters, schedules and histories, and its associations; Possessivi's map 3: its histories`);
+ok(keys.length === 129, `129 stores sync (${keys.length}) — Racconti, written back (Nov 30), added 2: every prova of each story and every pattern's tries; Racconti (Nov 2026) took the first story's place: its three directions, schedules and notes, plus the words you marked and where you were in each story; I progressi added 15: a day-by-day history for each word section's three directions; Numeri 10, Pronomi 10 (its two ways to play and a third kept for listening — counters, schedules, histories — and its associations): its three directions' counters, schedules and histories, and its associations; Possessivi's map 3: its histories`);
 ok(['sostantivi-stats-v1', 'verbi-regolari-stats:srs', 'frasi-stats-listen-v1', 'aggettivi-assoc-v1', 'mazzo-racconti-words-v1', 'mazzo-racconti-read-v1', 'mazzo-verb-persons-v1'].every(k => keys.includes(k)) && !keys.includes('mazzo-story-v1'),
    'stats, review schedules, associations, the words marked in the stories and where you were, and the verb persons chosen, for every section and direction');
 ok(!['mazzo-audio-v1', 'mazzo-ripasso-dir', 'flipcards-subject', 'mazzo-sync-meta-v1', 'mazzo-sync-base-v1'].some(k => keys.includes(k)),
@@ -44,6 +44,21 @@ ok(a.gatto === 'kitty', "associations: edited on both, this device's version win
 const st = m('story', null, { read: { c1: '2026-10-10', c2: '2026-10-15' }, quiz: { c1: { score: 2, total: 4 } } }, { read: { c1: '2026-10-12', c3: '2026-10-16' }, quiz: { c1: { score: 4, total: 4 } } });
 ok(st.read.c1 === '2026-10-10' && st.read.c2 && st.read.c3 && st.quiz.c1.score === 4, 'story: chapters read on either device count (earliest date), best quiz score kept');
 
+// ---- Racconti written back (Nov 30): prove and patterns ----
+const wr = m('write', null,
+  { fontanella: { cur: 'p1', at: 50, prove: { p1: { id: 'p1', n: 1, at: 40, end: 0, cur: 3, paras: { 0: { ok: 1, at: 10 }, 1: { ok: 0, at: 30 } } }, p3: { id: 'p3', n: 0, at: 50, paras: { 2: { ok: 1, at: 50 } } } } } },
+  { fontanella: { cur: 'p2', at: 60, prove: { p1: { id: 'p1', n: 1, at: 45, end: 44, cur: 5, paras: { 1: { ok: 1, at: 20 }, 4: { ok: 1, at: 44 } } }, p2: { id: 'p2', n: 2, at: 60, paras: {} } } } });
+const p1 = wr.fontanella.prove.p1;
+ok(Object.keys(wr.fontanella.prove).sort().join() === 'p1,p2,p3' && wr.fontanella.cur === 'p2', 'a story written back: every prova from either device is kept; where you were comes from the newer copy');
+ok(p1.paras[0].ok === 1 && p1.paras[1].ok === 0 && p1.paras[1].at === 30 && p1.paras[4].ok === 1 && p1.end === 44 && p1.cur === 5,
+   'within a prova each paragraph\'s newer answer wins, both sides\' paragraphs are kept, and a finish on either side stays');
+const pt = m('patterns', null,
+  { ce: { t: [[1, 0, 'f:3:2'], [5, 1, 'f:4:0']], ex: [{ at: 1, you: 'ci è', right: "c' è", w: 'f:3:2' }] }, articolo: { t: [[7, 1, 'f:1:0'], [7, 1, 'f:1:0']] } },
+  { ce: { t: [[1, 1, 'f:3:2'], [9, 0, 'f:8:1']], ex: [] }, ore: { t: [[3, 0, 'f:0:0']] } });
+ok(pt.ce.t.map(x => `${x[0]}${x[1]}`).join() === '11,51,90' && pt.ore.t.length === 1 && pt.articolo.t.length === 2,
+   'patterns: both devices\' tries count, each once; a try made right since (“mine was right too”) stays right; two of a kind in one sentence both stay');
+ok(pt.ce.ex.length === 1, 'and your slips, kept once');
+
 // ---- Epochs: a reset wins outright ----
 const all = (b, l, r) => ev(`syncMergeAll(${JSON.stringify(b)}, ${JSON.stringify(l)}, ${JSON.stringify(r)})`);
 const K = 'sostantivi-stats-v1';
@@ -64,7 +79,7 @@ const backup = JSON.stringify(ev('buildBackup()'));
 ok(!/mazzo-sync-/.test(backup), 'backups leave the sync bookkeeping out');
 ev(`restoreFromText(${JSON.stringify(backup)})`);
 const ep2 = ev('syncMeta().epochs');
-ok(Object.keys(ep2).length === 127 && ep2['sostantivi-stats-v1'] === 2 && ep2['frasi-stats-v1'] === 1, 'restoring a backup raises every store\'s epoch, so the restored copy wins');
+ok(Object.keys(ep2).length === 129 && ep2['sostantivi-stats-v1'] === 2 && ep2['frasi-stats-v1'] === 1, 'restoring a backup raises every store\'s epoch, so the restored copy wins');
 
 // ---- Two devices, one stand-in server ----
 const server = { items: {} };

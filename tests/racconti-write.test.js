@@ -1,0 +1,202 @@
+// Racconti, written back (Nov 30, Nassim's pick C + 1 on the canvas "Il Mazzo — writing the story"): after reading a
+// story in Italian, flip the reader to English and write it back a paragraph at a time, in a strip at the foot of the
+// page. Each paragraph is checked sentence by sentence; each slip is put down to a pattern (fa caldo, c'è, joined
+// prepositions…), and every pattern met is a try, kept across stories. Each pass is a numbered prova, saved paragraph
+// by paragraph and scored by its clean paragraphs; go again as often as you like.
+const { boot, ok, done } = require('./harness');
+const B = boot({ 'flipcards-subject': 'racconti' });
+const { d, ev, w } = B;
+const store = k => JSON.parse(w.localStorage.getItem(k) || '{}');
+const writeRec = () => store('mazzo-racconti-write-v1').fontanella || {};
+const prova = () => { const r = writeRec(); return (r.prove || {})[r.cur] || null; };
+const strip = () => d.getElementById('rcw-strip');
+const status = () => d.querySelector('.rcw-head .rcw-lab:last-child').textContent;
+const type = text => { const ta = d.getElementById('rcw-input'); ta.value = text; ta.dispatchEvent(new w.Event('input', { bubbles: true })); };
+const go = () => d.getElementById('rcw-go').click();
+const para = p => ev(`RACCONTI[0].paragraphs[${p}]`);
+const tries = () => Object.values(store('mazzo-patterns-v1')).reduce((n, x) => n + (x.t || []).length, 0);
+
+ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors and no data warnings');
+
+// ---- The data: English for every paragraph, and other right Italian that matches the story ----
+ok(ev("RACCONTI[0].english.length === RACCONTI[0].paragraphs.length && RACCONTI[0].paragraphs.every((p, i) => (p === '---') === (RACCONTI[0].english[i] === '---'))")
+   && ev("RACCONTI[0].english.every(e => e && e.trim().length > 0)"), 'every paragraph has its English, the section break in the same place');
+ok(ev("RACCONTI[0].alts.every(([c]) => rcwText(RACCONTI[0]).some(p => rcwSentences(RACCONTI[0].paragraphs[p]).some(s => normPhraseIt(s) === normPhraseIt(c))))"),
+   'every set of other right Italian belongs to a sentence of the story');
+ok(ev("rcwText(RACCONTI[0]).length") === 57 && JSON.stringify(ev('rcwSentences(RACCONTI[0].paragraphs[43])')) === '["«Alle sei?","Ma… adesso sono le sei e cinque!»"]'
+   && ev('rcwSentences(RACCONTI[0].paragraphs[16]).length') === 3,
+   '57 paragraphs to write; sentences end at . ! ? … — unless the next word starts in lower case (Ma… adesso; «Nessuno lo conosce!» ride la signora)');
+
+// ---- Checking a paragraph ----
+const check = (p, text) => ev(`(() => { const r = rcwCheckPara(RACCONTI[0], ${p}, ${JSON.stringify(text)}); return { right: r.right, of: r.of,
+  missed: r.sents.flatMap(x => x.tries.filter(t => !t.v).map(t => t.id)), lines: r.sents.flatMap(x => x.right ? [] : x.lines.map(l => l.html.replace(/<[^>]+>/g, ''))) }; })()`);
+ok(ev("rcwText(RACCONTI[0]).every(p => { const r = rcwCheckPara(RACCONTI[0], p, RACCONTI[0].paragraphs[p]); return r.right === r.of; })"), 'the story itself, typed back, is right in every paragraph');
+const loose = check(2, 'ma oggi e sabato oggi non lavoro');
+ok(loose.right === 2 && loose.of === 2, 'no full stops, no capitals, no accents: still right — the paragraph is cut into the story\'s sentences by its words');
+const pro = check(0, 'Io mi chiamo Paolo. Io ho 32 anni e vivo a Milano, in un piccolo appartamento vicino alla stazione. Sono un ingegnere. Lavoro in un grande ufficio grigio, con molte persone e molti computer. Lavoro da lunedì a venerdì, dalle nove alle sei.');
+ok(pro.right === 5, 'a subject pronoun the verb already shows (Io mi chiamo, Io ho), digits (32), and other right Italian (vivo, un piccolo appartamento, sono un ingegnere, da lunedì a venerdì) all count');
+ok(check(17, para(17).replace('ma io ascolto', 'ma ascolto')).right === 5, 'a pronoun inside the sentence can go too (ma io ascolto → ma ascolto)');
+const slip = check(3, 'Sono le sette di mattina e sono già sveglio. Apro la finestra. Il cielo è blu e ci è il sole. È caldo. Penso: «Oggi non resto a casa. Oggi vado in montagna.»');
+ok(slip.right === 4 && slip.of === 6 && slip.missed.includes('ce') && slip.missed.includes('tempo-fare'),
+   `ci è and È caldo: 4 of 6 right, put down to C’è / ci sono and Il tempo con fare (${slip.missed.join(', ')})`);
+ok(slip.lines.some(l => /^c’è, not ci è: /.test(l)) && slip.lines.some(l => /^fa caldo, not è caldo: .*the day does it, with fare/.test(l)),
+   `each slip explained in a line: ${slip.lines.join(' | ')}`);
+const hours = check(0, para(0).replace('dalle nove alle sei', 'da nove a sei'));
+ok(hours.missed.includes('dalle-alle') && hours.lines.length === 1 && /^dalle nove alle sei, not da nove a sei/.test(hours.lines[0]),
+   'one slip, one line: dalle nove alle sei — Why\'s own lines about dalle and alle are left out, as the pattern says it already');
+const rules = check(1, 'Ogni mattina prendo il treno delle otto. Il treno è sempre pieno. Persone leggono il giornale, guardano il telefono o dormono. Bevo un caffè e guardo fuori della finestra. Fuori ci sono case, strade, macchine. Tutto è grigio, come mio ufficio.');
+ok(['articolo', 'prep-art', 'possessivi'].every(id => rules.missed.includes(id)), `Why's rules are patterns too: the article, joined prepositions, possessives (${rules.missed.join(', ')})`);
+ok(check(12, '«Buongiorno, giovanotto. Lei vai a Varese?»').missed.includes('lei') && check(17, para(17).replace('Ha ottantadue', 'È ottantadue')).missed.includes('avere'),
+   'Lei vai → the polite you; È ottantadue anni → avere');
+
+// ---- The patterns: found where they are, and nowhere else ----
+const found = ev(`(() => { const s = RACCONTI[0], c = {}; for (const p of rcwText(s)) for (const it of rcwSentences(s.paragraphs[p])) { const w = rcwTokens(rcwBare(it)); for (const f of rcwFind(w, it)) (c[f.id] = c[f.id] || []).push(f.idx.map(i => w[i]).join(' ')); } return c; })()`);
+ok(found['tempo-fare'].length === 3 && found.lei.length === 5 && found['dalle-alle'].length === 2 && found.ore.every(x => !/montagne/.test(x)),
+   `the finders over the whole story: fa caldo / fa freddo ×3, Lei ×5, dalle … alle ×2, the time never on “sono le montagne” (${found.ore.join(' · ')})`);
+ok(ev("RCW_PATTERNS.every(P => P.name && P.plain && P.gloss && P.why && P.remember && P.trap.length && (P.find || P.match))") && ev('RCW_PATTERNS.length') === 18,
+   '18 patterns, each with its explanation: name, the trap, why, how to remember it');
+ok(ev("RCW_PATTERNS.filter(P => P.kind !== 'nudge').every(P => rcwStoryLines(RACCONTI[0], P).length > 0 || ['stare', 'mi-piace'].includes(P.id))"),
+   'every pattern but stare and mi piace (not in this story) shows lines from the story in its sheet');
+
+// ---- In the reader: Scrivi dall'inglese ----
+ok(!!d.querySelector('.rc-entry [data-write="fontanella"]') && !d.querySelector('.rc-write'), 'the story\'s entry offers Scrivi dall’inglese; no prove yet');
+d.querySelector('[data-write="fontanella"]').click();
+ok(d.querySelector('.container').dataset.view === 'racconto' && d.querySelector('.container').dataset.writing === '1' && !!strip()
+   && /^My name is Paolo/.test(d.getElementById('rcw-en').textContent) && d.querySelector('.rc-mode [data-mode="en"]').getAttribute('aria-pressed') === 'true',
+   'the reader in English: the strip at its foot, with the first paragraph\'s English and a box for the Italian');
+ok(d.querySelectorAll('.rcw-todo').length === 57 && d.querySelector('.rc-para.is-now[data-p="0"]') && !d.querySelector('.rc-w'),
+   'the page: every paragraph in English, the one you\'re writing highlighted');
+ok(!prova(), 'nothing saved before the first paragraph is checked');
+type(para(0)); go();
+ok(/All 5 sentences right/.test(status()) && d.getElementById('rcw-go').textContent === 'Avanti →' && prova() && prova().n === 1 && prova().paras[0].ok === 1,
+   'right first time: All 5 sentences right — saved at once, Prova 1, ¶ 1 clean');
+ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-done') && d.querySelector('.rc-para[data-p="0"] .rc-p').lang === 'it', 'and the paragraph turns Italian on the page');
+go();
+ok(ev('rcw.p') === 1 && /^Every morning/.test(d.getElementById('rcw-en').textContent) && prova().cur === 1, 'Avanti: the next paragraph');
+
+// Sbircia: a peek at the Italian, and then it isn't scored
+const peek = d.getElementById('rcw-peek'), before = tries();
+peek.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+const peeking = d.getElementById('rcw-en').textContent;
+peek.dispatchEvent(new w.Event('pointerup', { bubbles: true }));
+ok(/^Ogni mattina prendo il treno/.test(peeking) && /^Every morning/.test(d.getElementById('rcw-en').textContent), 'Sbircia: the Italian while you hold it, the English again when you let go');
+type(para(1)); go();
+ok(/with help, so not clean/.test(status()) && prova().paras[1].ok === 0 && prova().paras[1].help === 1 && tries() === before,
+   'right, but with a peek: not clean, and no pattern scored');
+go();
+
+// A slip: explained, with its pattern; the missed sentence typed again
+type('Ma oggi è sabato. Oggi lavoro.'); go();
+ok(status() === '1 of 2 sentences right' && /Oggi <s class="rcw-wrong">|<mark class="rcw-miss">non<\/mark>/.test(d.querySelector('.rcw-marked').innerHTML)
+   && d.querySelector('.rcw-target').textContent === 'Oggi non lavoro.' && !!d.getElementById('rcw-retype'),
+   'a slip: 1 of 2 right, the missing word marked in your sentence, and that sentence to type again');
+d.getElementById('rcw-retype').value = 'Oggi lavoro'; go();
+ok(!!d.getElementById('rcw-retype') && d.getElementById('rcw-retype').classList.contains('retype-miss'), 'typed wrong again: it shakes, and waits');
+d.getElementById('rcw-retype').value = 'oggi non lavoro'; go();
+ok(!d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →' && prova().paras[2].ok === 0 && JSON.stringify(prova().paras[2].m) === '[1]',
+   'typed right: on you go — saved as a slip in sentence 2');
+go();
+
+// The patterns, with their tags, and Spiegami
+type('Sono le sette di mattina e sono già sveglio. Apro la finestra. Il cielo è blu e ci è il sole. È caldo. Penso: «Oggi non resto a casa. Oggi vado in montagna.»'); go();
+const tagText = [...d.querySelectorAll('.rcw-why .rcw-tag')].map(t => t.textContent);
+ok(tagText.some(t => /C’è \/ ci sono · first time/.test(t)) && tagText.some(t => /Il tempo con fare · first time/.test(t)), `each slip's pattern tagged: ${tagText.join(' | ')}`);
+const pats = store('mazzo-patterns-v1');
+ok(pats.ce.t.slice(-1)[0][1] === 0 && pats['tempo-fare'].t.slice(-1)[0][1] === 0 && pats['tempo-fare'].ex[0].you === 'è caldo' && pats['tempo-fare'].ex[0].right === 'fa caldo',
+   'each try kept, with what you wrote: è caldo for fa caldo');
+[...d.querySelectorAll('[data-rcw-sheet="tempo-fare"]')][0].click();
+const sheet = d.getElementById('rcw-sheet');
+ok(sheet && /Il tempo con fare/.test(sheet.querySelector('.rcw-sheet-title').textContent) && /Three kinds of hot/.test(sheet.textContent) && /ho caldo/.test(sheet.textContent)
+   && /Fuori fa freddo, ma la cucina è calda/.test(sheet.textContent) && /è caldo/.test(sheet.querySelector('.rcw-record + section, .rcw-sheet').textContent) && /Practise · 3 paragraphs/.test(sheet.textContent),
+   'Spiegami: the sheet — the trap, three kinds of hot, the story\'s own lines, your record, and Practise · 3 paragraphs');
+sheet.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+ok(!d.getElementById('rcw-sheet'), 'Esc closes it');
+d.getElementById('rcw-retype').value = 'Il cielo è blu e c\'è il sole.'; go();
+d.getElementById('rcw-mine').click();
+ok(store('mazzo-patterns-v1')['tempo-fare'].t.slice(-1)[0][1] === 1 && !d.getElementById('rcw-retype') && prova().paras[3].r === 5,
+   '“Mine was right too”: that sentence counts as right — and its pattern try with it');
+go();
+
+// Salta
+d.getElementById('rcw-skip').click();
+ok(/Skipped/.test(status()) && prova().paras[4].skip === 1 && prova().paras[4].ok === 0 && /Faccio colazione/.test(d.querySelector('.rcw-marked').textContent), 'Salta: the Italian, counted as not clean');
+go();
+
+// Back to Italian and back: your place, both ways
+d.querySelector('.rc-mode [data-mode="it"]').click();
+ok(!strip() && d.querySelectorAll('.rc-w').length > 1000 && !d.querySelector('.container').dataset.writing, 'Italiano: the reader as it was, words to tap');
+d.querySelector('.rc-mode [data-mode="en"]').click();
+ok(!!strip() && ev('rcw.p') === 5 && ev('rcw.provaId') === prova().id, 'English again: the same prova, at the next paragraph to write');
+
+// A tap on a paragraph to write it
+d.querySelector('.rcw-todo [data-rcw-p="10"]').click();
+ok(ev('rcw.p') === 10 && /^I pay and go to platform four/.test(d.getElementById('rcw-en').textContent), 'a tap on any paragraph still to write: that one now');
+
+// ---- Coming back: the stories' list, scored ----
+ev('showSetup()');
+const row = d.querySelector('.rcw-prow');
+ok(!!d.querySelector('.rc-write') && /Prova 1/.test(row.textContent) && /in corso/.test(row.textContent) && /1 clean of 5 so far/.test(row.textContent)
+   && d.querySelectorAll('.rcw-map .rcw-sq').length === 57 && d.querySelectorAll('.rcw-map .rcw-sq.ok').length === 1 && d.querySelectorAll('.rcw-map .rcw-sq.help').length === 1
+   && d.querySelectorAll('.rcw-map .rcw-sq.slip').length === 3,
+   `the list: ${row.textContent.replace(/\s+/g, ' ').trim()} — and a square per paragraph, its latest result`);
+ok(/Riprendi Prova 1/.test(d.querySelector('[data-rcw-resume]').textContent) && /Just the 4 to redo/.test(d.querySelector('[data-rcw-redo]').textContent),
+   'Riprendi, Nuova prova, and Just the 4 to redo');
+
+// a fresh page: everything saved, from storage
+const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-write-v1': w.localStorage.getItem('mazzo-racconti-write-v1'), 'mazzo-patterns-v1': w.localStorage.getItem('mazzo-patterns-v1') });
+ok(C.d.querySelectorAll('.rcw-map .rcw-sq.ok').length === 1 && !!C.d.querySelector('[data-rcw-resume]'), 'next time: it\'s all there');
+C.d.querySelector('[data-rcw-resume]').click();
+ok(C.ev('rcw.p') === 5 && C.d.querySelector('.container').dataset.writing === '1', 'Riprendi: back at the next paragraph to write');
+
+// Just the ones to redo: a short prova, then its score
+d.querySelector('[data-rcw-redo]').click();
+const short = prova();
+ok(short && short.only && short.only.join() === '1,2,3,4' && short.label === 'The 4 to redo' && ev('rcw.p') === 1 && d.querySelectorAll('.rcw-ctx').length === 53,
+   'Just the 4 to redo: a short prova of those paragraphs — the rest of the story stays in Italian around them');
+for (const p of [1, 2, 3, 4]) { type(para(p)); go(); go(); }
+ok(/The 4 to redo · finished/.test(strip().textContent) && /4 of 4 paragraphs clean/.test(strip().textContent) && !!d.getElementById('rcw-new'),
+   'all four clean: the short prova\'s score, and Nuova prova');
+ok(writeRec().cur === Object.values(writeRec().prove).find(x => x.n === 1).id, 'finished, it hands back to the full prova still open');
+d.getElementById('rcw-new').click();
+ok(prova().n === 2 && ev('rcw.p') === 0 && Object.keys(prova().paras).length === 0, 'Nuova prova: Prova 2, from the top, as often as you like');
+
+// a finished full prova: its score against the last one
+ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-racconti-write-v1')), rec = all.fontanella, pr = rec.prove[rec.cur];
+  for (const p of rcwText(RACCONTI[0]).slice(0, -1)) pr.paras[p] = { ok: 1, help: 0, r: 1, of: 1, m: [], slips: [], at: 1 };
+  localStorage.setItem('mazzo-racconti-write-v1', JSON.stringify(all)); rcw.p = 57; renderRaccontoReader(); })()`);
+type(para(57)); go(); go();
+ok(/Prova 2 · finished/.test(strip().textContent) && /57 of 57 paragraphs clean/.test(strip().textContent), 'the end of a prova: 57 of 57 clean');
+
+// patterns that keep slipping: on the list, with their sheet
+ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-patterns-v1')); all.ce = { t: [[1, 0, 'x'], [2, 0, 'x'], [3, 1, 'x'], [4, 0, 'x']], ex: [] }; localStorage.setItem('mazzo-patterns-v1', JSON.stringify(all)); })()`);
+ok(ev("patternState('ce').slipping") && !ev("patternState('ce', { ce: { t: [[1, 0], [2, 1], [3, 1], [4, 1], [5, 1]] } }).slipping"), 'keeps slipping: 3 or more tries, half the last 6 missed — gone after 4 right in a row');
+ev('showSetup()');
+const chip = d.querySelector('.rcw-chips [data-rcw-sheet="ce"]');
+ok(chip && /C’è \/ ci sono · 3 of 4/.test(chip.textContent), `Still slipping here: ${chip && chip.textContent}`);
+chip.click();
+ok(/keeps slipping/.test(d.getElementById('rcw-sheet').textContent), 'its sheet says so');
+d.getElementById('rcw-sheet-x').click();
+
+// ---- A phone: Il Mazzo's own keyboard under the strip ----
+ev('setOwnKeyboard(true)');
+d.querySelector('[data-rcw-resume], [data-write="fontanella"]').click();
+const kb = d.getElementById('mz-kb'), key = k => kb.querySelector(`[data-k="${k}"]`).click();
+ok(d.querySelector('.container').classList.contains('own-kb') && d.getElementById('rcw-input').hasAttribute('readonly'), 'on a phone the box takes Il Mazzo\'s own keys (the phone\'s keyboard never opens)');
+ev('rcw.p = 2; renderRaccontoReader()');
+['m', 'a', 'space', 'o', 'g', 'g', 'i', 'space', 'e', 'space', 's', 'a', 'b', 'a', 't', 'o', 'space', 'o', 'g', 'g', 'i', 'space', 'n', 'o', 'n', 'space', 'l', 'a', 'v', 'o', 'r', 'o'].forEach(key);
+ok(d.getElementById('rcw-input').value === 'ma oggi e sabato oggi non lavoro', 'the keys type into it');
+key('go');
+ok(/All 2 sentences right/.test(status()), 'and the check key checks it');
+ev('setOwnKeyboard(false)');
+
+// ---- Kept, backed up, synced; and reading counted ----
+ok(ev("storageKeys().includes('mazzo-racconti-write-v1') && storageKeys().includes('mazzo-patterns-v1')") && ev("syncedKeys().get('mazzo-racconti-write-v1')") === 'write' && ev("syncedKeys().get('mazzo-patterns-v1')") === 'patterns',
+   'both new stores are in backups, and sync');
+d.querySelector('.rc-mode [data-mode="it"]').click();
+w.dispatchEvent(new w.Event('scroll'));
+w.dispatchEvent(new w.Event('scroll'));
+ok(store('mazzo-racconti-read-v1').fontanella.reads === 1, 'reading to the end counts once per opening');
+ev('showSetup()');
+ok(/read once/.test(d.querySelector('.rc-entry-meta').textContent), `the list says so: ${d.querySelector('.rc-entry-meta').textContent}`);
+ok(B.errors.length === 0 && C.errors.length === 0, `no errors ${B.errors.join(' ')}`);
+done();
