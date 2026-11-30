@@ -138,35 +138,42 @@ ok(!!strip() && ev('rcw.p') === 5 && ev('rcw.provaId') === prova().id, 'English 
 // A tap on a paragraph to write it
 d.querySelector('.rcw-todo [data-rcw-p="10"]').click();
 ok(ev('rcw.p') === 10 && /^I pay and go to platform four/.test(d.getElementById('rcw-en').textContent), 'a tap on any paragraph still to write: that one now');
+d.querySelector('.rcw-done [data-rcw-p="2"]').click();
+ok(ev('rcw.p') === 2 && /· again/.test(d.querySelector('.rcw-lab').textContent) && /^But today is Saturday/.test(d.getElementById('rcw-en').textContent),
+   'a paragraph already written can be tapped and written again');
+type(para(2)); go();
+ok(prova().paras[2].ok === 1 && d.querySelector('.rc-para[data-p="2"]').classList.contains('is-ok'), 'right this time: its new result replaces the slip — the edge turns green');
+go();
+ok(ev('rcw.p') === 5, 'Avanti: back to the next paragraph still to write');
 
 // ---- Coming back: the stories' list, scored ----
 ev('showSetup()');
 const row = d.querySelector('.rcw-prow');
-ok(!!d.querySelector('.rc-write') && /Prova 1/.test(row.textContent) && /in corso/.test(row.textContent) && /1 clean of 5 so far/.test(row.textContent)
-   && d.querySelectorAll('.rcw-map .rcw-sq').length === 57 && d.querySelectorAll('.rcw-map .rcw-sq.ok').length === 1 && d.querySelectorAll('.rcw-map .rcw-sq.help').length === 1
-   && d.querySelectorAll('.rcw-map .rcw-sq.slip').length === 3,
+ok(!!d.querySelector('.rc-write') && /Prova 1/.test(row.textContent) && /in corso/.test(row.textContent) && /2 clean of 5 so far/.test(row.textContent)
+   && d.querySelectorAll('.rcw-map .rcw-sq').length === 57 && d.querySelectorAll('.rcw-map .rcw-sq.ok').length === 2 && d.querySelectorAll('.rcw-map .rcw-sq.help').length === 1
+   && d.querySelectorAll('.rcw-map .rcw-sq.slip').length === 2,
    `the list: ${row.textContent.replace(/\s+/g, ' ').trim()} — and a square per paragraph, its latest result`);
-ok(/Riprendi Prova 1/.test(d.querySelector('[data-rcw-resume]').textContent) && /Just the 4 to redo/.test(d.querySelector('[data-rcw-redo]').textContent),
-   'Riprendi, Nuova prova, and Just the 4 to redo');
+ok(/Riprendi Prova 1/.test(d.querySelector('[data-rcw-resume]').textContent) && /Just the 3 to redo/.test(d.querySelector('[data-rcw-redo]').textContent),
+   'Riprendi, Nuova prova, and Just the 3 to redo');
 
 // a fresh page: everything saved, from storage
 const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-write-v1': w.localStorage.getItem('mazzo-racconti-write-v1'), 'mazzo-patterns-v1': w.localStorage.getItem('mazzo-patterns-v1') });
-ok(C.d.querySelectorAll('.rcw-map .rcw-sq.ok').length === 1 && !!C.d.querySelector('[data-rcw-resume]'), 'next time: it\'s all there');
+ok(C.d.querySelectorAll('.rcw-map .rcw-sq.ok').length === 2 && !!C.d.querySelector('[data-rcw-resume]'), 'next time: it\'s all there');
 C.d.querySelector('[data-rcw-resume]').click();
 ok(C.ev('rcw.p') === 5 && C.d.querySelector('.container').dataset.writing === '1', 'Riprendi: back at the next paragraph to write');
-ok(C.d.querySelectorAll('.rcw-done').length === 5 && C.d.querySelector('.rc-para[data-p="2"]').classList.contains('is-slip') && C.d.querySelector('.rc-para[data-p="1"]').classList.contains('is-help')
+ok(C.d.querySelectorAll('.rcw-done').length === 5 && C.d.querySelector('.rc-para[data-p="3"]').classList.contains('is-slip') && C.d.querySelector('.rc-para[data-p="1"]').classList.contains('is-help')
    && [...C.d.querySelectorAll('.rc-reader .rc-p')].every(x => x.lang === 'en'),
    'the page you come back to is all English: what you wrote is gone, only its results stay — a green, red or gold edge');
 
 // Just the ones to redo: a short prova, then its score
 d.querySelector('[data-rcw-redo]').click();
 const short = prova();
-ok(short && short.only && short.only.join() === '1,2,3,4' && short.label === 'The 4 to redo' && ev('rcw.p') === 1 && d.querySelectorAll('.rcw-ctx').length === 53
+ok(short && short.only && short.only.join() === '1,3,4' && short.label === 'The 3 to redo' && ev('rcw.p') === 1 && d.querySelectorAll('.rcw-ctx').length === 54
    && [...d.querySelectorAll('.rcw-ctx .rc-p')].every(x => x.lang === 'en') && d.querySelectorAll('.rcw-done').length === 0,
-   'Just the 4 to redo: a short prova of those paragraphs — the rest of the story faded around them, still in English, and nothing written yet in this one');
-for (const p of [1, 2, 3, 4]) { type(para(p)); go(); go(); }
-ok(/The 4 to redo · finished/.test(strip().textContent) && /4 of 4 paragraphs clean/.test(strip().textContent) && !!d.getElementById('rcw-new'),
-   'all four clean: the short prova\'s score, and Nuova prova');
+   'Just the 3 to redo: a short prova of those paragraphs — the rest of the story faded around them, still in English, and nothing written yet in this one');
+for (const p of [1, 3, 4]) { type(para(p)); go(); go(); }
+ok(/The 3 to redo · finished/.test(strip().textContent) && /3 of 3 paragraphs clean/.test(strip().textContent) && !!d.getElementById('rcw-new'),
+   'all three clean: the short prova\'s score, and Nuova prova');
 ok(writeRec().cur === Object.values(writeRec().prove).find(x => x.n === 1).id, 'finished, it hands back to the full prova still open');
 d.getElementById('rcw-new').click();
 ok(prova().n === 2 && ev('rcw.p') === 0 && Object.keys(prova().paras).length === 0, 'Nuova prova: Prova 2, from the top, as often as you like');

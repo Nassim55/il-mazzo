@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Wchpc4qRKlqUzuSzl0D0LifAI7QN1euWlloJybtKByo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RhSWBC21UdNuhdrDy7qG8mLJp9RtD1b1tpoeynRLHnc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2970,9 +2970,9 @@
   .rc-write-end { width: auto; min-height: 48px; padding: 0 20px; }
   .rc-reader.is-writing { padding-bottom: var(--rcw-h, 360px); }
   .rc-reader.is-writing .rc-p { font-style: italic; color: #8a7a68; border-radius: 6px; transition: background-color 0.2s, color 0.2s; }
-  .rcw-todo .rc-p { cursor: pointer; }
-  @media (hover: hover) { .rcw-todo:not(.is-now) .rc-p:hover { color: var(--ink-soft); background: rgba(90, 107, 58, 0.07); } }
-  .rcw-todo .rc-p:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+  .rc-reader.is-writing [data-rcw-p] { cursor: pointer; }
+  @media (hover: hover) { .rc-reader.is-writing .rc-para:not(.is-now) [data-rcw-p]:hover { color: var(--ink-soft); background-color: rgba(90, 107, 58, 0.07); } }
+  .rc-reader.is-writing [data-rcw-p]:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
   .rcw-done .rc-p { padding-left: 14px; box-shadow: inset 3px 0 0 var(--rcw-edge, var(--olive)); }
   .rcw-done.is-ok { --rcw-edge: var(--olive); }
   .rcw-done.is-slip { --rcw-edge: var(--terracotta); }
@@ -11845,7 +11845,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <header class="rc-head">
           <div class="setup-eyebrow">Racconto ${s.n} · ${s.level}${en ? ' · in English' : ''}</div>
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
-          <p class="rc-tip">${en ? 'You’ve read it in Italian — now write it back, a paragraph at a time, in the strip below. Tap any paragraph to start there.'
+          <p class="rc-tip">${en ? 'You’ve read it in Italian — now write it back, a paragraph at a time, in the strip below. Tap any paragraph to write it, again as often as you like.'
             : 'Tap a word to see what it means. <em>Segna</em> marks one you don\'t know: it\'s saved at once, and becomes a card.'}</p>
         </header>
         <div class="rc-text">${paras}<p class="rc-fine" lang="it">Fine.</p></div>
@@ -12485,7 +12485,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     renderRaccontoReader();
     if (rcw) rcwScrollTo(rcw.p);
   }
-  function rcwGoTo(p) {   // a tap on a paragraph still to write: write that one now
+  function rcwGoTo(p) {   // a tap on any paragraph: write that one now — one already written is written again, its new result replacing the old
     if (!rcw || p === rcw.p || (rcw.phase === 'checked' && rcw.ri < rcw.retype.length)) return;
     Object.assign(rcw, { p, ...rcwFresh() });
     rcwRefresh();
@@ -12502,7 +12502,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (!scope.has(i)) return `<div class="rc-para rcw-ctx" data-p="${i}"><p class="rc-p" lang="en">${en}</p></div>`;
       if (rec) {
         const st = rec.ok ? 'ok' : rec.help && !rec.skip ? 'help' : 'slip', says = rec.ok ? 'clean' : rec.skip ? 'skipped' : rec.help ? 'right, with help' : `${rec.r} of ${rec.of} sentences right`;
-        return `<div class="rc-para rcw-done is-${st}${cls}" data-p="${i}"><p class="rc-p" lang="en" title="Written in this prova: ${says}">${en}</p></div>`;
+        return `<div class="rc-para rcw-done is-${st}${cls}" data-p="${i}"><p class="rc-p" lang="en" role="button" tabindex="0" data-rcw-p="${i}" title="Written in this prova: ${says} — tap to write it again">${en}</p></div>`;
       }
       return `<div class="rc-para rcw-todo${cls}" data-p="${i}"><p class="rc-p" lang="en" role="button" tabindex="0" data-rcw-p="${i}">${en}</p></div>`;
     }).join('');
@@ -12516,7 +12516,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const name = pr ? rcwProvaName(pr) : `Prova ${rcwProve(s.id).filter(x => !x.only).length + 1}`, sc = pr ? rcwScore(s, pr) : { done: 0, total: scope.length };
     const bar = `<div class="rcw-bar" aria-hidden="true"><span style="width: ${(sc.done / Math.max(1, sc.total) * 100).toFixed(1)}%"></span></div>`;
     if (phase === 'end' && pr) return bar + rcwEndHTML(pr);
-    const lab = `<span class="rcw-lab">${storyEsc(name)} · ¶ ${scope.indexOf(p) + 1} of ${scope.length}</span>`;
+    const again = phase === 'type' && pr && rcwObj(pr.paras)[p];
+    const lab = `<span class="rcw-lab">${storyEsc(name)} · ¶ ${scope.indexOf(p) + 1} of ${scope.length}${again ? ' · again' : ''}</span>`;
     if (phase === 'type') {
       return `${bar}<div class="rcw-in">
         <div class="rcw-head">${lab}<span class="rcw-hints"><button type="button" class="rcw-hint" id="rcw-peek" aria-label="Sbircia: hold to see this paragraph in Italian">Sbircia</button><button type="button" class="rcw-hint" id="rcw-letters" aria-pressed="${rcw.letters}">First letters</button><button type="button" class="rcw-hint" id="rcw-skip">Salta</button></span></div>
@@ -18574,7 +18575,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-11-30T17:20Z';
+  const BUILD = '2026-11-30T17:29Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
