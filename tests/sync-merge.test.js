@@ -46,12 +46,13 @@ ok(st.read.c1 === '2026-10-10' && st.read.c2 && st.read.c3 && st.quiz.c1.score =
 
 // ---- Racconti written back (Nov 30): prove and patterns ----
 const wr = m('write', null,
-  { fontanella: { cur: 'p1', at: 50, prove: { p1: { id: 'p1', n: 1, at: 40, end: 0, cur: 3, paras: { 0: { ok: 1, at: 10 }, 1: { ok: 0, at: 30 } } }, p3: { id: 'p3', n: 0, at: 50, paras: { 2: { ok: 1, at: 50 } } } } } },
-  { fontanella: { cur: 'p2', at: 60, prove: { p1: { id: 'p1', n: 1, at: 45, end: 44, cur: 5, paras: { 1: { ok: 1, at: 20 }, 4: { ok: 1, at: 44 } } }, p2: { id: 'p2', n: 2, at: 60, paras: {} } } } });
+  { fontanella: { cur: 'p1', at: 50, prove: { p1: { id: 'p1', n: 1, at: 40, end: 0, cur: 3, paras: { 0: { ok: 1, at: 10 }, 1: { ok: 0, at: 30, goes: [[30, 0], [35, 1]] } } }, p3: { id: 'p3', n: 0, at: 50, paras: { 2: { ok: 1, at: 50 } } } } } },
+  { fontanella: { cur: 'p2', at: 60, prove: { p1: { id: 'p1', n: 1, at: 45, end: 44, cur: 5, paras: { 1: { ok: 1, at: 20, goes: [[20, 1], [38, 0]] }, 4: { ok: 1, at: 44 } } }, p2: { id: 'p2', n: 2, at: 60, paras: {} } } } });
 const p1 = wr.fontanella.prove.p1;
 ok(Object.keys(wr.fontanella.prove).sort().join() === 'p1,p2,p3' && wr.fontanella.cur === 'p2', 'a story written back: every prova from either device is kept; where you were comes from the newer copy');
-ok(p1.paras[0].ok === 1 && p1.paras[1].ok === 0 && p1.paras[1].at === 30 && p1.paras[4].ok === 1 && p1.end === 44 && p1.cur === 5,
-   'within a prova each paragraph\'s newer answer wins, both sides\' paragraphs are kept, and a finish on either side stays');
+ok(p1.paras[0].ok === 1 && p1.paras[1].ok === 1 && p1.paras[1].at === 20 && p1.paras[4].ok === 1 && p1.end === 44 && p1.cur === 5,
+   'within a prova each paragraph keeps its first go as the score (the earlier one), both sides\' paragraphs are kept, and a finish on either side stays');
+ok(p1.paras[1].goes.map(g => g.join(':')).join() === '20:1,30:0,35:1,38:0', 'and every go at a paragraph, from both devices, stays on its record');
 const pt = m('patterns', null,
   { ce: { t: [[1, 0, 'f:3:2'], [5, 1, 'f:4:0']], ex: [{ at: 1, you: 'ci è', right: "c' è", w: 'f:3:2' }] }, articolo: { t: [[7, 1, 'f:1:0'], [7, 1, 'f:1:0']] } },
   { ce: { t: [[1, 1, 'f:3:2'], [9, 0, 'f:8:1']], ex: [] }, ore: { t: [[3, 0, 'f:0:0']] } });

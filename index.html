@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RhSWBC21UdNuhdrDy7qG8mLJp9RtD1b1tpoeynRLHnc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rpNOPu6wN3yRFBRzd2dJ+W2Yl88NXguyGscx65YSuJ8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2973,10 +2973,8 @@
   .rc-reader.is-writing [data-rcw-p] { cursor: pointer; }
   @media (hover: hover) { .rc-reader.is-writing .rc-para:not(.is-now) [data-rcw-p]:hover { color: var(--ink-soft); background-color: rgba(90, 107, 58, 0.07); } }
   .rc-reader.is-writing [data-rcw-p]:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
-  .rcw-done .rc-p { padding-left: 14px; box-shadow: inset 3px 0 0 var(--rcw-edge, var(--olive)); }
-  .rcw-done.is-ok { --rcw-edge: var(--olive); }
-  .rcw-done.is-slip { --rcw-edge: var(--terracotta); }
-  .rcw-done.is-help { --rcw-edge: var(--gold); }
+  .rcw-has .rc-p { padding: 6px 12px 6px 16px; background-color: var(--rcw-tint); box-shadow: inset 4px 0 0 var(--rcw-edge); }
+  .rcw-done .rc-p::before { content: '✓ Done in this prova'; display: block; margin-bottom: 2px; font: 400 9.5px 'JetBrains Mono', monospace; font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
   .rcw-ctx .rc-p { opacity: 0.55; }
   /* the paragraph you're writing: a card on the page, the rest faded behind it */
   .rc-reader.is-writing .rc-para.is-now .rc-p { position: relative; margin-left: -20px; margin-right: -20px; padding: 14px 20px 14px 24px; font-style: normal; color: var(--ink); background: #fffaf0;
@@ -3075,13 +3073,12 @@
   .rcw-pscore { font-size: 13.5px; color: #3f352b; }
   .rcw-map { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .rcw-sq { display: inline-block; width: 18px; height: 18px; box-sizing: border-box; border-radius: 3px; border: 1.5px dashed rgba(28, 22, 17, 0.25); }
-  .rcw-sq.ok { background: var(--olive); border: 0; }
-  .rcw-sq.slip { background: #fffaf0; border: 2.5px solid var(--terracotta); }
-  .rcw-sq.help { background: #d6ab5f; border: 0; }
+  .rcw-sq.has { border: 0; }
   .rcw-sq.is-cur { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
   .rcw-key { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
   .rcw-key span { display: inline-flex; align-items: center; gap: 6px; }
-  .rcw-key .rcw-sq { width: 12px; height: 12px; }
+  .rcw-key-bar { width: 110px; height: 10px; border-radius: 5px; }
+  .rcw-key-note { flex-basis: 100%; font-size: 11.5px; }
   .rcw-home-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .rcw-home-actions .submit { width: auto; min-height: 46px; padding: 0 18px; }
   /* a phone: Il Mazzo's own keyboard under the strip */
@@ -12423,12 +12420,26 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (let k = 0; k < scope.length; k++) { const p = scope[(at + k) % scope.length]; if (!paras[p]) return p; }
     return null;
   }
-  function rcwLatest(storyId) {   // each paragraph's latest result, whichever prova it came from
+  // A paragraph's record (Nov 30, Nassim: "independent of the last go"): every go at it, in every prova — [at, 1 clean |
+  // 0 not] — so nine wrong and one right is 1 of 10, never "clean". A prova's own score keeps each paragraph's first go in it.
+  const rcwGoes = r => (r && Array.isArray(r.goes) ? r.goes : r ? [[r.at || 0, r.ok ? 1 : 0]] : []);
+  function rcwRecordOf(storyId) {   // { p: { n, clean } } over every go, every prova
     const out = {};
-    for (const pr of rcwProve(storyId)) for (const [p, r] of Object.entries(rcwObj(pr.paras))) if (r && (!out[p] || (r.at || 0) > (out[p].at || 0))) out[p] = r;
+    for (const pr of rcwProve(storyId)) for (const [p, r] of Object.entries(rcwObj(pr.paras))) {
+      const o = out[p] || (out[p] = { n: 0, clean: 0 });
+      for (const g of rcwGoes(r)) { o.n++; if (g[1]) o.clean++; }
+    }
     return out;
   }
-  const rcwToRedo = s => { const latest = rcwLatest(s.id); return rcwText(s).filter(p => latest[p] && !latest[p].ok); };
+  // Its colour, as the grids shade a word: olive rarely wrong → gold → terracotta wrong half the time or more; fainter after few goes
+  function rcwShade(rec) {
+    if (!rec || !rec.n) return null;
+    const rate = (rec.n - rec.clean) / rec.n;
+    return { edge: mapColor(rate, rec.n), tint: shadeColor(Math.min(1, rate / 0.5), 0.4 + 0.6 * Math.min(1, (rec.n - 1) / 4)), rate,
+             title: `Clean first time in ${rec.clean} of ${rec.n} go${rec.n === 1 ? '' : 'es'}` };
+  }
+  // The ones to redo: wrong in a third or more of their goes
+  const rcwToRedo = s => { const rec = rcwRecordOf(s.id); return rcwText(s).filter(p => rec[p] && (rec[p].n - rec[p].clean) * 3 >= rec[p].n); };
   let rcwOccursCache = new Map();
   function rcwOccurs(s) {   // which of a story's paragraphs hold each pattern
     if (rcwOccursCache.has(s.id)) return rcwOccursCache.get(s.id);
@@ -12492,19 +12503,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const rcwLetters = it => String(it).replace(/'/g, '’').replace(/\p{L}+/gu, w => w[0] + '·'.repeat(w.length - 1));
   function rcwParasHTML() {
-    const { s, p: now } = rcw, pr = rcwCurProva(), scope = new Set(rcwScope(s, pr)), paras = rcwObj(pr && pr.paras);
+    const { s, p: now } = rcw, pr = rcwCurProva(), scope = new Set(rcwScope(s, pr)), paras = rcwObj(pr && pr.paras), record = rcwRecordOf(s.id);
     // Nov 30 (Nassim): the page stays in English the whole time — neither the story's Italian nor yours ever stays on it,
-    // so you can come back and write it all again. A paragraph written in this prova keeps its English, with its result
-    // as a coloured edge (clean, a slip, with help); the one you're writing stands out as a card above the strip.
+    // so you can come back and write it all again. A paragraph keeps its English, shaded by its record over every go (an
+    // edge and a tint, as the grids shade a word); one written in this prova is labelled so; the one you're writing
+    // stands out as a card above the strip.
     return s.paragraphs.map((text, i) => {
       if (text === '---') return `<div class="rc-break" aria-hidden="true">⁂</div>`;
-      const en = storyEsc(s.english[i] || ''), rec = paras[i], cls = i === now ? ' is-now' : '';
+      const en = storyEsc(s.english[i] || ''), cls = i === now ? ' is-now' : '';
       if (!scope.has(i)) return `<div class="rc-para rcw-ctx" data-p="${i}"><p class="rc-p" lang="en">${en}</p></div>`;
-      if (rec) {
-        const st = rec.ok ? 'ok' : rec.help && !rec.skip ? 'help' : 'slip', says = rec.ok ? 'clean' : rec.skip ? 'skipped' : rec.help ? 'right, with help' : `${rec.r} of ${rec.of} sentences right`;
-        return `<div class="rc-para rcw-done is-${st}${cls}" data-p="${i}"><p class="rc-p" lang="en" role="button" tabindex="0" data-rcw-p="${i}" title="Written in this prova: ${says} — tap to write it again">${en}</p></div>`;
-      }
-      return `<div class="rc-para rcw-todo${cls}" data-p="${i}"><p class="rc-p" lang="en" role="button" tabindex="0" data-rcw-p="${i}">${en}</p></div>`;
+      const sh = rcwShade(record[i]), done = !!paras[i];
+      const style = sh ? ` style="--rcw-edge: ${sh.edge}; --rcw-tint: ${sh.tint}"` : '';
+      return `<div class="rc-para ${done ? 'rcw-done' : 'rcw-todo'}${sh ? ' rcw-has' : ''}${cls}" data-p="${i}"${style}><p class="rc-p" lang="en" role="button" tabindex="0" data-rcw-p="${i}"${sh ? ` title="${sh.title}${done ? ' · done in this prova' : ''}"` : ''}>${en}</p></div>`;
     }).join('');
   }
   function rcwTagHTML(id) {
@@ -12636,14 +12646,27 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     rcwEnsureProva();
     const tags = rcw.help ? {} : rcwRecord(s, p, res);   // with help, nothing is scored
     const missed = res.sents.map((x, k) => (x.right ? -1 : k)).filter(k => k >= 0);
-    rcwUpdateProva(s.id, rcw.provaId, pr => { pr.paras[p] = { ok: !missed.length && !rcw.help ? 1 : 0, help: rcw.help ? 1 : 0, r: res.right, of: res.of, m: missed, slips: rcwSlipsOf(res), at: res.at }; pr.cur = p; });
+    const clean = !missed.length && !rcw.help ? 1 : 0;
+    rcw.first = !rcwObj(rcwCurProva().paras)[p];
+    rcwUpdateProva(s.id, rcw.provaId, pr => {
+      const was = pr.paras[p];
+      if (was) { was.goes = [...rcwGoes(was), [res.at, clean]]; was.u = res.at; }   // again: one more go on its record; the prova's score keeps the first
+      else pr.paras[p] = { ok: clean, help: rcw.help ? 1 : 0, r: res.right, of: res.of, m: missed, slips: rcwSlipsOf(res), at: res.at, u: res.at, goes: [[res.at, clean]] };
+      pr.cur = p;
+    });
     Object.assign(rcw, { phase: 'checked', res, tags, retype: missed, ri: 0 });
     rcwRefresh();
   }
   function rcwSkip() {   // Salta: not clean, nothing scored — the Italian, then on
     const { s, p } = rcw, sents = rcwSentences(s.paragraphs[p]), at = Date.now();
     rcwEnsureProva();
-    rcwUpdateProva(s.id, rcw.provaId, pr => { pr.paras[p] = { ok: 0, help: 0, skip: 1, r: 0, of: sents.length, m: sents.map((_, k) => k), slips: [], at }; pr.cur = p; });
+    rcw.first = !rcwObj(rcwCurProva().paras)[p];
+    rcwUpdateProva(s.id, rcw.provaId, pr => {
+      const was = pr.paras[p];
+      if (was) { was.goes = [...rcwGoes(was), [at, 0]]; was.u = at; }
+      else pr.paras[p] = { ok: 0, help: 0, skip: 1, r: 0, of: sents.length, m: sents.map((_, k) => k), slips: [], at, u: at, goes: [[at, 0]] };
+      pr.cur = p;
+    });
     const res = { at, skipped: true, right: 0, of: sents.length, sents: sents.map(it => ({ it, card: rcwCard(s, it), you: '', right: false, empty: true, tries: [], lines: [] })) };
     Object.assign(rcw, { phase: 'checked', res, tags: {}, retype: [], ri: 0 });
     rcwRefresh();
@@ -12654,7 +12677,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     rcw.retype.splice(rcw.ri, 1);
     if (!rcw.help) rcwUnrecord(s, p, k, res.at);
     const missed = res.sents.map((y, q) => (y.right ? -1 : q)).filter(q => q >= 0);
-    rcwUpdateProva(s.id, rcw.provaId, pr => { const r = pr.paras[p]; if (r) Object.assign(r, { r: res.right, m: missed, slips: rcwSlipsOf(res), ok: !missed.length && !rcw.help && !r.skip ? 1 : 0 }); });
+    const clean = !missed.length && !rcw.help ? 1 : 0;
+    rcwUpdateProva(s.id, rcw.provaId, pr => {
+      const r = pr.paras[p];
+      if (!r) return;
+      r.goes = rcwGoes(r).map(g => (g[0] === res.at ? [g[0], clean] : g)); r.u = Date.now();
+      if (rcw.first) Object.assign(r, { r: res.right, m: missed, slips: rcwSlipsOf(res), ok: clean && !r.skip ? 1 : 0 });
+    });
     rcwRefresh();
   }
   function rcwNext() {
@@ -12751,7 +12780,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function rcwHomeHTML(s) {
     const prove = rcwProve(s.id);
     if (!prove.length) return '';
-    const open = rcwOpenProva(s.id), latest = rcwLatest(s.id), text = rcwText(s), redo = rcwToRedo(s);
+    const open = rcwOpenProva(s.id), record = rcwRecordOf(s.id), text = rcwText(s), redo = rcwToRedo(s);
     const rows = prove.slice(0, 3).map(pr => {
       const sc = rcwScore(s, pr), prev = pr.only || !pr.end ? null : prove.find(x => !x.only && x.end && (x.start || 0) < (pr.start || 0));
       const d = prev ? sc.clean - rcwScore(s, prev).clean : null, w = n => (n / Math.max(1, sc.total) * 100).toFixed(1);
@@ -12759,11 +12788,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <span class="rcw-pbar" aria-hidden="true"><span style="width: ${w(sc.clean)}%"></span><span class="is-slip" style="width: ${w(sc.slips)}%"></span></span>
         <span class="rcw-pscore">${pr.end ? `<b>${sc.clean}</b> of ${sc.total} clean` : `<b>${sc.clean}</b> clean of ${sc.done} so far`}${d !== null ? ` <span class="rcw-delta">${d >= 0 ? '+' : '−'}${Math.abs(d)}</span>` : ''}</span></div>`;
     }).join('');
-    const cur = open ? rcwTodo(s, open, open.cur) : null, n = { ok: 0, slip: 0, help: 0 };
+    const cur = open ? rcwTodo(s, open, open.cur) : null;
+    let tried = 0;
     const cells = text.map((p, k) => {
-      const r = latest[p], st = !r ? '' : r.ok ? 'ok' : r.help && !r.skip ? 'help' : 'slip';
-      if (st) n[st]++;
-      return `<span class="rcw-sq${st ? ` ${st}` : ''}${p === cur ? ' is-cur' : ''}" title="¶ ${k + 1}${!r ? '' : r.ok ? ' — clean' : r.skip ? ' — skipped' : r.help ? ' — with help' : ' — a slip'}"></span>`;
+      const sh = rcwShade(record[p]);
+      if (sh) tried++;
+      return `<span class="rcw-sq${sh ? ' has' : ''}${p === cur ? ' is-cur' : ''}"${sh ? ` style="background: ${sh.edge}"` : ''} title="¶ ${k + 1} — ${sh ? sh.title : 'not written yet'}"></span>`;
     }).join('');
     const occ = rcwOccurs(s), chips = rcwSlipping().filter(id => (occ.get(id) || []).length).map(id => {
       const st = patternState(id);
@@ -12772,9 +12802,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<div class="rc-write">
       <div class="rcw-home-head"><span class="rcw-lab">Scrivi dall’inglese · le tue prove</span><span class="rcw-lab">clean = right first time, no help</span></div>
       <div class="rcw-prove">${rows}</div>
-      <div><span class="rcw-lab">Each paragraph, its latest go</span>
-        <div class="rcw-map" role="img" aria-label="${text.length} paragraphs: ${n.ok} clean, ${n.slip} with a slip, ${n.help} with help">${cells}</div>
-        <div class="rcw-key"><span><i class="rcw-sq ok"></i>clean</span><span><i class="rcw-sq slip"></i>a slip</span><span><i class="rcw-sq help"></i>with help</span></div></div>
+      <div><span class="rcw-lab">Each paragraph, over every go</span>
+        <div class="rcw-map" role="img" aria-label="${text.length} paragraphs, ${tried} written at least once, each shaded by how often it was clean">${cells}</div>
+        <div class="rcw-key"><span>clean first time</span><span class="rcw-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span><span>often wrong</span><span class="rcw-key-note">fainter: only a few goes · dashed: not written yet</span></div></div>
       <div class="rcw-home-actions">${open ? `<button type="button" class="submit" data-rcw-resume="${s.id}">▶ Riprendi ${storyEsc(rcwProvaName(open))} · ¶ ${rcwScope(s, open).indexOf(cur) + 1}</button>` : ''}<button type="button" class="submit${open ? ' secondary' : ''}" data-rcw-new="${s.id}">Nuova prova</button>${redo.length ? `<button type="button" class="ghost" data-rcw-redo="${s.id}">Just the ${redo.length} to redo</button>` : ''}</div>
       ${chips ? `<div class="rcw-chips"><span class="rcw-lab">Still slipping here</span>${chips}</div>` : ''}
     </div>`;
@@ -17945,8 +17975,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return { read, quiz };
   }
   const syncMergeLatest = (base, local, remote) => syncMergeItems(base, local, remote, (l, r) => ((syncObj(r).at || 0) > (syncObj(l).at || 0) ? r : l));
-  // A story written back (Nov 30): every prova from either device is kept; within one, each paragraph's newer answer wins,
-  // and the prova's own fields (where you were, finished) come from its newer copy — a finish on either side stays
+  // A story written back (Nov 30): every prova from either device is kept; within one, each paragraph keeps its first go (the
+  // prova's score) and every go from both sides (its record); the prova's own fields (where you were, finished) come from
+  // its newer copy — a finish on either side stays
   function syncMergeWrite(base, local, remote) {
     local = syncObj(local); remote = syncObj(remote);
     const out = {};
@@ -17956,7 +17987,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         const l = lp[id], r = rp[id];
         if (!syncIsObj(l) || !syncIsObj(r)) { prove[id] = syncIsObj(l) ? l : r; continue; }
         const newer = (+r.at || 0) > (+l.at || 0) ? r : l, a = syncObj(l.paras), b = syncObj(r.paras), paras = {};
-        for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) paras[p] = !syncIsObj(a[p]) ? b[p] : !syncIsObj(b[p]) ? a[p] : (+b[p].at || 0) > (+a[p].at || 0) ? b[p] : a[p];
+        for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) {
+          const x = a[p], y = b[p];
+          if (!syncIsObj(x) || !syncIsObj(y)) { paras[p] = syncIsObj(x) ? x : y; continue; }
+          // the prova's score keeps the first go (the earlier, or the one edited since); every go from both is kept
+          const first = (+x.at || 0) !== (+y.at || 0) ? ((+x.at || 0) < (+y.at || 0) ? x : y) : (+y.u || 0) > (+x.u || 0) ? y : x, goes = new Map();
+          for (const g of [...(Array.isArray(x.goes) ? x.goes : [[x.at, x.ok ? 1 : 0]]), ...(Array.isArray(y.goes) ? y.goes : [[y.at, y.ok ? 1 : 0]])]) {
+            if (Array.isArray(g)) goes.set(g[0], Math.max(goes.get(g[0]) || 0, g[1] ? 1 : 0));
+          }
+          paras[p] = { ...first, goes: [...goes].sort((m, n) => (+m[0] || 0) - (+n[0] || 0)) };
+        }
         prove[id] = { ...newer, end: Math.max(+l.end || 0, +r.end || 0), paras };
       }
       const top = (+R.at || 0) > (+L.at || 0) ? R : L;
@@ -18575,7 +18615,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-11-30T17:29Z';
+  const BUILD = '2026-11-30T17:35Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
