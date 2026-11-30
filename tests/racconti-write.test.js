@@ -70,7 +70,11 @@ ok(!prova(), 'nothing saved before the first paragraph is checked');
 type(para(0)); go();
 ok(/All 5 sentences right/.test(status()) && d.getElementById('rcw-go').textContent === 'Avanti →' && prova() && prova().n === 1 && prova().paras[0].ok === 1,
    'right first time: All 5 sentences right — saved at once, Prova 1, ¶ 1 clean');
-ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-done') && d.querySelector('.rc-para[data-p="0"] .rc-p').lang === 'it', 'and the paragraph turns Italian on the page');
+ok(/^My name is Paolo/.test(d.querySelector('.rcw-strip .rcw-en-done').textContent) && /Mi chiamo Paolo/.test(d.querySelector('.rcw-marked').textContent),
+   'checked: the English you were writing from stays in the strip, above your Italian');
+ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-done') && d.querySelector('.rc-para[data-p="0"]').classList.contains('is-ok') && d.querySelector('.rc-para[data-p="0"]').classList.contains('is-now')
+   && d.querySelector('.rc-para[data-p="0"] .rc-p').lang === 'en' && !/Mi chiamo/.test(d.querySelector('.rc-text').textContent),
+   'and the page stays in English — no Italian on it, neither the story\'s nor yours; the paragraph keeps its highlight, its result a coloured edge');
 go();
 ok(ev('rcw.p') === 1 && /^Every morning/.test(d.getElementById('rcw-en').textContent) && prova().cur === 1, 'Avanti: the next paragraph');
 
@@ -99,6 +103,9 @@ go();
 
 // The patterns, with their tags, and Spiegami
 type('Sono le sette di mattina e sono già sveglio. Apro la finestra. Il cielo è blu e ci è il sole. È caldo. Penso: «Oggi non resto a casa. Oggi vado in montagna.»'); go();
+ok(/<s class="rcw-wrong">ci<\/s> <mark class="rcw-miss">c’<\/mark>è il sole/.test(d.querySelector('.rcw-marked').innerHTML)
+   && /<s class="rcw-wrong">È<\/s> <mark class="rcw-miss">Fa<\/mark> caldo/.test(d.querySelector('.rcw-marked').innerHTML),
+   'your Italian, marked: ~~ci~~ c’è il sole (the c’ joined to its è, no gap) · ~~È~~ Fa caldo');
 const tagText = [...d.querySelectorAll('.rcw-why .rcw-tag')].map(t => t.textContent);
 ok(tagText.some(t => /C’è \/ ci sono · first time/.test(t)) && tagText.some(t => /Il tempo con fare · first time/.test(t)), `each slip's pattern tagged: ${tagText.join(' | ')}`);
 const pats = store('mazzo-patterns-v1');
@@ -147,12 +154,16 @@ const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-write-v1': w.l
 ok(C.d.querySelectorAll('.rcw-map .rcw-sq.ok').length === 1 && !!C.d.querySelector('[data-rcw-resume]'), 'next time: it\'s all there');
 C.d.querySelector('[data-rcw-resume]').click();
 ok(C.ev('rcw.p') === 5 && C.d.querySelector('.container').dataset.writing === '1', 'Riprendi: back at the next paragraph to write');
+ok(C.d.querySelectorAll('.rcw-done').length === 5 && C.d.querySelector('.rc-para[data-p="2"]').classList.contains('is-slip') && C.d.querySelector('.rc-para[data-p="1"]').classList.contains('is-help')
+   && [...C.d.querySelectorAll('.rc-reader .rc-p')].every(x => x.lang === 'en'),
+   'the page you come back to is all English: what you wrote is gone, only its results stay — a green, red or gold edge');
 
 // Just the ones to redo: a short prova, then its score
 d.querySelector('[data-rcw-redo]').click();
 const short = prova();
-ok(short && short.only && short.only.join() === '1,2,3,4' && short.label === 'The 4 to redo' && ev('rcw.p') === 1 && d.querySelectorAll('.rcw-ctx').length === 53,
-   'Just the 4 to redo: a short prova of those paragraphs — the rest of the story stays in Italian around them');
+ok(short && short.only && short.only.join() === '1,2,3,4' && short.label === 'The 4 to redo' && ev('rcw.p') === 1 && d.querySelectorAll('.rcw-ctx').length === 53
+   && [...d.querySelectorAll('.rcw-ctx .rc-p')].every(x => x.lang === 'en') && d.querySelectorAll('.rcw-done').length === 0,
+   'Just the 4 to redo: a short prova of those paragraphs — the rest of the story faded around them, still in English, and nothing written yet in this one');
 for (const p of [1, 2, 3, 4]) { type(para(p)); go(); go(); }
 ok(/The 4 to redo · finished/.test(strip().textContent) && /4 of 4 paragraphs clean/.test(strip().textContent) && !!d.getElementById('rcw-new'),
    'all four clean: the short prova\'s score, and Nuova prova');
