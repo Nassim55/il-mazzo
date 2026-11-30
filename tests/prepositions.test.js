@@ -148,6 +148,14 @@ ok(ev('selectedNouns.size') === 0, 'and clicking it again clears it');
 d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
 const cells = [...d.querySelectorAll('#chart-overlay .prep-panel .eg-cell')].map(c => c.textContent.trim());
 ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && cells.includes('sugli') && /Stay apart/.test(d.querySelector('#chart-overlay .prep-panel').textContent), 'Le regole: the 35 joined forms, and what stays apart (con, per, tra)');
+{
+  const rows = [...d.querySelectorAll('#chart-overlay .prep-meanings .mpv-row')];
+  const hook = p => (rows.find(r => r.dataset.prep === p)?.querySelector('.mpv-lit')?.textContent || '');
+  ok(rows.map(r => r.dataset.prep).join(' ') === 'di da a in su', 'What they mean: di, da, a, in, su — di and da side by side');
+  ok(rows.map(r => r.querySelector('.mpv-en').textContent).join('|') === 'of|from|to, at|in|on', '… each with its meaning');
+  ok(/Lady Di/.test(hook('di')) && /da Vinci/.test(hook('da')) && /@/.test(hook('a')) && hook('in') === '' && /sumo/.test(hook('su')),
+     '… and its hook (none for in)');
+}
 d.getElementById('chart-close').click();
 
 // ---- In Ripasso, synced, and a round ends properly ----

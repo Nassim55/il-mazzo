@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IYAgpGUtLMYVASFGEA/jRmi04TfFGL6n/jApKDjoosg=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9/4ZAJelHWutCOPMXhLGTJ9As4bf0yLwmB93mMfgA24=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1921,6 +1921,7 @@
   .mpv-row .mpv-it { font-size: 17px; }
   .mpv-row .mpv-lit { display: block; font-size: 12px; color: var(--ink-faded); opacity: 1; }
   .mpv-row .mpv-lit em { font-family: 'Cormorant Garamond', serif; font-size: 14px; color: var(--ink); }
+  .prep-meanings .prep-mean-foot { margin-top: 8px; }   /* Preposizioni's chart: what each means, the same rows */
 
   /* La mappa: every noun topic at a glance — in the site's own pieces: the theme row's
      dashed rules and eyebrow, the grid's colour key and tiles, the side panels (.endings),
@@ -14121,6 +14122,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The fusion table, for the side panel: rows the article, columns di · a · da · in · su
   const PREP_TABLE = [['il', ['del', 'al', 'dal', 'nel', 'sul']], ['lo', ['dello', 'allo', 'dallo', 'nello', 'sullo']], ["l'", ["dell'", "all'", "dall'", "nell'", "sull'"]],
     ['la', ['della', 'alla', 'dalla', 'nella', 'sulla']], ['i', ['dei', 'ai', 'dai', 'nei', 'sui']], ['gli', ['degli', 'agli', 'dagli', 'negli', 'sugli']], ['le', ['delle', 'alle', 'dalle', 'nelle', 'sulle']]];
+  // What each means, with a hook to remember it by (Nassim's, Nov 30): di and da side by
+  // side, as they're the pair that gets mixed up; in needs none
+  const PREP_MEANINGS = [
+    ['di', 'of', 'Lady Di, Princess of Wales'],
+    ['da', 'from', 'Leonardo <em>da</em> Vinci = Leonardo from Vinci'],
+    ['a', 'to, at', 'from A to B · @ is an <em>a</em>, and it reads ‘at’'],
+    ['in', 'in', ''],
+    ['su', 'on', 'a sumo wrestler sitting on you']
+  ];
 
   const SENTENCE_ORDER = SENTENCE_ITEMS.map(n => n.noun);
   // Words of a sentence and the deck cards they belong to (as in the story), with
@@ -15784,6 +15794,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="eg eg-prep">
           <div></div>${['di', 'a', 'da', 'in', 'su'].map(x => `<div class="eg-class">${x}</div>`).join('')}
           ${PREP_TABLE.map(([art, forms]) => `<div class="eg-person">${art}</div>${forms.map(f => `<div class="eg-cell"><span class="eg-txt">${f}</span></div>`).join('')}`).join('')}
+        </div>
+        <div class="endings-note prep-meanings">
+          <div class="en-label">What they mean</div>
+          ${PREP_MEANINGS.map(([p, en, hook]) => `
+          <div class="mpv-row" data-prep="${p}"><span class="mpv-it">${p}</span> — <span class="mpv-en">${en}</span>${hook ? `<span class="mpv-lit">${hook}</span>` : ''}</div>`).join('')}
+          <p class="prep-mean-foot"><em>Di</em> or <em>da</em>? <em>Di</em> is who it belongs to (Di's); <em>da</em> is where it departs from. With the article each just adds ‘the’: <em>del</em>, of the · <em>dal</em>, from the · <em>al</em>, to the · <em>nel</em>, in the · <em>sul</em>, on the.</p>
         </div>
         <div class="endings-note">
           <div class="en-label">Which article?</div>
@@ -18527,7 +18543,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-11-30T16:25Z';
+  const BUILD = '2026-11-30T17:02Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
