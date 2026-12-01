@@ -15,6 +15,8 @@ const type = text => { const ta = d.getElementById('rcw-input'); ta.value = text
 const go = () => d.getElementById('rcw-go').click();
 const para = p => ev(`RACCONTI[0].paragraphs[${p}]`);
 const nowText = () => { const x = d.querySelector('.rc-para.is-now .rc-p'); return x ? x.textContent : ''; };
+const firstSentence = p => para(p).split(/(?<=[.!?])\s+/)[0];
+const retypeAll = () => { for (let n = 0; d.getElementById('rcw-retype') && n < 20; n++) { d.getElementById('rcw-retype').value = d.querySelector('.rcw-target').textContent.replace(/’/g, "'"); go(); } };
 const tries = () => Object.values(store('mazzo-patterns-v1')).reduce((n, x) => n + (x.t || []).length, 0);
 
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors and no data warnings');
@@ -82,16 +84,16 @@ ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-done') && d.q
 go();
 ok(ev('rcw.p') === 1 && /^Every morning/.test(nowText()) && prova().cur === 1, 'Avanti: the next paragraph');
 
-// Sbircia: a peek at the Italian, and then it isn't scored
-const peek = d.getElementById('rcw-peek'), before = tries();
-peek.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
-const peeking = nowText(), peekLang = d.querySelector('.rc-para.is-now .rc-p').lang, peekCls = d.querySelector('.rc-para.is-now').classList.contains('is-peek');
-peek.dispatchEvent(new w.Event('pointerup', { bubbles: true }));
-ok(/^Ogni mattina prendo il treno/.test(peeking) && peekLang === 'it' && peekCls && /^Every morning/.test(nowText()) && d.querySelector('.rc-para.is-now .rc-p').lang === 'en'
-   && !d.querySelector('.rc-para.is-peek'), 'Sbircia: the paragraph on the page in Italian while you hold it, the English again when you let go');
-type(para(1)); go();
-ok(/with help, so not clean/.test(status()) && prova().paras[1].ok === 0 && prova().paras[1].help === 1 && tries() === before,
-   'right, but with a peek: not clean, and no pattern scored');
+// No Sbircia, First letters or Salta (Dec 2026, Nassim: clutter — any paragraph can be chosen, so there's nothing to skip)
+ok(!d.getElementById('rcw-peek') && !d.getElementById('rcw-letters') && !d.getElementById('rcw-skip') && !d.querySelector('.rcw-hints')
+   && !/Sbircia|First letters|Salta/.test(strip().textContent), 'the strip: just where you are, the box and Controlla — no Sbircia, First letters or Salta');
+// Only the first sentence: the rest missed, each typed again
+type(firstSentence(1)); go();
+const of1 = prova().paras[1].of;
+ok(of1 > 2 && status() === `1 of ${of1} sentences right` && prova().paras[1].ok === 0 && !d.getElementById('rcw-mine'),
+   'only the first sentence written: the rest missed — and no “mine was right too” for a sentence not written at all');
+retypeAll();
+ok(!d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →', 'each missed sentence typed again, then on');
 go();
 
 // A slip: explained, with its pattern; the missed sentence typed again
@@ -133,9 +135,8 @@ ok(store('mazzo-patterns-v1')['tempo-fare'].t.slice(-1)[0][1] === 1 && !d.getEle
    '“Mine was right too”: that sentence counts as right — and its pattern try with it');
 go();
 
-// Salta
-d.getElementById('rcw-skip').click();
-ok(/Skipped/.test(status()) && prova().paras[4].skip === 1 && prova().paras[4].ok === 0 && /Faccio colazione/.test(d.querySelector('.rcw-marked').textContent), 'Salta: the Italian, counted as not clean');
+type(firstSentence(4)); go(); retypeAll();
+ok(prova().paras[4].ok === 0 && !prova().paras[4].skip && !('help' in prova().paras[4]), 'another slip: not clean, and nothing kept about help or skipping');
 go();
 
 // Back to Italian and back: your place, both ways
@@ -208,7 +209,7 @@ ok(prova().n === 2 && ev('rcw.p') === 0 && Object.keys(prova().paras).length ===
 
 // a finished full prova: its score against the last one
 ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-racconti-write-v1')), rec = all.fontanella, pr = rec.prove[rec.cur];
-  for (const p of rcwText(RACCONTI[0]).slice(0, -1)) pr.paras[p] = { ok: 1, help: 0, r: 1, of: 1, m: [], slips: [], at: 1 };
+  for (const p of rcwText(RACCONTI[0]).slice(0, -1)) pr.paras[p] = { ok: 1, r: 1, of: 1, m: [], slips: [], at: 1 };
   localStorage.setItem('mazzo-racconti-write-v1', JSON.stringify(all)); rcw.p = 57; renderRaccontoReader(); })()`);
 type(para(57)); go(); go();
 ok(/Prova 2 · finished/.test(strip().textContent) && /57 of 57 paragraphs clean/.test(strip().textContent), 'the end of a prova: 57 of 57 clean');
