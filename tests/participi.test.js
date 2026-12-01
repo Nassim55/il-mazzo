@@ -56,7 +56,7 @@ const r = play(['prendere-pp', 'andare-pp', 'scrivere-pp', 'parlare-pp', 'uscire
   { 'prendere-pp': 'ho prenduto', 'andare-pp': 'ho andato', 'scrivere-pp': 'scritto', 'parlare-pp': 'ho parlato', 'uscire-pp': 'sono uscita', 'piacere-pp': 'mi e piaciuto' });
 ok(r['prendere-pp'].prompt === "I've taken" && r['prendere-pp'].hint === 'prendere', "the card: I've taken, with prendere beneath");
 ok(!r['prendere-pp'].right && /Prendere’s participle is irregular: preso — the -so family/.test(r['prendere-pp'].fb), 'ho prenduto: wrong — the participle is irregular, the -so family');
-ok(!r['andare-pp'].right && /Andare takes essere, not avere: sono andato/.test(r['andare-pp'].fb), 'ho andato: wrong — andare takes essere');
+ok(!r['andare-pp'].right && /Andare takes essere, not avere — it’s a verb of moving somewhere: sono andato/.test(r['andare-pp'].fb), 'ho andato: wrong — andare takes essere, and why');
 ok(!r['scrivere-pp'].right && /Don't forget the helper: ho scritto/.test(r['scrivere-pp'].fb), 'scritto alone: the helper is missing');
 ok(r['parlare-pp'].right && /Regular: -are → -ato/.test(r['parlare-pp'].fb), 'ho parlato: right, and the note says why');
 ok(r['uscire-pp'].right && r['piacere-pp'].right, 'sono uscita (the feminine) and mi e piaciuto (no accent) are right');
@@ -64,6 +64,29 @@ const why = (inf, guess) => ev(`(() => { const c = cardsForItem(PP_ITEMS.find(n 
 ok(/Parlare takes avere: ho parlato/.test(why('parlare', 'sono parlato')), 'sono parlato: parlare takes avere');
 ok(/the ending agrees with the subject: for io, andato or andata/.test(why('andare', 'sono andati')), 'sono andati: the ending agrees — for io, andato or andata');
 ok(why('vivere', 'sono vissuto') === 'RIGHT' && why('vivere', 'ho vissuto') === 'RIGHT', 'vivere takes either helper');
+
+// ---- The patterns (Dec 2026): the cards English gets wrong, each with why and examples across verbs ----
+ok(ev("PP_ITEMS.filter(n => n.pp.essere).every(n => PP_PATTERN_OF[n.inf])"), 'every essere card belongs to a pattern');
+ok(ev("PP_PATTERNS.map(p => p.key).join()") === 'backwards,motion,state,things,reflexive,both,modals,meaning', 'eight patterns: backwards, going and coming, being and becoming, things, -si, done or happening, modals, a new meaning');
+ok(ev("PP_PATTERNS.every(p => p.eg.length >= 4 && p.eg.every(([v, it]) => /\\[(?:(?:mi|ti|si|ci|vi) )?(?:ho|hai|ha|abbiamo|avete|hanno|sono|sei|è|siamo|siete) \\S+\\]/.test(it)))"),
+   'each has four examples or more, the helper + participle marked in each');
+const mancare = item('mancare'), plain = s => s.replace(/<[^>]+>/g, '');
+ok(/The pattern · it works backwards/.test(plain(mancare.note)) && /Marco mi è mancato, Marco was missing to me/.test(plain(mancare.note)), 'mancare: the pattern says why — the thing is the subject, you are mi');
+ok(/Ho mancato is missing a target/.test(plain(mancare.note)) && /ho perso il treno/.test(plain(mancare.note)), 'and what ho mancato is: missing a target; a train is perso');
+const egs = inf => ev(`[...new DOMParser().parseFromString(PP_ITEMS.find(n => n.inf === ${JSON.stringify(inf)}).note, 'text/html').querySelectorAll('.pp-eg li')].map(li => li.querySelector('.pp-eg-it').textContent)`);
+ok(egs('mancare').join(' | ') === 'mi è mancato Marco | mi è mancata Roma | mi sono mancati i miei amici | mi è piaciuta la pizza', `four examples, its own first, then another verb: ${egs('mancare').join(' | ')}`);
+ok(egs('finire').slice(0, 2).join() === 'ho finito il libro,la festa è finita',
+   'done or happening: ho finito il libro beside la festa è finita');
+ok(/The pattern · going and coming/.test(plain(item('correre').note)) && egs('correre').slice(0, 2).join() === 'sono corso a casa,ho corso per un’ora', 'an avere card can have a pattern too: ho corso, but sono corso a casa');
+ok(!/The pattern/.test(item('prendere').note) && !/The pattern/.test(item('parlare').note), 'the plain avere verbs have none');
+ok(/Mancare takes essere, not avere — it works backwards: mi è mancato/.test(why('mancare', 'ho mancato')), 'ho mancato: wrong — it works backwards');
+ok(/Don't forget mi — it works backwards: mi è mancato/.test(why('mancare', 'è mancato')) && /Don't forget mi/.test(why('sedere', 'sono seduto')), 'è mancato: the mi is missing — sono seduto too');
+ok(/Riuscire takes essere, not avere — it’s ri- \+ uscire/.test(why('riuscire', 'ho riuscito')), 'riuscire: ri- + uscire, so its helper');
+d.getElementById('rules-btn').click();
+const rules = [...d.querySelectorAll('#chart-overlay .pp-chart-pattern')];
+ok(rules.length === 8 && /siamo andati al mare/.test(rules[1].textContent) && /la festa è finita/.test(rules[5].textContent) && rules.every(r => r.querySelectorAll('.mpv-row').length >= 4),
+   'Le regole: every pattern with its why and examples');
+d.getElementById('chart-close').click();
 
 // ---- English → the other way ----
 ok(ev("(() => { direction = 'it-en'; const c = cardsForItem(PP_ITEMS.find(n => n.inf === 'prendere'))[0]; const r = ['I took', 'I have taken', \"I've taken\", 'took'].map(g => checkCard(g, c, true).correct); direction = 'en-it'; return r.every(Boolean); })()"),
@@ -91,7 +114,7 @@ const cwhy = (inf, p, g) => ev(`(() => { const c = cardsForItem(PP_ITEMS.find(n 
 ok(/For noi, the helper is abbiamo: abbiamo preso/.test(cwhy('prendere', 'noi', 'ho preso')) && /For noi, the helper is siamo/.test(cwhy('andare', 'noi', 'sono andati')), "another person's helper: for noi, abbiamo — siamo");
 ok(/for noi, andati or andate/.test(cwhy('andare', 'noi', 'siamo andato')) && /With avere the participle stays as it is: abbiamo preso/.test(cwhy('prendere', 'noi', 'abbiamo presi')),
    'the agreement: with essere, andati or andate for noi; with avere, no agreement (abbiamo preso)');
-ok(/takes essere, not avere: siamo andati/.test(cwhy('andare', 'noi', 'abbiamo andati')) && /participle is irregular: preso/.test(cwhy('prendere', 'loro', 'hanno prenduti')), 'and, as before, the helper and the irregular participle');
+ok(/takes essere, not avere — it’s a verb of moving somewhere: siamo andati/.test(cwhy('andare', 'noi', 'abbiamo andati')) && /participle is irregular: preso/.test(cwhy('prendere', 'loro', 'hanno prenduti')), 'and, as before, the helper and the irregular participle');
 saveP = ev("saveVerbPersons('participi', ['noi', 'loro']); selectedNouns = new Set(['andare-pp', 'prendere-pp', 'sembrare-pp']); capValue = ''; updateReadout(); startGame(); deck.map(c => c.key).join()");
 ok(saveP.split(',').length === 5 && saveP.includes('andare-pp|noi,andare-pp|loro') && saveP.includes('prendere-pp|noi,prendere-pp|loro') && saveP.includes('sembrare-pp'),
    `just the persons chosen, each verb's together and in order; è sembrato its one card (${saveP})`);

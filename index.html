@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pTakcFNGPZYGWfGxDpz7ClM4VNBYwty03DzLbqFbkyA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+fpaB06+qkg0QyPlXpfjAe2Mtza9H5szcJDgefCxeoU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2045,6 +2045,17 @@
   .card .feedback .assoc { display: flex; flex-wrap: wrap; justify-content: center; margin: 12px 0 0; padding: 0; border: 0; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
   .card .feedback .retype-hint { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }   /* read out; shown as the card's footer */
   .card .feedback .said-aloud { font-size: 10.5px; color: var(--ink-soft); }
+  /* Participi: the pattern behind a card (Dec 2026) — its name, why, and four examples with the helper + participle in bold */
+  .card .feedback .pp-pattern { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed rgba(28, 22, 17, 0.14); }
+  .card .feedback .pp-pattern-name { margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+  .card .feedback .pp-pattern-why { margin: 0 0 8px; }
+  .card .feedback .pp-eg { display: inline-block; margin: 0; padding: 0; list-style: none; text-align: left; }
+  .card .feedback .pp-eg li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; padding: 2px 0; }
+  .card .feedback .pp-eg-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; line-height: 1.35; color: var(--ink); }
+  .card .feedback .pp-eg-it strong { margin: 0; font-family: inherit; font-size: inherit; font-style: inherit; font-weight: 700; color: var(--ink); }
+  .card .feedback .pp-eg-en { font-size: 13.5px; color: var(--ink-faded); }
+  .pp-chart-pattern .mpv-it { font-weight: 400; }
+  .pp-chart-pattern .mpv-it strong { font-weight: 700; }
   .card .feedback .sent-diff { max-width: 34em; margin: 12px auto 0; font-family: 'DM Sans', sans-serif; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); text-align: left; }
   @media (max-width: 600px) {
     .container[data-view="game"] .card:has(> .feedback:not(.hidden)) { padding: 52px 18px 64px; }   /* above the round's own phone padding */
@@ -8582,13 +8593,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['cercare', 'looked for', 'looked for', { en: [['tried', 'tried']] }], ['provare', 'tried', 'tried'], ['amare', 'loved', 'loved'],
     ['ricordare', 'remembered', 'remembered', { en: [['reminded', 'reminded']] }], ['comprare', 'bought', 'bought'], ['usare', 'used', 'used'],
     ['ascoltare', 'listened', 'listened'], ['mangiare', 'ate', 'eaten'],
-    ['cambiare', 'changed', 'changed', { alts: ['sono cambiato', 'sono cambiata'], note: 'Something you changed takes <em>avere</em> (<em>ho cambiato casa</em>); changing yourself, <em>essere</em> (<em>sono cambiato</em>) — both answer <em>I’ve changed</em>.' }],
+    ['cambiare', 'changed', 'changed', { alts: ['sono cambiato', 'sono cambiata'], note: 'Both answer <em>I’ve changed</em> here.' }],
     ['studiare', 'studied', 'studied'], ['tornare', 'came back', 'come back', { en: [['returned', 'returned']] }],
     ['domandare', 'asked (a question)', 'asked (a question)'], ['preparare', 'prepared', 'prepared'], ['pagare', 'paid', 'paid'],
-    ['iniziare', 'started', 'started', { note: 'A thing that starts by itself takes <em>essere</em>: <em>il film è iniziato</em>.' }],
+    ['iniziare', 'started', 'started'],
     ['mostrare', 'showed', 'shown'], ['abitare', 'lived (there)', 'lived (there)'],
-    ['cominciare', 'began', 'begun', { note: 'A thing that begins by itself takes <em>essere</em>: <em>la lezione è cominciata</em>.' }],
-    ['mandare', 'sent', 'sent'], ['continuare', 'continued', 'continued', { note: 'A thing that goes on by itself can take <em>essere</em>: <em>la pioggia è continuata</em>.' }],
+    ['cominciare', 'began', 'begun'],
+    ['mandare', 'sent', 'sent'], ['continuare', 'continued', 'continued'],
     ['entrare', 'went in', 'gone in', { en: [['entered', 'entered'], ['came in', 'come in']] }], ['spiegare', 'explained', 'explained'],
     ['cantare', 'sang', 'sung'], ['imparare', 'learnt', 'learnt', { en: [['learned', 'learned']] }], ['aiutare', 'helped', 'helped'],
     ['credere', 'believed', 'believed'], ['ricevere', 'received', 'received'], ['vendere', 'sold', 'sold'], ['ripetere', 'repeated', 'repeated'],
@@ -8596,14 +8607,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['partire', 'set off', 'set off', { en: [['left', 'left'], ['departed', 'departed']] }], ['seguire', 'followed', 'followed'],
     ['servire', 'was needed', 'been needed', { s: 'it', en: [['was useful', 'been useful']], note: 'Useful to someone: <em>mi è servito</em>, it was useful to me. Serving takes <em>avere</em>: <em>ho servito il pranzo</em>.' }],
     ['capire', 'understood', 'understood'],
-    ['finire', 'finished', 'finished', { note: 'A thing that ends takes <em>essere</em>: <em>la lezione è finita</em>.' }],
+    ['finire', 'finished', 'finished'],
     ['preferire', 'preferred', 'preferred'], ['pulire', 'cleaned', 'cleaned'], ['costruire', 'built', 'built'], ['diventare', 'became', 'become'],
     ['passare', 'spent (time)', 'spent (time)', { en: [['passed', 'passed']], note: 'Passing by takes <em>essere</em>: <em>sono passato da te</em>, I came by yours.' }],
     ['sperare', 'hoped', 'hoped'], ['presentare', 'introduced (someone)', 'introduced (someone)', { en: [['presented', 'presented']] }],
     ['dimenticare', 'forgot', 'forgotten'], ['considerare', 'considered', 'considered'], ['accettare', 'accepted', 'accepted'],
     ['desiderare', 'wished for', 'wished for', { en: [['desired', 'desired'], ['wanted', 'wanted']] }], ['incontrare', 'met', 'met'],
     ['tirare', 'pulled', 'pulled', { en: [['threw', 'thrown']] }],
-    ['mancare', 'missed it', 'missed it', { x: 'mi è mancato', alts: ['mi è mancata'], en: [['missed him', 'missed him']], note: 'Like <em>piacere</em>, it works backwards — what you missed is the subject: <em>mi è mancato</em>, it was lacking to me.' }],
+    ['mancare', 'missed it', 'missed it', { x: 'mi è mancato', alts: ['mi è mancata'], en: [['missed him', 'missed him']], note: '<em>Ho mancato</em> is missing a target: <em>ho mancato il bersaglio</em>. A train you missed is <em>perso</em>: <em>ho perso il treno</em>.' }],
     ['giocare', 'played (a game)', 'played (a game)'], ['accompagnare', 'accompanied', 'accompanied'], ['guidare', 'drove', 'driven'],
     ['immaginare', 'imagined', 'imagined'], ['indicare', 'pointed out', 'pointed out', { en: [['indicated', 'indicated']] }],
     ['saltare', 'jumped', 'jumped', { en: [['skipped', 'skipped']] }], ['camminare', 'walked', 'walked'], ['suonare', 'played (music)', 'played (music)', { en: [['rang', 'rung']] }],
@@ -8615,7 +8626,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['cucinare', 'cooked', 'cooked'], ['affermare', 'stated', 'stated', { en: [['affirmed', 'affirmed']] }],
     ['salutare', 'greeted', 'greeted', { en: [['said goodbye', 'said goodbye'], ['said hello', 'said hello']] }],
     ['vivere', 'lived', 'lived', { alts: ['sono vissuto', 'sono vissuta'], note: 'Both helpers are right: <em>ho vissuto a Roma</em>, <em>sono vissuto a Roma</em>.' }],
-    ['correre', 'ran', 'run', { note: 'Running somewhere takes <em>essere</em>: <em>sono corso a casa</em>.' }],
+    ['correre', 'ran', 'run'],
     ['perdere', 'lost', 'lost', { en: [['missed', 'missed']], note: '<em>Perduto</em> is right too, but older and rarer.' }],
     ['ridere', 'laughed', 'laughed'], ['cadere', 'fell', 'fallen'], ['godere', 'enjoyed', 'enjoyed'], ['battere', 'beat', 'beaten'],
     ['offrire', 'offered', 'offered'], ['aprire', 'opened', 'opened'], ['coprire', 'covered', 'covered'], ['soffrire', 'suffered', 'suffered'],
@@ -8623,7 +8634,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['garantire', 'guaranteed', 'guaranteed'], ['suggerire', 'suggested', 'suggested'], ['sostituire', 'replaced', 'replaced', { en: [['substituted', 'substituted']] }],
     ['vedere', 'saw', 'seen', { note: '<em>Veduto</em> is right too, but rare.' }], ['sembrare', 'seemed', 'seemed', { s: 'it' }],
     ['prendere', 'took', 'taken'], ['mettere', 'put', 'put'],
-    ['conoscere', 'got to know', 'got to know', { en: [['met', 'met'], ['knew', 'known']], note: 'In the past, <em>conoscere</em> is meeting someone for the first time: <em>ho conosciuto Marco a Roma</em>.' }],
+    ['conoscere', 'got to know', 'got to know', { en: [['met', 'met'], ['knew', 'known']] }],
     ['chiedere', 'asked for', 'asked for', { en: [['asked', 'asked']] }], ['restare', 'stayed', 'stayed', { en: [['remained', 'remained']] }],
     ['scusare', 'excused', 'excused', { en: [['forgave', 'forgiven']] }], ['trattare', 'treated', 'treated', { en: [['dealt with', 'dealt with']] }],
     ['pregare', 'prayed', 'prayed', { en: [['begged', 'begged']] }], ['significare', 'meant', 'meant', { s: 'it' }],
@@ -8650,7 +8661,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['adorare', 'adored', 'adored'], ['affrontare', 'faced', 'faced', { en: [['tackled', 'tackled']] }], ['giurare', 'swore', 'sworn'],
     ['puntare', 'aimed', 'aimed'], ['piangere', 'cried', 'cried'],
     ['preoccupare', 'worried (someone)', 'worried (someone)', { note: 'Being worried is <em>preoccuparsi</em>, with <em>essere</em>: <em>mi sono preoccupato</em>.' }],
-    ['crescere', 'grew up', 'grown up', { en: [['grew', 'grown']], note: 'Bringing someone up takes <em>avere</em>: <em>ho cresciuto due figli</em>.' }],
+    ['crescere', 'grew up', 'grown up', { en: [['grew', 'grown']] }],
     ['risolvere', 'solved', 'solved', { en: [['resolved', 'resolved']] }], ['riconoscere', 'recognised', 'recognised', { en: [['recognized', 'recognized']] }],
     ['aggiungere', 'added', 'added'], ['gestire', 'managed (a business)', 'managed (a business)', { en: [['ran', 'run']] }], ['proteggere', 'protected', 'protected'],
     ['nascondere', 'hid', 'hidden', { alts: ['mi sono nascosto', 'mi sono nascosta'] }],
@@ -8666,27 +8677,27 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['buttare', 'threw away', 'thrown away', { en: [['threw', 'thrown']] }], ['scherzare', 'joked', 'joked'],
     ['comprendere', 'comprehended', 'comprehended', { en: [['understood', 'understood'], ['included', 'included']] }],
     ['promettere', 'promised', 'promised'], ['colpire', 'hit', 'hit', { en: [['struck', 'struck']] }],
-    ['aumentare', 'increased', 'increased', { note: 'A thing that goes up takes <em>essere</em>: <em>il prezzo è aumentato</em>.' }],
+    ['aumentare', 'increased', 'increased'],
     ['confermare', 'confirmed', 'confirmed'], ['apprezzare', 'appreciated', 'appreciated'], ['assicurare', 'assured', 'assured', { en: [['insured', 'insured']] }],
     ['rompere', 'broke', 'broken'], ['attaccare', 'attacked', 'attacked', { en: [['stuck', 'stuck']] }], ['votare', 'voted', 'voted'],
     ['respirare', 'breathed', 'breathed'],
     ['nascere', 'was born', 'been born', { prompt: 'I was born', accept: ['I was born', 'was born'] }],
     ['distruggere', 'destroyed', 'destroyed'], ['notare', 'noticed', 'noticed'], ['rischiare', 'risked', 'risked'], ['guadagnare', 'earned', 'earned'],
-    ['volare', 'flew', 'flown', { alts: ['sono volato', 'sono volata'], note: 'Both helpers are heard: <em>ho volato</em>, <em>sono volato a Londra</em>.' }],
-    ['migliorare', 'improved', 'improved', { alts: ['sono migliorato', 'sono migliorata'], note: 'Something you improved takes <em>avere</em> (<em>ho migliorato il mio italiano</em>); getting better yourself, <em>essere</em> (<em>sono migliorato</em>).' }],
+    ['volare', 'flew', 'flown', { alts: ['sono volato', 'sono volata'], note: 'Both answer <em>I’ve flown</em> here.' }],
+    ['migliorare', 'improved', 'improved', { alts: ['sono migliorato', 'sono migliorata'], note: 'Both answer <em>I’ve improved</em> here.' }],
     ['assumere', 'hired', 'hired', { en: [['took on', 'taken on']] }], ['rispettare', 'respected', 'respected'],
     ['riferire', 'reported', 'reported', { en: [['passed on', 'passed on']] }], ['scommettere', 'bet', 'bet'], ['agire', 'acted', 'acted'],
     ['procedere', 'proceeded', 'proceeded', { en: [['went ahead', 'gone ahead']] }],
     // the irregular verbs
     ['essere', 'was', 'been', { en: [['was (well)', 'been (well)'], ['stayed', 'stayed']] }],
     ['avere', 'had', 'had'], ['fare', 'did', 'done', { en: [['made', 'made']] }],
-    ['potere', 'could', 'been able (to)', { note: 'Before a verb taking <em>essere</em>, <em>essere</em> is the careful choice: <em>sono potuto venire</em> — though <em>ho potuto</em> is heard too.' }],
+    ['potere', 'could', 'been able (to)'],
     ['stare', 'was (well)', 'been (well)', { en: [['was', 'been'], ['stayed', 'stayed']], note: '<em>Essere</em> borrows this participle, so <em>sono stato</em> is both I’ve been and I’ve stayed.' }],
     ['dire', 'said', 'said', { en: [['told', 'told']] }], ['andare', 'went', 'gone'], ['volere', 'wanted', 'wanted'],
-    ['sapere', 'knew', 'known', { en: [['found out', 'found out']], note: 'In the past, <em>sapere</em> is often finding out: <em>l’ho saputo ieri</em>, I found out yesterday.' }],
-    ['dovere', 'had to', 'had to', { note: 'Before a verb taking <em>essere</em>, <em>essere</em> is the careful choice: <em>sono dovuto partire</em> — though <em>ho dovuto</em> is heard too.' }],
+    ['sapere', 'knew', 'known', { en: [['found out', 'found out']] }],
+    ['dovere', 'had to', 'had to'],
     ['venire', 'came', 'come'], ['dare', 'gave', 'given'],
-    ['piacere', 'liked it', 'liked it', { x: 'mi è piaciuto', alts: ['mi è piaciuta'], note: 'It works backwards: the thing liked is the subject, so the ending agrees with it — <em>mi è piaciuto il film</em>, <em>mi è piaciuta la pizza</em>.' }],
+    ['piacere', 'liked it', 'liked it', { x: 'mi è piaciuto', alts: ['mi è piaciuta'], note: 'Turn it round and you’re the subject: <em>sono piaciuto ai suoi genitori</em>, her parents liked me.' }],
     ['riuscire', 'managed (to)', 'managed (to)', { en: [['succeeded', 'succeeded']] }], ['uscire', 'went out', 'gone out'],
     ['tenere', 'held', 'held', { en: [['kept', 'kept']] }], ['rimanere', 'remained', 'remained', { en: [['stayed', 'stayed']] }],
     ['parere', 'seemed to me', 'seemed to me', { s: 'it', x: 'mi è parso', alts: ['mi è parsa'] }],
@@ -8700,7 +8711,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['porre', 'placed', 'placed', { en: [['posed', 'posed'], ['put', 'put']] }], ['togliere', 'took off', 'taken off', { en: [['removed', 'removed']] }],
     ['raccogliere', 'picked up', 'picked up', { en: [['gathered', 'gathered']] }], ['ridurre', 'reduced', 'reduced'],
     ['appartenere', 'belonged', 'belonged', { s: 'it', alts: ['ha appartenuto'] }],
-    ['dispiacere', 'was sorry', 'been sorry', { x: 'mi è dispiaciuto', fem: false, prompt: 'I was sorry', accept: ['I was sorry', 'I have been sorry', 'was sorry'], note: 'It works backwards, like <em>piacere</em>: <em>mi è dispiaciuto</em>, it displeased me.' }],
+    ['dispiacere', 'was sorry', 'been sorry', { x: 'mi è dispiaciuto', fem: false, prompt: 'I was sorry', accept: ['I was sorry', 'I have been sorry', 'was sorry'], note: 'The past of <em>mi dispiace</em>, I’m sorry: <em>mi è dispiaciuto non vederti</em>, I was sorry not to see you.' }],
     ['possedere', 'owned', 'owned', { en: [['possessed', 'possessed']] }], ['condurre', 'led', 'led', { en: [['conducted', 'conducted']] }],
     ['intervenire', 'intervened', 'intervened'], ['imporre', 'imposed', 'imposed'], ['disporre', 'arranged', 'arranged'],
     ['provenire', 'came from', 'come from', { s: 'it' }],
@@ -8711,7 +8722,94 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['divenire', 'became (formal)', 'become (formal)'], ['supporre', 'supposed', 'supposed'],
     ['cogliere', 'picked', 'picked', { en: [['seized', 'seized'], ['caught', 'caught']] }]
   ];
-  const PP_REGULAR = inf => inf.replace(/are$/, 'ato').replace(/ere$/, 'uto').replace(/ire$/, 'ito');
+  // The patterns behind the cards English gets wrong (Dec 2026, Nassim: "I need to see patterns in order to learn"):
+  // why the helper is what it is, and examples across verbs. Each card in one (its own verb's examples first, then
+  // others, four in all, on the card's back — ppPatternHTML); all of them in Le regole. Examples: [verb, Italian with
+  // the [helper + participle] in brackets, English]. because: the why line's reason (participioWhy), becauseFor per verb.
+  const PP_PATTERNS = [
+    { key: 'backwards', name: 'it works backwards', because: 'it works backwards',
+      why: 'Italian turns these round: the thing is the subject and you are <em>mi</em>, to me — <em>Marco mi è mancato</em>, Marco was missing to me. So the helper is <em>essere</em>, and the ending agrees with the thing, not with you.',
+      verbs: ['piacere', 'mancare', 'dispiacere', 'servire', 'parere', 'convenire'],
+      eg: [['mancare', '[mi è mancato] Marco', 'I missed Marco'], ['mancare', '[mi è mancata] Roma', 'I missed Rome'],
+           ['mancare', '[mi sono mancati] i miei amici', 'I missed my friends'], ['piacere', '[mi è piaciuta] la pizza', 'I liked the pizza'],
+           ['piacere', '[mi è piaciuto] il film', 'I liked the film'], ['piacere', '[ti sono piaciute] le foto?', 'did you like the photos?'],
+           ['dispiacere', '[mi è dispiaciuto] partire', 'I was sorry to leave'], ['servire', 'la tua mappa [mi è servita]', 'your map came in useful'],
+           ['parere', '[mi è parso] strano', 'it seemed odd to me'], ['convenire', '[ci è convenuto] aspettare', 'it was better for us to wait']] },
+    { key: 'motion', name: 'going and coming', because: 'it’s a verb of moving somewhere',
+      becauseFor: { riuscire: 'it’s <em>ri-</em> + <em>uscire</em>, and keeps its helper', intervenire: 'it’s built on <em>venire</em>, and keeps its helper', apparire: 'it’s coming into view' },
+      why: 'Moving from one place to another takes <em>essere</em> — as English once did: <em>the hour is come</em>, and still <em>she is gone</em>. The ending agrees with whoever went. With no place to go to, moving is an activity and takes <em>avere</em>: <em>ho camminato</em>, <em>ho viaggiato</em>.',
+      verbs: ['andare', 'venire', 'arrivare', 'partire', 'tornare', 'ritornare', 'entrare', 'uscire', 'scappare', 'cadere', 'salire', 'scendere', 'riuscire', 'intervenire', 'apparire', 'correre', 'volare'],
+      eg: [['andare', '[sono andato] a Roma', 'I went to Rome'], ['andare', '[siamo andati] al mare', 'we went to the seaside'],
+           ['arrivare', '[è arrivata] ieri', 'she arrived yesterday'], ['partire', '[siamo partiti] alle otto', 'we set off at eight'],
+           ['uscire', 'le ragazze [sono uscite]', 'the girls have gone out'], ['venire', '[sei venuto] in treno?', 'did you come by train?'],
+           ['tornare', '[sono tornata] a casa', 'I came back home (f.)'], ['cadere', '[è caduto] dalla bici', 'he fell off his bike'],
+           ['entrare', '[è entrato] senza bussare', 'he came in without knocking'], ['salire', '[sono salita] sul treno', 'I got on the train (f.)'],
+           ['scendere', '[siamo scesi] dal treno', 'we got off the train'], ['scappare', 'il gatto [è scappato]', 'the cat has run away'],
+           ['ritornare', '[sono ritornati] a Napoli', 'they’ve gone back to Naples'], ['riuscire', '[sono riuscito] a finire', 'I managed to finish'],
+           ['intervenire', '[è intervenuta] la polizia', 'the police stepped in'], ['apparire', '[è apparso] all’improvviso', 'he appeared out of nowhere'],
+           ['correre', '[sono corso] a casa', 'I ran home'], ['correre', '[ho corso] per un’ora', 'I ran for an hour'],
+           ['volare', '[sono volato] a Londra', 'I flew to London'], ['volare', '[ho volato] per la prima volta', 'I flew for the first time']] },
+    { key: 'state', name: 'being, staying, becoming', because: 'it says what you are or become, not what you do',
+      why: 'Being, staying and becoming — and being born and dying — take <em>essere</em>: they say what you are or become, and you can’t do them to anything. The ending agrees.',
+      verbs: ['essere', 'stare', 'restare', 'rimanere', 'diventare', 'divenire', 'nascere', 'morire'],
+      eg: [['essere', '[sono stato] a Parigi', 'I’ve been to Paris'], ['essere', '[siamo stati] fortunati', 'we’ve been lucky'],
+           ['stare', '[sono stata] male', 'I’ve been ill (f.)'], ['restare', '[sono restato] a casa', 'I stayed at home'],
+           ['rimanere', '[è rimasta] a cena', 'she stayed for dinner'], ['diventare', '[è diventato] medico', 'he’s become a doctor'],
+           ['nascere', '[sono nata] a Londra', 'I was born in London (f.)'], ['morire', '[è morto] nel 1990', 'he died in 1990'],
+           ['divenire', '[è divenuto] famoso', 'he became famous']] },
+    { key: 'things', name: 'said of things', because: 'the thing is the subject',
+      why: 'What a thing cost, seemed or was worth: the thing is the subject, so <em>essere</em>, and the ending agrees with the thing.',
+      verbs: ['costare', 'sembrare', 'esistere', 'dipendere', 'appartenere', 'valere', 'provenire'],
+      eg: [['costare', 'il biglietto [è costato] dieci euro', 'the ticket cost ten euros'], ['costare', 'la cena [è costata] poco', 'dinner didn’t cost much'],
+           ['sembrare', '[è sembrato] facile', 'it seemed easy'], ['sembrare', 'la strada mi [è sembrata] lunga', 'the road seemed long to me'],
+           ['valere', 'ne [è valsa] la pena', 'it was worth it'], ['dipendere', '[è dipeso] dal tempo', 'it depended on the weather'],
+           ['esistere', 'Re Artù [è esistito] davvero?', 'did King Arthur really exist?'], ['appartenere', 'la casa [è appartenuta] a mio nonno', 'the house belonged to my grandfather']] },
+    { key: 'reflexive', name: 'done to yourself', because: 'done to yourself, it takes <em>-si</em>',
+      why: 'Done to yourself, a verb takes <em>-si</em> and <em>essere</em>: <em>alzare</em>, to raise → <em>alzarsi</em>, to get up → <em>mi sono alzato</em>. The ending agrees. Done to something else, it keeps <em>avere</em>.',
+      verbs: ['alzare', 'svegliare', 'vestire', 'lavare', 'sposare', 'sbagliare', 'fermare', 'preoccupare', 'muovere', 'sedere', 'nascondere'],
+      eg: [['alzare', '[mi sono alzato] alle sette', 'I got up at seven'], ['alzare', '[ho alzato] la mano', 'I raised my hand'],
+           ['svegliare', '[mi sono svegliata] tardi', 'I woke up late (f.)'], ['svegliare', '[ho svegliato] i bambini', 'I woke the children up'],
+           ['vestire', '[si è vestita] in fretta', 'she got dressed in a hurry'], ['lavare', '[mi sono lavato] le mani', 'I washed my hands'],
+           ['lavare', '[ho lavato] la macchina', 'I washed the car'], ['sposare', '[ci siamo sposati] a maggio', 'we got married in May'],
+           ['sposare', '[ha sposato] Giulia', 'he married Giulia'], ['sbagliare', '[ti sei sbagliato]', 'you were mistaken'],
+           ['fermare', '[mi sono fermato] al bar', 'I stopped at the bar'], ['fermare', '[ho fermato] un taxi', 'I stopped a taxi'],
+           ['preoccupare', '[mi sono preoccupata]', 'I got worried (f.)'], ['muovere', 'non [ti sei mosso]', 'you didn’t move'],
+           ['sedere', '[ci siamo seduti]', 'we sat down'], ['nascondere', '[mi sono nascosto] dietro la porta', 'I hid behind the door'],
+           ['nascondere', '[ho nascosto] le chiavi', 'I’ve hidden the keys']] },
+    { key: 'both', name: 'done, or just happening', because: 'here it just happens',
+      why: '<em>Avere</em> when someone does it, <em>essere</em> when it just happens — to a thing, or to you. Ask: did someone do it, or did it happen?',
+      verbs: ['finire', 'iniziare', 'cominciare', 'continuare', 'cambiare', 'migliorare', 'aumentare', 'passare', 'crescere'],
+      eg: [['finire', '[ho finito] il libro', 'I’ve finished the book'], ['finire', 'la festa [è finita]', 'the party’s over'],
+           ['iniziare', '[ho iniziato] un corso', 'I’ve started a course'], ['iniziare', 'il film [è iniziato]', 'the film has started'],
+           ['cominciare', '[ho cominciato] a leggere', 'I’ve begun to read'], ['cominciare', 'la lezione [è cominciata]', 'the lesson has begun'],
+           ['continuare', '[ho continuato] a lavorare', 'I carried on working'], ['continuare', 'la pioggia [è continuata]', 'the rain went on'],
+           ['cambiare', '[ho cambiato] casa', 'I’ve moved house'], ['cambiare', '[sono cambiato] molto', 'I’ve changed a lot'],
+           ['migliorare', '[ho migliorato] il mio italiano', 'I’ve improved my Italian'], ['migliorare', 'il tempo [è migliorato]', 'the weather has improved'],
+           ['aumentare', '[hanno aumentato] i prezzi', 'they’ve put the prices up'], ['aumentare', 'i prezzi [sono aumentati]', 'prices have gone up'],
+           ['passare', '[ho passato] due ore qui', 'I’ve spent two hours here'], ['passare', 'il tempo [è passato] in fretta', 'the time went by quickly'],
+           ['crescere', '[sono cresciuto] a Napoli', 'I grew up in Naples'], ['crescere', '[ho cresciuto] due figli', 'I’ve brought up two children']] },
+    { key: 'modals', name: 'potere, dovere, volere', because: 'it borrows the next verb’s helper',
+      why: '<em>Potere</em>, <em>dovere</em> and <em>volere</em> borrow the helper of the verb after them: <em>lavorare</em> takes <em>avere</em>, so <em>ho dovuto lavorare</em>; <em>partire</em> takes <em>essere</em>, so <em>sono dovuto partire</em>. <em>Ho</em> is heard with both; <em>sono</em> is the careful choice.',
+      verbs: ['dovere', 'potere', 'volere'],
+      eg: [['dovere', '[ho dovuto] lavorare', 'I had to work'], ['dovere', '[sono dovuto] partire', 'I had to leave'],
+           ['potere', '[ho potuto] dormire', 'I was able to sleep'], ['potere', 'non [sono potuta] venire', 'I couldn’t come (f.)'],
+           ['volere', '[ho voluto] provare', 'I wanted to try'], ['volere', '[sono voluto] restare', 'I wanted to stay']] },
+    { key: 'meaning', name: 'a new meaning in the past', because: '',
+      why: 'In the passato prossimo, <em>conoscere</em> and <em>sapere</em> name the moment it began: meeting someone, finding something out.',
+      verbs: ['conoscere', 'sapere'],
+      eg: [['conoscere', '[ho conosciuto] Marco a Roma', 'I met Marco in Rome'], ['conoscere', '[ci siamo conosciuti] a una festa', 'we met at a party'],
+           ['sapere', 'l’[ho saputo] ieri', 'I found out yesterday'], ['sapere', 'come l’[hai saputo]?', 'how did you find out?']] }
+  ];
+  const PP_PATTERN_OF = Object.fromEntries(PP_PATTERNS.flatMap(p => p.verbs.map(v => [v, p])));
+  const ppEgHTML = it => it.replace(/\[([^\]]+)\]/g, '<strong>$1</strong>');
+  // The pattern on a card's back: its name, why, and four examples — the verb's own first (up to three), then one each from others
+  function ppPatternHTML(pat, inf) {
+    const own = pat.eg.filter(e => e[0] === inf).slice(0, 3), seen = new Set([inf]);
+    const others = pat.eg.filter(e => !seen.has(e[0]) && seen.add(e[0]));
+    return `<div class="pp-pattern"><div class="pp-pattern-name">The pattern · ${pat.name}</div><p class="pp-pattern-why">${pat.why}</p>`
+      + `<ul class="pp-eg">${[...own, ...others].slice(0, 4).map(([, it, en]) => `<li><span class="pp-eg-it" lang="it">${ppEgHTML(it)}</span><span class="pp-eg-en">${en}</span></li>`).join('')}</ul></div>`;
+  }
+  const PP_REGULAR =inf => inf.replace(/are$/, 'ato').replace(/ere$/, 'uto').replace(/ire$/, 'ito');
   const PP_FAMILIES = [   // irregular, by how the participle ends: [key, name, the map's line, ending, the note's examples]
     ['pp-so', '-so', 'preso, messo, chiuso', /[^s]s[oa]$|ss[oa]$/, ['preso', 'messo', 'chiuso', 'deciso']],
     ['pp-sto', '-sto', 'visto, chiesto, rimasto', /st[oa]$/, ['visto', 'chiesto', 'rimasto', 'risposto']],
@@ -8755,9 +8853,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       { key: 'pp-altri', group: 'irregolari', label: 'Altri', en: 'stato, nato, vissuto, venuto', nouns: byRank(PP_ITEMS.filter(n => n.pp.fam === 'pp-altri')) },
       { key: 'pp-essere', group: 'ausiliare', label: 'Con essere', en: 'sono andato, sono nato', nouns: byRank(PP_ITEMS.filter(n => n.pp.essere)) }];
   })();
-  // After each answer: how the participle is made, then the helper, then a word on the verb
+  // After each answer: how the participle is made, the forms with essere, a word on the verb, then its pattern
+  // (every essere card has one — the data check says so — and its why says why essere)
   function ppNote(n) {
-    const p = n.pp, em = s => `<em>${s}</em>`;
+    const p = n.pp, em = s => `<em>${s}</em>`, pat = PP_PATTERN_OF[p.inf];
     let how;
     if (p.reg) how = `Regular: ${em(`-${p.inf.slice(-3)}`)} → ${em(`-${p.part.slice(-3)}`)}.`;
     else if (p.fam === 'pp-altri') how = PP_ODD_NOTES[p.inf] || `Irregular: ${em(p.part)}.`;
@@ -8766,11 +8865,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       how = `Irregular: ${em(p.part)}, not ${em(p.regForm)} — the ${em(fam[1])} family, like ${like.join(', ')}.`;
     }
     const own = n.custom && p.note;   // a verb with Italian of its own says it in its note
-    const helper = !p.essere || own ? '' : p.subj === 'he' ? ` With ${em('essere')}: ${em(n.it)}, and for her, ${em(ppFeminine(n.it))}.`
-      : p.inf === 'essere' ? ` The ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))} — ${em(`siamo ${p.part.slice(0, -1)}i`)}, ${em(`siamo ${p.part.slice(0, -1)}e`)}.`
-      : p.subj === 'I' && !/^mi /.test(n.it) ? ` ${em(p.inf[0].toUpperCase() + p.inf.slice(1))} takes ${em('essere')}, so the ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))} — ${em(`siamo ${p.part.slice(0, -1)}i`)}, ${em(`siamo ${p.part.slice(0, -1)}e`)}.`
-      : n.phrase.itAlts.includes(ppFeminine(n.it)) ? ` With ${em('essere')}, the ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))}.` : ` It takes ${em('essere')}.`;
-    return `${how}${helper}${p.note ? ` ${p.note}` : ''}`;
+    const helper = !p.essere || own ? '' : p.subj === 'he' ? ` For her, ${em(ppFeminine(n.it))}.`
+      : p.subj === 'I' && !/^mi /.test(n.it) ? ` The ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))} — ${em(`siamo ${p.part.slice(0, -1)}i`)}, ${em(`siamo ${p.part.slice(0, -1)}e`)}.`
+      : n.phrase.itAlts.includes(ppFeminine(n.it)) ? ` The ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))}.` : '';
+    return `${how}${helper}${p.note ? ` ${p.note}` : ''}${pat ? ppPatternHTML(pat, p.inf) : ''}`;
   }
   PP_ITEMS.forEach(n => { n.note = ppNote(n); });
   // Coniugazioni (Dec 2026): the whole passato prossimo — the helper's present, then the participle, which agrees with
@@ -8823,9 +8921,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const agree = p.agree || (p.essere ? [p.part, ppFeminine(p.part)] : [p.part]);
     const who = p.person ? personLabel[p.person] : p.subj === 'I' ? 'io' : 'it';
     const sameWord = given.slice(0, -1) === stem;   // the participle, whatever its ending
+    const pat = PP_PATTERN_OF[p.inf], reason = pat && ((pat.becauseFor || {})[p.inf] || pat.because), because = reason ? ` — ${reason}` : '';
+    const clitic = (/^(mi|ti|si|ci|vi) /.exec(card.italian) || [])[1];   // mi è mancato, ti sei seduto
     if (sameWord && !helper.length) return `Don't forget the helper: ${em(card.italian)}.`;
     if (sameWord) {
-      if (helper.some(w => PP_AVERE.has(w)) && p.essere) return `${Inf} takes ${em('essere')}, not ${em('avere')}: ${em(card.italian)}.`;
+      if (helper.some(w => PP_AVERE.has(w)) && p.essere) return `${Inf} takes ${em('essere')}, not ${em('avere')}${because}: ${em(card.italian)}.`;
+      if (clitic && !helper.includes(clitic)) return `Don't forget ${em(clitic)}${because}: ${em(card.italian)}.`;
       if (helper.some(w => PP_ESSERE_FORMS.has(w)) && !p.essere && !card.accepted.some(a => /\b(sono|è)\b/.test(a))) return `${Inf} takes ${em('avere')}: ${em(card.italian)}.`;
       const want = card.italian.split(' ').slice(-2, -1)[0], got = helper[helper.length - 1];
       if (p.person && want && got && flat(got) !== flat(want) && (PP_AVERE.has(got) || PP_ESSERE_FORMS.has(got))) return `For ${em(who)}, the helper is ${em(want)}: ${em(card.italian)}.`;
@@ -14357,7 +14458,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (without.length) console.warn('[participi] verbs without a participle card:', without);
       if (unordered.length || VERB_ALL_ORDER.length !== infs.length) console.warn('[participi] VERB_ALL_ORDER is out of step with the verbs:', unordered);
       const en = PP_ITEMS.map(n => n.phrase.en);
-      if (new Set(en).size !== en.length) console.warn('[participi] an English prompt twice:', en.filter((x, i) => en.indexOf(x) !== i)); }
+      if (new Set(en).size !== en.length) console.warn('[participi] an English prompt twice:', en.filter((x, i) => en.indexOf(x) !== i));
+      // The patterns: every essere card in one, each verb in one only, every example a verb of its own pattern with its [helper + participle]
+      const patVerbs = PP_PATTERNS.flatMap(p => p.verbs), noPattern = PP_ITEMS.filter(n => n.pp.essere && !PP_PATTERN_OF[n.inf]).map(n => n.inf);
+      if (noPattern.length) console.warn('[participi] essere cards without a pattern:', noPattern);
+      if (new Set(patVerbs).size !== patVerbs.length) console.warn('[participi] a verb in two patterns:', patVerbs.filter((v, i) => patVerbs.indexOf(v) !== i));
+      const strays = patVerbs.filter(v => !have.has(v)), badEg = PP_PATTERNS.flatMap(p => p.eg.filter(([v, it]) => !p.verbs.includes(v) || !/\[[^\]]+\]/.test(it)).map(e => `${p.key}: ${e[1]}`));
+      if (strays.length) console.warn('[participi] pattern verbs without a card:', strays);
+      if (badEg.length) console.warn('[participi] pattern examples off their verbs:', badEg); }
     check('adjectives', ADJ_ITEMS, ADJ_THEMES, ADJ_FREQUENCY_ORDER);
     check('phrases', PHRASE_ITEMS, PHRASE_THEMES, PHRASE_ORDER);
     check('prepositions', PREP_ITEMS, PREP_THEMES, PREP_ORDER);
@@ -15346,11 +15454,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="mpv-row"><span class="mpv-it">altri</span><span class="mpv-lit"><em>stato, nato, vissuto, venuto, bevuto</em></span></div>
         </div>
         <div class="endings-note"><div class="en-label">Avere or essere</div>
-          <p><em>Avere</em> for most verbs: <em>ho mangiato, ho visto, ho fatto</em>.</p>
-          <p><em>Essere</em> for going, coming, staying, becoming, being born and dying: <em>sono andato, sono venuto, sono rimasto, sono diventato, sono nato</em>.</p>
-          <p>With <em>essere</em> the ending agrees: <em>andato, andata, andati, andate</em>.</p>
-          <p>The verbs that work backwards take <em>essere</em> too, and agree with the thing: <em>mi è piaciuto il film</em>, <em>mi è piaciuta la pizza</em>.</p>
+          <p><em>Avere</em> for most verbs: <em>ho mangiato, ho visto, ho fatto</em>. With <em>essere</em> the ending agrees: <em>andato, andata, andati, andate</em>. The patterns English gets wrong:</p>
         </div>
+        ${PP_PATTERNS.map(pat => {   // two examples a verb at most (so the avere / essere pairs show), six in all
+          const per = {}, egs = pat.eg.filter(e => (per[e[0]] = (per[e[0]] || 0) + 1) <= 2).slice(0, 6);
+          return `
+        <div class="endings-note pp-chart-pattern" data-pattern="${pat.key}"><div class="en-label">${pat.name}</div>
+          <p>${pat.why}</p>
+          ${egs.map(([, it, en]) => `<div class="mpv-row"><span class="mpv-it" lang="it">${ppEgHTML(it)}</span><span class="mpv-lit">${en}</span></div>`).join('')}
+        </div>`; }).join('')}
       </aside>`,
     numeri: () => `<section class="numeri-builder" aria-label="Come si costruiscono">
         <div class="endings-title">Come si costruiscono</div>
@@ -18396,7 +18508,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T16:35Z';
+  const BUILD = '2026-12-01T19:19Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
