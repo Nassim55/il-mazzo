@@ -38,6 +38,14 @@ ok(loose.right === 2 && loose.of === 2, 'no full stops, no capitals, no accents:
 const pro = check(0, 'Io mi chiamo Paolo. Io ho 32 anni e vivo a Milano, in un piccolo appartamento vicino alla stazione. Sono un ingegnere. Lavoro in un grande ufficio grigio, con molte persone e molti computer. Lavoro da lunedì a venerdì, dalle nove alle sei.');
 ok(pro.right === 5, 'a subject pronoun the verb already shows (Io mi chiamo, Io ho), digits (32), and other right Italian (vivo, un piccolo appartamento, sono un ingegnere, da lunedì a venerdì) all count');
 ok(check(17, para(17).replace('ma io ascolto', 'ma ascolto')).right === 5, 'a pronoun inside the sentence can go too (ma io ascolto → ma ascolto)');
+ok(check(4, para(4).replace('Nello zaino metto', 'Nello zaino io metto')).right === check(4, para(4)).right,
+   'and one can come in before a verb inside the sentence (Nello zaino io metto)');
+ok(ev(`(() => { const c = rcwCard(RACCONTI[0], ${JSON.stringify(firstSentence(43))}), t = rcwCard(RACCONTI[0], 'Arrivo in piazza alle sei e cinque.'), r = rcwCard(RACCONTI[0], '«Andata e ritorno.»'), q = rcwCard(RACCONTI[0], 'Come torno a Milano?');
+  return ![...c.accepted, ...t.accepted, ...r.accepted, ...q.accepted].some(a => /\\b(tu sei|io ritorno|io torno)\\b/i.test(a)); })()`),
+   'but not where the word is something else (sei = six, andata e ritorno) or in a question (Come io torno?)');
+ok(ev(`(() => { const s = rcwCheckPara(RACCONTI[0], 4, ${JSON.stringify(para(4).replace('Nello zaino metto', 'Nello zaino io metto').replace('con il formaggio', 'formaggio'))}).sents.find(x => /zaino/.test(x.it));
+  return sentenceBest(s.you, s.card).r.inA.has(2); })()`),
+   'a sentence wrong elsewhere keeps your io (it is lined up with the version that has it, not struck)');
 const slip = check(3, 'Sono le sette di mattina e sono già sveglio. Apro la finestra. Il cielo è blu e ci è il sole. È caldo. Penso: «Oggi non resto a casa. Oggi vado in montagna.»');
 ok(slip.right === 4 && slip.of === 6 && slip.missed.includes('ce') && slip.missed.includes('tempo-fare'),
    `ci è and È caldo: 4 of 6 right, put down to C’è / ci sono and Il tempo con fare (${slip.missed.join(', ')})`);

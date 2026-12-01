@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yZrVOTC6GUrxhJDYjRIsLvwfayViqitlkROH1GFyrx8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nwXsszWA15o+p/DF35nXTUGZtkaRzd5lh+NpdjK4tts=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12109,11 +12109,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return rcwAltIndex.get(story.id).get(normPhraseIt(sentence)) || [];
   }
+  const RCW_BEFORE_VERB = new Set(['non', 'mi', 'ti', 'si', 'ci', 'vi', 'lo', 'la', 'li', 'le', 'gli', 'ne']);   // Non lo conosco, Mi chiamo
   // Who a sentence is about when its first verb alone says so (Ho trentadue anni → io): then Io ho … is right too
   function rcwPerson(bare) {
     const words = sentenceWords(bare);
     let k = 0;
-    while (k < words.length - 1 && ['non', 'mi', 'ti', 'si', 'ci', 'vi', 'lo', 'la', 'li', 'le', 'gli', 'ne'].includes(sentenceNorm(words[k]))) k++;   // Non lo conosco, Mi chiamo
+    while (k < words.length - 1 && RCW_BEFORE_VERB.has(sentenceNorm(words[k]))) k++;
     const first = words[k];
     if (!first) return null;
     const info = sentWordInfo(first, null);
@@ -12132,6 +12133,26 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (i === 0 || !SENT_PRONOUN.has(sentenceNorm(x)) || !w[i + 1]) return;
         const v = sentWordInfo(w[i + 1], sentenceNorm(x));
         if (v.kind === 'verb' && v.persons && v.persons.length) { const drop = rcwJoin([...w.slice(0, i), ...w.slice(i + 1)]); if (!accepted.includes(drop)) accepted.push(drop); }
+      });
+    }
+    // …and one can come in before a verb inside it whose ending says who alone — io, tu, noi or voi (Dec 2026, Nassim:
+    // Nello zaino io metto). It goes before non and any object pronouns (io non lo so); sono (io or loro) gets none.
+    // Not in a question (Come torno io a Milano?, not Come io torno), nor where the story reads the word another way:
+    // its senses (sei is six, sveglio awake) and its expressions (andata e ritorno).
+    const notVerb = new Set(Object.entries(story.senses || {}).filter(([, r]) => !/^(verbs|irregular):/.test(r)).map(([f]) => sentenceNorm(f)));
+    const phrases = Object.keys(story.glossary || {}).filter(g => g.includes(' ')).map(g => g.split(' ').map(sentenceNorm));
+    for (const a of /\?/.test(bare) ? [] : [...accepted]) {
+      const w = sentenceWords(a), n = w.map(sentenceNorm), held = new Set();
+      phrases.forEach(ph => n.forEach((_, i) => { if (ph.every((t, j) => n[i + j] === t)) ph.forEach((_, j) => held.add(i + j)); }));
+      w.forEach((x, i) => {
+        if (i === 0 || held.has(i) || notVerb.has(n[i])) return;
+        const v = sentWordInfo(x, n[i - 1]);
+        if (v.kind !== 'verb' || !v.persons || v.persons.length !== 1 || !['io', 'tu', 'noi', 'voi'].includes(v.persons[0])) return;
+        let k = i;
+        while (k > 0 && RCW_BEFORE_VERB.has(sentenceNorm(w[k - 1]))) k--;
+        if (k === 0 || SENT_PRONOUN.has(sentenceNorm(w[k - 1]))) return;
+        const add = rcwJoin([...w.slice(0, k), v.persons[0], ...w.slice(k)]);
+        if (!accepted.includes(add)) accepted.push(add);
       });
     }
     return { it: bare, accepted, sentPerson: person, type: 'presente', english: '' };
@@ -18874,7 +18895,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T14:19Z';
+  const BUILD = '2026-12-01T14:36Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
