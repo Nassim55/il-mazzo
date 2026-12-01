@@ -25,6 +25,14 @@ ok(ev("!SUBJECTS.sentences && !SUBJECTS.dialoghi && !storageKeys().some(k => /sc
    'Scrittura and Dialoghi are gone, and nothing of them is backed up or synced');
 
 // ---- The page ----
+const R = boot({ 'flipcards-subject': 'presente' }, w => { delete w.MAZZO_VERB_MODE; });   // the real default, not the harness's
+ok([...R.d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.dataset.mode).join() === 'infinitives,conjugations' && R.ev('verbMode') === 'infinitives'
+   && R.d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'infinitives' && R.d.getElementById('person-picker').hidden,
+   'Practise: Infinitives only first, and chosen when the page opens — the persons hidden until Conjugations');
+R.ev("selectedNouns = new Set(['parlare', 'essere']); updateReadout();");
+ok(R.d.getElementById('card-count').textContent === '2', 'one card a verb, to begin with');
+R.d.querySelector('#mode-toggle [data-mode="conjugations"]').click();
+ok(R.ev('verbMode') === 'conjugations' && !R.d.getElementById('person-picker').hidden && R.d.getElementById('card-count').textContent === '12', 'Conjugations: the persons, six cards a verb');
 const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
 ok(groups.join(' · ') === 'Regolari: 4 · Irregolari: 2', `La mappa: ${groups.join(' · ')}`);
 ok(ev('SUBJECTS.presente.items.length') === 250 && ev('SUBJECTS.presente.frequency.length') === 250 && ev("SUBJECTS.presente.frequency.slice(0, 3).join()") === 'essere,avere,fare',
