@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wKiU3aMdi9qwN/rpzYWLNoEGvzow4xl0EWOKbYsfKmc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V7vpNDhUhVXHjM1L7ANEmjaPyFEiyaaCWhukPUkSrpI=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2881,31 +2881,42 @@
   @media (max-width: 600px) { .feedback-example .ex-it { font-size: 19px; } }
 
   /* ===== Racconti (Nov 2026): the stories' contents, and a page made for reading ===== */
-  .rc-home { display: flex; flex-direction: column; gap: 28px; }
-  .rc-section { display: flex; flex-direction: column; gap: 4px; }
-  .rc-h { margin: 0; padding-bottom: 8px; border-bottom: 1px solid rgba(28, 22, 17, 0.14); font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #6f6152; }
-  .rc-index { list-style: none; margin: 0; padding: 0; }
-  .rc-entry { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; padding: 20px 4px; border-bottom: 1px solid rgba(28, 22, 17, 0.1); }
-  .rc-num { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 36px; line-height: 1; color: var(--gold); text-align: center; }
-  .rc-entry-title { margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 32px; line-height: 1.05; }
-  .rc-entry-title button { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
-  .rc-entry-title button:hover { color: var(--olive); }
-  .rc-entry-blurb { margin: 6px 0 0; max-width: 36em; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
-  .rc-entry-meta { margin: 8px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.04em; color: #6f6152; }
-  .rc-entry-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-  .rc-entry-actions .ghost { min-height: 40px; }
-  .rc-words-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(28, 22, 17, 0.14); }
-  .rc-words-head .rc-h { padding: 0; border: 0; }
-  .rc-practise-all { width: auto; min-height: 40px; padding: 0 16px; }
-  .rc-words-group { padding: 14px 0 6px; }
-  .rc-words-story { margin: 0 0 10px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 20px; color: var(--ink-soft); }
-  .rc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .rc-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 44px; padding: 6px 12px 7px; border: 0; border-radius: 8px; background: rgba(214, 171, 95, var(--a, 0.5)); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.1); color: var(--ink); text-align: left; cursor: pointer; }
-  .rc-chip.is-learnt { background: transparent; opacity: 0.7; }
-  .rc-chip-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 19px; line-height: 1.1; }
-  .rc-chip-en { font-size: 12px; color: var(--ink-soft); }
-  .rc-empty { margin: 14px 0 0; font-size: 14.5px; color: var(--ink-soft); }
-
+  /* The contents (Dec 2026): La mappa's own rows and panel — a row per story, the open one beside them from 900px */
+  .rc-home .map-head { grid-template-columns: 210px minmax(0, 1fr) 40px; }
+  .rc-row-none { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
+  .rc-panel .map-actions { margin-bottom: 14px; }
+  .rc-words-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .rc-words-head .ghost { font-size: 12px; }
+  .rc-group { margin: 10px 0 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; color: var(--ink-faded); }
+  .rc-panel .map-tiles { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .rc-empty { margin: 6px 0 4px; }
+  /* your prove, in the panel */
+  .rc-write { display: flex; flex-direction: column; }
+  .rcw-prow { display: grid; grid-template-columns: 64px 54px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(28, 22, 17, 0.08); }
+  .rcw-prow:last-child { border-bottom: 0; }
+  .rcw-pname { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rcw-when { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #6f6152; }
+  .rcw-pbar { display: flex; height: 6px; border-radius: 3px; background: rgba(28, 22, 17, 0.08); overflow: hidden; }
+  .rcw-pbar span { background: var(--olive); }
+  .rcw-pbar span.is-slip { background: var(--terracotta); }
+  .rcw-pscore { font-size: 12px; color: #3f352b; text-align: right; }
+  .rcw-pscore .rcw-delta { font-size: 12px; }
+  .rcw-map { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+  .rcw-sq { display: inline-block; width: 12px; height: 12px; box-sizing: border-box; border-radius: 2px; border: 1px dashed rgba(28, 22, 17, 0.3); }
+  .rcw-sq.has { border: 0; }
+  .rcw-sq.is-cur { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+  .rc-write-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 10px; }
+  .rc-write-links .meta-sep { color: var(--ink-faded); }
+  .rc-write .rcw-chips { gap: 6px; }
+  .rc-write .rcw-chip { min-height: 30px; font-size: 12px; }
+  @media (min-width: 900px) {
+    .rc-home .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 22px; align-items: start; }
+    .rc-home .map-panel { display: block; position: sticky; top: 12px; }   /* mapPanelFollow moves it with the page, as on the maps */
+  }
+  @media (max-width: 600px) {
+    .rc-home .map-head { grid-template-columns: minmax(0, 1fr) auto; }
+    .rcw-prow { grid-template-columns: 60px minmax(0, 1fr) auto; }
+  }
   .rc-reader { position: relative; }
   .rc-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 0; background: var(--cream); border-bottom: 1px solid rgba(28, 22, 17, 0.12); }
   .rc-back { min-height: 44px; }
@@ -2951,10 +2962,6 @@
     .rc-para.is-speaking::before { left: -10px; }
   }
   @media (max-width: 600px) {
-    .rc-entry { grid-template-columns: 34px minmax(0, 1fr); }
-    .rc-entry-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
-    .rc-entry-title { font-size: 27px; }
-    .rc-num { font-size: 28px; }
     .rc-title { font-size: 40px; }
     .rc-reader .rc-head { padding-top: 26px; }
     .rc-p { font-size: 20.5px; line-height: 1.62; }
@@ -3060,27 +3067,6 @@
   .rcw-remember { padding: 9px 14px; border-left: 3px solid var(--gold); background: rgba(176, 133, 64, 0.08); }
   .rcw-remember .rcw-h { color: #6b4e18; }
   .rcw-sheet > .submit { width: auto; align-self: flex-start; min-height: 48px; padding: 0 20px; }
-  /* the stories' list: your prove */
-  .rc-write { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 14px; margin-top: 10px; padding: 16px 18px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 8px; }
-  .rcw-home-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
-  .rcw-prow { display: grid; grid-template-columns: 130px 92px minmax(0, 1fr) 170px; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(28, 22, 17, 0.08); }
-  .rcw-prow:last-child { border-bottom: 0; }
-  .rcw-pname { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rcw-when { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6f6152; }
-  .rcw-pbar { display: flex; height: 10px; border-radius: 5px; background: rgba(28, 22, 17, 0.08); overflow: hidden; }
-  .rcw-pbar span { background: var(--olive); }
-  .rcw-pbar span.is-slip { background: var(--terracotta); }
-  .rcw-pscore { font-size: 13.5px; color: #3f352b; }
-  .rcw-map { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .rcw-sq { display: inline-block; width: 18px; height: 18px; box-sizing: border-box; border-radius: 3px; border: 1.5px dashed rgba(28, 22, 17, 0.25); }
-  .rcw-sq.has { border: 0; }
-  .rcw-sq.is-cur { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
-  .rcw-key { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
-  .rcw-key span { display: inline-flex; align-items: center; gap: 6px; }
-  .rcw-key-bar { width: 110px; height: 10px; border-radius: 5px; }
-  .rcw-key-note { flex-basis: 100%; font-size: 11.5px; }
-  .rcw-home-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .rcw-home-actions .submit { width: auto; min-height: 46px; padding: 0 18px; }
   /* a phone: Il Mazzo's own keyboard under the strip */
   .container.own-kb[data-view="racconto"][data-writing="1"] .mz-kb {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 36; display: flex; flex-direction: column; gap: 6px;
@@ -3103,12 +3089,7 @@
     .rcw-sheet-title { font-size: 29px; }
     .rcw-tr { grid-template-columns: 84px minmax(0, 1fr); }
     .rcw-tr > span:nth-child(2) { display: none; }
-    .rc-write { grid-column: 1 / -1; padding: 14px; }
-    .rcw-prow { grid-template-columns: 82px minmax(0, 1fr) 96px; gap: 10px; }
     .rcw-when { display: none; }
-    .rcw-pscore { font-size: 12px; text-align: right; }
-    .rcw-sq { width: 15px; height: 15px; }
-    .rcw-home-actions .submit { flex: 1 1 auto; }
   }
 
 </style>
@@ -11738,61 +11719,113 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const strength = raccontoStrengths();
     return [...new Set(RACCONTI_THEMES.filter(th => !storyId || th.key === storyId).flatMap(th => th.nouns))].filter(k => strength(k) < 1);
   }
-  // ---- The contents ----
+  // ---- The contents (Dec 2026, option 2 of the canvas "Il Mazzo — Racconti, a simpler home", PXaroXJzrnU1vtmEodP1fH) ----
+  // Like La mappa: a row per story, a square per word you marked (the map's colours, in the hand's direction), ＋ Add
+  // puts the story's words in your hand. The open story sits beside the rows from 900px (under its row below that,
+  // drawn in one place only): read it, write it back, and its words as tiles — a tile opens the story at that word.
+  let raccontiOpen = null;   // the story opened, this visit (null: the one you were last in; '' none, on a narrow screen)
+  const raccontiWideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 900px)') : null;
+  const raccontiWide = () => !raccontiWideQuery || raccontiWideQuery.matches;
+  function raccontiLatest() {   // the story you were last in, reading or writing
+    const read = raccontiLoad(RACCONTI_READ_KEY), write = raccontiLoad(RACCONTI_WRITE_KEY);
+    const at = s => Math.max(+(read[s.id] && read[s.id].at) || 0, +(write[s.id] && write[s.id].at) || 0);
+    return RACCONTI.reduce((best, s) => (at(s) > at(best) ? s : best), RACCONTI[0]);
+  }
+  const raccontoTheme = id => RACCONTI_THEMES.find(th => th.key === id);
+  function raccontoRowHTML(s, x, isOpen, wide) {
+    const n = x.cells.length, inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, added = n > 0 && inDeck === n && topicInHand(x.t);
+    const sq = c => `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${selectedNouns.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
+    return `
+      <div class="map-row rc-row${isOpen ? ' open' : ''}" data-story="${s.id}">
+        <div class="map-line">
+          <button type="button" class="map-head" data-rc-row="${s.id}" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${s.title}: ${n ? `${x.known} of ${n} words known (${x.pct}%)${inDeck ? `, ${inDeck} in your deck` : ''}` : 'no words marked yet'}`)}">
+            <span class="map-name"><span class="map-it" lang="it">${storyEsc(s.title)}</span><span class="map-en">${s.level} · ${s.minutes} min${n ? ` · ${n} word${n === 1 ? '' : 's'}` : ''}</span>${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
+            <span class="map-strip" aria-hidden="true">${n ? x.cells.map(sq).join('') : '<span class="rc-row-none">no words marked yet</span>'}</span>
+            <span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''}>${n ? mapTopicPct(x) : ''}</span>
+          </button>
+          ${n ? `<button type="button" class="map-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? `Take the words of ${escapeHTML(s.title)} out of your deck` : `Put all ${n} words of ${escapeHTML(s.title)} in your deck`}">${added ? '✓ In deck' : '＋ Add'}</button>` : ''}
+        </div>
+        ${isOpen && !wide ? `<div class="endings map-inline rc-panel">${raccontoPanelHTML(s, x)}</div>` : ''}
+      </div>`;
+  }
+  function raccontoPanelHTML(s, x) {
+    const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, reads = +read.reads || 0, at = read.p > 0 ? read.p : 0;
+    const para = s.paragraphs.slice(0, at + 1).filter(p => p !== '---').length;
+    const open = s.english ? rcwOpenProva(s.id) : null, cur = open ? rcwTodo(s, open, open.cur) : null;
+    const write = !s.english ? ''
+      : open ? `<button type="button" class="submit secondary" data-rcw-resume="${s.id}">✎ Riprendi ${storyEsc(rcwProvaName(open))}${cur !== null ? ` · ¶ ${rcwScope(s, open).indexOf(cur) + 1}` : ''}</button>`
+      : `<button type="button" class="submit secondary" data-write="${s.id}">✎ Scrivi dall’inglese</button>`;
+    const words = raccontiLoad(RACCONTI_WORDS_KEY), learning = raccontoLearning(s.id).length;
+    const tile = c => {
+      const sh = c.seen ? errorShade(c) : null;
+      return `<button type="button" class="map-tile rc-tile${sh ? ' shaded' : ''}" data-open="${s.id}" data-at="${(words[c.key] && words[c.key].p) || 0}" data-word="${c.key}"${sh ? ` style="--shade: ${sh.color}"` : ''}`
+        + ` title="${escapeHTML(`${c.seen ? `Right ${c.seen - c.wrong} of ${c.seen} · ${c.known ? 'known' : c.why}` : 'Not practised yet'} — open the story at this word`)}">`
+        + `<div class="verb-chip-italian" lang="it">${escapeHTML(c.it)}</div><div class="verb-chip-english">${escapeHTML(c.en)}</div></button>`;
+    };
+    const work = x.tried.filter(c => !c.known), good = x.tried.filter(c => c.known);
+    const groups = [['To work on', work], ['Known', good], ['Not tried yet', x.fresh]].filter(([, list]) => list.length);
+    const tiles = groups.map(([label, list]) => `${groups.length > 1 ? `<div class="rc-group">${label}</div>` : ''}<div class="map-tiles">${list.map(tile).join('')}</div>`).join('');
+    return `
+      <h3 class="endings-title" lang="it">${storyEsc(s.title)}</h3>
+      <div class="endings-sub">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · about ${s.minutes} minutes${reads ? ` · read ${reads === 1 ? 'once' : `${reads} times`}` : ''}</div>
+      <p class="map-sum">${storyEsc(s.blurb)}</p>
+      <div class="map-actions">
+        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''}>${at > 0 ? `▶ Continua · ¶ ${para}` : read.done ? '▶ Rileggi' : '▶ Leggi'}</button>
+        ${write}
+      </div>
+      ${s.english ? rcwHomeHTML(s) : ''}
+      <div class="endings-note rc-words">
+        <div class="rc-words-head"><span class="en-label">Le tue parole${x.cells.length ? ` · ${x.cells.length}` : ''}</span>${learning ? `<button type="button" class="ghost" data-practise="${s.id}">▶ Ripassa · ${learning}</button>` : ''}</div>
+        ${x.cells.length ? tiles : `<p class="map-hint rc-empty">None yet: tap a word you don’t know as you read, and press <em>Segna</em>.</p>`}
+      </div>`;
+  }
   function renderRaccontiHome() {
     raccontiRebuild();
-    const words = raccontiLoad(RACCONTI_WORDS_KEY), read = raccontiLoad(RACCONTI_READ_KEY), strength = raccontoStrengths();
-    const entries = RACCONTI.map(s => {
-      const marked = RACCONTI_THEMES.find(th => th.key === s.id).nouns, known = marked.filter(k => strength(k) >= 1).length;
-      const learning = marked.filter(k => strength(k) < 1).length, at = read[s.id] || {};
-      const verb = at.p > 0 ? 'Continua' : at.done ? 'Rileggi' : 'Leggi', reads = +at.reads || 0;
-      return `
-        <li class="rc-entry">
-          <span class="rc-num" aria-hidden="true">${s.n}</span>
-          <div class="rc-entry-main">
-            <h3 class="rc-entry-title" lang="it"><button type="button" data-open="${s.id}"${at.p > 0 ? ` data-at="${at.p}"` : ''}>${storyEsc(s.title)}</button></h3>
-            <p class="rc-entry-blurb">${storyEsc(s.blurb)}</p>
-            <p class="rc-entry-meta">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · about ${s.minutes} minutes${marked.length ? ` · ${marked.length} marked, ${known} learnt` : ''}${reads ? ` · read ${reads === 1 ? 'once' : `${reads} times`}` : ''}</p>
-          </div>
-          <div class="rc-entry-actions">
-            <button type="button" class="story-read-btn" data-open="${s.id}"${at.p > 0 ? ` data-at="${at.p}"` : ''}>${verb} →</button>
-            ${s.english ? `<button type="button" class="submit rc-write-go" data-write="${s.id}">Scrivi dall’inglese →</button>` : ''}
-            ${learning ? `<button type="button" class="ghost rc-practise" data-practise="${s.id}">Ripassa · ${learning}</button>` : ''}
-          </div>
-          ${s.english ? rcwHomeHTML(s) : ''}
-        </li>`;
-    }).join('');
-    const groups = RACCONTI.map(s => ({ s, keys: RACCONTI_THEMES.find(th => th.key === s.id).nouns })).filter(g => g.keys.length);
-    const chips = groups.map(g => `
-        <div class="rc-words-group">
-          <h4 class="rc-words-story" lang="it">${storyEsc(g.s.title)}</h4>
-          <div class="rc-chips">${g.keys.map(k => {
-            const n = RACCONTI_ITEMS.find(x => x.noun === k), a = strength(k), rec = words[k] || {};
-            return `<button type="button" class="rc-chip${a >= 1 ? ' is-learnt' : ''}" data-open="${g.s.id}" data-at="${rec.p || 0}" data-word="${k}" style="--a: ${a >= 1 ? 0 : raccontoAlpha(a)}"><span class="rc-chip-it" lang="it">${storyEsc(n.it)}</span><span class="rc-chip-en">${storyEsc(n.en)}</span></button>`;
-          }).join('')}</div>
-        </div>`).join('');
-    const all = raccontoLearning();
+    const wide = raccontiWide();
+    if (raccontiOpen === null || (raccontiOpen && !raccontoById(raccontiOpen))) raccontiOpen = raccontiLatest().id;
+    const shown = raccontiOpen || (wide ? raccontiLatest().id : '');
+    const byKey = new Map(RACCONTI_ITEMS.map(n => [n.noun, n])), srs = loadSrs('racconti', direction), st = readStats('racconti', direction);
+    const rows = RACCONTI.map(s => ({ s, x: mapTopic(raccontoTheme(s.id), byKey, srs, st) })), cur = rows.find(r => r.s.id === shown);
     gameArea.innerHTML = `
       <div class="rc-home">
-        <div class="story-hero">
-          <div class="setup-eyebrow">Racconti · Storie da leggere</div>
-          <h2 class="story-title">I racconti</h2>
-          <p class="story-sub">Short stories at your level. Tap any word to see what it means, and mark the ones you don't know: they're saved at once and become cards in your deck. As you learn each one, its mark fades — until it's gone.</p>
+        <div class="map-eyebrow-row"><div class="theme-eyebrow map-eyebrow">Le storie · ${DIR_LABELS[direction].long}</div></div>
+        <div class="shade-key map-key">
+          <span class="shade-key-end">rarely wrong</span>
+          <span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span>
+          <span class="shade-key-end">often wrong</span>
+          <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
+          <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
+          <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
         </div>
-        <section class="rc-section" aria-labelledby="rc-index-h">
-          <h3 class="rc-h" id="rc-index-h">Indice</h3>
-          <ol class="rc-index">${entries}</ol>
-        </section>
-        <section class="rc-section" aria-labelledby="rc-words-h">
-          <div class="rc-words-head"><h3 class="rc-h" id="rc-words-h">Le tue parole</h3>${all.length ? `<button type="button" class="submit rc-practise-all" id="rc-practise-all">▶ Ripassa · ${all.length}</button>` : ''}</div>
-          ${chips || `<p class="rc-empty">No words yet. Open a story, tap a word you don't know, and mark it.</p>`}
-        </section>
+        <div class="map-layout">
+          <div class="map-rows">${rows.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')}</div>
+          <aside class="endings map-panel rc-panel" id="map-panel" aria-label="${cur ? escapeHTML(cur.s.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur.s, cur.x) : ''}</aside>
+        </div>
       </div>`;
-    gameArea.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openRacconto(b.dataset.open, +(b.dataset.at || 0), b.dataset.word || null)));
-    gameArea.querySelectorAll('[data-practise]').forEach(b => b.addEventListener('click', () => raccontoPractise(raccontoLearning(b.dataset.practise))));
+    const on = (sel, fn) => gameArea.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
+    on('[data-rc-row]', b => {
+      const id = b.dataset.rcRow, narrow = !raccontiWide();
+      raccontiOpen = narrow && raccontiOpen === id ? '' : id;   // on a narrow screen a second tap folds it away
+      mapStick.top = MAP_GAP;
+      renderRaccontiHome();
+      const row = gameArea.querySelector(`.rc-row[data-story="${id}"]`);
+      if (narrow && row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    on('[data-rc-toggle]', b => {   // a story's words, in or out of your deck (the hand)
+      const th = raccontoTheme(b.dataset.rcToggle);
+      if (!th || !th.nouns.length) return;
+      if (topicInHand(th) && topicComplete(th)) topicsOut([th.key]); else topicsIn([th.key]);
+      updateReadout();
+      renderRaccontiHome();
+    });
+    on('[data-open]', b => openRacconto(b.dataset.open, +(b.dataset.at || 0), b.dataset.word || null));
+    on('[data-practise]', b => raccontoPractise(raccontoLearning(b.dataset.practise)));
     rcwWireHome();
-    const allBtn = document.getElementById('rc-practise-all');
-    if (allBtn) allBtn.addEventListener('click', () => raccontoPractise(raccontoLearning()));
+    mapPanelFollow();
+  }
+  if (raccontiWideQuery) {   // across 900px the open story moves between the panel and its row
+    const redraw = () => { if (subject === 'racconti' && container.dataset.view === 'setup' && gameArea.querySelector('.rc-home')) renderRaccontiHome(); };
+    if (typeof raccontiWideQuery.addEventListener === 'function') raccontiWideQuery.addEventListener('change', redraw); else if (raccontiWideQuery.addListener) raccontiWideQuery.addListener(redraw);
   }
   // ---- The reader ----
   let raccontoState = null, raccontoScroll = null, raccontoSpeech = null, rcw = null;   // rcw: writing it back (below)
@@ -12777,7 +12810,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // ----- The stories' list: your prove, scored -----
   const rcwDay = ts => { const d = new Date(ts); return storyDateLabel(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`).replace(/ \d{4}$/, ''); };
-  function rcwHomeHTML(s) {
+  function rcwHomeHTML(s) {   // in the open story's panel: your prove, a square per paragraph, what's still slipping
     const prove = rcwProve(s.id);
     if (!prove.length) return '';
     const open = rcwOpenProva(s.id), record = rcwRecordOf(s.id), text = rcwText(s), redo = rcwToRedo(s);
@@ -12799,14 +12832,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const st = patternState(id);
       return `<button type="button" class="rcw-chip is-bad" data-rcw-sheet="${id}">↻ ${RCW_BY_ID.get(id).name} · ${st.miss5} of ${st.of5}</button>`;
     }).join('');
-    return `<div class="rc-write">
-      <div class="rcw-home-head"><span class="rcw-lab">Scrivi dall’inglese · le tue prove</span><span class="rcw-lab">clean = right first time, no help</span></div>
+    const links = [open ? `<button type="button" class="ghost" data-rcw-new="${s.id}">Nuova prova</button>` : '', redo.length ? `<button type="button" class="ghost" data-rcw-redo="${s.id}">Just the ${redo.length} to redo</button>` : ''].filter(Boolean);
+    return `<div class="endings-note rc-write">
+      <div class="en-label">Le tue prove</div>
       <div class="rcw-prove">${rows}</div>
-      <div><span class="rcw-lab">Each paragraph, over every go</span>
-        <div class="rcw-map" role="img" aria-label="${text.length} paragraphs, ${tried} written at least once, each shaded by how often it was clean">${cells}</div>
-        <div class="rcw-key"><span>clean first time</span><span class="rcw-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span><span>often wrong</span><span class="rcw-key-note">fainter: only a few goes · dashed: not written yet</span></div></div>
-      <div class="rcw-home-actions">${open ? `<button type="button" class="submit" data-rcw-resume="${s.id}">▶ Riprendi ${storyEsc(rcwProvaName(open))} · ¶ ${rcwScope(s, open).indexOf(cur) + 1}</button>` : ''}<button type="button" class="submit${open ? ' secondary' : ''}" data-rcw-new="${s.id}">Nuova prova</button>${redo.length ? `<button type="button" class="ghost" data-rcw-redo="${s.id}">Just the ${redo.length} to redo</button>` : ''}</div>
-      ${chips ? `<div class="rcw-chips"><span class="rcw-lab">Still slipping here</span>${chips}</div>` : ''}
+      <div class="rcw-map" role="img" aria-label="${text.length} paragraphs, ${tried} written at least once, each shaded by how often it was clean">${cells}</div>
+      ${links.length ? `<div class="rc-write-links">${links.join('<span class="meta-sep">·</span>')}</div>` : ''}
+      ${chips ? `<div class="rc-group">Still slipping</div><div class="rcw-chips">${chips}</div>` : ''}
     </div>`;
   }
   function rcwWireHome() {
@@ -15316,7 +15348,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       container.dataset.kind = keep.kind;
     }
   }
-  const handSkip = s => !!(SUBJECTS[s].racconti || SUBJECTS[s].dialogues);
+  const handSkip = s => !!SUBJECTS[s].dialogues;   // Racconti joined the hand (Dec 2026): a story’s ＋ Add puts its words in it
   function handSections() {   // the sections with something in the hand, in the banner's order
     return FAMILIES.flatMap(f => f.sections).filter(s => SUBJECTS[s] && !handSkip(s)
       && (s === subject ? selectedNouns.size > 0 : !!(subjectState[s] && subjectState[s].selected && subjectState[s].selected.size))
@@ -15403,7 +15435,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (loose) items.push({ s, loose, at: 1e9 });
     });
     items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
-    const slotText = cfg.map ? (mapPrefs().hidden ? 'Show the map below to add a topic' : 'Tap ＋ Add on a topic below') : (cfg.themes && cfg.themes.length && !cfg.facets ? 'Tap a group below to add it' : 'Add topics in any section');
+    const slotText = cfg.map ? (mapPrefs().hidden ? 'Show the map below to add a topic' : 'Tap ＋ Add on a topic below') : cfg.racconti ? 'Tap ＋ Add on a story below' : (cfg.themes && cfg.themes.length && !cfg.facets ? 'Tap a group below to add it' : 'Add topics in any section');
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, foot: ` · ${it.pct}% known`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
@@ -18584,7 +18616,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T00:26Z';
+  const BUILD = '2026-12-01T10:43Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

@@ -15,13 +15,16 @@ ok(ev("FAMILIES.map(f => f.name).join('|')") === 'Parole|Grammatica|Frasi e dial
    'Racconti is a family of its own; the old Racconto (La casa di pietra) is gone, and nothing of it syncs');
 ok(ev("RACCONTI.every(s => s.paragraphs.every(p => p === '---' || storySegments(s, p).every(sg => !sg.unknown)))"), 'every word of every story reads as something — a deck word, a small word, a name, or the story\'s own');
 
-// ---- The Indice ----
-ok(!!d.querySelector('.rc-home') && d.querySelectorAll('.rc-entry').length === ev('RACCONTI.length') && /Il treno per Fontanella/.test(d.querySelector('.rc-entry-title').textContent)
-   && /A1 · 1,1\d\d words · about 10 minutes/.test(d.querySelector('.rc-entry-meta').textContent) && /Leggi/.test(d.querySelector('.rc-entry .story-read-btn').textContent)
-   && /No words yet/.test(d.querySelector('.rc-home').textContent), `the Indice: ${d.querySelector('.rc-entry-meta').textContent} — and no words yet`);
+// ---- The contents (Dec 2026): La mappa's rows, the open story in the panel beside them ----
+const panel = () => d.getElementById('map-panel');
+ok(!!d.querySelector('.rc-home') && d.querySelectorAll('.rc-row').length === ev('RACCONTI.length') && /Il treno per Fontanella/.test(d.querySelector('.rc-row .map-it').textContent)
+   && /A1 · 1,1\d\d words · about 10 minutes/.test(panel().querySelector('.endings-sub').textContent) && /Leggi/.test(panel().querySelector('.map-actions [data-open]').textContent)
+   && /None yet/.test(panel().querySelector('.rc-words').textContent) && /no words marked yet/.test(d.querySelector('.rc-row').textContent) && !d.querySelector('[data-rc-toggle]'),
+   `the contents: a row per story, the open one beside them (${panel().querySelector('.endings-sub').textContent}) — no words yet, so nothing to add to your hand`);
+ok(d.querySelectorAll('.rc-panel').length === 1 && !d.querySelector('.story-hero'), 'the open story is drawn once, and the old heading and intro are gone');
 
 // ---- Reading, and marking ----
-d.querySelector('.rc-entry [data-open]').click();
+panel().querySelector('[data-open]').click();
 const words = () => [...d.querySelectorAll('.rc-w')];
 const word = f => words().find(w => w.dataset.f === f);
 const pop = () => d.getElementById('rc-pop');
@@ -95,9 +98,25 @@ ok(d.querySelector('.container').dataset.view === 'game' && ev('deck.map(c => c.
 ok(ev('[...selectedNouns].sort().join()') === keep, 'and the section\'s own choice of words is left as it was');
 ok(d.querySelector('#feedback') !== null && ev('deck[index].example[0]') === 'Pago e vado al binario quattro.' && ev('deck[index].exampleWord') === 'binario', 'its card carries the sentence you met it in');
 
-// ---- The Indice, afterwards ----
+// ---- The contents, afterwards: the words in the story's row and panel ----
 ev('showSetup()');
-ok(d.querySelectorAll('.rc-chip').length === 2 && d.querySelector('.rc-chip.is-learnt') && /2 marked, 1 learnt/.test(d.querySelector('.rc-entry-meta').textContent),
-   `Le tue parole: ${[...d.querySelectorAll('.rc-chip-it')].map(x => x.textContent).join(', ')} — ${d.querySelector('.rc-entry-meta').textContent}`);
+const tiles = () => [...panel().querySelectorAll('.rc-tile')];
+ok(d.querySelectorAll('.rc-row .map-cell').length === 2 && /2 words/.test(d.querySelector('.rc-row .map-en').textContent)
+   && tiles().map(t => t.querySelector('.verb-chip-italian').textContent).sort().join() === 'il binario,prendere' && /Ripassa · 1/.test(panel().querySelector('[data-practise]').textContent),
+   `a square per marked word in the row; the panel's tiles: ${tiles().map(t => t.textContent).join(', ')} — Ripassa counts only the one still being learnt`);
+
+// ---- ＋ Add: the story's words in your hand ----
+const toggle = () => d.querySelector('[data-rc-toggle="fontanella"]');
+ok(toggle() && /Add/.test(toggle().textContent) && /Tap ＋ Add on a story below/.test(d.getElementById('hand-fan').textContent), 'the hand says where to add from');
+toggle().click();
+ok(ev('[...selectedNouns].sort().join()') === 'binario,prendere' && /In deck/.test(toggle().textContent) && /2 in your deck/.test(d.querySelector('.rc-row').textContent)
+   && !!d.querySelector('#hand-fan .hand-card[data-section="racconti"][data-topic="fontanella"]') && ev('handSections().join()') === 'racconti',
+   '＋ Add: both words go in your hand, as a card for the story — the hand plays them like any section\'s');
+toggle().click();
+ok(ev('selectedNouns.size') === 0 && /Add/.test(toggle().textContent) && !d.querySelector('#hand-fan .hand-card[data-section="racconti"]'), 'and ✓ In deck takes them out again');
+
+// ---- A tile opens the story at that word ----
+tiles().find(t => /binario/.test(t.textContent)).click();
+ok(d.querySelector('.container').dataset.view === 'racconto' && words().some(w => w.dataset.f === 'binario' && w.classList.contains('is-flash')), 'a tile opens the story, the word picked out where you met it');
 ok(B.errors.length === 0, 'no errors');
 done();

@@ -59,7 +59,7 @@ ok(ev("RCW_PATTERNS.filter(P => P.kind !== 'nudge').every(P => rcwStoryLines(RAC
    'every pattern but stare and mi piace (not in this story) shows lines from the story in its sheet');
 
 // ---- In the reader: Scrivi dall'inglese ----
-ok(!!d.querySelector('.rc-entry [data-write="fontanella"]') && !d.querySelector('.rc-write'), 'the story\'s entry offers Scrivi dall’inglese; no prove yet');
+ok(!!d.querySelector('#map-panel [data-write="fontanella"]') && !d.querySelector('.rc-write'), 'the story\'s panel offers Scrivi dall’inglese; no prove yet');
 d.querySelector('[data-write="fontanella"]').click();
 ok(d.querySelector('.container').dataset.view === 'racconto' && d.querySelector('.container').dataset.writing === '1' && !!strip()
    && /^My name is Paolo/.test(d.getElementById('rcw-en').textContent) && d.querySelector('.rc-mode [data-mode="en"]').getAttribute('aria-pressed') === 'true',
@@ -219,6 +219,6 @@ w.dispatchEvent(new w.Event('scroll'));
 w.dispatchEvent(new w.Event('scroll'));
 ok(store('mazzo-racconti-read-v1').fontanella.reads === 1, 'reading to the end counts once per opening');
 ev('showSetup()');
-ok(/read once/.test(d.querySelector('.rc-entry-meta').textContent), `the list says so: ${d.querySelector('.rc-entry-meta').textContent}`);
+ok(/read once/.test(d.querySelector('#map-panel .endings-sub').textContent), `the story's panel says so: ${d.querySelector('#map-panel .endings-sub').textContent}`);
 ok(B.errors.length === 0 && C.errors.length === 0, `no errors ${B.errors.join(' ')}`);
 done();
