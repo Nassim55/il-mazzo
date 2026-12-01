@@ -1,10 +1,10 @@
-// La mappa in the other word sections — regular verbs, irregular verbs, adjectives — as in
+// La mappa in the other word sections — Presente (the regular and irregular verbs), adjectives — as in
 // Sostantivi: a line per topic, the known first and dotted, the % of the topic you know,
 // topics ranked by it, a panel beside with the topic's items and actions, and the section's
 // own chart under I progressi. The page's top: the intro and its controls left, Start right.
 const { boot, ok, done } = require('./harness');
 
-for (const [subj, chart, word] of [['verbs', 'Le desinenze', 'verb'], ['irregular', 'Gli irregolari', 'verb'], ['adjectives', 'Le concordanze', 'adjective']]) {
+for (const [subj, charts, word] of [['presente', ['Le desinenze', 'Gli irregolari'], 'verb'], ['adjectives', ['Le concordanze'], 'adjective']]) {
   const B = boot({ 'flipcards-subject': subj });
   const map = B.d.getElementById('noun-map');
   ok(map && map.querySelectorAll('.map-row').length === B.ev(`SUBJECTS.${subj}.themes.length`) && B.ev(`SUBJECTS.${subj}.themes`).every(t => map.querySelector(`.map-row[data-topic="${t.key}"]`).querySelectorAll('.map-cell').length === t.nouns.length),
@@ -12,7 +12,8 @@ for (const [subj, chart, word] of [['verbs', 'Le desinenze', 'verb'], ['irregula
   ok(B.d.getElementById('theme-row').hidden && !B.d.querySelector('.setup-side') && B.d.querySelector('details.grid-fold summary').textContent.startsWith(`Every ${word}, one by one`), `${subj}: the theme chips and side column give way to it; the ${word}s fold away underneath`);
   ok(B.d.querySelector('#map-panel .endings-title').textContent === 'I progressi' && !B.d.querySelector('#map-panel .map-chart'), `${subj}: the panel — I progressi`);
   B.d.getElementById('rules-btn').click();
-  ok(B.d.querySelector('#chart-overlay .endings-title').textContent === chart, `${subj}: Le regole, by the title, opens ${chart}`);
+  const titles = [...B.d.querySelectorAll('#chart-overlay .endings-title')].map(h => h.textContent);
+  ok(titles.join() === charts.join(), `${subj}: Le regole, by the title, opens ${charts.join(' and ')} (${titles.join(', ')})`);
   B.d.getElementById('chart-close').click();
   ok(B.d.querySelector('.section-tools #mode-toggle') && B.d.querySelector('#hand .setup-options #direction-toggle') && (subj === 'adjectives' || B.d.querySelector('.section-tools #person-picker')) && B.d.querySelector('#hand #start-btn'),
      `${subj}: practice mode and direction in the hand${subj === 'adjectives' ? '' : ', the persons above the map'} — Start on the right`);
@@ -20,8 +21,8 @@ for (const [subj, chart, word] of [['verbs', 'Le desinenze', 'verb'], ['irregula
 }
 
 // ---- Verb history in the verbs' own format counts; conjugating a verb right through makes it known ----
-let B = boot({ 'flipcards-subject': 'verbs', 'verbi-regolari-stats': JSON.stringify({ parlare: { attempts: 6, wrongs: 0 }, cantare: { attempts: 6, wrongs: 5 } }) });
-const topicOf = k => B.ev(`SUBJECTS.verbs.themes.find(t => t.nouns.includes(${JSON.stringify(k)})).key`);
+let B = boot({ 'flipcards-subject': 'presente', 'verbi-regolari-stats': JSON.stringify({ parlare: { attempts: 6, wrongs: 0 }, cantare: { attempts: 6, wrongs: 5 } }) });
+const topicOf = k => B.ev(`SUBJECTS.presente.themes.find(t => t.nouns.includes(${JSON.stringify(k)})).key`);
 const cell = k => [...B.d.querySelectorAll(`.map-row[data-topic="${topicOf(k)}"] .map-cell`)].find(c => c.title.startsWith(B.ev(`VERB_ITEMS.find(n => n.noun === ${JSON.stringify(k)}).it || ${JSON.stringify(k)}`)));
 ok(cell('parlare') && cell('parlare').classList.contains('known') && /right 6 of 6 · known/.test(cell('parlare').title) && !cell('cantare').classList.contains('known'),
    'parlare, right 6 of 6 in the verbs\' own history: known; cantare, 1 of 6: not');

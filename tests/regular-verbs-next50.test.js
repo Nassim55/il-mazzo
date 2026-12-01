@@ -9,8 +9,8 @@ const NEW = ['preoccupare', 'crescere', 'risolvere', 'riconoscere', 'aggiungere'
 const OCT = require('./fixtures/added-regular-verbs.json');
 const { d, ev, errors, warns } = boot();
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
-ok(d.querySelectorAll('.verb-chip').length === 200 && NEW.every(v => d.querySelector(`.verb-chip[data-noun="${v}"]`)), '200 verb chips, all 50 new ones present');
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
+ok(d.querySelectorAll('.verb-chip').length === 250 && NEW.every(v => d.querySelector(`.verb-chip[data-noun="${v}"]`)), 'Presente: 250 verb chips (200 regular, 50 irregular), all 50 new ones present');
 ok(ev(`[...new Set(verbData.map(v => v.it))].length`) === 200 && !NEW.some(v => ev(`irregularVerbData.some(x => x.it === '${v}') || SENT_EXTRA_VERBS.some(x => x.it === '${v}')`)), 'no verb twice, none of them irregular or a sentence-only verb');
 // The ranking: the first 150 keep their order; the new ones take the places they earn
 const order = ev('VERB_FREQUENCY_ORDER');

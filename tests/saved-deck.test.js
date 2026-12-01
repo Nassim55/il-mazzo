@@ -59,7 +59,7 @@ B.d.getElementById('practise-missed') && B.d.getElementById('practise-missed').c
 ok(B.w.localStorage.getItem(KEY) === before, 'nor does practising the missed cards');
 
 // ---- The pool behind the deck, verbs, Ripasso ----
-B = boot({ 'flipcards-subject': 'irregular' });
+B = boot({ 'flipcards-subject': 'presente' });
 B.ev("verbMode = 'conjugations'; selectedNouns = new Set(['essere','andare','fare']); updateReadout();");
 B.d.getElementById('start-btn').click();
 B.ev("deck = deck.slice(0, 7); sessionMaxDeck = deck.slice(); render();");
@@ -67,8 +67,13 @@ B.d.getElementById('save-deck-btn').click();
 const v = snap();
 B = boot({ 'flipcards-subject': 'nouns', [KEY]: JSON.stringify({ deck: v }) });
 B.d.getElementById('saved-resume').click();
-ok(B.ev('subject') === 'irregular' && B.ev('verbMode') === 'conjugations' && B.ev('deck.length') === 7 && B.ev('sessionPool.length') === v.pool.length && v.pool.length > 7
+ok(B.ev('subject') === 'presente' && B.ev('verbMode') === 'conjugations' && B.ev('deck.length') === 7 && B.ev('sessionPool.length') === v.pool.length && v.pool.length > 7
    && B.ev('deck.every(c => c.person)'), 'a trimmed deck of conjugations comes back trimmed — with its whole pool behind it, so Deck size still works');
+B = boot({ 'flipcards-subject': 'nouns', [KEY]: JSON.stringify({ deck: { ...v, subject: 'irregular' } }) });   // saved before Presente (Dec 2026)
+B.d.getElementById('saved-resume').click();
+const oldRound = B.ev('subject') === 'irregular' && B.ev('deck.length') === 7 && B.ev('deck.every(c => c.person)');
+B.d.getElementById('change-btn').click();
+ok(oldRound && B.ev('subject') === 'presente' && B.errors.length === 0, 'a deck saved in Verbi irregolari before Presente still resumes in its own section — and its setup is Presente');
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify({ pane: { seen: 6, wrong: 3 }, casa: { seen: 4, wrong: 2 } }) });
 B.ev('startRipasso()');
 B.d.getElementById('save-deck-btn').click();

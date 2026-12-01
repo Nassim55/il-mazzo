@@ -20,11 +20,11 @@ const play = (subj, keys, setup = '') => {
   for (let i = 0; i < n; i++) { B.d.getElementById('answer').value = B.ev('deck[index].italian'); B.d.getElementById('submit').click(); B.d.getElementById('submit').click(); }
 };
 const before = due();
-ok(['nouns:casa', 'verbs:parlare', 'adjectives:piccolo', 'nouns:cestino', 'racconti:cestino'].every(x => before.includes(x)), `due today: ${before.join(', ')}`);
+ok(['nouns:casa', 'presente:parlare', 'adjectives:piccolo', 'nouns:cestino', 'racconti:cestino'].every(x => before.includes(x)), `due today: ${before.join(', ')}`);
 play('nouns', ['casa']);
 ok(!due().includes('nouns:casa') && B.ev("loadSrs('nouns', 'en-it').casa.b") === 2, 'la casa, practised in an ordinary nouns deck: done for today — up a box, as Ripasso would');
-play('verbs', ['parlare'], "verbMode = 'conjugations';");
-ok(!due().includes('verbs:parlare'), 'parlare, conjugated in an ordinary verbs deck: done too');
+play('presente', ['parlare'], "verbMode = 'conjugations';");
+ok(!due().includes('presente:parlare') && B.ev("loadSrs('verbs', 'en-it').parlare.b") === 2, 'parlare, conjugated in an ordinary Presente deck: done too (in the regular verbs\' own schedule)');
 play('adjectives', ['piccolo'], "adjMode = 'forms';");
 ok(!due().includes('adjectives:piccolo'), 'piccolo, in its four forms: done');
 B.ev('showSetup()');

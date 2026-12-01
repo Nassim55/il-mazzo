@@ -64,13 +64,13 @@ d.getElementById('answer').value = skipCard.italian; d.getElementById('submit').
 ok(ev('index') === 1 && !skipBtn().hidden, 'typed out: on to the next card, which offers Salta again');
 d.getElementById('answer').value = ev('deck[1].italian'); d.getElementById('submit').click();
 ok(d.getElementById('feedback').classList.contains('correct'), 'Controlla is never taken for a skip (it gets a click event, not true)');
-({ d, ev } = round('verbs', ['parlare']));
+({ d, ev } = round('presente', ['parlare']));
 const v0 = ev("JSON.stringify(stats.parlare || null)");
 d.getElementById('skip-btn').click();
-ok(ev("JSON.stringify(stats.parlare || null)") !== v0 && /Skipped — the answer is/.test(d.getElementById('feedback').textContent), 'Verbi: a skip counts too now');
-({ d, ev } = round('sentences', ['il-cane-beve-l-acqua']));
+ok(ev("JSON.stringify(stats.parlare || null)") !== v0 && /Skipped — the answer is/.test(d.getElementById('feedback').textContent), 'Presente: a skip counts too now');
+({ d, ev } = round('mipiace', ['mi-manca-l-italia']));
 d.getElementById('skip-btn').click();
-ok(/Skipped — the sentence is Il cane beve l'acqua\./.test(d.getElementById('feedback').textContent.replace(/’/g, "'")) && d.getElementById('submit').textContent === 'Riscrivi →', 'Scrittura: Skipped — the sentence is …, then typed out');
+ok(/Skipped — the sentence is Mi manca l'Italia\./.test(d.getElementById('feedback').textContent.replace(/’/g, "'")) && d.getElementById('submit').textContent === 'Riscrivi →', 'Al contrario (sentence cards): Skipped — the sentence is …, then typed out');
 ({ d, ev } = round('nouns', ['casa'], 'it-en'));
 d.getElementById('skip-btn').click();
 ok(/Skipped — la casa means/.test(d.getElementById('feedback').textContent) && !d.getElementById('override-btn'), 'Italian → English: Skipped — … means …, with no "I was right" (there was no answer)');
@@ -85,15 +85,15 @@ ok(d.getElementById('submit').textContent === 'Avanti →' && d.getElementById('
 key(d, 'Enter');
 ok(!!d.querySelector('.complete'), 'and Enter moves on');
 
-// ---- Verbs, sentences, prepositions, Ripasso ----
-({ d, ev } = round('verbs', ['parlare']));
+// ---- Verbs, sentences (Al contrario's, since Scrittura was removed in Dec 2026), prepositions, Ripasso ----
+({ d, ev } = round('presente', ['parlare']));
 d.getElementById('answer').value = 'xyz'; d.getElementById('submit').click();
 d.getElementById('answer').value = ev('deck[index].italian'); d.getElementById('submit').click();
-ok(ev('index') === 1, 'Verbi: the conjugation, typed right, moves on');
-({ d, ev } = round('sentences', ['il-cane-beve-l-acqua']));
-d.getElementById('answer').value = 'il cane bevi acqua'; d.getElementById('submit').click();
-d.getElementById('answer').value = 'il cane beve l acqua'; d.getElementById('submit').click();
-ok(ev('index') === 1 && !!d.querySelector('.complete'), "Scrittura: the sentence, as leniently as the answer (no capital, no full stop, l acqua)");
+ok(ev('index') === 1, 'Presente: the conjugation, typed right, moves on');
+({ d, ev } = round('mipiace', ['mi-manca-l-italia']));
+d.getElementById('answer').value = 'mi mancano italia'; d.getElementById('submit').click();
+d.getElementById('answer').value = 'mi manca l italia'; d.getElementById('submit').click();
+ok(ev('index') === 1 && !!d.querySelector('.complete'), "Al contrario: the sentence, as leniently as the answer (no capital, no full stop, l italia)");
 ({ d, ev } = round('prepositions', ['parlo-del-libro']));
 d.getElementById('answer').value = 'parlo di il libro'; d.getElementById('submit').click();
 ok(d.getElementById('submit').textContent === 'Riscrivi →' && !!d.querySelector('.sent-why'), 'Preposizioni: the Why stays on screen to copy from');

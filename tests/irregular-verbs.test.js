@@ -1,28 +1,21 @@
 const { boot, ok, done } = require('./harness');
 const seeded = { venire: { attempts: 20, wrongs: 12 }, porre: { attempts: 9, wrongs: 6 }, essere: { attempts: 30, wrongs: 0 } };
 let { w, d, ev, key, setVal, errors, warns } = boot({ 'verbi-irregolari-stats': JSON.stringify(seeded) });
-const setAside = s => ev(`window.__aside = window.__aside || {}; window.__aside['${s}'] = [...subjectState['${s}'].selected]; subjectState['${s}'].selected.clear(); subjectState['${s}'].topics = []; updateReadout();`);   // the hand is shared: another section's words wait aside
-const putBack = s => ev(`(window.__aside['${s}'] || []).forEach(k => subjectState['${s}'].selected.add(k)); subjectState['${s}'].topics = null;`);
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(JSON.stringify(labels) === JSON.stringify(['Sostantivi', 'Aggettivi', 'Verbi regolari', 'Verbi irregolari', 'Avverbi e congiunzioni', 'Numeri', 'Possessivi', 'Pronomi', 'Preposizioni', 'Al contrario', 'Si dice così', 'Frasi', 'Scrittura', 'Dialoghi', 'Racconti']   /* the header's menus, family by family: Parole, Grammatica, Frasi e storie (Nov 2026) */), `subject switch: ${labels.join(' | ')}`);
-// Regular section keeps its own panel
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+ok(JSON.stringify(labels) === JSON.stringify(['Sostantivi', 'Aggettivi', 'Presente', 'Participi', 'Avverbi e congiunzioni', 'Numeri', 'Possessivi', 'Pronomi', 'Preposizioni', 'Al contrario', 'Si dice così', 'Frasi', 'Racconti']   /* the header's menus, family by family: Parole, Grammatica, Racconti (Dec 2026) */), `subject switch: ${labels.join(' | ')}`);
+ok(!d.querySelector('#subject-toggle [data-subject="irregular"]') && !d.querySelector('#subject-toggle [data-subject="verbs"]'), 'no separate regular or irregular page in the menu');
+// Presente: the irregular verbs share a page with the regular ones (Dec 2026)
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
+ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Presente' && d.title === 'Il Mazzo · Presente', 'Presente: title and tab');
 d.getElementById('rules-btn').click();
-ok(d.querySelector('#chart-overlay .endings-title')?.textContent === 'Le desinenze' && !d.querySelector('.irregular-panel') && d.querySelectorAll('.verb-chip').length === 200, 'regular section: Le regole opens Le desinenze; 200 verbs');
+ok(!!d.querySelector('#chart-overlay .irregular-panel') && d.querySelector('#chart-overlay .irregular-panel .endings-title').textContent === 'Gli irregolari' && [...d.querySelectorAll('#chart-overlay .endings-title')].some(h => h.textContent === 'Le desinenze'), 'Le regole opens the irregular reference panel beside Le desinenze');
 d.getElementById('chart-close').click();
-ev("selectedNouns = new Set(['parlare']); updateReadout();");
-// Irregular section
-d.querySelector('#subject-toggle [data-subject="irregular"]').click();
-setAside('verbs');
-ok(ev('subject') === 'irregular' && d.getElementById('app-title').textContent === 'Verbi Irregolari' && d.title === 'Il Mazzo · Verbi Irregolari', 'irregular: title and tab');
-d.getElementById('rules-btn').click();
-ok(!!d.querySelector('#chart-overlay .irregular-panel') && d.querySelector('#chart-overlay .irregular-panel .endings-title').textContent === 'Gli irregolari' && ![...d.querySelectorAll('#chart-overlay .endings-title')].some(h => h.textContent === 'Le desinenze'), 'irregular: Le regole opens its own reference panel, not the regular one');
-d.getElementById('chart-close').click();
-ok(!!d.getElementById('mode-toggle') && !!d.getElementById('direction-toggle') && d.querySelectorAll('.verb-chip').length === 50, 'mode & direction toggles, 50 verb chips');
-ok(ev('selectedNouns.size') === 0, 'irregular section has its own (empty) selection');
+ok(!!d.getElementById('mode-toggle') && !!d.getElementById('direction-toggle') && d.querySelectorAll('.verb-chip').length === 250 && ev('IRREG_ITEMS.every(n => document.querySelector(`.verb-chip[data-noun="${n.noun}"]`))'), 'mode & direction toggles, 250 verb chips with all 50 irregular ones');
+ok(ev('selectedNouns.size') === 0, 'Presente starts with an empty selection');
 const chips = [...d.querySelectorAll('.theme-chip')].map(c => c.textContent.replace(/\s+/g, ' ').trim());
-ok([...d.querySelectorAll('.theme-chip')].map(c => c.dataset.theme).join() === 'freq1,freq2' && chips[0].startsWith('1–25') && chips[1].startsWith('26–50'), `grouped by frequency, 25 at a time (${chips.join(' | ')})`);
+const irrChips = [...d.querySelectorAll('.theme-chip')].filter(c => /^irr/.test(c.dataset.theme)), irrText = irrChips.map(c => c.textContent.replace(/\s+/g, ' ').trim());
+ok([...d.querySelectorAll('.theme-chip')].map(c => c.dataset.theme).join() === 'freq1,freq2,freq3,freq4,irr1,irr2' && irrText[0].startsWith('1–25') && irrText[1].startsWith('26–50'), `the irregular verbs grouped by frequency, 25 at a time (${irrText.join(' | ')})`);
 ev("IRREG_THEMES.find(t => t.key === 'go').nouns.forEach(k => selectedNouns.add(k)); updateReadout();");   // the -go verbs, picked from the data
 ok(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ').includes('24 verbs · 144 cards'), '-go theme: 24 verbs · 144 cards');
 ev("selectedNouns.clear(); deckTopics = []; updateReadout();");
@@ -40,7 +33,7 @@ d.getElementById('answer').value = 'io sono'; d.getElementById('submit').click()
 let fb = d.getElementById('feedback');
 ok(fb.className.includes('correct') && fb.querySelector('.pron').textContent === 'sò·no' && /two ancient roots/.test(fb.querySelector('.feedback-note').textContent), '"io sono" correct, sò·no, essere note');
 d.getElementById('assoc-edit').click(); d.getElementById('assoc-input').value = 'essence'; key(d.getElementById('assoc-input'), 'Enter');
-ok(JSON.parse(w.localStorage.getItem('verbi-irregolari-assoc-v1')).essere === 'essence' && !w.localStorage.getItem('verbi-regolari-assoc-v1'), 'association saved to the irregular section only');
+ok(JSON.parse(w.localStorage.getItem('verbi-irregolari-assoc-v1')).essere === 'essence' && !JSON.parse(w.localStorage.getItem('verbi-regolari-assoc-v1') || '{}').essere, 'association saved to the irregular verbs\' store only');
 ev("index = deck.findIndex(c => c.noun === 'potere' && c.person === 'lui'); render();");
 d.getElementById('answer').value = 'lui puo'; d.getElementById('submit').click();
 ok(d.getElementById('feedback').className.includes('correct') && d.querySelector('.feedback .pron').textContent === 'può', '"lui puo" (no accent) accepted for può');
@@ -50,7 +43,7 @@ ok(/Wrong pronoun — should be noi veniamo/.test(d.getElementById('feedback').t
 const before = JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).venire;
 ev("index = deck.findIndex(c => c.noun === 'venire' && c.person === 'tu'); render();"); d.getElementById('submit').click();
 ok(JSON.stringify(JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).venire) === JSON.stringify(before), 'an empty answer leaves progress untouched — it is asked for again');
-ok(JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).essere.attempts === 31 && !w.localStorage.getItem('verbi-regolari-stats'), 'progress saved in its own key, original format; regular progress untouched');
+ok(JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).essere.attempts === 31 && Object.keys(JSON.parse(w.localStorage.getItem('verbi-regolari-stats') || '{}')).length === 0, 'progress saved in the irregular key, original format; the regular store holds nothing');
 // Focus, Deck size, direction
 d.getElementById('game-focus-btn').click();
 ok(d.getElementById('focus-total').textContent === '3', 'Focus lists the 3 verbs');
@@ -76,7 +69,7 @@ d.querySelector('#mode-toggle [data-mode="infinitives"]').click();
 ev("capValue = '5'; updateReadout();"); ev("capMode = 'frequent'; updateReadout();");
 ok(d.getElementById('start-btn').disabled, 'nothing in the hand + a deck size: Start waits');
 ev("nounData.forEach(n => selectedNouns.add(n.noun)); deckTopics = null; updateReadout();");   // a deck size picks from your hand
-ok(/50 verbs/.test(d.querySelector('.deck-readout').textContent) && /5 most common/.test(d.getElementById('start-btn').textContent), 'All + 5 most common → 5 of all 50');
+ok(/250 verbs/.test(d.querySelector('.deck-readout').textContent) && /5 most common/.test(d.getElementById('start-btn').textContent), 'All + 5 most common → 5 of all 250');
 d.getElementById('start-btn').click();
 ok(JSON.stringify(ev('deck.map(c => c.noun).sort()')) === JSON.stringify(['avere', 'essere', 'fare', 'potere', 'stare']), 'plays the 5 most common: essere, avere, fare, potere, stare');
 ev("index = deck.findIndex(c => c.noun === 'essere'); render();");
@@ -86,15 +79,15 @@ ok(d.querySelector('.feedback .pron')?.textContent === 'ès·se·re', 'infinitiv
 ev("capValue = ''; verbMode = 'infinitives'; selectedNouns = new Set(irregularVerbData.map(v => v.it)); sessionMaxDeck = null; sessionPool = null; startGame();");
 let notes = 0; for (let i = 0; i < ev('deck.length'); i++) { ev(`index = ${i}; render();`); d.getElementById('answer').value = 'x'; d.getElementById('submit').click(); if ((d.querySelector('.feedback-note')?.textContent || '').length > 100) notes++; }
 ok(notes === 50, `all 50 irregular notes render (${notes})`);
-// Back to the regular section: its selection survived
+// A trip to another section and back: Presente's selection survived
 d.getElementById('change-btn').click();
-putBack('verbs');
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
-ok(ev('subject') === 'verbs' && ev('selectedNouns.size') === 1 && ev("selectedNouns.has('parlare')"), 'regular section kept its own selection');
-ok(Object.keys(ev('buildBackup()').data).includes('verbi-irregolari-stats'), 'backups include the irregular section');
-d.querySelector('#subject-toggle [data-subject="irregular"]').click();
+ev("selectedNouns = new Set(['parlare', 'essere']); deckTopics = null; updateReadout();");
+d.querySelector('#subject-toggle [data-subject="nouns"]').click();
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
+ok(ev('subject') === 'presente' && ev('selectedNouns.size') === 2 && ev("selectedNouns.has('parlare') && selectedNouns.has('essere')"), 'Presente kept its own selection');
+ok(Object.keys(ev('buildBackup()').data).includes('verbi-irregolari-stats'), 'backups include the irregular verbs');
 const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
 const r = boot(store);
-ok(r.ev('subject') === 'irregular' && r.d.getElementById('app-title').textContent === 'Verbi Irregolari', 'reload reopens the irregular section');
+ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Presente', 'reload reopens Presente');
 ok(errors.length === 0 && r.errors.length === 0, `no runtime errors (${errors.join('; ')})`);
 done();

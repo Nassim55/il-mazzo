@@ -52,16 +52,16 @@ const label = (subj, keyName) => {
   const title = (B.d.querySelector('#chart-body .endings-title') || {}).textContent;
   return `${b.textContent.trim()} → ${title}`;
 };
-ok(label('verbs', 'parlare') === '▦ Le desinenze → Le desinenze', 'Verbi regolari: Le desinenze');
-ok(label('irregular', 'essere') === '▦ Gli irregolari → Gli irregolari', 'Verbi irregolari: Gli irregolari');
+ok(label('presente', 'parlare') === '▦ Le desinenze → Le desinenze', 'Presente, a regular verb: Le desinenze');
+ok(label('presente', 'essere') === '▦ Gli irregolari → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
 ok(label('adjectives', 'grande') === '▦ Le concordanze → Le concordanze', 'Aggettivi: Le concordanze');
 ok(label('phrases', 'grazie') === '▦ In pratica → In pratica', 'Frasi: In pratica');
-ok(label('nouns', 'casa') === null && label('sentences', 'bevo-un-caffe') === null, 'Sostantivi and Scrittura have no chart, so no button');
+ok(label('nouns', 'casa') === null, 'Sostantivi has no chart, so no button');
 
 // ---- Ripasso: the button follows each card's own section ----
 const R = boot({ 'flipcards-subject': 'nouns' });
 R.ev(`(() => {
-  for (const [subj, k] of [['adjectives', 'piccolo'], ['nouns', 'casa'], ['verbs', 'parlare']]) {
+  for (const [subj, k] of [['adjectives', 'piccolo'], ['nouns', 'casa'], ['verbs', 'parlare'], ['irregular', 'essere']]) {   // the verbs' own stores: Presente's history
     const s = loadSrs(subj, 'en-it'); s[k] = { b: 1, d: today(), l: today() - 1 }; saveSrs(subj, 'en-it', s);
   }
   startRipasso();
@@ -74,5 +74,5 @@ for (let k = 0; k < R.ev('deck.length'); k++) {
   R.d.getElementById('submit').click();
   R.d.getElementById('submit').click();
 }
-ok(seen.includes('adjectives:▦ Le concordanze') && seen.includes('verbs:▦ Le desinenze') && seen.includes('nouns:—'), `in Ripasso it follows the card: ${seen.join(' · ')}`);
+ok(seen.includes('adjectives:▦ Le concordanze') && seen.includes('presente:▦ Le desinenze') && seen.includes('presente:▦ Gli irregolari') && seen.includes('nouns:—'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
 done();

@@ -9,7 +9,7 @@ ok(errors.length === 0 && warns.length === 0, 'loads cleanly');
 
 // ---- What syncs ----
 const keys = ev('[...syncedKeys().keys()]');
-ok(keys.length === 142, `142 stores sync (${keys.length}) — Si dice così (Dec 2026) added 10: its three directions' counters, schedules and histories, and its associations; Preposizioni's map (Nov 30) added 3: its histories; Racconti, written back (Nov 30), added 2: every prova of each story and every pattern's tries; Racconti (Nov 2026) took the first story's place: its three directions, schedules and notes, plus the words you marked and where you were in each story; I progressi added 15: a day-by-day history for each word section's three directions; Numeri 10, Pronomi 10 (its two ways to play and a third kept for listening — counters, schedules, histories — and its associations): its three directions' counters, schedules and histories, and its associations; Possessivi's map 3: its histories`);
+ok(keys.length === 137, `137 stores sync (${keys.length}) — Scrittura and Dialoghi were deleted (Dec 2026): 15 fewer, their three directions' counters, schedules and associations, and the scenes' progress; Participi (Dec 2026) added 10: its three directions' counters, schedules and histories, and its associations (Presente has none of its own: it reads the two verb sections'); Si dice così (Dec 2026) added 10: its three directions' counters, schedules and histories, and its associations; Preposizioni's map (Nov 30) added 3: its histories; Racconti, written back (Nov 30), added 2: every prova of each story and every pattern's tries; Racconti (Nov 2026) took the first story's place: its three directions, schedules and notes, plus the words you marked and where you were in each story; I progressi added 15: a day-by-day history for each word section's three directions; Numeri 10, Pronomi 10 (its two ways to play and a third kept for listening — counters, schedules, histories — and its associations): its three directions' counters, schedules and histories, and its associations; Possessivi's map 3: its histories`);
 ok(['sostantivi-stats-v1', 'verbi-regolari-stats:srs', 'frasi-stats-listen-v1', 'aggettivi-assoc-v1', 'mazzo-racconti-words-v1', 'mazzo-racconti-read-v1', 'mazzo-verb-persons-v1'].every(k => keys.includes(k)) && !keys.includes('mazzo-story-v1'),
    'stats, review schedules, associations, the words marked in the stories and where you were, and the verb persons chosen, for every section and direction');
 ok(!['mazzo-audio-v1', 'mazzo-ripasso-dir', 'flipcards-subject', 'mazzo-sync-meta-v1', 'mazzo-sync-base-v1'].some(k => keys.includes(k)),
@@ -41,8 +41,6 @@ ok(m('schedule', {}, { x: { b: 3, d: 9, l: 7 } }, { x: { b: 2, d: 9, l: 7 } }).x
 const a = m('assoc', { casa: 'home', cane: 'dog', gatto: 'cat' }, { casa: 'my house', cane: 'dog' , gatto: 'kitty' }, { casa: 'home', gatto: 'puss', nuovo: 'new' });
 ok(a.casa === 'my house' && !('cane' in a) && a.nuovo === 'new', 'associations: edits and deletions on either side are kept');
 ok(a.gatto === 'kitty', "associations: edited on both, this device's version wins");
-const st = m('story', null, { read: { c1: '2026-10-10', c2: '2026-10-15' }, quiz: { c1: { score: 2, total: 4 } } }, { read: { c1: '2026-10-12', c3: '2026-10-16' }, quiz: { c1: { score: 4, total: 4 } } });
-ok(st.read.c1 === '2026-10-10' && st.read.c2 && st.read.c3 && st.quiz.c1.score === 4, 'story: chapters read on either device count (earliest date), best quiz score kept');
 
 // ---- Racconti written back (Nov 30): prove and patterns ----
 const wr = m('write', null,
@@ -80,7 +78,7 @@ const backup = JSON.stringify(ev('buildBackup()'));
 ok(!/mazzo-sync-/.test(backup), 'backups leave the sync bookkeeping out');
 ev(`restoreFromText(${JSON.stringify(backup)})`);
 const ep2 = ev('syncMeta().epochs');
-ok(Object.keys(ep2).length === 142 && ep2['sostantivi-stats-v1'] === 2 && ep2['frasi-stats-v1'] === 1, 'restoring a backup raises every store\'s epoch, so the restored copy wins');
+ok(Object.keys(ep2).length === 137 && ep2['sostantivi-stats-v1'] === 2 && ep2['frasi-stats-v1'] === 1, 'restoring a backup raises every store\'s epoch, so the restored copy wins');
 
 // ---- Two devices, one stand-in server ----
 const server = { items: {} };

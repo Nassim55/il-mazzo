@@ -6,8 +6,8 @@ const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'sidice' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,pronomi,prepositions,mipiace,sidice' && d.getElementById('app-title').textContent === 'Si dice così',
-   'a section of its own in Grammatica, after Al contrario');
+ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,pronomi,prepositions,mipiace,sidice,phrases' && d.getElementById('app-title').textContent === 'Si dice così',
+   'a section of its own in Grammatica, after Al contrario, before Frasi');
 
 // ---- The cards ----
 ok(ev('SIDICE_ITEMS.length') === 97 && ev('SIDICE_THEMES.map(t => t.nouns.length).join()') === '9,8,8,8,9,8,8,9,8,8,7,7', '97 sentences in twelve topics');
@@ -62,7 +62,7 @@ ok(/mi, not io: names use chiamarsi/.test(why('Mi chiamo Paolo.', 'Io chiamo Pao
 const freddi = why('Abbiamo freddo.', 'Siamo freddi.');
 ok(/abbiamo, not siamo/.test(freddi) && !/agrees|singular/.test(freddi), 'siamo freddi: avere — and no adjective agreement for freddo, a noun here');
 ok(why('Ho bisogno di un caffè.', 'mi serve un caffè') === 'RIGHT' && why('Fa bel tempo.', "c'è bel tempo") === 'RIGHT', 'other right Italian counts: mi serve, c\'è bel tempo');
-ok(ev("(() => { setCardContext('sentences'); const c = cardsForItem(SENTENCE_ITEMS[0])[0]; setCardContext('sidice'); return c.swapRule === null; })()"),
+ok(ev("(() => { setCardContext('mipiace'); const c = cardsForItem(MIPIACE_ITEMS[0])[0]; setCardContext('sidice'); return c.swapRule === null; })()"),
    "other sections' cards carry no swap line, so their Why is unchanged");
 
 ok(!ev("RIPASSO_SECTIONS.includes('sidice')"), 'like Pronomi, its phrases stay in the section — Ripasso del giorno is for words');

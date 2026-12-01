@@ -7,11 +7,13 @@ const A = boot({
   'verbi-regolari-assoc-v1': JSON.stringify({ capire: 'grasp' }),
   'flipcards-subject': 'verbs'
 });
-ok(A.d.title === 'Il Mazzo · Verbi Regolari' && A.d.getElementById('app-subtitle').textContent === 'Il Mazzo · Presente Indicativo', `rebranded: tab "${A.d.title}", subtitle "${A.d.getElementById('app-subtitle').textContent}"`);
+ok(A.d.title === 'Il Mazzo · Presente' && A.d.getElementById('app-subtitle').textContent === 'Il Mazzo · Presente Indicativo', `the regular verbs open as Presente: tab "${A.d.title}", subtitle "${A.d.getElementById('app-subtitle').textContent}"`);
 const meta = A.d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ').trim();
 ok(/back up · restore ·\s?reset progress/.test(meta), `strip shows back up · restore · reset ("${meta}")`);
 const backup = A.ev('buildBackup()');
-ok(backup.app === 'il-mazzo' && ['flipcards-subject', 'sostantivi-stats-v1', 'sostantivi-assoc-v1', 'verbi-regolari-stats', 'verbi-regolari-assoc-v1', 'sostantivi-stats-v1:srs', 'verbi-regolari-stats:srs', 'verbi-regolari-stats:hist'].every(k => k in backup.data) && Object.keys(backup.data).length === 8 && backup.data['verbi-regolari-assoc-v1'].includes('grasp'), `backup holds the 5 saved keys plus the review schedules seeded from them (${Object.keys(backup.data).join(', ')})`);
+ok(backup.app === 'il-mazzo' && ['flipcards-subject', 'sostantivi-stats-v1', 'sostantivi-assoc-v1', 'verbi-regolari-stats', 'verbi-regolari-assoc-v1', 'sostantivi-stats-v1:srs', 'verbi-regolari-stats:srs', 'verbi-regolari-stats:hist', 'verbi-irregolari-stats:hist'].every(k => k in backup.data) && Object.keys(backup.data).length === 9
+   && backup.data['verbi-regolari-assoc-v1'].includes('grasp') && backup.data['flipcards-subject'] === 'presente' && !Object.keys(backup.data).some(k => k.startsWith('presente')),
+   `backup holds the 5 saved keys plus the review schedules seeded from them and the day's history for both verb stores Presente reads — none of its own (${Object.keys(backup.data).join(', ')})`);
 // The download itself (jsdom has no object URLs, so stub them and catch the click)
 let downloaded = null;
 A.w.URL.createObjectURL = () => 'blob:test'; A.w.URL.revokeObjectURL = () => {};
@@ -32,10 +34,11 @@ let alerted = ''; B.w.alert = m => { alerted = m; };
 ok(B.ev(`restoreFromText('{"hello": 1}')`) === false && /isn't an Il Mazzo backup/.test(alerted), 'a non-backup file is refused with a clear message');
 B.w.confirm = () => true;
 const tampered = JSON.parse(text); tampered.data['some-other-site'] = '{"x":1}'; tampered.data['sostantivi-assoc-v1'] = JSON.stringify({ pane: 'companion' });
+tampered.data['flipcards-subject'] = 'verbs';   // as a backup from before Presente (Dec 2026) has it
 ok(B.ev(`restoreFromText(${JSON.stringify(JSON.stringify(tampered))})`) === true, 'restore accepted');
 ok(B.w.localStorage.getItem('some-other-site') === null, 'unknown keys in the file are ignored');
-ok(B.ev('subject') === 'verbs' && B.d.getElementById('app-title').textContent === 'Verbi Regolari', 'last-used subject restored (verbs)');
-ok(/1\/200 practised/.test(B.d.getElementById('setup-meta').textContent), 'verb progress restored in the strip');
+ok(B.ev('subject') === 'presente' && B.d.getElementById('app-title').textContent === 'Presente', 'last-used subject restored: an old backup\'s regular verbs open Presente');
+ok(/1\/250 practised/.test(B.d.getElementById('setup-meta').textContent), 'verb progress restored in the strip (1 of Presente\'s 250 verbs)');
 ok(JSON.parse(B.w.localStorage.getItem('verbi-regolari-stats')).capire.attempts === 6, 'verb stats restored in their original format');
 B.d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 ok(/2\/1495 practised · 1 with errors logged/.test(B.d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ')), 'noun progress restored');

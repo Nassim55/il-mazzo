@@ -1,5 +1,5 @@
 // Da ripassare — the box of your weakest items under a section's chart. The word sections
-// (nouns, both verb sections, adjectives) have La mappa instead, whose panel does this job;
+// (nouns, Presente, Participi, adjectives) have La mappa instead, whose panel does this job;
 // the phrase sections keep the box.
 const { boot, ok, done } = require('./harness');
 // Frasi history. Smoothed error rates: ciao 15/20 → 0.68, buongiorno 8/10 → 0.67, buonasera 3/3 → 0.60,
@@ -7,7 +7,7 @@ const { boot, ok, done } = require('./harness');
 const hist = { ciao: [20, 15], buongiorno: [10, 8], buonasera: [3, 3], buonanotte: [10, 6], salve: [2, 1], arrivederci: [2, 1], 'a-presto': [30, 0] };
 const store = { 'frasi-stats-v1': JSON.stringify(Object.fromEntries(Object.entries(hist).map(([k, [s, w]]) => [k, { seen: s, wrong: w }]))) };
 let { w, d, ev, errors, warns } = boot(store);
-for (const s of ['nouns', 'verbs', 'irregular', 'adjectives']) {
+for (const s of ['nouns', 'presente', 'participi', 'adjectives']) {
   d.querySelector(`#subject-toggle [data-subject="${s}"]`).click();
   ok(!d.getElementById('weak-panel') && !d.querySelector('.setup-side') && d.getElementById('map-panel'), `${s}: no box — La mappa's panel instead`);
 }

@@ -155,11 +155,11 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   B = round('nouns', ['casa'], 'it-en');
   await B.flush();
   ok(B.d.getElementById('mic-btn').hidden && B.d.getElementById('mic-help').hidden, 'Italian → English: the answer is English, so no Parla (and no mention of it)');
-  B = round('sentences', ['il-cane-beve-l-acqua'], 'listen');
+  B = round('mipiace', ['mi-manca-l-italia'], 'listen');   // a sentence section (Scrittura was removed in Dec 2026)
   await B.flush();
   ok(!B.d.getElementById('mic-btn').hidden, 'Listen: hear it, then say it back — shadowing');
   B.d.getElementById('mic-btn').click(); await B.flush();
-  say(["il cane beve l'acqua"]);
+  say(["mi manca l'italia"]);
   ok(B.d.getElementById('feedback').classList.contains('correct'), '…a whole sentence, no capital or full stop needed');
   B = round('nouns', ['casa', 'pane']);
   await B.flush();

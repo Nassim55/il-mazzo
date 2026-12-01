@@ -90,7 +90,7 @@ B.d.getElementById('change-btn').click();
 ok(B.ev('JSON.stringify([[...selectedNouns].sort(), syncDeckTopics()])') === was && B.card('tempo') && B.card('corpo'), '…and back at the setup, your hand is as it was: Tempo and Corpo');
 B.d.getElementById('start-btn').click(); B.d.getElementById('change-btn').click();
 ok(B.ev('JSON.stringify([[...selectedNouns].sort(), syncDeckTopics()])') === was, 'a round of your own deck leaves it as it was');
-B.d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+B.d.querySelector('#subject-toggle [data-subject="presente"]').click();
 B.d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 ok(B.ev('JSON.stringify([[...selectedNouns].sort(), syncDeckTopics()])') === was && B.card('tempo'), 'so does a trip to another section and back');
 

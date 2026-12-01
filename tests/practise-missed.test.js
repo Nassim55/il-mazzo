@@ -50,8 +50,8 @@ answer("c => c.noun === 'casa'", 'car');
 finish();
 ok(missedShown().join() === 'la casa', `an "I was right" override is not counted as missed (${missedShown().join(', ')})`);
 d.querySelector('.direction-toggle') ; d.getElementById('back-to-setup').click();
-// ---- Verbs: just the forms missed ----
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+// ---- Verbs (Presente): just the forms missed ----
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ev('clearHand()');   // the hand is shared: this section's cards only
 ev("selectedNouns = new Set(['capire']); updateReadout(); verbMode = 'conjugations';");
 d.getElementById('start-btn').click();

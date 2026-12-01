@@ -10,7 +10,7 @@ const stored = () => JSON.parse(B.w.localStorage.getItem('mazzo-racconti-words-v
 
 // ---- The section, its family, and the old story gone ----
 ok(B.errors.length === 0 && B.warns.length === 0, `loads with no errors and no data warnings ${B.warns.join(' ')}`);
-ok(ev("FAMILIES.map(f => f.name).join('|')") === 'Parole|Grammatica|Frasi e dialoghi|Racconti' && ev("FAMILIES.find(f => f.key === 'racconti').sections.join()") === 'racconti'
+ok(ev("FAMILIES.map(f => f.name).join('|')") === 'Parole|Grammatica|Racconti' && ev("FAMILIES.find(f => f.key === 'racconti').sections.join()") === 'racconti'
    && !ev("'story' in SUBJECTS") && !ev("[...syncedKeys().keys()].some(k => /racconto-stats|mazzo-story/.test(k))"),
    'Racconti is a family of its own; the old Racconto (La casa di pietra) is gone, and nothing of it syncs');
 ok(ev("RACCONTI.every(s => s.paragraphs.every(p => p === '---' || storySegments(s, p).every(sg => !sg.unknown)))"), 'every word of every story reads as something — a deck word, a small word, a name, or the story\'s own');

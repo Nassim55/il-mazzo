@@ -1,6 +1,6 @@
 const { boot, ok, done } = require('./harness');
 const { d, ev, setVal, errors, warns } = boot();
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
 const chip = v => d.querySelector(`.verb-chip[data-noun="${v}"] .verb-chip-english`).textContent;
 ok(chip('iniziare') === 'to start (initiate)' && chip('cominciare') === 'to begin (commence)', `chips: "${chip('iniziare')}" / "${chip('cominciare')}"`);
 ev("selectedNouns = new Set(['iniziare', 'cominciare']); updateReadout();");

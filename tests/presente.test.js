@@ -1,0 +1,74 @@
+// Presente (Dec 2026): the regular and irregular verbs in one section, under two headings — with their history left
+// exactly where it was. Presente has no stores of its own: it reads Verbi regolari's and Verbi irregolari's together
+// and writes each verb back to its own. And the menu: Verbi is Presente and Participi; Frasi is in Grammatica;
+// Scrittura and Dialoghi have been deleted (the Racconti cover them).
+const { boot, ok, done } = require('./harness');
+
+const reg = { parlare: { attempts: 6, wrongs: 1 }, essere: { attempts: 9, wrongs: 9 } };   // a stray essere in the regular store, as an old game might have left
+const B = boot({ 'flipcards-subject': 'verbs', 'verbi-regolari-stats': JSON.stringify(reg), 'verbi-irregolari-stats': JSON.stringify({ essere: { attempts: 3, wrongs: 0 } }),
+  'mazzo-verb-persons-v1': JSON.stringify({ verbs: ['io', 'tu'] }), 'verbi-irregolari-assoc-v1': JSON.stringify({ essere: 'to be or not' }) });
+const { d, ev } = B;
+const store = k => JSON.parse(B.w.localStorage.getItem(k) || '{}');
+ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
+ok(ev('subject') === 'presente' && d.querySelector('.pill-name').textContent === 'Presente', 'last on Verbi regolari: you land on Presente');
+
+// ---- The menu ----
+const menu = [...d.querySelectorAll('#subject-toggle [data-subject]')].map(b => b.dataset.subject);
+ok(menu.join() === 'nouns,adjectives,presente,participi,avverbi,numeri,possessives,pronomi,prepositions,mipiace,sidice,phrases',
+   'the menu: Presente and Participi under Verbi; Frasi at the end of Grammatica; no Scrittura or Dialoghi');
+ok(ev('FAMILIES.map(f => f.key).join()') === 'parole,grammatica,racconti', 'three families: Parole, Grammatica, Racconti');
+for (const [from, to] of [['irregular', 'presente'], ['sentences', 'nouns'], ['dialoghi', 'nouns']]) {   // a deleted section: the first one, as any unknown
+  const X = boot({ 'flipcards-subject': from });
+  ok(X.ev('subject') === to && X.warns.length === 0, `last on ${from}: you land on ${to}`);
+}
+ok(ev("!SUBJECTS.sentences && !SUBJECTS.dialoghi && !storageKeys().some(k => /scrittura|dialoghi/.test(k)) && ![...syncedKeys().keys()].some(k => /scrittura|dialoghi/.test(k))"),
+   'Scrittura and Dialoghi are gone, and nothing of them is backed up or synced');
+
+// ---- The page ----
+const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
+ok(groups.join(' · ') === 'Regolari: 4 · Irregolari: 2', `La mappa: ${groups.join(' · ')}`);
+ok(ev('SUBJECTS.presente.items.length') === 250 && ev('SUBJECTS.presente.frequency.length') === 250 && ev("SUBJECTS.presente.frequency.slice(0, 3).join()") === 'essere,avere,fare',
+   'all 250 verbs, the most common first');
+ok(ev("JSON.stringify({ p: stats.parlare, e: stats.essere })") === JSON.stringify({ p: { seen: 6, wrong: 1 }, e: { seen: 3, wrong: 0 } }),
+   "Presente reads both stores — each verb from its own (the stray essere doesn't win)");
+ok(ev("associations.essere") === 'to be or not', "and the irregular verbs' associations");
+ok(ev("activePersons('presente').join()") === 'io,tu', "the persons start from the regular verbs' choice");
+ok(ev("!SUBJECTS.presente.statsKeys && !storageKeys().some(k => /presente/.test(k)) && ![...syncedKeys().keys()].some(k => /presente/.test(k))"), 'no stores of its own to back up or sync');
+d.getElementById('rules-btn').click();
+const chart = d.getElementById('chart-overlay').textContent;
+ok(/Le desinenze/.test(chart) && /Gli irregolari/.test(chart), "Le regole: both charts");
+d.getElementById('chart-close').click();
+ev("topicsIn(['freq1', 'irr1']); renderHand();");
+const handEn = [...d.querySelectorAll('#hand-fan .hand-card[data-topic]')].map(c => c.textContent.replace(/\s+/g, ' '));
+ok(handEn.some(t => /regular · the 50 most common/.test(t)) && handEn.some(t => /irregular · the 25 most common/.test(t)), 'a hand card says regular or irregular');
+ev('clearHand(); selectedNouns.clear(); updateReadout();');
+
+// ---- Playing: each answer goes to the verb's own store ----
+ev("selectedNouns = new Set(['parlare', 'essere']); saveVerbPersons('presente', ['io']); capValue = ''; updateReadout();");
+d.getElementById('start-btn').click();
+const charts = [];
+for (let i = 0; i < 2; i++) {
+  charts.push(`${ev('deck[index].noun')}:${d.getElementById('chart-btn').textContent}`);
+  d.getElementById('answer').value = ev('deck[index].italian');
+  d.getElementById('submit').click(); d.getElementById('submit').click();
+}
+ok(charts.includes('parlare:▦ Le desinenze') && charts.includes('essere:▦ Gli irregolari'), "in a round, the chart is the card's own");
+ev('showSetup()');
+ok(store('verbi-regolari-stats').parlare.attempts === 7 && store('verbi-irregolari-stats').essere.attempts === 4, 'parlare counted in the regular store, essere in the irregular one');
+ok(store('verbi-regolari-stats').essere.attempts === 9 && !store('verbi-irregolari-stats').parlare, "what a store holds for another verb is left as it was");
+ok(store('verbi-regolari-stats:srs').parlare && !store('verbi-regolari-stats:srs').essere && store('verbi-irregolari-stats:srs').essere, 'the schedules too');
+const t = ev('today()'), hr = store('verbi-regolari-stats:hist')[t], hi = store('verbi-irregolari-stats:hist')[t];
+ok(hr.n === 1 && hi.n === 1 && ev(`loadHist('presente', 'en-it')[${t}].n`) === 2, 'the day’s answers: one in each part’s history, two in Presente’s');
+ok(ev("JSON.stringify(sumHist([{ 1: { n: 2, r: 1, k: 5, p: 9 }, 3: { n: 1, r: 1, k: 6, p: 9 } }, { 2: { n: 4, r: 4, k: 2, p: 3 } }]))")
+   === JSON.stringify({ 1: { n: 2, r: 1, k: 5, p: 9 }, 2: { n: 4, r: 4, k: 7, p: 12 }, 3: { n: 1, r: 1, k: 8, p: 12 } }), "Presente's history: each part's known and practised as it last stood");
+
+// ---- Ripasso ----
+ok(ev("RIPASSO_SECTIONS.join()") === 'nouns,presente,participi,adjectives,numeri,avverbi,racconti', 'Ripasso: Presente in place of the two verb lists, and Participi');
+ev(`(() => { const t0 = today(); for (const [s, k] of [['verbs', 'cantare'], ['irregular', 'avere']]) { const x = loadSrs(s, 'en-it'); x[k] = { b: 1, d: t0, l: t0 - 1 }; saveSrs(s, 'en-it', x); } })()`);
+const due = ev("dueList('en-it').filter(x => x.subj === 'presente').map(x => x.n.noun).sort().join()");
+ok(/avere/.test(due) && /cantare/.test(due), `the verbs due come from both stores, as Presente's: ${due}`);
+
+// ---- Restoring a backup made on Verbi irregolari ----
+ok(ev("(() => { localStorage.setItem(SUBJECT_KEY, 'irregular'); applySubject('irregular'); showSetup(); return subject; })()") === 'presente', 'a backup or a link to an old verb section opens Presente');
+ok(B.errors.length === 0, 'no errors along the way');
+done();

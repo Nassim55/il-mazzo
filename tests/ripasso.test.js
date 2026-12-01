@@ -20,10 +20,10 @@ ok(warns.length === 0 && errors.length === 0, 'loads cleanly');
 ok(rec('nouns', 'pane').b === 1 && rec('nouns', 'pane').d === t0 && rec('nouns', 'casa').d === t0, 'weak words (≥ 25% wrong) come due straight away');
 const libro = rec('nouns', 'libro'), acqua = rec('nouns', 'acqua');
 ok(libro.b === 4 && libro.d > t0 && libro.d <= t0 + 8 && acqua.b === 3 && acqua.d > t0 && acqua.d <= t0 + 4, 'solid words are spread over the coming days');
-ok(/4 due today/.test(strip()) && /2 nouns · 1 regular verb · 1 adjective/.test(strip()), `strip: "${strip()}"`);
+ok(/4 due today/.test(strip()) && /2 nouns · 1 verb · 1 adjective/.test(strip()), `strip: "${strip()}" (a regular verb's schedule counts as Presente's verb)`);
 ok(ev("seedSrs('phrases', 'en-it').grazie") && !ev("dueList('en-it').some(x => !RIPASSO_SECTIONS.includes(x.subj))") && !/phrase/.test(strip())
-   && ev('RIPASSO_SECTIONS.join()') === 'nouns,verbs,irregular,adjectives,numeri,avverbi,racconti',
-   'Ripasso is for words: nouns, verbs, adjectives, numbers, the little words and the words you mark in the stories — a due phrase stays in Frasi (its schedule is still kept)');
+   && ev('RIPASSO_SECTIONS.join()') === 'nouns,presente,participi,adjectives,numeri,avverbi,racconti',
+   'Ripasso is for words: nouns, verbs (Presente) and participles, adjectives, numbers, the little words and the words you mark in the stories — a due phrase stays in Frasi (its schedule is still kept)');
 // ---- The schedule rules ----
 ev("srsAnswer('nouns', 'en-it', 'gatto', true)");
 ok(rec('nouns', 'gatto').b === 1 && rec('nouns', 'gatto').d === t0 + 1, 'a first correct answer: box 1, back tomorrow');
@@ -42,8 +42,8 @@ d.getElementById('ripasso-start').click();
 ok(ev('reviewMode') && d.getElementById('app-title').textContent === 'Ripasso del giorno' && ev('deck.length') === 4, 'Start: a review of the 4 due cards');
 ok(new Set(ev('deck.map(c => c.subject)')).size === 3 && ev("deck.every(c => c.key.startsWith(c.subject + ':'))"), 'cards from three sections, each keyed by section');
 ok(d.querySelector('.direction-toggle').hidden && !d.getElementById('game-focus-btn') && d.getElementById('change-btn').textContent === '← Back to setup', 'direction and Focus are hidden; "← Back to setup"');
-const verbCard = ev("deck.find(c => c.subject === 'verbs')");
-ok(!!verbCard.person && !!verbCard.pron, `verbs appear as a conjugation (${verbCard.pronounLabel} ${verbCard.italian})`);
+const verbCard = ev("deck.find(c => c.subject === 'presente')");
+ok(!!verbCard.person && !!verbCard.pron, `verbs appear as a conjugation, in Presente (${verbCard.pronounLabel} ${verbCard.italian})`);
 let rightAll = true; const sections = [];
 for (let i = 0; i < 4; i++) {
   ev(`index = ${i}; render();`);
@@ -54,7 +54,7 @@ for (let i = 0; i < 4; i++) {
   if (!d.getElementById('feedback').className.includes(' correct')) rightAll = false;
 }
 ok(rightAll, 'each card is checked by its own section\'s rules (nouns with articles, verbs with pronouns, adjectives)');
-ok(sections.includes('Sostantivi') && sections.includes('Verbi Regolari') && sections.includes('Aggettivi'), `each card shows its section (${[...new Set(sections)].join(', ')})`);
+ok(sections.includes('Sostantivi') && sections.includes('Presente') && sections.includes('Aggettivi'), `each card shows its section (${[...new Set(sections)].join(', ')})`);
 ok(JSON.parse(w.localStorage.getItem('sostantivi-stats-v1')).pane.seen === 7 && JSON.parse(w.localStorage.getItem('verbi-regolari-stats')).capire.attempts === 5 && JSON.parse(w.localStorage.getItem('aggettivi-stats-v1')).piccolo.seen === 3, 'answers are saved to each section\'s own progress');
 ok(rec('nouns', 'pane').b === 2 && rec('nouns', 'pane').d === t0 + 2 && rec('verbs', 'capire').d === t0 + 2, 'and each is rescheduled: box 2, two days out');
 ev('index = deck.length; render();');
@@ -64,7 +64,7 @@ ok(ev('subject') === 'nouns' && !ev('reviewMode') && ev('selectedNouns.size') ==
 ok(/All done for today ✓/.test(strip()), `strip afterwards: "${strip()}"`);
 // ---- Two days later ----
 clock = T0 + 2 * DAY;
-d.querySelector('#subject-toggle [data-subject="verbs"]').click(); d.querySelector('#subject-toggle [data-subject="nouns"]').click();
+d.querySelector('#subject-toggle [data-subject="presente"]').click(); d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 ok(/due today/.test(strip()) && ev("dueList('en-it').some(x => x.n.noun === 'pane')"), 'two days later they are due again');
 // ---- Wrong answers, and practising missed cards inside a review ----
 d.getElementById('ripasso-start').click();
@@ -97,7 +97,7 @@ const L = boot({ 'sostantivi-stats-listen-v1': JSON.stringify({ pane: { seen: 2,
   win.SpeechSynthesisUtterance = function (t) { this.text = t; };
   win.speechSynthesis = { getVoices: () => [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService: true }], cancel() {}, speak(u) { spoken.push(u.text); }, addEventListener() {} };
 });
-L.ev("direction = 'listen'; renderTableTabs();");   // the engine still knows Listen (Dialoghi uses it); the setup no longer offers it
+L.ev("direction = 'listen'; renderTableTabs();");   // the engine still knows Listen (Numeri's A orecchio uses it); the setup no longer offers it
 ok(/1 due today/.test(L.d.getElementById('todo-items').textContent), 'a Listening review counts listening history');
 L.d.getElementById('ripasso-start').click();
 ok(L.ev('direction') === 'listen' && spoken.includes('il pane') && !!L.d.getElementById('listen-btn'), 'it speaks the Italian, as Listening does');

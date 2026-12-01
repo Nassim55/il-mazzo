@@ -1,8 +1,9 @@
 // Verbs: choosing which persons to practise (io, tu, lui/lei, noi, voi, loro), per
-// section — in rounds, in Ripasso del giorno, saved, backed up and synced.
+// section — in rounds, in Ripasso del giorno, saved, backed up and synced. Presente (Dec 2026)
+// has its own choice, starting from the regular verbs' old one until it has one.
 const { boot, ok, done } = require('./harness');
 const quiet = w => { w.confirm = () => true; w.alert = () => {}; };
-const { d, ev, errors, warns } = boot({ 'flipcards-subject': 'verbs' }, quiet);
+const { d, ev, errors, warns } = boot({ 'flipcards-subject': 'presente' }, quiet);
 ok(errors.length === 0 && warns.length === 0, 'loads cleanly');
 const chips = (doc = d) => [...doc.querySelectorAll('#person-picker .person-chip')];
 const on = (doc = d) => chips(doc).filter(c => c.classList.contains('active')).map(c => c.dataset.person).join(',');
@@ -18,7 +19,7 @@ ok(count() === '12', 'two verbs × six persons = 12 cards');
 chip('tu').click(); chip('voi').click();
 ok(on() === 'io,lui,noi,loro' && count() === '8' && chip('tu').getAttribute('aria-pressed') === 'false', 'turning off tu and voi: four persons, 8 cards');
 ok(ev(`cardsForItem(VERB_ITEMS.find(n => n.noun === ${JSON.stringify(v1)})).map(c => c.person).join()`) === 'io,lui,noi,loro', 'cards come only from the chosen persons, in the usual order');
-ok(JSON.stringify(JSON.parse(ev("localStorage.getItem('mazzo-verb-persons-v1')")).verbs) === '["io","lui","noi","loro"]', 'the choice is saved');
+ok(JSON.stringify(JSON.parse(ev("localStorage.getItem('mazzo-verb-persons-v1')")).presente) === '["io","lui","noi","loro"]', 'the choice is saved, as Presente\'s');
 d.getElementById('start-btn').click();
 ok(ev('deck.length') === 8 && ev('deck.every(c => ["io", "lui", "noi", "loro"].includes(c.person))'), 'a round asks only those persons');
 d.getElementById('change-btn').click();
@@ -40,25 +41,31 @@ d.querySelector('#mode-toggle .mode-option[data-mode="infinitives"]').click();
 ok(d.getElementById('person-picker').hidden && count() === '2', 'in Infinitives only mode the persons are hidden: one card per verb');
 d.querySelector('#mode-toggle .mode-option[data-mode="conjugations"]').click();
 ok(!d.getElementById('person-picker').hidden && count() === '6', 'back to Conjugations, the choice applies again');
-d.querySelector('#subject-toggle [data-subject="irregular"]').click();
-ok(on() === 'io,tu,lui,noi,voi,loro', 'the irregular verbs have their own choice');
-quick('sing').click();
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
-ok(on() === 'noi,voi,loro', 'and changing it there leaves the regular verbs\' choice alone');
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 ok(!d.getElementById('person-picker'), 'sections without verbs have no persons to choose');
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
+ok(on() === 'noi,voi,loro', 'back on Presente, its choice is still there');
+quick('sing').click();
 
 // ---- Saved, reviewed, backed up, synced ----
 const saved = ev("localStorage.getItem('mazzo-verb-persons-v1')");
-const B = boot({ 'flipcards-subject': 'irregular', 'mazzo-verb-persons-v1': saved }, quiet);
+const B = boot({ 'flipcards-subject': 'presente', 'mazzo-verb-persons-v1': saved }, quiet);
 ok(on(B.d) === 'io,tu,lui', 'the choice survives a reload');
+// Presente starts from the regular verbs' old choice; changing it saves its own and leaves that alone
+const P = boot({ 'flipcards-subject': 'presente', 'mazzo-verb-persons-v1': JSON.stringify({ verbs: ['noi'] }) }, quiet);
+ok(on(P.d) === 'noi', 'Presente starts from the regular verbs\' saved choice');
+P.d.querySelector('#person-picker .person-chip[data-person="loro"]').click();
+const pSaved = JSON.parse(P.ev("localStorage.getItem('mazzo-verb-persons-v1')"));
+ok(on(P.d) === 'noi,loro' && pSaved.presente.join() === 'noi,loro' && pSaved.verbs.join() === 'noi', 'changing it saves Presente\'s own and leaves the regular verbs\' alone');
 const t = ev('today()');
 const R = boot({ 'flipcards-subject': 'nouns', 'mazzo-verb-persons-v1': JSON.stringify({ verbs: ['noi'] }),
                  'verbi-regolari-stats:srs': JSON.stringify({ [v1]: { b: 1, d: t, l: null }, [v2]: { b: 1, d: t, l: null } }) }, quiet);
 R.d.getElementById('ripasso-start').click();
 ok(R.ev('deck.length') === 2 && R.ev('deck.every(c => c.person === "noi")'), 'Ripasso del giorno asks only the chosen persons too');
-const X = boot({ 'flipcards-subject': 'verbs', 'mazzo-verb-persons-v1': JSON.stringify({ verbs: [], irregular: 'nonsense' }) }, quiet);
-ok(on(X.d) === 'io,tu,lui,noi,voi,loro' && X.errors.length === 0, 'an empty or damaged saved choice falls back to all six');
+for (const bad of [{ verbs: [] }, { presente: 'nonsense' }]) {
+  const X = boot({ 'flipcards-subject': 'presente', 'mazzo-verb-persons-v1': JSON.stringify(bad) }, quiet);
+  ok(on(X.d) === 'io,tu,lui,noi,voi,loro' && X.errors.length === 0, `an empty or damaged saved choice falls back to all six (${JSON.stringify(bad)})`);
+}
 ok(JSON.stringify(ev('buildBackup()')).includes('mazzo-verb-persons-v1') && ev("syncedKeys().get('mazzo-verb-persons-v1')") === 'assoc',
    'it goes into backups, and syncs with your progress');
 done();

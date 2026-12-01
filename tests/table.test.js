@@ -1,4 +1,4 @@
-// The top of the page (Nov 2026): Il Mazzo's masthead with the four families beside it — each opening its own
+// The top of the page (Nov 2026): Il Mazzo's masthead with the families beside it (three since Dec 2026) — each opening its own
 // menu of sections — and the bell, whose Da fare list holds Ripasso del giorno and Il mazzo salvato; then the
 // section's heading; then the table: your hand, one for every section. Start and A spasso play one section as
 // before, several as one mixed round.
@@ -16,11 +16,12 @@ const pill = () => d.getElementById('section-pill'), bar = () => d.getElementByI
 // ---- The section pill (Nov 2026): at rest your section; tapped, the full bar of families ----
 ok(pill().textContent.trim() === 'Sostantivi' && pill().querySelector('.pill-dot') && bar().hidden && pill().getAttribute('aria-expanded') === 'false' && open().length === 0 && !d.querySelector('.family-name i'),
    'at rest, one pill: Sostantivi with its green dot — the families tucked away, and no coloured dots');
-ok(fams.join('|') === 'Parole|Grammatica|Frasi e dialoghi|Racconti' && names('parole').join('|') === 'Sostantivi|Aggettivi|Verbi regolari|Verbi irregolari|Avverbi e congiunzioni|Numeri'
+ok(fams.join('|') === 'Parole|Grammatica|Racconti' && names('parole').join('|') === 'Sostantivi|Aggettivi|Presente|Participi|Avverbi e congiunzioni|Numeri'
    && [...d.querySelectorAll('#family-list-parole .family-group-name')].map(x => x.textContent).join('|') === 'Nomi e aggettivi|Verbi|Altre parole'
-   && names('grammatica').join('|') === 'Possessivi|Pronomi|Preposizioni|Al contrario|Si dice così' && names('frasi').join('|') === 'Frasi|Scrittura|Dialoghi'
+   && names('grammatica').join('|') === 'Possessivi|Pronomi|Preposizioni|Al contrario|Si dice così|Frasi' && !d.getElementById('family-list-frasi')
+   && !d.querySelector('#subject-toggle [data-subject="verbs"], #subject-toggle [data-subject="irregular"], #subject-toggle [data-subject="sentences"], #subject-toggle [data-subject="dialoghi"]')
    && !!d.querySelector('.family-go[data-go="racconti"]') && !d.getElementById('family-list-racconti'),
-   'four families: Parole (in three groups, the verbs among them), Grammatica, Frasi e dialoghi — and Racconti, a family of one with no menu');
+   'three families: Parole (in three groups, the verbs by tense — Presente, Participi), Grammatica (Frasi at its end) — and Racconti, a family of one with no menu; Scrittura and Dialoghi are gone');
 pill().click();
 ok(!bar().hidden && pill().getAttribute('aria-expanded') === 'true' && open().join() === 'parole' && !d.getElementById('family-list-parole').hidden
    && d.querySelectorAll('.family-list .pill-dot').length === 1 && !!d.querySelector('#family-list-parole [data-subject="nouns"] .pill-dot') && d.querySelector('#family-list-parole [data-subject="nouns"]').getAttribute('aria-current') === 'true',
@@ -69,22 +70,22 @@ ok(d.getElementById('todo').hidden, '…and closes it');
 
 // ---- One hand, every section ----
 d.querySelector('.map-row[data-topic="tempo"] .map-add').click();
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
 d.querySelector('.map-row[data-topic="freq1"] .map-add').click();
 const cards = () => [...d.querySelectorAll('#hand-fan .hand-card[data-topic]')].map(c => `${c.dataset.section}:${c.dataset.topic}`);
-const words = ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length") + ev("SUBJECTS.verbs.themes.find(t => t.key === 'freq1').nouns.length");
-ok(cards().join() === 'nouns:tempo,verbs:freq1' && /Sostantivi/.test(d.querySelector('#hand-fan [data-topic="tempo"] .hand-sect').textContent) && /Verbi regolari/.test(d.querySelector('#hand-fan [data-topic="freq1"] .hand-sect').textContent),
-   'on the verbs page, the hand holds Tempo (Sostantivi) and the 50 most common verbs (Verbi regolari), each card tagged with its section');
+const words = ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length") + ev("SUBJECTS.presente.themes.find(t => t.key === 'freq1').nouns.length");
+ok(cards().join() === 'nouns:tempo,presente:freq1' && /Sostantivi/.test(d.querySelector('#hand-fan [data-topic="tempo"] .hand-sect').textContent) && /Presente/.test(d.querySelector('#hand-fan [data-topic="freq1"] .hand-sect').textContent),
+   'on the Presente page, the hand holds Tempo (Sostantivi) and the 50 most common regular verbs (Presente), each card tagged with its section');
 ok(d.getElementById('selected-count').textContent === String(words) && d.getElementById('hand-words').textContent === 'words' && /2 sections/.test(d.getElementById('readout-scope').textContent)
 , `the count is the whole hand: ${words} words, 2 sections`);
 const total = +d.getElementById('card-count').textContent;
 d.getElementById('start-btn').click();
-ok(ev('reviewMode') && ev('[...new Set(deck.map(c => c.subject))].sort().join()') === 'nouns,verbs' && ev('deck.length') === total && ev("deck.every(c => c.key.startsWith(c.subject + ':'))")
+ok(ev('reviewMode') && ev('[...new Set(deck.map(c => c.subject))].sort().join()') === 'nouns,presente' && ev('deck.length') === total && ev("deck.every(c => c.key.startsWith(c.subject + ':'))")
    && d.getElementById('app-title').textContent === 'La tua mano', `Start: one round of ${total} cards from both sections, each card in its own section`);
 d.getElementById('change-btn').click();
-ok(ev('subject') === 'verbs' && !ev('reviewMode') && cards().join() === 'nouns:tempo,verbs:freq1', 'afterwards, back on the verbs page, the hand as it was');
+ok(ev('subject') === 'presente' && !ev('reviewMode') && cards().join() === 'nouns:tempo,presente:freq1', 'afterwards, back on the Presente page, the hand as it was');
 d.querySelector('#hand-fan [data-hand-remove="tempo"][data-section="nouns"]').click();
-ok(cards().join() === 'verbs:freq1' && ev('subjectState.nouns.selected.size') === 0, '✕ on the nouns card, from the verbs page: Tempo leaves the hand');
+ok(cards().join() === 'presente:freq1' && ev('subjectState.nouns.selected.size') === 0, '✕ on the nouns card, from the Presente page: Tempo leaves the hand');
 d.getElementById('start-btn').click();
 ok(!ev('reviewMode') && ev('deck.every(c => !c.subject)') && !d.querySelector('.direction-toggle').hidden, 'just this section: a round as before (its own direction toggle and all)');
 d.getElementById('change-btn').click();
@@ -94,15 +95,15 @@ d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 d.querySelector('.map-row[data-topic="corpo"] .map-add').click();
 ev("chosenVoice = () => ({ name: 'Alice', lang: 'it-IT' });");
 ev("startPassiveHand()");
-ok(d.getElementById('container').dataset.view === 'passive' && ev('[...new Set(passive.cards.map(c => c.subject))].sort().join()') === 'nouns,verbs', 'A spasso: the whole hand, nouns and verbs');
+ok(d.getElementById('container').dataset.view === 'passive' && ev('[...new Set(passive.cards.map(c => c.subject))].sort().join()') === 'nouns,presente', 'A spasso: the whole hand, nouns and verbs');
 ev('stopPassive()');
-ok(ev('subject') === 'nouns' && d.getElementById('container').dataset.view === 'setup' && cards().join() === 'verbs:freq1,nouns:corpo', '…and back on the nouns page, the hand as it was');
+ok(ev('subject') === 'nouns' && d.getElementById('container').dataset.view === 'setup' && cards().join() === 'presente:freq1,nouns:corpo', '…and back on the nouns page, the hand as it was');
 
 // ---- One direction for the whole hand ----
 d.querySelector('#direction-toggle [data-direction="it-en"]').click();
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ok(ev('direction') === 'it-en' && d.querySelector('#direction-toggle [data-direction="it-en"]').classList.contains('active') && /Italian → English/.test(d.querySelector('#noun-map .map-eyebrow').textContent),
-   'the direction is the hand\'s: IT → EN on the nouns page, IT → EN on the verbs page');
+   'the direction is the hand\'s: IT → EN on the nouns page, IT → EN on the Presente page');
 ev(`(() => { const s = loadSrs('nouns', 'it-en'); s.casa = { d: today() - 1, b: 1 }; localStorage.setItem(srsKey('nouns', 'it-en'), JSON.stringify(s)); renderRipasso(); })()`);
 ok(!badge().hidden && badge().textContent === '1' && /\d+ due today/.test(d.getElementById('todo-items').textContent), 'cards due: a count on the bell, and Ripasso del giorno in its list — in the hand\'s direction');
 const rs = d.getElementById('ripasso-start');
@@ -128,8 +129,8 @@ ok(!d.getElementById('ripasso-start') && d.getElementById('bell-count').hidden, 
 ev(`(() => { const due = (sec, keys) => { const s = loadSrs(sec, 'en-it'); keys.forEach(k => s[k] = { d: today() - 1, b: 1 }); localStorage.setItem(srsKey(sec, 'en-it'), JSON.stringify(s)); };
   due('nouns', NOUN_THEMES.find(t => t.key === 'tempo').nouns.slice(0, 9)); due('verbs', ['parlare', 'capire']); renderRipasso(); })()`);
 const list = () => d.getElementById('todo-items').textContent.replace(/\s+/g, ' ');
-ok(/11 due today/.test(list()) && /9 nouns · 2 regular verbs/.test(list()) && d.getElementById('ripasso-start') && d.getElementById('bell-count').textContent === '1',
-   'Ripasso del giorno: 11 due today, the breakdown and Start — the bell counts 1');
+ok(/11 due today/.test(list()) && /9 nouns · 2 verbs/.test(list()) && d.getElementById('ripasso-start') && d.getElementById('bell-count').textContent === '1',
+   'Ripasso del giorno: 11 due today, the breakdown (the regular verbs\' schedule counted under Presente\'s verbs) and Start — the bell counts 1');
 d.querySelector('.map-row[data-topic="tempo"] .map-add').click();
 d.querySelector('.map-row[data-topic="corpo"] .map-add').click();
 d.getElementById('start-btn').click();

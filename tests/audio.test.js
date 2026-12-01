@@ -48,8 +48,8 @@ const rate = d.getElementById('audio-rate'); rate.value = '0.7'; rate.dispatchEv
 ok(last().rate === 0.7 && ev('audioPrefs.rate') === 0.7, 'slow speed is used and remembered');
 const vsel = d.getElementById('audio-voice'); vsel.value = 'alice'; vsel.dispatchEvent(new w.Event('change'));
 ok(last().voice === 'Alice' && ev('chosenVoice().name') === 'Alice', 'choosing another Italian voice switches to it');
-// ---- Verbs: conjugations are spoken with their pronoun ----
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+// ---- Verbs (Presente): conjugations are spoken with their pronoun ----
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ev('clearHand()');   // the hand is shared: just these
 ev("selectedNouns = new Set(['capire']); updateReadout(); verbMode = 'conjugations';");
 d.getElementById('start-btn').click();
@@ -72,7 +72,7 @@ const k = w.__spoken.length; d.getElementById('listen-btn').click();
 ok(w.__spoken.length === k + 1, '"ascolta di nuovo" plays it again');
 d.getElementById('answer').value = c0.italian; d.getElementById('submit').click();
 ok(d.getElementById('feedback').className.includes('correct') && d.querySelector('.fb-meaning').textContent === c0.english, `typing what you heard is marked right, and the meaning is shown (${c0.english})`);
-ok(JSON.parse(w.localStorage.getItem('verbi-regolari-stats-listen')).capire.attempts === 1, 'listening keeps its own progress');
+ok(JSON.parse(w.localStorage.getItem('verbi-regolari-stats-listen')).capire.attempts === 1, 'listening keeps its own progress (a regular verb in Presente, in the regular verbs\' own store)');
 key(d.body, 'Enter');
 ok(w.__spoken.length >= k + 3, 'moving on speaks the next card');
 d.getElementById('change-btn').click();

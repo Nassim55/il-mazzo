@@ -7,15 +7,15 @@ const putBack = s => ev(`(window.__aside['${s}'] || []).forEach(k => subjectStat
 
 d.querySelector('.theme-chip[data-theme="casa"]').click();        // a noun selection to check it survives the switch
 ev("capValue = '7'; updateReadout();");
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ok(ev('handSections().join()') === 'nouns', 'the Casa selection comes along in the hand');
 setAside('nouns');
-ok(ev('subject') === 'verbs' && d.getElementById('app-title').textContent === 'Verbi Regolari' && d.title === 'Il Mazzo · Verbi Regolari', 'switch → Verbi Regolari title and page title');
+ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Presente' && d.title === 'Il Mazzo · Presente', 'switch → Presente title and page title (the regular verbs live there)');
 d.getElementById('rules-btn').click();
-ok(!!d.querySelector('#chart-overlay aside.endings .eg') && d.querySelector('#chart-overlay .endings-title').textContent === 'Le desinenze', 'Le desinenze, from Le regole by the title');
+ok(!!d.querySelector('#chart-overlay aside.endings .eg') && [...d.querySelectorAll('#chart-overlay .endings-title')].some(t => t.textContent === 'Le desinenze'), 'Le desinenze, from Le regole by the title');
 d.getElementById('chart-close').click();
 ok(ev('selectedNouns.size') === 0 && ev('capValue') === '', 'verbs start with their own empty selection and subset box');
-ok(/[134]\/200 practised/.test(d.getElementById('setup-meta').textContent), `old verb history shows in the stats strip ("${d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ').trim()}")`);
+ok(/[134]\/250 practised/.test(d.getElementById('setup-meta').textContent), `old verb history shows in the stats strip ("${d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ').trim()}")`);
 // Weakest 10 uses the verb game's smoothed formula: capire 15/22, finire 8/12, pulire 1/8
 ev("selectedNouns = new Set(weakestNouns(Math.min(10, nounData.length))); deckTopics = null; updateReadout();");
 const sel = ev('[...selectedNouns]');
@@ -75,13 +75,13 @@ d.getElementById('back-to-setup').click();
 d.querySelector('#direction-toggle [data-direction="en-it"]').click();
 ev("selectedNouns.clear(); deckTopics = []; updateReadout();");
 d.querySelector('#mode-toggle [data-mode="infinitives"]').click();
-ev("capValue = '10'; updateReadout();"); ev("capMode = 'frequent'; updateReadout();");
+ev("capValue = '15'; updateReadout();"); ev("capMode = 'frequent'; updateReadout();");   // 15: pensare, the first regular verb past vedere, is 13th of the 250
 ok(d.getElementById('start-btn').disabled, 'nothing in the hand + a deck size: Start waits');
 ev("nounData.forEach(n => selectedNouns.add(n.noun)); deckTopics = null; updateReadout();");   // a deck size picks from your hand
-ok(d.getElementById('start-btn').textContent.includes('10 most common cards') && /200 verbs/.test(d.querySelector('.deck-readout').textContent), 'All + 10 most common → 10 of all 200 verbs');
+ok(d.getElementById('start-btn').textContent.includes('15 most common cards') && /250 verbs/.test(d.querySelector('.deck-readout').textContent), 'All + 15 most common → 15 of all 250 verbs, regular and irregular');
 d.getElementById('start-btn').click();
-const top10 = ev('FREQUENCY_ORDER.slice(0, 10)'), deck10 = ev('deck.map(c => c.noun)');
-ok(deck10.length === 10 && top10.every(v => deck10.includes(v)), `plays the 10 most common verbs (${top10.slice(0, 4).join(', ')}…)`);
+const top15 = ev('FREQUENCY_ORDER.slice(0, 15)'), deck15 = ev('deck.map(c => c.noun)');
+ok(deck15.length === 15 && top15.every(v => deck15.includes(v)) && deck15.includes('pensare'), `plays the 15 most common verbs (${top15.slice(0, 4).join(', ')}…), pensare among them`);
 ev("index = deck.findIndex(c => c.noun === 'pensare'); render();");
 ok(d.getElementById('prompt').textContent === 'to think' && d.getElementById('answer').placeholder === 'type the italian infinitive…', 'infinitive card');
 d.getElementById('answer').value = 'pensare'; d.getElementById('submit').click();
@@ -94,9 +94,9 @@ ok(ev('subject') === 'nouns' && ev('selectedNouns.size') === ev("NOUN_THEMES.fin
 ok(!d.querySelector('.container aside.endings:not(.map-panel)') && d.querySelectorAll('.verb-chip').length === 1495, 'noun setup restored (1495 chips, no endings panel on the page)');
 const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
 // Reload remembers the last subject
-d.querySelector('#subject-toggle [data-subject="verbs"]').click();
+d.querySelector('#subject-toggle [data-subject="presente"]').click();
 const store2 = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store2[k] = w.localStorage.getItem(k); }
 const r = boot(store2);
-ok(r.ev('subject') === 'verbs' && r.d.getElementById('app-title').textContent === 'Verbi Regolari', 'reload reopens the last subject (verbs)');
+ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Presente', 'reload reopens the last subject (Presente)');
 ok(errors.length === 0 && r.errors.length === 0 && r.warns.length === 0, `no runtime errors or warnings (${errors.concat(r.errors).join('; ')})`);
 done();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nwXsszWA15o+p/DF35nXTUGZtkaRzd5lh+NpdjK4tts=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PT39vYgkuQAbBtsiaMWA5jxkFVobLpscHkswy2BGCQo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -959,6 +959,7 @@
     line-height: 1.5;
     letter-spacing: 0.01em;
   }
+  .feedback-note.pp-why, .card .feedback .feedback-note.pp-why { color: var(--terracotta); }   /* Participi: why the answer was wrong */
 
   .feedback.correct .feedback-note {
     border-top-color: rgba(90, 107, 58, 0.3);
@@ -1615,20 +1616,7 @@
   .w { cursor: pointer; border-radius: 3px; text-underline-offset: 5px; text-decoration-thickness: 1.5px; transition: background 0.15s; }
   .w:hover, .w:focus-visible { background: rgba(176, 133, 64, 0.18); outline: none; }
 
-  .quiz-q { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 4px; padding: 14px 16px; margin-bottom: 12px; transition: border-color 0.3s; }
-  .quiz-q.is-right { border-color: rgba(90, 107, 58, 0.55); }
-  .quiz-q.is-wrong { border-color: rgba(162, 62, 44, 0.45); }
-  .quiz-num { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-style: italic; color: var(--gold); line-height: 1; }
-  .quiz-text { font-family: 'Cormorant Garamond', serif; font-size: 21px; margin: 0 0 10px; line-height: 1.3; }
 
-  .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .quiz-opt { background: var(--cream); border: 1px solid rgba(28, 22, 17, 0.15); border-radius: 3px; padding: 8px 12px; font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--ink); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-  .quiz-opt:hover:not(:disabled) { border-color: var(--terracotta); }
-  .quiz-opt:disabled { cursor: default; opacity: 0.55; }
-  .quiz-opt.is-correct { background: rgba(90, 107, 58, 0.16); border-color: var(--olive); opacity: 1; }
-  .quiz-opt.is-chosen { background: rgba(162, 62, 44, 0.12); border-color: var(--terracotta); opacity: 1; text-decoration: line-through; }
-  .quiz-fb { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); font-style: italic; }
-  .quiz-q.is-right .quiz-fb { color: var(--olive); }
 
   /* The pictures' small movements */
 
@@ -1678,14 +1666,8 @@
   .sent-why-list em.why-hit { font-weight: 600; color: var(--olive); background: rgba(107, 124, 63, 0.14); padding: 0 3px; border-radius: 2px; }
 
   /* Scrittura: the kinds of sentence */
-  .type-toggle .mode-option { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; padding-left: 22px; padding-right: 22px; }
-  .type-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.7; }
-  .type-toggle { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; box-sizing: border-box; }
-  .type-toggle .mode-option { flex: 1 1 auto; min-width: 0; }
   @media (max-width: 520px) { .type-toggle .mode-option { padding-left: 10px; padding-right: 10px; letter-spacing: 0.06em; font-size: 12px; } }
   #type-hint:empty { display: none; }
-  .type-key { margin: 12px auto 22px; max-width: 600px; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 13.5px; line-height: 1.55; color: var(--ink-faded); }
-  .type-key em { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--ink-soft); }
   .literal-label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
 
   /* Preposizioni: the + in gold (a fusion drill's pieces, after answering); grouped chips; the table */
@@ -1763,72 +1745,6 @@
   .speak-hint { margin: -4px 0 14px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: var(--ink-soft); }
   .speak-hint:empty { display: none; }
   .said-aloud { margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive); }
-
-  /* Dialoghi: the scenes, and a scene's three steps */
-  .container[data-subject="dialoghi"][data-view="setup"] #game-area { max-width: none; }
-  .container[data-view="dialogue"] { max-width: 860px; }
-  .container[data-view="dialogue"] .stats,
-  .container[data-view="dialogue"] .progress-bar,
-  .container[data-view="dialogue"] #controls { display: none; }
-  .dlg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 28px; }
-  .dlg-card { display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 18px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 4px;
-              box-shadow: 0 1px 0 rgba(28, 22, 17, 0.04), 0 14px 30px -20px rgba(28, 22, 17, 0.3); }
-  .dlg-card.is-heard { border-color: rgba(90, 107, 58, 0.35); }
-  .dlg-card-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faded); }
-  .dlg-card-title { margin: 2px 0 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 32px; line-height: 1.1; color: var(--ink); }
-  .dlg-card-en { margin: 0; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink-soft); }
-  .dlg-cast { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; }
-  .dlg-cast.spk-a, .spk-a .dlg-speaker { color: var(--gold); }
-  .dlg-cast.spk-b, .spk-b .dlg-speaker { color: var(--ink-soft); }
-  .dlg-card-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-  .dlg-step { padding: 4px 8px; border: 1px dashed rgba(28, 22, 17, 0.22); border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: var(--ink-faded); }
-  .dlg-step.is-done { border-style: solid; border-color: rgba(90, 107, 58, 0.45); background: rgba(90, 107, 58, 0.08); color: var(--olive); }
-  .dlg-open { align-self: flex-start; margin-top: 8px; }
-  .dlg-back { margin: 0 0 18px; padding: 0 0 1px; background: none; border: none; border-bottom: 1px solid rgba(28, 22, 17, 0.25); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink-soft); cursor: pointer; }
-  .dlg-back:hover { color: var(--ink); border-color: var(--ink); }
-  .dlg-title { margin: 6px 0 4px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 48px; line-height: 1.05; color: var(--ink); }
-  .dlg-sub { margin: 0; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--ink-soft); }
-  .dlg-sec { margin-top: 34px; padding-top: 22px; border-top: 1px solid rgba(28, 22, 17, 0.12); }
-  .dlg-sec-title { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 30px; color: var(--ink); }
-  .dlg-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--gold); border-radius: 50%;
-             font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 13px; color: var(--gold); }
-  .dlg-help { margin: 0 0 16px; font-family: 'DM Sans', sans-serif; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
-  .dlg-player { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 10px; }
-  .dlg-play { padding: 13px 20px; background: var(--ink); color: var(--cream); border: none; border-radius: 3px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
-  .dlg-play.active { background: var(--terracotta); }
-  .mode-toggle.dlg-speed { margin: 0; }
-  .dlg-heard { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive); }
-  .dlg-heard[hidden] { display: none; }
-  .dlg-toggles { display: flex; flex-wrap: wrap; gap: 16px; margin: 6px 0 14px; }
-  .dlg-lines { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .dlg-line { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding: 12px 16px; background: var(--paper);
-              border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 4px; cursor: pointer; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s; }
-  .dlg-line.spk-b { margin-left: 8%; background: var(--cream); }
-  .dlg-line:hover { border-color: rgba(176, 133, 64, 0.5); }
-  .dlg-line:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .dlg-line.is-speaking { border-color: var(--gold); background: rgba(176, 133, 64, 0.12); box-shadow: inset 3px 0 0 var(--gold); }
-  .dlg-speaker { padding-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; }
-  .dlg-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .dlg-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 23px; line-height: 1.3; color: var(--ink); }
-  .dlg-en { font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
-  .dlg-lit { font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.4; color: var(--ink-faded); }
-  .dlg-veil { display: block; height: 12px; margin: 8px 0; border-radius: 6px; background: rgba(28, 22, 17, 0.1); }
-  .dlg-line.is-speaking .dlg-veil { background: rgba(176, 133, 64, 0.45); animation: dlg-pulse 1.1s ease-in-out infinite; }
-  @keyframes dlg-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-  @media (prefers-reduced-motion: reduce) { .dlg-line.is-speaking .dlg-veil { animation: none; } }
-  .dlg-quote { display: block; margin-top: 6px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
-  .dlg-quote-who { margin-right: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faded); }
-  .dlg-quote-en { display: block; color: var(--ink-faded); }
-  .dlg-quiz-score { margin: 14px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: var(--olive); }
-  .dlg-quiz-score[hidden] { display: none; }
-  .dlg-dict-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
-  .dlg-dict-actions .submit { height: 52px; padding: 0 24px; }
-  .dlg-written { margin: 12px 0 0; font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: var(--ink-faded); }
-  @media (max-width: 600px) {
-    .dlg-line { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; }
-    .dlg-line.spk-b { margin-left: 6%; }
-    .dlg-title { font-size: 38px; }
-  }
 
   /* A spasso: out and about, listen only */
 
@@ -6349,7 +6265,7 @@
       return [{ key: p.key, noun: p.key, english: p.en, italian: p.it, accepted: [p.it, ...p.itAlts],
                 englishAll: [...p.en.split(' / '), ...p.enAlts], reg: p.reg, note: n.note || null, example: n.example || null, exampleWord: n.exampleWord || null, natural: n.natural || null, sentPerson: n.person || null, type: n.type || null,
                 rule: n.rule || null, ownRule: n.ownRule || null, swapRule: n.swapRule || null, swapKeys: n.swapKeys || null,
-                num: !!p.num, mech: !!n.mech, mechPrompt: n.mechPrompt || null, sub: n.sub || null }].flatMap(c => {
+                num: !!p.num, mech: !!n.mech, mechPrompt: n.mechPrompt || null, sub: n.sub || null, pp: n.pp || null }].flatMap(c => {
         if (!n.pl) return [c];
         const pl = { ...c, key: `${c.key}|pl`, english: n.pl.en, italian: n.pl.it, accepted: [n.pl.it, ...n.pl.itAlts], englishAll: [n.pl.en, ...n.pl.enAlts],
                      note: n.pl.note, mechPrompt: n.pl.mechPrompt, sentPerson: n.pl.person, number: 'pl' };
@@ -6451,9 +6367,34 @@
 
   // Keys live in SUBJECTS. Verbs keep the verb game's own format
   // ({ attempts, wrongs }) on disk; in memory everything is { seen, wrong }.
+  // Presente (Dec 2026) is the regular and irregular verbs together. Their history stays in the two stores it
+  // always had — Verbi regolari's and Verbi irregolari's keys are never renamed: a section with `parts` reads its
+  // parts' stores together and writes each word back to its own, so every store keeps its exact old meaning.
+  const partKeys = {};
+  function partOf(subj, key) {
+    const parts = SUBJECTS[subj] && SUBJECTS[subj].parts;
+    if (!parts) return subj;
+    for (const p of parts) if ((partKeys[p] || (partKeys[p] = new Set(SUBJECTS[p].items.map(n => n.noun)))).has(key)) return p;
+    return parts[0];
+  }
+  const storeParts = subj => SUBJECTS[subj].parts || [subj];
+  function mergeParts(subj, read) {   // each word from its own part's store (a stray copy elsewhere never wins)
+    const out = {};
+    for (const p of SUBJECTS[subj].parts) for (const [k, v] of Object.entries(read(p))) if (!(k in out) || partOf(subj, k) === p) out[k] = v;
+    return out;
+  }
+  function splitParts(subj, all, read, write) {   // each word back to its part; what a store holds for other words stays
+    for (const p of SUBJECTS[subj].parts) {
+      const cur = read(p), before = JSON.stringify(cur);
+      for (const k of Object.keys(cur)) if (partOf(subj, k) === p && !(k in all)) delete cur[k];
+      for (const [k, v] of Object.entries(all)) if (partOf(subj, k) === p) cur[k] = v;
+      if (JSON.stringify(cur) !== before) write(p, cur);   // a part with nothing new isn't written
+    }
+  }
   function statsKey() { return SUBJECTS[subject].statsKeys[direction]; }
 
   function loadStats() {
+    if (SUBJECTS[subject].parts) return readStats(subject, direction);
     try {
       const raw = localStorage.getItem(statsKey());
       if (!raw) return {};
@@ -6471,6 +6412,7 @@
   }
 
   function saveStats() {
+    if (SUBJECTS[subject].parts) { splitParts(subject, stats, p => readStats(p, direction), (p, st) => writeStats(p, direction, st)); return; }
     try {
       let data = stats;
       if (SUBJECTS[subject].statsFormat === 'verb') {
@@ -6481,6 +6423,15 @@
       syncTouched();
     }
     catch (e) { /* quota full or disabled — silently ignore */ }
+  }
+
+  function writeStats(subj, dir, st) {   // { seen, wrong } → the section's own format on disk
+    try {
+      let data = st;
+      if (SUBJECTS[subj].statsFormat === 'verb') { data = {}; for (const [k, x] of Object.entries(st)) data[k] = { attempts: x.seen, wrongs: x.wrong }; }
+      localStorage.setItem(SUBJECTS[subj].statsKeys[dir], JSON.stringify(data));
+      syncTouched();
+    } catch (e) { /* quota full or disabled */ }
   }
 
   // ===== Spaced repetition: when each item is next due, per section and direction =====
@@ -6498,14 +6449,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function srsKey(subj, dir) { return `${SUBJECTS[subj].statsKeys[dir]}:srs`; }
   function loadSrs(subj, dir) {
+    if (SUBJECTS[subj].parts) return mergeParts(subj, p => loadSrs(p, dir));
     try { const o = JSON.parse(localStorage.getItem(srsKey(subj, dir)) || '{}'); return o && typeof o === 'object' ? o : {}; }
     catch (e) { return {}; }
   }
   function saveSrs(subj, dir, srs) {
+    if (SUBJECTS[subj].parts) { splitParts(subj, srs, p => loadSrs(p, dir), (p, o) => saveSrs(p, dir, o)); return; }
     try { localStorage.setItem(srsKey(subj, dir), JSON.stringify(srs)); syncTouched(); } catch (e) { /* storage full */ }
   }
   // Any section's progress, in the common { seen, wrong } shape
   function readStats(subj, dir) {
+    if (SUBJECTS[subj].parts) return mergeParts(subj, p => readStats(p, dir));
     try {
       const parsed = JSON.parse(localStorage.getItem(SUBJECTS[subj].statsKeys[dir]) || '{}') || {};
       if (SUBJECTS[subj].statsFormat !== 'verb') return parsed;
@@ -6619,10 +6573,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // Everything due today (or overdue) in one direction, across the word sections —
   // nouns, verbs and adjectives, and the words added from the story: mostly single words
-  // (Nov 2026: phrases, sentences and dialogue lines stay in their own sections, which
+  // (Nov 2026: phrases and sentences stay in their own sections, which
   // still keep their progress) — most overdue first, then the shakiest
-  const RIPASSO_SECTIONS = ['nouns', 'verbs', 'irregular', 'adjectives', 'numeri', 'avverbi', 'racconti'];
-  const sentenceTypeOff = (subj, key, on) => SUBJECTS[subj].typeFilter && !on.includes(SENTENCE_TYPE_OF[key]);
+  const RIPASSO_SECTIONS = ['nouns', 'presente', 'participi', 'adjectives', 'numeri', 'avverbi', 'racconti'];   // Dec 2026: Presente reads verbs' and irregular's schedules
   // Ripasso as a daily dose (Nov 2026). Today's order: words you're getting wrong (the last answer wrong,
   // or back at the start of the schedule), then the most overdue, then the most common. Once a day, a
   // backlog beyond the dose is spread over the coming days, weakest first, never more than a dose a day.
@@ -6638,11 +6591,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function spreadRipasso(dir) {
     const t = today(), mark = `mazzo-ripasso-spread-${dir}`;
     try { if (Number(localStorage.getItem(mark)) === t) return; } catch (e) { return; }
-    const on = activeSentenceTypes(), maps = {}, due = [], load = {};
+    const maps = {}, due = [], load = {};
     for (const subj of RIPASSO_SECTIONS) {
       const srs = maps[subj] = seedSrs(subj, dir);
       for (const n of SUBJECTS[subj].items) {
-        if (sentenceTypeOff(subj, n.noun, on)) continue;
         const r = srs[n.noun];
         if (!r) continue;
         if (r.d <= t) due.push({ subj, n, r }); else load[r.d] = (load[r.d] || 0) + 1;
@@ -6663,11 +6615,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { localStorage.setItem(mark, String(t)); } catch (e) { /* ignore */ }
   }
   function nextOnSchedule(dir, count) {   // done for today: the next ones due, for a dose more
-    const t = today(), on = activeSentenceTypes(), out = [];
+    const t = today(), out = [];
     for (const subj of RIPASSO_SECTIONS) {
       const srs = seedSrs(subj, dir);
       for (const n of SUBJECTS[subj].items) {
-        if (sentenceTypeOff(subj, n.noun, on)) continue;
         const r = srs[n.noun];
         if (r && r.d > t) out.push({ subj, n, r });
       }
@@ -6676,11 +6627,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function dueList(dir) {
     spreadRipasso(dir);
-    const t = today(), out = [], on = activeSentenceTypes();
+    const t = today(), out = [];
     for (const subj of RIPASSO_SECTIONS) {
       const srs = seedSrs(subj, dir);
       for (const n of SUBJECTS[subj].items) {
-        if (sentenceTypeOff(subj, n.noun, on)) continue;
         const r = srs[n.noun];
         if (r && r.d <= t) out.push({ subj, n, r });
       }
@@ -6689,8 +6639,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function dueOnDay(dir, day) {
     let n = 0;
-    const on = activeSentenceTypes();
-    for (const subj of RIPASSO_SECTIONS) for (const [k, r] of Object.entries(seedSrs(subj, dir))) if (r.d === day && !sentenceTypeOff(subj, k, on)) n++;
+    for (const subj of RIPASSO_SECTIONS) for (const r of Object.values(seedSrs(subj, dir))) if (r.d === day) n++;
     return n;
   }
 
@@ -6744,7 +6693,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!isCorrect) s.wrong += 1;
     stats[nounKey] = s;
     saveStats();
-    histRecord(subject, direction, isCorrect);
+    histRecord(partOf(subject, nounKey), direction, isCorrect);
   }
 
   // ===== Personal word associations, persisted to localStorage =====
@@ -6753,8 +6702,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   let associations = {};   // loaded per subject by applySubject()
 
   function loadAssociations() {
+    if (SUBJECTS[subject].parts) return mergeParts(subject, readAssoc);
+    return readAssoc(subject);
+  }
+  function readAssoc(subj) {
     try {
-      const raw = localStorage.getItem(SUBJECTS[subject].assocKey);
+      const raw = localStorage.getItem(SUBJECTS[subj].assocKey);
       if (!raw) return {};
       const parsed = JSON.parse(raw);
       return parsed && typeof parsed === 'object' ? parsed : {};
@@ -6764,7 +6717,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   function saveAssociations() {
-    try { localStorage.setItem(SUBJECTS[subject].assocKey, JSON.stringify(associations)); syncTouched(); }
+    if (SUBJECTS[subject].parts) { splitParts(subject, associations, readAssoc, writeAssoc); return; }
+    writeAssoc(subject, associations);
+  }
+  function writeAssoc(subj, a) {
+    try { localStorage.setItem(SUBJECTS[subj].assocKey, JSON.stringify(a)); syncTouched(); }
     catch (e) { /* quota full or disabled — silently ignore */ }
   }
 
@@ -7911,7 +7868,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function showConjPop(chip) {
     if (!chip.isConnected) return;
     const item = SUBJECTS[subject].items.find(n => n.noun === chip.dataset.noun);
-    if (!item || !item.verb) return;
+    if (!item || !item.verb || (SUBJECTS[subject].parts && partOf(subject, item.noun) !== 'irregular')) return;   // Presente: the irregular verbs
     const el = conjPopEl();
     el.innerHTML = conjPopHTML(item.verb);
     el.hidden = false;
@@ -7994,7 +7951,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     catch (e) { return {}; }
   }
   function activePersons(subj = subject) {
-    const saved = verbPersonsSaved()[subj];
+    const all = verbPersonsSaved(), parts = SUBJECTS[subj] && SUBJECTS[subj].parts;
+    const saved = all[subj] !== undefined || !parts ? all[subj] : all[parts[0]];   // Presente: the regular verbs' choice until it has its own
     const list = Array.isArray(saved) ? personOrder.filter(p => saved.includes(p)) : personOrder;
     return list.length ? list : personOrder;
   }
@@ -8013,19 +7971,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function saveVerbPersons(subj, list) {
     const all = verbPersonsSaved();
     all[subj] = personOrder.filter(p => list.includes(p));
-    try { localStorage.setItem(VERB_PERSONS_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
-  }
-
-  // Scrittura's kinds of sentence, chosen at the top of its setup — kept in the same
-  // store as the verb sections' persons (synced, backed up), under 'sentences'
-  function activeSentenceTypes() {
-    const keys = SENTENCE_TYPES.map(x => x.key), saved = verbPersonsSaved().sentences;
-    const list = Array.isArray(saved) ? keys.filter(k => saved.includes(k)) : keys;
-    return list.length ? list : keys;
-  }
-  function saveSentenceTypes(list) {
-    const all = verbPersonsSaved();
-    all.sentences = SENTENCE_TYPES.map(x => x.key).filter(k => list.includes(k));
     try { localStorage.setItem(VERB_PERSONS_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
   }
 
@@ -8558,6 +8503,294 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   ];
 
   const IRREG_ITEMS = irregularVerbData.map(v => ({ noun: v.it, en: v.en, it: v.it, verb: v, note: IRREG_NOTES[v.it] || null }));
+
+  // ===== Participi (Dec 2026): the past participle with its helper — ho preso, sono andato =====
+  // Every verb in the deck, once: the card gives the English (I've taken) with the infinitive beneath (prendere),
+  // and the answer is the passato prossimo's first person — the helper and the participle, ho preso. The map's
+  // rows are the participle's own patterns: regular by ending, irregular by family, and the verbs taking essere.
+  // A verb that's regular in the present can be irregular here (prendere → preso), so this goes by the participle.
+  // All the deck's verbs, most common first: the two verb lists merged by their wordfreq weight (IT_WEIGHTS: the
+  // infinitive and the six present forms per million), each list keeping its own order. Regenerate when verbs are added.
+  const VERB_ALL_ORDER = [
+    'essere', 'avere', 'fare', 'potere', 'stare', 'dire', 'andare', 'volere', 'sapere', 'dovere', 'vedere', 'venire', 'pensare', 'credere', 'parlare',
+    'sembrare', 'dare', 'piacere', 'sentire', 'trovare', 'prendere', 'capire', 'guardare', 'riuscire', 'tornare', 'mettere', 'chiamare', 'cercare',
+    'conoscere', 'lasciare', 'aspettare', 'chiedere', 'servire', 'ricordare', 'arrivare', 'portare', 'vivere', 'entrare', 'passare', 'lavorare',
+    'continuare', 'uscire', 'tenere', 'rimanere', 'parere', 'amare', 'restare', 'diventare', 'sperare', 'scusare', 'provare', 'trattare', 'perdere',
+    'morire', 'ottenere', 'valere', 'scegliere', 'pregare', 'mangiare', 'cambiare', 'significare', 'usare', 'ascoltare', 'iniziare', 'rendere', 'finire',
+    'scrivere', 'pagare', 'partire', 'rispondere', 'aiutare', 'seguire', 'immaginare', 'giocare', 'esistere', 'aprire', 'mancare', 'intendere',
+    'mostrare', 'funzionare', 'leggere', 'cominciare', 'odiare', 'sostenere', 'mantenere', 'salire', 'dormire', 'presentare', 'apparire', 'proporre',
+    'produrre', 'uccidere', 'chiudere', 'vincere', 'suonare', 'scoprire', 'spiegare', 'mandare', 'toccare', 'controllare', 'comprare', 'creare',
+    'permettere', 'fermare', 'girare', 'raccontare', 'accettare', 'contenere', 'correre', 'contare', 'decidere', 'bere', 'porre', 'togliere', 'sparare',
+    'raccogliere', 'ridurre', 'appartenere', 'dispiacere', 'possedere', 'ballare', 'interessare', 'sposare', 'offrire', 'ridere', 'evitare', 'imparare',
+    'preferire', 'sbagliare', 'smettere', 'dimenticare', 'ricevere', 'salvare', 'occupare', 'vendere', 'tirare', 'meritare', 'scappare', 'raggiungere',
+    'ringraziare', 'scendere', 'desiderare', 'combattere', 'condurre', 'intervenire', 'preoccupare', 'incontrare', 'considerare', 'svegliare', 'adorare',
+    'abitare', 'preparare', 'dimostrare', 'affrontare', 'crescere', 'risolvere', 'giurare', 'puntare', 'riconoscere', 'cadere', 'rappresentare',
+    'aggiungere', 'gestire', 'proteggere', 'cantare', 'nascondere', 'piangere', 'muovere', 'guidare', 'temere', 'ritornare', 'dipendere', 'saltare',
+    'riportare', 'indossare', 'partecipare', 'condividere', 'tagliare', 'ammettere', 'baciare', 'alzare', 'rubare', 'studiare', 'superare', 'richiedere',
+    'insegnare', 'salutare', 'discutere', 'organizzare', 'buttare', 'costruire', 'scherzare', 'comprendere', 'imporre', 'disporre', 'provenire',
+    'convenire', 'accogliere', 'sedere', 'tradurre', 'introdurre', 'promettere', 'ripetere', 'colpire', 'aumentare', 'confermare', 'apprezzare',
+    'camminare', 'assicurare', 'rompere', 'attaccare', 'votare', 'respirare', 'nascere', 'distruggere', 'indicare', 'notare', 'rischiare', 'guadagnare',
+    'volare', 'migliorare', 'assumere', 'soffrire', 'rispettare', 'riferire', 'divenire', 'supporre', 'cogliere', 'scommettere', 'agire', 'procedere',
+    'costare', 'battere', 'viaggiare', 'dichiarare', 'garantire', 'coprire', 'utilizzare', 'osservare', 'accompagnare', 'suggerire', 'vestire',
+    'affermare', 'pulire', 'lavare', 'godere', 'cucinare', 'sostituire', 'celebrare', 'domandare'
+  ];
+  const PP_IRREGULAR = {   // the participles that don't follow -are → -ato, -ere → -uto, -ire → -ito
+    essere: 'stato', fare: 'fatto', dire: 'detto', vivere: 'vissuto', correre: 'corso', perdere: 'perso', ridere: 'riso',
+    offrire: 'offerto', aprire: 'aperto', coprire: 'coperto', soffrire: 'sofferto', vedere: 'visto', prendere: 'preso', mettere: 'messo',
+    chiedere: 'chiesto', rendere: 'reso', scrivere: 'scritto', rispondere: 'risposto', intendere: 'inteso', leggere: 'letto', uccidere: 'ucciso',
+    chiudere: 'chiuso', vincere: 'vinto', scoprire: 'scoperto', permettere: 'permesso', decidere: 'deciso', smettere: 'smesso', raggiungere: 'raggiunto',
+    scendere: 'sceso', piangere: 'pianto', risolvere: 'risolto', aggiungere: 'aggiunto', proteggere: 'protetto', nascondere: 'nascosto', muovere: 'mosso',
+    dipendere: 'dipeso', condividere: 'condiviso', ammettere: 'ammesso', richiedere: 'richiesto', discutere: 'discusso', comprendere: 'compreso',
+    promettere: 'promesso', rompere: 'rotto', nascere: 'nato', distruggere: 'distrutto', assumere: 'assunto', scommettere: 'scommesso',
+    rimanere: 'rimasto', parere: 'parso', morire: 'morto', valere: 'valso', scegliere: 'scelto', apparire: 'apparso', proporre: 'proposto',
+    produrre: 'prodotto', porre: 'posto', togliere: 'tolto', raccogliere: 'raccolto', ridurre: 'ridotto', condurre: 'condotto', imporre: 'imposto',
+    disporre: 'disposto', accogliere: 'accolto', tradurre: 'tradotto', introdurre: 'introdotto', supporre: 'supposto', cogliere: 'colto',
+    bere: 'bevuto', venire: 'venuto', intervenire: 'intervenuto', provenire: 'provenuto', convenire: 'convenuto', divenire: 'divenuto',
+    piacere: 'piaciuto', dispiacere: 'dispiaciuto', conoscere: 'conosciuto', riconoscere: 'riconosciuto', crescere: 'cresciuto'
+  };
+  // The verbs whose card takes essere: going and coming, staying, becoming, being born and dying, and the verbs
+  // that work backwards (mi è piaciuto). A verb that can take either has the helper of the use its card asks for.
+  const PP_ESSERE = new Set(['arrivare', 'tornare', 'entrare', 'diventare', 'restare', 'sembrare', 'mancare', 'costare', 'ritornare', 'scappare',
+    'cadere', 'partire', 'esistere', 'nascere', 'morire', 'essere', 'stare', 'andare', 'venire', 'piacere', 'riuscire', 'uscire', 'rimanere', 'parere',
+    'valere', 'apparire', 'dispiacere', 'intervenire', 'provenire', 'convenire', 'divenire', 'dipendere', 'crescere', 'scendere', 'salire', 'servire',
+    'appartenere', 'sedere']);
+  // Irregular participles not in a family of endings: a word on each instead
+  const PP_ODD_NOTES = {
+    essere: '<em>Stato</em> is borrowed from <em>stare</em>, so the two share it.',
+    nascere: 'Irregular and short: <em>nato</em> — as in <em>nativity</em>.',
+    vivere: 'Irregular: <em>vissuto</em>, not <em>vivuto</em>.',
+    conoscere: 'An <em>i</em> keeps the <em>sh</em> sound: <em>conosciuto</em>.', riconoscere: 'An <em>i</em> keeps the <em>sh</em> sound: <em>riconosciuto</em>.',
+    crescere: 'An <em>i</em> keeps the <em>sh</em> sound: <em>cresciuto</em>.',
+    piacere: 'An <em>i</em> keeps the <em>ch</em> sound: <em>piaciuto</em>.', dispiacere: 'An <em>i</em> keeps the <em>ch</em> sound: <em>dispiaciuto</em>.',
+    bere: '<em>Bevuto</em> comes from <em>bevere</em>, the older form of <em>bere</em> (still in <em>bevo</em>, <em>beviamo</em>).',
+    venire: 'Irregular: <em>-uto</em>, though <em>venire</em> is an <em>-ire</em> verb.', intervenire: 'Like <em>venire</em>: <em>intervenuto</em>.',
+    provenire: 'Like <em>venire</em>: <em>provenuto</em>.', convenire: 'Like <em>venire</em>: <em>convenuto</em>.', divenire: 'Like <em>venire</em>: <em>divenuto</em>.'
+  };
+  // [infinitive, English past, English past participle, extras] — the card: "I've taken" (prendere) → ho preso.
+  // The Italian is worked out: the helper (essere for PP_ESSERE, else avere) + the participle. Extras: s, the subject
+  // when it isn't I ('it', 'he'); x, the Italian when it isn't that (mi è piaciuto, mi sono seduto); alts, other right
+  // Italian (with essere the feminine is added by itself); en, more English accepted, as [past, participle] pairs;
+  // prompt and accept, for English that can't take have (I was born); note, a word on this verb.
+  const PP_DATA = [
+    ['parlare', 'spoke', 'spoken'], ['trovare', 'found', 'found'], ['lavorare', 'worked', 'worked'], ['pensare', 'thought', 'thought'],
+    ['portare', 'brought', 'brought', { en: [['wore', 'worn']] }], ['guardare', 'watched', 'watched'], ['chiamare', 'called', 'called'],
+    ['arrivare', 'arrived', 'arrived'], ['aspettare', 'waited', 'waited'], ['lasciare', 'left (behind)', 'left (behind)', { en: [['let', 'let']] }],
+    ['cercare', 'looked for', 'looked for', { en: [['tried', 'tried']] }], ['provare', 'tried', 'tried'], ['amare', 'loved', 'loved'],
+    ['ricordare', 'remembered', 'remembered', { en: [['reminded', 'reminded']] }], ['comprare', 'bought', 'bought'], ['usare', 'used', 'used'],
+    ['ascoltare', 'listened', 'listened'], ['mangiare', 'ate', 'eaten'],
+    ['cambiare', 'changed', 'changed', { alts: ['sono cambiato', 'sono cambiata'], note: 'Something you changed takes <em>avere</em> (<em>ho cambiato casa</em>); changing yourself, <em>essere</em> (<em>sono cambiato</em>) — both answer <em>I’ve changed</em>.' }],
+    ['studiare', 'studied', 'studied'], ['tornare', 'came back', 'come back', { en: [['returned', 'returned']] }],
+    ['domandare', 'asked (a question)', 'asked (a question)'], ['preparare', 'prepared', 'prepared'], ['pagare', 'paid', 'paid'],
+    ['iniziare', 'started', 'started', { note: 'A thing that starts by itself takes <em>essere</em>: <em>il film è iniziato</em>.' }],
+    ['mostrare', 'showed', 'shown'], ['abitare', 'lived (there)', 'lived (there)'],
+    ['cominciare', 'began', 'begun', { note: 'A thing that begins by itself takes <em>essere</em>: <em>la lezione è cominciata</em>.' }],
+    ['mandare', 'sent', 'sent'], ['continuare', 'continued', 'continued', { note: 'A thing that goes on by itself can take <em>essere</em>: <em>la pioggia è continuata</em>.' }],
+    ['entrare', 'went in', 'gone in', { en: [['entered', 'entered'], ['came in', 'come in']] }], ['spiegare', 'explained', 'explained'],
+    ['cantare', 'sang', 'sung'], ['imparare', 'learnt', 'learnt', { en: [['learned', 'learned']] }], ['aiutare', 'helped', 'helped'],
+    ['credere', 'believed', 'believed'], ['ricevere', 'received', 'received'], ['vendere', 'sold', 'sold'], ['ripetere', 'repeated', 'repeated'],
+    ['temere', 'feared', 'feared'], ['sentire', 'heard', 'heard', { en: [['felt', 'felt']] }], ['dormire', 'slept', 'slept'],
+    ['partire', 'set off', 'set off', { en: [['left', 'left'], ['departed', 'departed']] }], ['seguire', 'followed', 'followed'],
+    ['servire', 'was needed', 'been needed', { s: 'it', en: [['was useful', 'been useful']], note: 'Useful to someone: <em>mi è servito</em>, it was useful to me. Serving takes <em>avere</em>: <em>ho servito il pranzo</em>.' }],
+    ['capire', 'understood', 'understood'],
+    ['finire', 'finished', 'finished', { note: 'A thing that ends takes <em>essere</em>: <em>la lezione è finita</em>.' }],
+    ['preferire', 'preferred', 'preferred'], ['pulire', 'cleaned', 'cleaned'], ['costruire', 'built', 'built'], ['diventare', 'became', 'become'],
+    ['passare', 'spent (time)', 'spent (time)', { en: [['passed', 'passed']], note: 'Passing by takes <em>essere</em>: <em>sono passato da te</em>, I came by yours.' }],
+    ['sperare', 'hoped', 'hoped'], ['presentare', 'introduced (someone)', 'introduced (someone)', { en: [['presented', 'presented']] }],
+    ['dimenticare', 'forgot', 'forgotten'], ['considerare', 'considered', 'considered'], ['accettare', 'accepted', 'accepted'],
+    ['desiderare', 'wished for', 'wished for', { en: [['desired', 'desired'], ['wanted', 'wanted']] }], ['incontrare', 'met', 'met'],
+    ['tirare', 'pulled', 'pulled', { en: [['threw', 'thrown']] }],
+    ['mancare', 'missed it', 'missed it', { x: 'mi è mancato', alts: ['mi è mancata'], en: [['missed him', 'missed him']], note: 'Like <em>piacere</em>, it works backwards — what you missed is the subject: <em>mi è mancato</em>, it was lacking to me.' }],
+    ['giocare', 'played (a game)', 'played (a game)'], ['accompagnare', 'accompanied', 'accompanied'], ['guidare', 'drove', 'driven'],
+    ['immaginare', 'imagined', 'imagined'], ['indicare', 'pointed out', 'pointed out', { en: [['indicated', 'indicated']] }],
+    ['saltare', 'jumped', 'jumped', { en: [['skipped', 'skipped']] }], ['camminare', 'walked', 'walked'], ['suonare', 'played (music)', 'played (music)', { en: [['rang', 'rung']] }],
+    ['lavare', 'washed', 'washed', { alts: ['mi sono lavato', 'mi sono lavata'], note: 'Washing yourself is <em>lavarsi</em>, with <em>essere</em>: <em>mi sono lavato</em>.' }],
+    ['toccare', 'touched', 'touched'], ['controllare', 'checked', 'checked'], ['utilizzare', 'utilised', 'utilised', { en: [['utilized', 'utilized'], ['used', 'used']] }],
+    ['baciare', 'kissed', 'kissed'], ['viaggiare', 'travelled', 'travelled', { en: [['traveled', 'traveled']] }], ['contare', 'counted', 'counted'],
+    ['dichiarare', 'declared', 'declared'], ['celebrare', 'celebrated', 'celebrated'], ['dimostrare', 'demonstrated', 'demonstrated', { en: [['proved', 'proved']] }],
+    ['osservare', 'observed', 'observed'], ['rappresentare', 'represented', 'represented'], ['costare', 'cost', 'cost', { s: 'it' }],
+    ['cucinare', 'cooked', 'cooked'], ['affermare', 'stated', 'stated', { en: [['affirmed', 'affirmed']] }],
+    ['salutare', 'greeted', 'greeted', { en: [['said goodbye', 'said goodbye'], ['said hello', 'said hello']] }],
+    ['vivere', 'lived', 'lived', { alts: ['sono vissuto', 'sono vissuta'], note: 'Both helpers are right: <em>ho vissuto a Roma</em>, <em>sono vissuto a Roma</em>.' }],
+    ['correre', 'ran', 'run', { note: 'Running somewhere takes <em>essere</em>: <em>sono corso a casa</em>.' }],
+    ['perdere', 'lost', 'lost', { en: [['missed', 'missed']], note: '<em>Perduto</em> is right too, but older and rarer.' }],
+    ['ridere', 'laughed', 'laughed'], ['cadere', 'fell', 'fallen'], ['godere', 'enjoyed', 'enjoyed'], ['battere', 'beat', 'beaten'],
+    ['offrire', 'offered', 'offered'], ['aprire', 'opened', 'opened'], ['coprire', 'covered', 'covered'], ['soffrire', 'suffered', 'suffered'],
+    ['vestire', 'dressed', 'dressed', { alts: ['mi sono vestito', 'mi sono vestita'], note: 'Getting dressed is <em>vestirsi</em>, with <em>essere</em>: <em>mi sono vestito</em>.' }],
+    ['garantire', 'guaranteed', 'guaranteed'], ['suggerire', 'suggested', 'suggested'], ['sostituire', 'replaced', 'replaced', { en: [['substituted', 'substituted']] }],
+    ['vedere', 'saw', 'seen', { note: '<em>Veduto</em> is right too, but rare.' }], ['sembrare', 'seemed', 'seemed', { s: 'it' }],
+    ['prendere', 'took', 'taken'], ['mettere', 'put', 'put'],
+    ['conoscere', 'got to know', 'got to know', { en: [['met', 'met'], ['knew', 'known']], note: 'In the past, <em>conoscere</em> is meeting someone for the first time: <em>ho conosciuto Marco a Roma</em>.' }],
+    ['chiedere', 'asked for', 'asked for', { en: [['asked', 'asked']] }], ['restare', 'stayed', 'stayed', { en: [['remained', 'remained']] }],
+    ['scusare', 'excused', 'excused', { en: [['forgave', 'forgiven']] }], ['trattare', 'treated', 'treated', { en: [['dealt with', 'dealt with']] }],
+    ['pregare', 'prayed', 'prayed', { en: [['begged', 'begged']] }], ['significare', 'meant', 'meant', { s: 'it' }],
+    ['rendere', 'gave back', 'given back', { en: [['returned', 'returned'], ['made', 'made']] }], ['scrivere', 'wrote', 'written'],
+    ['rispondere', 'answered', 'answered', { en: [['replied', 'replied']] }], ['esistere', 'existed', 'existed', { s: 'it' }],
+    ['intendere', 'intended', 'intended', { en: [['meant', 'meant']] }], ['funzionare', 'worked', 'worked', { s: 'it', en: [['functioned', 'functioned']] }],
+    ['leggere', 'read', 'read'], ['odiare', 'hated', 'hated'], ['uccidere', 'killed', 'killed'], ['chiudere', 'closed', 'closed', { en: [['shut', 'shut']] }],
+    ['vincere', 'won', 'won'], ['scoprire', 'discovered', 'discovered', { en: [['found out', 'found out'], ['uncovered', 'uncovered']] }],
+    ['creare', 'created', 'created'], ['permettere', 'allowed', 'allowed', { en: [['let', 'let'], ['permitted', 'permitted']] }],
+    ['fermare', 'stopped', 'stopped', { alts: ['mi sono fermato', 'mi sono fermata'], note: 'Stopping yourself is <em>fermarsi</em>, with <em>essere</em>: <em>mi sono fermato</em>.' }],
+    ['girare', 'turned', 'turned', { en: [['went around', 'gone around']] }], ['raccontare', 'told (a story)', 'told (a story)'],
+    ['decidere', 'decided', 'decided'], ['sparare', 'shot', 'shot'], ['ballare', 'danced', 'danced'],
+    ['interessare', 'interested me', 'interested me', { s: 'it', x: 'mi ha interessato', alts: ['mi è interessato'] }],
+    ['sposare', 'married', 'married', { alts: ['mi sono sposato', 'mi sono sposata'], en: [['got married', 'got married']], note: 'Getting married is <em>sposarsi</em>, with <em>essere</em>: <em>mi sono sposato</em>.' }],
+    ['evitare', 'avoided', 'avoided'],
+    ['sbagliare', 'made a mistake', 'made a mistake', { alts: ['mi sono sbagliato', 'mi sono sbagliata'], en: [['got it wrong', 'got it wrong']], note: '<em>Mi sono sbagliato</em>, I was mistaken, is just as right.' }],
+    ['smettere', 'quit', 'quit', { en: [['gave up', 'given up'], ['stopped', 'stopped']] }], ['salvare', 'saved', 'saved'],
+    ['occupare', 'occupied', 'occupied', { en: [['took up', 'taken up']] }], ['meritare', 'deserved', 'deserved'],
+    ['scappare', 'ran away', 'run away', { en: [['escaped', 'escaped']] }], ['raggiungere', 'reached', 'reached', { en: [['joined', 'joined']] }],
+    ['ringraziare', 'thanked', 'thanked'],
+    ['scendere', 'went down', 'gone down', { en: [['got off', 'got off']], note: 'With what you go down, <em>avere</em>: <em>ho sceso le scale</em>.' }],
+    ['combattere', 'fought', 'fought'],
+    ['svegliare', 'woke (someone) up', 'woken (someone) up', { note: 'Waking up yourself is <em>svegliarsi</em>, with <em>essere</em>: <em>mi sono svegliato</em>.' }],
+    ['adorare', 'adored', 'adored'], ['affrontare', 'faced', 'faced', { en: [['tackled', 'tackled']] }], ['giurare', 'swore', 'sworn'],
+    ['puntare', 'aimed', 'aimed'], ['piangere', 'cried', 'cried'],
+    ['preoccupare', 'worried (someone)', 'worried (someone)', { note: 'Being worried is <em>preoccuparsi</em>, with <em>essere</em>: <em>mi sono preoccupato</em>.' }],
+    ['crescere', 'grew up', 'grown up', { en: [['grew', 'grown']], note: 'Bringing someone up takes <em>avere</em>: <em>ho cresciuto due figli</em>.' }],
+    ['risolvere', 'solved', 'solved', { en: [['resolved', 'resolved']] }], ['riconoscere', 'recognised', 'recognised', { en: [['recognized', 'recognized']] }],
+    ['aggiungere', 'added', 'added'], ['gestire', 'managed (a business)', 'managed (a business)', { en: [['ran', 'run']] }], ['proteggere', 'protected', 'protected'],
+    ['nascondere', 'hid', 'hidden', { alts: ['mi sono nascosto', 'mi sono nascosta'] }],
+    ['muovere', 'moved', 'moved', { note: 'Moving yourself is <em>muoversi</em>, with <em>essere</em>: <em>mi sono mosso</em>.' }],
+    ['ritornare', 'returned', 'returned', { en: [['came back', 'come back']] }], ['dipendere', 'depended', 'depended', { s: 'it' }],
+    ['riportare', 'brought back', 'brought back', { en: [['took back', 'taken back']] }], ['indossare', 'wore', 'worn', { en: [['put on', 'put on']] }],
+    ['partecipare', 'took part', 'taken part', { en: [['participated', 'participated']] }], ['condividere', 'shared', 'shared'],
+    ['tagliare', 'cut', 'cut'], ['ammettere', 'admitted', 'admitted'],
+    ['alzare', 'raised', 'raised', { en: [['lifted', 'lifted']], note: 'Getting up is <em>alzarsi</em>, with <em>essere</em>: <em>mi sono alzato</em>.' }],
+    ['rubare', 'stole', 'stolen'], ['superare', 'overcame', 'overcome', { en: [['passed', 'passed']] }],
+    ['richiedere', 'requested', 'requested', { en: [['required', 'required']] }], ['insegnare', 'taught', 'taught'],
+    ['discutere', 'discussed', 'discussed', { en: [['argued', 'argued']] }], ['organizzare', 'organised', 'organised', { en: [['organized', 'organized']] }],
+    ['buttare', 'threw away', 'thrown away', { en: [['threw', 'thrown']] }], ['scherzare', 'joked', 'joked'],
+    ['comprendere', 'comprehended', 'comprehended', { en: [['understood', 'understood'], ['included', 'included']] }],
+    ['promettere', 'promised', 'promised'], ['colpire', 'hit', 'hit', { en: [['struck', 'struck']] }],
+    ['aumentare', 'increased', 'increased', { note: 'A thing that goes up takes <em>essere</em>: <em>il prezzo è aumentato</em>.' }],
+    ['confermare', 'confirmed', 'confirmed'], ['apprezzare', 'appreciated', 'appreciated'], ['assicurare', 'assured', 'assured', { en: [['insured', 'insured']] }],
+    ['rompere', 'broke', 'broken'], ['attaccare', 'attacked', 'attacked', { en: [['stuck', 'stuck']] }], ['votare', 'voted', 'voted'],
+    ['respirare', 'breathed', 'breathed'],
+    ['nascere', 'was born', 'been born', { prompt: 'I was born', accept: ['I was born', 'was born'] }],
+    ['distruggere', 'destroyed', 'destroyed'], ['notare', 'noticed', 'noticed'], ['rischiare', 'risked', 'risked'], ['guadagnare', 'earned', 'earned'],
+    ['volare', 'flew', 'flown', { alts: ['sono volato', 'sono volata'], note: 'Both helpers are heard: <em>ho volato</em>, <em>sono volato a Londra</em>.' }],
+    ['migliorare', 'improved', 'improved', { alts: ['sono migliorato', 'sono migliorata'], note: 'Something you improved takes <em>avere</em> (<em>ho migliorato il mio italiano</em>); getting better yourself, <em>essere</em> (<em>sono migliorato</em>).' }],
+    ['assumere', 'hired', 'hired', { en: [['took on', 'taken on']] }], ['rispettare', 'respected', 'respected'],
+    ['riferire', 'reported', 'reported', { en: [['passed on', 'passed on']] }], ['scommettere', 'bet', 'bet'], ['agire', 'acted', 'acted'],
+    ['procedere', 'proceeded', 'proceeded', { en: [['went ahead', 'gone ahead']] }],
+    // the irregular verbs
+    ['essere', 'was', 'been', { en: [['was (well)', 'been (well)'], ['stayed', 'stayed']] }],
+    ['avere', 'had', 'had'], ['fare', 'did', 'done', { en: [['made', 'made']] }],
+    ['potere', 'could', 'been able (to)', { note: 'Before a verb taking <em>essere</em>, <em>essere</em> is the careful choice: <em>sono potuto venire</em> — though <em>ho potuto</em> is heard too.' }],
+    ['stare', 'was (well)', 'been (well)', { en: [['was', 'been'], ['stayed', 'stayed']], note: '<em>Essere</em> borrows this participle, so <em>sono stato</em> is both I’ve been and I’ve stayed.' }],
+    ['dire', 'said', 'said', { en: [['told', 'told']] }], ['andare', 'went', 'gone'], ['volere', 'wanted', 'wanted'],
+    ['sapere', 'knew', 'known', { en: [['found out', 'found out']], note: 'In the past, <em>sapere</em> is often finding out: <em>l’ho saputo ieri</em>, I found out yesterday.' }],
+    ['dovere', 'had to', 'had to', { note: 'Before a verb taking <em>essere</em>, <em>essere</em> is the careful choice: <em>sono dovuto partire</em> — though <em>ho dovuto</em> is heard too.' }],
+    ['venire', 'came', 'come'], ['dare', 'gave', 'given'],
+    ['piacere', 'liked it', 'liked it', { x: 'mi è piaciuto', alts: ['mi è piaciuta'], note: 'It works backwards: the thing liked is the subject, so the ending agrees with it — <em>mi è piaciuto il film</em>, <em>mi è piaciuta la pizza</em>.' }],
+    ['riuscire', 'managed (to)', 'managed (to)', { en: [['succeeded', 'succeeded']] }], ['uscire', 'went out', 'gone out'],
+    ['tenere', 'held', 'held', { en: [['kept', 'kept']] }], ['rimanere', 'remained', 'remained', { en: [['stayed', 'stayed']] }],
+    ['parere', 'seemed to me', 'seemed to me', { s: 'it', x: 'mi è parso', alts: ['mi è parsa'] }],
+    ['morire', 'died', 'died', { s: 'he' }], ['ottenere', 'obtained', 'obtained', { en: [['got', 'got']] }],
+    ['valere', 'was worth it', 'been worth it', { s: 'it', alts: ['ne è valsa la pena'], note: '<em>Ne è valsa la pena</em>, it was worth it — <em>valsa</em> agrees with <em>la pena</em>.' }],
+    ['scegliere', 'chose', 'chosen'], ['sostenere', 'supported', 'supported', { en: [['claimed', 'claimed']] }],
+    ['mantenere', 'maintained', 'maintained', { en: [['kept', 'kept']] }],
+    ['salire', 'went up', 'gone up', { en: [['got on', 'got on']], note: 'With what you climb, <em>avere</em>: <em>ho salito le scale</em>.' }],
+    ['apparire', 'appeared', 'appeared'], ['proporre', 'proposed', 'proposed', { en: [['suggested', 'suggested']] }],
+    ['produrre', 'produced', 'produced'], ['contenere', 'contained', 'contained', { s: 'it' }], ['bere', 'drank', 'drunk'],
+    ['porre', 'placed', 'placed', { en: [['posed', 'posed'], ['put', 'put']] }], ['togliere', 'took off', 'taken off', { en: [['removed', 'removed']] }],
+    ['raccogliere', 'picked up', 'picked up', { en: [['gathered', 'gathered']] }], ['ridurre', 'reduced', 'reduced'],
+    ['appartenere', 'belonged', 'belonged', { s: 'it', alts: ['ha appartenuto'] }],
+    ['dispiacere', 'was sorry', 'been sorry', { x: 'mi è dispiaciuto', fem: false, prompt: 'I was sorry', accept: ['I was sorry', 'I have been sorry', 'was sorry'], note: 'It works backwards, like <em>piacere</em>: <em>mi è dispiaciuto</em>, it displeased me.' }],
+    ['possedere', 'owned', 'owned', { en: [['possessed', 'possessed']] }], ['condurre', 'led', 'led', { en: [['conducted', 'conducted']] }],
+    ['intervenire', 'intervened', 'intervened'], ['imporre', 'imposed', 'imposed'], ['disporre', 'arranged', 'arranged'],
+    ['provenire', 'came from', 'come from', { s: 'it' }],
+    ['convenire', 'suited me (better)', 'suited me (better)', { s: 'it', x: 'mi è convenuto', fem: false, en: [['was worth my while', 'been worth my while']], note: 'To be worth your while: <em>mi è convenuto aspettare</em>, it was better for me to wait.' }],
+    ['accogliere', 'welcomed', 'welcomed'],
+    ['sedere', 'sat down', 'sat down', { x: 'mi sono seduto', note: 'Sitting down is <em>sedersi</em>, with <em>essere</em>: <em>mi sono seduto</em>. <em>Sono seduto</em> is I’m sitting.' }],
+    ['tradurre', 'translated', 'translated'], ['introdurre', 'brought in', 'brought in', { en: [['introduced', 'introduced']] }],
+    ['divenire', 'became (formal)', 'become (formal)'], ['supporre', 'supposed', 'supposed'],
+    ['cogliere', 'picked', 'picked', { en: [['seized', 'seized'], ['caught', 'caught']] }]
+  ];
+  const PP_REGULAR = inf => inf.replace(/are$/, 'ato').replace(/ere$/, 'uto').replace(/ire$/, 'ito');
+  const PP_FAMILIES = [   // irregular, by how the participle ends: [key, name, the map's line, ending, the note's examples]
+    ['pp-so', '-so', 'preso, messo, chiuso', /[^s]s[oa]$|ss[oa]$/, ['preso', 'messo', 'chiuso', 'deciso']],
+    ['pp-sto', '-sto', 'visto, chiesto, rimasto', /st[oa]$/, ['visto', 'chiesto', 'rimasto', 'risposto']],
+    ['pp-tto', '-tto', 'fatto, detto, scritto', /tt[oa]$/, ['fatto', 'detto', 'scritto', 'letto']],
+    ['pp-rto', '-rto', 'aperto, offerto, morto', /rt[oa]$/, ['aperto', 'offerto', 'morto', 'coperto']],
+    ['pp-nlto', '-nto · -lto', 'vinto, scelto, tolto', /[nl]t[oa]$/, ['vinto', 'pianto', 'scelto', 'tolto']]
+  ];
+  const PP_GROUPS = [['regolari', 'Regolari', '-ato, -uto, -ito'], ['irregolari', 'Irregolari', 'learnt as families'], ['ausiliare', 'Avere o essere', 'the helper verb']];
+  const ppFeminine = s => s.replace(/o$/, 'a');
+  const PP_BY_INF = Object.fromEntries([...verbData, ...irregularVerbData].map(v => [v.it, v]));
+  const PP_ITEMS = PP_DATA.map(([inf, past, ppEn, x = {}]) => {
+    const part = PP_IRREGULAR[inf] || PP_REGULAR(inf), reg = part === PP_REGULAR(inf), essere = PP_ESSERE.has(inf) || /\bsono\b|\bè\b/.test(x.x || '');
+    const s = x.s || 'I';
+    const it = x.x || `${s === 'I' ? (essere ? 'sono' : 'ho') : (essere ? 'è' : 'ha')} ${part}`;
+    const fem = x.fem !== false && essere && s !== 'he' && /o$/.test(it) ? [ppFeminine(it)] : [];
+    const have = s === 'I' ? 'have' : 'has', short = s === 'I' ? "I've" : `${s}'s`;
+    const en = x.prompt || `${s === 'I' ? "I've" : `${s} has`} ${ppEn}`;
+    const pairs = [[past, ppEn], ...(x.en || [])];
+    const enAlts = x.accept || pairs.flatMap(([p, pp]) => [`${s} ${have} ${pp}`, `${short} ${pp}`, `${s} ${p}`, `${have} ${pp}`, p]);
+    const fam = reg ? null : (PP_FAMILIES.find(f => f[3].test(part)) || ['pp-altri'])[0];
+    const v = PP_BY_INF[inf];
+    return { noun: `${inf}-pp`, display: it, it, en: `${inf} · ${en}`, inf, verbEn: v ? v.en : '', type: 'pp', custom: !!x.x,
+             pp: { inf, part, essere, reg, fam, regForm: PP_REGULAR(inf), subj: s, note: x.note || null },
+             phrase: { key: `${inf}-pp`, it, en, itAlts: [...new Set([...fem, ...(x.alts || [])])].filter(a => a !== it), enAlts: [...new Set(enAlts)].filter(a => a !== en), reg: 'neutral' } };
+  });
+  const PP_ORDER = VERB_ALL_ORDER.map(inf => `${inf}-pp`);
+  const PP_THEMES = (() => {
+    const rank = Object.fromEntries(PP_ORDER.map((k, i) => [k, i])), byRank = list => list.map(n => n.noun).sort((a, b) => rank[a] - rank[b]);
+    const ato = byRank(PP_ITEMS.filter(n => n.pp.reg && /are$/.test(n.inf)));
+    const bands = [];
+    for (let i = 0; i < ato.length; i += 50) {
+      const nouns = ato.slice(i, i + 50), last = i + 50 >= ato.length;
+      bands.push({ key: `pp-ato${bands.length + 1}`, group: 'regolari', label: '-are → -ato', nouns,
+                   en: i === 0 ? `the ${nouns.length} most common` : last ? `the last ${nouns.length}` : `the next ${nouns.length}` });
+    }
+    return [...bands,
+      { key: 'pp-uto', group: 'regolari', label: '-ere → -uto', en: 'creduto, venduto', nouns: byRank(PP_ITEMS.filter(n => n.pp.reg && /ere$/.test(n.inf))) },
+      { key: 'pp-ito', group: 'regolari', label: '-ire → -ito', en: 'dormito, finito', nouns: byRank(PP_ITEMS.filter(n => n.pp.reg && /ire$/.test(n.inf))) },
+      ...PP_FAMILIES.map(([key, label, en]) => ({ key, group: 'irregolari', label, en, nouns: byRank(PP_ITEMS.filter(n => n.pp.fam === key)) })),
+      { key: 'pp-altri', group: 'irregolari', label: 'Altri', en: 'stato, nato, vissuto, venuto', nouns: byRank(PP_ITEMS.filter(n => n.pp.fam === 'pp-altri')) },
+      { key: 'pp-essere', group: 'ausiliare', label: 'Con essere', en: 'sono andato, sono nato', nouns: byRank(PP_ITEMS.filter(n => n.pp.essere)) }];
+  })();
+  // After each answer: how the participle is made, then the helper, then a word on the verb
+  function ppNote(n) {
+    const p = n.pp, em = s => `<em>${s}</em>`;
+    let how;
+    if (p.reg) how = `Regular: ${em(`-${p.inf.slice(-3)}`)} → ${em(`-${p.part.slice(-3)}`)}.`;
+    else if (p.fam === 'pp-altri') how = PP_ODD_NOTES[p.inf] || `Irregular: ${em(p.part)}.`;
+    else {
+      const fam = PP_FAMILIES.find(f => f[0] === p.fam), like = fam[4].filter(w => w !== p.part).slice(0, 3).map(em);
+      how = `Irregular: ${em(p.part)}, not ${em(p.regForm)} — the ${em(fam[1])} family, like ${like.join(', ')}.`;
+    }
+    const own = n.custom && p.note;   // a verb with Italian of its own says it in its note
+    const helper = !p.essere || own ? '' : p.subj === 'he' ? ` With ${em('essere')}: ${em(n.it)}, and for her, ${em(ppFeminine(n.it))}.`
+      : p.inf === 'essere' ? ` The ending agrees with you: ${em(n.it)}, ${em(ppFeminine(n.it))}.`
+      : p.subj === 'I' && !/^mi /.test(n.it) ? ` ${em(p.inf[0].toUpperCase() + p.inf.slice(1))} takes ${em('essere')}, so the ending agrees with you: ${em(n.it)}, ${em(ppFeminine(n.it))}.`
+      : n.phrase.itAlts.includes(ppFeminine(n.it)) ? ` With ${em('essere')}, the ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))}.` : ` It takes ${em('essere')}.`;
+    return `${how}${helper}${p.note ? ` ${p.note}` : ''}`;
+  }
+  PP_ITEMS.forEach(n => { n.note = ppNote(n); });
+  // Why, after a wrong answer: the helper missing or wrong, a regular ending on an irregular verb, the ending's agreement
+  const PP_AVERE = new Set(['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno']), PP_ESSERE_FORMS = new Set(['sono', 'sei', 'è', 'e', 'siamo', 'siete']);
+  function participioWhy(raw, card) {
+    const p = card.pp;
+    if (!p) return '';
+    const words = String(raw).toLowerCase().normalize('NFC').replace(/[’‘`´]/g, "'").replace(/[^a-zà-ù' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '';
+    const em = s => `<em>${s}</em>`, Inf = em(p.inf[0].toUpperCase() + p.inf.slice(1));
+    const given = words[words.length - 1], helper = words.slice(0, -1), stem = p.part.slice(0, -1);
+    const sameWord = given.slice(0, -1) === stem;   // the participle, whatever its ending
+    if (sameWord && !helper.length) return `Don't forget the helper: ${em(card.italian)}.`;
+    if (sameWord) {
+      if (helper.some(w => PP_AVERE.has(w)) && p.essere) return `${Inf} takes ${em('essere')}, not ${em('avere')}: ${em(card.italian)}.`;
+      if (helper.some(w => PP_ESSERE_FORMS.has(w)) && !p.essere && !card.accepted.some(a => /\b(sono|è)\b/.test(a))) return `${Inf} takes ${em('avere')}: ${em(card.italian)}.`;
+      if (p.essere && given !== p.part && given !== ppFeminine(p.part)) return `With ${em('essere')} the ending agrees with the subject: for ${em(p.subj === 'I' ? 'io' : 'it')}, ${em(p.part)} or ${em(ppFeminine(p.part))}.`;
+    }
+    if (!p.reg && (given === p.regForm || given === ppFeminine(p.regForm))) {
+      const fam = PP_FAMILIES.find(f => f[0] === p.fam);
+      return `${Inf}’s participle is irregular: ${em(p.part)}${fam ? ` — the ${em(fam[1])} family` : ''}.`;
+    }
+    return '';
+  }
+
 
   // =====================================================================
   // ===== ADJECTIVES — Aggettivi (ported from aggettivi.html)
@@ -10811,7 +11044,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     [/\bit's\b/g, 'it is'], [/\bthat's\b/g, 'that is'], [/\bwhat's\b/g, 'what is'], [/\bwhere's\b/g, 'where is'],
     [/\bhow's\b/g, 'how is'], [/\bwho's\b/g, 'who is'], [/\bthere's\b/g, 'there is'], [/\blet's\b/g, 'let us'],
     [/\bi'd\b/g, 'i would'], [/\bi'll\b/g, 'i will'], [/\bwe'll\b/g, 'we will'], [/\bcan't\b/g, 'cannot'],
-    [/\bwon't\b/g, 'will not'], [/\b(\w+)n't\b/g, '$1 not']
+    [/\bwon't\b/g, 'will not'], [/\b(\w+)n't\b/g, '$1 not'], [/\b(\w+)'ve\b/g, '$1 have']
   ];
   function normPhraseEn(s) {
     let t = String(s).toLowerCase().replace(/[’`‘]/g, "'").replace(/\([^)]*\)/g, ' ').replace(/…/g, ' ');
@@ -11013,296 +11246,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     "nel", "nello", "nella", "nei", "negli", "nelle", "nell'", "sul", "sullo", "sulla", "sui", "sugli", "sulle", "sull'", "in", "di", "a",
     "da", "con", "su", "per", "tra", "fra", "mio", "mia", "tuo", "tua", "suo", "sua", "questo", "questa", "quello", "quella", "quanto", "quanta", "ogni"]);
 
-  // ===== Racconto: illustrations =====
-  // Drawn in code so they scale to any screen and need no image files. Scattered
-  // details (stones, grass, trees, lights) come from a seeded random generator, so
-  // each picture looks hand-placed but is identical on every load.
-  function storyRng(seed) {
-    return () => {
-      seed = (seed + 0x6D2B79F5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  // ===== Dialoghi: the scenes, the player, the questions and the dictation =====
-  // Progress is { read: {scene: date of the first full listen}, quiz: {scene: best score} },
-  // the story's shape, so it syncs with the story's merge
-  const DIALOGUE_PROGRESS_KEY = 'mazzo-dialoghi-v1';
-  function loadDialogueProgress() {
-    try {
-      const o = JSON.parse(localStorage.getItem(DIALOGUE_PROGRESS_KEY) || '{}') || {};
-      return { read: o.read && typeof o.read === 'object' ? o.read : {}, quiz: o.quiz && typeof o.quiz === 'object' ? o.quiz : {} };
-    } catch (e) { return { read: {}, quiz: {} }; }
-  }
-  function saveDialogueProgress(p) {
-    try { localStorage.setItem(DIALOGUE_PROGRESS_KEY, JSON.stringify(p)); syncTouched(); } catch (e) { /* storage full */ }
-  }
-  // Lines written right at least once from dictation
-  function dialogueWritten(d) {
-    let st = {};
-    try { st = JSON.parse(localStorage.getItem(SUBJECTS.dialoghi.statsKeys.listen) || '{}') || {}; } catch (e) { /* none yet */ }
-    return d.lines.filter((_, i) => { const s = st[`${d.id}-${i + 1}`]; return !!s && (+s.seen || 0) > (+s.wrong || 0); }).length;
-  }
-  // Two voices: the two best Italian voices (different people, not two versions of
-  // one); with only one, the second speaker is the same voice pitched lower
-  function dialogueVoices() {
-    const a = chosenVoice();
-    if (!a) return null;
-    const base = v => String(v.name || '').replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase();
-    const b = italianVoices().slice().sort((x, y) => voiceScore(y) - voiceScore(x)).find(v => v.voiceURI !== a.voiceURI && base(v) !== base(a));
-    return { A: { voice: a, pitch: 1 }, B: b ? { voice: b, pitch: 1 } : { voice: a, pitch: 0.75 } };
-  }
-  const DIALOGUE_RATE = { normal: 1, slow: 0.7 };
-
-  let dialogueState = null, dialogueSpeech = null, dialogueResume = null;
-  function renderDialogueHome() {
-    if (dialogueResume) { const id = dialogueResume; dialogueResume = null; openDialogue(id); return; }
-    const prog = loadDialogueProgress();
-    const cards = DIALOGUES.map((d, i) => {
-      const heard = prog.read[d.id], quiz = prog.quiz[d.id], written = dialogueWritten(d), n = d.lines.length;
-      return `
-        <article class="dlg-card${heard ? ' is-heard' : ''}" data-dlg="${d.id}">
-          <div class="dlg-card-eyebrow">Scena ${i + 1} · ${storyEsc(d.place)}</div>
-          <h3 class="dlg-card-title">${storyEsc(d.title)}</h3>
-          <p class="dlg-card-en">${storyEsc(d.en)} — <span class="dlg-cast spk-a">${storyEsc(d.speakers.A)}</span> e <span class="dlg-cast spk-b">${storyEsc(d.speakers.B)}</span></p>
-          <div class="dlg-card-steps">
-            <span class="dlg-step${heard ? ' is-done' : ''}">${heard ? '✓ ' : ''}Ascoltato</span>
-            <span class="dlg-step${quiz ? ' is-done' : ''}">Domande${quiz ? ` ${quiz.score}/${quiz.total}` : ''}</span>
-            <span class="dlg-step${written === n ? ' is-done' : ''}">Dettato ${written}/${n}</span>
-          </div>
-          <button type="button" class="story-read-btn dlg-open" data-open="${d.id}">${heard ? 'Riapri' : 'Apri'} →</button>
-        </article>`;
-    }).join('');
-    gameArea.innerHTML = `
-      <div class="dlg-home">
-        <div class="story-hero">
-          <div class="setup-eyebrow">Dialoghi · Scene di vita</div>
-          <h2 class="story-title">Scene di vita</h2>
-          <p class="story-sub">Short everyday conversations in two voices, built from the words you're learning. Listen first with the text hidden, check what you understood, then write each line as you hear it.</p>
-        </div>
-        <div class="dlg-cards">${cards}</div>
-      </div>`;
-    gameArea.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openDialogue(b.dataset.open)));
-  }
-
-  function openDialogue(id) {
-    const i = DIALOGUES.findIndex(d => d.id === id);
-    if (i < 0) return;
-    dialogueStopSpeaking();
-    container.dataset.view = 'dialogue'; syncPinnedChart();
-    const d = DIALOGUES[i], voiced = !!dialogueVoices();
-    dialogueState = { d, i, answers: d.questions.map(() => null), showText: !voiced, showEnglish: false, slow: false };
-    renderDialogueScene();
-    try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
-  }
-  function dialogueLinesHTML() {
-    const { d, showText, showEnglish } = dialogueState;
-    return d.lines.map(([spk, it, en, natural], k) => `
-      <li class="dlg-line spk-${spk.toLowerCase()}" data-i="${k}" role="button" tabindex="0" aria-label="${showText ? storyEsc(it) : `Line ${k + 1}`} — listen">
-        <span class="dlg-speaker">${storyEsc(d.speakers[spk])}</span>
-        <span class="dlg-text">${showText
-          ? `<span class="dlg-it">${storyEsc(it)}</span>${showEnglish ? `<span class="dlg-en">${storyEsc(natural || en)}</span>${natural ? `<span class="dlg-lit"><span class="literal-label">Word for word</span> ${storyEsc(en)}</span>` : ''}` : ''}`
-          : `<span class="dlg-veil" style="width: ${Math.min(100, 16 + it.length * 1.5)}%"></span>`}</span>
-      </li>`).join('');
-  }
-  function dialogueTogglesHTML() {
-    const { showText, showEnglish } = dialogueState;
-    return `<button type="button" class="ghost dlg-toggle" id="dlg-text" aria-pressed="${showText}">${showText ? 'Nascondi il testo' : 'Mostra il testo'}</button>
-      ${showText ? `<button type="button" class="ghost dlg-toggle" id="dlg-en" aria-pressed="${showEnglish}">${showEnglish ? "Nascondi l'inglese" : "Mostra l'inglese"}</button>` : ''}`;
-  }
-  // The options in a fair seeded order (every order equally likely, the same on every load)
-  function dialogueOptionOrder(n, seed) {
-    const r = storyRng(seed), order = Array.from({ length: n }, (_, k) => k);
-    for (let k = n - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
-    return order;
-  }
-  function dialogueQuestionHTML(q, qi) {
-    const order = dialogueOptionOrder(q.options.length, qi * 613 + dialogueState.i * 97 + 11);
-    return `<div class="quiz-q" data-q="${qi}">
-      <div class="quiz-num">${qi + 1}</div>
-      <div class="quiz-main">
-        <p class="quiz-text">${storyEsc(q.q)}</p>
-        <div class="quiz-opts">${order.map(k => `<button type="button" class="quiz-opt" data-q="${qi}" data-k="${k}">${storyEsc(q.options[k])}</button>`).join('')}</div>
-        <p class="quiz-fb" hidden></p>
-      </div></div>`;
-  }
-  function renderDialogueScene() {
-    const { d, i, slow } = dialogueState;
-    const heard = loadDialogueProgress().read[d.id], written = dialogueWritten(d), voiced = !!dialogueVoices();
-    gameArea.innerHTML = `
-      <div class="dlg-scene">
-        <button type="button" class="dlg-back" id="dlg-back">← Dialoghi</button>
-        <div class="dlg-head">
-          <div class="setup-eyebrow">Scena ${i + 1} · ${storyEsc(d.place)}</div>
-          <h2 class="dlg-title">${storyEsc(d.title)}</h2>
-          <p class="dlg-sub">${storyEsc(d.en)} — <span class="dlg-cast spk-a">${storyEsc(d.speakers.A)}</span> e <span class="dlg-cast spk-b">${storyEsc(d.speakers.B)}</span></p>
-        </div>
-        <section class="dlg-sec" id="dlg-listen">
-          <h3 class="dlg-sec-title"><span class="dlg-num">1</span>Ascolta</h3>
-          <p class="dlg-help">${voiced ? 'Listen to the whole scene before you read it. Tap any line to hear it again.' : "This browser has no Italian voice, so the scene can't be read aloud — here is the text."}</p>
-          ${voiced ? `<div class="dlg-player">
-            <button type="button" class="dlg-play" id="dlg-play" aria-pressed="false">▶ Ascolta il dialogo</button>
-            <div class="mode-toggle dlg-speed" id="dlg-speed" role="group" aria-label="Speed">
-              <button type="button" class="mode-option${slow ? '' : ' active'}" data-slow="0" aria-pressed="${!slow}">Normale</button>
-              <button type="button" class="mode-option${slow ? ' active' : ''}" data-slow="1" aria-pressed="${slow}">Lento</button>
-            </div>
-            <span class="dlg-heard" id="dlg-heard"${heard ? '' : ' hidden'}>${heard ? `✓ Ascoltato · ${storyEsc(storyDateLabel(heard))}` : ''}</span>
-          </div>` : ''}
-          <div class="dlg-toggles" id="dlg-toggles">${dialogueTogglesHTML()}</div>
-          <ol class="dlg-lines${dialogueState.showText ? '' : ' is-veiled'}" id="dlg-lines">${dialogueLinesHTML()}</ol>
-        </section>
-        <section class="dlg-sec" id="dlg-quiz">
-          <h3 class="dlg-sec-title"><span class="dlg-num">2</span>Capisci?</h3>
-          <p class="dlg-help">Three questions about what was said — listen again whenever you like.</p>
-          <div class="quiz">${d.questions.map(dialogueQuestionHTML).join('')}</div>
-          <p class="dlg-quiz-score" id="dlg-quiz-score" hidden></p>
-        </section>
-        <section class="dlg-sec" id="dlg-dict">
-          <h3 class="dlg-sec-title"><span class="dlg-num">3</span>Dettato</h3>
-          <p class="dlg-help">${voiced ? "Hear each line and write it, in order — or say it. The comparison and <em>Why</em> show anything that's off, and the lines come back in Ripasso." : 'Write each line from its English — the comparison and <em>Why</em> show anything that\'s off, and the lines come back in Ripasso.'}</p>
-          <div class="dlg-dict-actions">
-            ${voiced ? '<button type="button" class="submit" id="dlg-dict-btn">Inizia il dettato →</button>' : ''}
-            <button type="button" class="${voiced ? 'ghost' : 'submit'}" id="dlg-translate">Traduci dall'inglese →</button>
-          </div>
-          <p class="dlg-written" id="dlg-written">${written ? `Written right so far: ${written} of ${d.lines.length} lines.` : `${d.lines.length} lines.`}</p>
-        </section>
-      </div>`;
-    document.getElementById('dlg-back').addEventListener('click', () => { dialogueStopSpeaking(); showSetup(); });
-    const play = document.getElementById('dlg-play');
-    if (play) play.addEventListener('click', () => { if (dialogueSpeech && dialogueSpeech.whole) dialogueStopSpeaking(); else dialogueSpeak(0, dialogueState.d.lines.length); });
-    document.querySelectorAll('#dlg-speed .mode-option').forEach(b => b.addEventListener('click', () => {
-      dialogueState.slow = b.dataset.slow === '1';
-      document.querySelectorAll('#dlg-speed .mode-option').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
-      if (dialogueSpeech && dialogueSpeech.whole) dialogueSpeak(0, dialogueState.d.lines.length);   // playing: start again at the new speed
-    }));
-    wireDialogueLines();
-    gameArea.querySelectorAll('#dlg-quiz .quiz-opt').forEach(b => b.addEventListener('click', () => dialogueAnswer(+b.dataset.q, +b.dataset.k)));
-    const dict = document.getElementById('dlg-dict-btn');
-    if (dict) dict.addEventListener('click', () => startDialogueRound('listen'));
-    document.getElementById('dlg-translate').addEventListener('click', () => startDialogueRound('en-it'));
-  }
-  // The text and English toggles redraw only the lines, so answers to the questions stay
-  function wireDialogueLines() {
-    const t = document.getElementById('dlg-text');
-    t.addEventListener('click', () => { dialogueState.showText = !dialogueState.showText; if (!dialogueState.showText) dialogueState.showEnglish = false; redrawDialogueLines(); });
-    const e = document.getElementById('dlg-en');
-    if (e) e.addEventListener('click', () => { dialogueState.showEnglish = !dialogueState.showEnglish; redrawDialogueLines(); });
-    document.querySelectorAll('#dlg-lines .dlg-line').forEach(row => {
-      const say = () => dialogueSpeak(+row.dataset.i, +row.dataset.i + 1);
-      row.addEventListener('click', say);
-      row.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); say(); } });
-    });
-  }
-  function redrawDialogueLines() {
-    const speaking = document.querySelector('.dlg-line.is-speaking');
-    const k = speaking ? speaking.dataset.i : null;
-    document.getElementById('dlg-toggles').innerHTML = dialogueTogglesHTML();
-    const list = document.getElementById('dlg-lines');
-    list.className = `dlg-lines${dialogueState.showText ? '' : ' is-veiled'}`;
-    list.innerHTML = dialogueLinesHTML();
-    if (k !== null) { const row = list.querySelector(`.dlg-line[data-i="${k}"]`); if (row) row.classList.add('is-speaking'); }
-    wireDialogueLines();
-  }
-
-  // ----- Reading aloud, in two voices -----
-  function dialogueStopSpeaking() {
-    if (dialogueSpeech) {
-      dialogueSpeech.cancelled = true;
-      dialogueSpeech = null;
-      try { window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }
-    }
-    document.querySelectorAll('.dlg-line.is-speaking').forEach(e => e.classList.remove('is-speaking'));
-    const b = document.getElementById('dlg-play');
-    if (b) { b.textContent = '▶ Ascolta il dialogo'; b.setAttribute('aria-pressed', 'false'); b.classList.remove('active'); }
-  }
-  // Queue the lines together (so it also works where speech must start from a tap),
-  // each in its speaker's voice, highlighting each as it's spoken
-  function dialogueSpeak(from, to) {
-    const voices = dialogueVoices();
-    if (!voices || !dialogueState) return;
-    dialogueStopSpeaking();
-    const { d } = dialogueState, whole = from === 0 && to === d.lines.length;
-    const run = { cancelled: false, whole };
-    dialogueSpeech = run;
-    const rate = dialogueState.slow ? DIALOGUE_RATE.slow : DIALOGUE_RATE.normal;
-    try { window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }
-    for (let k = from; k < to; k++) {
-      const [spk, it] = d.lines[k], v = voices[spk];
-      const u = new window.SpeechSynthesisUtterance(it);
-      u.voice = v.voice;
-      u.lang = v.voice.lang;
-      u.pitch = v.pitch;
-      u.rate = rate;
-      u.onstart = () => {
-        if (run.cancelled) return;
-        document.querySelectorAll('#dlg-lines .dlg-line').forEach(r => r.classList.toggle('is-speaking', +r.dataset.i === k));
-      };
-      u.onend = () => {
-        if (run.cancelled) return;
-        const row = document.querySelector(`#dlg-lines .dlg-line[data-i="${k}"]`);
-        if (row) row.classList.remove('is-speaking');
-        if (k === to - 1) { if (whole) dialogueHeard(); dialogueStopSpeaking(); }
-      };
-      window.speechSynthesis.speak(u);
-    }
-    if (whole) {
-      const b = document.getElementById('dlg-play');
-      if (b) { b.textContent = '■ Ferma'; b.setAttribute('aria-pressed', 'true'); b.classList.add('active'); }
-    }
-  }
-  // Heard from start to end: Ascoltato, dated the first time
-  function dialogueHeard() {
-    const p = loadDialogueProgress(), id = dialogueState.d.id;
-    if (!p.read[id]) { p.read[id] = storyTodayISO(); saveDialogueProgress(p); }
-    const tag = document.getElementById('dlg-heard');
-    if (tag) { tag.hidden = false; tag.textContent = `✓ Ascoltato · ${storyDateLabel(p.read[id])}`; }
-  }
-
-  // ----- The questions -----
-  function dialogueAnswer(qi, k) {
-    const st = dialogueState;
-    if (st.answers[qi] !== null) return;
-    const q = st.d.questions[qi], right = k === q.answer;
-    st.answers[qi] = right;
-    const box = document.querySelector(`#dlg-quiz .quiz-q[data-q="${qi}"]`);
-    box.classList.add(right ? 'is-right' : 'is-wrong');
-    box.querySelectorAll('.quiz-opt').forEach(b => {
-      b.disabled = true;
-      if (+b.dataset.k === q.answer) b.classList.add('is-correct');
-      else if (+b.dataset.k === k) b.classList.add('is-chosen');
-    });
-    const [spk, it, en, natural] = st.d.lines[q.line];
-    const fb = box.querySelector('.quiz-fb');
-    fb.hidden = false;
-    fb.innerHTML = `${right ? 'Esatto!' : `No — ${storyEsc(q.options[q.answer])}.`}<span class="dlg-quote"><span class="dlg-quote-who">${storyEsc(st.d.speakers[spk])}</span> «${storyEsc(it)}» <span class="dlg-quote-en">${storyEsc(natural || en)}</span></span>`;
-    if (st.answers.every(x => x !== null)) {
-      const score = st.answers.filter(Boolean).length, total = st.answers.length;
-      const p = loadDialogueProgress(), prev = p.quiz[st.d.id];
-      if (!prev || score > (+prev.score || 0)) { p.quiz[st.d.id] = { score, total }; saveDialogueProgress(p); }
-      const out = document.getElementById('dlg-quiz-score');
-      out.hidden = false;
-      out.textContent = `${score} / ${total}${score === total ? ' — perfetto!' : ''}`;
-    }
-  }
-
-  // ----- The dictation: the scene's lines, in order, as cards -----
-  function startDialogueRound(dir) {
-    const { d } = dialogueState;
-    dialogueStopSpeaking();
-    dialogueResume = d.id;   // the round's end leads back to this scene
-    selectedNouns = new Set(d.lines.map((_, i) => `${d.id}-${i + 1}`));
-    capValue = '';
-    capMode = 'random';
-    direction = dir;
-    sessionPool = null;
-    sessionMaxDeck = null;
-    sessionIsReview = false;
-    startGame();
-  }
-
-  // ===== The word engine: Italian text read against the decks (Scrittura and the Racconti) =====
+  // ===== The word engine: Italian text read against the decks (the sentence sections and the Racconti) =====
   function storyEsc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -11399,10 +11343,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function storyDateLabel(iso) {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
     return m ? `${+m[3]} ${STORY_MONTHS[+m[2] - 1]} ${m[1]}` : '';
-  }
-  function storyTodayISO() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   // ===== Racconti (Nov 2026): short stories to read. Tap a word you don't know: it's marked at once (saved there and
@@ -12906,350 +12846,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     on('[data-rcw-sheet]', b => rcwOpenSheet(b.dataset.rcwSheet, b));
   }
 
-  // ===== Scrittura: sentences to write in full =====
-  // Present-tense sentences built only from the deck's nouns, verbs, adjectives and
-  // phrases (plus small words: articles, prepositions, pronouns, numbers). You type
-  // the whole sentence — every article and preposition. Italian usually drops the
-  // subject pronoun, so it's optional (Bevo un caffè / Io bevo un caffè); English
-  // "you" says which one is meant, (tu) or (voi). The start-up check warns about
-  // any word that isn't in the deck, and the tests fail on it.
-  // The English is word for word, in the Italian's order — understandable, if not
-  // always proper English (the user's choice, to drill how Italians build sentences):
-  // no do/does/don't (You eat the meat? · I not eat the meat), verb before subject
-  // where the Italian has it (When leaves the train?), only the Italian's own articles
-  // and prepositions (I work in office · The my sisters · I wait the bus), adjectives
-  // after the noun (a house big), idioms as they are (at the seven · of summer). Natural
-  // English is still accepted, Italian → English.
-  // Each entry: [level, person, Italian, English, other correct Italian, other correct English]
-  const SENTENCE_DATA = [
-    ["io-tu", "io", "Bevo un caffè.", "I drink a coffee.", ["Prendo un caffè."], ["I'm having a coffee.", "I am drinking a coffee."]],
-    ["io-tu", "io", "Mangio una mela.", "I eat an apple.", [], ["I'm eating an apple."]],
-    ["io-tu", "io", "Leggo un libro.", "I read a book.", [], ["I'm reading a book."]],
-    ["io-tu", "io", "Scrivo una lettera.", "I write a letter.", [], ["I'm writing a letter."]],
-    ["io-tu", "io", "Apro la finestra.", "I open the window.", [], ["I'm opening the window."]],
-    ["io-tu", "io", "Chiudo la porta.", "I close the door.", [], ["I'm closing the door.", "I shut the door."]],
-    ["io-tu", "io", "Prendo il treno.", "I take the train.", [], ["I'm taking the train.", "I catch the train."]],
-    ["io-tu", "io", "Aspetto l'autobus.", "I wait the bus.", [], ["I wait for the bus.", "I'm waiting for the bus."]],
-    ["io-tu", "io", "Cerco le chiavi.", "I search the keys.", [], ["I look for the keys.", "I'm looking for the keys."]],
-    ["io-tu", "io", "Lavoro in ufficio.", "I work in office.", ["Lavoro nell'ufficio."], ["I work in the office.", "I work at the office.", "I work in an office."]],
-    ["io-tu", "io", "Abito in una casa grande.", "I live in a house big.", ["Abito in una grande casa."], ["I live in a big house.", "I live in a large house."]],
-    ["io-tu", "io", "Compro il pane.", "I buy the bread.", ["Compro del pane."], ["I'm buying bread.", "I buy bread.", "I'm buying the bread."]],
-    ["io-tu", "tu", "Parli italiano?", "You speak Italian? (tu)", [], ["Do you speak Italian? (tu)"]],
-    ["io-tu", "tu", "Mangi la carne?", "You eat the meat? (tu)", [], ["Do you eat the meat? (tu)", "Do you eat meat? (tu)"]],
-    ["io-tu", "tu", "Bevi il vino?", "You drink the wine? (tu)", [], ["Do you drink the wine? (tu)", "Do you drink wine? (tu)"]],
-    ["io-tu", "tu", "Leggi il giornale?", "You read the newspaper? (tu)", [], ["Do you read the newspaper? (tu)", "Are you reading the newspaper? (tu)", "Do you read the newspaper?"]],
-    ["io-tu", "tu", "Dormi molto.", "You sleep much. (tu)", [], ["You sleep a lot. (tu)"]],
-    ["io-tu", "tu", "Cucini bene.", "You cook well. (tu)", [], []],
-    ["io-tu", "tu", "Prendi un gelato?", "You take an ice cream? (tu)", [], ["Do you take an ice cream? (tu)", "Are you having an ice cream? (tu)", "Will you have an ice cream?"]],
-    ["io-tu", "tu", "Ascolti la musica.", "You listen the music. (tu)", ["Ascolti musica."], ["You listen to the music. (tu)", "You're listening to music. (tu)", "You listen to music."]],
-
-    ["lui-lei", "lui", "Il gatto dorme sul letto.", "The cat sleeps on the bed.", [], ["The cat is sleeping on the bed."]],
-    ["lui-lei", "lui", "Il cane beve l'acqua.", "The dog drinks the water.", [], ["The dog is drinking the water.", "The dog drinks water.", "The dog is drinking water."]],
-    ["lui-lei", "lui", "Il bambino mangia il pane.", "The child eats the bread.", [], ["The child is eating the bread.", "The child eats bread.", "The boy is eating the bread."]],
-    ["lui-lei", "lui", "Mia madre cucina la cena.", "My mother cooks the dinner.", [], ["My mother is cooking dinner.", "My mother cooks dinner."]],
-    ["lui-lei", "lui", "Mio padre legge il giornale.", "My father reads the newspaper.", [], ["My father is reading the newspaper."]],
-    ["lui-lei", "lui", "Il treno parte alle otto.", "The train leaves at the eight.", [], ["The train leaves at eight.", "The train departs at eight.", "The train leaves at 8."]],
-    ["lui-lei", "lui", "La signora compra il pane.", "The lady buys the bread.", [], ["The lady is buying bread.", "The lady buys bread."]],
-    ["lui-lei", "lui", "Il ragazzo gioca a calcio.", "The boy plays at football.", [], ["The boy plays football.", "The boy is playing football.", "The boy plays soccer."]],
-    ["lui-lei", "lui", "La ragazza scrive un messaggio.", "The girl writes a message.", [], ["The girl is writing a message."]],
-    ["lui-lei", "lui", "Lui parla con un amico.", "He speaks with a friend.", [], ["He's talking to a friend.", "He is talking with a friend.", "He talks to a friend.", "He talks with a friend."]],
-    ["lui-lei", "lei", "Lei lavora in banca.", "She works in bank.", ["Lei lavora in una banca."], ["She works in a bank.", "She works at a bank.", "She works at the bank."]],
-    ["lui-lei", "lui", "Il bambino ha un gatto.", "The child has a cat.", [], ["The boy has a cat."]],
-    ["lui-lei", "lui", "La casa ha un giardino.", "The house has a garden.", [], []],
-    ["lui-lei", "lui", "L'aereo arriva domani.", "The plane arrives tomorrow.", [], ["The plane is arriving tomorrow."]],
-    ["lui-lei", "lui", "Il cameriere porta il caffè.", "The waiter brings the coffee.", [], ["The waiter is bringing the coffee."]],
-    ["lui-lei", "lui", "La nonna prepara una torta.", "The grandmother prepares a cake.", [], ["Grandma is making a cake.", "Grandma makes a cake.", "The grandmother is making a cake.", "Grandma is preparing a cake."]],
-    ["lui-lei", "lui", "Mio fratello studia la storia.", "My brother studies the history.", [], ["My brother studies history.", "My brother is studying history."]],
-    ["lui-lei", "lui", "Il negozio chiude alle sette.", "The shop closes at the seven.", [], ["The shop closes at seven.", "The store closes at seven.", "The shop closes at 7."]],
-    ["lui-lei", "lui", "Lui beve un bicchiere di latte.", "He drinks a glass of milk.", [], ["He's drinking a glass of milk."]],
-    ["lui-lei", "lui", "Mia sorella guarda la televisione.", "My sister watches the television.", [], ["My sister is watching television.", "My sister watches television.", "My sister is watching TV.", "My sister watches TV."]],
-
-    ["noi-voi-loro", "noi", "Mangiamo la pizza stasera.", "We eat the pizza this evening.", ["Stasera mangiamo la pizza."], ["We eat the pizza tonight.", "We're having pizza tonight.", "We are eating pizza tonight.", "We're eating pizza tonight."]],
-    ["noi-voi-loro", "noi", "Andiamo al mare.", "We go to the sea.", [], ["We're going to the seaside.", "We are going to the sea.", "We go to the seaside.", "We're going to the beach."]],
-    ["noi-voi-loro", "noi", "Prendiamo l'autobus.", "We take the bus.", [], ["We're taking the bus.", "We catch the bus."]],
-    ["noi-voi-loro", "noi", "Parliamo italiano.", "We speak Italian.", [], ["We are speaking Italian."]],
-    ["noi-voi-loro", "noi", "Guardiamo un film.", "We watch a film.", [], ["We're watching a film.", "We are watching a movie."]],
-    ["noi-voi-loro", "noi", "Facciamo colazione alle sette.", "We do breakfast at the seven.", [], ["We do breakfast at seven.", "We have breakfast at seven.", "We eat breakfast at seven."]],
-    ["noi-voi-loro", "noi", "Cerchiamo un ristorante.", "We search a restaurant.", [], ["We look for a restaurant.", "We're looking for a restaurant."]],
-    ["noi-voi-loro", "voi", "Bevete il vino?", "You drink the wine? (voi)", [], ["Do you drink the wine? (voi)", "Do you drink wine? (voi)"]],
-    ["noi-voi-loro", "voi", "Aprite la finestra.", "You open the window. (voi)", [], ["You're opening the window. (voi)", "You open the window."]],
-    ["noi-voi-loro", "voi", "Lavorate molto.", "You work much. (voi)", [], ["You work a lot. (voi)"]],
-    ["noi-voi-loro", "voi", "Venite domani?", "You come tomorrow? (voi)", [], ["Do you come tomorrow? (voi)", "Are you coming tomorrow? (voi)", "Will you come tomorrow?"]],
-    ["noi-voi-loro", "voi", "Avete un cane?", "You have a dog? (voi)", [], ["Do you have a dog? (voi)", "Have you got a dog?"]],
-    ["noi-voi-loro", "voi", "Abitate in città?", "You live in city? (voi)", [], ["Do you live in the city? (voi)", "Do you live in town?"]],
-    ["noi-voi-loro", "loro", "Loro abitano in una casa vecchia.", "They live in a house old.", ["Loro abitano in una vecchia casa."], ["They live in an old house."]],
-    ["noi-voi-loro", "loro", "I bambini giocano in giardino.", "The children play in garden.", ["I bambini giocano nel giardino."], ["The children play in the garden.", "The children are playing in the garden.", "The kids are playing in the garden."]],
-    ["noi-voi-loro", "loro", "I miei amici arrivano stasera.", "The my friends arrive this evening.", ["Stasera arrivano i miei amici."], ["My friends arrive tonight.", "My friends are arriving tonight.", "My friends are arriving this evening."]],
-    ["noi-voi-loro", "loro", "I gatti dormono tutto il giorno.", "The cats sleep all the day.", [], ["The cats sleep all day.", "Cats sleep all day.", "The cats sleep the whole day."]],
-    ["noi-voi-loro", "loro", "Le mie sorelle vivono in città.", "The my sisters live in city.", [], ["My sisters live in the city.", "My sisters live in town."]],
-    ["noi-voi-loro", "loro", "I ragazzi parlano con la signora.", "The boys speak with the lady.", [], ["The boys are talking to the lady.", "The boys talk to the lady.", "The boys are talking with the lady."]],
-    ["noi-voi-loro", "loro", "Gli studenti leggono molti libri.", "The students read many books.", [], ["The students read a lot of books.", "Students read a lot of books."]],
-
-    ["com-e", "lui", "La casa è grande.", "The house is big.", [], ["The house is large."]],
-    ["com-e", "lui", "Il caffè è caldo.", "The coffee is hot.", [], []],
-    ["com-e", "lui", "L'acqua è fredda.", "The water is cold.", [], []],
-    ["com-e", "lui", "Il libro è nuovo.", "The book is new.", [], []],
-    ["com-e", "lui", "La strada è lunga.", "The road is long.", [], ["The street is long."]],
-    ["com-e", "lui", "La finestra è aperta.", "The window is open.", [], []],
-    ["com-e", "loro", "I bambini sono stanchi.", "The children are tired.", [], ["The kids are tired."]],
-    ["com-e", "lui", "Mia sorella è alta.", "My sister is tall.", [], []],
-    ["com-e", "lui", "Il treno è pieno.", "The train is full.", [], []],
-    ["com-e", "lui", "La città è bella.", "The city is beautiful.", [], ["The city is lovely."]],
-    ["com-e", "lui", "Il giardino è piccolo ma bello.", "The garden is small but beautiful.", [], ["The garden is small but lovely.", "The garden is small but pretty."]],
-    ["com-e", "io", "Sono felice.", "I am happy.", [], ["I'm happy."]],
-    ["com-e", "noi", "Siamo contenti.", "We are content.", ["Siamo contente."], ["We're pleased.", "We're glad.", "We're happy."]],
-    ["com-e", "tu", "Sei stanco?", "You are tired? (tu)", ["Sei stanca?"], ["Are you tired? (tu)"]],
-    ["com-e", "loro", "Le montagne sono alte.", "The mountains are high.", [], ["The mountains are tall."]],
-
-    ["dove-quando", "lui", "Il gatto è sotto il tavolo.", "The cat is under the table.", [], []],
-    ["dove-quando", "loro", "Le chiavi sono sul tavolo.", "The keys are on the table.", [], []],
-    ["dove-quando", "io", "Vado a scuola ogni mattina.", "I go to school every morning.", ["Ogni mattina vado a scuola."], []],
-    ["dove-quando", "noi", "Torniamo a casa stasera.", "We return to home this evening.", ["Stasera torniamo a casa."], ["We return home tonight.", "We're going back home tonight.", "We're going home tonight.", "We go back home tonight."]],
-    ["dove-quando", "lui", "Il cane dorme in cucina.", "The dog sleeps in kitchen.", ["Il cane dorme nella cucina."], ["The dog sleeps in the kitchen.", "The dog is sleeping in the kitchen."]],
-    ["dove-quando", "lui", "Il negozio è vicino alla stazione.", "The shop is near to the station.", [], ["The shop is near the station.", "The store is near the station.", "The shop is close to the station."]],
-    ["dove-quando", "lui", "Mia madre è in giardino.", "My mother is in garden.", ["Mia madre è nel giardino."], ["My mother is in the garden."]],
-    ["dove-quando", "noi", "D'estate andiamo in montagna.", "Of summer we go in mountain.", ["In estate andiamo in montagna.", "Andiamo in montagna d'estate."], ["In summer we go to the mountains.", "In the summer we go to the mountains.", "We go to the mountains in summer."]],
-    ["dove-quando", "io", "La sera leggo un libro.", "The evening I read a book.", ["Di sera leggo un libro."], ["In the evening I read a book.", "I read a book in the evening."]],
-    ["dove-quando", "lui", "Il treno arriva alle dieci.", "The train arrives at the ten.", [], ["The train arrives at ten.", "The train arrives at 10."]],
-    ["dove-quando", "io", "La mattina bevo un caffè.", "The morning I drink a coffee.", ["Di mattina bevo un caffè.", "La mattina prendo un caffè."], ["In the morning I drink a coffee.", "I drink a coffee in the morning.", "In the morning I have a coffee."]],
-    ["dove-quando", "lui", "Il bar è in piazza.", "The bar is in square.", ["Il bar è nella piazza."], ["The bar is in the square.", "The café is in the square."]],
-    ["dove-quando", "io", "Abito vicino al lago.", "I live near to the lake.", [], ["I live near the lake.", "I live close to the lake."]],
-    ["dove-quando", "noi", "Mangiamo in cucina.", "We eat in kitchen.", ["Mangiamo nella cucina."], ["We eat in the kitchen.", "We're eating in the kitchen."]],
-    ["dove-quando", "lui", "Il medico arriva domani.", "The doctor arrives tomorrow.", [], ["The doctor is coming tomorrow.", "The doctor comes tomorrow."]],
-
-    ["no-domande", "io", "Non mangio la carne.", "I not eat the meat.", ["Non mangio carne."], ["I don't eat the meat.", "I don't eat meat."]],
-    ["no-domande", "io", "Non capisco la domanda.", "I not understand the question.", [], ["I don't understand the question."]],
-    ["no-domande", "lui", "Lui non beve il caffè.", "He not drinks the coffee.", [], ["He doesn't drink the coffee.", "He doesn't drink coffee."]],
-    ["no-domande", "tu", "Dove abiti?", "Where you live? (tu)", ["Tu dove abiti?", "Dove abiti tu?"], ["Where do you live? (tu)"]],
-    ["no-domande", "lui", "Quando parte il treno?", "When leaves the train?", [], ["When does the train leave?"]],
-    ["no-domande", "tu", "Che cosa mangi?", "What thing you eat? (tu)", ["Cosa mangi?", "Che mangi?"], ["What do you eat? (tu)", "What are you eating? (tu)", "What do you eat?"]],
-    ["no-domande", "tu", "Perché non vieni?", "Why you not come? (tu)", [], ["Why don't you come? (tu)", "Why aren't you coming? (tu)", "Why don't you come?"]],
-    ["no-domande", "lui", "Il negozio non apre la domenica.", "The shop not opens the Sunday.", [], ["The shop doesn't open on Sundays.", "The store doesn't open on Sundays.", "The shop doesn't open on Sunday."]],
-    ["no-domande", "tu", "Hai un fratello?", "You have a brother? (tu)", [], ["Do you have a brother? (tu)", "Have you got a brother?"]],
-    ["no-domande", "lui", "Dov'è la stazione?", "Where is the station?", ["Dove è la stazione?"], []],
-
-    // ---- Mi piace (Oct 2026): verbs like piacere, where the thing liked is the subject and
-    // the person is in the pronoun. Persons: 'cosa' / 'cose' = a thing / things is the subject
-    // (no subject pronoun to add); io, tu, voi, loro = a person is (Mi manchi: tu)
-    ["mi-piace", "cosa", "Mi piace il caffè.", "To me pleases the coffee.", ["A me piace il caffè.", "Il caffè mi piace."], []],
-    ["mi-piace", "cose", "Mi piacciono i libri.", "To me please the books.", ["A me piacciono i libri.", "I libri mi piacciono."], []],
-    ["mi-piace", "cosa", "Mi piace la pizza.", "To me pleases the pizza.", ["A me piace la pizza.", "La pizza mi piace."], []],
-    ["mi-piace", "cose", "Mi piacciono i gatti.", "To me please the cats.", ["A me piacciono i gatti.", "I gatti mi piacciono."], []],
-    ["mi-piace", "cosa", "Mi piace la musica.", "To me pleases the music.", ["A me piace la musica.", "La musica mi piace."], []],
-    ["mi-piace", "cose", "Mi piacciono i film italiani.", "To me please the films Italian.", ["A me piacciono i film italiani.", "I film italiani mi piacciono."], []],
-    ["mi-piace", "cosa", "Mi piace leggere.", "To me pleases to read.", ["A me piace leggere."], []],
-    ["mi-piace", "cosa", "Mi piace cucinare.", "To me pleases to cook.", ["A me piace cucinare."], []],
-    ["mi-piace", "cosa", "Mi piace il mare.", "To me pleases the sea.", ["A me piace il mare.", "Il mare mi piace."], []],
-    ["mi-piace", "cose", "Mi piacciono le montagne.", "To me please the mountains.", ["A me piacciono le montagne.", "Le montagne mi piacciono."], []],
-    ["mi-piace", "cosa", "Non mi piace il pesce.", "Not to me pleases the fish.", ["A me non piace il pesce.", "Il pesce non mi piace."], []],
-    ["mi-piace", "cose", "Non mi piacciono i cani grandi.", "Not to me please the dogs big.", ["A me non piacciono i cani grandi.", "I cani grandi non mi piacciono."], []],
-    ["mi-piace", "cosa", "Mi piace molto il gelato.", "To me pleases much the ice cream.", ["A me piace molto il gelato.", "Il gelato mi piace molto."], []],
-    ["mi-piace", "cose", "Mi piacciono molto i dolci.", "To me please much the sweets.", ["A me piacciono molto i dolci.", "I dolci mi piacciono molto."], []],
-    ["mi-piace", "cosa", "Mi piace camminare in montagna.", "To me pleases to walk in mountain.", ["A me piace camminare in montagna."], []],
-    ["mi-piace", "cosa", "Mi piace la casa nuova.", "To me pleases the house new.", ["Mi piace la nuova casa.", "A me piace la casa nuova.", "La casa nuova mi piace."], []],
-
-    ["a-chi", "cosa", "Ti piace la pizza?", "To you pleases the pizza? (tu)", ["A te piace la pizza?", "La pizza ti piace?"], []],
-    ["a-chi", "cose", "Ti piacciono i cani?", "To you please the dogs? (tu)", ["A te piacciono i cani?", "I cani ti piacciono?"], []],
-    ["a-chi", "cosa", "Gli piace il calcio.", "To him pleases the football.", ["A lui piace il calcio.", "Il calcio gli piace."], []],
-    ["a-chi", "cose", "Le piacciono i fiori.", "To her please the flowers.", ["A lei piacciono i fiori.", "I fiori le piacciono."], []],
-    ["a-chi", "cosa", "Ci piace la città.", "To us pleases the city.", ["A noi piace la città.", "La città ci piace."], []],
-    ["a-chi", "cosa", "Vi piace il vino?", "To you pleases the wine? (voi)", ["A voi piace il vino?", "Il vino vi piace?"], []],
-    ["a-chi", "cose", "Gli piacciono i treni.", "To them please the trains.", ["A loro piacciono i treni.", "Piacciono loro i treni.", "I treni gli piacciono."], []],
-    ["a-chi", "cosa", "A mio fratello piace il calcio.", "To my brother pleases the football.", ["Il calcio piace a mio fratello."], []],
-    ["a-chi", "cose", "A mia madre piacciono i fiori.", "To my mother please the flowers.", ["I fiori piacciono a mia madre."], []],
-    ["a-chi", "cosa", "Ai bambini piace il gelato.", "To the children pleases the ice cream.", ["Il gelato piace ai bambini."], []],
-    ["a-chi", "cosa", "Alla nonna piace cucinare.", "To the grandmother pleases to cook.", [], []],
-    ["a-chi", "cosa", "A me piace il tè, a lui piace il caffè.", "To me pleases the tea, to him pleases the coffee.", ["A me piace il tè, a lui il caffè."], []],
-    ["a-chi", "cosa", "Mi piace il gelato. Anche a me.", "To me pleases the ice cream. — Also to me.", ["A me piace il gelato. Anche a me."], []],
-    ["a-chi", "cosa", "Non mi piace il pesce. A me sì.", "Not to me pleases the fish. — To me yes.", ["A me non piace il pesce. A me sì."], []],
-    ["a-chi", "cosa", "Ti piace il mare? A me no.", "To you pleases the sea? (tu) — To me no.", ["A te piace il mare? A me no."], []],
-    ["a-chi", "cosa", "Le piace la musica italiana.", "To her pleases the music Italian.", ["A lei piace la musica italiana.", "La musica italiana le piace."], []],
-
-    ["come-piacere", "cosa", "Mi manca la mia famiglia.", "To me lacks the my family.", ["La mia famiglia mi manca.", "A me manca la mia famiglia."], []],
-    ["come-piacere", "cose", "Mi mancano i miei amici.", "To me lack the my friends.", ["I miei amici mi mancano.", "A me mancano i miei amici."], []],
-    ["come-piacere", "cosa", "Mi serve una penna.", "To me serves a pen.", ["A me serve una penna."], []],
-    ["come-piacere", "cose", "Mi servono le chiavi.", "To me serve the keys.", ["A me servono le chiavi.", "Le chiavi mi servono."], []],
-    ["come-piacere", "cosa", "Ti serve aiuto?", "To you serves help? (tu)", ["Ti serve un aiuto?", "A te serve aiuto?"], []],
-    ["come-piacere", "cosa", "Mi interessa la storia.", "To me interests the history.", ["A me interessa la storia.", "La storia mi interessa."], []],
-    ["come-piacere", "cose", "Ci interessano i libri vecchi.", "To us interest the books old.", ["Ci interessano i vecchi libri.", "A noi interessano i libri vecchi.", "I libri vecchi ci interessano."], []],
-    ["come-piacere", "cosa", "Non mi interessa.", "Not to me interests.", ["A me non interessa."], []],
-    ["come-piacere", "cosa", "Mi sembra strano.", "To me seems strange.", ["A me sembra strano."], []],
-    ["come-piacere", "cosa", "Mi sembra una buona idea.", "To me seems a good idea.", ["A me sembra una buona idea."], []],
-    ["come-piacere", "loro", "Mi sembrano stanchi.", "To me they seem tired.", ["A me sembrano stanchi."], []],
-    ["come-piacere", "cosa", "Mi dispiace.", "To me displeases.", ["A me dispiace."], []],
-    ["come-piacere", "cosa", "Ci dispiace molto.", "To us displeases much.", ["A noi dispiace molto."], []],
-    ["come-piacere", "cosa", "Mi fa male la testa.", "To me does bad the head.", ["La testa mi fa male."], []],
-    ["come-piacere", "cose", "Mi fanno male i piedi.", "To me do bad the feet.", ["I piedi mi fanno male."], []],
-    ["come-piacere", "cosa", "Ti va un caffè?", "To you goes a coffee? (tu)", ["A te va un caffè?"], []],
-    ["come-piacere", "cosa", "Mi resta poco tempo.", "To me remains little time.", ["Mi rimane poco tempo.", "A me resta poco tempo."], []],
-    ["come-piacere", "cosa", "Gli manca la casa.", "To him lacks the house.", ["A lui manca la casa.", "La casa gli manca."], []],
-
-    ["mi-piaci", "tu", "Mi piaci.", "To me you please. (tu)", [], []],
-    ["mi-piaci", "io", "Ti piaccio?", "To you I please? (tu)", [], []],
-    ["mi-piaci", "tu", "Mi manchi.", "To me you lack. (tu)", [], []],
-    ["mi-piaci", "io", "Ti manco?", "To you I lack? (tu)", [], []],
-    ["mi-piaci", "tu", "Ci manchi molto.", "To us you lack much. (tu)", [], []],
-    ["mi-piaci", "tu", "Gli piaci.", "To him you please. (tu)", ["Tu gli piaci.", "A lui piaci."], []],
-    ["mi-piaci", "tu", "Le piaci molto.", "To her you please much. (tu)", ["Tu le piaci molto.", "A lei piaci molto."], []],
-    ["mi-piaci", "voi", "Mi mancate.", "To me you lack. (voi)", [], []],
-    ["mi-piaci", "voi", "Ci piacete.", "To us you please. (voi)", [], []],
-    ["mi-piaci", "io", "Non ti piaccio?", "Not to you I please? (tu)", [], []],
-
-    ["al-contrario", "cosa", "Mi piace la cucina italiana.", "I like Italian food.", ["A me piace la cucina italiana.", "La cucina italiana mi piace."], []],
-    ["al-contrario", "cose", "Mi mancano i miei genitori.", "I miss my parents.", ["I miei genitori mi mancano.", "A me mancano i miei genitori."], []],
-    ["al-contrario", "cosa", "Ti piace questo libro?", "Do you like this book? (tu)", ["A te piace questo libro?", "Questo libro ti piace?"], []],
-    ["al-contrario", "cosa", "Ci serve una macchina nuova.", "We need a new car.", ["Ci serve una nuova macchina.", "A noi serve una macchina nuova."], []],
-    ["al-contrario", "cose", "Gli piacciono le macchine veloci.", "He likes fast cars.", ["A lui piacciono le macchine veloci.", "Le macchine veloci gli piacciono."], []],
-    ["al-contrario", "cosa", "Mi fa male il braccio.", "My arm hurts.", ["Il braccio mi fa male."], []],
-    ["al-contrario", "cosa", "Ti manca casa?", "Do you miss home? (tu)", ["Ti manca la casa?", "A te manca casa?"], []],
-    ["al-contrario", "cosa", "A mio padre non piace il rumore.", "My father doesn't like noise.", ["Il rumore non piace a mio padre."], []],
-    ["al-contrario", "cosa", "Non mi sembra giusto.", "It doesn't seem right to me.", ["A me non sembra giusto."], []],
-    ["al-contrario", "cose", "Ti mancano i tuoi amici?", "Do you miss your friends? (tu)", ["I tuoi amici ti mancano?", "A te mancano i tuoi amici?"], []]
-  ];
-  // Natural English, shown under the word-for-word prompt for the sentences that don't
-  // translate well literally (and accepted, Italian → English)
-  const SENTENCE_NATURAL = {
-    "Mi piace il caffè.": "I like coffee.",
-    "Mi piacciono i libri.": "I like books.",
-    "Mi piace la pizza.": "I like pizza.",
-    "Mi piacciono i gatti.": "I like cats.",
-    "Mi piace la musica.": "I like music.",
-    "Mi piacciono i film italiani.": "I like Italian films.",
-    "Mi piace leggere.": "I like reading.",
-    "Mi piace cucinare.": "I like cooking.",
-    "Mi piace il mare.": "I like the seaside.",
-    "Mi piacciono le montagne.": "I like the mountains.",
-    "Non mi piace il pesce.": "I don't like fish.",
-    "Non mi piacciono i cani grandi.": "I don't like big dogs.",
-    "Mi piace molto il gelato.": "I really like ice cream.",
-    "Mi piacciono molto i dolci.": "I really like sweets.",
-    "Mi piace camminare in montagna.": "I like walking in the mountains.",
-    "Mi piace la casa nuova.": "I like the new house.",
-    "Ti piace la pizza?": "Do you like pizza?",
-    "Ti piacciono i cani?": "Do you like dogs?",
-    "Gli piace il calcio.": "He likes football.",
-    "Le piacciono i fiori.": "She likes flowers.",
-    "Ci piace la città.": "We like the city.",
-    "Vi piace il vino?": "Do you like wine?",
-    "Gli piacciono i treni.": "They like trains.",
-    "A mio fratello piace il calcio.": "My brother likes football.",
-    "A mia madre piacciono i fiori.": "My mother likes flowers.",
-    "Ai bambini piace il gelato.": "Children like ice cream.",
-    "Alla nonna piace cucinare.": "Grandma likes cooking.",
-    "A me piace il tè, a lui piace il caffè.": "I like tea; he likes coffee.",
-    "Mi piace il gelato. Anche a me.": "I like ice cream. — Me too.",
-    "Non mi piace il pesce. A me sì.": "I don't like fish. — I do.",
-    "Ti piace il mare? A me no.": "Do you like the seaside? — I don't.",
-    "Le piace la musica italiana.": "She likes Italian music.",
-    "Mi manca la mia famiglia.": "I miss my family.",
-    "Mi mancano i miei amici.": "I miss my friends.",
-    "Mi serve una penna.": "I need a pen.",
-    "Mi servono le chiavi.": "I need the keys.",
-    "Ti serve aiuto?": "Do you need help?",
-    "Mi interessa la storia.": "I'm interested in history.",
-    "Ci interessano i libri vecchi.": "We're interested in old books.",
-    "Non mi interessa.": "I'm not interested.",
-    "Mi sembra strano.": "It seems strange to me.",
-    "Mi sembra una buona idea.": "It seems like a good idea to me.",
-    "Mi sembrano stanchi.": "They seem tired to me.",
-    "Mi dispiace.": "I'm sorry.",
-    "Ci dispiace molto.": "We're very sorry.",
-    "Mi fa male la testa.": "My head hurts.",
-    "Mi fanno male i piedi.": "My feet hurt.",
-    "Ti va un caffè?": "Do you fancy a coffee?",
-    "Mi resta poco tempo.": "I have little time left.",
-    "Gli manca la casa.": "He misses the house.",
-    "Mi piaci.": "I like you.",
-    "Ti piaccio?": "Do you like me?",
-    "Mi manchi.": "I miss you.",
-    "Ti manco?": "Do you miss me?",
-    "Ci manchi molto.": "We miss you a lot.",
-    "Gli piaci.": "He likes you.",
-    "Le piaci molto.": "She likes you a lot.",
-    "Mi mancate.": "I miss you all.",
-    "Ci piacete.": "We like you all.",
-    "Non ti piaccio?": "Don't you like me?",
-    "Aspetto l'autobus.": "I'm waiting for the bus.",
-    "Cerco le chiavi.": "I'm looking for the keys.",
-    "Lavoro in ufficio.": "I work in an office.",
-    "Abito in una casa grande.": "I live in a big house.",
-    "Compro il pane.": "I'm buying bread.",
-    "Parli italiano?": "Do you speak Italian?",
-    "Mangi la carne?": "Do you eat meat?",
-    "Bevi il vino?": "Do you drink wine?",
-    "Leggi il giornale?": "Do you read the newspaper?",
-    "Dormi molto.": "You sleep a lot.",
-    "Prendi un gelato?": "Are you having an ice cream?",
-    "Ascolti la musica.": "You're listening to music.",
-    "Mia madre cucina la cena.": "My mother is cooking dinner.",
-    "Il treno parte alle otto.": "The train leaves at eight.",
-    "La signora compra il pane.": "The lady is buying bread.",
-    "Il ragazzo gioca a calcio.": "The boy plays football.",
-    "Lei lavora in banca.": "She works in a bank.",
-    "Mio fratello studia la storia.": "My brother studies history.",
-    "Il negozio chiude alle sette.": "The shop closes at seven.",
-    "Mia sorella guarda la televisione.": "My sister is watching TV.",
-    "Mangiamo la pizza stasera.": "We're having pizza tonight.",
-    "Andiamo al mare.": "We're going to the seaside.",
-    "Facciamo colazione alle sette.": "We have breakfast at seven.",
-    "Cerchiamo un ristorante.": "We're looking for a restaurant.",
-    "Bevete il vino?": "Do you drink wine?",
-    "Lavorate molto.": "You work a lot.",
-    "Venite domani?": "Are you coming tomorrow?",
-    "Avete un cane?": "Do you have a dog?",
-    "Abitate in città?": "Do you live in the city?",
-    "Loro abitano in una casa vecchia.": "They live in an old house.",
-    "I bambini giocano in giardino.": "The children are playing in the garden.",
-    "I miei amici arrivano stasera.": "My friends are arriving tonight.",
-    "I gatti dormono tutto il giorno.": "The cats sleep all day.",
-    "Le mie sorelle vivono in città.": "My sisters live in the city.",
-    "Sei stanco?": "Are you tired?",
-    "Torniamo a casa stasera.": "We're going home tonight.",
-    "Il cane dorme in cucina.": "The dog sleeps in the kitchen.",
-    "Il negozio è vicino alla stazione.": "The shop is near the station.",
-    "Mia madre è in giardino.": "My mother is in the garden.",
-    "D'estate andiamo in montagna.": "In summer we go to the mountains.",
-    "La sera leggo un libro.": "In the evening I read a book.",
-    "Il treno arriva alle dieci.": "The train arrives at ten.",
-    "La mattina bevo un caffè.": "In the morning I have a coffee.",
-    "Il bar è in piazza.": "The café is in the square.",
-    "Abito vicino al lago.": "I live near the lake.",
-    "Mangiamo in cucina.": "We eat in the kitchen.",
-    "Non mangio la carne.": "I don't eat meat.",
-    "Non capisco la domanda.": "I don't understand the question.",
-    "Lui non beve il caffè.": "He doesn't drink coffee.",
-    "Dove abiti?": "Where do you live?",
-    "Quando parte il treno?": "When does the train leave?",
-    "Che cosa mangi?": "What are you eating?",
-    "Perché non vieni?": "Why aren't you coming?",
-    "Il negozio non apre la domenica.": "The shop doesn't open on Sundays.",
-    "Hai un fratello?": "Do you have a brother?"
-  };
-  // Al contrario: the prompt is the natural English; the word for word comes after answering
-  const SENTENCE_LITERAL = {
-    "Mi piace la cucina italiana.": "To me pleases the kitchen Italian.",
-    "Mi mancano i miei genitori.": "To me lack the my parents.",
-    "Ti piace questo libro?": "To you pleases this book?",
-    "Ci serve una macchina nuova.": "To us serves a car new.",
-    "Gli piacciono le macchine veloci.": "To him please the cars fast.",
-    "Mi fa male il braccio.": "To me does bad the arm.",
-    "Ti manca casa?": "To you lacks home?",
-    "A mio padre non piace il rumore.": "To my father not pleases the noise.",
-    "Non mi sembra giusto.": "Not to me seems right.",
-    "Ti mancano i tuoi amici?": "To you lack the your friends?"
-  };
-  const SENTENCE_LEVELS = [
-    ['io-tu', 'Io e tu', 'I and you', 'presente'], ['lui-lei', 'Lui e lei', 'He and she', 'presente'], ['noi-voi-loro', 'Noi, voi, loro', 'We, you, they', 'presente'],
-    ['com-e', "Com'è?", 'Describing things', 'presente'], ['dove-quando', 'Dove e quando', 'Where and when', 'presente'], ['no-domande', 'No e domande', 'Negatives and questions', 'presente'],
-    ['mi-piace', 'Mi piace', 'Piace or piacciono', 'piacere'], ['a-chi', 'A chi piace?', 'Every person', 'piacere'], ['come-piacere', 'Come piacere', 'Verbs that work the same', 'piacere'],
-    ['mi-piaci', 'Mi piaci', 'People as the subject', 'piacere'], ['al-contrario', 'Al contrario', 'Natural English: do the flip', 'piacere']
-  ];
-  // The kinds of sentence, chosen at the top of Scrittura's setup
-  const SENTENCE_TYPES = [
-    { key: 'presente', label: 'Presente semplice', en: 'The present tense' },
-    { key: 'piacere', label: 'Mi piace', en: 'Verbs like piacere' }
-  ];
-  const SENTENCE_LEVEL_TYPE = Object.fromEntries(SENTENCE_LEVELS.map(([key, , , type]) => [key, type]));
+  // ===== The sentence engine (Dec 2026: Scrittura's own sentences have gone; what they were built on stays) =====
+  // Whole sentences written in full and checked word by word — Al contrario, Si dice così, Possessivi,
+  // Preposizioni and the Racconti's writing. Italian usually drops the subject pronoun, so it's optional.
   const SUBJECT_PRONOUN = { io: 'Io', tu: 'Tu', noi: 'Noi', voi: 'Voi', lui: 'Lui', lei: 'Lei', loro: 'Loro' };
   const sentenceKey = it => it.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // Italian usually drops the subject pronoun: accept the sentence with or without it
@@ -13266,18 +12865,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return [...out];
   }
-  const SENTENCE_ITEMS = SENTENCE_DATA.map(([level, person, it, en, alts, enAlts]) => {
-    const key = sentenceKey(it);
-    const itAll = sentenceAccepted(person, it, alts).filter(s => s !== it);
-    const natural = SENTENCE_NATURAL[it] || null;
-    const enAll = [...new Set([...enAlts, ...(natural ? [natural] : [])])].filter(x => x !== en);
-    const literal = SENTENCE_LITERAL[it] || null;
-    return { noun: key, display: it, it, en, level, type: SENTENCE_LEVEL_TYPE[level], person, natural, literal,
-             note: literal ? `<span class="literal-label">Word for word</span> <em>${literal}</em>` : null,
-             phrase: { key, it, en, itAlts: itAll, enAlts: enAll, reg: 'neutral' } };
-  });
-  const SENTENCE_THEMES = SENTENCE_LEVELS.map(([key, label, en, type]) => ({ key, label, en, type, nouns: SENTENCE_ITEMS.filter(n => n.level === key).map(n => n.noun) }));
-  const SENTENCE_TYPE_OF = Object.fromEntries(SENTENCE_ITEMS.map(n => [n.noun, n.type]));
   // ===== Mi piace (Nov 2026): verbs like piacere, drilled =====
   // Natural English in, the Italian turned round out: the thing liked is the subject and
   // the person goes in the pronoun. Each row is [level, subject ('cosa' / 'cose' for a
@@ -13545,116 +13132,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const MP_COSA = [['una', 'una cosa', 'piace'], ['piu', 'più cose', 'piacciono'], ['fare', 'fare', 'piace + infinitive'], ['persona', 'una persona', 'mi piaci']];
   const MP_FRASE = [['affermative', 'affermazioni', 'statements'], ['negative', 'non…', 'negatives'], ['domande', 'domande', 'questions'], ['a-me', 'a me, a te', 'short replies']];
   const MIPIACE_ORDER = MIPIACE_ITEMS.map(n => n.noun);
-  // ===== Dialoghi (Oct 2026): everyday scenes, in two voices =====
-  // Each line is [speaker, Italian, English word for word (Italian order; "you" marked
-  // where the Italian is formal or plural), natural English (null when it's the same)].
-  // Every word is in the deck. Each line is also a card: dictated in the scene's order,
-  // then back in Ripasso. Each question points at the line that answers it.
-  const DIALOGUES = [
-    { id: 'bar', title: 'Al bar', en: 'At the bar', place: 'Il bar del paese', speakers: { A: 'Barista', B: 'Cliente' },
-      lines: [
-        ['A', "Buongiorno! Cosa prende?", "Good morning! What you take (formal)?", "Good morning! What are you having?"],
-        ['B', "Buongiorno. Un caffè, per favore.", "Good morning. A coffee, please.", null],
-        ['A', "Lo vuole con il latte?", "It you want (formal) with the milk?", "Would you like it with milk?"],
-        ['B', "No, grazie. Solo con lo zucchero.", "No, thanks. Only with the sugar.", "No thanks, just with sugar."],
-        ['A', "Vuole anche un bicchiere d'acqua?", "You want (formal) also a glass of water?", "Would you like a glass of water too?"],
-        ['B', "Sì, grazie. Quanto costa?", "Yes, thanks. How much costs?", "Yes, thanks. How much is it?"],
-        ['A', "Due euro.", "Two euros.", null],
-        ['B', "Grazie e buona giornata!", "Thanks and good day!", "Thanks, and have a good day!"]
-      ],
-      questions: [
-        { q: 'What does the customer order?', options: ['A coffee', 'A cappuccino', 'A glass of wine', 'A hot chocolate'], answer: 0, line: 1 },
-        { q: 'How does the customer take it?', options: ['With sugar, no milk', 'With milk and sugar', 'With milk, no sugar', 'With nothing at all'], answer: 0, line: 3 },
-        { q: 'How much does it cost?', options: ['Two euros', 'One euro', 'Five euros', 'Ten euros'], answer: 0, line: 6 }
-      ] },
-    { id: 'mercato', title: 'Al mercato', en: 'At the market', place: 'Il mercato del sabato', speakers: { A: 'Venditore', B: 'Cliente' },
-      lines: [
-        ['A', "Buongiorno, signora! Cosa le do?", "Good morning, madam! What to you I give (formal)?", "Good morning, madam! What can I get you?"],
-        ['B', "Buongiorno. Quanto costano le pesche?", "Good morning. How much cost the peaches?", "Good morning. How much are the peaches?"],
-        ['A', "Tre euro al chilo. Sono molto buone!", "Three euros at the kilo. They are very good!", "Three euros a kilo. They're very good!"],
-        ['B', "Allora un chilo di pesche, per favore.", "Then a kilo of peaches, please.", "A kilo of peaches, then, please."],
-        ['A', "Vuole anche delle mele?", "You want (formal) also some apples?", "Would you like some apples too?"],
-        ['B', "No, ma prendo un melone.", "No, but I take a melon.", "No, but I'll take a melon."],
-        ['A', "Sono cinque euro in tutto.", "They are five euros in all.", "That's five euros altogether."],
-        ['B', "Grazie mille, arrivederci!", "Thanks a thousand, goodbye!", "Thanks very much, goodbye!"]
-      ],
-      questions: [
-        { q: 'What does the customer ask first?', options: ['How much the peaches are', 'How much the apples are', 'Where the melons are', 'Whether the market is open'], answer: 0, line: 1 },
-        { q: 'How much are the peaches?', options: ['Three euros a kilo', 'Five euros a kilo', 'Two euros a kilo', 'Three euros each'], answer: 0, line: 2 },
-        { q: 'What does the customer buy?', options: ['Peaches and a melon', 'Peaches and apples', 'Just apples', 'Just a melon'], answer: 0, line: 5 }
-      ] },
-    { id: 'stazione', title: 'Alla stazione', en: 'At the station', place: 'La stazione di Varese', speakers: { A: 'Viaggiatore', B: 'Impiegata' },
-      lines: [
-        ['A', "Buongiorno. Un biglietto per Milano, per favore.", "Good morning. A ticket for Milan, please.", null],
-        ['B', "Per quando?", "For when?", null],
-        ['A', "Per domani mattina.", "For tomorrow morning.", null],
-        ['B', "Il treno parte alle otto.", "The train leaves at the eight.", "The train leaves at eight."],
-        ['A', "A che ora arriva a Milano?", "At what hour arrives at Milan?", "What time does it get to Milan?"],
-        ['B', "Arriva alle dieci.", "It arrives at the ten.", "It gets in at ten."],
-        ['A', "Perfetto. Da che binario parte?", "Perfect. From what platform leaves?", "Perfect. Which platform does it leave from?"],
-        ['B', "Dal binario tre. Buona giornata!", "From the platform three. Good day!", "From platform three. Have a good day!"]
-      ],
-      questions: [
-        { q: 'Where is the traveller going?', options: ['Milan', 'Varese', 'Rome', 'Turin'], answer: 0, line: 0 },
-        { q: 'When does the train leave?', options: ['Tomorrow at eight', 'Today at eight', 'Tomorrow at ten', 'Tonight at seven'], answer: 0, line: 3 },
-        { q: 'Which platform does it leave from?', options: ['Platform three', 'Platform eight', 'Platform ten', 'Platform two'], answer: 0, line: 7 }
-      ] },
-    { id: 'ristorante', title: 'Al ristorante', en: 'At the restaurant', place: 'La trattoria in piazza', speakers: { A: 'Cameriere', B: 'Cliente' },
-      lines: [
-        ['A', "Buonasera! Siete in due?", "Good evening! You all are in two?", "Good evening! Is it the two of you?"],
-        ['B', "Sì. Avete un tavolo vicino alla finestra?", "Yes. You all have a table near to the window?", "Yes. Do you have a table by the window?"],
-        ['A', "Certo, prego. Cosa prendete?", "Certainly, please. What you all take?", "Of course, this way. What will you have?"],
-        ['B', "Per me la pasta, e per lei il pesce.", "For me the pasta, and for her the fish.", "The pasta for me, and the fish for her."],
-        ['A', "E da bere?", "And to drink?", null],
-        ['B', "Una bottiglia di vino rosso e dell'acqua.", "A bottle of wine red and some water.", "A bottle of red wine and some water."],
-        ['A', "Va bene. Volete anche un dolce?", "Goes well. You all want also a dessert?", "Fine. Would you like a dessert too?"],
-        ['B', "No, grazie. Il conto, per favore.", "No, thanks. The bill, please.", null]
-      ],
-      questions: [
-        { q: 'How many people are eating?', options: ['Two', 'One', 'Three', 'Four'], answer: 0, line: 0 },
-        { q: 'Where do they want to sit?', options: ['By the window', 'Outside', 'By the door', 'In the garden'], answer: 0, line: 1 },
-        { q: 'What do they order to drink?', options: ['Red wine and water', 'White wine', 'Beer and water', 'Just water'], answer: 0, line: 5 }
-      ] },
-    { id: 'vicina', title: 'La vicina', en: 'The neighbour', place: 'Davanti alla casa di pietra', speakers: { A: 'Rosa', B: 'Io' },
-      lines: [
-        ['A', "Ciao! Sei il nuovo vicino?", "Hi! You are the new neighbour?", "Hi! Are you the new neighbour?"],
-        ['B', "Sì, abito nella casa di pietra.", "Yes, I live in the house of stone.", "Yes, I live in the stone house."],
-        ['A', "Che bella! Ti piace il paese?", "How beautiful! To you pleases the village?", "How lovely! Do you like the village?"],
-        ['B', "Mi piace molto. È molto tranquillo.", "To me pleases a lot. It is very quiet.", "I like it a lot. It's very quiet."],
-        ['A', "Io abito qui da molti anni.", "I live here from many years.", "I've lived here for many years."],
-        ['B', "Davvero? È un posto molto bello.", "Really? It is a place very beautiful.", "Really? It's a lovely place."],
-        ['A', "Vieni a prendere un caffè domani?", "You come to take a coffee tomorrow?", "Would you like to come for a coffee tomorrow?"],
-        ['B', "Volentieri! A domani.", "Gladly! Until tomorrow.", "I'd love to! See you tomorrow."]
-      ],
-      questions: [
-        { q: 'Where does the newcomer live?', options: ['In the stone house', 'In Varese', 'Next to the bar', 'In a flat in Milan'], answer: 0, line: 1 },
-        { q: 'How long has Rosa lived here?', options: ['Many years', 'A few months', 'Since yesterday', 'One year'], answer: 0, line: 4 },
-        { q: 'What does Rosa suggest?', options: ['A coffee tomorrow', 'Dinner this evening', 'A walk in the woods', 'A trip to Varese'], answer: 0, line: 6 }
-      ] },
-    { id: 'tetto', title: 'Il tetto', en: 'The roof', place: 'Il lavoro alla casa', speakers: { A: 'Giovanni', B: 'Io' },
-      lines: [
-        ['A', "Buongiorno! Sono qui per il tetto.", "Good morning! I am here for the roof.", "Good morning! I'm here about the roof."],
-        ['B', "Buongiorno. Il tetto è vecchio e l'acqua entra in casa.", "Good morning. The roof is old and the water enters in house.", "Good morning. The roof is old and water gets into the house."],
-        ['A', "Sì, vedo. Il muro è buono, ma il tetto no.", "Yes, I see. The wall is good, but the roof no.", "Yes, I can see. The wall is fine, but the roof isn't."],
-        ['B', "Quanto tempo ci vuole?", "How much time there wants?", "How long does it take?"],
-        ['A', "Due settimane. Ha bisogno di molto lavoro.", "Two weeks. It has need of much work.", "Two weeks. It needs a lot of work."],
-        ['B', "E quanto costa il lavoro?", "And how much costs the work?", "And how much does the work cost?"],
-        ['A', "Non lo so ancora. Domani le mando il prezzo.", "Not it I know yet. Tomorrow to you (formal) I send the price.", "I don't know yet. I'll send you the price tomorrow."],
-        ['B', "Va bene, grazie. A domani!", "Goes well, thanks. Until tomorrow!", "OK, thanks. See you tomorrow!"]
-      ],
-      questions: [
-        { q: 'Why has Giovanni come?', options: ['To look at the roof', 'To fix the windows', 'To work in the garden', 'To deliver some wood'], answer: 0, line: 0 },
-        { q: 'How long will the work take?', options: ['Two weeks', 'Two months', 'Two days', 'A year'], answer: 0, line: 4 },
-        { q: 'When will he send the price?', options: ['Tomorrow', 'Today', 'Next week', "He doesn't say"], answer: 0, line: 6 }
-      ] }
-  ];
-  const DIALOGUE_ITEMS = DIALOGUES.flatMap(d => d.lines.map(([speaker, it, en, natural], i) => {
-    const key = `${d.id}-${i + 1}`;
-    return { noun: key, display: it, it, en, natural: natural || null, scene: d.id, speaker, line: i,
-             phrase: { key, it, en, itAlts: [], enAlts: natural ? [natural] : [], reg: 'neutral' } };
-  }));
-  const DIALOGUE_THEMES = DIALOGUES.map(d => ({ key: d.id, label: d.title, en: d.en, nouns: d.lines.map((_, i) => `${d.id}-${i + 1}`) }));
-  const DIALOGUE_ORDER = DIALOGUE_THEMES.flatMap(t => t.nouns);
   // ===== Preposizioni (Oct 2026) — the old preposizioni game, rebuilt inside Il Mazzo =====
   // Two kinds of card: fusion drills (di + il libro → del libro, the English after) and
   // usage cards (natural English → the Italian; word for word after). Built on Scrittura's
@@ -14459,7 +13936,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['su', 'on', 'a sumo wrestler sitting on you']
   ];
 
-  const SENTENCE_ORDER = SENTENCE_ITEMS.map(n => n.noun);
   // Words of a sentence and the deck cards they belong to (as in the story), with
   // plurals found from their singular: i bambini → il bambino
   const SENTENCE_CH = { senses: { vicino: 'fn:vicino', dolci: 'nouns:dolce' }, glossary: {} };   // i dolci: sweets, not sweet   // vicino a: near, not the neighbour
@@ -14826,9 +14302,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     check('nouns', NOUN_ITEMS, NOUN_THEMES, NOUN_FREQUENCY_ORDER);
     check('verbs', VERB_ITEMS, VERB_THEMES, VERB_FREQUENCY_ORDER);
     check('irregular', IRREG_ITEMS, IRREG_THEMES, IRREG_FREQUENCY_ORDER);
+    // Participi: every verb in the deck once, its English prompt its own; the merged order holds every verb
+    check('participi', PP_ITEMS, PP_THEMES, PP_ORDER);
+    { const infs = [...verbData, ...irregularVerbData].map(v => v.it), have = new Set(PP_ITEMS.map(n => n.inf));
+      const without = infs.filter(i => !have.has(i)), unordered = infs.filter(i => !VERB_ALL_ORDER.includes(i));
+      if (without.length) console.warn('[participi] verbs without a participle card:', without);
+      if (unordered.length || VERB_ALL_ORDER.length !== infs.length) console.warn('[participi] VERB_ALL_ORDER is out of step with the verbs:', unordered);
+      const en = PP_ITEMS.map(n => n.phrase.en);
+      if (new Set(en).size !== en.length) console.warn('[participi] an English prompt twice:', en.filter((x, i) => en.indexOf(x) !== i)); }
     check('adjectives', ADJ_ITEMS, ADJ_THEMES, ADJ_FREQUENCY_ORDER);
     check('phrases', PHRASE_ITEMS, PHRASE_THEMES, PHRASE_ORDER);
-    check('sentences', SENTENCE_ITEMS, SENTENCE_THEMES, SENTENCE_ORDER);
     check('prepositions', PREP_ITEMS, PREP_THEMES, PREP_ORDER);
     for (const n of PREP_ITEMS) {
       const unknown = [n.it, ...(n.pl ? [n.pl.it] : [])].flatMap(x => sentenceSegments(x).filter(sg => sg.unknown).map(sg => sg.text));
@@ -14860,38 +14343,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (new Set(sdEn).size !== sdEn.length) console.warn('[sidice] an English prompt twice:', sdEn.filter((x, i) => sdEn.indexOf(x) !== i));
     const sdBare = SIDICE_THEME_DEFS.filter(([k]) => !SIDICE_TOPICS[k] || !SIDICE_TOPICS[k].note || !SIDICE_TOPICS[k].swap).map(([k]) => k);
     if (sdBare.length) console.warn('[sidice] topics without a note or a Why line:', sdBare);
-    // Every word of every sentence is in the deck (or a small word), and the keys are unique
-    for (const n of SENTENCE_ITEMS) {
-      const unknown = sentenceSegments(n.it).filter(sg => sg.unknown).map(sg => sg.text);
-      if (unknown.length) console.warn(`[sentences] "${n.it}": words not in the deck:`, unknown);
-    }
-    if (new Set(SENTENCE_ITEMS.map(n => n.noun)).size !== SENTENCE_ITEMS.length) console.warn('[sentences] two sentences share a key');
-    // Dialoghi: every word in the deck; no line, and no English prompt, twice; each line
-    // has its speaker, and each question a real answer and a line that gives it
-    check('dialoghi', DIALOGUE_ITEMS, DIALOGUE_THEMES, DIALOGUE_ORDER);
-    // Mi piace: every word of every accepted answer in the deck; no sentence or English
-    // prompt twice, and none of Scrittura's sentences again
+    // Mi piace: every word of every accepted answer in the deck; no sentence or English prompt twice
     check('mipiace', MIPIACE_ITEMS, MIPIACE_THEMES, MIPIACE_ORDER);
-    const flat = s => s.toLowerCase().replace(/[^a-zàèéìòù' ]/g, '').trim();
-    const scrittura = new Set(SENTENCE_ITEMS.map(n => flat(n.it)));
     for (const n of MIPIACE_ITEMS) {
       const unknown = [n.it, ...n.phrase.itAlts].flatMap(s => sentenceSegments(s).filter(sg => sg.unknown).map(sg => sg.text));
       if (unknown.length) console.warn(`[mipiace] "${n.it}": words not in the deck:`, unknown);
-      if (scrittura.has(flat(n.it))) console.warn(`[mipiace] "${n.it}" is one of Scrittura's sentences`);
     }
     if (new Set(MIPIACE_ITEMS.map(n => n.en.toLowerCase())).size !== MIPIACE_ITEMS.length) console.warn('[mipiace] two sentences share an English prompt');
-    for (const n of DIALOGUE_ITEMS) {
-      const unknown = sentenceSegments(n.it).filter(sg => sg.unknown).map(sg => sg.text);
-      if (unknown.length) console.warn(`[dialoghi] "${n.it}": words not in the deck:`, unknown);
-    }
-    if (new Set(DIALOGUE_ITEMS.map(n => n.it.toLowerCase())).size !== DIALOGUE_ITEMS.length) console.warn('[dialoghi] two lines are the same');
-    if (new Set(DIALOGUE_ITEMS.map(n => n.en.toLowerCase())).size !== DIALOGUE_ITEMS.length) console.warn('[dialoghi] two lines share an English prompt');
-    for (const d of DIALOGUES) {
-      if (d.lines.some(([s]) => !d.speakers[s])) console.warn(`[dialoghi] ${d.id}: a line with no speaker`);
-      for (const q of d.questions) {
-        if (!q.options[q.answer] || !d.lines[q.line] || new Set(q.options).size !== q.options.length) console.warn(`[dialoghi] ${d.id}: question "${q.q}" is malformed`);
-      }
-    }
     for (const s of RACCONTI) {   // every word of every story reads as something: a deck item, a small word, a name, or the story's own
       const unknown = [];
       for (const para of s.paragraphs) if (para !== '---') for (const sg of storySegments(s, para)) if (sg.unknown) unknown.push(sg.text);
@@ -14939,6 +14397,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const AVV_BANDS = frequencyBands(AVV_ITEMS, AVV_ORDER);
   const VERB_BANDS = frequencyBands(VERB_ITEMS, VERB_FREQUENCY_ORDER);
   const IRREG_BANDS = frequencyBands(IRREG_ITEMS, IRREG_FREQUENCY_ORDER, 25);
+  // Presente (Dec 2026): both verb lists in one section, under two headings — each keeping its own bands (a hand card
+  // says which: handEn) — the most common of the 250 first (VERB_ALL_ORDER)
+  const PRESENTE_ITEMS = [...VERB_ITEMS, ...IRREG_ITEMS];
+  const PRESENTE_THEMES = [
+    ...VERB_BANDS.map(b => ({ ...b, group: 'regolari', handEn: `regular · ${b.en}` })),
+    ...IRREG_BANDS.map(b => ({ ...b, key: b.key.replace('freq', 'irr'), group: 'irregolari', handEn: `irregular · ${b.en}` }))
+  ];
   const SUBJECTS = {
     nouns: {
       kind: 'noun', panel: null, map: true,
@@ -14971,6 +14436,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       items: IRREG_ITEMS, themes: IRREG_BANDS, frequency: IRREG_FREQUENCY_ORDER,
       statsKeys: { 'en-it': 'verbi-irregolari-stats', 'it-en': 'verbi-irregolari-stats-iten', listen: 'verbi-irregolari-stats-listen' }, statsFormat: 'verb',
       assocKey: 'verbi-irregolari-assoc-v1'
+    },
+    // Dec 2026: the present tense, regular and irregular together. Their history stays in verbs' and irregular's
+    // stores (parts): those two stay sections, for their data and for Ripasso cards saved before, but leave the menus
+    presente: {
+      kind: 'verb', panel: 'presente', map: true, doneWord: 'verbs', chipOrder: 'frequency', conjPopout: true, parts: ['verbs', 'irregular'],
+      themeGroups: [['regolari', 'Regolari', '-are, -ere, -ire'], ['irregolari', 'Irregolari', 'essere, avere, fare…']],
+      switchLabel: 'Presente', title: 'Presente', subtitle: 'Il Mazzo · Presente Indicativo',
+      setupTitle: 'Choose your verbs',
+      setupSub: 'The present tense: the regular verbs, which follow <em>-are</em>, <em>-ere</em> and <em>-ire</em>, and the irregular ones. Pick a practice mode — full conjugations or just the infinitive — then add verbs from the map.',
+      itemWord: 'verb', itemWords: 'verbs',
+      items: PRESENTE_ITEMS, themes: PRESENTE_THEMES, frequency: VERB_ALL_ORDER
+    },
+    // Dec 2026: the past participle with its helper (ho preso, sono andato) — the passato prossimo's first step
+    participi: {
+      kind: 'phrase', panel: 'participi', map: true, participi: true, doneWord: 'participles', chipOrder: 'frequency', themeGroups: PP_GROUPS,
+      switchLabel: 'Participi', title: 'Participi', subtitle: 'Il Mazzo · Passato Prossimo',
+      setupTitle: 'Choose your verbs',
+      setupSub: "The past participle with its helper: <em>I've taken</em> is <em>ho preso</em>, <em>I've gone</em> is <em>sono andato</em>. The map groups the verbs by how the participle is made — the regular endings, the irregular families — and the ones that take <em>essere</em>.",
+      itemWord: 'verb', itemWords: 'verbs',
+      items: PP_ITEMS, themes: PP_THEMES, frequency: PP_ORDER,
+      statsKeys: { 'en-it': 'participi-stats-v1', 'it-en': 'participi-stats-iten-v1', listen: 'participi-stats-listen-v1' }, statsFormat: 'noun',
+      assocKey: 'participi-assoc-v1'
     },
     // Verbs like piacere, drilled: natural English in, the Italian turned round out (the
     // word for word after); Why explains a slip. Sentence cards, like Scrittura's.
@@ -15067,28 +14554,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       statsKeys: { 'en-it': 'frasi-stats-v1', 'it-en': 'frasi-stats-iten-v1', listen: 'frasi-stats-listen-v1' }, statsFormat: 'noun',
       assocKey: 'frasi-assoc-v1'
     },
-    // Sentences to write in full, from the deck's own words
-    sentences: {
-      kind: 'phrase', sentences: true, typeFilter: true, panel: null, doneWord: 'sentences', chipOrder: 'level',   // the grid keeps the levels' order
-      switchLabel: 'Scrittura', title: 'Scrittura', subtitle: 'Il Mazzo · Frasi da Comporre',
-      setupTitle: 'Choose your sentences',
-      setupSub: 'Sentences built from the nouns, verbs and adjectives in your deck — the present tense, and verbs like <em>piacere</em>, where the thing liked is the subject. Write each one in full — every article, every preposition. The English follows the Italian word for word, in its order — You eat the meat?, I work in office — so it shows how Italians build the sentence. The subject pronoun is optional, as in Italian; punctuation and accents don\'t matter.',
-      itemWord: 'sentence', itemWords: 'sentences',
-      items: SENTENCE_ITEMS, themes: SENTENCE_THEMES, frequency: SENTENCE_ORDER,
-      statsKeys: { 'en-it': 'scrittura-stats-v1', 'it-en': 'scrittura-stats-iten-v1', listen: 'scrittura-stats-listen-v1' }, statsFormat: 'noun',
-      assocKey: 'scrittura-assoc-v1'
-    },
-    // The scenes: the home screen is the scenes, each with its listening, questions and
-    // dictation; each line is a card (dictated in the scene's order, then in Ripasso)
-    dialoghi: {
-      kind: 'phrase', sentences: true, dialogues: true, inOrder: true, panel: null, doneWord: 'lines', chipOrder: 'level',
-      switchLabel: 'Dialoghi', title: 'Dialoghi', subtitle: 'Il Mazzo · Scene di Vita',
-      setupTitle: 'Scene di vita', setupSub: '',
-      itemWord: 'line', itemWords: 'lines',
-      items: DIALOGUE_ITEMS, themes: DIALOGUE_THEMES, frequency: DIALOGUE_ORDER,
-      statsKeys: { 'en-it': 'dialoghi-stats-v1', 'it-en': 'dialoghi-stats-iten-v1', listen: 'dialoghi-stats-listen-v1' }, statsFormat: 'noun',
-      assocKey: 'dialoghi-assoc-v1'
-    },
     // The story: its setup screen is the map and the chapters; its items are the words
     // the story teaches, drilled like phrases in Ripasso and chapter practice
     racconti: {
@@ -15114,6 +14579,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     nouns: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     verbs: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     irregular: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
+    presente: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
+    participi: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     mipiace: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     // Adjectives start empty like the rest (Nov 2026): the hand is shared, so all 200 would sit in it from every section
     adjectives: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
@@ -15124,8 +14591,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     prepositions: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     sidice: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     phrases: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
-    sentences: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
-    dialoghi: { selected: new Set(), capValue: '', capMode: 'random', direction: 'listen' },
     racconti: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' }
   };
   let subject = null;
@@ -15136,21 +14601,24 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // ===== The sections, in three families (Nov 2026): the banner picks a family, then one of its sections =====
   const FAMILIES = [   // Nov 2026: words, grammar, and putting them to use — as Il mio italiano counts them
-    { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'verbs', 'irregular', 'avverbi', 'numeri'],
-      groups: [{ name: 'Nomi e aggettivi', sections: ['nouns', 'adjectives'] }, { name: 'Verbi', sections: ['verbs', 'irregular'] }, { name: 'Altre parole', sections: ['avverbi', 'numeri'] }] },
-    { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'pronomi', 'prepositions', 'mipiace', 'sidice'] },
-    { key: 'frasi', name: 'Frasi e dialoghi', short: 'Frasi', en: 'sentences & dialogues', color: 'var(--gold)', sections: ['phrases', 'sentences', 'dialoghi'] },
+    { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'presente', 'participi', 'avverbi', 'numeri'],
+      groups: [{ name: 'Nomi e aggettivi', sections: ['nouns', 'adjectives'] }, { name: 'Verbi', sections: ['presente', 'participi'] }, { name: 'Altre parole', sections: ['avverbi', 'numeri'] }] },
+    { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
     { key: 'racconti', name: 'Racconti', en: 'stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
   ];
   const SECTION_DESC = {   // the header's menus (Nov 2026): a line under each section's name
     nouns: 'Nouns, with their articles', adjectives: 'Gender and number', numeri: 'Counting, from zero to a million', avverbi: 'The little words: adverbs, linking words',
     possessives: 'Mio, tuo, suo — with their articles', pronomi: 'Me, him, there, some — lo, gli, ci, ne', prepositions: 'Di, a, da, in — and with the article',
-    verbs: 'Regular verbs: -are, -ere, -ire', irregular: 'Essere, avere, fare, andare…', mipiace: 'Mi piace, mi manca, mi serve…', sidice: 'Ho fame, fa caldo — not the English verb',
+    verbs: 'Regular verbs: -are, -ere, -ire', irregular: 'Essere, avere, fare, andare…',
+    presente: 'Parlo, prendo, sono, faccio — regular and irregular', participi: 'Ho mangiato, sono andato — the past participle', mipiace: 'Mi piace, mi manca, mi serve…', sidice: 'Ho fame, fa caldo — not the English verb',
     phrases: 'Everyday phrases', sentences: 'Put whole sentences together', dialoghi: 'Scenes from daily life', racconti: "Short stories — tap the words you don't know",
   };
   const NAV_LABEL = { verbs: 'Verbi regolari', irregular: 'Verbi irregolari', mipiace: 'Al contrario' };   // the menus' and the section pill's names
-  const SECTION_SHORT = { nouns: 'Sostantivi', verbs: 'Verbi regolari', irregular: 'Verbi irregolari', mipiace: 'Al contrario', adjectives: 'Aggettivi', numeri: 'Numeri',
+  const SECTION_SHORT = { nouns: 'Sostantivi', verbs: 'Verbi regolari', irregular: 'Verbi irregolari', presente: 'Presente', participi: 'Participi', mipiace: 'Al contrario', adjectives: 'Aggettivi', numeri: 'Numeri',
                           avverbi: 'Avverbi', possessives: 'Possessivi', pronomi: 'Pronomi', prepositions: 'Preposizioni', sidice: 'Si dice così', phrases: 'Frasi', sentences: 'Scrittura', racconti: 'Racconti' };
+  // Sections that have left the menus (Dec 2026) open their successor: the two verb lists are Presente now (their
+  // data and stores stay: Presente reads them)
+  const RETIRED = { verbs: 'presente', irregular: 'presente' };
   const familyOf = s => FAMILIES.find(f => f.sections.includes(s));
   const navLabel = s => NAV_LABEL[s] || SUBJECTS[s].switchLabel;
   // A family's menu (Nov 2026): its sections, under small headings where it has them — the one you're on with the green dot
@@ -15179,15 +14647,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     selectedNouns = st.selected;
     deckTopics = st.topics === undefined ? null : st.topics;
     st.hidden = [];
-    if (cfg.typeFilter) {   // only the kinds of sentence chosen at the top of the setup
-      const on = activeSentenceTypes();
-      nounData = cfg.items.filter(n => on.includes(n.type));
-      const pool = new Set(nounData.map(n => n.noun));
-      THEMES = cfg.themes.filter(th => on.includes(th.type));
-      FREQUENCY_ORDER = cfg.frequency.filter(k => pool.has(k));
-      st.hidden = [...st.selected].filter(k => !pool.has(k));
-      selectedNouns = new Set([...st.selected].filter(k => pool.has(k)));
-    }
     frequencyRank = Object.fromEntries(FREQUENCY_ORDER.map((n, i) => [n, i + 1]));
     capValue = st.capValue;
     capMode = st.capMode;
@@ -15213,7 +14672,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== Ripasso del giorno =====
   const RIPASSO_DIR_KEY = 'mazzo-ripasso-dir';
   const REVIEW_START = 30;   // cards in play at the start; Deck size reaches the rest
-  const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', adjectives: 'adjective', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', sidice: 'expression', phrases: 'phrase', sentences: 'sentence', story: 'story word' };
+  const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', presente: 'verb', participi: 'participle', adjectives: 'adjective', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', sidice: 'expression', phrases: 'phrase', sentences: 'sentence', story: 'story word' };
   let ripassoDir = 'en-it';
   try { const d = localStorage.getItem(RIPASSO_DIR_KEY); if (DIR_LABELS[d]) ripassoDir = d; } catch (e) { /* default */ }
 
@@ -15484,32 +14943,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
   }
 
-  // ===== Scrittura: which kinds of sentence =====
-  function sentenceTypesHTML() {
-    const on = activeSentenceTypes();
-    return `
-      <div class="mode-label">Sentence types</div>
-      <div class="mode-toggle type-toggle" id="type-toggle" role="group" aria-label="Which kinds of sentence">
-        ${SENTENCE_TYPES.map(x => `<button type="button" class="mode-option${on.includes(x.key) ? ' active' : ''}" data-stype="${x.key}" aria-pressed="${on.includes(x.key)}">${x.label}<span class="type-count">${SENTENCE_ITEMS.filter(n => n.type === x.key).length}</span></button>`).join('')}
-      </div>
-      <p class="person-hint" id="type-hint" aria-live="polite"></p>
-      ${on.includes('piacere') ? `<p class="type-key"><em>Mi piace il caffè</em> — word for word, <em>to me pleases the coffee</em>: the thing liked is the subject, so the verb agrees with it (<em>mi piacciono i libri</em>), and the person goes in the pronoun — <em>mi · ti · gli · le · ci · vi</em>: to me · to you · to him · to her · to us · to you all.</p>` : ''}`;
-  }
-  function wireSentenceTypes() {
-    const box = document.getElementById('type-toggle');
-    if (!box) return;
-    box.addEventListener('click', e => {
-      const b = e.target.closest('[data-stype]');
-      if (!b) return;
-      const cur = activeSentenceTypes(), k = b.dataset.stype;
-      const next = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
-      if (!next.length) { document.getElementById('type-hint').textContent = 'Keep at least one kind of sentence.'; return; }
-      saveSentenceTypes(next);
-      applySubject(subject);   // reload the section with just these kinds
-      showSetup();
-    });
-  }
-
   // ===== Each section's chart: on its setup screen, and on demand in a round =====
   // The setup's one line: what to do, and the one rule that matters (the longer story is in Settings & more)
   const SETUP_LINES = {
@@ -15590,13 +15023,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     nounData = cfg.items;
     THEMES = cfg.themes;
     FREQUENCY_ORDER = cfg.frequency;
-    if (cfg.typeFilter) {   // only the kinds of sentence switched on
-      const on = activeSentenceTypes();
-      nounData = cfg.items.filter(n => on.includes(n.type));
-      const pool = new Set(nounData.map(n => n.noun));
-      THEMES = cfg.themes.filter(th => on.includes(th.type));
-      FREQUENCY_ORDER = cfg.frequency.filter(k => pool.has(k));
-    }
     frequencyRank = Object.fromEntries(FREQUENCY_ORDER.map((n, i) => [n, i + 1]));
     stats = loadStats();
     associations = loadAssociations();
@@ -15612,9 +15038,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       container.dataset.kind = keep.kind;
     }
   }
-  const handSkip = s => !!SUBJECTS[s].dialogues;   // Racconti joined the hand (Dec 2026): a story’s ＋ Add puts its words in it
   function handSections() {   // the sections with something in the hand, in the banner's order
-    return FAMILIES.flatMap(f => f.sections).filter(s => SUBJECTS[s] && !handSkip(s)
+    return FAMILIES.flatMap(f => f.sections).filter(s => SUBJECTS[s]
       && (s === subject ? selectedNouns.size > 0 : !!(subjectState[s] && subjectState[s].selected && subjectState[s].selected.size))
       && inSection(s, () => nounData.some(n => selectedNouns.has(n.noun))));
   }
@@ -15695,7 +15120,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const covered = new Set(inHand.flatMap(th => th.nouns));
       const loose = nounData.filter(n => selectedNouns.has(n.noun) && !covered.has(n.noun)).length;
       const byKey = new Map(scfg.items.map(n => [n.noun, n])), srs = loadSrs(s, direction), st = readStats(s, direction);
-      for (const th of shown) items.push({ s, key: th.key, label: th.label, en: th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: mapTopic(th, byKey, srs, st).pct, at: handSeq.indexOf(`${s}:${th.key}`) });
+      for (const th of shown) items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: mapTopic(th, byKey, srs, st).pct, at: handSeq.indexOf(`${s}:${th.key}`) });
       if (loose) items.push({ s, loose, at: 1e9 });
     });
     items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
@@ -15856,6 +15281,27 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     updateReadout();
   }
   const SECTION_CHARTS = {
+    presente: v => SECTION_CHARTS.endings(v) + SECTION_CHARTS.irregular(v),   // Dec 2026: both verb lists' charts
+    participi: () => `
+      <aside class="endings phrases-panel" aria-label="The past participle">
+        <h3 class="endings-title">Il participio</h3>
+        <div class="endings-sub">passato prossimo · <em>ho</em> or <em>sono</em>, then the participle</div>
+        <div class="endings-note"><div class="en-label">Regular · from the infinitive's ending</div>
+          ${[['-are → -ato', 'parlare → parlato'], ['-ere → -uto', 'credere → creduto'], ['-ire → -ito', 'dormire → dormito']].map(([e, x]) => `
+          <div class="mpv-row"><span class="mpv-it">${e}</span><span class="mpv-lit"><em>${x}</em></span></div>`).join('')}
+        </div>
+        <div class="endings-note"><div class="en-label">Irregular · learn them as families</div>
+          ${PP_FAMILIES.map(f => `
+          <div class="mpv-row"><span class="mpv-it">${f[1]}</span><span class="mpv-lit"><em>${f[4].join(', ')}</em></span></div>`).join('')}
+          <div class="mpv-row"><span class="mpv-it">altri</span><span class="mpv-lit"><em>stato, nato, vissuto, venuto, bevuto</em></span></div>
+        </div>
+        <div class="endings-note"><div class="en-label">Avere or essere</div>
+          <p><em>Avere</em> for most verbs: <em>ho mangiato, ho visto, ho fatto</em>.</p>
+          <p><em>Essere</em> for going, coming, staying, becoming, being born and dying: <em>sono andato, sono venuto, sono rimasto, sono diventato, sono nato</em>.</p>
+          <p>With <em>essere</em> the ending agrees: <em>andato, andata, andati, andate</em>.</p>
+          <p>The verbs that work backwards take <em>essere</em> too, and agree with the thing: <em>mi è piaciuto il film</em>, <em>mi è piaciuta la pizza</em>.</p>
+        </div>
+      </aside>`,
     numeri: () => `<section class="numeri-builder" aria-label="Come si costruiscono">
         <div class="endings-title">Come si costruiscono</div>
         <div class="nb-sub">Type any number</div>
@@ -16290,11 +15736,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </aside>
       `
   };
-  const CHART_TITLES = { numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
+  const CHART_TITLES = { presente: 'Il presente', participi: 'Il participio', numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
   // The chart for the card on screen (in Ripasso, the card's own section)
   document.getElementById('rules-btn').addEventListener('click', openRules);
   function chartKey() {
-    const k = SUBJECTS[subject] && SUBJECTS[subject].panel;
+    const cfg = SUBJECTS[subject];
+    let k = cfg && cfg.panel;
+    if (cfg && cfg.parts && container.dataset.view === 'game' && deck[index]) k = SUBJECTS[partOf(subject, deck[index].noun)].panel;   // Presente: the card's own chart
     return k && own(SECTION_CHARTS, k) ? k : null;
   }
   function updateChartBtn() {
@@ -16606,7 +16054,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const n of [...SUBJECTS.verbs.items, ...SUBJECTS.irregular.items]) [n.noun, ...Object.values(n.verb.conj)].forEach(f => add(f, n.noun));
     for (const w of Object.keys(IT_NUMBER_WORDS)) add(w, w);
     const used = new Set();
-    for (const subj of ['phrases', 'sentences', 'dialoghi', 'mipiace', 'possessives', 'pronomi', 'prepositions', 'sidice']) {
+    for (const subj of ['phrases', 'mipiace', 'possessives', 'pronomi', 'prepositions', 'sidice']) {
       for (const n of SUBJECTS[subj].items) {
         if (!IT_DIRS.some(d => read(subj, d).known(n.noun))) continue;
         for (const tok of String(n.it).toLowerCase().split(/[^a-zàèéìòù]+/)) { const ids = index.get(tok); if (ids) ids.forEach(id => used.add(id)); }
@@ -16750,7 +16198,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     delete container.dataset.round;
     hideConjPop();
     if (passive) { passiveStopTimers(); passive = null; passiveWake(false); }
-    dialogueStopSpeaking();
     raccontoStopSpeaking();
     raccontoDetach();
     stopListening();
@@ -16762,6 +16209,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       subject = null;   // don't save review state into a section
       applySubject(back);
     }
+    if (RETIRED[subject]) applySubject(RETIRED[subject]);   // a section no longer in the menus: its successor's page
     container.dataset.view = 'setup'; syncPinnedChart();
     sessionPool = null;    // returning to setup resets the session layers
     sessionMaxDeck = null;
@@ -16821,7 +16269,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </div>
     `;
     renderItalianoStrip();   // Il mio italiano, at the foot of the heading
-    if (direction === 'listen' && !cfg.dialogues && !cfg.racconti && !cfg.numeri) {   // the old typed Listen has left the setup: back to EN → IT
+    if (direction === 'listen' && !cfg.racconti && !cfg.numeri) {   // the old typed Listen has left the setup: back to EN → IT
       direction = 'en-it';
       Object.values(subjectState).forEach(st => { if (st.direction === 'listen') st.direction = 'en-it'; });
       stats = loadStats();
@@ -16834,16 +16282,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       renderRaccontiHome();
       return;
     }
-    if (cfg.dialogues) {
-      wireSubjectToggle();
-      wireTable();
-      renderRipasso();
-      renderDialogueHome();
-      return;
-    }
     gameArea.innerHTML = `
       <div class="section-tools">
-        ${cfg.typeFilter ? sentenceTypesHTML() : ''}
         ${modeOptions ? `<div class="setup-options">${modeOptions ? `<div class="opt"><span class="opt-label">Practise</span><div class="mode-toggle" id="mode-toggle">${modeOptions.map(([key, label]) => `<button type="button" class="mode-option${currentMode === key ? ' active' : ''}" data-mode="${key}">${label}</button>`).join('')}</div></div>` : ''}</div>` : ''}
       ${isVerbs ? `<div class="more-block verbs-block">
       <div class="person-picker" id="person-picker"${verbMode === 'conjugations' ? '' : ' hidden'}>
@@ -16902,7 +16342,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     wireSubjectToggle();
 
     if (isVerbs) wirePersonPicker();
-    wireSentenceTypes();
     wireMipiaceFacets();
 
     // ===== Verbs: practice mode and direction (as in the verb game's setup) =====
@@ -17172,9 +16611,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const which = DIR_LABELS[direction].long;
       if (confirm(`Reset all ${which} ${SUBJECTS[subject].itemWord} practice history? This cannot be undone.`)) {
         stats = {};
-        saveStats();
-        try { localStorage.removeItem(srsKey(subject, direction)); localStorage.removeItem(histKey(subject, direction)); } catch (e) { /* ignore */ }
-        syncMarkReset([statsKey(), srsKey(subject, direction), ...(SUBJECTS[subject].map ? [histKey(subject, direction)] : [])]);
+        const parts = storeParts(subject);
+        parts.forEach(sp => writeStats(sp, direction, {}));
+        try { parts.forEach(sp => { localStorage.removeItem(srsKey(sp, direction)); localStorage.removeItem(histKey(sp, direction)); }); } catch (e) { /* ignore */ }
+        syncMarkReset(parts.flatMap(sp => [SUBJECTS[sp].statsKeys[direction], srsKey(sp, direction), ...(SUBJECTS[sp].map ? [histKey(sp, direction)] : [])]));
         renderSetupMeta();
       }
     });
@@ -17321,7 +16761,21 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // no daily record before Nov 2026, so the lines over time start then.
   const histKey = (subj, dir) => `${SUBJECTS[subj].statsKeys[dir]}:hist`;
   function loadHist(subj, dir) {
+    if (SUBJECTS[subj].parts) return sumHist(SUBJECTS[subj].parts.map(p => loadHist(p, dir)));
     try { const o = JSON.parse(localStorage.getItem(histKey(subj, dir)) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  }
+  function sumHist(hs) {   // the parts' days added up: that day's answers, and each part's known and practised as it last stood
+    const days = [...new Set(hs.flatMap(h => Object.keys(h).map(Number)))].sort((a, b) => a - b), last = hs.map(() => ({ k: 0, p: 0 })), out = {};
+    for (const d of days) {
+      const e = { n: 0, r: 0, k: 0, p: 0 };
+      hs.forEach((h, i) => {
+        const x = h[d];
+        if (x) { e.n += x.n || 0; e.r += x.r || 0; if (typeof x.k === 'number') last[i].k = x.k; if (typeof x.p === 'number') last[i].p = x.p; }
+        e.k += last[i].k; e.p += last[i].p;
+      });
+      out[d] = e;
+    }
+    return out;
   }
   function saveHist(subj, dir, h) { try { localStorage.setItem(histKey(subj, dir), JSON.stringify(h)); syncTouched(); } catch (e) { /* storage full */ } }
   function knowCounts(subj, dir) {   // { k: known, p: practised }
@@ -17428,11 +16882,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     const total = cfg.items.length, learning = tried - known, pctOf = v => (total ? Math.round(v / total * 100) : 0);
     // Today's counts; a first visit starts the history
-    const hist = loadHist(subject, direction);
-    if (!Object.keys(hist).length || (hist[t] && (hist[t].k !== known || hist[t].p !== tried))) {
-      hist[t] = { n: 0, r: 0, ...(hist[t] || {}), k: known, p: tried };
-      saveHist(subject, direction, hist);
+    for (const sp of storeParts(subject)) {   // Presente: each part keeps its own record
+      const h = loadHist(sp, direction), c = cfg.parts ? knowCounts(sp, direction) : { k: known, p: tried };
+      if (!Object.keys(h).length || (h[t] && (h[t].k !== c.k || h[t].p !== c.p))) {
+        h[t] = { n: 0, r: 0, ...(h[t] || {}), ...c };
+        saveHist(sp, direction, h);
+      }
     }
+    const hist = loadHist(subject, direction);
     const dayKeys = Object.keys(hist).map(Number).sort((a, b) => a - b), start = dayKeys[0];
     const range = mapPrefs().progRange || '90';
     const span = range === 'all' ? Math.max(14, t - start + 1) : +range;
@@ -18120,8 +17577,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const BACKUP_APP = 'il-mazzo';
 
   function storageKeys() {
-    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, DIALOGUE_PROGRESS_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, PATTERNS_KEY, VERB_PERSONS_KEY]);
+    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, PATTERNS_KEY, VERB_PERSONS_KEY]);
     for (const s of Object.values(SUBJECTS)) {
+      if (!s.statsKeys) continue;   // Presente: its parts' stores
       Object.values(s.statsKeys).forEach(k => { keys.add(k); keys.add(`${k}:srs`); if (s.map) keys.add(`${k}:hist`); });
       keys.add(s.assocKey);
     }
@@ -18186,10 +17644,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function syncedKeys() {
     const keys = new Map();
     for (const cfg of Object.values(SUBJECTS)) {
+      if (!cfg.statsKeys) continue;
       for (const k of Object.values(cfg.statsKeys)) { keys.set(k, 'counters'); keys.set(`${k}:srs`, 'schedule'); if (cfg.map) keys.set(`${k}:hist`, 'history'); }
       keys.set(cfg.assocKey, 'assoc');
     }
-    keys.set(DIALOGUE_PROGRESS_KEY, 'story');   // the scenes' progress (the shape the first story's had)
     keys.set(RACCONTI_WORDS_KEY, 'latest');   // the words you marked in the stories: each mark or unmark, the newer wins
     keys.set(RACCONTI_READ_KEY, 'latest');    // where you were in each story
     keys.set(RACCONTI_WRITE_KEY, 'write');    // each story written back from the English: every prova, paragraph by paragraph
@@ -18246,14 +17704,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   };
   function syncMergeSchedule(base, local, remote) { return syncMergeItems(base, local, remote, syncNewerRecord); }
   function syncMergeAssoc(base, local, remote) { return syncMergeItems(base, local, remote, l => l); }
-  function syncMergeStory(base, local, remote) {
-    local = syncObj(local); remote = syncObj(remote);
-    const read = { ...syncObj(remote.read) };
-    for (const [ch, date] of Object.entries(syncObj(local.read))) if (!read[ch] || String(date) < String(read[ch])) read[ch] = date;
-    const quiz = { ...syncObj(remote.quiz) };
-    for (const [ch, q] of Object.entries(syncObj(local.quiz))) if (syncIsObj(q) && (!syncIsObj(quiz[ch]) || (+q.score || 0) > (+quiz[ch].score || 0))) quiz[ch] = q;
-    return { read, quiz };
-  }
   const syncMergeLatest = (base, local, remote) => syncMergeItems(base, local, remote, (l, r) => ((syncObj(r).at || 0) > (syncObj(l).at || 0) ? r : l));
   // A story written back (Nov 30): every prova from either device is kept; within one, each paragraph keeps its first go (the
   // prova's score) and every go from both sides (its record); the prova's own fields (where you were, finished) come from
@@ -18305,7 +17755,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return out;
   }
-  const SYNC_MERGERS = { counters: syncMergeCounters, schedule: syncMergeSchedule, assoc: syncMergeAssoc, story: syncMergeStory, latest: syncMergeLatest, history: (b, l, r) => syncMergeHistory(b, l, r), write: syncMergeWrite, patterns: syncMergePatterns };
+  const SYNC_MERGERS = { counters: syncMergeCounters, schedule: syncMergeSchedule, assoc: syncMergeAssoc, latest: syncMergeLatest, history: (b, l, r) => syncMergeHistory(b, l, r), write: syncMergeWrite, patterns: syncMergePatterns };
   // Each side is { storage key: { v: value, e: epoch } }; returns the merged copy
   function syncMergeAll(base, local, remote) {
     base = syncObj(base); local = syncObj(local); remote = syncObj(remote);
@@ -18563,7 +18013,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function landingHTML() {
     const word = n => LANDING_WORDS[n] || String(n);
     const count = s => (SUBJECTS[s] && SUBJECTS[s].items ? SUBJECTS[s].items.length : 0).toLocaleString('en-GB');
-    const COUNT = { numeri: '0 – 1,000,000', dialoghi: 'scenes', racconti: RACCONTI.length === 1 ? '1 story' : `${RACCONTI.length} stories` };
+    const COUNT = { numeri: '0 – 1,000,000', racconti: RACCONTI.length === 1 ? '1 story' : `${RACCONTI.length} stories` };
     const DESC = { adjectives: 'Gender and number, in all their forms', racconti: 'Short stories to read' };
     const label = s => NAV_LABEL[s] || SECTION_SHORT[s] || SUBJECTS[s].title;
     const sections = FAMILIES.reduce((n, f) => n + f.sections.length, 0);
@@ -18895,7 +18345,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T14:36Z';
+  const BUILD = '2026-12-01T15:55Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -19437,7 +18887,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return cards;
   }
   function shuffleDeck(cards) {
-    if (SUBJECTS[subject].inOrder) return [...cards];   // a scene's lines, in the scene's order
     if (!SUBJECTS[subject].keepPairs) return groupConjugations(shuffle(cards));
     const groups = [];
     for (const c of cards) {
@@ -19538,7 +18987,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     verbMode = s.verbMode || verbMode;
     adjMode = s.adjMode || adjMode;
     if (!s.review) stats = loadStats();
-    const byKey = new Map(s.cards.map(c => [c.key, savedWithNote(c, s)]));
+    const byKey = new Map(s.cards.filter(c => !c.subject || SUBJECTS[c.subject]).map(c => [c.key, savedWithNote(c, s)]));   // a section since deleted: its cards left out
     const pick = keys => (keys || []).map(k => byKey.get(k)).filter(Boolean);
     sessionPool = pick(s.pool);
     sessionMaxDeck = pick(s.max);
@@ -19683,6 +19132,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     let card = deck[index];
     if (card.subject) setCardContext(card.subject);   // mixed review: this card's section
+    if (SUBJECTS[subject].parts) updateChartBtn();   // Presente: a regular verb's chart, or an irregular one's
     verbGate = answerMode !== 'turn' && wantsInfinitive(card) ? infinitiveCard(card) : null;   // Gira has no infinitive step
     if (verbGate) card = verbGate;   // the verb's infinitive first
     const itToEn = answersEnglish(deck[index]);
@@ -19720,8 +19170,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       metaEl.style.display = 'none';
       hintEl.style.display = '';
       hintEl.textContent = card.num ? (itToEn ? 'in cifre' : 'in lettere') : card.type === 'pron' ? (inPlace ? 'al posto del nome' : '+ pronome')
+        : card.pp && !itToEn ? card.pp.inf   // Participi: the verb beneath the English
         : itToEn ? '→ in inglese' : (card.mech ? '+ preposizione articolata' : card.type === 'poss' ? '+ possessivo' : '+ frase');   // a fusion drill: join them
-      ans.placeholder = card.num ? (itToEn ? 'type the digits…' : 'type it in words…') : card.type === 'pron' ? 'type the italian…' : itToEn ? 'type the english meaning…' : 'type the italian phrase…';
+      ans.placeholder = card.num ? (itToEn ? 'type the digits…' : 'type it in words…') : card.type === 'pron' ? 'type the italian…' : card.pp && !itToEn ? 'ho or sono + the participle…' : itToEn ? 'type the english meaning…' : 'type the italian phrase…';
     } else if (isAdjSubject()) {
       // As in the adjectives game: the agreement type sits above the English, and
       // in All forms mode the hint names the gender and number to give
@@ -20085,7 +19536,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     } else {
       streak = 0;
       fb.className = 'feedback incorrect';
-      let main;
+      let main, whyHTML = '';
       if (skipped) {
         main = skipMessage(card, itToEn);
       } else if (isVerbSubject()) {
@@ -20093,6 +19544,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         const pron = ` <span class="pron">${card.pron}</span>`;
         if (result.reason === 'wrong-pronoun') main = `✗ Wrong pronoun — should be <strong>${card.pronounLabel} ${answer}</strong>${pron}`;
         else main = `✗ Not quite — the answer is <strong>${answer}</strong>${pron}`;
+      } else if (card.pp && !itToEn) {   // Participi: the helper, a regular ending on an irregular verb, the agreement
+        main = `✗ Not quite — the answer is <strong>${card.italian}</strong>`;
+        const why = participioWhy(raw, card);
+        if (why) whyHTML = `<div class="feedback-note pp-why">${why}</div>`;
       } else if (SUBJECTS[subject].sentences && !itToEn) {
         main = `✗ Not quite — the ${SUBJECTS[subject].itemWord} is <strong>${card.italian}</strong>${sentenceDiffHTML(raw, card)}`;
       } else if (isPhraseSubject() && !itToEn) {
@@ -20117,7 +19572,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ? `<button type="button" class="ghost override-btn" id="override-btn">✓ I was right — count it</button>`
         : '';
       const wroteHTML = !skipped && raw.trim() && !(SUBJECTS[subject].sentences && !itToEn) ? `<div class="fb-wrote">you wrote <s>${escapeHTML(raw.trim())}</s></div>` : '';
-      fb.innerHTML = `<div class="feedback-body">${main}${speakBtnHTML()}${meaningHTML}${wroteHTML}${overrideHTML}${noteHTML}${assocHTML}</div>`;
+      fb.innerHTML = `<div class="feedback-body">${main}${speakBtnHTML()}${meaningHTML}${wroteHTML}${overrideHTML}${whyHTML}${noteHTML}${assocHTML}</div>`;
       if (showOverride) {
         document.getElementById('override-btn').addEventListener('click', () => acceptOverride(card, prevStreak));
       }
@@ -20202,7 +19657,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     roundMissed.delete(card.key);
     if (srsUndoLast(subject, direction, card.noun)) srsAnswer(subject, direction, card.noun, true);
     srsTwinsRight(subject, direction, card.noun);
-    histRight(subject, direction);
+    histRight(partOf(subject, card.noun), direction);
     const s = stats[card.noun];
     if (s && s.wrong > 0) { s.wrong -= 1; saveStats(); }
     score++;

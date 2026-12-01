@@ -4,7 +4,7 @@
 // count, the toggles, Start, A spasso, and Settings & more (closed) with everything else.
 const { boot, ok, done } = require('./harness');
 
-for (const s of ['nouns', 'verbs', 'irregular', 'mipiace', 'adjectives', 'avverbi', 'possessives', 'prepositions', 'phrases', 'sentences']) {
+for (const s of ['nouns', 'presente', 'participi', 'mipiace', 'adjectives', 'avverbi', 'possessives', 'prepositions', 'phrases']) {   // Dec 2026: Presente and Participi; Scrittura deleted
   const B = boot({ 'flipcards-subject': s });
   const d = B.d, hand = d.getElementById('hand'), foot = d.querySelector('.setup-foot');
   ok(hand && d.getElementById('hand-fan') && hand.querySelector('.hand-title').textContent === 'La tua mano' && hand.contains(d.getElementById('start-btn')) && hand.contains(d.getElementById('direction-toggle'))
