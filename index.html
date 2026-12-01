@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OByxGdP0ivEkN9ukfACXOw6SDAdt45UJ0necrw4kUKQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wKiU3aMdi9qwN/rpzYWLNoEGvzow4xl0EWOKbYsfKmc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12217,8 +12217,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         });
       } },
     { id: 'dalle-alle', kind: 'expr', name: '<em>Dalle … alle …</em>', plain: 'Dalle … alle …', gloss: 'from … to …', trap: [['da nove a sei', 'dalle nove alle sei']],
-      short: 'hours carry <em>le</em>, so <em>da</em> and <em>a</em> join it: <em>dalle nove alle sei</em>.',
-      why: 'Hours carry <em>le</em>, so <em>da</em> and <em>a</em> join it: <em>dalle nove alle sei</em>. Days can go either way — <em>dal lunedì al venerdì</em> or <em>da lunedì a venerdì</em> — and both are accepted.',
+      short: 'a clock time takes the article <em>le</em> (<em>le nove</em>), so <em>da</em> and <em>a</em> join it: <em>da + le = dalle</em>, <em>a + le = alle</em> — <em>dalle nove alle sei</em>.',
+      why: 'A clock time takes the article <em>le</em>: <em>le nove</em> is short for <em>le ore nove</em>, ‘the hours nine’. So <em>da</em> and <em>a</em> join that article — <em>da + le = dalle</em>, <em>a + le = alle</em>: <em>dalle nove alle sei</em>. One o’clock is singular: <em>dall’una alle tre</em>. Days can go either way — <em>dal lunedì al venerdì</em> or <em>da lunedì a venerdì</em> — and both are accepted.',
       remember: 'From nine to six: <em>dalle nove alle sei</em>.',
       find: n => RCW_FINDERS_DALLE(n) },
     { id: 'a-in', kind: 'expr', name: '<em>A</em> or <em>in</em> — places', plain: 'A or in — places', gloss: 'in Milan, to Germany', trap: [['in Milano', 'a Milano']],
@@ -18584,7 +18584,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-11-30T23:41Z';
+  const BUILD = '2026-12-01T00:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
