@@ -97,6 +97,10 @@ ok(status() === '1 of 2 sentences right' && /Oggi <s class="rcw-wrong">|<mark cl
    'a slip: 1 of 2 right, the missing word marked in your sentence, and that sentence to type again');
 d.getElementById('rcw-retype').value = 'Oggi lavoro'; go();
 ok(!!d.getElementById('rcw-retype') && d.getElementById('rcw-retype').classList.contains('retype-miss'), 'typed wrong again: it shakes, and waits');
+d.querySelector('.rc-tip').click();
+ok(ev('rcw.idle') === true && !d.getElementById('rcw-retype') && !d.querySelector('.rc-para.is-now'), 'a click off puts the paragraph down, even mid-retype');
+d.querySelector('[data-rcw-p="10"]').click();
+ok(!ev('rcw.idle') && ev('rcw.p') === 2 && !!d.getElementById('rcw-retype'), 'then a tap on another paragraph brings back the sentence still to type again');
 d.getElementById('rcw-retype').value = 'oggi non lavoro'; go();
 ok(!d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →' && prova().paras[2].ok === 0 && JSON.stringify(prova().paras[2].m) === '[1]',
    'typed right: on you go — saved as a slip in sentence 2');
@@ -150,6 +154,22 @@ ok(sh(10).rate === 0.9 && /1 of 10 goes/.test(sh(10).title) && sh(10).edge === e
    'nine wrong and one right: 1 of 10, shaded towards terracotta as the grids shade a word — never “clean”');
 go();
 ok(ev('rcw.p') === 5, 'Avanti: back to the next paragraph still to write');
+
+// A click off the paragraph puts it down (Dec 2026): no card, the strip a slim bar, no keys; picked up again as it was
+type('Faccio colazione');
+d.querySelector('.rc-head').click();
+ok(ev('rcw.idle') === true && !d.querySelector('.rc-para.is-now') && !d.getElementById('rcw-input') && /¶ 6 of 57/.test(strip().textContent)
+   && !!d.getElementById('rcw-resume') && d.querySelector('.container').dataset.writing === 'idle',
+   'a click anywhere off it: the paragraph put down, the strip a slim bar with Riprendi');
+d.getElementById('rcw-resume').click();
+ok(!ev('rcw.idle') && ev('rcw.p') === 5 && d.getElementById('rcw-input').value === 'Faccio colazione' && !!d.querySelector('.rc-para.is-now[data-p="5"]')
+   && d.querySelector('.container').dataset.writing === '1', 'Riprendi: the same paragraph, what you\'d typed still there');
+d.getElementById('rcw-en').click(); d.querySelector('.rc-mode [data-mode="en"]').click();
+ok(!ev('rcw.idle'), 'a click in the strip or on a control keeps it');
+d.getElementById('rcw-input').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+ok(ev('rcw.idle') === true, 'Esc puts it down too');
+d.querySelector('[data-rcw-p="5"]').click();
+ok(!ev('rcw.idle') && ev('rcw.p') === 5 && d.getElementById('rcw-input').value === 'Faccio colazione', 'and a tap on the paragraph picks it up');
 
 // ---- Coming back: the stories' list, scored ----
 ev('showSetup()');
