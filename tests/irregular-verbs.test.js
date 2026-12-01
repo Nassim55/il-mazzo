@@ -5,7 +5,7 @@ const setAside = s => ev(`window.__aside = window.__aside || {}; window.__aside[
 const putBack = s => ev(`(window.__aside['${s}'] || []).forEach(k => subjectState['${s}'].selected.add(k)); subjectState['${s}'].topics = null;`);
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(JSON.stringify(labels) === JSON.stringify(['Sostantivi', 'Aggettivi', 'Verbi regolari', 'Verbi irregolari', 'Avverbi e congiunzioni', 'Numeri', 'Possessivi', 'Pronomi', 'Preposizioni', 'Al contrario', 'Frasi', 'Scrittura', 'Dialoghi', 'Racconti']   /* the header's menus, family by family: Parole, Grammatica, Frasi e storie (Nov 2026) */), `subject switch: ${labels.join(' | ')}`);
+ok(JSON.stringify(labels) === JSON.stringify(['Sostantivi', 'Aggettivi', 'Verbi regolari', 'Verbi irregolari', 'Avverbi e congiunzioni', 'Numeri', 'Possessivi', 'Pronomi', 'Preposizioni', 'Al contrario', 'Si dice così', 'Frasi', 'Scrittura', 'Dialoghi', 'Racconti']   /* the header's menus, family by family: Parole, Grammatica, Frasi e storie (Nov 2026) */), `subject switch: ${labels.join(' | ')}`);
 // Regular section keeps its own panel
 d.querySelector('#subject-toggle [data-subject="verbs"]').click();
 d.getElementById('rules-btn').click();

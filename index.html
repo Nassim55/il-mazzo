@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ni1pufWS6WZ2BeyIHqpAJADrn1Yo9NjDR+U7yREMwew=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Cn0qBMecM905cdf8GyWTq46ErkZyhoB2+IkUxmlDrFk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6348,7 +6348,8 @@
       const p = n.phrase;
       return [{ key: p.key, noun: p.key, english: p.en, italian: p.it, accepted: [p.it, ...p.itAlts],
                 englishAll: [...p.en.split(' / '), ...p.enAlts], reg: p.reg, note: n.note || null, example: n.example || null, exampleWord: n.exampleWord || null, natural: n.natural || null, sentPerson: n.person || null, type: n.type || null,
-                rule: n.rule || null, ownRule: n.ownRule || null, num: !!p.num, mech: !!n.mech, mechPrompt: n.mechPrompt || null, sub: n.sub || null }].flatMap(c => {
+                rule: n.rule || null, ownRule: n.ownRule || null, swapRule: n.swapRule || null, swapKeys: n.swapKeys || null,
+                num: !!p.num, mech: !!n.mech, mechPrompt: n.mechPrompt || null, sub: n.sub || null }].flatMap(c => {
         if (!n.pl) return [c];
         const pl = { ...c, key: `${c.key}|pl`, english: n.pl.en, italian: n.pl.it, accepted: [n.pl.it, ...n.pl.itAlts], englishAll: [n.pl.en, ...n.pl.enAlts],
                      note: n.pl.note, mechPrompt: n.pl.mechPrompt, sentPerson: n.pl.person, number: 'pl' };
@@ -14247,6 +14248,183 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // "Vedo [Marco]." → the words in brackets underlined, the rest as it is
   const pronSubHTML = sub => escapeHTML(sub).replace(/\[([^\]]+)\]/, '<span class="pron-sub">$1</span>');
 
+  // ===== Si dice così (Dec 2026): where Italian uses another verb than English =====
+  // I'm hungry → ho fame (I have hunger); it's hot → fa caldo (it makes heat); I'm well → sto bene.
+  // Natural English in, the Italian out; the word for word and the rule after answering. Each topic
+  // has a `swap` line: Why gives it when you use another verb (sono for ho) or leave out the topic's
+  // own little word (c', ci, mi). A few cards are the contrast (il caffè è caldo) and carry their own.
+  const SIDICE_GROUPS = [['avere', 'Avere', 'where English says be'], ['fare', 'Fare', 'where English says be, have, take'], ['altri', 'Altri verbi', 'stare, prendere, ci…']];
+  const SIDICE_THEME_DEFS = [   // the map's rows, in teaching order: [key, group, short name, the English beneath]
+    ['ho-fame', 'avere', 'Ho fame', 'hungry, thirsty, sleepy, hot, cold'], ['ho-ragione', 'avere', 'Ho ragione', 'right, wrong, afraid, in a hurry'],
+    ['ho-anni', 'avere', "Ho trent'anni", 'how old you are'], ['ho-bisogno', 'avere', 'Ho bisogno di', 'I need, I feel like'],
+    ['fa-caldo', 'fare', 'Fa caldo', 'the weather'], ['faccio-colazione', 'fare', 'Faccio colazione', 'have breakfast, have a shower'],
+    ['faccio-domanda', 'fare', 'Faccio una domanda', 'ask, take a photo, pay attention'],
+    ['sto-bene', 'altri', 'Sto bene', 'how you are'], ['prendo', 'altri', 'Prendo un caffè', "I'll have, I take, I make (a decision)"],
+    ['c-e', 'altri', "C'è, ci sono", 'there is, there are'], ['ci-vuole', 'altri', "Ci vuole un'ora", 'it takes (time)'], ['mi-chiamo', 'altri', 'Mi chiamo', 'my name is']];
+  const SIDICE_TOPICS = {   // after each answer (note), and in Why when the verb or the little word is wrong (swap, keys)
+    'ho-fame': { note: "Where English <em>is</em> hungry, thirsty, sleepy, hot or cold, Italian <em>has</em> it: <em>ho fame, ho sete, ho sonno, ho caldo, ho freddo</em> — I have hunger.",
+      swap: 'what your body feels takes <em>avere</em>: you <em>have</em> hunger, thirst, sleep, heat, cold.' },
+    'ho-ragione': { note: "<em>Avere</em> again, where English says <em>be</em>: <em>ho ragione</em> (I have reason), <em>ho torto</em>, <em>ho paura</em>, <em>ho fretta</em>.",
+      swap: 'Italian <em>has</em> reason, fear and hurry — <em>avere</em> — where English <em>is</em> right, afraid, in a hurry.' },
+    'ho-anni': { note: "Your age is years you <em>have</em>: <em>ho trent'anni</em> — keep <em>anni</em>. The question works the same way: <em>quanti anni hai?</em>, how many years do you have?",
+      swap: "your age is years you <em>have</em>: <em>ho trent'anni</em>." },
+    'ho-bisogno': { note: "<em>Avere bisogno di</em>, to have need of; <em>avere voglia di</em>, to have a wish for — then a thing, a person or a verb: <em>ho voglia di uscire</em>.",
+      swap: 'Italian <em>has</em> the need or the wish: <em>avere bisogno di</em>, <em>avere voglia di</em>.' },
+    'fa-caldo': { note: "Italian has no ‘it’ for the weather: the day <em>does</em> it, with <em>fare</em> — <em>fa caldo</em>, it makes heat. A hot thing <em>is</em> hot (<em>il caffè è caldo</em>); you <em>have</em> it (<em>ho caldo</em>).",
+      swap: 'the weather <em>does</em> it, with <em>fare</em>: <em>fa caldo</em>, it makes heat — Italian has no ‘it’ for the weather.' },
+    'faccio-colazione': { note: "English <em>has</em> breakfast and <em>takes</em> a shower; Italian <em>does</em> them, with <em>fare</em>: <em>faccio colazione, faccio la doccia, faccio una passeggiata</em>.",
+      swap: 'a daily routine is something you <em>do</em>, with <em>fare</em>: <em>faccio colazione</em>, <em>faccio la doccia</em>.' },
+    'faccio-domanda': { note: "More things Italian <em>does</em>, with <em>fare</em>: a question (<em>fare una domanda</em>), a photo, attention, a trip, a queue.",
+      swap: 'Italian <em>does</em> these, with <em>fare</em>: <em>fare una domanda</em>, <em>fare una foto</em>, <em>fare attenzione</em>.' },
+    'sto-bene': { note: "How you are is <em>stare</em>: <em>come stai? — sto bene</em>. <em>Bene</em> and <em>male</em> never go with <em>essere</em>.",
+      swap: 'how you are is <em>stare</em>: <em>sto bene</em> — <em>bene</em> and <em>male</em> never go with <em>essere</em>.' },
+    'prendo': { note: "<em>Prendere</em>, to take, is for a thing you have, order or take: <em>prendo un caffè</em>, <em>prendo l'autobus</em> — and a decision, <em>prendo una decisione</em>.",
+      swap: 'a thing you have, order or take — a coffee, the bus, a decision — is <em>prendere</em>.' },
+    'c-e': { note: "<em>Ci</em> (there) + <em>è</em> = <em>c'è</em>, there is; more than one, <em>ci sono</em>.",
+      swap: "<em>ci</em> (there) + <em>è</em> = <em>c'è</em>, there is; more than one, <em>ci sono</em>.", keys: ["c'", 'ci'] },
+    'ci-vuole': { note: "The time something takes is <em>ci vuole</em> — ‘there wants’ — and <em>ci vogliono</em> for more than one.",
+      swap: 'the time something takes is <em>volerci</em>: <em>ci vuole</em>, ‘there wants’ — <em>ci vogliono</em> for more than one.', keys: ['ci'] },
+    'mi-chiamo': { note: "Names use <em>chiamarsi</em>, to call oneself: <em>mi chiamo, ti chiami, si chiama</em>. Without <em>mi</em>, <em>chiamo Paolo</em> means you're calling Paolo.",
+      swap: 'names use <em>chiamarsi</em>, to call oneself: <em>mi chiamo</em> — without <em>mi</em>, <em>chiamo Paolo</em> means you’re calling him.', keys: ['mi', 'ti', 'si'] }
+  };
+  // [topic, subject (cosa / cose: a noun is the subject, so no pronoun is added; null: no subject, as for the weather),
+  //  natural English, Italian, other right Italian, word for word, { note, swap, en: other English }]
+  const SIDICE_DATA = [
+    ['ho-fame', 'io', "I'm hungry.", 'Ho fame.', [], 'I have hunger.'],
+    ['ho-fame', 'tu', 'Are you thirsty? (tu)', 'Hai sete?', [], 'You have thirst?'],
+    ['ho-fame', 'io', "I'm sleepy.", 'Ho sonno.', [], 'I have sleep.'],
+    ['ho-fame', 'io', "I'm hot.", 'Ho caldo.', [], 'I have heat.', { note: "How you feel: <em>ho caldo</em>. The weather is <em>fa caldo</em>, and a hot thing <em>è caldo</em> — <em>il caffè è caldo</em>." }],
+    ['ho-fame', 'noi', "We're cold.", 'Abbiamo freddo.', [], 'We have cold.', { note: "Feeling cold is <em>avere freddo</em>. <em>Siamo freddi</em> would describe your characters: cold people." }],
+    ['ho-fame', 'lui', "He's always hungry.", 'Ha sempre fame.', [], 'He has always hunger.'],
+    ['ho-fame', 'voi', 'Are you all thirsty? (voi)', 'Avete sete?', [], 'You have thirst?', { en: ['Are you thirsty?'] }],
+    ['ho-fame', 'lei', "She isn't sleepy.", 'Non ha sonno.', [], 'Not she has sleep.'],
+    ['ho-fame', 'io', "I'm very hungry.", 'Ho molta fame.', ['Ho tanta fame.'], 'I have much hunger.', { note: "<em>Fame</em> is a noun, so ‘very’ agrees with it: <em>molta fame</em> — and <em>molto sonno</em>, <em>molto freddo</em>." }],
+
+    ['ho-ragione', 'tu', "You're right. (tu)", 'Hai ragione.', [], 'You have reason.'],
+    ['ho-ragione', 'lui', "He's wrong.", 'Ha torto.', ['Sbaglia.', 'Si sbaglia.'], 'He has wrong.', { note: "<em>Avere torto</em>, the opposite of <em>avere ragione</em>. <em>Sbaglia</em>, he's mistaken, is right too." }],
+    ['ho-ragione', 'io', "I'm afraid of dogs.", 'Ho paura dei cani.', [], 'I have fear of-the dogs.', { en: ["I'm scared of dogs."] }],
+    ['ho-ragione', 'noi', "We're in a hurry.", 'Abbiamo fretta.', [], 'We have hurry.'],
+    ['ho-ragione', 'tu', 'Are you scared? (tu)', 'Hai paura?', [], 'You have fear?', { en: ['Are you afraid?'] }],
+    ['ho-ragione', 'lei', "She's always right.", 'Ha sempre ragione.', [], 'She has always reason.'],
+    ['ho-ragione', 'io', "I'm not in a hurry.", 'Non ho fretta.', [], 'Not I have hurry.'],
+    ['ho-ragione', 'lei', "You're right. (formal)", 'Ha ragione.', [], 'You have reason.', { en: ["He's right.", "She's right."] }],
+
+    ['ho-anni', 'io', "I'm thirty.", "Ho trent'anni.", ['Ho trenta anni.'], 'I have thirty years.', { note: "<em>Trenta</em> drops its <em>a</em> before <em>anni</em> — <em>trent'anni</em>; <em>trenta anni</em> is right too. Keep <em>anni</em>: the number alone isn't an age.", en: ["I'm thirty years old."] }],
+    ['ho-anni', 'tu', 'How old are you? (tu)', 'Quanti anni hai?', [], 'How many years you have?'],
+    ['ho-anni', 'lui', "He's twenty.", "Ha vent'anni.", ['Ha venti anni.'], 'He has twenty years.', { en: ["He's twenty years old."] }],
+    ['ho-anni', 'cosa', 'My daughter is six.', 'Mia figlia ha sei anni.', [], 'My daughter has six years.', { en: ['My daughter is six years old.'] }],
+    ['ho-anni', 'lei', 'How old are you? (formal)', 'Quanti anni ha?', [], 'How many years you have?', { en: ['How old is he?', 'How old is she?'] }],
+    ['ho-anni', 'cose', 'My parents are seventy.', "I miei genitori hanno settant'anni.", ['I miei genitori hanno settanta anni.'], 'The my parents have seventy years.', { en: ['My parents are seventy years old.'] }],
+    ['ho-anni', 'io', "I'm almost forty.", "Ho quasi quarant'anni.", ['Ho quasi quaranta anni.'], 'I have almost forty years.', { en: ["I'm nearly forty."] }],
+    ['ho-anni', 'noi', "We're the same age.", 'Abbiamo la stessa età.', [], 'We have the same age.'],
+
+    ['ho-bisogno', 'io', 'I need a coffee.', 'Ho bisogno di un caffè.', ['Mi serve un caffè.'], 'I have need of a coffee.', { note: "<em>Avere bisogno di</em>, to have need of. <em>Mi serve un caffè</em> — a coffee serves me — is right too." }],
+    ['ho-bisogno', 'tu', 'Do you need help? (tu)', 'Hai bisogno di aiuto?', ['Ti serve aiuto?'], 'You have need of help?'],
+    ['ho-bisogno', 'noi', 'We need a new car.', 'Abbiamo bisogno di una macchina nuova.', ['Ci serve una macchina nuova.'], 'We have need of a car new.'],
+    ['ho-bisogno', 'io', 'I feel like a pizza.', 'Ho voglia di una pizza.', ['Ho voglia di pizza.'], 'I have desire of a pizza.', { en: ['I fancy a pizza.'] }],
+    ['ho-bisogno', 'tu', 'Do you feel like going out? (tu)', 'Hai voglia di uscire?', [], 'You have desire of to-go-out?', { en: ['Do you fancy going out?', 'Do you want to go out?'] }],
+    ['ho-bisogno', 'io', "I don't feel like working.", 'Non ho voglia di lavorare.', [], 'Not I have desire of to-work.', { en: ["I don't want to work."] }],
+    ['ho-bisogno', 'lui', 'He needs to sleep.', 'Ha bisogno di dormire.', [], 'He has need of to-sleep.'],
+    ['ho-bisogno', 'io', 'I need you. (tu)', 'Ho bisogno di te.', [], 'I have need of you.'],
+
+    ['fa-caldo', null, "It's hot today.", 'Oggi fa caldo.', ['Fa caldo oggi.'], 'Today makes heat.'],
+    ['fa-caldo', null, "It's cold.", 'Fa freddo.', [], 'Makes cold.'],
+    ['fa-caldo', null, "It's very cold this morning.", 'Stamattina fa molto freddo.', ['Fa molto freddo stamattina.'], 'This-morning makes very cold.'],
+    ['fa-caldo', null, "The weather's nice.", 'Fa bel tempo.', ["C'è bel tempo."], 'Makes fine weather.', { note: "<em>Fa bel tempo</em> — and <em>c'è bel tempo</em>, there's fine weather, is said too.", en: ["It's nice weather.", 'The weather is good.'] }],
+    ['fa-caldo', null, "The weather's bad today.", 'Oggi fa brutto tempo.', ['Fa brutto tempo oggi.', "Oggi c'è brutto tempo.", "C'è brutto tempo oggi."], 'Today makes ugly weather.'],
+    ['fa-caldo', null, 'Is it cold outside?', 'Fa freddo fuori?', ['Fuori fa freddo?'], 'Makes cold outside?'],
+    ['fa-caldo', null, "It's cool this evening.", 'Stasera fa fresco.', ['Fa fresco stasera.'], 'This-evening makes cool.'],
+    ['fa-caldo', null, "It's hot in summer.", "D'estate fa caldo.", ['In estate fa caldo.', "Fa caldo d'estate.", 'Fa caldo in estate.'], 'Of-summer makes heat.'],
+    ['fa-caldo', 'cosa', 'The coffee is hot.', 'Il caffè è caldo.', [], 'The coffee is hot.',
+      { note: "A hot thing <em>is</em> hot: <em>il caffè è caldo</em> — here <em>caldo</em> is an adjective, and agrees: <em>la zuppa è calda</em>. The weather is <em>fa caldo</em>; you, <em>ho caldo</em>.",
+        swap: 'a hot thing <em>is</em> hot, with <em>essere</em>: <em>il caffè è caldo</em>. <em>Fare</em> is for the weather.' }],
+
+    ['faccio-colazione', 'io', 'I have breakfast at seven.', 'Faccio colazione alle sette.', [], 'I make breakfast at-the seven.'],
+    ['faccio-colazione', 'io', 'I have a shower every morning.', 'Faccio la doccia ogni mattina.', ['Faccio una doccia ogni mattina.', 'Ogni mattina faccio la doccia.'], 'I make the shower every morning.', { en: ['I take a shower every morning.', 'I shower every morning.'] }],
+    ['faccio-colazione', 'noi', "We're going for a walk.", 'Facciamo una passeggiata.', [], 'We make a walk.', { en: ['We go for a walk.', "We're taking a walk."] }],
+    ['faccio-colazione', 'tu', 'Are you doing the food shopping? (tu)', 'Fai la spesa?', [], 'You make the shopping?', { note: "<em>La spesa</em> is the food shopping; shopping for clothes and the rest is <em>fare spese</em>.", en: ['Are you doing the shopping?'] }],
+    ['faccio-colazione', 'lei', "She's having a bath.", 'Fa il bagno.', [], 'She makes the bath.', { note: "<em>Fare il bagno</em> is to have a bath — and, at the seaside, to go for a swim.", en: ["She's taking a bath."] }],
+    ['faccio-colazione', 'io', "I'm having a party on Saturday.", 'Faccio una festa sabato.', [], 'I make a party Saturday.', { en: ["I'm throwing a party on Saturday."] }],
+    ['faccio-colazione', 'loro', "They're taking a break.", 'Fanno una pausa.', [], 'They make a pause.', { en: ["They're having a break."] }],
+    ['faccio-colazione', 'tu', 'Do you have breakfast at the café? (tu)', 'Fai colazione al bar?', [], 'You make breakfast at-the bar?', { note: "<em>Il bar</em> is the Italian café: an espresso and a <em>cornetto</em> at the counter." }],
+
+    ['faccio-domanda', 'io', 'Can I ask a question?', 'Posso fare una domanda?', [], 'Can-I make a question?'],
+    ['faccio-domanda', 'tu', 'Are you taking a photo? (tu)', 'Fai una foto?', [], 'You make a photo?'],
+    ['faccio-domanda', 'lui', "He's paying attention.", 'Fa attenzione.', ['Sta attento.'], 'He makes attention.', { note: "<em>Fare attenzione</em> — and <em>stare attento</em>, to stay careful, is right too.", en: ["He's being careful."] }],
+    ['faccio-domanda', 'noi', "We're queuing.", 'Facciamo la fila.', ['Facciamo la coda.'], 'We make the line.', { en: ["We're standing in line.", "We're in the queue."] }],
+    ['faccio-domanda', 'io', "I'm taking a trip to Sicily.", 'Faccio un viaggio in Sicilia.', [], 'I make a trip in Sicily.', { en: ["I'm going on a trip to Sicily."] }],
+    ['faccio-domanda', 'lui', "He's pretending to sleep.", 'Fa finta di dormire.', [], 'He makes pretence of to-sleep.', { en: ["He's pretending to be asleep."] }],
+    ['faccio-domanda', 'lei', 'She takes lots of photos.', 'Fa tante foto.', ['Fa molte foto.'], 'She makes many photos.', { en: ['She takes a lot of photos.', 'She takes many photos.'] }],
+    ['faccio-domanda', 'io', 'Can I ask you a question? (tu)', 'Posso farti una domanda?', ['Ti posso fare una domanda?'], 'Can-I make-you a question?'],
+
+    ['sto-bene', 'tu', 'How are you? (tu)', 'Come stai?', [], 'How you stay?'],
+    ['sto-bene', 'io', "I'm well, thanks.", 'Sto bene, grazie.', [], 'I stay well, thanks.', { en: ["I'm fine, thanks.", "I'm good, thanks."] }],
+    ['sto-bene', 'lei', 'How are you? (formal)', 'Come sta?', [], 'How you stay?', { en: ['How is he?', 'How is she?'] }],
+    ['sto-bene', 'lui', "He isn't well.", 'Non sta bene.', ['Sta male.'], 'Not he stays well.', { en: ["He's not well.", "He's unwell."] }],
+    ['sto-bene', 'noi', "We're all well.", 'Stiamo tutti bene.', [], 'We stay all well.', { en: ["We're all fine."] }],
+    ['sto-bene', 'io', "I'm better today.", 'Oggi sto meglio.', ['Sto meglio oggi.'], 'Today I stay better.', { en: ["I feel better today."] }],
+    ['sto-bene', 'voi', 'How are you all? (voi)', 'Come state?', [], 'How you stay?', { en: ['How are you?'] }],
+    ['sto-bene', 'cose', 'How are your parents? (tu)', 'Come stanno i tuoi genitori?', [], 'How stay the your parents?'],
+    ['sto-bene', 'io', "I'm well, but I'm tired.", 'Sto bene, ma sono stanco.', ['Sto bene, ma sono stanca.'], 'I stay well, but I am tired.',
+      { note: "How you are is <em>stare</em> (<em>sto bene</em>); what you are — tired, happy, Italian — is <em>essere</em> (<em>sono stanco</em>).",
+        swap: 'how you are is <em>stare</em> (<em>sto bene</em>); what you are — tired — is <em>essere</em> (<em>sono stanco</em>).' }],
+
+    ['prendo', 'io', "I'll have a coffee.", 'Prendo un caffè.', [], 'I take a coffee.', { note: "Ordering, the present does for ‘I'll have’: <em>prendo un caffè</em>.", en: ["I'm having a coffee.", 'I have a coffee.'] }],
+    ['prendo', 'tu', 'What are you having? (tu)', 'Cosa prendi?', ['Che cosa prendi?', 'Che prendi?'], 'What you take?', { en: ['What will you have?', "What'll you have?"] }],
+    ['prendo', 'noi', "We're taking the bus.", "Prendiamo l'autobus.", [], 'We take the bus.', { note: "Here English takes too — but a shower you <em>do</em>: <em>faccio la doccia</em>.", en: ['We take the bus.'] }],
+    ['prendo', 'io', "I'm making a decision.", 'Prendo una decisione.', [], 'I take a decision.', { en: ['I make a decision.'] }],
+    ['prendo', 'lei', "She's sunbathing.", 'Prende il sole.', [], 'She takes the sun.', { en: ['She sunbathes.'] }],
+    ['prendo', 'tu', 'Are you having dessert? (tu)', 'Prendi il dolce?', [], 'You take the dessert?'],
+    ['prendo', 'noi', "We'll have two beers.", 'Prendiamo due birre.', [], 'We take two beers.'],
+    ['prendo', 'lui', "He's getting some fresh air.", "Prende un po' d'aria.", ["Prende un po' di aria.", 'Prende aria.'], 'He takes a bit of air.'],
+
+    ['c-e', 'cosa', "There's a problem.", "C'è un problema.", [], 'There is a problem.'],
+    ['c-e', 'cose', 'There are lots of people.', 'Ci sono molte persone.', ['Ci sono tante persone.'], 'There are many people.', { en: ['There are many people.'] }],
+    ['c-e', 'cosa', 'Is there a café near here?', "C'è un bar qui vicino?", [], 'There is a bar here near?'],
+    ['c-e', 'cose', "There aren't any tickets.", 'Non ci sono biglietti.', [], 'Not there are tickets.', { en: ['There are no tickets.'] }],
+    ['c-e', 'cosa', "There's no milk.", "Non c'è latte.", [], 'Not there is milk.', { en: ["There isn't any milk."] }],
+    ['c-e', 'cose', 'Are there any rooms free?', 'Ci sono camere libere?', [], 'There are rooms free?', { en: ['Are there any free rooms?'] }],
+    ['c-e', 'cosa', "It's sunny.", "C'è il sole.", [], 'There is the sun.', { note: "Not every kind of weather takes <em>fare</em>: <em>c'è il sole</em>, <em>c'è vento</em>, <em>c'è nebbia</em>." }],
+    ['c-e', 'cosa', "It's windy.", "C'è vento.", ['Tira vento.'], 'There is wind.'],
+
+    ['ci-vuole', 'cosa', 'It takes an hour.', "Ci vuole un'ora.", [], 'There wants an hour.'],
+    ['ci-vuole', 'cose', 'It takes two hours.', 'Ci vogliono due ore.', [], 'There want two hours.', { note: "More than one hour: <em>ci vogliono</em> — the verb agrees with the time." }],
+    ['ci-vuole', 'cosa', 'How long does it take?', 'Quanto ci vuole?', ['Quanto tempo ci vuole?'], 'How-much there wants?'],
+    ['ci-vuole', 'io', 'It takes me ten minutes.', 'Ci metto dieci minuti.', [], 'There I put ten minutes.',
+      { note: "The time <em>you</em> take is <em>metterci</em>, with you as the subject: <em>ci metto</em>, <em>ci metti</em>. <em>Ci vuole</em> is the time it takes anyone.",
+        swap: 'the time <em>you</em> take is <em>metterci</em>: <em>ci metto</em>, ‘I put there’.' }],
+    ['ci-vuole', 'tu', 'How long does it take you? (tu)', 'Quanto ci metti?', ['Quanto tempo ci metti?'], 'How-much there you-put?',
+      { swap: 'the time <em>you</em> take is <em>metterci</em>: <em>ci metti</em>, ‘you put there’.' }],
+    ['ci-vuole', 'cose', 'It takes three days.', 'Ci vogliono tre giorni.', [], 'There want three days.'],
+    ['ci-vuole', 'cosa', 'It takes patience.', 'Ci vuole pazienza.', [], 'There wants patience.'],
+
+    ['mi-chiamo', 'io', 'My name is Paolo.', 'Mi chiamo Paolo.', ['Il mio nome è Paolo.'], 'Myself I call Paolo.', { en: ["I'm Paolo.", "I'm called Paolo."] }],
+    ['mi-chiamo', 'tu', "What's your name? (tu)", 'Come ti chiami?', [], 'How yourself you call?'],
+    ['mi-chiamo', 'lei', "What's your name? (formal)", 'Come si chiama?', [], 'How yourself you call?', { en: ["What's his name?", "What's her name?"] }],
+    ['mi-chiamo', 'lei', 'Her name is Giulia.', 'Si chiama Giulia.', [], 'Herself she calls Giulia.', { en: ["She's called Giulia."] }],
+    ['mi-chiamo', 'cosa', "What's the dog called?", 'Come si chiama il cane?', [], 'How itself calls the dog?', { en: ["What's the dog's name?"] }],
+    ['mi-chiamo', 'loro', 'Their names are Marco and Luca.', 'Si chiamano Marco e Luca.', [], 'Themselves they call Marco and Luca.', { en: ["They're called Marco and Luca."] }],
+    ['mi-chiamo', 'tu', "What's your surname? (tu)", 'Come ti chiami di cognome?', [], 'How yourself you call of surname?']
+  ];
+  // Mi serve, ti serve: alternatives where the thing is the subject take no subject pronoun (never "Io mi serve")
+  const sidiceAccepted = (person, it, alts) => [...new Set([...sentenceAccepted(person, it, alts.filter(a => !/^(Mi|Ti|Ci|Vi|Gli|Le) /.test(a))), ...alts])].filter(s => s !== it);
+  const SIDICE_ITEMS = SIDICE_DATA.map(([level, person, en, it, itAlts, literal, x = {}]) => {
+    const key = sentenceKey(it), topic = SIDICE_TOPICS[level], group = SIDICE_THEME_DEFS.find(d => d[0] === level)[1];
+    return { noun: key, display: it, it, en, level, group, type: 'sidice', person, natural: null, literal,
+             note: `${x.note || topic.note}<br><span class="literal-label">Word for word</span> <em>${literal}</em>`,
+             swapRule: x.swap || topic.swap, swapKeys: topic.keys || null,
+             phrase: { key, it, en, itAlts: sidiceAccepted(person, it, itAlts), enAlts: x.en || [], reg: 'neutral' } };
+  });
+  const SIDICE_THEMES = SIDICE_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: SIDICE_ITEMS.filter(n => n.level === key).map(n => n.noun) }));
+  const SIDICE_ORDER = SIDICE_ITEMS.map(n => n.noun);
+  const SIDICE_TABLE = [   // Le regole: what English says, the verb Italian uses, examples
+    ['be hungry, thirsty, hot, cold', 'avere', 'ho fame · ho sete · ho caldo · ho freddo'], ['be right, wrong, afraid, in a hurry', 'avere', 'ho ragione · ho torto · ho paura · ho fretta'],
+    ['be thirty', 'avere', "ho trent'anni · quanti anni hai?"], ['need, feel like', 'avere', 'ho bisogno di · ho voglia di'],
+    ['be (the weather)', 'fare', 'fa caldo · fa freddo · fa bel tempo'], ['have, take, go for', 'fare', 'faccio colazione · faccio la doccia · faccio una passeggiata'],
+    ['ask, take a photo, pay attention', 'fare', 'faccio una domanda · faccio una foto · faccio attenzione'],
+    ['be (how you are)', 'stare', 'come stai? · sto bene'], ['have, take, make (a decision)', 'prendere', 'prendo un caffè · prendo il treno · prendo una decisione'],
+    ['there is, there are', 'esserci', "c'è · ci sono"], ['it takes (time)', 'volerci', "ci vuole un'ora · ci vogliono due ore"], ['my name is', 'chiamarsi', 'mi chiamo · come ti chiami?']];
+
   // The fusion table, for the side panel: rows the article, columns di · a · da · in · su
   const PREP_TABLE = [['il', ['del', 'al', 'dal', 'nel', 'sul']], ['lo', ['dello', 'allo', 'dallo', 'nello', 'sullo']], ["l'", ["dell'", "all'", "dall'", "nell'", "sull'"]],
     ['la', ['della', 'alla', 'dalla', 'nella', 'sulla']], ['i', ['dei', 'ai', 'dai', 'nei', 'sui']], ['gli', ['degli', 'agli', 'dagli', 'negli', 'sugli']], ['le', ['delle', 'alle', 'dalle', 'nelle', 'sulle']]];
@@ -14425,6 +14603,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       else add(`The words are right — the order isn't. Italian says ${em(w.join(' ').replace(/' /g, "'"))}`);
     }
     let anchio = false;   // anch'io for anche a me: said once, not also as a spelling slip
+    let swapSaid = false;   // Si dice così's rule: once, whether for the verb or for its little word
+    // ...and when it explains the slip, it's the only word-by-word line: in ho freddo, freddo is a noun, not an adjective to agree
+    const isSwap = (a, b, j) => !!card.swapRule && ((a.kind === 'verb' && b.kind === 'verb' && a.key !== b.key) || !!(card.swapKeys && card.swapKeys.includes(tn[j])));
+    const swapAny = !!card.swapRule && runs.some(({ ins, del }) => ins.slice(0, del.length).some((i, k) => isSwap(gInfo[i], tInfo[del[k]], del[k])));
     if (like) {
       const tj = tn.join(' '), gj = gn.join(' ');   // accents are already gone: sì reads si
       if (/\banche a me\b/.test(tj) && /\banch' ?io\b|\banche io\b/.test(gj)) {
@@ -14447,6 +14629,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const pairs = Math.min(ins.length, del.length);
       for (let k = 0; k < pairs; k++) {
         const i = ins[k], j = del[k], a = gInfo[i], b = tInfo[j], right = em(w[j].replace(/[.?!,]$/, '').toLowerCase()), wrong = em(g[i].replace(/[.?!,]$/, '').toLowerCase());
+        // Si dice così: English's verb where Italian uses another (sono for ho, è for fa), or the topic's own little word (c', ci, mi) swapped
+        if (isSwap(a, b, j)) {
+          if (!swapSaid) add(`${right}, not ${wrong}: ${card.swapRule}`);
+          swapSaid = true; continue;
+        }
+        if (swapAny) continue;
         if (/'$/.test(gn[i]) && gn[i].slice(0, -1) === tn[j]) {   // del'pane: an apostrophe Italian doesn't have
           add(`${right}, not ${wrong}: no apostrophe here — it stands for a dropped vowel, and only before another vowel: ${tn[j] === 'un' ? `${em("un'amica")}, but ${em('un amico')}` : `${em("dell'amico")}, but ${em('del pane')}`}.`, tn[j] === 'un' ? 'articolo' : 'prep-art');
           continue;
@@ -14550,6 +14738,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         else if (tInfo[j].kind === 'art' && tn[j + 1] === 'loro')
           add(`Don't drop the article: ${em(w.slice(j, j + 3).join(' ').replace(/[.?!,]$/, '').toLowerCase())} — ${em('loro')} always takes it, even for family (${em('il loro padre')}).`, 'possessivi');
         else if (card.rule && sentPrepOf(tn[j])) add(`Missing ${em(w[j].replace(/[.?!,]$/, '').toLowerCase())}: ${card.rule}`);
+        else if (card.swapRule && card.swapKeys && card.swapKeys.includes(tn[j]) && !swapSaid) { add(`Missing ${em(w[j].replace(/[.?!,]$/, '').toLowerCase())}: ${card.swapRule}`); swapSaid = true; }
         else if (tn[j] === 'non') add(`${em('non')}, right before the verb, makes it negative.`);
         else if (like && (tn[j] === 'a' || (own(SENT_JOIN, tn[j]) && SENT_JOIN[tn[j]][0] === 'a'))) {
           let k = j + 1;
@@ -14643,6 +14832,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const possEn = POSS_ITEMS.flatMap(n => [n.en, ...(n.pl ? [n.pl.en] : [])]);
     if (new Set(POSS_ITEMS.map(n => n.noun)).size !== POSS_ITEMS.length) console.warn('[possessives] two cards share a key');
     if (new Set(possEn).size !== possEn.length) console.warn('[possessives] an English prompt twice:', possEn.filter((x, i) => possEn.indexOf(x) !== i));
+    // Si dice così: no card, and no English prompt, twice; each topic has its note and its Why line
+    check('sidice', SIDICE_ITEMS, SIDICE_THEMES, SIDICE_ORDER);
+    if (new Set(SIDICE_ITEMS.map(n => n.noun)).size !== SIDICE_ITEMS.length) console.warn('[sidice] two cards share a key');
+    const sdEn = SIDICE_ITEMS.map(n => n.en);
+    if (new Set(sdEn).size !== sdEn.length) console.warn('[sidice] an English prompt twice:', sdEn.filter((x, i) => sdEn.indexOf(x) !== i));
+    const sdBare = SIDICE_THEME_DEFS.filter(([k]) => !SIDICE_TOPICS[k] || !SIDICE_TOPICS[k].note || !SIDICE_TOPICS[k].swap).map(([k]) => k);
+    if (sdBare.length) console.warn('[sidice] topics without a note or a Why line:', sdBare);
     // Every word of every sentence is in the deck (or a small word), and the keys are unique
     for (const n of SENTENCE_ITEMS) {
       const unknown = sentenceSegments(n.it).filter(sg => sg.unknown).map(sg => sg.text);
@@ -14829,6 +15025,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       statsKeys: { 'en-it': 'preposizioni-stats-v1', 'it-en': 'preposizioni-stats-iten-v1', listen: 'preposizioni-stats-listen-v1' }, statsFormat: 'noun',
       assocKey: 'preposizioni-assoc-v1'
     },
+    // Dec 2026: where Italian uses another verb than English — ho fame, fa caldo, sto bene. A map section like Pronomi
+    sidice: {
+      kind: 'phrase', sentences: true, panel: 'sidice', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: SIDICE_GROUPS,
+      switchLabel: 'Si dice così', title: 'Si dice così', subtitle: 'Il Mazzo · Avere, fare, stare',
+      setupTitle: 'Choose your phrases',
+      setupSub: "Where English and Italian pick a different verb: <em>I'm hungry</em> is <em>ho fame</em>, I have hunger; <em>it's hot</em> is <em>fa caldo</em>, it makes heat. Each card gives the natural English; write the Italian. The word for word shows after you answer, and <em>Why</em> explains any slip.",
+      itemWord: 'phrase', itemWords: 'phrases',
+      items: SIDICE_ITEMS, themes: SIDICE_THEMES, frequency: SIDICE_ORDER,
+      statsKeys: { 'en-it': 'sidice-stats-v1', 'it-en': 'sidice-stats-iten-v1', listen: 'sidice-stats-listen-v1' }, statsFormat: 'noun',
+      assocKey: 'sidice-assoc-v1'
+    },
     phrases: {
       kind: 'phrase', panel: 'phrases', doneWord: 'phrases', chipOrder: 'frequency',
       switchLabel: 'Frasi', title: 'Frasi', subtitle: 'Il Mazzo · Frasi di Tutti i Giorni',
@@ -14894,6 +15101,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     possessives: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     pronomi: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     prepositions: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
+    sidice: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     phrases: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     sentences: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     dialoghi: { selected: new Set(), capValue: '', capMode: 'random', direction: 'listen' },
@@ -14909,19 +15117,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const FAMILIES = [   // Nov 2026: words, grammar, and putting them to use — as Il mio italiano counts them
     { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'verbs', 'irregular', 'avverbi', 'numeri'],
       groups: [{ name: 'Nomi e aggettivi', sections: ['nouns', 'adjectives'] }, { name: 'Verbi', sections: ['verbs', 'irregular'] }, { name: 'Altre parole', sections: ['avverbi', 'numeri'] }] },
-    { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'pronomi', 'prepositions', 'mipiace'] },
+    { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'pronomi', 'prepositions', 'mipiace', 'sidice'] },
     { key: 'frasi', name: 'Frasi e dialoghi', short: 'Frasi', en: 'sentences & dialogues', color: 'var(--gold)', sections: ['phrases', 'sentences', 'dialoghi'] },
     { key: 'racconti', name: 'Racconti', en: 'stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
   ];
   const SECTION_DESC = {   // the header's menus (Nov 2026): a line under each section's name
     nouns: 'Nouns, with their articles', adjectives: 'Gender and number', numeri: 'Counting, from zero to a million', avverbi: 'The little words: adverbs, linking words',
     possessives: 'Mio, tuo, suo — with their articles', pronomi: 'Me, him, there, some — lo, gli, ci, ne', prepositions: 'Di, a, da, in — and with the article',
-    verbs: 'Regular verbs: -are, -ere, -ire', irregular: 'Essere, avere, fare, andare…', mipiace: 'Mi piace, mi manca, mi serve…',
+    verbs: 'Regular verbs: -are, -ere, -ire', irregular: 'Essere, avere, fare, andare…', mipiace: 'Mi piace, mi manca, mi serve…', sidice: 'Ho fame, fa caldo — not the English verb',
     phrases: 'Everyday phrases', sentences: 'Put whole sentences together', dialoghi: 'Scenes from daily life', racconti: "Short stories — tap the words you don't know",
   };
   const NAV_LABEL = { verbs: 'Verbi regolari', irregular: 'Verbi irregolari', mipiace: 'Al contrario' };   // the menus' and the section pill's names
   const SECTION_SHORT = { nouns: 'Sostantivi', verbs: 'Verbi regolari', irregular: 'Verbi irregolari', mipiace: 'Al contrario', adjectives: 'Aggettivi', numeri: 'Numeri',
-                          avverbi: 'Avverbi', possessives: 'Possessivi', pronomi: 'Pronomi', prepositions: 'Preposizioni', phrases: 'Frasi', sentences: 'Scrittura', racconti: 'Racconti' };
+                          avverbi: 'Avverbi', possessives: 'Possessivi', pronomi: 'Pronomi', prepositions: 'Preposizioni', sidice: 'Si dice così', phrases: 'Frasi', sentences: 'Scrittura', racconti: 'Racconti' };
   const familyOf = s => FAMILIES.find(f => f.sections.includes(s));
   const navLabel = s => NAV_LABEL[s] || SUBJECTS[s].switchLabel;
   // A family's menu (Nov 2026): its sections, under small headings where it has them — the one you're on with the green dot
@@ -14984,7 +15192,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== Ripasso del giorno =====
   const RIPASSO_DIR_KEY = 'mazzo-ripasso-dir';
   const REVIEW_START = 30;   // cards in play at the start; Deck size reaches the rest
-  const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', adjectives: 'adjective', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', phrases: 'phrase', sentences: 'sentence', story: 'story word' };
+  const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', adjectives: 'adjective', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', sidice: 'expression', phrases: 'phrase', sentences: 'sentence', story: 'story word' };
   let ripassoDir = 'en-it';
   try { const d = localStorage.getItem(RIPASSO_DIR_KEY); if (DIR_LABELS[d]) ripassoDir = d; } catch (e) { /* default */ }
 
@@ -15293,6 +15501,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     possessives: 'Add whole groups below to your hand.',
     pronomi: 'Add whole groups below to your hand.',
     prepositions: 'Add whole groups below to your hand.',
+    sidice: 'Add whole groups below to your hand.',
     phrases: 'Add whole groups below to your hand.',
     sentences: 'Add whole groups of sentences below to your hand.'
   };
@@ -15880,6 +16089,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="endings-note"><div class="en-label">«A» in Italian</div><p><em>Telefonare, rispondere, chiedere, dire</em> take <em>gli, le</em>: <em>le telefono</em>, I'm phoning her.</p></div>
         <div class="endings-note"><div class="en-label">Ci and ne</div><p><em>Ci</em>, there: <em>ci vado domani</em>. <em>Ne</em>, of it, of them, some: <em>ne voglio due</em>, I want two.</p></div>
       </aside>`,
+    sidice: () => `
+      <aside class="endings phrases-panel" aria-label="Where Italian uses another verb">
+        <h3 class="endings-title">Si dice così</h3>
+        <div class="endings-sub">not the verb English uses</div>
+        <div class="endings-note mp-verb-table">
+          <div class="en-label">English says · Italian uses</div>
+          ${SIDICE_TABLE.map(([en, verb, eg]) => `
+          <div class="mpv-row"><span class="mpv-en">${en}</span> → <span class="mpv-it">${verb}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('')}
+        </div>
+        <div class="endings-note"><div class="en-label">Three kinds of hot</div><p>The weather <em>does</em> it: <em>fa caldo</em>. You <em>have</em> it: <em>ho caldo</em>. A thing <em>is</em> it: <em>il caffè è caldo</em>. Cold works the same way.</p></div>
+        <div class="endings-note"><div class="en-label">Stare or essere</div><p>How you are is <em>stare</em>: <em>sto bene</em>. What you are — tired, Italian, thirty — is <em>essere</em> or, for age, <em>avere</em>: <em>sono stanco</em>, <em>ho trent'anni</em>.</p></div>
+        <div class="endings-note"><div class="en-label">Fare or prendere</div><p>An activity you <em>do</em>: <em>faccio colazione</em>, <em>faccio la doccia</em>. A thing you <em>take</em> or order: <em>prendo un caffè</em>, <em>prendo il treno</em>.</p></div>
+        <div class="endings-note"><div class="en-label">Ci</div><p>‘There’: <em>c'è</em>, <em>ci sono</em>, there is, there are — and <em>ci vuole un'ora</em>, it takes an hour, ‘there wants an hour’.</p></div>
+      </aside>`,
     possessives: () => `
       <aside class="endings prep-panel poss-panel" aria-label="Possessives">
         <h3 class="endings-title">I possessivi</h3>
@@ -16046,7 +16269,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </aside>
       `
   };
-  const CHART_TITLES = { numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', phrases: 'In pratica', mipiace: 'Come piacere' };
+  const CHART_TITLES = { numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
   // The chart for the card on screen (in Ripasso, the card's own section)
   document.getElementById('rules-btn').addEventListener('click', openRules);
   function chartKey() {
@@ -16346,6 +16569,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const [ty, label] of [['4', 'In -o, -a, -i, -e'], ['2', 'In -e, -i'], ['inv', 'Invariabili']]) add('Aggettivi', label, 'adjectives', S.adjectives.items.filter(n => n.adj && n.adj.type === ty).map(n => n.noun));
     for (const th of S.possessives.themes) add('Possessivi', th.label, 'possessives', th.nouns);
     for (const th of S.pronomi.themes) add('Pronomi', th.label, 'pronomi', th.nouns);
+    for (const th of S.sidice.themes) add('Si dice così', th.label, 'sidice', th.nouns);
     for (const [g, label] of PREP_GROUPS) add('Preposizioni', label, 'prepositions', S.prepositions.themes.filter(th => th.group === g).flatMap(th => th.nouns));
     for (const th of S.numeri.themes) add('Numeri', th.label, 'numeri', th.nouns);
     return list.map(pt => {
@@ -16361,7 +16585,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const n of [...SUBJECTS.verbs.items, ...SUBJECTS.irregular.items]) [n.noun, ...Object.values(n.verb.conj)].forEach(f => add(f, n.noun));
     for (const w of Object.keys(IT_NUMBER_WORDS)) add(w, w);
     const used = new Set();
-    for (const subj of ['phrases', 'sentences', 'dialoghi', 'mipiace', 'possessives', 'pronomi', 'prepositions']) {
+    for (const subj of ['phrases', 'sentences', 'dialoghi', 'mipiace', 'possessives', 'pronomi', 'prepositions', 'sidice']) {
       for (const n of SUBJECTS[subj].items) {
         if (!IT_DIRS.some(d => read(subj, d).known(n.noun))) continue;
         for (const tok of String(n.it).toLowerCase().split(/[^a-zàèéìòù]+/)) { const ids = index.get(tok); if (ids) ids.forEach(id => used.add(id)); }
@@ -18650,7 +18874,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T12:25Z';
+  const BUILD = '2026-12-01T13:08Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

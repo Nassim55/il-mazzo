@@ -6,7 +6,7 @@ const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'pronomi' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,pronomi,prepositions,mipiace' && d.getElementById('app-title').textContent === 'Pronomi',
+ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,pronomi,prepositions,mipiace,sidice' && d.getElementById('app-title').textContent === 'Pronomi',
    'a section of its own in Grammatica, after Possessivi');
 
 // ---- The cards ----

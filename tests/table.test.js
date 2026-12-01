@@ -18,7 +18,7 @@ ok(pill().textContent.trim() === 'Sostantivi' && pill().querySelector('.pill-dot
    'at rest, one pill: Sostantivi with its green dot — the families tucked away, and no coloured dots');
 ok(fams.join('|') === 'Parole|Grammatica|Frasi e dialoghi|Racconti' && names('parole').join('|') === 'Sostantivi|Aggettivi|Verbi regolari|Verbi irregolari|Avverbi e congiunzioni|Numeri'
    && [...d.querySelectorAll('#family-list-parole .family-group-name')].map(x => x.textContent).join('|') === 'Nomi e aggettivi|Verbi|Altre parole'
-   && names('grammatica').join('|') === 'Possessivi|Pronomi|Preposizioni|Al contrario' && names('frasi').join('|') === 'Frasi|Scrittura|Dialoghi'
+   && names('grammatica').join('|') === 'Possessivi|Pronomi|Preposizioni|Al contrario|Si dice così' && names('frasi').join('|') === 'Frasi|Scrittura|Dialoghi'
    && !!d.querySelector('.family-go[data-go="racconti"]') && !d.getElementById('family-list-racconti'),
    'four families: Parole (in three groups, the verbs among them), Grammatica, Frasi e dialoghi — and Racconti, a family of one with no menu');
 pill().click();
