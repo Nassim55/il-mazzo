@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+fpaB06+qkg0QyPlXpfjAe2Mtza9H5szcJDgefCxeoU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oCTb8KGDc0Btt5KqMyvxiws04nbly2E1oKXs6rF/EfI=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2043,6 +2043,14 @@
   .card .feedback .feedback-note { max-width: 34em; margin: 16px auto 0; padding: 14px 0 0; border: 0; border-top: 1px solid rgba(28, 22, 17, 0.12); background: none;
     font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.6; letter-spacing: 0; text-transform: none; color: var(--ink-soft); text-align: center; }
   .card .feedback .assoc { display: flex; flex-wrap: wrap; justify-content: center; margin: 12px 0 0; padding: 0; border: 0; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
+  .card .feedback .assoc:empty { display: none; }
+  /* A saved association (Dec 2026): a gold box right under the answer, so it stands out from the note */
+  .card .feedback .assoc-hook { align-items: baseline; gap: 2px 12px; width: fit-content; max-width: 100%; margin: 12px auto 4px; padding: 9px 22px 11px;
+    background: rgba(176, 133, 64, 0.13); border: 1px solid rgba(176, 133, 64, 0.4); border-radius: 6px; }
+  .card .feedback .assoc-hook:has(.assoc-edit-row) { width: 100%; }
+  .card .feedback .assoc-hook .assoc-label { flex-basis: 100%; color: var(--gold); }
+  .card .feedback .assoc-hook .assoc-text { font-size: 25px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
+  .card .feedback .assoc-hook .assoc-action { font-size: 11.5px; }
   .card .feedback .retype-hint { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }   /* read out; shown as the card's footer */
   .card .feedback .said-aloud { font-size: 10.5px; color: var(--ink-soft); }
   /* Participi: the pattern behind a card (Dec 2026) — its name, why, and four examples with the helper + participle in bold */
@@ -2137,7 +2145,9 @@
     .container[data-view="game"] .stats { margin-left: auto; width: auto; flex: none; }
     .container[data-view="game"] .title { white-space: nowrap; }
     .container[data-round="1"][data-view="game"] .round-menu-btn { flex: none; }
-    .container.kb-open[data-view="game"] .card .feedback-note, .container.kb-open[data-view="game"] .card .assoc { display: none; }
+    .container.kb-open[data-view="game"] .card .feedback-note, .container.kb-open[data-view="game"] .card .assoc-foot { display: none; }
+    .container.kb-open[data-view="game"] .card .assoc-hook { margin-top: 6px; padding: 5px 14px 7px; }   /* a saved association stays, smaller */
+    .container.kb-open[data-view="game"] .card .assoc-hook .assoc-text { font-size: 19px; }
     .container[data-view="game"] .title { font-size: 26px; }
     .container[data-view="game"] .subtitle, .container[data-view="game"] .stat-label { display: none; }
     .container[data-view="game"] .stats { gap: 12px; align-items: center; }
@@ -18508,7 +18518,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T19:19Z';
+  const BUILD = '2026-12-01T19:51Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -18680,7 +18690,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const meaning = direction === 'listen' ? `<span class="fb-meaning">${escapeHTML(card.english)}</span>` : '';
     const note = exampleHTML(card) + (card.note ? `<div class="feedback-note">${card.note}</div>` : '');
     fb.className = 'feedback gira';
-    fb.innerHTML = `<div class="feedback-body"><strong class="gira-answer">${shown}</strong>${pron}${cue}${speakBtnHTML()}${meaning}${note}</div>`;
+    fb.innerHTML = `<div class="feedback-body"><strong class="gira-answer">${shown}</strong>${pron}${cue}${speakBtnHTML()}${assocHookHTML()}${meaning}${note}<div class="assoc assoc-foot" id="assoc-foot"></div></div>`;
+    renderAssociation(card);
     wireSpeakBtn(card);
     if (audioPrefs.auto) speakCard(card);
     document.getElementById('gira-turn').hidden = true;
@@ -19684,7 +19695,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // Teaching notes now show on every answer, right or wrong, so the history
     // behind a word isn't missed when it keeps being answered correctly
     const noteHTML = numeriPartsHTML(card) + exampleHTML(card) + (card.note ? `<div class="feedback-note">${card.note}</div>` : '');
-    const assocHTML = `<div class="assoc" id="assoc"></div>`;
+    const assocHTML = `<div class="assoc assoc-foot" id="assoc-foot"></div>`;   // + Add, at the foot
+    const hookHTML = assocHookHTML();   // a saved association, right under the answer
     // In listening mode the meaning is new information, so show it with the answer
     const meaningHTML = direction === 'listen' ? `<span class="fb-meaning">${escapeHTML(card.english)}</span>` : '';
 
@@ -19697,7 +19709,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const pronHTML = isVerbSubject() ? ` <span class="pron">${card.pron}</span>` : '';
       // Adjectives keep their own "Bravo" and echo the form you typed (piccolo or piccola)
       const shown = isAdjSubject() && !itToEn ? result.match : (itToEn ? card.english : card.italian);
-      fb.innerHTML = `<div class="feedback-body">${isAdjSubject() ? '✓ Bravo' : '✓ Corretto'}<span class="fb-dash"> — </span><strong>${shown}</strong>${pronHTML}${speakBtnHTML()}${meaningHTML}${noteHTML}${assocHTML}</div>`;
+      fb.innerHTML = `<div class="feedback-body">${isAdjSubject() ? '✓ Bravo' : '✓ Corretto'}<span class="fb-dash"> — </span><strong>${shown}</strong>${pronHTML}${speakBtnHTML()}${hookHTML}${meaningHTML}${noteHTML}${assocHTML}</div>`;
     } else {
       streak = 0;
       fb.className = 'feedback incorrect';
@@ -19737,7 +19749,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ? `<button type="button" class="ghost override-btn" id="override-btn">✓ I was right — count it</button>`
         : '';
       const wroteHTML = !skipped && raw.trim() && !(SUBJECTS[subject].sentences && !itToEn) ? `<div class="fb-wrote">you wrote <s>${escapeHTML(raw.trim())}</s></div>` : '';
-      fb.innerHTML = `<div class="feedback-body">${main}${speakBtnHTML()}${meaningHTML}${wroteHTML}${overrideHTML}${whyHTML}${noteHTML}${assocHTML}</div>`;
+      fb.innerHTML = `<div class="feedback-body">${main}${speakBtnHTML()}${hookHTML}${meaningHTML}${wroteHTML}${overrideHTML}${whyHTML}${noteHTML}${assocHTML}</div>`;
       if (showOverride) {
         document.getElementById('override-btn').addEventListener('click', () => acceptOverride(card, prevStreak));
       }
@@ -19765,11 +19777,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== Association display & inline editor (inside the feedback box) =====
   let assocCard = null;
 
+  // A saved association sits right under the answer, in its own box (Dec 2026, Nassim: it should stand out);
+  // with none, '+ Add a word association' waits at the foot, and the new one moves up once saved
+  function assocHookHTML() { return `<div class="assoc assoc-hook" id="assoc"></div>`; }
   function renderAssociation(card, editing = false) {
-    const box = document.getElementById('assoc');
-    if (!box) return;
+    const hook = document.getElementById('assoc'), foot = document.getElementById('assoc-foot');
+    if (!hook) return;
     assocCard = card;
     const text = associations[card.noun] || '';
+    const box = text || !foot ? hook : foot;
+    const other = box === hook ? foot : hook;
+    if (other) other.innerHTML = '';
     if (editing) {
       box.innerHTML = `
         <span class="assoc-label">Associazione</span>
@@ -19833,7 +19851,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     fb.className = 'feedback correct';
     const noteHTML = numeriPartsHTML(card) + exampleHTML(card) + (card.note ? `<div class="feedback-note">${card.note}</div>` : '');
     const pronHTML = isVerbSubject() ? ` <span class="pron">${card.pron}</span>` : '';
-    fb.innerHTML = `<div class="feedback-body">✓ Counted as correct — <strong>${card.english}</strong>${pronHTML}${speakBtnHTML()}${noteHTML}<div class="assoc" id="assoc"></div></div>`;
+    fb.innerHTML = `<div class="feedback-body">✓ Counted as correct — <strong>${card.english}</strong>${pronHTML}${speakBtnHTML()}${assocHookHTML()}${noteHTML}<div class="assoc assoc-foot" id="assoc-foot"></div></div>`;
     renderAssociation(card);
     wireSpeakBtn(card);
     endRetype();
