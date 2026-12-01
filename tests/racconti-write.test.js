@@ -92,6 +92,9 @@ const of1 = prova().paras[1].of;
 ok(of1 > 2 && status() === `1 of ${of1} sentences right` && prova().paras[1].ok === 0 && !d.querySelector('[data-rcw-mine]')
    && !d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →',
    'only the first sentence written: the rest missed, nothing to type again, Avanti — and no “mine was right” for a sentence not written at all');
+ok(d.querySelectorAll('.rcw-marked .rcw-s.is-none').length === 1 && d.querySelectorAll('.rcw-s.is-none .rcw-miss').length === of1 - 1
+   && d.querySelectorAll('.rcw-marked .rcw-s.is-right').length === 1,
+   'the sentences not written gathered in one card, after the one you wrote');
 go();
 
 // A slip: explained, with its pattern; the missed sentence typed again
@@ -112,6 +115,11 @@ type('Sono le sette di mattina e sono già sveglio. Apro la finestra. Il cielo �
 ok(/<s class="rcw-wrong">ci<\/s> <mark class="rcw-miss">c’<\/mark>è il sole/.test(d.querySelector('.rcw-marked').innerHTML)
    && /<s class="rcw-wrong">È<\/s> <mark class="rcw-miss">Fa<\/mark> caldo/.test(d.querySelector('.rcw-marked').innerHTML),
    'your Italian, marked: ~~ci~~ c’è il sole (the c’ joined to its è, no gap) · ~~È~~ Fa caldo');
+const cards = [...d.querySelectorAll('.rcw-marked > .rcw-s')], wrong = cards.filter(c => c.classList.contains('is-wrong'));
+ok(wrong.length === 2 && wrong.every(c => c.querySelector('[data-rcw-mine]') && c.querySelector('.rcw-why li'))
+   && /ci c’è il sole/.test(wrong[0].querySelector('.rcw-s-it').textContent) && !/caldo/.test(wrong[0].textContent) && /Fa caldo/.test(wrong[1].querySelector('.rcw-s-it').textContent)
+   && cards.some(c => c.classList.contains('is-right')) && cards.map(c => c.className).join() !== wrong.map(c => c.className).join(),
+   'sentence by sentence: a card for each wrong one, its “mine was right” and its whys inside it; the right ones between them');
 const tagText = [...d.querySelectorAll('.rcw-why .rcw-tag')].map(t => t.textContent);
 ok(tagText.some(t => /C’è \/ ci sono · first time/.test(t)) && tagText.some(t => /Il tempo con fare · first time/.test(t)), `each slip's pattern tagged: ${tagText.join(' | ')}`);
 const pats = store('mazzo-patterns-v1');

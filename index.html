@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5Z0UgG02C0Eu5WNPxejx7F4eL9VYtjRxbDFkfC+uMiw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ni1pufWS6WZ2BeyIHqpAJADrn1Yo9NjDR+U7yREMwew=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2996,7 +2996,7 @@
   .rcw-bar span { display: block; height: 3px; background: var(--olive); }
   .rcw-in { width: min(720px, 100%); box-sizing: border-box; margin: 0 auto; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
   .rcw-in > * { flex-shrink: 0; }   /* nothing squashed: only the list of whys scrolls when it's long */
-  .rcw-in > .rcw-why { flex-shrink: 1; min-height: 64px; overflow-y: auto; }
+  .rcw-in > .rcw-marked { flex-shrink: 1; min-height: 72px; overflow-y: auto; }
   .rcw-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
   .rcw-lab { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
   .rcw-lab.is-bad { color: var(--terracotta); }
@@ -3009,16 +3009,35 @@
   .rcw-input.retype-miss { animation: retype-shake 0.3s ease; border-color: var(--terracotta); }
   .rcw-go { width: auto; min-height: 52px; padding: 0 24px; flex: none; }
   .rcw-next { justify-content: flex-end; }
-  .rcw-marked { margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 21px; line-height: 1.55; color: var(--ink); }
+  /* the checked paragraph, sentence by sentence (Dec 2026, Nassim: it read as a wall of text): a card for each sentence
+     you got wrong, its whys inside it; the right ones quiet between them; the ones not written gathered in one card */
+  .rcw-marked { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+  .rcw-s { position: relative; padding-left: 20px; }
+  .rcw-s-it { margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 21px; line-height: 1.45; color: var(--ink); }
+  .rcw-s.is-right .rcw-s-it { font-size: 18.5px; color: #74665a; }
+  .rcw-s-mark { position: absolute; left: 1px; top: 3px; font-size: 13px; color: var(--olive); }
+  .rcw-s.is-wrong, .rcw-s.is-none { padding: 12px 14px 13px 20px; background: #fffaf0; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.1); }
+  .rcw-s.is-wrong::before, .rcw-s.is-none::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 8px 0 0 8px; background: var(--terracotta); }
+  .rcw-s.is-none::before { background: var(--gold); }
+  .rcw-s-lab { display: block; margin-bottom: 3px; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #6b4e18; }
+  .rcw-s-head { display: flex; align-items: flex-start; gap: 12px; }
+  .rcw-s-head .rcw-s-it { flex: 1; min-width: 0; }
+  .rcw-s-head .rcw-mine { margin: 3px 0 0; vertical-align: 0; }
+  .rcw-s .rcw-why { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(28, 22, 17, 0.08); }
+  .rcw-s.is-tip .rcw-why { margin-top: 6px; padding-top: 0; border-top: 0; }
+  .rcw-good { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-left: 20px; }
+  .rcw-good .rcw-lab { margin-right: 2px; }
+  button.rcw-tag { font-family: 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+  @media (hover: hover) { button.rcw-tag.t-good:hover { background: rgba(90, 107, 58, 0.1); } }
   .rcw-wrong { color: var(--terracotta); text-decoration-thickness: 1.5px; }
   .rcw-miss { background: rgba(90, 107, 58, 0.18); color: #4c5b30; font-weight: 600; padding: 0 3px; border-radius: 2px; }
-  .rcw-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .rcw-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
   .rcw-why li { padding-left: 22px; position: relative; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
   .rcw-why li::before { content: '→'; position: absolute; left: 0; color: var(--gold); }
   .rcw-why li.is-tip::before { content: '◦'; }
   .rcw-why em, .rcw-txt em { font-family: 'Cormorant Garamond', serif; font-size: 1.15em; color: var(--ink); }
   .rcw-why em.why-hit { font-weight: 600; color: var(--olive); background: rgba(107, 124, 63, 0.14); padding: 0 3px; border-radius: 2px; }
-  .rcw-tagrow { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 0 8px; vertical-align: 1px; }
+  .rcw-tagrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
   .rcw-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; border-radius: 14px; border: 1.5px solid rgba(28, 22, 17, 0.25); background: #fffaf0; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); }
   .rcw-tag em { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; }
   .rcw-tag.t-bad { border-color: var(--terracotta); color: var(--terracotta); }
@@ -3077,7 +3096,14 @@
     .rc-reader.is-writing .rc-para:not(.rcw-ctx)::after { inset: -6px -8px; border-radius: 8px; }
     .rcw-has::before { left: -11px; }
     .rcw-input { min-height: 74px; font-size: 15px; padding: 9px 12px; }
-    .rcw-marked { font-size: 17.5px; max-height: 120px; overflow-y: auto; }
+    .rcw-s-it { font-size: 18px; }
+    .rcw-s.is-right .rcw-s-it { font-size: 16.5px; }
+    .rcw-s.is-wrong, .rcw-s.is-none { padding: 10px 11px 11px 16px; }
+    .rcw-s { padding-left: 16px; }
+    .rcw-s-head { display: block; }   /* "mine was right" follows the sentence's last word */
+    .rcw-s-head .rcw-s-it { display: inline; }
+    .rcw-s-head .rcw-mine { margin: 0 0 0 6px; vertical-align: 3px; }
+    .rcw-good { padding-left: 16px; }
     .rcw-why li { font-size: 13.5px; }
     .rcw-sheet-ov { align-items: flex-end; }
     .rcw-sheet { height: auto; max-height: 88vh; border-radius: 18px 18px 0 0; padding: 14px 18px calc(24px + env(safe-area-inset-bottom, 0px)); gap: 14px; }
@@ -12579,9 +12605,37 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         + `<p class="${pcls}" lang="en" role="button" tabindex="0" data-rcw-p="${i}"${cur ? ' aria-current="true"' : ''}${sh ? ` title="${sh.title}${done ? ' · done in this prova' : ''}"` : ''}>${en}</p></div>`;
     }).join('');
   }
+  const rcwShortName = P => P.name.split(' — ')[0];   // the pattern's name without its gloss: the sheet has that
   function rcwTagHTML(id) {
     const P = RCW_BY_ID.get(id), tag = rcw.tags[id];
-    return `<div class="rcw-tagrow"><span class="rcw-tag ${tag ? tag.cls : ''}">${P.name}${tag ? ` · ${tag.text}` : ''}</span><button type="button" class="rcw-more" data-rcw-sheet="${id}">Spiegami ›</button></div>`;
+    return `<div class="rcw-tagrow"><span class="rcw-tag ${tag ? tag.cls : ''}">${rcwShortName(P)}${tag ? ` · ${tag.text}` : ''}</span><button type="button" class="rcw-more" data-rcw-sheet="${id}">Spiegami ›</button></div>`;
+  }
+  // The checked paragraph, sentence by sentence (Dec 2026, Nassim: it read as a wall of text). Each sentence you got
+  // wrong is a card of its own — your Italian marked, "mine was right" beside it, its whys under it; the sentences you
+  // got right run on together, plain and quiet; sentences not written are gathered as one card; last, the patterns
+  // you'd been slipping on and got right this time.
+  function rcwFeedbackHTML(res) {
+    const seen = new Set(), shown = [], blocks = [];
+    const mine = k => `<button type="button" class="rcw-mine" data-rcw-mine="${k}" title="Mine was right too — count it" aria-label="Mine was right too — count sentence ${k + 1}">✓ mine was right</button>`;
+    const it = s => storyEsc(s.replace(/'/g, '’'));
+    res.sents.forEach((x, k) => {
+      const lines = x.lines.filter(l => (!x.right || l.tip) && !seen.has(l.html)).slice(0, 4);
+      lines.forEach(l => { seen.add(l.html); shown.push(l); });
+      const last = blocks[blocks.length - 1];
+      if (x.right && !lines.length) { if (last && last.t === 'right') last.xs.push(x); else blocks.push({ t: 'right', xs: [x] }); return; }
+      if (!x.best && !x.right) { if (last && last.t === 'none') last.xs.push(x); else blocks.push({ t: 'none', xs: [x] }); return; }
+      blocks.push({ t: x.right ? 'tip' : 'wrong', x, k, lines });
+    });
+    const whyHTML = lines => (lines.length ? `<ul class="rcw-why">${lines.map(l => `<li${l.tip ? ' class="is-tip"' : ''}><div class="rcw-why-text">${l.html}</div>${l.pat ? rcwTagHTML(l.pat) : ''}</li>`).join('')}</ul>` : '');
+    const html = blocks.map(b => {
+      if (b.t === 'right') return `<div class="rcw-s is-right"><span class="rcw-s-mark" aria-label="right">✓</span><p class="rcw-s-it" lang="it">${b.xs.map(x => it(x.you)).join(' ')}</p></div>`;
+      if (b.t === 'none') return `<div class="rcw-s is-none"><span class="rcw-s-lab">Not written</span><p class="rcw-s-it" lang="it">${b.xs.map(x => `<mark class="rcw-miss">${it(x.card.it)}</mark>`).join(' ')}</p></div>`;
+      if (b.t === 'tip') return `<div class="rcw-s is-right is-tip"><span class="rcw-s-mark" aria-label="right">✓</span><p class="rcw-s-it" lang="it">${it(b.x.you)}</p>${whyHTML(b.lines)}</div>`;
+      return `<div class="rcw-s is-wrong"><div class="rcw-s-head"><p class="rcw-s-it" lang="it">${rcwMarkedHTML(b.x.best)}</p>${mine(b.k)}</div>${whyHTML(b.lines)}</div>`;
+    }).join('');
+    const good = Object.keys(rcw.tags).filter(id => rcw.tags[id].cls === 't-good' && !shown.some(l => l.pat === id));
+    const goodHTML = good.length ? `<div class="rcw-good"><span class="rcw-lab is-good">Right this time</span>${good.map(id => `<button type="button" class="rcw-tag t-good" data-rcw-sheet="${id}" title="Spiegami">${rcwShortName(RCW_BY_ID.get(id))} ✓</button>`).join('')}</div>` : '';
+    return html + goodHTML;
   }
   function rcwStripHTML() {
     const { s, p, phase } = rcw, pr = rcwCurProva(), scope = rcwScope(s, pr);
@@ -12602,19 +12656,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     const res = rcw.res, all = res.right === res.of;
     const status = all ? `✓ ${res.of === 1 ? 'Right' : `All ${res.of} sentences right`}` : `${res.right} of ${res.of} sentences right`;
-    const mine = k => `<button type="button" class="rcw-mine" data-rcw-mine="${k}" title="Mine was right too — count it" aria-label="Mine was right too — count sentence ${k + 1}">✓ mine was right</button>`;
-    const marked = res.sents.map((x, k) => (x.right ? storyEsc(x.you.replace(/'/g, '’')) : x.best ? rcwMarkedHTML(x.best) + mine(k) : `<mark class="rcw-miss">${storyEsc(x.card.it.replace(/'/g, '’'))}</mark>`)).join(' ');
-    const lines = [];
-    res.sents.forEach(x => x.lines.forEach(l => { if ((!x.right || l.tip) && !lines.some(y => y.html === l.html)) lines.push(l); }));
-    const good = Object.keys(rcw.tags).filter(id => rcw.tags[id].cls === 't-good' && !lines.some(l => l.pat === id));
-    const why = lines.slice(0, 6).map(l => `<li${l.tip ? ' class="is-tip"' : ''}><div>${l.html}${l.pat ? rcwTagHTML(l.pat) : ''}</div></li>`).join('')
-      + good.map(id => `<li class="is-tip"><div>${rcwTagHTML(id)}</div></li>`).join('');
-    const foot = `<div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>`;
     return `${bar}<div class="rcw-in">
       <div class="rcw-head">${lab}<span class="rcw-lab ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
-      <p class="rcw-marked" lang="it">${marked}</p>
-      ${why ? `<ul class="rcw-why">${why}</ul>` : ''}
-      ${foot}
+      <div class="rcw-marked">${rcwFeedbackHTML(res)}</div>
+      <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>
     </div>`;
   }
   function rcwEndHTML(pr) {
@@ -18605,7 +18650,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T11:32Z';
+  const BUILD = '2026-12-01T12:25Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
