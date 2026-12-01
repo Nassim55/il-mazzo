@@ -14,6 +14,7 @@ const status = () => d.querySelector('.rcw-head .rcw-lab:last-child').textConten
 const type = text => { const ta = d.getElementById('rcw-input'); ta.value = text; ta.dispatchEvent(new w.Event('input', { bubbles: true })); };
 const go = () => d.getElementById('rcw-go').click();
 const para = p => ev(`RACCONTI[0].paragraphs[${p}]`);
+const nowText = () => { const x = d.querySelector('.rc-para.is-now .rc-p'); return x ? x.textContent : ''; };
 const tries = () => Object.values(store('mazzo-patterns-v1')).reduce((n, x) => n + (x.t || []).length, 0);
 
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors and no data warnings');
@@ -61,30 +62,33 @@ ok(ev("RCW_PATTERNS.filter(P => P.kind !== 'nudge').every(P => rcwStoryLines(RAC
 // ---- In the reader: Scrivi dall'inglese ----
 ok(!!d.querySelector('#map-panel [data-write="fontanella"]') && !d.querySelector('.rc-write'), 'the story\'s panel offers Scrivi dall’inglese; no prove yet');
 d.querySelector('[data-write="fontanella"]').click();
-ok(d.querySelector('.container').dataset.view === 'racconto' && d.querySelector('.container').dataset.writing === '1' && !!strip()
-   && /^My name is Paolo/.test(d.getElementById('rcw-en').textContent) && d.querySelector('.rc-mode [data-mode="en"]').getAttribute('aria-pressed') === 'true',
-   'the reader in English: the strip at its foot, with the first paragraph\'s English and a box for the Italian');
-ok(d.querySelectorAll('.rcw-todo').length === 57 && d.querySelector('.rc-para.is-now[data-p="0"]') && !d.querySelector('.rc-w'),
-   'the page: every paragraph in English, the one you\'re writing highlighted');
+ok(d.querySelector('.container').dataset.view === 'racconto' && d.querySelector('.container').dataset.writing === '1' && !!strip() && !!d.getElementById('rcw-input')
+   && !/My name is Paolo/.test(strip().textContent) && d.querySelector('.rc-mode [data-mode="en"]').getAttribute('aria-pressed') === 'true',
+   'the reader in English: the strip at its foot, a box for the Italian — the English not repeated in it');
+ok(d.querySelectorAll('.rcw-todo').length === 57 && /^My name is Paolo/.test(nowText()) && !d.querySelector('.rc-w')
+   && d.querySelector('.rc-para[data-p="0"] .rc-p').classList.contains('rc-first') && d.querySelectorAll('.rcw-pen').length === 57
+   && d.querySelector('.rc-para.is-now .rc-p').getAttribute('aria-current') === 'true',
+   'the page laid out as the Italian is: every paragraph in English, the drop cap, a pencil by each, the one you\'re writing highlighted');
 ok(!prova(), 'nothing saved before the first paragraph is checked');
 type(para(0)); go();
 ok(/All 5 sentences right/.test(status()) && d.getElementById('rcw-go').textContent === 'Avanti →' && prova() && prova().n === 1 && prova().paras[0].ok === 1,
    'right first time: All 5 sentences right — saved at once, Prova 1, ¶ 1 clean');
-ok(/^My name is Paolo/.test(d.querySelector('.rcw-strip .rcw-en-done').textContent) && /Mi chiamo Paolo/.test(d.querySelector('.rcw-marked').textContent),
-   'checked: the English you were writing from stays in the strip, above your Italian');
+ok(!/My name is Paolo/.test(strip().textContent) && /Mi chiamo Paolo/.test(d.querySelector('.rcw-marked').textContent) && /^My name is Paolo/.test(nowText()),
+   'checked: your Italian in the strip; the English you wrote from stays on the page above it');
 ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-done') && d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-has') && d.querySelector('.rc-para[data-p="0"]').classList.contains('is-now')
    && /--rcw-edge/.test(d.querySelector('.rc-para[data-p="0"]').getAttribute('style')) && /Clean first time in 1 of 1 go/.test(d.querySelector('.rc-para[data-p="0"] .rc-p').title)
    && d.querySelector('.rc-para[data-p="0"] .rc-p').lang === 'en' && !/Mi chiamo/.test(d.querySelector('.rc-text').textContent),
    'and the page stays in English — no Italian on it, neither the story\'s nor yours; the paragraph keeps its highlight, shaded by its record');
 go();
-ok(ev('rcw.p') === 1 && /^Every morning/.test(d.getElementById('rcw-en').textContent) && prova().cur === 1, 'Avanti: the next paragraph');
+ok(ev('rcw.p') === 1 && /^Every morning/.test(nowText()) && prova().cur === 1, 'Avanti: the next paragraph');
 
 // Sbircia: a peek at the Italian, and then it isn't scored
 const peek = d.getElementById('rcw-peek'), before = tries();
 peek.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
-const peeking = d.getElementById('rcw-en').textContent;
+const peeking = nowText(), peekLang = d.querySelector('.rc-para.is-now .rc-p').lang, peekCls = d.querySelector('.rc-para.is-now').classList.contains('is-peek');
 peek.dispatchEvent(new w.Event('pointerup', { bubbles: true }));
-ok(/^Ogni mattina prendo il treno/.test(peeking) && /^Every morning/.test(d.getElementById('rcw-en').textContent), 'Sbircia: the Italian while you hold it, the English again when you let go');
+ok(/^Ogni mattina prendo il treno/.test(peeking) && peekLang === 'it' && peekCls && /^Every morning/.test(nowText()) && d.querySelector('.rc-para.is-now .rc-p').lang === 'en'
+   && !d.querySelector('.rc-para.is-peek'), 'Sbircia: the paragraph on the page in Italian while you hold it, the English again when you let go');
 type(para(1)); go();
 ok(/with help, so not clean/.test(status()) && prova().paras[1].ok === 0 && prova().paras[1].help === 1 && tries() === before,
    'right, but with a peek: not clean, and no pattern scored');
@@ -142,9 +146,9 @@ ok(!!strip() && ev('rcw.p') === 5 && ev('rcw.provaId') === prova().id, 'English 
 
 // A tap on a paragraph to write it
 d.querySelector('.rcw-todo [data-rcw-p="10"]').click();
-ok(ev('rcw.p') === 10 && /^I pay and go to platform four/.test(d.getElementById('rcw-en').textContent), 'a tap on any paragraph still to write: that one now');
+ok(ev('rcw.p') === 10 && /^I pay and go to platform four/.test(nowText()), 'a tap on any paragraph still to write: that one now');
 d.querySelector('.rcw-done [data-rcw-p="2"]').click();
-ok(ev('rcw.p') === 2 && /· again/.test(d.querySelector('.rcw-lab').textContent) && /^But today is Saturday/.test(d.getElementById('rcw-en').textContent),
+ok(ev('rcw.p') === 2 && /· again/.test(d.querySelector('.rcw-lab').textContent) && /^But today is Saturday/.test(nowText()),
    'a paragraph already written can be tapped and written again');
 type(para(2)); go();
 ok(prova().paras[2].ok === 0 && prova().paras[2].goes.map(g => g[1]).join() === '0,1' && /Clean first time in 1 of 2 goes/.test(d.querySelector('.rc-para[data-p="2"] .rc-p').title),
@@ -164,7 +168,7 @@ ok(ev('rcw.idle') === true && !d.querySelector('.rc-para.is-now') && !d.getEleme
 d.getElementById('rcw-resume').click();
 ok(!ev('rcw.idle') && ev('rcw.p') === 5 && d.getElementById('rcw-input').value === 'Faccio colazione' && !!d.querySelector('.rc-para.is-now[data-p="5"]')
    && d.querySelector('.container').dataset.writing === '1', 'Riprendi: the same paragraph, what you\'d typed still there');
-d.getElementById('rcw-en').click(); d.querySelector('.rc-mode [data-mode="en"]').click();
+d.querySelector('.rcw-strip .rcw-lab').click(); d.querySelector('.rc-mode [data-mode="en"]').click();
 ok(!ev('rcw.idle'), 'a click in the strip or on a control keeps it');
 d.getElementById('rcw-input').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(ev('rcw.idle') === true, 'Esc puts it down too');

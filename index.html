@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AHAsKDFQqaR3WkMzunrqlz2gYIPSdWqJpfcku6SB94U=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Muk3Cx/WtuUVP7ydoBL5b5aVfi80YVsjHI5o6mpg2nk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2975,23 +2975,28 @@
   .rc-mode button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
   .rc-foot { gap: 12px; flex-wrap: wrap; }
   .rc-write-end { width: auto; min-height: 48px; padding: 0 20px; }
+  /* Dec 2026 (Nassim): the English laid out exactly as the Italian is — the same type and drop cap, nothing boxed or labelled.
+     The pencil (.rcw-pen) is the listen button's twin; the paragraph being written gets a soft highlight drawn behind it
+     (no shift in the text) and its pencil filled; a paragraph's record is a thin bar in the margin, where the Italian
+     marks the paragraph being read aloud. */
   .rc-reader.is-writing { padding-bottom: var(--rcw-h, 360px); }
-  .rc-reader.is-writing .rc-p { font-style: italic; color: #8a7a68; border-radius: 6px; transition: background-color 0.2s, color 0.2s; }
   .rc-reader.is-writing [data-rcw-p] { cursor: pointer; }
-  @media (hover: hover) { .rc-reader.is-writing .rc-para:not(.is-now) [data-rcw-p]:hover { color: var(--ink-soft); background-color: rgba(90, 107, 58, 0.07); } }
-  .rc-reader.is-writing [data-rcw-p]:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
-  .rcw-has .rc-p { padding: 6px 12px 6px 16px; background-color: var(--rcw-tint); box-shadow: inset 4px 0 0 var(--rcw-edge); }
-  .rcw-done .rc-p::before { content: '✓ Done in this prova'; display: block; margin-bottom: 2px; font: 400 9.5px 'JetBrains Mono', monospace; font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
+  .rc-reader.is-writing .rc-p[data-rcw-p] { outline: none; }
+  .rc-reader.is-writing .rc-para:not(.rcw-ctx) { isolation: isolate; }
+  .rc-reader.is-writing .rc-para:not(.rcw-ctx)::after { content: ''; position: absolute; inset: -9px -18px; z-index: -1; border-radius: 10px; pointer-events: none; transition: background-color 0.2s, box-shadow 0.2s; }
+  @media (hover: hover) { .rc-reader.is-writing .rc-para:not(.rcw-ctx):not(.is-now):hover::after { background-color: rgba(90, 107, 58, 0.06); } }
+  .rc-reader.is-writing .rc-para:not(.rcw-ctx):has(> .rc-p:focus-visible)::after { box-shadow: 0 0 0 2px var(--olive); }
+  .rc-reader.is-writing .rc-para.is-now::after { background-color: rgba(90, 107, 58, 0.11); }
+  .rc-reader.is-writing .rc-para.is-peek::after { background-color: rgba(214, 171, 95, 0.24); }
+  .rc-reader.is-writing .rc-para.is-now .rcw-pen { opacity: 1; border-color: var(--olive); background: var(--olive); color: var(--paper); }
+  .rcw-has::before { content: ''; position: absolute; left: -14px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--rcw-edge); opacity: 0.4; }
+  .rcw-has.rcw-done::before { opacity: 1; }
   .rcw-ctx .rc-p { opacity: 0.55; }
-  /* the paragraph you're writing: a card on the page, the rest faded behind it */
-  .rc-reader.is-writing .rc-para.is-now .rc-p { position: relative; margin-left: -20px; margin-right: -20px; padding: 14px 20px 14px 24px; font-style: normal; color: var(--ink); background: #fffaf0;
-    box-shadow: inset 4px 0 0 var(--olive), 0 0 0 1px rgba(28, 22, 17, 0.12), 0 14px 32px -16px rgba(28, 22, 17, 0.4); }
-  .rc-reader.is-writing .rc-para.is-now .rc-p::before { content: 'Writing now'; display: block; margin-bottom: 4px; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #4c5b30; }
   .rcw-strip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: flex; flex-direction: column; max-height: 66vh; background: var(--paper); border-top: 1px solid rgba(28, 22, 17, 0.14); box-shadow: 0 -18px 40px -20px rgba(28, 22, 17, 0.35); }
   .rcw-bar { flex: none; height: 3px; background: rgba(28, 22, 17, 0.06); }
   .rcw-bar span { display: block; height: 3px; background: var(--olive); }
   .rcw-in { width: min(720px, 100%); box-sizing: border-box; margin: 0 auto; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .rcw-in > * { flex-shrink: 0; }   /* nothing squashed: the English stays whole; only the list of whys scrolls when it's long */
+  .rcw-in > * { flex-shrink: 0; }   /* nothing squashed: only the list of whys scrolls when it's long */
   .rcw-in > .rcw-why { flex-shrink: 1; min-height: 64px; overflow-y: auto; }
   .rcw-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
   .rcw-lab { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
@@ -3001,9 +3006,6 @@
   .rcw-hint, .rcw-more { min-height: 32px; padding: 0; border: 0; background: none; font: 13px 'DM Sans', sans-serif; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(28, 22, 17, 0.3); cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
   .rcw-hint.down, .rcw-hint[aria-pressed="true"] { color: var(--ink); text-decoration-color: var(--gold); }
   .rcw-more { color: var(--ink); font-weight: 500; }
-  .rcw-en { margin: 0; max-height: 30vh; overflow-y: auto; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.5; color: var(--ink-soft); }
-  .rcw-en.is-peek { font-style: normal; color: var(--ink); background: rgba(214, 171, 95, 0.2); border-radius: 3px; }
-  .rcw-en-done { font-size: 16.5px; max-height: 20vh; }
   .rcw-letters { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: #6f6152; overflow-wrap: anywhere; }
   .rcw-row { display: flex; gap: 10px; align-items: flex-end; }
   .rcw-input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 96px; padding: 12px 16px; resize: vertical; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.25); border-radius: 3px; font: 16px/1.55 'JetBrains Mono', monospace; color: var(--ink); outline: none; }
@@ -3078,9 +3080,8 @@
     .rc-mode button { min-height: 36px; padding: 0 8px; font-size: 10px; letter-spacing: 0.08em; }
     .rc-reader.is-writing .rc-bar-title { display: none; }
     .rcw-in { padding: 10px 12px 12px; gap: 8px; }
-    .rcw-en { font-size: 17px; max-height: 108px; }
-    .rcw-en-done { font-size: 15px; max-height: 64px; }
-    .rc-reader.is-writing .rc-para.is-now .rc-p { margin-left: -10px; margin-right: -10px; padding: 12px 12px 12px 16px; }
+    .rc-reader.is-writing .rc-para:not(.rcw-ctx)::after { inset: -6px -8px; border-radius: 8px; }
+    .rcw-has::before { left: -11px; }
     .rcw-input { min-height: 74px; font-size: 15px; padding: 9px 12px; }
     .rcw-marked { font-size: 17.5px; max-height: 120px; overflow-y: auto; }
     .rcw-why li { font-size: 13.5px; }
@@ -11875,7 +11876,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <header class="rc-head">
           <div class="setup-eyebrow">Racconto ${s.n} · ${s.level}${en ? ' · in English' : ''}</div>
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
-          <p class="rc-tip">${en ? 'You’ve read it in Italian — now write it back, a paragraph at a time, in the strip below. Tap any paragraph to write it, again as often as you like.'
+          <p class="rc-tip">${en ? 'Tap a paragraph and write it in Italian below — any paragraph, as often as you like.'
             : 'Tap a word to see what it means. <em>Segna</em> marks one you don\'t know: it\'s saved at once, and becomes a card.'}</p>
         </header>
         <div class="rc-text">${paras}<p class="rc-fine" lang="it">Fine.</p></div>
@@ -12562,19 +12563,25 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     rcwRefresh();
   }
   const rcwLetters = it => String(it).replace(/'/g, '’').replace(/\p{L}+/gu, w => w[0] + '·'.repeat(w.length - 1));
+  const RCW_PEN = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   function rcwParasHTML() {
     const { s, p: now } = rcw, pr = rcwCurProva(), scope = new Set(rcwScope(s, pr)), paras = rcwObj(pr && pr.paras), record = rcwRecordOf(s.id);
     // Nov 30 (Nassim): the page stays in English the whole time — neither the story's Italian nor yours ever stays on it,
-    // so you can come back and write it all again. A paragraph keeps its English, shaded by its record over every go (an
-    // edge and a tint, as the grids shade a word); one written in this prova is labelled so; the one you're writing
-    // stands out as a card above the strip.
+    // so you can come back and write it all again. Dec 2026 (Nassim): laid out exactly as the Italian is — the same type,
+    // the drop cap, nothing boxed or labelled. A pencil sits where the Italian's listen button does; the paragraph you're
+    // writing is softly highlighted with its pencil filled; a paragraph's record over every go is a thin bar in the margin
+    // (as the grids shade a word), full strength once written in this prova.
+    let first = true;
     return s.paragraphs.map((text, i) => {
       if (text === '---') return `<div class="rc-break" aria-hidden="true">⁂</div>`;
-      const en = storyEsc(s.english[i] || ''), cls = i === now && !rcw.idle ? ' is-now' : '';
-      if (!scope.has(i)) return `<div class="rc-para rcw-ctx" data-p="${i}"><p class="rc-p" lang="en">${en}</p></div>`;
-      const sh = rcwShade(record[i]), done = !!paras[i];
-      const style = sh ? ` style="--rcw-edge: ${sh.edge}; --rcw-tint: ${sh.tint}"` : '';
-      return `<div class="rc-para ${done ? 'rcw-done' : 'rcw-todo'}${sh ? ' rcw-has' : ''}${cls}" data-p="${i}"${style}><p class="rc-p" lang="en" role="button" tabindex="0" data-rcw-p="${i}"${sh ? ` title="${sh.title}${done ? ' · done in this prova' : ''}"` : ''}>${en}</p></div>`;
+      const en = storyEsc(s.english[i] || ''), pcls = `rc-p${first ? ' rc-first' : ''}`;
+      first = false;
+      if (!scope.has(i)) return `<div class="rc-para rcw-ctx" data-p="${i}"><p class="${pcls}" lang="en">${en}</p></div>`;
+      const sh = rcwShade(record[i]), done = !!paras[i], cur = i === now && !rcw.idle;
+      const style = sh ? ` style="--rcw-edge: ${sh.edge}"` : '';
+      return `<div class="rc-para ${done ? 'rcw-done' : 'rcw-todo'}${sh ? ' rcw-has' : ''}${cur ? ' is-now' : ''}" data-p="${i}"${style}>`
+        + `<span class="rc-listen rcw-pen" aria-hidden="true" data-rcw-p="${i}">${RCW_PEN}</span>`
+        + `<p class="${pcls}" lang="en" role="button" tabindex="0" data-rcw-p="${i}"${cur ? ' aria-current="true"' : ''}${sh ? ` title="${sh.title}${done ? ' · done in this prova' : ''}"` : ''}>${en}</p></div>`;
     }).join('');
   }
   function rcwTagHTML(id) {
@@ -12595,7 +12602,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (phase === 'type') {
       return `${bar}<div class="rcw-in">
         <div class="rcw-head">${lab}<span class="rcw-hints"><button type="button" class="rcw-hint" id="rcw-peek" aria-label="Sbircia: hold to see this paragraph in Italian">Sbircia</button><button type="button" class="rcw-hint" id="rcw-letters" aria-pressed="${rcw.letters}">First letters</button><button type="button" class="rcw-hint" id="rcw-skip">Salta</button></span></div>
-        <p class="rcw-en" id="rcw-en" lang="en">${storyEsc(s.english[p] || '')}</p>
         ${rcw.letters ? `<p class="rcw-letters" lang="it">${storyEsc(rcwLetters(s.paragraphs[p]))}</p>` : ''}
         <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
       </div>`;
@@ -12617,7 +12623,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     } else foot = `<div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>`;
     return `${bar}<div class="rcw-in">
       <div class="rcw-head">${lab}<span class="rcw-lab ${all && !res.skipped ? 'is-good' : 'is-bad'}">${status}</span></div>
-      <p class="rcw-en rcw-en-done" lang="en">${storyEsc(s.english[p] || '')}</p>
       <p class="rcw-marked" lang="it">${marked}</p>
       ${why ? `<ul class="rcw-why">${why}</ul>` : ''}
       ${foot}
@@ -12673,13 +12678,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     const peek = document.getElementById('rcw-peek');
     if (!peek) return;
-    const show = on => {   // Sbircia: the paragraph's Italian for as long as you hold it — then it isn't scored
-      const en = document.getElementById('rcw-en');
-      if (!en || !rcw) return;
+    const show = on => {   // Sbircia: the paragraph on the page turns Italian for as long as you hold it — then it isn't scored
+      const el = rcw && gameArea.querySelector(`.rc-para[data-p="${rcw.p}"] .rc-p`);
+      if (!el) return;
       if (on) rcw.help = true;
-      en.textContent = on ? rcw.s.paragraphs[rcw.p].replace(/'/g, '’') : (rcw.s.english[rcw.p] || '');
-      en.lang = on ? 'it' : 'en';
-      en.classList.toggle('is-peek', on);
+      el.textContent = on ? rcw.s.paragraphs[rcw.p].replace(/'/g, '’') : (rcw.s.english[rcw.p] || '');
+      el.lang = on ? 'it' : 'en';
+      el.parentNode.classList.toggle('is-peek', on);
       peek.classList.toggle('down', on);
     };
     peek.addEventListener('pointerdown', e => { e.preventDefault(); show(true); });
@@ -18649,7 +18654,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T11:04Z';
+  const BUILD = '2026-12-01T11:13Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
