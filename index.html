@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PT39vYgkuQAbBtsiaMWA5jxkFVobLpscHkswy2BGCQo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BdTzzpA5sX82eGwIgcd778zW3Rsd3hjX5o1k0TtESHU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6260,6 +6260,7 @@
   }
 
   function cardsForItem(n) {
+    if (n.pp && n.pp.conj && ppMode === 'coniugazioni') return ppConjCards(n);   // Participi, every person
     if (isPhraseSubject()) {
       const p = n.phrase;
       return [{ key: p.key, noun: p.key, english: p.en, italian: p.it, accepted: [p.it, ...p.itAlts],
@@ -6342,6 +6343,7 @@
   let capValue = '';      // the subset number, kept when returning to setup
   let sessionPickMode = 'random';
   let verbMode = 'conjugations';
+  let ppMode = 'participio';   // Participi (Dec 2026): 'participio' (ho preso, one card a verb) | 'coniugazioni' (every person)
   let adjMode = 'dictionary';     // adjectives: 'dictionary' (1 card) | 'forms' (every gender and number)  // verbs: 'conjugations' (6 cards per verb) | 'infinitives' (1)
 
   // Paint-selection state for the setup screen (null = not dragging)
@@ -8730,7 +8732,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const fam = reg ? null : (PP_FAMILIES.find(f => f[3].test(part)) || ['pp-altri'])[0];
     const v = PP_BY_INF[inf];
     return { noun: `${inf}-pp`, display: it, it, en: `${inf} · ${en}`, inf, verbEn: v ? v.en : '', type: 'pp', custom: !!x.x,
-             pp: { inf, part, essere, reg, fam, regForm: PP_REGULAR(inf), subj: s, note: x.note || null },
+             pp: { inf, part, essere, reg, fam, regForm: PP_REGULAR(inf), subj: s, note: x.note || null, pairs, prompt: x.prompt || null,
+                   conj: s === 'I' && (!x.x || /^mi sono /.test(x.x)) },   // a verb said of things, or one that works backwards, keeps its one card
              phrase: { key: `${inf}-pp`, it, en, itAlts: [...new Set([...fem, ...(x.alts || [])])].filter(a => a !== it), enAlts: [...new Set(enAlts)].filter(a => a !== en), reg: 'neutral' } };
   });
   const PP_ORDER = VERB_ALL_ORDER.map(inf => `${inf}-pp`);
@@ -8762,29 +8765,72 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     const own = n.custom && p.note;   // a verb with Italian of its own says it in its note
     const helper = !p.essere || own ? '' : p.subj === 'he' ? ` With ${em('essere')}: ${em(n.it)}, and for her, ${em(ppFeminine(n.it))}.`
-      : p.inf === 'essere' ? ` The ending agrees with you: ${em(n.it)}, ${em(ppFeminine(n.it))}.`
-      : p.subj === 'I' && !/^mi /.test(n.it) ? ` ${em(p.inf[0].toUpperCase() + p.inf.slice(1))} takes ${em('essere')}, so the ending agrees with you: ${em(n.it)}, ${em(ppFeminine(n.it))}.`
+      : p.inf === 'essere' ? ` The ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))} — ${em(`siamo ${p.part.slice(0, -1)}i`)}, ${em(`siamo ${p.part.slice(0, -1)}e`)}.`
+      : p.subj === 'I' && !/^mi /.test(n.it) ? ` ${em(p.inf[0].toUpperCase() + p.inf.slice(1))} takes ${em('essere')}, so the ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))} — ${em(`siamo ${p.part.slice(0, -1)}i`)}, ${em(`siamo ${p.part.slice(0, -1)}e`)}.`
       : n.phrase.itAlts.includes(ppFeminine(n.it)) ? ` With ${em('essere')}, the ending agrees with the subject: ${em(n.it)}, ${em(ppFeminine(n.it))}.` : ` It takes ${em('essere')}.`;
     return `${how}${helper}${p.note ? ` ${p.note}` : ''}`;
   }
   PP_ITEMS.forEach(n => { n.note = ppNote(n); });
-  // Why, after a wrong answer: the helper missing or wrong, a regular ending on an irregular verb, the ending's agreement
+  // Coniugazioni (Dec 2026): the whole passato prossimo — the helper's present, then the participle, which agrees with
+  // the subject when the helper is essere (siamo andati, andate). Each accepted Italian conjugates the same way
+  // (sono andata → siamo andate; mi sono seduto → ci siamo seduti), with or without the subject pronoun.
+  const PP_AVERE_PRES = { io: 'ho', tu: 'hai', lui: 'ha', noi: 'abbiamo', voi: 'avete', loro: 'hanno' };
+  const PP_ESSERE_PRES = { io: 'sono', tu: 'sei', lui: 'è', noi: 'siamo', voi: 'siete', loro: 'sono' };
+  const PP_REFL = { io: 'mi', tu: 'ti', lui: 'si', noi: 'ci', voi: 'vi', loro: 'si' };
+  const PP_PRONOUNS = { io: ['io'], tu: ['tu'], lui: ['lui', 'lei'], noi: ['noi'], voi: ['voi'], loro: ['loro'] };
+  const PP_EN_SUBJ = { io: ['I'], tu: ['you'], lui: ['he/she', 'he', 'she'], noi: ['we'], voi: ['you (pl)', 'you'], loro: ['they'] };
+  const PP_EN_PROMPT = { io: "I've", tu: "you've", lui: 'he/she has', noi: "we've", voi: 'you (pl) have', loro: "they've" };
+  const ppPlural = p => p === 'noi' || p === 'voi' || p === 'loro';
+  function ppConjOne(form, p) {   // one accepted Italian (io), for person p; null if it isn't helper + participle
+    const m = /^(mi sono|ho|sono) (\S+)$/.exec(form);
+    if (!m) return null;
+    if (m[1] === 'ho') return `${PP_AVERE_PRES[p]} ${m[2]}`;
+    const part = ppPlural(p) ? m[2].replace(/o$/, 'i').replace(/a$/, 'e') : m[2];
+    return `${m[1] === 'mi sono' ? `${PP_REFL[p]} ` : ''}${PP_ESSERE_PRES[p]} ${part}`;
+  }
+  const ppConjCache = {};
+  function ppConjCards(n) {
+    return activePersons('participi').map(p => {
+      const ck = `${n.noun}|${p}`;
+      if (!ppConjCache[ck]) {
+        const pp = n.pp, forms = [n.it, ...n.phrase.itAlts].map(f => ppConjOne(f, p)).filter(Boolean), it = forms[0];
+        const accepted = [...new Set(forms.flatMap(f => [f, ...PP_PRONOUNS[p].map(pr => `${pr} ${f}`)]))];
+        const was = p === 'io' || p === 'lui' ? 'was' : 'were', have = p === 'lui' ? 'has' : 'have';
+        const born = pp.prompt && /^I was /.test(pp.prompt);   // nascere: I was born, we were born
+        const en = born ? pp.prompt.replace(/^I was/, `${PP_EN_SUBJ[p][0]} ${was}`) : `${PP_EN_PROMPT[p]} ${pp.pairs[0][1]}`;
+        const enAll = PP_EN_SUBJ[p].flatMap(S => born ? [`${S} ${was} born`]
+          : [...pp.pairs.flatMap(([past, ppEn]) => [`${S} ${have} ${ppEn}`, `${S} ${past}`]), ...(p === 'lui' ? pp.pairs.map(([, ppEn]) => `${S}'s ${ppEn}`) : [])]);
+        const stem = pp.part.slice(0, -1), agree = !pp.essere ? [pp.part] : ppPlural(p) ? [`${stem}i`, `${stem}e`] : [pp.part, `${stem}a`];
+        ppConjCache[ck] = { it, accepted, en, enAll: [...new Set([en, ...enAll])], agree };
+      }
+      const f = ppConjCache[ck];
+      return { key: ck, noun: n.noun, english: f.en, italian: f.it, accepted: f.accepted, englishAll: f.enAll, reg: 'neutral', note: n.note || null,
+               example: null, exampleWord: null, natural: null, sentPerson: null, type: 'pp', rule: null, ownRule: null, swapRule: null, swapKeys: null,
+               num: false, mech: false, mechPrompt: null, sub: null, ppPerson: p, pp: { ...n.pp, person: p, agree: f.agree } };
+    });
+  }
+  // Why, after a wrong answer: the helper missing, wrong, or another person's; a regular ending on an irregular verb; the agreement
   const PP_AVERE = new Set(['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno']), PP_ESSERE_FORMS = new Set(['sono', 'sei', 'è', 'e', 'siamo', 'siete']);
   function participioWhy(raw, card) {
     const p = card.pp;
     if (!p) return '';
     const words = String(raw).toLowerCase().normalize('NFC').replace(/[’‘`´]/g, "'").replace(/[^a-zà-ù' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
     if (!words.length) return '';
-    const em = s => `<em>${s}</em>`, Inf = em(p.inf[0].toUpperCase() + p.inf.slice(1));
+    const em = s => `<em>${s}</em>`, Inf = em(p.inf[0].toUpperCase() + p.inf.slice(1)), flat = w => w.replace(/è/g, 'e');
     const given = words[words.length - 1], helper = words.slice(0, -1), stem = p.part.slice(0, -1);
+    const agree = p.agree || (p.essere ? [p.part, ppFeminine(p.part)] : [p.part]);
+    const who = p.person ? personLabel[p.person] : p.subj === 'I' ? 'io' : 'it';
     const sameWord = given.slice(0, -1) === stem;   // the participle, whatever its ending
     if (sameWord && !helper.length) return `Don't forget the helper: ${em(card.italian)}.`;
     if (sameWord) {
       if (helper.some(w => PP_AVERE.has(w)) && p.essere) return `${Inf} takes ${em('essere')}, not ${em('avere')}: ${em(card.italian)}.`;
       if (helper.some(w => PP_ESSERE_FORMS.has(w)) && !p.essere && !card.accepted.some(a => /\b(sono|è)\b/.test(a))) return `${Inf} takes ${em('avere')}: ${em(card.italian)}.`;
-      if (p.essere && given !== p.part && given !== ppFeminine(p.part)) return `With ${em('essere')} the ending agrees with the subject: for ${em(p.subj === 'I' ? 'io' : 'it')}, ${em(p.part)} or ${em(ppFeminine(p.part))}.`;
+      const want = card.italian.split(' ').slice(-2, -1)[0], got = helper[helper.length - 1];
+      if (p.person && want && got && flat(got) !== flat(want) && (PP_AVERE.has(got) || PP_ESSERE_FORMS.has(got))) return `For ${em(who)}, the helper is ${em(want)}: ${em(card.italian)}.`;
+      if (p.essere && !agree.includes(given)) return `With ${em('essere')} the ending agrees with the subject: for ${em(who)}, ${agree.map(em).join(' or ')}.`;
+      if (!p.essere && given !== p.part) return `With ${em('avere')} the participle stays as it is: ${em(card.italian)}.`;
     }
-    if (!p.reg && (given === p.regForm || given === ppFeminine(p.regForm))) {
+    if (!p.reg && given.slice(0, -1) === p.regForm.slice(0, -1)) {
       const fam = PP_FAMILIES.find(f => f[0] === p.fam);
       return `${Inf}’s participle is irregular: ${em(p.part)}${fam ? ` — the ${em(fam[1])} family` : ''}.`;
     }
@@ -14722,8 +14768,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     enterMixed(ripassoDir);
     // One card per due item: a noun, a phrase, an adjective's dictionary form, or one
     // conjugation of a verb (a different person each time)
-    const keepVerbMode = verbMode, keepAdjMode = adjMode;
+    const keepVerbMode = verbMode, keepAdjMode = adjMode, keepPpMode = ppMode;
     verbMode = 'conjugations';
+    ppMode = 'coniugazioni';
     adjMode = 'dictionary';
     const cards = list.flatMap(({ subj, n }) => {
       setCardContext(subj);
@@ -14733,6 +14780,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     verbMode = keepVerbMode;
     adjMode = keepAdjMode;
+    ppMode = keepPpMode;
     beginMixedRound(cards, labels, REVIEW_START);   // everything due; most overdue first in play
   }
 
@@ -16218,12 +16266,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const isVerbs = isVerbSubject();
     document.getElementById('rules-btn').hidden = !chartKey();   // Le regole, by the title: sections with a chart
     const modeOptions = isVerbs ? [['conjugations', 'Conjugations'], ['infinitives', 'Infinitives only']]
+      : cfg.participi ? [['participio', 'Participio'], ['coniugazioni', 'Coniugazioni']]
       : isAdjSubject() ? [['dictionary', 'Dictionary form'], ['forms', 'All forms']]
       : cfg.numeri ? [['en-it', 'In lettere'], ['it-en', 'In cifre'], ['listen', 'A orecchio']]
       : cfg.pronomi ? [['en-it', "Dall'inglese"], ['it-en', 'Al posto del nome']]
       : cfg.numberSwitch ? [['sg', 'Singolare'], ['both', 'Singolare e plurale']] : null;
     if (cfg.numberSwitch && !activeNumbers().includes('sg')) saveNumbers(['sg', 'pl']);   // the old toggle's plural-only: both, now
-    const currentMode = isVerbs ? verbMode : cfg.numeri || cfg.pronomi ? direction : cfg.numberSwitch ? (activeNumbers().includes('pl') ? 'both' : 'sg') : adjMode;
+    const currentMode = isVerbs ? verbMode : cfg.participi ? ppMode : cfg.numeri || cfg.pronomi ? direction : cfg.numberSwitch ? (activeNumbers().includes('pl') ? 'both' : 'sg') : adjMode;
     const fam = familyOf(subject) || FAMILIES[0];
     document.getElementById('setup-top').innerHTML = `
       <div class="setup-top-inner">
@@ -16285,8 +16334,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     gameArea.innerHTML = `
       <div class="section-tools">
         ${modeOptions ? `<div class="setup-options">${modeOptions ? `<div class="opt"><span class="opt-label">Practise</span><div class="mode-toggle" id="mode-toggle">${modeOptions.map(([key, label]) => `<button type="button" class="mode-option${currentMode === key ? ' active' : ''}" data-mode="${key}">${label}</button>`).join('')}</div></div>` : ''}</div>` : ''}
-      ${isVerbs ? `<div class="more-block verbs-block">
-      <div class="person-picker" id="person-picker"${verbMode === 'conjugations' ? '' : ' hidden'}>
+      ${isVerbs || cfg.participi ? `<div class="more-block verbs-block">
+      <div class="person-picker" id="person-picker"${(isVerbs ? verbMode === 'conjugations' : ppMode === 'coniugazioni') ? '' : ' hidden'}>
         <div class="mode-label person-label">Persons
           <span class="person-quick">${Object.entries({ all: 'all', sing: 'singular', plur: 'plural' }).map(([k, l]) => `<button type="button" class="ghost" data-set="${k}">${l}</button>`).join('<span class="meta-sep">·</span>')}</span>
         </div>
@@ -16294,8 +16343,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           ${personOrder.map(p => `<button type="button" class="person-chip" data-person="${p}">${personLabel[p]}</button>`).join('')}
         </div>
         <p class="person-hint" id="person-hint" aria-live="polite"></p>
-        <label class="inf-first"><input type="checkbox" id="inf-first"${infinitiveFirst() ? ' checked' : ''}> <span class="inf-first-label">Prima l'infinito</span>
-          <span class="inf-first-sub">each verb's infinitive first (not scored), then kept above its forms</span></label>
+        ${!isVerbs ? '' : `<label class="inf-first"><input type="checkbox" id="inf-first"${infinitiveFirst() ? ' checked' : ''}> <span class="inf-first-label">Prima l'infinito</span>
+          <span class="inf-first-sub">each verb's infinitive first (not scored), then kept above its forms</span></label>`}
       </div></div>` : ''}
       </div>
       <div class="setup-body">
@@ -16341,7 +16390,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
     wireSubjectToggle();
 
-    if (isVerbs) wirePersonPicker();
+    if (isVerbs || cfg.participi) wirePersonPicker();
     wireMipiaceFacets();
 
     // ===== Verbs: practice mode and direction (as in the verb game's setup) =====
@@ -16355,12 +16404,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             updateReadout();
             return;
           }
-          if (isVerbs) verbMode = btn.dataset.mode; else adjMode = btn.dataset.mode;
+          if (isVerbs) verbMode = btn.dataset.mode; else if (cfg.participi) ppMode = btn.dataset.mode; else adjMode = btn.dataset.mode;
           gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(b => {
             b.classList.toggle('active', b.dataset.mode === btn.dataset.mode);
           });
           const picker = document.getElementById('person-picker');
-          if (picker) picker.hidden = verbMode !== 'conjugations';
+          if (picker) picker.hidden = cfg.participi ? ppMode !== 'coniugazioni' : verbMode !== 'conjugations';
           updateReadout();
         });
       });
@@ -18345,7 +18394,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T15:55Z';
+  const BUILD = '2026-12-01T16:22Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -18899,14 +18948,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // themselves stay in random order, and other cards keep their places. Cards before
   // `from` (played, or on screen) never move; if the verb on screen has more to come,
   // those come next, then any other verb already started, then the rest.
+  const conjPerson = c => c && (c.person || c.ppPerson);   // a present-tense form, or a participle's person (Coniugazioni)
   function groupConjugations(cards, from = 0) {
-    const keyOf = c => (c && c.person ? `${c.subject || subject}|${c.noun}` : null);
+    const keyOf = c => (conjPerson(c) ? `${c.subject || subject}|${c.noun}` : null);
     const first = new Map();
     cards.forEach((c, i) => { const k = keyOf(c); if (k && !first.has(k)) first.set(k, i); });
     if (!first.size) return cards;
     const onScreen = from > 0 ? keyOf(cards[from - 1]) : null;
     const anchor = (c, i) => { const k = keyOf(c); return !k ? i : k === onScreen ? -1 : first.get(k); };
-    const rank = c => personOrder.indexOf(c.person);
+    const rank = c => personOrder.indexOf(conjPerson(c));
     const tail = cards.slice(from).map((c, j) => ({ c, at: anchor(c, from + j), j }));
     tail.sort((a, b) => a.at - b.at || (keyOf(a.c) && keyOf(a.c) === keyOf(b.c) ? rank(a.c) - rank(b.c) : 0) || a.j - b.j);
     return cards.slice(0, from).concat(tail.map(x => x.c));
@@ -18915,8 +18965,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // already in play before starting new ones (anything that isn't a conjugation as it was)
   function verbsFirst(cards) {
     const key = c => `${c.subject || subject}|${c.noun}`;
-    const started = new Set(deck.filter(c => c.person).map(key));
-    const grouped = groupConjugations(cards), inPlay = c => !!c.person && started.has(key(c));
+    const started = new Set(deck.filter(c => conjPerson(c)).map(key));
+    const grouped = groupConjugations(cards), inPlay = c => !!conjPerson(c) && started.has(key(c));
     return [...grouped.filter(inPlay), ...grouped.filter(c => !inPlay(c))];
   }
   function takeCards(cards, n) {
@@ -18946,7 +18996,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       v: 1, at: Date.now(),
       subject: reviewMode ? null : subject, review: reviewMode, ret: reviewMode ? reviewReturn : null,
       labels: reviewMode ? { title: document.getElementById('app-title').textContent, subtitle: document.getElementById('app-subtitle').textContent, doc: document.title } : null,
-      direction, verbMode, adjMode,
+      direction, verbMode, adjMode, ppMode,
       cards: [...cards.values()],
       pool: (sessionPool || []).map(c => c.key), max: (sessionMaxDeck || []).map(c => c.key), deck: deck.map(c => c.key),
       focused: sessionFocused, isReview: sessionIsReview, pickMode: sessionPickMode,
@@ -18986,6 +19036,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     direction = s.direction || direction;
     verbMode = s.verbMode || verbMode;
     adjMode = s.adjMode || adjMode;
+    ppMode = s.ppMode || ppMode;
     if (!s.review) stats = loadStats();
     const byKey = new Map(s.cards.filter(c => !c.subject || SUBJECTS[c.subject]).map(c => [c.key, savedWithNote(c, s)]));   // a section since deleted: its cards left out
     const pick = keys => (keys || []).map(k => byKey.get(k)).filter(Boolean);

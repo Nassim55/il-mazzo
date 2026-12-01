@@ -5,6 +5,7 @@ const { boot, ok, done } = require('./harness');
 
 const B = boot({ 'flipcards-subject': 'participi' });
 const { d, ev } = B;
+let saveP;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
 ok(ev("FAMILIES[0].groups.find(g => g.name === 'Verbi').sections.join()") === 'presente,participi' && d.getElementById('app-title').textContent === 'Participi',
    'a section of its own under Verbi, after Presente');
@@ -68,6 +69,38 @@ ok(why('vivere', 'sono vissuto') === 'RIGHT' && why('vivere', 'ho vissuto') === 
 ok(ev("(() => { direction = 'it-en'; const c = cardsForItem(PP_ITEMS.find(n => n.inf === 'prendere'))[0]; const r = ['I took', 'I have taken', \"I've taken\", 'took'].map(g => checkCard(g, c, true).correct); direction = 'en-it'; return r.every(Boolean); })()"),
    "Italian → English: I took, I have taken, I've taken, took");
 ok(ev("normPhraseEn(\"I've seen\") === normPhraseEn('I have seen')"), "I've counts as I have in every English answer");
+
+// ---- Coniugazioni: every person (Dec 2026) ----
+B.ev('showSetup()');
+ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.dataset.mode).join() === 'participio,coniugazioni' && ev('ppMode') === 'participio'
+   && d.getElementById('person-picker').hidden && !d.getElementById('inf-first'), 'the Practise switch: Participio (as before) or Coniugazioni; the persons show only for Coniugazioni');
+d.querySelector('#mode-toggle [data-mode="coniugazioni"]').click();
+ok(ev('ppMode') === 'coniugazioni' && !d.getElementById('person-picker').hidden, 'Coniugazioni: the persons, as in Presente');
+const conj = (inf, p) => ev(`(() => { const c = cardsForItem(PP_ITEMS.find(n => n.inf === ${JSON.stringify(inf)})).find(c => c.ppPerson === ${JSON.stringify(p)}); return c && { en: c.english, it: c.italian, ok: c.accepted, enAll: c.englishAll, person: 'person' in c }; })()`);
+ok(ev("cardsForItem(PP_ITEMS.find(n => n.inf === 'prendere')).map(c => c.italian).join()") === 'ho preso,hai preso,ha preso,abbiamo preso,avete preso,hanno preso', 'avere: ho, hai, ha, abbiamo, avete, hanno preso — the participle as it is');
+const noi = conj('andare', 'noi');
+ok(noi.en === "we've gone" && noi.it === 'siamo andati' && noi.ok.includes('siamo andate') && noi.ok.includes('noi siamo andati') && !noi.person, "essere: we've gone → siamo andati (andate too; noi optional) — a phrase card, never a verb card's person");
+ok(conj('andare', 'lui').en === 'he/she has gone' && conj('andare', 'lui').ok.includes('lei è andata') && conj('andare', 'voi').en === 'you (pl) have gone', 'he/she has gone → è andato or (lei) è andata; you (pl) have gone');
+ok(conj('sedere', 'noi').it === 'ci siamo seduti' && conj('fermare', 'loro').ok.includes('si sono fermati') && conj('nascere', 'noi').en === 'we were born',
+   'reflexives conjugate whole (ci siamo seduti, si sono fermati); nascere: we were born');
+ok(ev("cardsForItem(PP_ITEMS.find(n => n.inf === 'sembrare')).length") === 1 && ev("cardsForItem(PP_ITEMS.find(n => n.inf === 'piacere')).length") === 1,
+   'a verb said of things (è sembrato) or one that works backwards (mi è piaciuto) keeps its one card');
+ok(ev("(() => { direction = 'it-en'; const c = cardsForItem(PP_ITEMS.find(n => n.inf === 'prendere')).find(c => c.ppPerson === 'noi'); const r = ['we took', 'we have taken', \"we've taken\"].every(g => checkCard(g, c, true).correct) && !checkCard('I took', c, true).correct; direction = 'en-it'; return r; })()"),
+   'Italian → English: abbiamo preso is we took / we have taken — not I took');
+const cwhy = (inf, p, g) => ev(`(() => { const c = cardsForItem(PP_ITEMS.find(n => n.inf === ${JSON.stringify(inf)})).find(c => c.ppPerson === ${JSON.stringify(p)}); return checkCard(${JSON.stringify(g)}, c, false).correct ? 'RIGHT' : participioWhy(${JSON.stringify(g)}, c).replace(/<[^>]+>/g, ''); })()`);
+ok(/For noi, the helper is abbiamo: abbiamo preso/.test(cwhy('prendere', 'noi', 'ho preso')) && /For noi, the helper is siamo/.test(cwhy('andare', 'noi', 'sono andati')), "another person's helper: for noi, abbiamo — siamo");
+ok(/for noi, andati or andate/.test(cwhy('andare', 'noi', 'siamo andato')) && /With avere the participle stays as it is: abbiamo preso/.test(cwhy('prendere', 'noi', 'abbiamo presi')),
+   'the agreement: with essere, andati or andate for noi; with avere, no agreement (abbiamo preso)');
+ok(/takes essere, not avere: siamo andati/.test(cwhy('andare', 'noi', 'abbiamo andati')) && /participle is irregular: preso/.test(cwhy('prendere', 'loro', 'hanno prenduti')), 'and, as before, the helper and the irregular participle');
+saveP = ev("saveVerbPersons('participi', ['noi', 'loro']); selectedNouns = new Set(['andare-pp', 'prendere-pp', 'sembrare-pp']); capValue = ''; updateReadout(); startGame(); deck.map(c => c.key).join()");
+ok(saveP.split(',').length === 5 && saveP.includes('andare-pp|noi,andare-pp|loro') && saveP.includes('prendere-pp|noi,prendere-pp|loro') && saveP.includes('sembrare-pp'),
+   `just the persons chosen, each verb's together and in order; è sembrato its one card (${saveP})`);
+ok(d.getElementById('prompt').textContent && d.getElementById('pronoun-hint').textContent === ev('deck[0].pp.inf'), 'the infinitive still beneath the English');
+ev('showSetup()');
+ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).participi.join() === 'noi,loro', 'the persons are kept for Participi, beside the present tense\'s');
+ok(ev("(() => { ppMode = 'participio'; startMixedSession([{ subj: 'participi', n: PP_ITEMS.find(n => n.inf === 'prendere') }], { title: 'R', subtitle: '', doc: '' }); const c = deck[0]; const r = !!c.ppPerson && ppMode === 'participio'; showSetup(); return r; })()"),
+   'Ripasso deals one person of a participle, as it does a present-tense verb — and leaves the switch as it was');
+ev("saveVerbPersons('participi', ['io', 'tu', 'lui', 'noi', 'voi', 'loro']); ppMode = 'participio';");
 
 // ---- Kept, and in Ripasso ----
 ok(ev("RIPASSO_SECTIONS.includes('participi')"), 'participles come back in Ripasso del giorno');
