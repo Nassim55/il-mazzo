@@ -16,7 +16,6 @@ const go = () => d.getElementById('rcw-go').click();
 const para = p => ev(`RACCONTI[0].paragraphs[${p}]`);
 const nowText = () => { const x = d.querySelector('.rc-para.is-now .rc-p'); return x ? x.textContent : ''; };
 const firstSentence = p => para(p).split(/(?<=[.!?])\s+/)[0];
-const retypeAll = () => { for (let n = 0; d.getElementById('rcw-retype') && n < 20; n++) { d.getElementById('rcw-retype').value = d.querySelector('.rcw-target').textContent.replace(/’/g, "'"); go(); } };
 const tries = () => Object.values(store('mazzo-patterns-v1')).reduce((n, x) => n + (x.t || []).length, 0);
 
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors and no data warnings');
@@ -87,29 +86,25 @@ ok(ev('rcw.p') === 1 && /^Every morning/.test(nowText()) && prova().cur === 1, '
 // No Sbircia, First letters or Salta (Dec 2026, Nassim: clutter — any paragraph can be chosen, so there's nothing to skip)
 ok(!d.getElementById('rcw-peek') && !d.getElementById('rcw-letters') && !d.getElementById('rcw-skip') && !d.querySelector('.rcw-hints')
    && !/Sbircia|First letters|Salta/.test(strip().textContent), 'the strip: just where you are, the box and Controlla — no Sbircia, First letters or Salta');
-// Only the first sentence: the rest missed, each typed again
+// Only the first sentence: the rest missed — and straight on (Dec 2026, Nassim: no typing the missed sentences again)
 type(firstSentence(1)); go();
 const of1 = prova().paras[1].of;
-ok(of1 > 2 && status() === `1 of ${of1} sentences right` && prova().paras[1].ok === 0 && !d.getElementById('rcw-mine'),
-   'only the first sentence written: the rest missed — and no “mine was right too” for a sentence not written at all');
-retypeAll();
-ok(!d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →', 'each missed sentence typed again, then on');
+ok(of1 > 2 && status() === `1 of ${of1} sentences right` && prova().paras[1].ok === 0 && !d.querySelector('[data-rcw-mine]')
+   && !d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →',
+   'only the first sentence written: the rest missed, nothing to type again, Avanti — and no “mine was right” for a sentence not written at all');
 go();
 
 // A slip: explained, with its pattern; the missed sentence typed again
 type('Ma oggi è sabato. Oggi lavoro.'); go();
 ok(status() === '1 of 2 sentences right' && /Oggi <s class="rcw-wrong">|<mark class="rcw-miss">non<\/mark>/.test(d.querySelector('.rcw-marked').innerHTML)
-   && d.querySelector('.rcw-target').textContent === 'Oggi non lavoro.' && !!d.getElementById('rcw-retype'),
-   'a slip: 1 of 2 right, the missing word marked in your sentence, and that sentence to type again');
-d.getElementById('rcw-retype').value = 'Oggi lavoro'; go();
-ok(!!d.getElementById('rcw-retype') && d.getElementById('rcw-retype').classList.contains('retype-miss'), 'typed wrong again: it shakes, and waits');
+   && !d.getElementById('rcw-retype') && !d.querySelector('.rcw-target') && d.getElementById('rcw-go').textContent === 'Avanti →'
+   && d.querySelectorAll('.rcw-marked [data-rcw-mine]').length === 1 && d.querySelector('[data-rcw-mine]').dataset.rcwMine === '1'
+   && prova().paras[2].ok === 0 && JSON.stringify(prova().paras[2].m) === '[1]',
+   'a slip: 1 of 2 right, the missing word marked in your sentence, a “mine was right” beside it — nothing to type again, saved as a slip in sentence 2');
 d.querySelector('.rc-tip').click();
-ok(ev('rcw.idle') === true && !d.getElementById('rcw-retype') && !d.querySelector('.rc-para.is-now'), 'a click off puts the paragraph down, even mid-retype');
-d.querySelector('[data-rcw-p="10"]').click();
-ok(!ev('rcw.idle') && ev('rcw.p') === 2 && !!d.getElementById('rcw-retype'), 'then a tap on another paragraph brings back the sentence still to type again');
-d.getElementById('rcw-retype').value = 'oggi non lavoro'; go();
-ok(!d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →' && prova().paras[2].ok === 0 && JSON.stringify(prova().paras[2].m) === '[1]',
-   'typed right: on you go — saved as a slip in sentence 2');
+ok(ev('rcw.idle') === true && !d.querySelector('.rc-para.is-now'), 'a click off puts the paragraph down, checked or not');
+d.querySelector('[data-rcw-p="2"]').click();
+ok(!ev('rcw.idle') && ev('rcw.p') === 2 && ev('rcw.phase') === 'checked' && status() === '1 of 2 sentences right', 'and a tap on it brings it back as it was, checked');
 go();
 
 // The patterns, with their tags, and Spiegami
@@ -129,13 +124,15 @@ ok(sheet && /Il tempo con fare/.test(sheet.querySelector('.rcw-sheet-title').tex
    'Spiegami: the sheet — the trap, three kinds of hot, the story\'s own lines, your record, and Practise · 3 paragraphs');
 sheet.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(!d.getElementById('rcw-sheet'), 'Esc closes it');
-d.getElementById('rcw-retype').value = 'Il cielo è blu e c\'è il sole.'; go();
-d.getElementById('rcw-mine').click();
-ok(store('mazzo-patterns-v1')['tempo-fare'].t.slice(-1)[0][1] === 1 && !d.getElementById('rcw-retype') && prova().paras[3].r === 5,
-   '“Mine was right too”: that sentence counts as right — and its pattern try with it');
+const hot = ev("rcw.res.sents.findIndex(x => /caldo/.test(x.it))");
+ok(d.querySelectorAll('.rcw-marked [data-rcw-mine]').length === 2 && !!d.querySelector(`[data-rcw-mine="${hot}"]`), 'a “mine was right” beside each sentence you got wrong');
+d.querySelector(`[data-rcw-mine="${hot}"]`).click();
+ok(store('mazzo-patterns-v1')['tempo-fare'].t.slice(-1)[0][1] === 1 && prova().paras[3].r === 5 && !d.querySelector(`[data-rcw-mine="${hot}"]`)
+   && d.querySelectorAll('.rcw-marked [data-rcw-mine]').length === 1 && /5 of 6 sentences right/.test(status()),
+   '“Mine was right”: that sentence counts as right — and its pattern try with it; the other stays wrong');
 go();
 
-type(firstSentence(4)); go(); retypeAll();
+type(firstSentence(4)); go();
 ok(prova().paras[4].ok === 0 && !prova().paras[4].skip && !('help' in prova().paras[4]), 'another slip: not clean, and nothing kept about help or skipping');
 go();
 

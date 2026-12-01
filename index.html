@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8OpzZNebZEcZwDLQwJxL1yCLvTLBSHp1J1Zmyqi0nR0=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5Z0UgG02C0Eu5WNPxejx7F4eL9VYtjRxbDFkfC+uMiw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3006,7 +3006,6 @@
   .rcw-row { display: flex; gap: 10px; align-items: flex-end; }
   .rcw-input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 96px; padding: 12px 16px; resize: vertical; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.25); border-radius: 3px; font: 16px/1.55 'JetBrains Mono', monospace; color: var(--ink); outline: none; }
   .rcw-input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(28, 22, 17, 0.06); }
-  input.rcw-input { min-height: 50px; resize: none; border-color: var(--terracotta); }
   .rcw-input.retype-miss { animation: retype-shake 0.3s ease; border-color: var(--terracotta); }
   .rcw-go { width: auto; min-height: 52px; padding: 0 24px; flex: none; }
   .rcw-next { justify-content: flex-end; }
@@ -3025,9 +3024,8 @@
   .rcw-tag.t-bad { border-color: var(--terracotta); color: var(--terracotta); }
   .rcw-tag.t-new { border-color: var(--gold); color: #6b4e18; }
   .rcw-tag.t-good { border-color: var(--olive); color: #4c5b30; }
-  .rcw-retype { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(28, 22, 17, 0.1); }
-  .rcw-target { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 19px; color: #4c5b30; }
-  .rcw-mine { align-self: flex-start; min-height: 36px; }
+  .rcw-mine { display: inline-flex; align-items: center; min-height: 26px; margin: 0 2px 0 6px; padding: 0 9px; vertical-align: 2px; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 13px; background: transparent; font: 500 11.5px 'DM Sans', sans-serif; color: var(--ink-soft); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+  @media (hover: hover) { .rcw-mine:hover { border-color: var(--olive); color: #4c5b30; } }
   .rcw-end .rcw-score { margin: 2px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.15; }
   .rcw-delta { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #4c5b30; }
   .rcw-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -12490,10 +12488,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   // ----- The reader, in English: the page and the strip at its foot -----
-  // rcw: { s, provaId, p, phase: 'type' | 'checked' | 'end', res, tags, help, letters, typed, retype: [sentence…], ri, idle }
+  // rcw: { s, provaId, p, phase: 'type' | 'checked' | 'end', res, tags, typed, idle }
+  // Dec 2026 (Nassim): no typing the missed sentences again after checking — the marked paragraph, the whys, then Avanti
   // idle (Dec 2026, Nassim): a click off the paragraph puts it down — no card, the strip a slim bar — keeping where you were
   function rcwCurProva() { const x = rcw && rcw.provaId ? rcwObj(rcwObj(raccontiLoad(RACCONTI_WRITE_KEY)[rcw.s.id]).prove)[rcw.provaId] : null; return x && x.id ? x : null; }
-  const rcwFresh = () => ({ phase: 'type', res: null, tags: {}, typed: '', retype: [], ri: 0, idle: false });
+  const rcwFresh = () => ({ phase: 'type', res: null, tags: {}, typed: '', idle: false });
   function rcwBegin(from) {   // flipping to English keeps your place: the paragraph you were at, or your prova's next
     const s = raccontoState.s, open = rcwOpenProva(s.id), text = rcwText(s);
     const start = text.includes(from) ? from : (text.find(p => p >= (from || 0)) ?? text[0]);
@@ -12555,7 +12554,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function rcwGoTo(p) {   // a tap on any paragraph: write that one now — one already written is written again, its new result replacing the old
     if (!rcw) return;
-    if (p === rcw.p || (rcw.phase === 'checked' && rcw.ri < rcw.retype.length)) { if (rcw.idle) rcwPickUp(); return; }   // put down: back as it was (a sentence to retype comes first)
+    if (p === rcw.p) { if (rcw.idle) rcwPickUp(); return; }   // put down: back as it was
     Object.assign(rcw, { p, ...rcwFresh() });
     rcwRefresh();
   }
@@ -12601,21 +12600,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
       </div>`;
     }
-    const res = rcw.res, retyping = rcw.ri < rcw.retype.length, all = res.right === res.of;
+    const res = rcw.res, all = res.right === res.of;
     const status = all ? `✓ ${res.of === 1 ? 'Right' : `All ${res.of} sentences right`}` : `${res.right} of ${res.of} sentences right`;
-    const marked = res.sents.map(x => (x.right ? storyEsc(x.you.replace(/'/g, '’')) : x.best ? rcwMarkedHTML(x.best) : `<mark class="rcw-miss">${storyEsc(x.card.it.replace(/'/g, '’'))}</mark>`)).join(' ');
+    const mine = k => `<button type="button" class="rcw-mine" data-rcw-mine="${k}" title="Mine was right too — count it" aria-label="Mine was right too — count sentence ${k + 1}">✓ mine was right</button>`;
+    const marked = res.sents.map((x, k) => (x.right ? storyEsc(x.you.replace(/'/g, '’')) : x.best ? rcwMarkedHTML(x.best) + mine(k) : `<mark class="rcw-miss">${storyEsc(x.card.it.replace(/'/g, '’'))}</mark>`)).join(' ');
     const lines = [];
     res.sents.forEach(x => x.lines.forEach(l => { if ((!x.right || l.tip) && !lines.some(y => y.html === l.html)) lines.push(l); }));
     const good = Object.keys(rcw.tags).filter(id => rcw.tags[id].cls === 't-good' && !lines.some(l => l.pat === id));
     const why = lines.slice(0, 6).map(l => `<li${l.tip ? ' class="is-tip"' : ''}><div>${l.html}${l.pat ? rcwTagHTML(l.pat) : ''}</div></li>`).join('')
       + good.map(id => `<li class="is-tip"><div>${rcwTagHTML(id)}</div></li>`).join('');
-    let foot;
-    if (retyping) {
-      const x = res.sents[rcw.retype[rcw.ri]], target = x.best ? rcwJoin(x.best.w) : x.card.it;
-      foot = `<div class="rcw-retype"><span class="rcw-lab">Type it again · ${rcw.ri + 1} of ${rcw.retype.length}</span><p class="rcw-target" lang="it">${storyEsc(target.replace(/'/g, '’'))}</p>
-        <div class="rcw-row"><input class="rcw-input" id="rcw-retype" type="text" lang="it" autocomplete="off" spellcheck="false" autocapitalize="sentences" aria-label="Type the sentence again"><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
-        ${x.empty ? '' : '<button type="button" class="ghost rcw-mine" id="rcw-mine">Mine was right too — count it</button>'}</div>`;
-    } else foot = `<div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>`;
+    const foot = `<div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>`;
     return `${bar}<div class="rcw-in">
       <div class="rcw-head">${lab}<span class="rcw-lab ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
       <p class="rcw-marked" lang="it">${marked}</p>
@@ -12641,13 +12635,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function rcwAfterRender() {
     const strip = document.getElementById('rcw-strip'), root = gameArea.querySelector('.rc-reader');
     if (!strip || !root || !rcw) return;
-    container.dataset.writing = rcw.idle ? 'idle' : '1';   // put down: Il Mazzo's keys go too
-    const kb = document.getElementById('mz-kb'), own = ownKb() && !rcw.idle;
+    container.dataset.writing = rcw.idle ? 'idle' : rcw.phase === 'type' ? '1' : 'done';   // put down, or nothing to type: Il Mazzo's keys go
+    const kb = document.getElementById('mz-kb'), own = ownKb() && container.dataset.writing === '1';
     strip.style.bottom = own && kb ? `${kb.offsetHeight}px` : '';
     root.style.setProperty('--rcw-h', `${strip.offsetHeight + (own && kb ? kb.offsetHeight : 0) + 24}px`);
-    const ta = document.getElementById('rcw-input'), re = document.getElementById('rcw-retype');
-    if (own) { [ta, re].forEach(el => { if (el) { el.setAttribute('readonly', ''); el.setAttribute('inputmode', 'none'); el.setAttribute('tabindex', '-1'); } }); return; }
-    const focus = re || ta || document.getElementById('rcw-go');
+    const ta = document.getElementById('rcw-input');
+    if (own) { if (ta) { ta.setAttribute('readonly', ''); ta.setAttribute('inputmode', 'none'); ta.setAttribute('tabindex', '-1'); } return; }
+    const focus = ta || document.getElementById('rcw-go');
     try { if (focus) focus.focus({ preventScroll: true }); } catch (e) { /* jsdom */ }
   }
   function rcwWire() {
@@ -12657,8 +12651,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const b = e.target.closest('button');
       if (!b || !rcw) return;
       if (b.dataset.rcwSheet) { rcwOpenSheet(b.dataset.rcwSheet, b); return; }
+      if (b.dataset.rcwMine) { rcwMine(+b.dataset.rcwMine); return; }
       if (b.id === 'rcw-go') rcwGo();
-      else if (b.id === 'rcw-mine') rcwMine();
       else if (b.id === 'rcw-redo') { const pr = rcwCurProva(), list = rcwScope(rcw.s, pr).filter(p => pr.paras[p] && !pr.paras[p].ok); rcwRestart(list, `The ${list.length} to redo`); }
       else if (b.id === 'rcw-new') rcwRestart(null);
       else if (b.id === 'rcw-home') raccontoClose();
@@ -12667,7 +12661,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     strip.addEventListener('input', e => { if (e.target.id === 'rcw-input' && rcw) rcw.typed = e.target.value; });
     strip.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-      if (e.target.id === 'rcw-input' || e.target.id === 'rcw-retype') { e.preventDefault(); rcwGo(); }
+      if (e.target.id === 'rcw-input') { e.preventDefault(); rcwGo(); }
     });
   }
   function rcwGo() {
@@ -12679,14 +12673,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const raw = rcw.typed.trim();
       if (!raw) { shake(ta); return; }
       rcwSubmit(raw);
-    } else if (rcw.phase === 'checked') {
-      if (rcw.ri < rcw.retype.length) {
-        const inp = document.getElementById('rcw-retype'), x = rcw.res.sents[rcw.retype[rcw.ri]];
-        if (inp && inp.value.trim() && rcwRight(x.card, inp.value.trim())) { rcw.ri++; rcwRefresh(); } else shake(inp);
-        return;
-      }
-      rcwNext();
-    }
+    } else if (rcw.phase === 'checked') rcwNext();
   }
   const rcwSlipsOf = res => [...new Set(res.sents.flatMap(x => (x.right ? [] : x.tries.filter(t => !t.v).map(t => t.id))))];
   function rcwEnsureProva() { if (!rcwCurProva()) rcw.provaId = rcwStartProva(rcw.s.id, null).id; }   // the first paragraph checked starts a prova
@@ -12703,13 +12690,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       else pr.paras[p] = { ok: clean, r: res.right, of: res.of, m: missed, slips: rcwSlipsOf(res), at: res.at, u: res.at, goes: [[res.at, clean]] };
       pr.cur = p;
     });
-    Object.assign(rcw, { phase: 'checked', res, tags, retype: missed, ri: 0 });
+    Object.assign(rcw, { phase: 'checked', res, tags });
     rcwRefresh();
   }
-  function rcwMine() {   // "Mine was right too": that sentence counts as right, and so do its patterns
-    const { s, p, res } = rcw, k = rcw.retype[rcw.ri], x = res.sents[k];
+  function rcwMine(k) {   // "Mine was right too": sentence k counts as right, and so do its patterns
+    const { s, p, res } = rcw, x = res && res.sents[k];
+    if (rcw.phase !== 'checked' || !x || x.right || !x.best) return;
     x.right = true; res.right++;
-    rcw.retype.splice(rcw.ri, 1);
     rcwUnrecord(s, p, k, res.at);
     const missed = res.sents.map((y, q) => (y.right ? -1 : q)).filter(q => q >= 0);
     const clean = missed.length ? 0 : 1;
@@ -12746,7 +12733,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function rcwKbType(ch) {   // Il Mazzo's own keys, in the strip
     if (!rcw || container.dataset.writing !== '1') return;
-    const el = document.getElementById('rcw-retype') || (rcw.phase === 'type' ? document.getElementById('rcw-input') : null);
+    const el = rcw.phase === 'type' ? document.getElementById('rcw-input') : null;
     if (!el) return;
     el.value = ch === 'del' ? el.value.slice(0, -1) : el.value + ch;
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -18618,7 +18605,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T11:25Z';
+  const BUILD = '2026-12-01T11:32Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
