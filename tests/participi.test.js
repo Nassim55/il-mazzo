@@ -26,9 +26,20 @@ ok(ev("PP_ITEMS.filter(n => !n.pp.reg).length") === 78 && ev("PP_ITEMS.filter(n 
 
 // ---- The page ----
 const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Regolari: 5 · Irregolari: 6 · Avere o essere: 1', `La mappa, by how the participle is made: ${groups.join(' · ')}`);
-ok(ev("PP_THEMES.map(t => `${t.key}:${t.nouns.length}`).join()") === 'pp-ato1:50,pp-ato2:50,pp-ato3:27,pp-uto:24,pp-ito:21,pp-so:24,pp-sto:11,pp-tto:12,pp-rto:6,pp-nlto:11,pp-altri:14,pp-essere:38',
-   'the topics: -ato in three bands, -uto, -ito, five families, the odd ones, and the essere verbs');
+ok(groups.join(' · ') === 'Regolari: 5 · Irregolari: 6 · Avere o essere: 1 · Gli schemi: 8', `La mappa, by how the participle is made: ${groups.join(' · ')}`);
+ok(ev("PP_THEMES.map(t => `${t.key}:${t.nouns.length}`).join()") === 'pp-ato1:50,pp-ato2:50,pp-ato3:27,pp-uto:24,pp-ito:21,pp-so:24,pp-sto:11,pp-tto:12,pp-rto:6,pp-nlto:11,pp-altri:14,pp-essere:38,pp-pat-backwards:6,pp-pat-motion:17,pp-pat-state:8,pp-pat-things:7,pp-pat-reflexive:11,pp-pat-both:9,pp-pat-modals:3,pp-pat-meaning:2',
+   'the topics: -ato in three bands, -uto, -ito, five families, the odd ones, the essere verbs, and a row per pattern');
+// Gli schemi (Dec 2026): a row per pattern, to practise one at a time; its panel opens with the why and examples
+const patRows = [...d.querySelectorAll('#noun-map .map-row[data-group="schemi"]')];
+ok(patRows.map(r => r.dataset.topic).join() === ev('PP_PATTERNS.map(p => `pp-pat-${p.key}`).join()') && ev("PP_THEMES.filter(t => t.group === 'schemi').every(t => t.nouns.every(k => PP_PATTERN_OF[k.replace(/-pp$/, '')].key === t.key.slice(7)))"),
+   'Gli schemi: a row per pattern, in teaching order, holding just its verbs');
+d.querySelector('.map-row[data-topic="pp-pat-backwards"] .map-head').click();
+const patPanel = d.getElementById('map-panel');
+ok(patPanel.querySelector('.endings-title').textContent === 'Al contrario' && /Marco mi è mancato/.test(patPanel.querySelector('.map-intro').textContent)
+   && patPanel.querySelectorAll('.map-intro .mpv-row').length === 6, 'its panel: Al contrario, the why and six examples before the verbs');
+d.querySelector('.map-row[data-topic="pp-pat-backwards"] [data-map-toggle]').click();
+ok(ev("['piacere-pp', 'mancare-pp', 'dispiacere-pp', 'servire-pp', 'parere-pp', 'convenire-pp'].every(k => selectedNouns.has(k))"), '＋ Add puts the pattern’s verbs in your hand');
+ev('clearHand(); mapOpen = null; showSetup()');
 d.getElementById('rules-btn').click();
 const chart = d.getElementById('chart-overlay').textContent;
 ok(/Il participio/.test(chart) && /preso, messo, chiuso, deciso/.test(chart) && /Avere or essere/.test(chart), 'Le regole: the endings, the families and the helper');
