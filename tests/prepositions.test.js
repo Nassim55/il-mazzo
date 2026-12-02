@@ -76,10 +76,10 @@ ok(!r.right && /del, not del': no apostrophe here — it stands for a dropped vo
 ok(!/\.prompt\.mech\s*\{[^}]*font/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8')), "fusion drills use the cards' usual face, like every other prompt");
 ok(play('parlo-dell-amico', 'parlo dell amico').right && play('parlo-dell-amico', "parlo dell'amico").right && play('parlo-della-citta', 'parlo della citta').right, "apostrophes and accents are forgiven (dell amico, della citta)");
 ok(/del = di \+ il: these prepositions join the article into one word/.test(play('parlo-del-libro', 'parlo di il libro').why), 'why: di il libro — they join into one word');
-ok(/dello, not del: dello = di \+ lo — studente starts with s \+ consonant\./.test(play('parlo-dello-studente', 'parlo del studente').why), 'why: dello, because studente starts with s + consonant');
+ok(/dello, not del: dello = di \+ lo — studente is masculine and starts with s \+ consonant\./.test(play('parlo-dello-studente', 'parlo del studente').why), 'why: dello, because studente starts with s + consonant');
 // Dec 2026: gli's reason is the noun's own start — amici starts with a vowel, not s + consonant or z
 r = play('parlo-degli-amici', 'parlo dei amici');
-ok(/degli, not dei: degli = di \+ gli — amici starts with a vowel\./.test(r.why) && !/consonant/.test(r.why), 'why: degli, because amici starts with a vowel (not s + consonant)');
+ok(/degli, not dei: degli = di \+ gli — amici is masculine plural and starts with a vowel\./.test(r.why) && !/consonant/.test(r.why), 'why: degli, because amici starts with a vowel (not s + consonant)');
 ok(/nell', not nella: nell' = in \+ l' — armadio starts with a vowel/.test(play('e-nell-armadio', 'è nella armadio').why), "why: nell', because armadio starts with a vowel");
 ok(/dal, not al: venire da is to come from/.test(play('vengo-dal-medico', 'vengo al medico').why), 'why, the wrong preposition: the verb it goes with (venire da)');
 r = play('vado-a-roma', 'vado in Roma');
