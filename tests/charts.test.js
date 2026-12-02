@@ -56,7 +56,29 @@ ok(label('presente', 'parlare') === '▦ Le desinenze → Le desinenze', 'Presen
 ok(label('presente', 'essere') === '▦ Gli irregolari → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
 ok(label('adjectives', 'grande') === '▦ Le concordanze → Le concordanze', 'Aggettivi: Le concordanze');
 ok(label('phrases', 'grazie') === '▦ In pratica → In pratica', 'Frasi: In pratica');
-ok(label('nouns', 'casa') === null, 'Sostantivi has no chart, so no button');
+ok(label('nouns', 'casa') === '▦ Il plurale → Il plurale', 'Sostantivi: Il plurale');
+{
+  const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-words-v1': JSON.stringify({ cestino: { ref: 'nouns:cestino', story: 'fontanella', p: 11, f: 'cestino', on: 1, at: 1 } }) });   // a word marked in a story
+  C.ev("selectedNouns = new Set(['cestino']); updateReadout();");
+  C.d.getElementById('start-btn').click();
+  ok(C.d.querySelector('.container').dataset.view === 'game' && C.d.getElementById('chart-btn').hidden, 'Racconti has no chart, so no button');
+}
+
+// ---- Sostantivi: Il plurale (Dec 2026) ----
+{
+  const box = P.d.createElement('div');
+  box.innerHTML = P.ev('SECTION_CHARTS.plurale()');
+  ok(box.querySelectorAll('.eg-plur .eg-cell').length === 10 && [...box.querySelectorAll('.eg-plur .eg-cell')].map(c => c.textContent).join() === 'il libro,i libri,la casa,le case,il cane,i cani,la chiave,le chiavi,il problema,i problemi',
+     'Il plurale: -o, -a (f.), -e (m. and f.), -a (m.), singular beside plural');
+  const heads = [...box.querySelectorAll('.en-label')].map(h => h.textContent);
+  ok(heads.join(' · ') === 'The rule of thumb · The article changes too · No change · Masculine in -a · Keeping c and g hard · Where the i goes: -cia, -gia, -io · Irregular',
+     `…then the rule of thumb, the article, what never changes, the spelling traps, the irregulars (${heads.join(' · ')})`);
+  const bare = new Set(P.ev("NOUN_ITEMS.map(n => n.it.replace(/^(il|lo|la|l')\\s?/, ''))"));
+  const strip = w => w.normalize('NFD').replace(/[\u0300\u0301]/g, '').normalize('NFC');   // mèdico, farmacìa, zìo: stress marks for the reader
+  const sing = [...[...box.querySelectorAll('em')].map(e => e.textContent).join(' · ').matchAll(/(?:^|[\s,·(])(?:il|lo|la|l')\s?([a-zàèéìòù]+) →/g)].map(m => m[1]);
+  const notDeck = sing.filter(w => !bare.has(w) && !bare.has(strip(w)));
+  ok(sing.length >= 40 && notDeck.length === 0, `every example is a deck noun (${sing.length} examples${notDeck.length ? `; not in the deck: ${notDeck.join(', ')}` : ''})`);
+}
 
 // ---- Ripasso: the button follows each card's own section ----
 const R = boot({ 'flipcards-subject': 'nouns' });
@@ -74,7 +96,7 @@ for (let k = 0; k < R.ev('deck.length'); k++) {
   R.d.getElementById('submit').click();
   R.d.getElementById('submit').click();
 }
-ok(seen.includes('adjectives:▦ Le concordanze') && seen.includes('presente:▦ Le desinenze') && seen.includes('presente:▦ Gli irregolari') && seen.includes('nouns:—'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
+ok(seen.includes('adjectives:▦ Le concordanze') && seen.includes('presente:▦ Le desinenze') && seen.includes('presente:▦ Gli irregolari') && seen.includes('nouns:▦ Il plurale'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
 
 // ---- Laid out for skimming (Dec 2026): a title, then each section a card that opens with its heading ----
 {

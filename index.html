@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-70NH0hI2nBy307+IJbjnFSw+aMHcR5xavb5vjpGfpjg=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KFME4HucfcDrWPwTqXvJP41Tcfza7iA+7zTbesjZ2/Y=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1681,6 +1681,9 @@
   .theme-group-btn:hover, .theme-group-btn.full { text-decoration: underline; text-underline-offset: 4px; }
   .theme-group-btn.partial { text-decoration: underline dotted; text-underline-offset: 4px; }
   .eg-prep { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
+  .eg-plur { grid-template-columns: 46px repeat(2, minmax(0, 1fr)); }   /* Sostantivi's Il plurale */
+  .eg-plur .eg-class { font-size: 17px; }
+  .eg-plur .eg-person { font-size: 11px; justify-content: flex-start; }
   .eg-poss { grid-template-columns: 54px repeat(4, minmax(0, 1fr)); }
   .eg-poss .eg-cell { font-size: 14px; padding: 5px 1px 4px; }
   .eg-poss .eg-person { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
@@ -14716,7 +14719,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   ];
   const SUBJECTS = {
     nouns: {
-      kind: 'noun', panel: null, map: true,
+      kind: 'noun', panel: 'plurale', map: true,   // Le regole: Il plurale (Dec 2026)
       switchLabel: 'Sostantivi', title: 'Sostantivi', subtitle: 'Il Mazzo · Articolo Determinativo',
       setupTitle: 'Choose your nouns',
       setupSub: 'Pick from the map below — tap a topic for its nouns, weakest first, and put any of them in your deck — or use the quick picks. Each noun adds 1 card. The answer must include the article — <em>la stazione</em>, not just <em>stazione</em>.',
@@ -15664,6 +15667,71 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <p>Before a vowel — mostly another <em>e</em> — <em>e</em> often becomes <em>ed</em>: <em>io ed Elena</em>, <em>ed è vero</em>.</p>
         </div>
       </aside>`,
+    // Sostantivi (Dec 2026, Nassim): how a noun becomes plural — the four endings, the article,
+    // what never changes, the spelling traps and the few irregulars; every example a deck noun
+    plurale: () => {
+      const end = (w, e) => `${w}<span class="eg-isc">${e}</span>`;   // the ending, in gold
+      const rows = list => list.map(([en, eg]) => `
+          <div class="mpv-row"><span class="mpv-en">${en}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('');
+      return `
+      <aside class="endings plural-panel" aria-label="Nouns: the plural">
+        <h3 class="endings-title">Il plurale</h3>
+        <div class="endings-sub">change the last vowel — and the article</div>
+        <div class="eg eg-plur">
+          <div></div><div class="eg-class">singolare</div><div class="eg-class">plurale</div>
+          <div class="eg-person">-o</div><div class="eg-cell"><span class="eg-txt">il ${end('libr', 'o')}</span></div><div class="eg-cell"><span class="eg-txt">i ${end('libr', 'i')}</span></div>
+          <div class="eg-person">-a f.</div><div class="eg-cell"><span class="eg-txt">la ${end('cas', 'a')}</span></div><div class="eg-cell"><span class="eg-txt">le ${end('cas', 'e')}</span></div>
+          <div class="eg-person eg-rows2">-e</div><div class="eg-cell"><span class="eg-txt">il ${end('can', 'e')}</span></div><div class="eg-cell"><span class="eg-txt">i ${end('can', 'i')}</span></div>
+          <div class="eg-cell"><span class="eg-txt">la ${end('chiav', 'e')}</span></div><div class="eg-cell"><span class="eg-txt">le ${end('chiav', 'i')}</span></div>
+          <div class="eg-person">-a m.</div><div class="eg-cell"><span class="eg-txt">il ${end('problem', 'a')}</span></div><div class="eg-cell"><span class="eg-txt">i ${end('problem', 'i')}</span></div>
+        </div>
+        <div class="endings-note">
+          <div class="en-label">The rule of thumb</div>
+          <p>Almost every plural ends in <em>-i</em>. Only a feminine <em>-a</em> becomes <em>-e</em>.</p>
+        </div>
+        <div class="endings-note plural-articles">
+          <div class="en-label">The article changes too</div>
+          ${[['il → i', 'il libro → i libri'], ['lo → gli', 'lo zaino → gli zaini'], ["l' → gli (m.)", "l'albero → gli alberi"], ['la → le', 'la casa → le case'], ["l' → le (f.)", "l'amica → le amiche"]].map(([a, eg]) => `
+          <div class="mpv-row"><span class="mpv-it">${a}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('')}
+          <p>When the noun can't change, the article alone shows the plural: <em>la città → le città</em>.</p>
+        </div>
+        <div class="endings-note plural-same">
+          <div class="en-label">No change</div>${rows([
+            ['An accent on the last vowel', 'la città → le città · il caffè → i caffè'],
+            ['A consonant at the end, mostly borrowed words', 'il film → i film · lo sport → gli sport'],
+            ['A shortened word', 'la foto → le foto · la moto → le moto · il cinema → i cinema'],
+            ['One syllable', 'il re → i re'],
+            ['Ending in -i or -ie', 'la crisi → le crisi · la serie → le serie']])}
+        </div>
+        <div class="endings-note">
+          <div class="en-label">Masculine in -a</div>
+          <p>Many end in <em>-ma</em> and come from Greek; they take <em>-i</em>: <em>il problema → i problemi, il sistema → i sistemi, il programma → i programmi</em>.</p>
+          <p>Words in <em>-ista</em> can be either: <em>il turista → i turisti</em>, <em>la turista → le turiste</em>.</p>
+        </div>
+        <div class="endings-note plural-hard">
+          <div class="en-label">Keeping c and g hard</div>${rows([
+            ['-ca, -ga (f.) → -che, -ghe', "l'amica → le amiche"],
+            ['-co, -go → -chi, -ghi, with the stress on the second-to-last syllable', 'il parco → i parchi · il lago → i laghi'],
+            ['-co → -ci, usually, when the stress falls earlier', 'il mèdico → i mèdici']])}
+          <p>Two everyday exceptions: <em>l'amico → gli amici</em>, <em>il nemico → i nemici</em>.</p>
+        </div>
+        <div class="endings-note plural-i">
+          <div class="en-label">Where the i goes: -cia, -gia, -io</div>${rows([
+            ['-cia, -gia after a consonant: the i goes', "la spiaggia → le spiagge · l'arancia → le arance"],
+            ['-cia, -gia after a vowel: it stays', 'la valigia → le valigie · la camicia → le camicie'],
+            ['A stressed i always stays', 'la farmacìa → le farmacìe'],
+            ['-io: one i', "lo studio → gli studi · l'occhio → gli occhi"],
+            ['-ìo, the i stressed: two', 'lo zìo → gli zìi']])}
+        </div>
+        <div class="endings-note plural-odd">
+          <div class="en-label">Irregular</div>${rows([
+            ['A plural of its own', "l'uomo → gli uomini"],
+            ['Feminine, though it ends in -o', 'la mano → le mani'],
+            ['Drops its e, unlike other -ie words', 'la moglie → le mogli']])}
+          <p>A few masculine nouns, mostly parts of the body, turn feminine in <em>-a</em>: <em>il braccio → le braccia, il dito → le dita, il labbro → le labbra, l'uovo → le uova, il paio → le paia</em>.</p>
+        </div>
+      </aside>`;
+    },
     endings: () => `
       <aside class="endings" aria-label="Regular verb endings, present tense">
         <h3 class="endings-title">Le desinenze</h3>
@@ -16074,7 +16142,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </aside>
       `
   };
-  const CHART_TITLES = { presente: 'Il presente', participi: 'Il participio', numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
+  const CHART_TITLES = { plurale: 'Il plurale', presente: 'Il presente', participi: 'Il participio', numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
   // The chart for the card on screen (in Ripasso, the card's own section)
   document.getElementById('rules-btn').addEventListener('click', openRules);
   function chartKey() {
@@ -18685,7 +18753,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T16:41Z';
+  const BUILD = '2026-12-02T16:57Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

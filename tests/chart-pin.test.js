@@ -47,7 +47,10 @@ startRound(B, 'mipiace', B.ev('MIPIACE_ITEMS.slice(0, 2).map(n => n.noun)'));
 ok(!ov(B).hidden && /Come piacere/.test(B.d.getElementById('chart-body').textContent) && B.d.getElementById('chart-overlay').querySelector('[aria-label="Come piacere"]'),
    'a round in another section: that section\'s chart');
 startRound(B, 'nouns', ['casa', 'cane']);
-ok(ov(B).hidden && !docked(B) && B.d.getElementById('chart-btn').hidden, 'a section with no chart: nothing pinned, no button');
+ok(!ov(B).hidden && docked(B) && /Il plurale/.test(B.d.getElementById('chart-body').textContent), 'Sostantivi: its own chart, Il plurale');
+B.w.localStorage.setItem('mazzo-racconti-words-v1', JSON.stringify({ cestino: { ref: 'nouns:cestino', story: 'fontanella', p: 11, f: 'cestino', on: 1, at: 1 } })); B.ev('raccontiRebuild()');   // a word marked in a story
+startRound(B, 'racconti', ['cestino']);
+ok(B.d.querySelector('.container').dataset.view === 'game' && ov(B).hidden && !docked(B) && B.d.getElementById('chart-btn').hidden, 'a section with no chart (Racconti): nothing pinned, no button');
 
 // ---- Remembered on the device ----
 B = boot({ 'flipcards-subject': 'prepositions', 'mazzo-chart-pinned-v1': '1' });
