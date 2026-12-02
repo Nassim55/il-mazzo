@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TFRkBS16/zjij57G6bKfDcyuCe2PpV0mIejCqlPlA/s=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yP2s3VkkJhWKIoMGcB2d7BbupGVlbL2jfKWaLE3DaHA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2596,6 +2596,17 @@
   .map-group { display: flex; align-items: baseline; gap: 10px; padding: 18px 4px 8px; }
   .map-group-name { font: italic 600 18px 'Cormorant Garamond', serif; color: var(--terracotta, #a23e2c); }
   .map-group-en { font: 11px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft, #5a4d3f); }
+  /* Rows inside a topic (Dec 2026: da + persona's three patterns): indented under it on a terracotta
+     rule, their squares in line with the other rows'; the topic itself names them and adds them all */
+  .map-row.map-parent { border-bottom-color: transparent; }
+  .map-subs-note { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.04em; color: var(--ink-faded); }
+  .map-row.map-sub .map-line { margin-left: 18px; box-shadow: inset 2px 0 0 rgba(162, 62, 44, 0.22); }
+  .map-row.map-sub .map-head { grid-template-columns: 114px minmax(0, 1fr) 40px; }
+  .map-row.map-sub .map-it { font-size: 17px; }
+  @media (max-width: 600px) {
+    .map-row.map-sub .map-line { margin-left: 10px; }
+    .map-row.map-sub .map-head { grid-template-columns: minmax(0, 1fr) auto; }
+  }
 
   /* Le regole (Nov 2026): the section's chart, from a button by its title */
   .title-block .title { display: inline-block; vertical-align: middle; }
@@ -11432,7 +11443,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     malpensa: 'Malpensa — Milan’s main airport', varese: 'Varese — the city at the foot of the valley',
     valganna: 'the Valganna — the valley north of Varese', ganna: 'Ganna — a village in the valley, with a small lake',
     boarezzo: 'Boarezzo — a hamlet on the hillside above the valley', rosa: 'Rosa — a name (also “rose”, “pink”)',
-    maria: 'Maria — a name', giovanni: 'Giovanni — a name (English John)', america: 'America'
+    maria: 'Maria — a name', giovanni: 'Giovanni — a name (English John)', america: 'America',
+    ferrari: 'Ferrari — a surname, one of the commonest in Italy (a blacksmith: ferro, iron)'
   };
   // A word right after one of these is read as a noun when it could also be a verb
   // form: la porta (the door), not porta (carries); quanto lavoro, not lavoro (I work)
@@ -13577,6 +13589,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["paesi", "dove", "in + paese", "countries and regions take in", "countries and regions take <em>in</em> — <em>in Italia</em>, <em>in Sicilia</em> (cities take <em>a</em>: <em>a Roma</em>).", false],
     ["luoghi", "dove", "a casa · in cucina · al bar", "places: a, in or a + the article", "most places take <em>a</em> + the article (<em>al cinema, al bar, al ristorante</em>); rooms, shops ending in <em>-ia</em>, areas and a few buildings take plain <em>in</em> (<em>in cucina, in farmacia, in centro, in banca</em>); a short list takes plain <em>a</em> (<em>a casa, a scuola, a letto, a teatro</em>).", false],
     ["da-persona", "dove", "da + persona", "to or at someone's place", "<em>da</em> + a person means to or at their place — <em>da Marco</em>, <em>dal medico</em>, <em>da me</em> (like French <em>chez</em>).", false],
+    // Dec 2026 (Nassim: too many ideas in one row): da + persona is three rows inside it, one per
+    // pattern — does da have an article to join? The 7th field names the topic a row sits inside.
+    ["da-nome", "dove", "da Marco · da me", "a name or a pronoun", "<em>da</em> + a name or a pronoun means to or at their place — and a name or a pronoun has no article, so <em>da</em> stays as it is: <em>da Marco, da me, da lei, da loro</em> (like French <em>chez</em>).", false, "da-persona"],
+    ["da-mestiere", "dove", "dal medico · dal fornaio", "a trade or a title", "<em>da</em> + someone known by their trade means to or at their place — <em>il medico, il barbiere</em> have the article, and <em>da</em> joins it: <em>dal medico, dal barbiere, dall'avvocato</em>.", false, "da-persona"],
+    ["da-famiglia", "dove", "da mia madre · dai nonni", "family and friends", "<em>mio, tuo, suo</em> + one family member takes no article, so plain <em>da</em> — <em>da mia madre, da mio fratello</em>; in the plural, with <em>loro</em>, or with no possessive at all, the article is back and <em>da</em> joins it — <em>dai miei genitori, dalla loro nonna, dalla nonna</em>.", false, "da-persona"],
     ["mezzi", "dove", "in treno · a piedi", "getting about", "a vehicle takes <em>in</em>, no article, where English says 'by' — <em>in treno, in macchina, in bici</em>; your own feet take <em>a</em>, where English says 'on' — <em>a piedi</em> (and on horseback, <em>a cavallo</em>).", false],
     ["posizione", "dove", "vicino a · davanti a", "where things are", "place words bring their own preposition — most take <em>a</em> (<em>vicino a, davanti a, accanto a, di fronte a, in mezzo a</em>); <em>lontano</em> and <em>fuori</em> take <em>da</em>; <em>a destra</em> and <em>a sinistra</em> take <em>di</em>; <em>sotto, sopra, dietro, dentro</em> take the noun directly.", false],
     ["possesso", "di", "di chi è?", "Marco's book → il libro di Marco", "Italian has no 's — the owner comes after <em>di</em>: <em>il libro di Marco</em>; with an article, <em>di</em> joins it: <em>il nome del cane</em>.", false],
@@ -13652,6 +13669,38 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="mpv-row" data-pos="di"><span class="mpv-it">di</span> — <span class="mpv-en">to the right, to the left</span><span class="mpv-lit"><em>a destra di, a sinistra di</em></span></div>
           <div class="mpv-row" data-pos="none"><span class="mpv-it">nothing</span> — <span class="mpv-en">the noun straight after</span><span class="mpv-lit"><em>sotto il tavolo, sopra il tavolo, dietro la casa, dentro la borsa</em></span></div>
           <p>Before a pronoun, those last four take <em>di</em>: <em>dietro di me, sopra di noi</em>. The others keep theirs: <em>vicino a te</em>.</p>`;
+  // da + persona (Dec 2026, Nassim: too many ideas in one row): always to or at someone's place —
+  // what changes is whether there's an article for da to join. The whole (Le regole, the topic's
+  // panel) shows the three rows; each of its three rows opens on its own pattern.
+  const PREP_PERSON = {
+    nome: `<div class="mpv-row" data-who="nome"><span class="mpv-it">da</span> — <span class="mpv-en">a name or a pronoun: no article to join</span><span class="mpv-lit"><em>da Marco, da Maria · da me, da te, da lui, da lei, da noi, da voi, da loro · da chi?</em></span></div>`,
+    mestiere: `<div class="mpv-row" data-who="mestiere"><span class="mpv-it">dal · dall' · dalla</span> — <span class="mpv-en">a trade or a title: it has the article, and da joins it</span><span class="mpv-lit"><em>dal medico, dal barbiere, dal fornaio · dall'avvocato · dalla signora Ferrari</em></span></div>`,
+    famiglia: `<div class="mpv-row" data-who="famiglia"><span class="mpv-it">da or dal?</span> — <span class="mpv-en">family and friends: it depends</span><span class="mpv-lit"><em>da mia madre · dai miei genitori, dalla loro nonna · dal mio amico, da un amico</em></span></div>`
+  };
+  const prepPersonHTML = focus => ({
+    nome: `
+          <p>A name or a pronoun has no article, so <em>da</em> stays as it is:</p>
+          <div class="mpv-row" data-who="name"><span class="mpv-it">a name</span> — <span class="mpv-en">to or at their place</span><span class="mpv-lit"><em>da Marco, da Maria, da Giovanni</em></span></div>
+          <div class="mpv-row" data-who="pronoun"><span class="mpv-it">a pronoun</span> — <span class="mpv-en">my place, yours, theirs…</span><span class="mpv-lit"><em>da me, da te, da lui, da lei · da noi, da voi, da loro</em></span></div>
+          <div class="mpv-row" data-who="chi"><span class="mpv-it">da chi?</span> — <span class="mpv-en">whose place?</span><span class="mpv-lit"><em>da chi vai? — da Marco</em></span></div>
+          <p>A title brings the article back: <em>da Maria</em>, but <em>dalla signora Ferrari</em>.</p>`,
+    mestiere: `
+          <p>Someone known by their trade comes with the article — <em>il medico</em> — and <em>da</em> joins it, as English says ‘the doctor’s’:</p>
+          <div class="mpv-row" data-who="il"><span class="mpv-it">dal</span> — <span class="mpv-en">da + il</span><span class="mpv-lit"><em>dal medico, dal dentista, dal barbiere, dal meccanico · dal fornaio, dal macellaio, dal tabaccaio</em></span></div>
+          <div class="mpv-row" data-who="l"><span class="mpv-it">dall'</span> — <span class="mpv-en">da + l', before a vowel — a man or a woman</span><span class="mpv-lit"><em>dall'avvocato, dall'estetista</em></span></div>
+          <div class="mpv-row" data-who="title"><span class="mpv-it">dalla signora…</span> — <span class="mpv-en">a title keeps its article before a name</span><span class="mpv-lit"><em>dalla signora Ferrari</em></span></div>
+          <p>The shop itself takes plain <em>in</em>: <em>dal fornaio</em> or <em>in panetteria</em>, <em>dal macellaio</em> or <em>in macelleria</em>.</p>`,
+    famiglia: `
+          <p>Family is the one that changes. Say it without <em>da</em>: if there's an article, <em>da</em> joins it.</p>
+          <div class="mpv-row" data-who="mio"><span class="mpv-it">da</span> — <span class="mpv-en">mio, tuo, suo + one family member: no article</span><span class="mpv-lit"><em>da mia madre, da mio fratello, da tua madre, da suo padre</em></span></div>
+          <div class="mpv-row" data-who="art"><span class="mpv-it">dai · dalle · dalla</span> — <span class="mpv-en">the plural, loro, or no possessive: the article is back</span><span class="mpv-lit"><em>dai miei genitori, dalle mie sorelle · dalla loro nonna · dalla nonna, dallo zio</em></span></div>
+          <div class="mpv-row" data-who="friend"><span class="mpv-it">dal mio amico</span> — <span class="mpv-en">friends aren't family: the article stays</span><span class="mpv-lit"><em>dal mio amico, dagli amici · but un never joins: da un amico, da un'amica</em></span></div>`
+  })[focus] || `
+          <p>Always to or at someone's place. What changes is whether there's an article for <em>da</em> to join:</p>
+          ${PREP_PERSON.nome}
+          ${PREP_PERSON.mestiere}
+          ${PREP_PERSON.famiglia}
+          <p>The test: say it without <em>da</em>. If an article is there — <em>il medico, i miei genitori</em> — <em>da</em> joins it.</p>`;
   // [theme, person, Italian, English, other Italian, other English, word for word (in a
   //  fusion drill: its prompt), this card's own rule]. Person: who the verb is for (an
   //  optional subject pronoun is accepted); 'cosa' or null — nothing to add
@@ -13696,27 +13745,54 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["luoghi", "noi", "Andiamo al mare.", "We go to the seaside.", [], ["We're going to the seaside.", "We go to the sea.", "We're going to the sea."], "We go to-the sea.", prepPlace('art', 'mare')],
     ["luoghi", "io", "Sono al parco.", "I'm at the park.", ["Sono nel parco."], ["I'm in the park."], "I am at-the park.", prepPlace('art', 'parco')],
 
-    ["da-persona", "io", "Vado da Marco.", "I go to Marco's.", [], ["I'm going to Marco's.", "I go to Marco's place.", "I go to Marco's house."], null, null],
-    ["da-persona", "io", "Sono dal medico.", "I'm at the doctor's.", [], [], null, null],
-    ["da-persona", "io", "Vado dallo zio.", "I go to my uncle's.", ["Vado da mio zio."], ["I go to the uncle's.", "I'm going to my uncle's."], null, null],
-    ["da-persona", "noi", "Mangiamo dalla nonna.", "We eat at grandma's.", [], ["We eat at the grandmother's.", "We eat at our grandmother's.", "We're eating at grandma's."], null, null],
-    ["da-persona", "io", "Dormo da un'amica.", "I sleep at a friend's (f.).", ["Dormo da una amica."], ["I'm sleeping at a friend's."], null, null],
-    ["da-persona", "loro", "Vengono da me.", "They come to my place.", [], ["They're coming to my place.", "They come to my house."], null, "with a pronoun, <em>da</em> has nothing to join: <em>da me</em>, <em>da te</em>, <em>da noi</em> — to or at my, your, our place."],
-    ["da-persona", "noi", "Siamo dai nonni.", "We are at our grandparents'.", [], ["We are at the grandparents'."], null, null],
-    ["da-persona", "io", "Vado dal medico.", "I go to the doctor's.", [], ["I'm going to the doctor's.", "I go to the doctor."], null, null],
-    // Dec 2026 (Nassim: about 20): the trades, shops by their shopkeeper, pronouns, family
-    ["da-persona", "io", "Vado dal dentista.", "I go to the dentist's.", [], ["I'm going to the dentist's.", "I go to the dentist."], null, null],
-    ["da-persona", "io", "Sono dal parrucchiere.", "I'm at the hairdresser's.", [], ["I'm at the hairdresser."], null, null],
-    ["da-persona", "io", "Vado dall'avvocato.", "I go to the lawyer's.", [], ["I'm going to the lawyer's.", "I go to the lawyer."], null, "<em>da</em> + a person means to or at their place — and before a vowel, <em>da</em> + <em>l'</em> = <em>dall'</em>: <em>dall'avvocato</em>, <em>dall'amico</em>."],
-    ["da-persona", "io", "Compro il pane dal fornaio.", "I buy bread at the baker's.", ["Compro il pane dal panettiere."], ["I buy the bread at the baker's.", "I buy bread at the baker."], "I buy the bread from-the baker.", "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal fornaio, dal macellaio</em>: the baker's, the butcher's, as English says; the shop itself takes plain <em>in</em>: <em>in panetteria, in macelleria</em>."],
-    ["da-persona", "io", "Vado dal macellaio.", "I go to the butcher's.", [], ["I'm going to the butcher's.", "I go to the butcher."], null, "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal macellaio, dal fornaio</em>: the butcher's, the baker's, as English says; the shop itself takes plain <em>in</em>: <em>in macelleria, in panetteria</em>."],
-    ["da-persona", "noi", "Andiamo da te?", "Shall we go to your place? (tu)", [], ["Shall we go to yours?", "Shall we go to your house?", "Are we going to your place?"], "We go at you?", "with a pronoun, <em>da</em> has nothing to join: <em>da me</em>, <em>da te</em>, <em>da lui</em>, <em>da lei</em> — to or at my, your, his, her place."],
-    ["da-persona", "io", "Vado da lui.", "I go to his place.", [], ["I'm going to his place.", "I go to his house."], "I go at him.", "with a pronoun, <em>da</em> has nothing to join: <em>da lui</em>, <em>da lei</em>, <em>da me</em> — to or at his, her, my place."],
-    ["da-persona", "io", "Passo da Giovanni.", "I'm dropping by Giovanni's.", [], ["I'll drop by Giovanni's.", "I'll stop by Giovanni's.", "I'm stopping by Giovanni's.", "I'll call in at Giovanni's."], "I pass at Giovanni.", "<em>passare da</em> + a person is to drop by their place — <em>passo da Giovanni</em>, <em>passo da te</em>: <em>da</em> is at someone's, as in <em>vado da Marco</em>."],
-    ["da-persona", "noi", "Ci vediamo da Maria.", "See you at Maria's.", [], ["We'll meet at Maria's.", "We meet at Maria's."], null, null],
-    ["da-persona", "io", "Mangio da mia madre.", "I eat at my mother's.", [], ["I eat at my mum's.", "I eat at my mom's.", "I'm eating at my mother's."], "I eat at my mother.", "<em>mia</em> + one family member takes no article, so <em>da</em> has nothing to join — <em>da mia madre, da mio zio</em>; in the plural the article is back, and <em>da</em> joins it: <em>dai miei genitori</em>."],
-    ["da-persona", "io", "Torno dai miei genitori.", "I go back to my parents'.", [], ["I'm going back to my parents'.", "I go back to my parents' place.", "I return to my parents'."], "I return at-the my parents.", "family in the plural keeps its article, and <em>da</em> joins it — <em>dai miei genitori, dalle mie sorelle</em>; one family member takes none: <em>da mia madre</em>."],
-    ["da-persona", "io", "Vado dagli amici.", "I go to my friends'.", ["Vado dai miei amici."], ["I'm going to my friends'.", "I go to my friends' place.", "I go to the friends'."], "I go at-the friends.", "<em>da</em> joins the article — <em>gli amici</em>, so <em>da</em> + <em>gli</em> = <em>dagli</em>: <em>dagli amici</em>, at or to my friends'."],
+    // da + persona (Dec 2026, Nassim: three patterns, 15 cards each) — a name or a pronoun: plain da
+    ["da-nome", "io", "Vado da Marco.", "I go to Marco's.", [], ["I'm going to Marco's.", "I go to Marco's place.", "I go to Marco's house."], null, null],
+    ["da-nome", "io", "Passo da Giovanni.", "I'm dropping by Giovanni's.", [], ["I'll drop by Giovanni's.", "I'll stop by Giovanni's.", "I'm stopping by Giovanni's.", "I'll call in at Giovanni's."], "I pass at Giovanni.", "<em>passare da</em> + a person is to drop by their place — <em>passo da Giovanni</em>, <em>passo da te</em>: <em>da</em> is at someone's, as in <em>vado da Marco</em>."],
+    ["da-nome", "noi", "Ci vediamo da Maria.", "See you at Maria's.", [], ["We'll meet at Maria's.", "We meet at Maria's."], null, null],
+    ["da-nome", "tu", "Dormi da Maria?", "Are you sleeping at Maria's? (tu)", [], ["Are you staying at Maria's?", "Do you sleep at Maria's?", "Are you sleeping at Maria's place?"], null, null],
+    ["da-nome", "noi", "Stasera mangiamo da Marco.", "We're eating at Marco's tonight.", ["Mangiamo da Marco stasera."], ["Tonight we're eating at Marco's.", "We eat at Marco's tonight.", "This evening we're eating at Marco's."], null, null],
+    ["da-nome", "cosa", "La festa è da Giovanni.", "The party is at Giovanni's.", [], ["The party's at Giovanni's.", "The party is at Giovanni's place."], "The party is at Giovanni.", null],
+    ["da-nome", "loro", "Vengono da me.", "They come to my place.", [], ["They're coming to my place.", "They come to my house."], null, "with a pronoun, <em>da</em> has nothing to join: <em>da me</em>, <em>da te</em>, <em>da noi</em> — to or at my, your, our place."],
+    ["da-nome", "tu", "Vieni da me?", "Are you coming to my place? (tu)", [], ["Are you coming to mine?", "Are you coming to my house?", "Do you come to my place?"], "You come at me?", "with a pronoun, <em>da</em> has nothing to join: <em>da me</em>, <em>da te</em>, <em>da lui</em> — to or at my, your, his place."],
+    ["da-nome", "noi", "Andiamo da te?", "Shall we go to your place? (tu)", [], ["Shall we go to yours?", "Shall we go to your house?", "Are we going to your place?"], "We go at you?", "with a pronoun, <em>da</em> has nothing to join: <em>da me</em>, <em>da te</em>, <em>da lui</em>, <em>da lei</em> — to or at my, your, his, her place."],
+    ["da-nome", "io", "Vado da lui.", "I go to his place.", [], ["I'm going to his place.", "I go to his house."], "I go at him.", "with a pronoun, <em>da</em> has nothing to join: <em>da lui</em>, <em>da lei</em>, <em>da me</em> — to or at his, her, my place."],
+    ["da-nome", "io", "Resto da lei.", "I'm staying at her place.", [], ["I stay at her place.", "I'm staying at hers.", "I'm staying at her house."], "I stay at her.", "with a pronoun, <em>da</em> has nothing to join: <em>da lei</em>, <em>da lui</em>, <em>da loro</em> — at her, his, their place."],
+    ["da-nome", "voi", "Venite da noi?", "Are you coming to our place? (voi)", [], ["Are you coming to ours?", "Are you coming to our house?", "Do you come to our place?"], "You come at us?", "with a pronoun, <em>da</em> has nothing to join: <em>da noi</em>, <em>da voi</em>, <em>da me</em> — to or at our, your, my place."],
+    ["da-nome", "noi", "Veniamo da voi.", "We're coming to your place. (voi)", [], ["We're coming to yours.", "We come to your place.", "We're coming to your house."], "We come at you.", "with a pronoun, <em>da</em> has nothing to join: <em>da voi</em>, <em>da noi</em>, <em>da te</em> — to or at your, our place."],
+    ["da-nome", "noi", "Siamo da loro.", "We're at their place.", [], ["We are at their place.", "We're at theirs.", "We're at their house."], "We are at them.", "with a pronoun, <em>da</em> has nothing to join: <em>da loro</em>, <em>da lui</em>, <em>da lei</em> — at their, his, her place."],
+    ["da-nome", "tu", "Da chi vai?", "Whose place are you going to? (tu)", [], ["Whose house are you going to?", "Whose place are you going to?"], "At whom you go?", "<em>da chi?</em> asks whose place — <em>chi</em> is a pronoun, with no article, so <em>da</em> stays as it is: <em>da chi vai? — da Marco</em>."],
+    // a trade or a title: the article, and da joins it
+    ["da-mestiere", "io", "Sono dal medico.", "I'm at the doctor's.", [], [], null, null],
+    ["da-mestiere", "io", "Vado dal medico.", "I go to the doctor's.", [], ["I'm going to the doctor's.", "I go to the doctor."], null, null],
+    ["da-mestiere", "io", "Vado dal dentista.", "I go to the dentist's.", [], ["I'm going to the dentist's.", "I go to the dentist."], null, null],
+    ["da-mestiere", "io", "Sono dal parrucchiere.", "I'm at the hairdresser's.", [], ["I'm at the hairdresser."], null, null],
+    ["da-mestiere", "io", "Vado dal barbiere.", "I go to the barber's.", [], ["I'm going to the barber's.", "I go to the barber."], null, null],
+    ["da-mestiere", "io", "Vado dall'avvocato.", "I go to the lawyer's.", [], ["I'm going to the lawyer's.", "I go to the lawyer."], null, "<em>da</em> + a person means to or at their place — and before a vowel, <em>da</em> + <em>l'</em> = <em>dall'</em>: <em>dall'avvocato</em>, <em>dall'amico</em>."],
+    ["da-mestiere", "io", "Sono dall'estetista.", "I'm at the beautician's.", [], ["I'm at the beautician."], "I am at-the beautician.", "before a vowel the article is <em>l'</em>, for a woman too — <em>l'estetista</em> — and <em>da</em> + <em>l'</em> = <em>dall'</em>: <em>dall'estetista, dall'avvocato</em>."],
+    ["da-mestiere", "io", "Vado dalla signora Ferrari.", "I go to Mrs Ferrari's.", [], ["I'm going to Mrs Ferrari's.", "I go to Mrs Ferrari's place.", "I go to Mrs Ferrari's house."], "I go at-the lady Ferrari.", "a title takes the article, even before a name — <em>la signora Ferrari</em>, so <em>dalla signora Ferrari</em>; a name on its own takes none: <em>da Maria</em>."],
+    ["da-mestiere", "io", "Porto la macchina dal meccanico.", "I take the car to the mechanic's.", [], ["I take my car to the mechanic's.", "I'm taking the car to the mechanic's.", "I take the car to the mechanic."], "I bring the car at-the mechanic.", null],
+    ["da-mestiere", "io", "Porto le scarpe dal calzolaio.", "I take my shoes to the cobbler's.", [], ["I take the shoes to the cobbler's.", "I'm taking my shoes to the cobbler's.", "I take my shoes to the shoemaker's.", "I take my shoes to the cobbler."], "I bring the shoes at-the cobbler.", null],
+    ["da-mestiere", "io", "Compro il pane dal fornaio.", "I buy bread at the baker's.", ["Compro il pane dal panettiere."], ["I buy the bread at the baker's.", "I buy bread at the baker."], "I buy the bread from-the baker.", "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal fornaio, dal macellaio</em>: the baker's, the butcher's, as English says; the shop itself takes plain <em>in</em>: <em>in panetteria, in macelleria</em>."],
+    ["da-mestiere", "io", "Vado dal macellaio.", "I go to the butcher's.", [], ["I'm going to the butcher's.", "I go to the butcher."], null, "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal macellaio, dal fornaio</em>: the butcher's, the baker's, as English says; the shop itself takes plain <em>in</em>: <em>in macelleria, in panetteria</em>."],
+    ["da-mestiere", "io", "Compro la frutta dal fruttivendolo.", "I buy fruit at the greengrocer's.", [], ["I buy the fruit at the greengrocer's.", "I buy fruit at the greengrocer."], "I buy the fruit from-the greengrocer.", "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal fruttivendolo, dal fornaio, dal macellaio</em>: the greengrocer's, the baker's, the butcher's, as English says."],
+    ["da-mestiere", "io", "Compro il giornale dal giornalaio.", "I buy the paper at the newsagent's.", [], ["I buy the newspaper at the newsagent's.", "I buy the paper at the newsagent."], "I buy the newspaper from-the newsagent.", "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal giornalaio, dal fornaio</em>: the newsagent's, the baker's, as English says."],
+    ["da-mestiere", "io", "Compro i biglietti dal tabaccaio.", "I buy tickets at the tobacconist's.", [], ["I buy the tickets at the tobacconist's.", "I buy tickets at the tobacconist."], "I buy the tickets from-the tobacconist.", "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal tabaccaio</em>, the tobacconist's, where Italians buy bus tickets and stamps too; the shop itself takes plain <em>in</em>: <em>in tabaccheria</em>."],
+    // family and friends: mio + one family member has no article; plurals, loro, friends have one
+    ["da-famiglia", "io", "Mangio da mia madre.", "I eat at my mother's.", [], ["I eat at my mum's.", "I eat at my mom's.", "I'm eating at my mother's."], "I eat at my mother.", "<em>mia</em> + one family member takes no article, so <em>da</em> has nothing to join — <em>da mia madre, da mio zio</em>; in the plural the article is back, and <em>da</em> joins it: <em>dai miei genitori</em>."],
+    ["da-famiglia", "io", "Vado da mio fratello.", "I go to my brother's.", [], ["I'm going to my brother's.", "I go to my brother's place.", "I go to my brother's house."], "I go at my brother.", "<em>mio</em> + one family member takes no article, so <em>da</em> has nothing to join — <em>da mio fratello, da mia madre</em>; in the plural the article is back: <em>dai miei fratelli</em>."],
+    ["da-famiglia", "io", "Dormo da mia sorella.", "I sleep at my sister's.", [], ["I'm sleeping at my sister's.", "I'm staying at my sister's.", "I sleep at my sister's place."], "I sleep at my sister.", "<em>mia</em> + one family member takes no article, so <em>da</em> has nothing to join — <em>da mia sorella, da mio fratello</em>; in the plural the article is back: <em>dalle mie sorelle</em>."],
+    ["da-famiglia", "noi", "Passiamo da tua madre?", "Shall we drop by your mother's? (tu)", [], ["Shall we drop by your mum's?", "Shall we stop by your mother's?", "Shall we call in at your mother's?", "Are we dropping by your mother's?"], "We pass at your mother?", "<em>tua</em> + one family member takes no article, as <em>mia</em> does — so plain <em>da</em>: <em>da tua madre, da tuo padre</em>."],
+    ["da-famiglia", "noi", "Andiamo da suo padre.", "We're going to her father's.", [], ["We're going to his father's.", "We go to her father's.", "We go to his father's.", "We're going to her dad's.", "We're going to his dad's."], "We go at her father.", "<em>suo</em> + one family member takes no article, as <em>mio</em> does — so plain <em>da</em>: <em>da suo padre, da sua madre</em>."],
+    ["da-famiglia", "io", "Vado dallo zio.", "I go to my uncle's.", ["Vado da mio zio."], ["I go to the uncle's.", "I'm going to my uncle's."], null, null],
+    ["da-famiglia", "noi", "Mangiamo dalla nonna.", "We eat at grandma's.", [], ["We eat at the grandmother's.", "We eat at our grandmother's.", "We're eating at grandma's."], null, null],
+    ["da-famiglia", "noi", "Siamo dai nonni.", "We are at our grandparents'.", [], ["We are at the grandparents'."], null, null],
+    ["da-famiglia", "io", "Torno dai miei genitori.", "I go back to my parents'.", [], ["I'm going back to my parents'.", "I go back to my parents' place.", "I return to my parents'."], "I return at-the my parents.", "family in the plural keeps its article, and <em>da</em> joins it — <em>dai miei genitori, dalle mie sorelle</em>; one family member takes none: <em>da mia madre</em>."],
+    ["da-famiglia", "io", "Vado dalle mie sorelle.", "I go to my sisters'.", [], ["I'm going to my sisters'.", "I go to my sisters' place."], "I go at-the my sisters.", "family in the plural keeps its article, and <em>da</em> joins it — <em>le mie sorelle</em>, so <em>dalle mie sorelle</em>; one sister takes none: <em>da mia sorella</em>."],
+    ["da-famiglia", "loro", "Dormono dalla loro nonna.", "They sleep at their grandmother's.", [], ["They're sleeping at their grandmother's.", "They sleep at their grandma's.", "They're staying at their grandmother's."], "They sleep at-the their grandmother.", "<em>loro</em> always keeps its article, even before one family member — <em>la loro nonna</em>, so <em>dalla loro nonna</em>; with <em>mia, tua, sua</em> it goes: <em>da mia nonna</em>."],
+    ["da-famiglia", "io", "Vado dagli amici.", "I go to my friends'.", ["Vado dai miei amici."], ["I'm going to my friends'.", "I go to my friends' place.", "I go to the friends'."], "I go at-the friends.", "<em>da</em> joins the article — <em>gli amici</em>, so <em>da</em> + <em>gli</em> = <em>dagli</em>: <em>dagli amici</em>, at or to my friends'."],
+    ["da-famiglia", "io", "Mangio dal mio amico.", "I eat at my friend's (m.).", [], ["I'm eating at my friend's.", "I eat at my friend's place."], "I eat at-the my friend.", "only family drops the article after <em>mio</em> — a friend isn't family: <em>il mio amico</em>, so <em>dal mio amico</em>; but <em>da mio fratello</em>."],
+    ["da-famiglia", "io", "Vado da un amico.", "I go to a friend's (m.).", [], ["I'm going to a friend's.", "I go to a friend's place.", "I go to a friend's house."], "I go at a friend.", "<em>un</em> and <em>una</em> never join a preposition — <em>da un amico, da un'amica</em>; only <em>il, lo, la, i, gli, le</em> do: <em>dall'amico, dagli amici</em>."],
+    ["da-famiglia", "io", "Dormo da un'amica.", "I sleep at a friend's (f.).", ["Dormo da una amica."], ["I'm sleeping at a friend's."], null, "<em>un</em> and <em>una</em> never join a preposition — <em>da un'amica, da un amico</em>; only <em>il, lo, la, i, gli, le</em> do: <em>dall'amica, dalle amiche</em>."],
 
     ["mezzi", "io", "Vado in treno.", "I go by train.", [], ["I'm going by train."], "I go in train.", null],
     ["mezzi", "io", "Viaggio in aereo.", "I travel by plane.", [], ["I'm travelling by plane.", "I fly."], "I travel in plane.", null],
@@ -13996,8 +14072,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
              mech: !!mech, mechPrompt: mech ? extra : null, rule: why || rule, ownRule: why || null, note,
              phrase: { key, it, en, itAlts: itAll, enAlts: enAlts.filter(x => x !== en), reg: 'neutral' } };
   })];
-  const PREP_THEMES = PREP_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: PREP_ITEMS.filter(n => n.level === key).map(n => n.noun),
-    ...(key === 'luoghi' ? { intro: prepPlacesHTML() } : key === 'mezzi' ? { intro: prepTransportHTML() } : key === 'posizione' ? { intro: prepPositionHTML() } : {}) }));   // the places' three groups, getting about's and where things are's open their panel
+  // A row inside another (da + persona's three, Dec 2026) carries `sub`, the topic it sits in; that
+  // topic holds every card of its rows, so ＋ Add all, the hand and the panel treat it as one
+  const PREP_SUB_OF = Object.fromEntries(PREP_THEME_DEFS.filter(d => d[6]).map(d => [d[0], d[6]]));
+  const PREP_INTROS = { luoghi: prepPlacesHTML, mezzi: prepTransportHTML, posizione: prepPositionHTML, 'da-persona': prepPersonHTML, 'da-nome': () => prepPersonHTML('nome'), 'da-mestiere': () => prepPersonHTML('mestiere'), 'da-famiglia': () => prepPersonHTML('famiglia') };
+  const PREP_THEMES = PREP_THEME_DEFS.map(([key, group, label, en, , , sub]) => ({ key, group, label, en, ...(sub ? { sub } : {}),
+    nouns: PREP_ITEMS.filter(n => n.level === key || PREP_SUB_OF[n.level] === key).map(n => n.noun),
+    ...(PREP_INTROS[key] ? { intro: PREP_INTROS[key]() } : {}) }));   // places, getting about, where things are and da + persona open their panel with their groups
   const PREP_ORDER = PREP_ITEMS.map(n => n.noun);
 
   // ===== Possessivi (Nov 2026): my, your, his, her, our, their =====
@@ -16254,6 +16335,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="endings-note prep-places">
           <div class="en-label">Places: a, in or al?</div>${prepPlacesHTML()}
         </div>
+        <div class="endings-note prep-person">
+          <div class="en-label">At someone's place: da or dal?</div>${prepPersonHTML()}
+        </div>
         <div class="endings-note prep-transport">
           <div class="en-label">Getting about: in or a?</div>${prepTransportHTML()}
         </div>
@@ -16677,7 +16761,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const th of S.possessives.themes) add('Possessivi', th.label, 'possessives', th.nouns);
     for (const th of S.pronomi.themes) add('Pronomi', th.label, 'pronomi', th.nouns);
     for (const th of S.sidice.themes) add('Si dice così', th.label, 'sidice', th.nouns);
-    for (const [g, label] of PREP_GROUPS) add('Preposizioni', label, 'prepositions', S.prepositions.themes.filter(th => th.group === g).flatMap(th => th.nouns));
+    for (const [g, label] of PREP_GROUPS) add('Preposizioni', label, 'prepositions', [...new Set(S.prepositions.themes.filter(th => th.group === g).flatMap(th => th.nouns))]);   // once each: da + persona's rows sit inside it
     for (const th of S.numeri.themes) add('Numeri', th.label, 'numeri', th.nouns);
     return list.map(pt => {
       const r = read(pt.subj, 'en-it'), known = pt.keys.filter(r.known).length;
@@ -17608,16 +17692,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const sq = c => `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${selectedNouns.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
     const row = x => {
       const isOpen = open === x, inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, added = inDeck === x.cells.length && topicInHand(x.t);
+      const subs = cfg.themes.filter(o => o.sub === x.t.key).length;   // a topic with rows inside it (da + persona): they show the squares, it adds them all
       return `
-        <div class="map-row${isOpen ? ' open' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}>
+        <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
           <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)}), ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
             <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en} · ${x.cells.length}</span>${x.fading.length ? `<span class="map-fading">${x.fading.length} fading</span>` : ''}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
-            <span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>
+            ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>`}
             <span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known">${mapTopicPct(x)}</span>
           </button>
           ${x.ripassa ? `<button type="button" class="map-add map-ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(x.t.label)} — your deck stays as it is"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Ripassa · ${x.fading.length}</button>`
-            : `<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.cells.length} of ${escapeHTML(x.t.label)} in your deck`}">${added ? '✓ In deck' : '＋ Add'}</button>`}
+            : `<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.cells.length} of ${escapeHTML(x.t.label)} in your deck`}">${added ? '✓ In deck' : subs ? '＋ Add all' : '＋ Add'}</button>`}
           </div>
           ${isOpen ? `<div class="endings map-inline">${mapDetailHTML(x, false)}</div>` : ''}
         </div>`;
@@ -18985,7 +19070,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T20:25Z';
+  const BUILD = '2026-12-02T23:12Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
