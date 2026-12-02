@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u0QXD3KuKy2DWc0CQy/GJQCyJp+Vg4rlM+BzdJhBKsY=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-70NH0hI2nBy307+IJbjnFSw+aMHcR5xavb5vjpGfpjg=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -8019,12 +8019,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { localStorage.setItem(VERB_PERSONS_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
   }
 
-  // Pairs (Preposizioni's fusion drills, Possessivi): the singular, or both — each section its own
-  // setting, under its numberKey ('prepositions' for Preposizioni), chosen on the Practise switch
+  // Pairs (Possessivi, Preposizioni's fusion drills): Possessivi chooses the singular or both on its
+  // Practise switch (`numberSwitch`, saved under its numberKey); a section without the switch always
+  // deals both — Preposizioni since Dec 2026 (Nassim: fold singular and plural into the same decks)
   const PREP_NUMBERS = [['sg', 'Singolare'], ['pl', 'Plurale']];
   const numberKey = () => (SUBJECTS[subject] && SUBJECTS[subject].numberKey) || 'prepositions';
   function activeNumbers() {
-    const keys = PREP_NUMBERS.map(x => x[0]), saved = verbPersonsSaved()[numberKey()];
+    const keys = PREP_NUMBERS.map(x => x[0]);
+    if (!(SUBJECTS[subject] && SUBJECTS[subject].numberSwitch)) return keys;
+    const saved = verbPersonsSaved()[numberKey()];
     const list = Array.isArray(saved) ? keys.filter(k => saved.includes(k)) : keys;
     return list.length ? list : keys;
   }
@@ -14831,7 +14834,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       assocKey: 'pronomi-assoc-v1'
     },
     prepositions: {
-      kind: 'phrase', sentences: true, panel: 'prepositions', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa, one Practise switch
+      kind: 'phrase', sentences: true, panel: 'prepositions', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa; no Practise switch (Dec 2026): each pair always deals its plural too
       switchLabel: 'Preposizioni', title: 'Preposizioni', subtitle: 'Il Mazzo · Le Preposizioni',
       setupTitle: 'Choose your prepositions',
       setupSub: 'Italian prepositions rarely map onto one English word — <em>a</em> alone can be to, at or in. The fusion drills come in pairs, each with one easy verb: <em>I talk about the book</em> — the preposition joined to the article (<em>parlo del libro</em>) — then straight after, its plural (<em>parlo dei libri</em>). Everywhere else you write the Italian for the English, and after each answer you see it word for word. Every noun is from your deck; where Italian has more than one good way, any of them counts.',
@@ -16685,7 +16688,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(btn => {
         btn.addEventListener('click', () => {
           if (cfg.numeri || cfg.pronomi) { numeriSetMode(btn.dataset.mode); return; }
-          if (cfg.numberSwitch) {   // Possessivi, Preposizioni: one card a phrase, or each with its plural straight after
+          if (cfg.numberSwitch) {   // Possessivi: one card a phrase, or each with its plural straight after
             saveNumbers(btn.dataset.mode === 'both' ? ['sg', 'pl'] : ['sg']);
             gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.mode === btn.dataset.mode));
             updateReadout();
@@ -18682,7 +18685,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T15:30Z';
+  const BUILD = '2026-12-02T16:41Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

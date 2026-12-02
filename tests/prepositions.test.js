@@ -154,22 +154,21 @@ const rows = [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.to
 ok(rows.join() === ev('PREP_THEMES.map(t => t.key).join()') && rows[0] === 'di-art', 'the rows keep their teaching order — the articolate first — whatever you know best');
 ok(d.getElementById('theme-row').hidden && d.getElementById('grid-fold').hidden && !d.getElementById('number-toggle') && !d.getElementById('weak-panel') && d.getElementById('map-panel'),
    'no theme chips, no grid of phrases, no Singolare/Plurale toggle, no Da ripassare: the map is the way to choose');
-const modeBtn = k => d.querySelector(`#mode-toggle [data-mode="${k}"]`);
-ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singolare,Singolare e plurale' && modeBtn('both').classList.contains('active'),
-   'one Practise switch: Singolare · Singolare e plurale — both, to start with');
-modeBtn('sg').click();
+// ---- No Practise switch (Dec 2026, Nassim: fold singular and plural into the same decks) ----
+ok(!d.getElementById('mode-toggle') && !/Singolare/.test(d.querySelector('.container').textContent),
+   'no Practise switch: no Singolare · Singolare e plurale');
 ev("selectedNouns = new Set(['parlo-del-libro', 'vado-al-mercato', 'vado-a-roma']); updateReadout();");
-ok(/3 phrases · 3 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')) && JSON.stringify(ev('verbPersonsSaved().prepositions')) === '["sg"]'
-   && !('possessivi' in ev('verbPersonsSaved()')) && modeBtn('sg').classList.contains('active'), 'Singolare: singular cards only — saved for this section, Possessivi\'s setting untouched');
+ok(/3 phrases · 5 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')) && ev("activeNumbers().join()") === 'sg,pl',
+   'every pair deals its plural straight after: 2 pairs + 1 phrase = 5 cards');
 d.getElementById('start-btn').click();
-ok(ev("deck.length === 3 && deck.every(c => c.number !== 'pl')"), '…and the round deals no plurals');
+ok(ev("deck.length === 5 && deck.filter(c => c.number === 'pl').length === 2"), '…and the round deals both');
 d.getElementById('change-btn').click();
-modeBtn('both').click();
-ok(/3 phrases · 5 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')) && ev("activeNumbers().join()") === 'sg,pl' && ev("syncedKeys().get(VERB_PERSONS_KEY)") === 'assoc',
-   'Singolare e plurale: each pair with its plural straight after; the choice syncs with the verb persons');
 {
-  const P = boot({ 'flipcards-subject': 'prepositions', 'mazzo-verb-persons-v1': JSON.stringify({ prepositions: ['pl'] }) });
-  ok(P.ev("activeNumbers().join()") === 'sg,pl' && P.d.querySelector('#mode-toggle [data-mode="both"]').classList.contains('active'), "the old toggle's plural-only setting becomes both");
+  const P = boot({ 'flipcards-subject': 'prepositions', 'mazzo-verb-persons-v1': JSON.stringify({ prepositions: ['sg'], possessivi: ['sg'] }) });
+  ok(P.ev("activeNumbers().join()") === 'sg,pl' && P.ev("PREP_ITEMS.filter(n => n.pl).every(n => cardsForItem(n).length === 2)"),
+     'an old singular-only setting is ignored: Preposizioni always deals both');
+  P.ev("applySubject('possessives'); showSetup();");
+  ok(P.ev("activeNumbers().join()") === 'sg' && P.d.getElementById('mode-toggle'), "Possessivi keeps its own switch and setting");
 }
 ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
 ['di-art', 'a-art', 'da-art', 'in-art', 'su-art'].forEach(k => d.querySelector(`.map-row[data-topic="${k}"] .map-add`).click());
