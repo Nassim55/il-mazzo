@@ -29,6 +29,23 @@ ok(ev("rcwText(RACCONTI[0]).length") === 57 && JSON.stringify(ev('rcwSentences(R
    && ev('rcwSentences(RACCONTI[0].paragraphs[16]).length') === 3,
    '57 paragraphs to write; sentences end at . ! ? … — unless the next word starts in lower case (Ma… adesso; «Nessuno lo conosce!» ride la signora)');
 
+// ---- Every story (Dec 2026: La lista di Rosa, the second): its English, its other right Italian, and itself typed back ----
+ok(ev("RACCONTI.every(s => s.english.length === s.paragraphs.length && s.paragraphs.every((p, i) => (p === '---') === (s.english[i] === '---')) && s.english.every(e => e && e.trim().length > 0))"),
+   'every story: every paragraph has its English, the section break in the same place');
+ok(ev("RACCONTI.every(s => s.alts.every(([c]) => rcwText(s).some(p => rcwSentences(s.paragraphs[p]).some(x => normPhraseIt(x) === normPhraseIt(c)))))"),
+   'every story: each set of other right Italian belongs to one of its sentences');
+ok(ev("RACCONTI.every(s => rcwText(s).every(p => { const r = rcwCheckPara(s, p, s.paragraphs[p]); return r.right === r.of; }))"), 'every story, typed back, is right in every paragraph');
+const altMisses = ev(`(() => { const s = raccontoById('lista'), out = [];
+  for (const [c, ...alts] of s.alts) {
+    const p = rcwText(s).find(q => rcwSentences(s.paragraphs[q]).some(x => normPhraseIt(x) === normPhraseIt(c))), sents = rcwSentences(s.paragraphs[p]);
+    for (const v of alts.flatMap(rcwExpand)) { const r = rcwCheckPara(s, p, sents.map(x => (normPhraseIt(x) === normPhraseIt(c) ? v : x)).join(' ')); if (r.right !== r.of) out.push(v); }
+  } return out; })()`);
+ok(altMisses.length === 0, `La lista di Rosa: every other right version, written in its sentence's place, is right${altMisses.length ? ` — not: ${altMisses.join(' | ')}` : ''}`);
+const found2 = ev(`(() => { const s = raccontoById('lista'), c = {}; for (const p of rcwText(s)) for (const it of rcwSentences(s.paragraphs[p])) { const w = rcwTokens(rcwBare(it)); for (const f of rcwFind(w, it)) (c[f.id] = c[f.id] || []).push(f.idx.map(i => w[i]).join(' ')); } return c; })()`);
+ok(['fare-prendere', 'ore', 'ce', 'a-in', 'lei', 'da-persona', 'stare', 'mi-piace', 'avere'].every(id => (found2[id] || []).length) && found2['da-persona'].every(x => /^dal fornaio/.test(x))
+   && found2['mi-piace'].join() === 'gli piace' && found2['fare-prendere'].join() === 'prendo il treno,faccio la spesa',
+   `La lista di Rosa meets nine of the patterns — dal fornaio is da + a person, as a shop named by its shopkeeper (${Object.keys(found2).join(', ')})`);
+
 // ---- Checking a paragraph ----
 const check = (p, text) => ev(`(() => { const r = rcwCheckPara(RACCONTI[0], ${p}, ${JSON.stringify(text)}); return { right: r.right, of: r.of,
   missed: r.sents.flatMap(x => x.tries.filter(t => !t.v).map(t => t.id)), lines: r.sents.flatMap(x => x.right ? [] : x.lines.map(l => l.html.replace(/<[^>]+>/g, ''))) }; })()`);

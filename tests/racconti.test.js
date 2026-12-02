@@ -118,5 +118,22 @@ ok(ev('selectedNouns.size') === 0 && /Add/.test(toggle().textContent) && !d.quer
 // ---- A tile opens the story at that word ----
 tiles().find(t => /binario/.test(t.textContent)).click();
 ok(d.querySelector('.container').dataset.view === 'racconto' && words().some(w => w.dataset.f === 'binario' && w.classList.contains('is-flash')), 'a tile opens the story, the word picked out where you met it');
+
+// ---- The second story (Dec 2026): La lista di Rosa ----
+ev('showSetup()');
+ok(d.querySelectorAll('.rc-row').length === 2 && /La lista di Rosa/.test(d.querySelectorAll('.rc-row .map-it')[1].textContent), 'two stories in the contents: Il treno per Boarezzo, then La lista di Rosa');
+d.querySelector('[data-rc-row="lista"]').click();
+ok(/La lista di Rosa/.test(panel().querySelector('.endings-title').textContent) && /A1 · 9\d\d words · about 9 minutes/.test(panel().querySelector('.endings-sub').textContent),
+   `its row opens it beside the list (${panel().querySelector('.endings-sub').textContent})`);
+panel().querySelector('[data-open]').click();
+ok(d.querySelector('.container').dataset.view === 'racconto' && /La lista di Rosa/.test(d.querySelector('.rc-title').textContent) && !!d.querySelector('.rc-break'), 'Leggi opens it in the reader, with its section break');
+tap('brodo');
+ok(/il brodo/.test(pop().textContent) && /broth/.test(pop().textContent), 'its own new word: brodo, the broth');
+d.body.click();
+tap('porto');
+ok(/portare/.test(pop().textContent) && !/the port/.test(pop().textContent), 'lo porto a casa is portare, not il porto — the story pins it');
+d.body.click();
+tap('li');
+ok(/them/.test(pop().textContent), 'li (Il burro e il brodo li compro) reads as them');
 ok(B.errors.length === 0, 'no errors');
 done();

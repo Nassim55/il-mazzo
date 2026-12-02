@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RtYv1Qc5nZ2dw5NUoZjwX0OlxGaQs/ywPtvWqN6WsCs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BSmHAUzA4sFBBIev3zeejrAcIMrW7IZjbTf9eqp7NP4=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11400,7 +11400,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // Small, frequent words: a meaning on tap, never drilled
   const STORY_FN = {
-    "l'": 'the (before a vowel)', il: 'the', lo: 'the / it, him', la: 'the / it, her', i: 'the (plural)', gli: 'the (plural) / to him, to them', le: 'the (plural) / to her',
+    "l'": 'the (before a vowel)', il: 'the', lo: 'the / it, him', la: 'the / it, her', i: 'the (plural)', gli: 'the (plural) / to him, to them', le: 'the (plural) / to her / them (feminine)', li: 'them (masculine or mixed)',
     ti: 'you, to you', ci: 'us, to us', vi: 'you, to you (plural)', me: 'me (after a preposition: a me)', te: 'you (after a preposition: a te)',
     anche: 'also, too', no: 'no', poco: 'little, not much', tuo: 'your', tuoi: 'your (plural)',
     tutti: 'everyone, all', tutte: 'all (feminine)', neanche: 'not even, neither (neanche a me: me neither)', nemmeno: 'not even, neither', neppure: 'not even, neither',
@@ -11762,6 +11762,208 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         bellissimo: 'bellissimo', buonissimo: 'buonissimo', benissimo: 'benissimo', ecco: 'ecco', verso: 'verso', ad: 'ad', agosto: 'agosto', eh: 'eh',
         minestra: 'minestra', abbaia: 'abbaiare', scrittura: 'scrittura', capelli: 'capelli', fontana: 'fontana'
       }
+    },
+    {
+      id: 'lista', n: 'II', title: 'La lista di Rosa', level: 'A1', minutes: 9,
+      blurb: 'Rosa has hurt her foot, so Paolo does her Saturday shopping in Varese — with Bruno, and a list whose last word nobody can read.',
+      paragraphs: [
+        "È sabato mattina e sono di nuovo sul treno per Varese. Questa volta conosco la strada: prendo il treno delle otto e mezza, poi l'autobus per Boarezzo. Nello zaino ho il pigiama, il cioccolato per Rosa e un osso per Bruno. Questa volta resto fino a domenica.",
+        "Sull'autobus c'è Gianni, l'autista.",
+        "«Ciao, Paolo! Di nuovo qui?»",
+        "«Sì, vado da Rosa.»",
+        "«Lo so,» ride Gianni. «Lo sanno tutti.»",
+        "Da Varese a Boarezzo ci vogliono quaranta minuti. Arrivo alle dieci. Bruno corre verso di me e salta, come sempre. Ma Rosa non è in giardino. È in cucina, su una sedia, con il piede destro su un'altra sedia.",
+        "«Rosa! Come sta?»",
+        "«Non molto bene, Paolo. Mi fa male il piede. Il medico dice che devo stare a casa per una settimana.»",
+        "«Mi dispiace.»",
+        "«Il problema è che oggi è sabato,» dice Rosa. «Il sabato faccio la spesa al mercato di Varese, e mi servono molte cose. Ma con questo piede non posso andare.»",
+        "«Allora vado io,» dico. «Oggi ho tempo.»",
+        "«Davvero? Lei è proprio gentile.» Rosa prende un foglio e una penna e scrive una lista. Scrive in fretta, con la sua bella scrittura antica. Poi mi dà il foglio e la sua borsa.",
+        "Leggo la lista: «Pane, dal fornaio. Medicine, in farmacia. Mele e arance, al mercato. Biglietti dell'autobus, in tabaccheria.» Ma l'ultima parola è difficile. Non la capisco.",
+        "«Rosa, che cosa dice questa parola?»",
+        "Ma il telefono suona. È sua sorella, da Milano. Rosa risponde e parla, parla, parla. Fuori, in piazza, l'autobus è pronto: Gianni parte per Varese. Non c'è tempo. Prendo la borsa e corro fuori.",
+        "Bruno viene con me. «No, Bruno, tu resti qui!» Ma Bruno sale sull'autobus prima di me e si siede vicino a Gianni.",
+        "«Va bene,» ride Gianni. «Oggi anche Bruno va al mercato.»",
+        "A Varese il mercato è in piazza, davanti alla chiesa. Ci sono molte persone e molte cose: frutta, verdura, formaggi, pesce, vestiti, scarpe, fiori. Bruno conosce bene la strada. Va avanti, e io lo seguo.",
+        "Prima vado dal fornaio. Il fornaio è un uomo grande e simpatico, con le mani bianche di farina. Gli do la lista.",
+        "«La lista di Rosa! Lei è Paolo, il ragazzo di Milano, vero?»",
+        "«Sì, sono io. Ma come lo sa?»",
+        "«Qui tutti conoscono tutti. E Rosa parla molto!» Il fornaio ride e mette il pane nella borsa. «Sono tre euro e venti.»",
+        "Pago. Poi faccio una domanda: «Scusi, che cosa dice l'ultima parola?»",
+        "Il fornaio guarda il foglio per un momento. «Burro,» dice. «Rosa vuole il burro. Io non lo vendo, ma al mercato lo trova.»",
+        "Poi vado in farmacia. C'è una ragazza giovane con gli occhiali. Legge la lista e mi dà le medicine per il piede di Rosa. Le metto nella borsa.",
+        "Poi le faccio la stessa domanda.",
+        "«Burro? No, no,» dice la ragazza. «Non è burro, è brodo. Per una persona che sta male, il brodo è perfetto.»",
+        "Burro o brodo? Non lo so. Allora compro tutti e due.",
+        "Al mercato compro un chilo di mele e un chilo di arance. Davanti al formaggio Bruno si ferma: gli piace molto. La signora del formaggio sorride e gli dà un pezzo di parmigiano.",
+        "Il burro e il brodo li compro al supermercato, vicino alla piazza. Poi vado in tabaccheria e compro i biglietti dell'autobus. Guardo l'orologio: è mezzogiorno e venti. L'autobus per Boarezzo parte a mezzogiorno e mezzo! Ho fretta. Prendo le borse e corro alla fermata.",
+        "Arrivo alla fermata. L'autobus è ancora lì. Salgo e mi siedo. Ho caldo e ho le mani piene di borse, ma ho tutto: pane, medicine, mele, arance, burro, brodo e biglietti. Perfetto.",
+        "A un semaforo do la lista a Gianni. «Gianni, tu capisci l'ultima parola? È burro o brodo?»",
+        "Gianni guarda il foglio e ride. «Non è burro e non è brodo, Paolo. È Bruno. Rosa scrive sempre Bruno alla fine delle sue liste. È per te: così non dimentichi il cane!»",
+        "Il cane? Mi giro. Guardo sotto, guardo dietro, guardo davanti. Bruno non c'è.",
+        "«Bruno!» Ma Bruno non risponde. Bruno non è sull'autobus. È a Varese, al mercato, vicino al formaggio.",
+        "«Gianni, il cane di Rosa…»",
+        "«Tranquillo,» dice Gianni. «A Varese tutti conoscono Bruno. Alle quattro torno in città. Lo cerco io e lo porto a casa.»",
+        "---",
+        "A Boarezzo metto tutto sul tavolo della cucina: il pane, le medicine, la frutta, il burro, il brodo e i biglietti. Poi dico la verità a Rosa.",
+        "«Rosa, mi dispiace. Ho tutto. Ma non ho Bruno.»",
+        "Rosa mi guarda e ride.",
+        "«Non c'è problema, Paolo. Il sabato Bruno va sempre al mercato con me, e la signora del formaggio gli dà sempre un pezzo di parmigiano. Bruno non si perde mai. È a pranzo!»",
+        "Anche noi abbiamo fame. Mangiamo pane e formaggio in cucina, e Rosa prende le sue medicine.",
+        "Alle cinque sento l'autobus in piazza. Corro fuori. Gianni scende, e dietro di lui c'è Bruno, con un pezzo di formaggio in bocca. Bruno corre in casa, da Rosa.",
+        "«Bravo, Bruno!» ride Rosa. «E grazie, Gianni!»",
+        "La sera cucino io. «Lei resta sulla sedia,» dico a Rosa. Faccio la pasta in brodo, come la fa mia madre, e metto in tavola il pane e il burro. Non è una cena speciale, ma Rosa dice che è buonissima. Forse non è vero. Ma sono contento.",
+        "Dopo cena Rosa prende la penna e scrive una lista nuova, per sabato prossimo. Questa volta scrive piano, lettera per lettera. Poi mi dà il foglio.",
+        "«Pane. Mele. Formaggio per Bruno. Paolo.»",
+        "«Paolo?» chiedo.",
+        "«Sì,» sorride Rosa. «Il sabato ho bisogno di pane, di mele, di formaggio per Bruno… e di un amico.»",
+        "Metto il foglio nella tasca della giacca, vicino all'altro: «Sabato. Pasta. Bruno.» Questa volta l'ultima parola la leggo benissimo."
+      ],
+      // the story in English, paragraph by paragraph, for writing it back (as in the first story: "(formal)" marks the
+      // Lei you; a bracket gives the Italian's own picture where English says it another way)
+      english: [
+        "It’s Saturday morning and I’m on the train to Varese again. This time I know the way: I take the half past eight train, then the bus to Boarezzo. In my rucksack I have my pyjamas, chocolate for Rosa and a bone for Bruno. This time I’m staying until Sunday.",
+        "On the bus there’s Gianni, the driver.",
+        "‘Hi, Paolo! Here again?’",
+        "‘Yes, I’m going to Rosa’s.’",
+        "‘I know,’ laughs Gianni. ‘Everybody knows.’",
+        "From Varese to Boarezzo it takes forty minutes. I arrive at ten. Bruno runs towards me and jumps up, as always. But Rosa isn’t in the garden. She’s in the kitchen, on a chair, with her right foot on another chair.",
+        "‘Rosa! How are you (formal)?’",
+        "‘Not very well, Paolo. My foot hurts (the foot hurts me). The doctor says I have to stay at home for a week.’",
+        "‘I’m sorry.’",
+        "‘The trouble is that today is Saturday,’ says Rosa. ‘On Saturdays I do my shopping (I do the shopping) at the market in Varese, and I need lots of things (lots of things serve me). But with this foot I can’t go.’",
+        "‘Then I’ll go,’ I say. ‘I have time today.’",
+        "‘Really? You’re (formal) so kind.’ Rosa takes a sheet of paper and a pen and writes a list. She writes quickly (in a hurry), in her beautiful old-fashioned handwriting. Then she gives me the sheet and her bag.",
+        "I read the list: ‘Bread, from the baker’s. Medicines, at the chemist’s. Apples and oranges, at the market. Bus tickets, at the tobacconist’s.’ But the last word is hard. I don’t understand it.",
+        "‘Rosa, what does this word say?’",
+        "But the phone rings. It’s her sister, from Milan. Rosa answers and talks, and talks, and talks. Outside, in the square, the bus is ready: Gianni is leaving for Varese. There’s no time. I take the bag and run outside.",
+        "Bruno comes with me. ‘No, Bruno, you’re staying here!’ But Bruno gets on the bus before me and sits down next to Gianni.",
+        "‘All right,’ laughs Gianni. ‘Today Bruno’s going to the market too.’",
+        "In Varese the market is in the square, in front of the church. There are lots of people and lots of things: fruit, vegetables, cheeses, fish, clothes, shoes, flowers. Bruno knows the way well. He goes on ahead, and I follow him.",
+        "First I go to the baker’s. The baker is a big, friendly man, with hands white with flour. I give him the list.",
+        "‘Rosa’s list! You’re (formal) Paolo, the young man from Milan, aren’t you?’",
+        "‘Yes, that’s me. But how do you (formal) know?’",
+        "‘Here everybody knows everybody. And Rosa talks a lot!’ The baker laughs and puts the bread in the bag. ‘That’s three euros twenty.’",
+        "I pay. Then I ask a question (I make a question): ‘Excuse me (formal), what does the last word say?’",
+        "The baker looks at the sheet for a moment. ‘Butter,’ he says. ‘Rosa wants butter. I don’t sell it, but you’ll (formal) find it at the market.’",
+        "Then I go to the chemist’s. There’s a young woman with glasses. She reads the list and gives me the medicines for Rosa’s foot. I put them in the bag.",
+        "Then I ask her the same question (I make her the same question).",
+        "‘Butter? No, no,’ says the young woman. ‘It isn’t butter, it’s broth. For someone who’s ill, broth is perfect.’",
+        "Butter or broth? I don’t know. So I buy both.",
+        "At the market I buy a kilo of apples and a kilo of oranges. In front of the cheese, Bruno stops: he likes it a lot (it pleases him a lot). The cheese lady smiles and gives him a piece of parmesan.",
+        "The butter and the broth I buy at the supermarket, near the square. Then I go to the tobacconist’s and buy the bus tickets. I look at my watch: it’s twenty past twelve (midday and twenty). The bus to Boarezzo leaves at half past twelve! I’m in a hurry. I pick up the bags and run to the stop.",
+        "I get to the stop. The bus is still there. I get on and sit down. I’m hot and I’ve got my hands full of bags, but I have everything: bread, medicines, apples, oranges, butter, broth and tickets. Perfect.",
+        "At a traffic light I give the list to Gianni. ‘Gianni, do you understand the last word? Is it butter or broth?’",
+        "Gianni looks at the sheet and laughs. ‘It isn’t butter and it isn’t broth, Paolo. It’s Bruno. Rosa always writes Bruno at the end of her lists. It’s for you: so you don’t forget the dog!’",
+        "The dog? I turn round. I look underneath, I look behind, I look in front. Bruno isn’t there.",
+        "‘Bruno!’ But Bruno doesn’t answer. Bruno isn’t on the bus. He’s in Varese, at the market, by the cheese.",
+        "‘Gianni, Rosa’s dog…’",
+        "‘Don’t worry (calm),’ says Gianni. ‘In Varese everybody knows Bruno. At four I’m going back to town. I’ll look for him myself and bring him home.’",
+        "---",
+        "In Boarezzo I put everything on the kitchen table: the bread, the medicines, the fruit, the butter, the broth and the tickets. Then I tell Rosa the truth.",
+        "‘Rosa, I’m sorry. I’ve got everything. But I haven’t got Bruno.’",
+        "Rosa looks at me and laughs.",
+        "‘There’s no problem, Paolo. On Saturdays Bruno always goes to the market with me, and the cheese lady always gives him a piece of parmesan. Bruno never gets lost. He’s at lunch!’",
+        "We’re hungry too. We eat bread and cheese in the kitchen, and Rosa takes her medicines.",
+        "At five I hear the bus in the square. I run outside. Gianni gets off, and behind him there’s Bruno, with a piece of cheese in his mouth. Bruno runs into the house, to Rosa.",
+        "‘Good boy, Bruno!’ laughs Rosa. ‘And thank you, Gianni!’",
+        "In the evening I’m the one who cooks. ‘You (formal) stay on the chair,’ I say to Rosa. I make pasta in broth, the way my mother makes it, and put the bread and the butter on the table. It isn’t a special dinner, but Rosa says it’s delicious. Maybe it isn’t true. But I’m happy.",
+        "After dinner Rosa picks up the pen and writes a new list, for next Saturday. This time she writes slowly, letter by letter. Then she gives me the sheet.",
+        "‘Bread. Apples. Cheese for Bruno. Paolo.’",
+        "‘Paolo?’ I ask.",
+        "‘Yes,’ smiles Rosa. ‘On Saturdays I need bread, apples, cheese for Bruno… and a friend.’",
+        "I put the sheet in my jacket pocket, next to the other one: ‘Saturday. Pasta. Bruno.’ This time I read the last word perfectly (very well)."
+      ],
+      // other right Italian, sentence by sentence (as in the first story)
+      alts: [
+        ["È sabato mattina e sono di nuovo sul treno per Varese.", "È sabato mattina e sono {di nuovo sul treno|sul treno di nuovo|ancora sul treno|di nuovo in treno} per Varese."],
+        ["Questa volta conosco la strada: prendo il treno delle otto e mezza, poi l'autobus per Boarezzo.", "Questa volta conosco la strada: prendo il treno delle otto e {mezza|mezzo|trenta}, poi l'autobus per Boarezzo."],
+        ["Nello zaino ho il pigiama, il cioccolato per Rosa e un osso per Bruno.", "{Nello zaino|Nel mio zaino} ho il {pigiama|mio pigiama}, {il|del} cioccolato per Rosa e un osso per Bruno."],
+        ["Questa volta resto fino a domenica.", "Questa volta {resto|sto|rimango} fino a domenica."],
+        ["Di nuovo qui?»", "Ancora qui?"],
+        ["«Lo so,» ride Gianni.", "«Lo so,» Gianni ride."],
+        ["«Lo sanno tutti.»", "Tutti lo sanno."],
+        ["Da Varese a Boarezzo ci vogliono quaranta minuti.", "Ci vogliono quaranta minuti da Varese a Boarezzo."],
+        ["Bruno corre verso di me e salta, come sempre.", "Bruno corre verso di me e {salta su|salta su di me|mi salta su}, come sempre."],
+        ["Ma Rosa non è in giardino.", "Ma Rosa non è nel giardino."],
+        ["È in cucina, su una sedia, con il piede destro su un'altra sedia.", "È in cucina, su una sedia, con il suo piede destro su un'altra sedia."],
+        ["«Non molto bene, Paolo.", "Non tanto bene, Paolo."],
+        ["Mi fa male il piede.", "Ho male al piede."],
+        ["Il medico dice che devo stare a casa per una settimana.", "Il {medico|dottore} dice che devo {stare|restare|rimanere} a casa {per una settimana|una settimana}."],
+        ["«Il sabato faccio la spesa al mercato di Varese, e mi servono molte cose.", "Il sabato faccio la spesa {al mercato di Varese|al mercato a Varese}, e {mi servono|ho bisogno di} {molte|tante} cose."],
+        ["Ma con questo piede non posso andare.»", "Ma non posso andare con questo piede."],
+        ["«Allora vado io,» dico.", "«{Allora ci vado io|Allora io vado|Allora ci vado},» dico."],
+        ["«Oggi ho tempo.»", "Ho tempo oggi."],
+        ["Lei è proprio gentile.»", "Lei è {davvero|molto|così} gentile."],
+        ["Scrive in fretta, con la sua bella scrittura antica.", "Scrive {in fretta|velocemente|veloce}, {con la|nella} sua bella scrittura antica."],
+        ["Leggo la lista: «Pane, dal fornaio.", "Leggo la lista: «Pane, dal panettiere."],
+        ["Biglietti dell'autobus, in tabaccheria.»", "Biglietti per l'autobus, in tabaccheria."],
+        ["«Rosa, che cosa dice questa parola?»", "Rosa, {cosa|che} dice questa parola?"],
+        ["Ma il telefono suona.", "Ma suona il telefono."],
+        ["Rosa risponde e parla, parla, parla.", "Rosa risponde e parla e parla e parla."],
+        ["«No, Bruno, tu resti qui!»", "No, Bruno, {tu stai|tu rimani} qui!"],
+        ["Ma Bruno sale sull'autobus prima di me e si siede vicino a Gianni.", "Ma Bruno sale sull'autobus prima di me e si siede accanto a Gianni."],
+        ["«Oggi anche Bruno va al mercato.»", "Oggi Bruno va anche al mercato."],
+        ["A Varese il mercato è in piazza, davanti alla chiesa.", "A Varese il mercato è nella piazza, davanti alla chiesa."],
+        ["Ci sono molte persone e molte cose: frutta, verdura, formaggi, pesce, vestiti, scarpe, fiori.", "Ci sono {molte persone|tante persone|molta gente|tanta gente} e {molte|tante} cose: frutta, verdura, formaggi, pesce, vestiti, scarpe, fiori."],
+        ["Prima vado dal fornaio.", "{Prima|Per prima cosa} vado dal {fornaio|panettiere}."],
+        ["Lei è Paolo, il ragazzo di Milano, vero?»", "Lei è Paolo, il ragazzo di Milano, {no|non è vero}?"],
+        ["«Qui tutti conoscono tutti.", "Qui tutti si conoscono."],
+        ["E Rosa parla molto!»", "E Rosa parla tanto!"],
+        ["«Sono tre euro e venti.»", "Fanno tre euro e venti."],
+        ["Poi faccio una domanda: «Scusi, che cosa dice l'ultima parola?»", "Poi faccio una domanda: «{Scusi|Mi scusi}, {che cosa|cosa|che} dice l'ultima parola?»"],
+        ["Il fornaio guarda il foglio per un momento.", "Il fornaio guarda il foglio {un momento|per un attimo|un attimo}."],
+        ["Rosa vuole il burro.", "Rosa vuole del burro."],
+        ["Io non lo vendo, ma al mercato lo trova.»", "Io non lo vendo, ma {lo trova al mercato|lo può trovare al mercato|al mercato lo può trovare|può trovarlo al mercato}."],
+        ["C'è una ragazza giovane con gli occhiali.", "C'è una {giovane ragazza|giovane donna|donna giovane} con gli occhiali."],
+        ["Poi le faccio la stessa domanda.", "Poi {faccio la stessa domanda a lei|le chiedo la stessa cosa}."],
+        ["Allora compro tutti e due.", "Allora li compro tutti e due."],
+        ["Davanti al formaggio Bruno si ferma: gli piace molto.", "{Davanti al formaggio Bruno si ferma|Bruno si ferma davanti al formaggio}: gli piace {molto|tanto}."],
+        ["Il burro e il brodo li compro al supermercato, vicino alla piazza.", "Compro il burro e il brodo al supermercato, vicino alla piazza."],
+        ["Poi vado in tabaccheria e compro i biglietti dell'autobus.", "Poi vado in tabaccheria e compro i biglietti per l'autobus."],
+        ["Guardo l'orologio: è mezzogiorno e venti.", "Guardo {l'orologio|il mio orologio}: {è mezzogiorno e venti|sono le dodici e venti}."],
+        ["L'autobus per Boarezzo parte a mezzogiorno e mezzo!", "L'autobus per Boarezzo parte {a mezzogiorno e mezza|a mezzogiorno e trenta|alle dodici e mezza|alle dodici e mezzo|alle dodici e trenta}!"],
+        ["L'autobus è ancora lì.", "L'autobus è ancora là."],
+        ["Salgo e mi siedo.", "Salgo sull'autobus e mi siedo."],
+        ["Ho caldo e ho le mani piene di borse, ma ho tutto: pane, medicine, mele, arance, burro, brodo e biglietti.", "Ho caldo e {ho le mani piene di borse|le mie mani sono piene di borse}, ma ho tutto: pane, medicine, mele, arance, burro, brodo e biglietti."],
+        ["A un semaforo do la lista a Gianni.", "Al semaforo do la lista a Gianni."],
+        ["«Non è burro e non è brodo, Paolo.", "Non è né burro né brodo, Paolo."],
+        ["È per te: così non dimentichi il cane!»", "È per te: così non ti dimentichi del cane!"],
+        ["Bruno non è sull'autobus.", "Bruno non è nell'autobus."],
+        ["Alle quattro torno in città.", "Alle quattro ritorno in città."],
+        ["Lo cerco io e lo porto a casa.»", "{Io lo cerco|Lo cerco} e lo porto a casa."],
+        ["Poi dico la verità a Rosa.", "Poi dico a Rosa la verità."],
+        ["«Non c'è problema, Paolo.", "Nessun problema, Paolo."],
+        ["Il sabato Bruno va sempre al mercato con me, e la signora del formaggio gli dà sempre un pezzo di parmigiano.", "Il sabato Bruno va sempre con me al mercato, e la signora del formaggio gli dà sempre un pezzo di parmigiano."],
+        ["Anche noi abbiamo fame.", "Abbiamo fame anche noi."],
+        ["Mangiamo pane e formaggio in cucina, e Rosa prende le sue medicine.", "Mangiamo il pane e il formaggio in cucina, e Rosa prende le sue medicine."],
+        ["Gianni scende, e dietro di lui c'è Bruno, con un pezzo di formaggio in bocca.", "Gianni scende, e dietro di lui c'è Bruno, con un pezzo di formaggio nella bocca."],
+        ["Bruno corre in casa, da Rosa.", "Bruno corre dentro, da Rosa."],
+        ["La sera cucino io.", "La sera io cucino."],
+        ["«Lei resta sulla sedia,» dico a Rosa.", "«Lei {sta|rimane} sulla sedia,» dico a Rosa."],
+        ["Faccio la pasta in brodo, come la fa mia madre, e metto in tavola il pane e il burro.", "{Faccio|Cucino|Preparo} la pasta in brodo, come la fa mia madre, e metto {in tavola il pane e il burro|il pane e il burro in tavola|il pane e il burro sul tavolo|sul tavolo il pane e il burro}."],
+        ["Non è una cena speciale, ma Rosa dice che è buonissima.", "Non è una cena speciale, ma Rosa dice che è {molto buona|deliziosa}."],
+        ["Ma sono contento.", "Ma sono felice."],
+        ["Dopo cena Rosa prende la penna e scrive una lista nuova, per sabato prossimo.", "Dopo cena Rosa prende la penna e scrive una {lista nuova|nuova lista}, per {sabato prossimo|il prossimo sabato}."],
+        ["Questa volta scrive piano, lettera per lettera.", "Questa volta scrive lentamente, lettera per lettera."],
+        ["«Paolo?» chiedo.", "«Paolo?» domando."],
+        ["Metto il foglio nella tasca della giacca, vicino all'altro: «Sabato.", "Metto il foglio nella tasca della {giacca|mia giacca}, {vicino all'altro|accanto all'altro}: «Sabato."],
+        ["Questa volta l'ultima parola la leggo benissimo.", "Questa volta {leggo benissimo l'ultima parola|leggo l'ultima parola benissimo|l'ultima parola la leggo molto bene|leggo molto bene l'ultima parola|leggo l'ultima parola molto bene}."]
+      ],
+      names: { paolo: 'Paolo — the narrator, an engineer in Milan', bruno: "Bruno — Rosa's dog", gianni: 'Gianni — the bus driver' },
+      senses: {
+        vicino: 'avverbi:vicino-avv', come: 'avverbi:come', oggi: 'avverbi:oggi', o: 'avverbi:o', dopo: 'avverbi:dopo', prima: 'avverbi:prima', fino: 'avverbi:fino',
+        allora: 'avverbi:allora', davvero: 'avverbi:davvero', proprio: 'avverbi:proprio', avanti: 'avverbi:avanti', forse: 'avverbi:forse', mai: 'avverbi:mai',
+        'lì': 'avverbi:lì', benissimo: 'avverbi:benissimo', piano: 'avverbi:piano-avv', porto: 'verbs:portare', domanda: 'nouns:domanda',
+        persone: 'nouns:persona', cose: 'nouns:cosa', minuti: 'nouns:minuto', mele: 'nouns:mela', arance: 'nouns:arancia', medicine: 'nouns:medicina', biglietti: 'nouns:biglietto',
+        formaggi: 'nouns:formaggio', vestiti: 'nouns:vestito', scarpe: 'nouns:scarpa', fiori: 'nouns:fiore', mani: 'nouns:mano', occhi: 'nouns:occhio', borse: 'nouns:borsa', liste: 'nouns:lista',
+        paolo: 'name:paolo', bruno: 'name:bruno', gianni: 'name:gianni'
+      },
+      glossary: {
+        "c' è": 'c-e', 'ci sono': 'ci-sono', 'di nuovo': 'di-nuovo', 'ci vogliono': 'volerci', 'fa male': 'fare-male', 'sta male': 'stare-male', 'un momento': 'un-momento',
+        'tutti e due': 'tutti-e-due', 'ho caldo': 'avere-caldo', 'in fretta': 'in-fretta',
+        quaranta: 'quaranta', quattro: 'quattro', venti: 'venti', verso: 'verso', sorride: 'sorridere', buonissima: 'buonissimo', scrittura: 'scrittura', brodo: 'brodo', autista: 'autista'
+      }
     }
   ];
   // The stories' own words: what no deck has, in its dictionary form (`alts`: also accepted when you write it)
@@ -11781,7 +11983,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     verso: { it: 'verso', en: 'towards' }, ad: { it: 'ad', en: 'to / at (before a vowel)' }, agosto: { it: 'agosto', en: 'August' }, eh: { it: 'eh', en: 'well / eh' },
     minestra: { it: 'la minestra', en: 'the soup', alts: ['minestra'] }, abbaiare: { it: 'abbaiare', en: 'to bark' },
     scrittura: { it: 'la scrittura', en: 'the handwriting', alts: ['scrittura'] }, capelli: { it: 'i capelli', en: 'the hair', alts: ['capelli'] },
-    sveglio: { it: 'sveglio', en: 'awake' }, natale: { it: 'Natale', en: 'Christmas' }, fontana: { it: 'la fontana', en: 'the fountain', alts: ['fontana'] }
+    sveglio: { it: 'sveglio', en: 'awake' }, natale: { it: 'Natale', en: 'Christmas' }, fontana: { it: 'la fontana', en: 'the fountain', alts: ['fontana'] },
+    // La lista di Rosa (Dec 2026)
+    'di-nuovo': { it: 'di nuovo', en: 'again' }, volerci: { it: 'ci vuole / ci vogliono', en: 'it takes (time)', alts: ['ci vuole', 'ci vogliono'] },
+    'fare-male': { it: 'fare male', en: 'to hurt (mi fa male: it hurts me)', alts: ['fa male'] }, 'stare-male': { it: 'stare male', en: 'to be ill / to feel unwell', alts: ['sta male'] },
+    'tutti-e-due': { it: 'tutti e due', en: 'both' }, 'in-fretta': { it: 'in fretta', en: 'in a hurry / quickly' }, 'avere-caldo': { it: 'avere caldo', en: 'to be hot (to feel hot)', alts: ['ho caldo'] },
+    venti: { it: 'venti', en: 'twenty' }, brodo: { it: 'il brodo', en: 'the broth / the stock', alts: ['brodo'] }
   };
   const RACCONTI_WORDS_KEY = 'mazzo-racconti-words-v1';   // { card key: { ref, story, p, f, on, at } } — every mark and unmark; the newer wins
   const RACCONTI_READ_KEY = 'mazzo-racconti-read-v1';     // { story: { p, done, at } } — where you were
@@ -12454,7 +12661,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       remember: '<em>a</em> a place · <em>da</em> a person.',
       find: n => n.flatMap((x, i) => (x === 'da' && ['me', 'te', 'lui', 'lei', 'noi', 'voi', 'loro'].includes(n[i + 1]) ? [[i, i + 1]]
         : x === 'da' && ['mia', 'mio', 'tua', 'tuo', 'sua', 'suo', 'nostra', 'nostro', 'vostra', 'vostro'].includes(n[i + 1]) && n[i + 2] ? [[i, i + 1, i + 2]]
-        : ['dal', 'dalla'].includes(x) && ['medico', 'dottore', 'dentista', 'nonna', 'nonno', 'parrucchiere', 'amico', 'amica'].includes(n[i + 1]) ? [[i, i + 1]] : [])) },
+        : ['dal', 'dalla'].includes(x) && ['medico', 'dottore', 'dentista', 'nonna', 'nonno', 'parrucchiere', 'amico', 'amica', 'fornaio', 'panettiere', 'macellaio', 'fruttivendolo', 'tabaccaio', 'giornalaio', 'barbiere'].includes(n[i + 1]) ? [[i, i + 1]] : [])) },
     { id: 'chiamarsi', kind: 'expr', name: '<em>Mi chiamo</em> — names', plain: 'Mi chiamo — names', gloss: 'my name is Paolo', trap: [['io chiamo Paolo', 'mi chiamo Paolo']],
       short: 'names use <em>chiamarsi</em>, ‘to call oneself’: <em>mi chiamo</em>, <em>si chiama</em> — the <em>mi</em> or <em>si</em> can’t go.',
       why: 'Italian says ‘I call myself’: <em>mi</em> is the ‘myself’. Without it, <em>chiamo Paolo</em> means you’re calling — or phoning — Paolo. <em>Il mio nome è Paolo</em> is right too, just stiffer, and it’s accepted.',
@@ -18761,7 +18968,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T18:52Z';
+  const BUILD = '2026-12-02T20:19Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
