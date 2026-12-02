@@ -75,4 +75,25 @@ for (let k = 0; k < R.ev('deck.length'); k++) {
   R.d.getElementById('submit').click();
 }
 ok(seen.includes('adjectives:▦ Le concordanze') && seen.includes('presente:▦ Le desinenze') && seen.includes('presente:▦ Gli irregolari') && seen.includes('nouns:—'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
+
+// ---- Laid out for skimming (Dec 2026): a title, then each section a card that opens with its heading ----
+{
+  const box = R.d.createElement('div');
+  const shape = R.ev('Object.keys(SECTION_CHARTS)').map(k => {
+    box.innerHTML = R.ev(`SECTION_CHARTS.${k}()`);
+    const notes = [...box.querySelectorAll('.endings-note')];
+    const bad = notes.filter(n => !n.firstElementChild || !n.firstElementChild.classList.contains('en-label') || !n.firstElementChild.textContent.trim());
+    return { k, title: !!box.querySelector('.endings-title'), notes: notes.length, bad: bad.length };
+  });
+  ok(shape.every(s => s.title && s.notes >= 1 && s.bad === 0), `every chart: a title, and every section opens with its heading (${shape.map(s => `${s.k} ${s.notes}${s.bad ? ` ✗${s.bad}` : ''}`).join(' · ')})`);
+  box.innerHTML = R.ev('SECTION_CHARTS.numeri()');
+  ok([...box.querySelectorAll('.endings-note')].some(n => n.querySelector('.en-label').textContent === 'The rules' && n.querySelectorAll('.mpv-row').length === 5),
+     'Numeri: the builder, then its five rules as a section of rows');
+  box.innerHTML = R.ev('SECTION_CHARTS.prepositions()');
+  const rowsUnder = h => [...box.querySelectorAll('.endings-note')].find(n => n.querySelector('.en-label').textContent === h).querySelectorAll('.mpv-row').length;
+  ok(rowsUnder('To, at, in') === 4 && rowsUnder('The uses of di') === 4 && rowsUnder('The uses of da') === 4, 'Preposizioni: to / at / in and the uses of di and da as rows, not a run-on sentence');
+  box.innerHTML = R.ev('SECTION_CHARTS.participi()');
+  ok(/The patterns English gets wrong/.test(box.querySelector('.chart-group').textContent) && box.querySelector('.pp-chart-pattern .en-label').textContent === 'It works backwards',
+     'Participi: the patterns under a line of their own, each heading capitalised');
+}
 done();

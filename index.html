@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Tqd6miMzpHnWNVjpoZdPcm3IX7/TO/PETL7hjNqNEmk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l/CvtBa+yjTZyJ/urPldUWogERjhhkz5M6mXPv62kI8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1699,6 +1699,32 @@
                  font-size: 28px; line-height: 1; color: var(--ink-soft); }
   .chart-close:hover { color: var(--terracotta); }
   .chart-body .endings { position: static; margin: 0; }
+  /* Le regole, laid out for skimming (Dec 2026, Nassim: the sections ran together): the
+     sheet's title on its own, the table in a card, and each section a card of its own with
+     its heading in a tinted bar — a list inside a section in light dotted rows, examples
+     set off by a gold edge. Scoped to the sheet: the map's panels share these classes. */
+  .chart-body .endings { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+  .chart-body .endings + .endings { margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(28, 22, 17, 0.2); }   /* Presente: two charts */
+  .chart-body .endings-title { font-size: 30px; }
+  .chart-body .endings-sub { margin-bottom: 16px; }
+  .chart-body .eg, .chart-body .numeri-builder, .chart-body .endings-note {
+    margin: 0 0 14px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 10px; box-shadow: 0 1px 2px rgba(28, 22, 17, 0.04); }
+  .chart-body .eg { padding: 12px 10px 10px; }
+  .chart-body .endings-note { padding: 0 16px 12px; overflow: hidden; }
+  .chart-body .en-label { margin: 0 -16px 10px; padding: 10px 16px 9px; background: rgba(176, 133, 64, 0.12); border-bottom: 1px solid rgba(176, 133, 64, 0.25);
+    font: 600 15px/1.3 'DM Sans', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  .chart-body .endings-note p { font-size: 13.5px; line-height: 1.55; margin: 0 0 6px; }
+  .chart-body .endings-note p:last-child { margin-bottom: 0; }
+  .chart-body .en-eg { display: block; margin: 6px 0 8px; padding: 1px 0 1px 10px; border-left: 2px solid rgba(176, 133, 64, 0.5); line-height: 1.35; }
+  .chart-body .en-eg:last-child { margin-bottom: 2px; }
+  .chart-body .mpv-row { border-top: 0; padding: 7px 0; }
+  .chart-body .mpv-row + .mpv-row { border-top: 1px dotted rgba(28, 22, 17, 0.2); }
+  .chart-body .en-label + .mpv-row { padding-top: 0; }
+  .chart-body .mpv-row .mpv-lit em { font-size: 15px; }
+  .chart-body .mpv-row + p { margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(28, 22, 17, 0.12); }   /* the note after a list */
+  .chart-body .chart-group { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; font: 11px 'JetBrains Mono', monospace;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .chart-body .chart-group::after { content: ''; flex: 1; border-top: 1px solid rgba(176, 133, 64, 0.35); }
   @keyframes chart-in { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes chart-up { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (max-width: 640px) {
@@ -1838,7 +1864,6 @@
   .mpv-row .mpv-lit { display: block; font-size: 12px; color: var(--ink-faded); opacity: 1; }
   .mpv-row .mpv-lit em { font-family: 'Cormorant Garamond', serif; font-size: 14px; color: var(--ink); }
   .prep-meanings .prep-mean-foot, .prep-places-foot { margin-top: 8px; }   /* Preposizioni's chart: what each means, the same rows */
-
   /* La mappa: every noun topic at a glance — in the site's own pieces: the theme row's
      dashed rules and eyebrow, the grid's colour key and tiles, the side panels (.endings),
      Da ripassare's rows, and the setup's text links */
@@ -2538,10 +2563,8 @@
   .prog-tiles + .prog-split { margin-top: 14px; }   /* I progressi (Nov 2026): the known / learning / not tried bar sits under the numbers it pictures */
 
   /* ===== Numeri (Nov 2026) ===== */
-  .numeri-builder { padding: 20px 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
-  .numeri-builder .nb-sub, .numeri-builder .nb-rules-title { font: 11px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft, #5a4d3f); margin-top: 4px; }
-  .numeri-builder .nb-rules-title { color: var(--gold); margin-top: 20px; }
-  .nb-row { display: flex; gap: 8px; margin-top: 12px; }
+  .numeri-builder { padding: 16px 16px 14px; }   /* a card in Le regole, like every section there */
+  .nb-row { display: flex; gap: 8px; }
   .nb-field { flex: 1; display: flex; }
   .nb-field input { width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 4px; background: #fff; font: 17px 'JetBrains Mono', monospace; color: var(--ink); }
   .nb-say { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 22px; background: transparent; cursor: pointer; font-size: 18px; }
@@ -2551,10 +2574,6 @@
   .nb-pw { font: italic 17px 'Cormorant Garamond', serif; color: var(--ink); }
   .nb-pv { font: 10px 'JetBrains Mono', monospace; color: var(--soft, #5a4d3f); }
   .nb-why, .nb-hint { font: 14px/1.5 'DM Sans', sans-serif; color: var(--soft, #5a4d3f); margin: 10px 0 0; }
-  .nb-rules { list-style: none; margin: 6px 0 0; padding: 0; }
-  .nb-rules li { display: flex; flex-direction: column; padding: 7px 0; border-top: 1px solid var(--line); }
-  .nb-rule { font: 14px 'DM Sans', sans-serif; color: var(--ink); }
-  .nb-eg { font: italic 16px 'Cormorant Garamond', serif; color: var(--soft, #5a4d3f); }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* the number pad: Il Mazzo's keyboard, when the answer is digits */
   .mz-digits { display: none; }
@@ -15499,31 +15518,42 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="mpv-row"><span class="mpv-it">altri</span><span class="mpv-lit"><em>stato, nato, vissuto, venuto, bevuto</em></span></div>
         </div>
         <div class="endings-note"><div class="en-label">Avere or essere</div>
-          <p><em>Avere</em> for most verbs: <em>ho mangiato, ho visto, ho fatto</em>. With <em>essere</em> the ending agrees: <em>andato, andata, andati, andate</em>. The patterns English gets wrong:</p>
+          <p><em>Avere</em> for most verbs: <em>ho mangiato, ho visto, ho fatto</em>. With <em>essere</em> the ending agrees: <em>andato, andata, andati, andate</em>.</p>
         </div>
+        <div class="chart-group">The patterns English gets wrong</div>
         ${PP_PATTERNS.map(pat => `
-        <div class="endings-note pp-chart-pattern" data-pattern="${pat.key}"><div class="en-label">${pat.name}</div>${ppPatternRowsHTML(pat)}</div>`).join('')}
+        <div class="endings-note pp-chart-pattern" data-pattern="${pat.key}"><div class="en-label">${pat.name[0].toUpperCase() + pat.name.slice(1)}</div>${ppPatternRowsHTML(pat)}</div>`).join('')}
       </aside>`,
-    numeri: () => `<section class="numeri-builder" aria-label="Come si costruiscono">
-        <div class="endings-title">Come si costruiscono</div>
-        <div class="nb-sub">Type any number</div>
-        <div class="nb-row"><label class="nb-field"><span class="vh">A number</span><input type="text" id="numeri-build" inputmode="numeric" autocomplete="off" value="1987"></label>
-          <button type="button" class="nb-say" id="numeri-say" aria-label="Hear it">🔊</button></div>
-        <div class="nb-out" id="numeri-out" aria-live="polite">${numeriBuildHTML('1987')}</div>
-        <div class="nb-rules-title">Le regole</div>
-        <ul class="nb-rules">${NUMERI_RULES.map(([a, b]) => `<li><span class="nb-rule">${a}</span><span class="nb-eg">${b}</span></li>`).join('')}</ul>
-      </section>`,
+    numeri: () => `
+      <aside class="endings numeri-panel" aria-label="Come si costruiscono">
+        <h3 class="endings-title">Come si costruiscono</h3>
+        <div class="endings-sub">Type any number · see it built</div>
+        <section class="numeri-builder" aria-label="Build a number">
+          <div class="nb-row"><label class="nb-field"><span class="vh">A number</span><input type="text" id="numeri-build" inputmode="numeric" autocomplete="off" value="1987"></label>
+            <button type="button" class="nb-say" id="numeri-say" aria-label="Hear it">🔊</button></div>
+          <div class="nb-out" id="numeri-out" aria-live="polite">${numeriBuildHTML('1987')}</div>
+        </section>
+        <div class="endings-note"><div class="en-label">The rules</div>
+          ${NUMERI_RULES.map(([a, b]) => `
+          <div class="mpv-row"><span class="mpv-en">${a}</span><span class="mpv-lit"><em>${b}</em></span></div>`).join('')}
+        </div>
+      </aside>`,
     avverbi: () => `
       <aside class="endings avverbi-panel" aria-label="The little words: where they go, and the traps">
         <h3 class="endings-title">Le parole piccole</h3>
         <div class="endings-sub">Where they go · the traps</div>
         <div class="endings-note">
           <div class="en-label">Non comes first</div>
-          <p><em>Non</em> goes straight before the verb, and Italian happily says no twice: <em>non… mai</em>, never · <em>non… più</em>, no longer · <em>non… ancora</em>, not yet · <em>non… affatto</em>, not at all · <em>non… neanche</em>, not even. <em>Non mangio mai la carne.</em></p>
+          <p><em>Non</em> goes straight before the verb, and Italian happily says no twice:</p>
+          ${[['non… mai', 'never'], ['non… più', 'no longer'], ['non… ancora', 'not yet'], ['non… affatto', 'not at all'], ['non… neanche', 'not even']].map(([it, en]) => `
+          <div class="mpv-row"><span class="mpv-it">${it}</span> — <span class="mpv-en">${en}</span></div>`).join('')}
+          <span class="en-eg">Non mangio mai la carne.</span>
         </div>
         <div class="endings-note">
           <div class="en-label">Where the others go</div>
-          <p>Most come after the verb: <em>parli bene</em>, <em>vado spesso al mare</em>. Words of amount go before the word they qualify: <em>molto bello</em>, <em>troppo caro</em>. <em>Anche</em> goes before the word it's about: <em>anch'io</em>, me too.</p>
+          <div class="mpv-row"><span class="mpv-en">Most come after the verb</span><span class="mpv-lit"><em>parli bene · vado spesso al mare</em></span></div>
+          <div class="mpv-row"><span class="mpv-en">Words of amount go before the word they qualify</span><span class="mpv-lit"><em>molto bello · troppo caro</em></span></div>
+          <div class="mpv-row"><span class="mpv-en"><em>Anche</em> goes before the word it's about</span><span class="mpv-lit"><em>anch'io</em>, me too</span></div>
         </div>
         <div class="endings-note">
           <div class="en-label">Molto, tanto, troppo, poco</div>
@@ -15535,7 +15565,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
         <div class="endings-note">
           <div class="en-label">An accent changes the word</div>
-          <p><em>sì</em> yes · <em>si</em> oneself — <em>là</em>, <em>lì</em> there · <em>la</em>, <em>li</em> the, them — <em>né</em> nor · <em>ne</em> of it — <em>sé</em> oneself · <em>se</em> if. The cards forgive a missing accent; written Italian doesn't.</p>
+          ${[['sì · si', 'yes · oneself'], ['là, lì · la, li', 'there · the, them'], ['né · ne', 'nor · of it'], ['sé · se', 'oneself · if']].map(([it, en]) => `
+          <div class="mpv-row"><span class="mpv-it">${it}</span> — <span class="mpv-en">${en}</span></div>`).join('')}
+          <p>The cards forgive a missing accent; written Italian doesn't.</p>
         </div>
         <div class="endings-note">
           <div class="en-label">E becomes ed</div>
@@ -15826,18 +15858,22 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
         <div class="endings-note">
           <div class="en-label">To, at, in</div>
-          <p><em>a</em> + a city (<em>a Roma</em>), <em>in</em> + a country (<em>in Italia</em>), <em>da</em> + a person (<em>da Marco</em>). Getting about: <em>in treno, in macchina, a piedi</em>.</p>
+          ${[['a', 'a city', 'a Roma'], ['in', 'a country', 'in Italia'], ['da', 'a person', 'da Marco']].map(([p, en, eg]) => `
+          <div class="mpv-row"><span class="mpv-it">${p}</span> + <span class="mpv-en">${en}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('')}
+          <div class="mpv-row"><span class="mpv-en">Getting about</span><span class="mpv-lit"><em>in treno, in macchina, a piedi</em></span></div>
         </div>
         <div class="endings-note prep-places">
           <div class="en-label">Places: a, in or al?</div>${prepPlacesHTML()}
         </div>
         <div class="endings-note">
           <div class="en-label">The uses of di</div>
-          <p>Of (<em>il libro di Marco</em>), where you're from (<em>sono di Roma</em>), what it's made of (<em>una casa di pietra</em>), and with the article, some (<em>del pane</em>).</p>
+          ${[['Of', 'il libro di Marco'], ["Where you're from", 'sono di Roma'], ["What it's made of", 'una casa di pietra'], ['With the article, some', 'del pane']].map(([en, eg]) => `
+          <div class="mpv-row"><span class="mpv-en">${en}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('')}
         </div>
         <div class="endings-note">
           <div class="en-label">The uses of da</div>
-          <p>From (<em>vengo da Napoli</em>), at or to someone's place (<em>dal medico</em>), for or since with the present tense (<em>abito qui da tre anni</em>), and what something's for (<em>qualcosa da bere</em>).</p>
+          ${[['From', 'vengo da Napoli'], ["At or to someone's place", 'dal medico'], ['For or since, with the present tense', 'abito qui da tre anni'], ["What something's for", 'qualcosa da bere']].map(([en, eg]) => `
+          <div class="mpv-row"><span class="mpv-en">${en}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('')}
         </div>
         <div class="endings-note">
           <div class="en-label">Stay apart</div>
@@ -15931,7 +15967,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
         <div class="endings-note">
           <div class="en-label">Answering</div>
-          <p>To thanks: <em>prego</em>, <em>di niente</em>, <em>figurati</em>. To an apology: <em>non fa niente</em>, <em>non ti preoccupare</em>. To <em>in bocca al lupo</em>: <em>crepi!</em></p>
+          <div class="mpv-row"><span class="mpv-en">To thanks</span><span class="mpv-lit"><em>prego · di niente · figurati</em></span></div>
+          <div class="mpv-row"><span class="mpv-en">To an apology</span><span class="mpv-lit"><em>non fa niente · non ti preoccupare</em></span></div>
+          <div class="mpv-row"><span class="mpv-en">To <em>in bocca al lupo</em></span><span class="mpv-lit"><em>crepi!</em></span></div>
         </div>
 
         <div class="endings-note">
@@ -18552,7 +18590,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T12:17Z';
+  const BUILD = '2026-12-02T12:41Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
