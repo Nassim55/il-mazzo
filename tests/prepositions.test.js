@@ -7,8 +7,8 @@ ok(errors.length === 0 && warns.length === 0, 'loads cleanly: every word of ever
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
 ok(tabs.join('|') === 'Sostantivi|Aggettivi|Presente|Participi|Avverbi e congiunzioni|Numeri|Possessivi|Pronomi|Preposizioni|Al contrario|Si dice così|Frasi|Racconti'
    && d.querySelector('#subject-toggle [data-subject="prepositions"]').classList.contains('active'), 'Preposizioni is a section of its own, in Grammatica after Pronomi');
-ok(ev('PREP_ITEMS.length') === 276 && ev('PREP_ITEMS.flatMap(cardsForItem).length') === 355 && ev('PREP_THEMES.length') === 27 && ev('PREP_GROUPS.length') === 6,
-   '276 phrases (79 of them singular/plural pairs) — 355 cards — in 27 themes, six groups');
+ok(ev('PREP_ITEMS.length') === 355 && ev('PREP_ITEMS.flatMap(cardsForItem).length') === 355 && ev("PREP_ITEMS.filter(n => n.number === 'pl').length") === 79 && ev('PREP_THEMES.length') === 27 && ev('PREP_GROUPS.length') === 6,
+   '355 phrases, one card each — 79 of them the plurals of the articolate, items of their own (Dec 2026) — in 27 themes, six groups');
 // Everything the old game drilled, with at least as many cards (it called some of them by English names)
 const OLD = { 'di-art': 22, 'a-art': 8, 'da-art': 22, 'in-art': 8, 'su-art': 8, citta: 6, paesi: 6, 'da-persona': 6, luoghi: 8, possesso: 6, origine: 6, momenti: 7, periodi: 8, 'verbi-a': 7, 'verbi-di': 6, 'verbi-inf': 8 };
 const size = k => ev(`PREP_ITEMS.filter(n => n.level === ${JSON.stringify(k)}).flatMap(cardsForItem).length`);   // cards, a pair counting two
@@ -34,17 +34,20 @@ const bad = ev(`(() => {
     return item.noun;
   };
   const VERB = { 'di-art': ['Parlo', 'Parlo'], 'a-art': ['Vado', 'Vado'], 'da-art': ['Vengo', 'Vengo'], 'in-art': ['È', 'Sono'], 'su-art': ['È', 'Sono'] };
-  for (const n of PREP_ITEMS.filter(n => n.mech)) {
+  if (PREP_ITEMS.some(n => n.mech && !n.pair)) out.push('a fusion drill without its pair');
+  for (const n of PREP_ITEMS.filter(n => n.mech && n.number === 'sg')) {
     const lemma = check(n.mechPrompt, n.fused, false);
-    if (!n.pl) { out.push(n.it + ': no plural'); continue; }
-    check(n.pl.mechPrompt, n.pl.fused, true, lemma);
+    const pl = PREP_ITEMS.find(x => x.pair === n.noun && x.number === 'pl');
+    if (n.pair !== n.noun || !pl) { out.push(n.it + ': no plural'); continue; }
+    if (pl.level !== n.level) out.push(pl.it + ': not in the topic of its singular');
+    check(pl.mechPrompt, pl.fused, true, lemma);
     const [v1, v2] = VERB[n.level];
     if (n.it !== v1 + ' ' + n.fused + '.') out.push(n.it + ': should be ' + v1 + ' ' + n.fused + '.');
-    if (n.pl.it !== v2 + ' ' + n.pl.fused + '.') out.push(n.pl.it + ': should be ' + v2 + ' ' + n.pl.fused + '.');
+    if (pl.it !== v2 + ' ' + pl.fused + '.') out.push(pl.it + ': should be ' + v2 + ' ' + pl.fused + '.');
   }
   return out;
 })()`);
-ok(bad.length === 0, `every fusion pair: its deck noun's own article (the plural's from the singular and its gender), joined correctly, after one easy verb per preposition — parlo di, vado a, vengo da, è / sono in, è / sono su (${ev('PREP_ITEMS.filter(n => n.mech).length')} pairs)${bad.length ? ': ' + bad.join('; ') : ''}`);
+ok(bad.length === 0, `every fusion pair: its deck noun's own article (the plural's from the singular and its gender), joined correctly, after one easy verb per preposition — parlo di, vado a, vengo da, è / sono in, è / sono su (${ev("PREP_ITEMS.filter(n => n.mech && n.number === 'sg').length")} pairs)${bad.length ? ': ' + bad.join('; ') : ''}`);
 ok(ev(`PREP_TABLE.every(([art, forms]) => forms.every((f, i) => JSON.stringify(SENT_JOIN[f]) === JSON.stringify([['di', 'a', 'da', 'in', 'su'][i], art])))`), 'the table in the side panel matches the joins Why explains (all 35)');
 
 // ---- Playing them ----
@@ -65,7 +68,7 @@ let r = play('parlo-del-libro', 'Parlo del libro');
 ok(r.right && r.shown === 'I talk about the book.' && /In una parola di \+ il libro → del libro/.test(r.note) && /Word for word I speak of-the book\./.test(r.note),
    'a fusion drill with its verb: I talk about the book → Parlo del libro; after, the pieces (di + il libro → del libro) and word for word (I speak of-the book)');
 ok(play('parlo-del-libro', 'Io parlo del libro').right && play('e-sul-tavolo', 'è sul tavolo').right, 'the subject pronoun is optional as ever; È sul tavolo needs none');
-ok(ev("PREP_ITEMS.filter(n => n.mech).every(n => !/\\+/.test(n.en) && !/\\+/.test(n.pl.en))") && new Set(ev('PREP_ITEMS.flatMap(cardsForItem).map(c => c.english.toLowerCase())')).size === ev('PREP_ITEMS.flatMap(cardsForItem).length'),
+ok(ev("PREP_ITEMS.filter(n => n.mech).every(n => !/\\+/.test(n.en))") && new Set(ev('PREP_ITEMS.flatMap(cardsForItem).map(c => c.english.toLowerCase())')).size === ev('PREP_ITEMS.flatMap(cardsForItem).length'),
    'every English prompt is English, and no two cards share one — (m.) and (f.) where the English could be either (to the friend\'s)');
 r = play('parlo-del-libro', "Parlo del'libro");
 ok(!r.right && /del, not del': no apostrophe here — it stands for a dropped vowel, and only before another vowel/.test(r.why) && play('parlo-dell-amico', 'parlo dell amico').right,
@@ -121,31 +124,36 @@ ok(play('vado-da-marco', "I'm going to Marco's", 'it-en').right && play('vengo-d
 
 // ---- Pairs: the singular, then its plural ----
 ok(play('parlo-del-libro', 'I talk about the books', 'it-en').right === false && (() => { const B = boot({ 'flipcards-subject': 'prepositions' });
-  B.ev("direction = 'it-en'; selectedNouns = new Set(['parlo-del-libro']); updateReadout();"); B.d.getElementById('start-btn').click();
+  B.ev("direction = 'it-en'; selectedNouns = new Set(['parlo-del-libro', 'parlo-dei-libri']); updateReadout();"); B.d.getElementById('start-btn').click();
   B.d.getElementById('answer').value = 'I talk about the book'; B.d.getElementById('submit').click(); B.d.getElementById('submit').click();
   const second = B.d.getElementById('prompt').textContent; B.d.getElementById('answer').value = 'I talk about the books'; B.d.getElementById('submit').click();
   return second === 'Parlo dei libri.' && B.d.getElementById('feedback').classList.contains('correct'); })(), 'Italian → English too: Parlo del libro, then Parlo dei libri → I talk about the books');
 const pairsOk = () => {
-  const cards = ev('deck.map(c => [c.noun, c.number || null, c.italian])');
+  const cards = ev('deck.map(c => [c.pair || c.noun, c.number || null, c.italian])');
   for (let i = 0; i < cards.length; i++) {
     if (cards[i][1] === 'sg' && !(cards[i + 1] && cards[i + 1][0] === cards[i][0] && cards[i + 1][1] === 'pl')) return false;
     if (cards[i][1] === 'pl' && !(cards[i - 1] && cards[i - 1][0] === cards[i][0] && cards[i - 1][1] === 'sg')) return false;
   }
   return true;
 };
-ev("selectedNouns = new Set(PREP_ITEMS.filter(n => n.mech).slice(0, 12).map(n => n.noun).concat(['vado-a-roma', 'penso-a-te'])); updateReadout();");
+ev("selectedNouns = new Set(PREP_ITEMS.filter(n => n.mech).slice(0, 24).map(n => n.noun).concat(['vado-a-roma', 'penso-a-te'])); updateReadout();");
 d.getElementById('start-btn').click();
 let together = pairsOk();
 for (let k = 0; k < 3; k++) { d.getElementById('reshuffle-btn').click(); together = together && pairsOk(); }
-ok(together && ev('deck.length') === 26, 'in a round each pair stays together, singular first — through every reshuffle');
+ok(together && ev('deck.length') === 26, 'in a round each pair (both its squares in the deck) stays together, singular first — through every reshuffle');
 d.getElementById('change-btn').click();
-ev("selectedNouns = new Set(['parlo-del-libro', 'vado-al-mercato']); capValue = '3'; updateReadout();");
+ev("selectedNouns = new Set(['parlo-del-libro', 'parlo-dei-libri', 'vado-al-mercato', 'vado-ai-mercati']); capValue = '3'; updateReadout();");
 d.getElementById('start-btn').click();
 ok(ev('deck.length') === 4 && pairsOk(), 'a deck cut to an odd size never splits a pair (3 → both pairs)');
 d.getElementById('change-btn').click();
 ev("capValue = ''; selectedNouns = new Set(); updateReadout();");
 const grid = ev('nounData.filter(n => n.mech).map(n => n.display)');
-ok(grid.length === 79 && grid.includes('Parlo del libro.') && !grid.includes('Parlo dei libri.') && ev('nounData.every(n => !/\\|pl$/.test(n.noun))'), 'the setup lists the singular only — the plural is its second card');
+ok(grid.length === 158 && grid.includes('Parlo del libro.') && grid.includes('Parlo dei libri.') && grid.indexOf('Parlo dei libri.') === grid.indexOf('Parlo del libro.') + 1,
+   'every plural is an item of its own, right after its singular');
+{
+  const row = d.querySelector('.map-row[data-topic="di-art"]');
+  ok(row.querySelectorAll('.map-cell').length === 34 && [...row.querySelectorAll('.map-cell')].some(c => /^Parlo dei libri\./.test(c.title)), 'La mappa: a square each — di + articolo has 34, Parlo dei libri among them');
+}
 
 // ---- Chosen like Possessivi (Nov 30): La mappa, one Practise switch ----
 const groups = [...d.querySelectorAll('#noun-map .map-group')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
@@ -157,22 +165,21 @@ ok(d.getElementById('theme-row').hidden && d.getElementById('grid-fold').hidden 
 // ---- No Practise switch (Dec 2026, Nassim: fold singular and plural into the same decks) ----
 ok(!d.getElementById('mode-toggle') && !/Singolare/.test(d.querySelector('.container').textContent),
    'no Practise switch: no Singolare · Singolare e plurale');
-ev("selectedNouns = new Set(['parlo-del-libro', 'vado-al-mercato', 'vado-a-roma']); updateReadout();");
-ok(/3 phrases · 5 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')) && ev("activeNumbers().join()") === 'sg,pl',
-   'every pair deals its plural straight after: 2 pairs + 1 phrase = 5 cards');
+ev("selectedNouns = new Set(['parlo-del-libro', 'parlo-dei-libri', 'vado-al-mercato', 'vado-a-roma']); updateReadout();");
+ok(/4 phrases · 4 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')), 'each square is one card: 4 phrases · 4 cards');
 d.getElementById('start-btn').click();
-ok(ev("deck.length === 5 && deck.filter(c => c.number === 'pl').length === 2"), '…and the round deals both');
+ok(ev("deck.length === 4 && deck.findIndex(c => c.noun === 'parlo-dei-libri') === deck.findIndex(c => c.noun === 'parlo-del-libro') + 1 && deck.filter(c => c.number === 'pl').length === 1"),
+   '…both of a pair dealt side by side, singular first; a singular without its plural, alone');
 d.getElementById('change-btn').click();
 {
   const P = boot({ 'flipcards-subject': 'prepositions', 'mazzo-verb-persons-v1': JSON.stringify({ prepositions: ['sg'], possessivi: ['sg'] }) });
-  ok(P.ev("activeNumbers().join()") === 'sg,pl' && P.ev("PREP_ITEMS.filter(n => n.pl).every(n => cardsForItem(n).length === 2)"),
-     'an old singular-only setting is ignored: Preposizioni always deals both');
+  ok(P.ev("PREP_ITEMS.every(n => cardsForItem(n).length === 1)"), 'an old singular-only setting changes nothing: every item is one card');
   P.ev("applySubject('possessives'); showSetup();");
   ok(P.ev("activeNumbers().join()") === 'sg' && P.d.getElementById('mode-toggle'), "Possessivi keeps its own switch and setting");
 }
 ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
 ['di-art', 'a-art', 'da-art', 'in-art', 'su-art'].forEach(k => d.querySelector(`.map-row[data-topic="${k}"] .map-add`).click());
-ok(ev('selectedNouns.size') === 79 && ev('PREP_ITEMS.filter(n => n.mech).every(n => selectedNouns.has(n.noun))'), "＋ Add on the five articolate rows: all 79 fusion pairs in your hand");
+ok(ev('selectedNouns.size') === 158 && ev('PREP_ITEMS.filter(n => n.mech).every(n => selectedNouns.has(n.noun))'), "＋ Add on the five articolate rows: all 79 fusion pairs, singular and plural, in your hand");
 ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
 d.querySelector('.map-row[data-topic="luoghi"] .map-head').click();   // the places topic's panel opens with the same three groups
 {

@@ -94,7 +94,7 @@ ok(ev('index') === 1, 'Presente: the conjugation, typed right, moves on');
 d.getElementById('answer').value = 'mi mancano italia'; d.getElementById('submit').click();
 d.getElementById('answer').value = 'mi manca l italia'; d.getElementById('submit').click();
 ok(ev('index') === 1 && !!d.querySelector('.complete'), "Al contrario: the sentence, as leniently as the answer (no capital, no full stop, l italia)");
-({ d, ev } = round('prepositions', ['parlo-del-libro']));
+({ d, ev } = round('prepositions', ['parlo-del-libro', 'parlo-dei-libri']));
 d.getElementById('answer').value = 'parlo di il libro'; d.getElementById('submit').click();
 ok(d.getElementById('submit').textContent === 'Riscrivi →' && !!d.querySelector('.sent-why'), 'Preposizioni: the Why stays on screen to copy from');
 d.getElementById('answer').value = 'Parlo del libro'; d.getElementById('submit').click();

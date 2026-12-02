@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KFME4HucfcDrWPwTqXvJP41Tcfza7iA+7zTbesjZ2/Y=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PU3QK3z/gJDxWV90n1EUiX74Jh7cwg6FQAwV1CXWVNU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6310,7 +6310,8 @@
       return [{ key: p.key, noun: p.key, english: p.en, italian: p.it, accepted: [p.it, ...p.itAlts],
                 englishAll: [...p.en.split(' / '), ...p.enAlts], reg: p.reg, note: n.note || null, example: n.example || null, exampleWord: n.exampleWord || null, natural: n.natural || null, sentPerson: n.person || null, type: n.type || null,
                 rule: n.rule || null, ownRule: n.ownRule || null, swapRule: n.swapRule || null, swapKeys: n.swapKeys || null,
-                num: !!p.num, mech: !!n.mech, mechPrompt: n.mechPrompt || null, sub: n.sub || null, pp: n.pp || null }].flatMap(c => {
+                num: !!p.num, mech: !!n.mech, mechPrompt: n.mechPrompt || null, sub: n.sub || null, pp: n.pp || null,
+                ...(n.pair ? { pair: n.pair, number: n.number } : {}) }].flatMap(c => {   // Preposizioni's articolate: one of a pair
         if (!n.pl) return [c];
         const pl = { ...c, key: `${c.key}|pl`, english: n.pl.en, italian: n.pl.it, accepted: [n.pl.it, ...n.pl.itAlts], englishAll: [n.pl.en, ...n.pl.enAlts],
                      note: n.pl.note, mechPrompt: n.pl.mechPrompt, sentPerson: n.pl.person, number: 'pl' };
@@ -8022,9 +8023,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { localStorage.setItem(VERB_PERSONS_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
   }
 
-  // Pairs (Possessivi, Preposizioni's fusion drills): Possessivi chooses the singular or both on its
-  // Practise switch (`numberSwitch`, saved under its numberKey); a section without the switch always
-  // deals both — Preposizioni since Dec 2026 (Nassim: fold singular and plural into the same decks)
+  // Possessivi's pairs (an item with a `pl`): the singular or both, chosen on its Practise switch
+  // (`numberSwitch`, saved under its numberKey); a section without the switch deals both. (Preposizioni's
+  // articolate, once pairs like these, are two items each since Dec 2026 — no switch, no `pl`.)
   const PREP_NUMBERS = [['sg', 'Singolare'], ['pl', 'Plurale']];
   const numberKey = () => (SUBJECTS[subject] && SUBJECTS[subject].numberKey) || 'prepositions';
   function activeNumbers() {
@@ -13656,7 +13657,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   ];
   // Fusion drills come in pairs, each with one easy verb that goes with its preposition —
   // parlo di, vado a, vengo da, è in, è su: the singular, then its plural straight after
-  // (Parlo del libro, then Parlo dei libri), two cards of one item like a verb's persons.
+  // (Parlo del libro, then Parlo dei libri). Since Dec 2026 (Nassim: give the plurals their own
+  // squares) each is an item of its own, with its own record and square on the map; the two
+  // share `pair` (the singular's key), which keeps them side by side when both are dealt.
   // [theme, person, [Italian, English, other English, the pieces, the joined form, word for
   //  word], the same for the plural]
   const PREP_FUSION = [
@@ -13748,14 +13751,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // After answering: the pieces (di + il libro → del libro), then the sentence word for word
   const prepGloss = (pieces, fused, literal) => `<span class="literal-label">In una parola</span> <em>${pieces.replace(' + ', ' <span class="mech-plus">+</span> ')} → ${fused}</em>`
     + `<span class="literal-label literal-gap">Word for word</span> <em>${literal}</em>`;
-  const PREP_FUSION_ITEMS = PREP_FUSION.map(([level, person, [it, en, enAlts, pieces, fused, literal], [plIt, plEn, plEnAlts, plPieces, plFused, plLiteral]]) => {
+  const PREP_FUSION_ITEMS = PREP_FUSION.flatMap(([level, person, sg, pl]) => {
     const [, group, , , rule] = PREP_THEME_OF[level];
-    const key = sentenceKey(it), plPerson = person === 'cosa' ? 'cose' : person;   // È nel cassetto, Sono nei cassetti
-    return { noun: key, display: it, it, en, level, group, type: 'prep', person, natural: null, literal,
-             mech: true, mechPrompt: pieces, fused, rule, ownRule: null, note: prepGloss(pieces, fused, literal),
-             pl: { it: plIt, en: plEn, enAlts: plEnAlts, itAlts: sentenceAccepted(plPerson, plIt, []).filter(s => s !== plIt), person: plPerson,
-                   mechPrompt: plPieces, fused: plFused, literal: plLiteral, note: prepGloss(plPieces, plFused, plLiteral) },
-             phrase: { key, it, en, itAlts: sentenceAccepted(person, it, []).filter(s => s !== it), enAlts, reg: 'neutral' } };
+    const pair = sentenceKey(sg[0]);
+    return [[sg, person, 'sg'], [pl, person === 'cosa' ? 'cose' : person, 'pl']].map(([[it, en, enAlts, pieces, fused, literal], who, number]) => {   // È nel cassetto, Sono nei cassetti
+      const key = sentenceKey(it);
+      return { noun: key, display: it, it, en, level, group, type: 'prep', person: who, natural: null, literal, pair, number,
+               mech: true, mechPrompt: pieces, fused, rule, ownRule: null, note: prepGloss(pieces, fused, literal),
+               phrase: { key, it, en, itAlts: sentenceAccepted(who, it, []).filter(s => s !== it), enAlts, reg: 'neutral' } };
+    });
   });
   const PREP_ITEMS = [...PREP_FUSION_ITEMS, ...PREP_DATA.map(([level, person, it, en, alts, enAlts, extra, why]) => {
     const [, group, , , rule, mech] = PREP_THEME_OF[level];
@@ -14837,7 +14841,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       assocKey: 'pronomi-assoc-v1'
     },
     prepositions: {
-      kind: 'phrase', sentences: true, panel: 'prepositions', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa; no Practise switch (Dec 2026): each pair always deals its plural too
+      kind: 'phrase', sentences: true, panel: 'prepositions', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa; no Practise switch (Dec 2026): each articolata's plural is its own item and square
       switchLabel: 'Preposizioni', title: 'Preposizioni', subtitle: 'Il Mazzo · Le Preposizioni',
       setupTitle: 'Choose your prepositions',
       setupSub: 'Italian prepositions rarely map onto one English word — <em>a</em> alone can be to, at or in. The fusion drills come in pairs, each with one easy verb: <em>I talk about the book</em> — the preposition joined to the article (<em>parlo del libro</em>) — then straight after, its plural (<em>parlo dei libri</em>). Everywhere else you write the Italian for the English, and after each answer you see it word for word. Every noun is from your deck; where Italian has more than one good way, any of them counts.',
@@ -18753,7 +18757,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T16:57Z';
+  const BUILD = '2026-12-02T17:17Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -19295,14 +19299,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     slots.forEach((pos, k) => { cards[pos] = sorted[k]; });
     return cards;
   }
+  // A pair's two cards: Possessivi's share an item (the plural is its second card), Preposizioni's
+  // articolate are items of their own sharing `pair` (Dec 2026); either way they're dealt side by side
+  const pairOf = c => `${c.subject || ''}|${c.pair || c.noun}`;
   function shuffleDeck(cards) {
     if (!SUBJECTS[subject].keepPairs) return groupConjugations(shuffle(cards));
-    const groups = [];
-    for (const c of cards) {
-      const last = groups[groups.length - 1];
-      if (last && last[0].noun === c.noun) last.push(c); else groups.push([c]);
-    }
-    return shuffle(groups).flat();
+    const groups = new Map();
+    for (const c of cards) { const k = pairOf(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    return shuffle([...groups.values()].map(g => g.sort((a, b) => (a.number === 'pl') - (b.number === 'pl')))).flat();   // the singular first
   }
   // A verb's conjugations play together, io to loro, where the verb first falls; the verbs
   // themselves stay in random order, and other cards keep their places. Cards before
@@ -19331,7 +19335,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function takeCards(cards, n) {
     let k = Math.min(n, cards.length);
-    if (SUBJECTS[subject].keepPairs) while (k > 0 && k < cards.length && cards[k].noun === cards[k - 1].noun) k++;
+    if (SUBJECTS[subject].keepPairs) while (k > 0 && k < cards.length && pairOf(cards[k]) === pairOf(cards[k - 1])) k++;
     return cards.slice(0, k);
   }
   // ===== Il mazzo salvato (Nov 2026): save the deck you're playing, pick it up next visit =====
