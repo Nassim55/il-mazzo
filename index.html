@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BSmHAUzA4sFBBIev3zeejrAcIMrW7IZjbTf9eqp7NP4=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TFRkBS16/zjij57G6bKfDcyuCe2PpV0mIejCqlPlA/s=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11888,7 +11888,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ["Ma Rosa non è in giardino.", "Ma Rosa non è nel giardino."],
         ["È in cucina, su una sedia, con il piede destro su un'altra sedia.", "È in cucina, su una sedia, con il suo piede destro su un'altra sedia."],
         ["«Non molto bene, Paolo.", "Non tanto bene, Paolo."],
-        ["Mi fa male il piede.", "Ho male al piede."],
+        ["Mi fa male il piede.", "{Il piede mi fa male|Ho male al piede}."],
         ["Il medico dice che devo stare a casa per una settimana.", "Il {medico|dottore} dice che devo {stare|restare|rimanere} a casa {per una settimana|una settimana}."],
         ["«Il sabato faccio la spesa al mercato di Varese, e mi servono molte cose.", "Il sabato faccio la spesa {al mercato di Varese|al mercato a Varese}, e {mi servono|ho bisogno di} {molte|tante} cose."],
         ["Ma con questo piede non posso andare.»", "Ma non posso andare con questo piede."],
@@ -11926,7 +11926,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ["L'autobus è ancora lì.", "L'autobus è ancora là."],
         ["Salgo e mi siedo.", "Salgo sull'autobus e mi siedo."],
         ["Ho caldo e ho le mani piene di borse, ma ho tutto: pane, medicine, mele, arance, burro, brodo e biglietti.", "Ho caldo e {ho le mani piene di borse|le mie mani sono piene di borse}, ma ho tutto: pane, medicine, mele, arance, burro, brodo e biglietti."],
-        ["A un semaforo do la lista a Gianni.", "Al semaforo do la lista a Gianni."],
+        ["A un semaforo do la lista a Gianni.", "{A un semaforo do a Gianni la lista|Al semaforo do la lista a Gianni|Al semaforo do a Gianni la lista}."],
         ["«Non è burro e non è brodo, Paolo.", "Non è né burro né brodo, Paolo."],
         ["È per te: così non dimentichi il cane!»", "È per te: così non ti dimentichi del cane!"],
         ["Bruno non è sull'autobus.", "Bruno non è nell'autobus."],
@@ -12507,14 +12507,31 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The paragraph you wrote, cut into the story's sentences: your words are lined up with the whole paragraph's (a
   // longest common subsequence) and each matched word belongs to its sentence; the words between go with the sentence
   // before — or the next one, after a full stop of yours. A missing full stop, or an extra one, cuts nothing wrongly.
+  // Dec 2026: when two line-ups match as many words, your own full stops choose — if they make as many sentences as the
+  // story's (rcwYourSegs), a word is lined up with the sentence it sits in. Before, the first one won, so a reordered
+  // start took a shared word from the next sentence (Il piede mi fa male. Il medico… gave Il medico's il to the first).
+  function rcwYourSegs(you, count) {   // which of your sentences each word is in — null unless you wrote `count` of them
+    const ends = i => /[.!?…]["»”]*$/.test(you[i]), lower = i => /^[^\p{L}\d]*\p{Ll}/u.test(you[i]);
+    for (const strict of [true, false]) {   // as rcwSentences reads (no break before a lower-case word); then any full stop
+      const seg = [];
+      let k = 0;
+      you.forEach((t, i) => { seg.push(k); if (i < you.length - 1 && ends(i) && !(strict && lower(i + 1))) k++; });
+      if (k + 1 === count) return seg;
+    }
+    return null;
+  }
   function rcwSplit(raw, sentences) {
     const you = rcwTokens(rcwDigits(raw)), yn = you.map(sentenceNorm), flat = [], owner = [];
     sentences.forEach((s, k) => rcwTokens(rcwBare(s)).forEach(x => { flat.push(sentenceNorm(x)); owner.push(k); }));
     const m = yn.length, n = flat.length, L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-    for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = yn[i] === flat[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    // a matched word is worth W, more than every tie-break together, so the line-up always matches the most words
+    const seg = rcwYourSegs(you, sentences.length), W = m + 1, hit = (i, j) => W + (seg && seg[i] === owner[j] ? 1 : 0);
+    for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) {
+      L[i][j] = Math.max(L[i + 1][j], L[i][j + 1], yn[i] === flat[j] ? L[i + 1][j + 1] + hit(i, j) : 0);
+    }
     const of = new Array(m).fill(-1);
     for (let i = 0, j = 0; i < m && j < n;) {
-      if (yn[i] === flat[j]) { of[i] = owner[j]; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+      if (yn[i] === flat[j] && L[i][j] === L[i + 1][j + 1] + hit(i, j)) { of[i] = owner[j]; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
     }
     let k = 0;
     for (let i = 0; i < m; i++) {
@@ -18968,7 +18985,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T20:19Z';
+  const BUILD = '2026-12-02T20:25Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

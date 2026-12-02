@@ -35,12 +35,17 @@ ok(ev("RACCONTI.every(s => s.english.length === s.paragraphs.length && s.paragra
 ok(ev("RACCONTI.every(s => s.alts.every(([c]) => rcwText(s).some(p => rcwSentences(s.paragraphs[p]).some(x => normPhraseIt(x) === normPhraseIt(c)))))"),
    'every story: each set of other right Italian belongs to one of its sentences');
 ok(ev("RACCONTI.every(s => rcwText(s).every(p => { const r = rcwCheckPara(s, p, s.paragraphs[p]); return r.right === r.of; }))"), 'every story, typed back, is right in every paragraph');
-const altMisses = ev(`(() => { const s = raccontoById('lista'), out = [];
-  for (const [c, ...alts] of s.alts) {
+const altMisses = ev(`(() => { const out = [];
+  for (const s of RACCONTI) for (const [c, ...alts] of s.alts) {
     const p = rcwText(s).find(q => rcwSentences(s.paragraphs[q]).some(x => normPhraseIt(x) === normPhraseIt(c))), sents = rcwSentences(s.paragraphs[p]);
     for (const v of alts.flatMap(rcwExpand)) { const r = rcwCheckPara(s, p, sents.map(x => (normPhraseIt(x) === normPhraseIt(c) ? v : x)).join(' ')); if (r.right !== r.of) out.push(v); }
   } return out; })()`);
-ok(altMisses.length === 0, `La lista di Rosa: every other right version, written in its sentence's place, is right${altMisses.length ? ` — not: ${altMisses.join(' | ')}` : ''}`);
+ok(altMisses.length === 0, `every story: every other right version, written in its sentence's place, is right${altMisses.length ? ` — not: ${altMisses.join(' | ')}` : ''}`);
+// Dec 2026: your own full stops settle a tie — a reordered start no longer takes a word from the next sentence
+const cut = (p, from, to) => ev(`(() => { const s = raccontoById('lista'), t = s.paragraphs[${p}].replace(${JSON.stringify(from)}, ${JSON.stringify(to)}); return rcwSplit(t, rcwSentences(s.paragraphs[${p}])); })()`);
+ok(cut(7, 'Mi fa male il piede.', 'Il piede mi fa male.')[2].startsWith('Il medico') && cut(7, 'Mi fa male il piede. Il medico', 'il piede mi fa male. il medico')[2].startsWith('il medico')
+   && cut(31, 'do la lista a Gianni.', 'do a Gianni la lista.')[1].startsWith('«Gianni'),
+   'Il piede mi fa male. Il medico… — the second il stays with il medico (capitals or not); do a Gianni la lista. «Gianni… — so does Gianni');
 const found2 = ev(`(() => { const s = raccontoById('lista'), c = {}; for (const p of rcwText(s)) for (const it of rcwSentences(s.paragraphs[p])) { const w = rcwTokens(rcwBare(it)); for (const f of rcwFind(w, it)) (c[f.id] = c[f.id] || []).push(f.idx.map(i => w[i]).join(' ')); } return c; })()`);
 ok(['fare-prendere', 'ore', 'ce', 'a-in', 'lei', 'da-persona', 'stare', 'mi-piace', 'avere'].every(id => (found2[id] || []).length) && found2['da-persona'].every(x => /^dal fornaio/.test(x))
    && found2['mi-piace'].join() === 'gli piace' && found2['fare-prendere'].join() === 'prendo il treno,faccio la spesa',
