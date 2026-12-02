@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PU3QK3z/gJDxWV90n1EUiX74Jh7cwg6FQAwV1CXWVNU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-e/dbLwmNolpD2GXQk8wiPxwWuMn+2YEaydiy71V1DC4=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14318,6 +14318,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // its article (su + il = sul), a noun's number, non before the verb, word order,
   // spelling. At most three, so the feedback stays short.
   const SENT_ART = { il: ['m', 's'], lo: ['m', 's'], "l'": [null, 's'], la: ['f', 's'], i: ['m', 'p'], gli: ['m', 'p'], le: ['f', 'p'], un: ['m', 's'], uno: ['m', 's'], una: ['f', 's'], "un'": ['f', 's'] };
+  // What a noun starts with that calls for lo / gli: Why names the one that applies (gli amici: a vowel; lo studente: s + consonant)
+  const LO_SOUNDS = [[/^[aeiou]/, 'a vowel'], [/^h/, 'a silent h'], [/^s[^aeiou]/, 's + consonant'], [/^z/, 'z'], [/^gn/, 'gn'], [/^ps/, 'ps'], [/^pn/, 'pn'], [/^x/, 'x'], [/^y/, 'y']];
   const SENT_JOIN = {};
   for (const [prep, short] of [['a', 'a'], ['di', 'de'], ['da', 'da'], ['in', 'ne'], ['su', 'su']]) {
     for (const [art, end] of [['il', 'l'], ['lo', 'llo'], ["l'", "ll'"], ['la', 'lla'], ['i', 'i'], ['gli', 'gli'], ['le', 'lle']]) SENT_JOIN[short + end] = [prep, art];
@@ -14512,9 +14514,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           add(`${right}, not ${wrong}: no article here — just ${em(tn[j])}${next ? `: ${em(tn[j])} ${next}` : ''}.`, 'prep-art');
         } else if (b.kind === 'join' && (a.kind === 'join' || own(SENT_JOIN, gn[i]) || ['a', 'di', 'da', 'in', 'su'].includes(gn[i]))) {
           const [prep, art] = SENT_JOIN[tn[j]], next = tInfo[j + 1] && tInfo[j + 1].kind === 'noun' ? tInfo[j + 1] : null;
-          // The article's own reason: a vowel for l', s + consonant or z for lo / gli, else gender and number
+          // The article's own reason: a vowel for l', the noun's own start for lo / gli (amici: a vowel, not s + consonant), else gender and number
+          const sound = next && ['lo', 'gli'].includes(art) ? LO_SOUNDS.find(([re]) => re.test(next.n)) : null;
           const reason = !next ? '' : art === "l'" ? ` — ${em(next.key)} starts with a vowel`
-            : ['lo', 'gli'].includes(art) ? ` — ${em(next.n)} starts with s + consonant or z`
+            : sound ? ` — ${em(next.n)} starts with ${sound[1]}`
             : next.g ? ` — ${em(next.key)} is ${next.g === 'f' ? 'feminine' : 'masculine'}${next.plural ? ' plural' : ''}` : '';
           add(`${right}, not ${wrong}: ${em(tn[j])} = ${em(prep)} + ${em(art)}${reason}.`, 'prep-art');
         } else if (b.kind === 'noun' && a.kind === 'noun' && a.key === b.key && a.plural !== b.plural) {
@@ -18757,7 +18760,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T17:17Z';
+  const BUILD = '2026-12-02T17:39Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
