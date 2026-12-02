@@ -21,7 +21,7 @@ const ov = () => pd.getElementById('chart-overlay');
 ok(ov() && !ov().hidden && pd.querySelectorAll('#chart-body .eg-cell').length === 35 && /Stay apart/.test(pd.getElementById('chart-body').textContent),
    'it opens the chart: the 35 joined forms and the notes');
 const headings = k => [...pd.defaultView.eval(`SECTION_CHARTS.${k}()`).matchAll(/class="en-label">([^<]+)</g)].map(m => m[1].trim());
-ok(JSON.stringify(headings('prepositions')) === JSON.stringify(['What they mean', 'Which article?', 'To, at, in', 'Places: a, in or al?', 'The uses of di', 'The uses of da', 'Stay apart']),
+ok(JSON.stringify(headings('prepositions')) === JSON.stringify(['What they mean', 'Which article?', 'To, at, in', 'Places: a, in or al?', 'Getting about: in or a?', 'The uses of di', 'The uses of da', 'Stay apart']),
    `Le articolate: English headings, with di and da in notes of their own (${headings('prepositions').join(' · ')})`);
 ok(headings('phrases').includes('Formal or informal you') && headings('phrases').includes('The many uses of prego') && headings('irregular').includes('The noi and voi forms')
    && !['Tu o Lei', 'Prego', 'Così così?', 'Noi &amp; voi', 'di · da'].some(h => [...headings('phrases'), ...headings('irregular'), ...headings('prepositions')].includes(h)),
@@ -91,7 +91,10 @@ ok(seen.includes('adjectives:▦ Le concordanze') && seen.includes('presente:▦
      'Numeri: the builder, then its five rules as a section of rows');
   box.innerHTML = R.ev('SECTION_CHARTS.prepositions()');
   const rowsUnder = h => [...box.querySelectorAll('.endings-note')].find(n => n.querySelector('.en-label').textContent === h).querySelectorAll('.mpv-row').length;
-  ok(rowsUnder('To, at, in') === 4 && rowsUnder('The uses of di') === 4 && rowsUnder('The uses of da') === 4, 'Preposizioni: to / at / in and the uses of di and da as rows, not a run-on sentence');
+  ok(rowsUnder('To, at, in') === 3 && rowsUnder('The uses of di') === 4 && rowsUnder('The uses of da') === 4, 'Preposizioni: to / at / in and the uses of di and da as rows, not a run-on sentence');
+  const way = box.querySelector('.prep-transport');
+  ok(way && [...way.querySelectorAll('.mpv-row')].map(x => x.dataset.way).join(' ') === 'in a con' && /by.{0,20}train is.{0,10}in/.test(way.textContent) && /on.{0,10}foot is.{0,10}a\b/.test(way.textContent) && /a piedi, a cavallo/.test(way.textContent),
+     'Getting about, a section of its own: in for a vehicle (English by), a for your feet (on), con + the article for a particular one');
   box.innerHTML = R.ev('SECTION_CHARTS.participi()');
   ok(/The patterns English gets wrong/.test(box.querySelector('.chart-group').textContent) && box.querySelector('.pp-chart-pattern .en-label').textContent === 'It works backwards',
      'Participi: the patterns under a line of their own, each heading capitalised');

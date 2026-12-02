@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l/CvtBa+yjTZyJ/urPldUWogERjhhkz5M6mXPv62kI8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EEI8iKhlIN6zNNmhVq3sWiDDd5XXQ3Krx0kjQAyAHpU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13345,7 +13345,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["paesi", "dove", "in + paese", "countries and regions take in", "countries and regions take <em>in</em> — <em>in Italia</em>, <em>in Sicilia</em> (cities take <em>a</em>: <em>a Roma</em>).", false],
     ["luoghi", "dove", "a casa · in cucina · al bar", "places: a, in or a + the article", "most places take <em>a</em> + the article (<em>al cinema, al bar, al ristorante</em>); rooms, shops ending in <em>-ia</em>, areas and a few buildings take plain <em>in</em> (<em>in cucina, in farmacia, in centro, in banca</em>); a short list takes plain <em>a</em> (<em>a casa, a scuola, a letto, a teatro</em>).", false],
     ["da-persona", "dove", "da + persona", "to or at someone's place", "<em>da</em> + a person means to or at their place — <em>da Marco</em>, <em>dal medico</em>, <em>da me</em> (like French <em>chez</em>).", false],
-    ["mezzi", "dove", "in treno · a piedi", "getting about", "getting about takes <em>in</em>, with no article — <em>in treno, in macchina, in autobus</em>; on foot is <em>a piedi</em>.", false],
+    ["mezzi", "dove", "in treno · a piedi", "getting about", "a vehicle takes <em>in</em>, no article, where English says 'by' — <em>in treno, in macchina, in bici</em>; your own feet take <em>a</em>, where English says 'on' — <em>a piedi</em> (and on horseback, <em>a cavallo</em>).", false],
     ["posizione", "dove", "vicino a · davanti a", "where things are", "place words bring their own preposition — <em>vicino a</em>, <em>lontano da</em>, <em>davanti a</em>, <em>accanto a</em>, <em>di fronte a</em>; <em>sotto</em> and <em>dietro</em> take the noun directly.", false],
     ["possesso", "di", "di chi è?", "Marco's book → il libro di Marco", "Italian has no 's — the owner comes after <em>di</em>: <em>il libro di Marco</em>; with an article, <em>di</em> joins it: <em>il nome del cane</em>.", false],
     ["origine", "di", "di o da?", "sono di Roma · vengo da Roma", "<em>di</em> + a place says where you're from (<em>sono di Roma</em>); <em>da</em> says where you're coming from (<em>vengo da Napoli</em>).", false],
@@ -13388,6 +13388,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="mpv-row" data-place="in"><span class="mpv-it">in</span> — <span class="mpv-en">rooms, shops ending in -ia, areas, a few buildings</span><span class="mpv-lit"><em>in cucina, in bagno · in farmacia, in pizzeria · in centro, in piazza, in montagna · in banca, in ufficio, in chiesa, in palestra</em></span></div>
           <div class="mpv-row" data-place="a"><span class="mpv-it">a</span> — <span class="mpv-en">a short list to learn by heart</span><span class="mpv-lit"><em>a casa, a scuola, a letto, a teatro</em></span></div>
           <p class="prep-places-foot">Not sure? <em>a</em> + the article is the commonest. The article comes back when you say which one: <em>in banca</em>, but <em>nella banca di mio padre</em>. And it is habit: <em>a teatro</em> but <em>al cinema</em>; <em>al mare</em> is the seaside, <em>in mare</em> the water.</p>`;
+  // Getting about (Dec 2026, Nassim: why in treno but a piedi?): the same split as English —
+  // a vehicle is 'by' and takes in, your own feet are 'on' and take a; no article either way,
+  // until it's a particular vehicle (con + the article). The chart and the topic panel show it.
+  const prepTransportHTML = () => `
+          <p>The same split as English: <em>by</em> train is <em>in</em>, <em>on</em> foot is <em>a</em>. No article either way.</p>
+          <div class="mpv-row" data-way="in"><span class="mpv-it">in</span> — <span class="mpv-en">any vehicle, where English says ‘by’</span><span class="mpv-lit"><em>in treno, in macchina, in autobus, in aereo, in bici, in moto</em></span></div>
+          <div class="mpv-row" data-way="a"><span class="mpv-it">a</span> — <span class="mpv-en">your own feet, or a horse, where English says ‘on’</span><span class="mpv-lit"><em>a piedi, a cavallo</em></span></div>
+          <div class="mpv-row" data-way="con"><span class="mpv-it">con</span> + <span class="mpv-en">the article: one particular vehicle</span><span class="mpv-lit"><em>con la macchina di Marco, con il treno delle otto</em></span></div>
+          <p>So <em>in</em> doesn't mean inside here: it's <em>in bici</em> and <em>in moto</em> though you sit on them.</p>`;
   // [theme, person, Italian, English, other Italian, other English, word for word (in a
   //  fusion drill: its prompt), this card's own rule]. Person: who the verb is for (an
   //  optional subject pronoun is accepted); 'cosa' or null — nothing to add
@@ -13433,7 +13442,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["mezzi", "io", "Vado in treno.", "I go by train.", [], ["I'm going by train."], "I go in train.", null],
     ["mezzi", "io", "Viaggio in aereo.", "I travel by plane.", [], ["I'm travelling by plane.", "I fly."], "I travel in plane.", null],
     ["mezzi", "io", "Vengo in macchina.", "I come by car.", [], ["I'm coming by car."], "I come in car.", null],
-    ["mezzi", "io", "Vado a piedi.", "I go on foot.", [], ["I walk.", "I'm going on foot."], "I go at feet.", "on foot is <em>a piedi</em> — the one way of getting about that doesn't take <em>in</em>."],
+    ["mezzi", "io", "Vado a piedi.", "I go on foot.", [], ["I walk.", "I'm going on foot."], "I go at feet.", "on foot is <em>a piedi</em>: your own feet take <em>a</em>, as English says 'on' (<em>a cavallo</em>, on horseback, too); a vehicle takes <em>in</em>, as English says 'by' — <em>in treno, in macchina</em>."],
     ["mezzi", "io", "Vado in bicicletta.", "I go by bike.", [], ["I go by bicycle.", "I cycle."], "I go in bicycle.", null],
     ["mezzi", "io", "Arrivo in autobus.", "I arrive by bus.", [], ["I'm arriving by bus."], "I arrive in bus.", null],
 
@@ -13675,7 +13684,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
              phrase: { key, it, en, itAlts: itAll, enAlts: enAlts.filter(x => x !== en), reg: 'neutral' } };
   })];
   const PREP_THEMES = PREP_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: PREP_ITEMS.filter(n => n.level === key).map(n => n.noun),
-    ...(key === 'luoghi' ? { intro: prepPlacesHTML() } : {}) }));   // the places' three groups open their panel
+    ...(key === 'luoghi' ? { intro: prepPlacesHTML() } : key === 'mezzi' ? { intro: prepTransportHTML() } : {}) }));   // the places' three groups, and getting about's, open their panel
   const PREP_ORDER = PREP_ITEMS.map(n => n.noun);
 
   // ===== Possessivi (Nov 2026): my, your, his, her, our, their =====
@@ -15860,10 +15869,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="en-label">To, at, in</div>
           ${[['a', 'a city', 'a Roma'], ['in', 'a country', 'in Italia'], ['da', 'a person', 'da Marco']].map(([p, en, eg]) => `
           <div class="mpv-row"><span class="mpv-it">${p}</span> + <span class="mpv-en">${en}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('')}
-          <div class="mpv-row"><span class="mpv-en">Getting about</span><span class="mpv-lit"><em>in treno, in macchina, a piedi</em></span></div>
         </div>
         <div class="endings-note prep-places">
           <div class="en-label">Places: a, in or al?</div>${prepPlacesHTML()}
+        </div>
+        <div class="endings-note prep-transport">
+          <div class="en-label">Getting about: in or a?</div>${prepTransportHTML()}
         </div>
         <div class="endings-note">
           <div class="en-label">The uses of di</div>
@@ -18590,7 +18601,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T12:41Z';
+  const BUILD = '2026-12-02T12:55Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

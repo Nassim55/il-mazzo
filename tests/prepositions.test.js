@@ -164,6 +164,15 @@ d.querySelector('.map-row[data-topic="luoghi"] .map-head').click();   // the pla
      'the places topic: its panel opens with the three groups');
 }
 ev('mapOpen = null; showSetup()');
+d.querySelector('.map-row[data-topic="mezzi"] .map-head').click();   // getting about: the same pattern as Le regole
+{
+  const intro = d.getElementById('map-panel').querySelector('.map-intro');
+  ok(intro && [...intro.querySelectorAll('.mpv-row')].map(x => x.dataset.way).join(' ') === 'in a con' && /same split as English/.test(intro.textContent),
+     'the getting-about topic: its panel opens with in (by), a (on) and con');
+  ok(/where English says .by./.test(ev("PREP_ITEMS.find(n => n.it === 'Vado in treno.').rule")) && /as English says .on./.test(ev("PREP_ITEMS.find(n => n.it === 'Vado a piedi.').rule")),
+     '… and Why says the same: in treno is English by, a piedi is on');
+}
+ev('mapOpen = null; showSetup()');
 d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
 const cells = [...d.querySelectorAll('#chart-overlay .prep-panel .eg-cell')].map(c => c.textContent.trim());
 ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && cells.includes('sugli') && /Stay apart/.test(d.querySelector('#chart-overlay .prep-panel').textContent), 'Le regole: the 35 joined forms, and what stays apart (con, per, tra)');
