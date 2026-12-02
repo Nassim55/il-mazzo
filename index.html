@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EfCAmy2eSvTzytMKiriGsSHr2PS2EDQJXbs0bEd59Gw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u0QXD3KuKy2DWc0CQy/GJQCyJp+Vg4rlM+BzdJhBKsY=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13472,6 +13472,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["da-persona", "loro", "Vengono da me.", "They come to my place.", [], ["They're coming to my place.", "They come to my house."], null, "with a pronoun, <em>da</em> has nothing to join: <em>da me</em>, <em>da te</em>, <em>da noi</em> — to or at my, your, our place."],
     ["da-persona", "noi", "Siamo dai nonni.", "We are at our grandparents'.", [], ["We are at the grandparents'."], null, null],
     ["da-persona", "io", "Vado dal medico.", "I go to the doctor's.", [], ["I'm going to the doctor's.", "I go to the doctor."], null, null],
+    // Dec 2026 (Nassim: about 20): the trades, shops by their shopkeeper, pronouns, family
+    ["da-persona", "io", "Vado dal dentista.", "I go to the dentist's.", [], ["I'm going to the dentist's.", "I go to the dentist."], null, null],
+    ["da-persona", "io", "Sono dal parrucchiere.", "I'm at the hairdresser's.", [], ["I'm at the hairdresser."], null, null],
+    ["da-persona", "io", "Vado dall'avvocato.", "I go to the lawyer's.", [], ["I'm going to the lawyer's.", "I go to the lawyer."], null, "<em>da</em> + a person means to or at their place — and before a vowel, <em>da</em> + <em>l'</em> = <em>dall'</em>: <em>dall'avvocato</em>, <em>dall'amico</em>."],
+    ["da-persona", "io", "Compro il pane dal fornaio.", "I buy bread at the baker's.", ["Compro il pane dal panettiere."], ["I buy the bread at the baker's.", "I buy bread at the baker."], "I buy the bread from-the baker.", "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal fornaio, dal macellaio</em>: the baker's, the butcher's, as English says; the shop itself takes plain <em>in</em>: <em>in panetteria, in macelleria</em>."],
+    ["da-persona", "io", "Vado dal macellaio.", "I go to the butcher's.", [], ["I'm going to the butcher's.", "I go to the butcher."], null, "a shop can go by the person who runs it, with <em>da</em> + the article — <em>dal macellaio, dal fornaio</em>: the butcher's, the baker's, as English says; the shop itself takes plain <em>in</em>: <em>in macelleria, in panetteria</em>."],
+    ["da-persona", "noi", "Andiamo da te?", "Shall we go to your place? (tu)", [], ["Shall we go to yours?", "Shall we go to your house?", "Are we going to your place?"], "We go at you?", "with a pronoun, <em>da</em> has nothing to join: <em>da me</em>, <em>da te</em>, <em>da lui</em>, <em>da lei</em> — to or at my, your, his, her place."],
+    ["da-persona", "io", "Vado da lui.", "I go to his place.", [], ["I'm going to his place.", "I go to his house."], "I go at him.", "with a pronoun, <em>da</em> has nothing to join: <em>da lui</em>, <em>da lei</em>, <em>da me</em> — to or at his, her, my place."],
+    ["da-persona", "io", "Passo da Giovanni.", "I'm dropping by Giovanni's.", [], ["I'll drop by Giovanni's.", "I'll stop by Giovanni's.", "I'm stopping by Giovanni's.", "I'll call in at Giovanni's."], "I pass at Giovanni.", "<em>passare da</em> + a person is to drop by their place — <em>passo da Giovanni</em>, <em>passo da te</em>: <em>da</em> is at someone's, as in <em>vado da Marco</em>."],
+    ["da-persona", "noi", "Ci vediamo da Maria.", "See you at Maria's.", [], ["We'll meet at Maria's.", "We meet at Maria's."], null, null],
+    ["da-persona", "io", "Mangio da mia madre.", "I eat at my mother's.", [], ["I eat at my mum's.", "I eat at my mom's.", "I'm eating at my mother's."], "I eat at my mother.", "<em>mia</em> + one family member takes no article, so <em>da</em> has nothing to join — <em>da mia madre, da mio zio</em>; in the plural the article is back, and <em>da</em> joins it: <em>dai miei genitori</em>."],
+    ["da-persona", "io", "Torno dai miei genitori.", "I go back to my parents'.", [], ["I'm going back to my parents'.", "I go back to my parents' place.", "I return to my parents'."], "I return at-the my parents.", "family in the plural keeps its article, and <em>da</em> joins it — <em>dai miei genitori, dalle mie sorelle</em>; one family member takes none: <em>da mia madre</em>."],
+    ["da-persona", "io", "Vado dagli amici.", "I go to my friends'.", ["Vado dai miei amici."], ["I'm going to my friends'.", "I go to my friends' place.", "I go to the friends'."], "I go at-the friends.", "<em>da</em> joins the article — <em>gli amici</em>, so <em>da</em> + <em>gli</em> = <em>dagli</em>: <em>dagli amici</em>, at or to my friends'."],
 
     ["mezzi", "io", "Vado in treno.", "I go by train.", [], ["I'm going by train."], "I go in train.", null],
     ["mezzi", "io", "Viaggio in aereo.", "I travel by plane.", [], ["I'm travelling by plane.", "I fly."], "I travel in plane.", null],
@@ -18669,7 +18682,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T14:28Z';
+  const BUILD = '2026-12-02T15:30Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

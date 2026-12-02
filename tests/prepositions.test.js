@@ -7,8 +7,8 @@ ok(errors.length === 0 && warns.length === 0, 'loads cleanly: every word of ever
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
 ok(tabs.join('|') === 'Sostantivi|Aggettivi|Presente|Participi|Avverbi e congiunzioni|Numeri|Possessivi|Pronomi|Preposizioni|Al contrario|Si dice così|Frasi|Racconti'
    && d.querySelector('#subject-toggle [data-subject="prepositions"]').classList.contains('active'), 'Preposizioni is a section of its own, in Grammatica after Pronomi');
-ok(ev('PREP_ITEMS.length') === 264 && ev('PREP_ITEMS.flatMap(cardsForItem).length') === 343 && ev('PREP_THEMES.length') === 27 && ev('PREP_GROUPS.length') === 6,
-   '264 phrases (79 of them singular/plural pairs) — 343 cards — in 27 themes, six groups');
+ok(ev('PREP_ITEMS.length') === 276 && ev('PREP_ITEMS.flatMap(cardsForItem).length') === 355 && ev('PREP_THEMES.length') === 27 && ev('PREP_GROUPS.length') === 6,
+   '276 phrases (79 of them singular/plural pairs) — 355 cards — in 27 themes, six groups');
 // Everything the old game drilled, with at least as many cards (it called some of them by English names)
 const OLD = { 'di-art': 22, 'a-art': 8, 'da-art': 22, 'in-art': 8, 'su-art': 8, citta: 6, paesi: 6, 'da-persona': 6, luoghi: 8, possesso: 6, origine: 6, momenti: 7, periodi: 8, 'verbi-a': 7, 'verbi-di': 6, 'verbi-inf': 8 };
 const size = k => ev(`PREP_ITEMS.filter(n => n.level === ${JSON.stringify(k)}).flatMap(cardsForItem).length`);   // cards, a pair counting two
@@ -93,8 +93,11 @@ r = play('vado-a-scuola', 'vado in scuola');
 ok(/a, not in: scuola is on the short list that takes plain a, no article/.test(r.why) && /most other places take a \+ the article/.test(r.why), 'why: a scuola — the short list, then the other two groups');
 ok(/in, not al: banca is one of a few buildings that take plain in/.test(play('sono-in-banca', 'sono al banca').why) && /in, not a: centro is an area/.test(play('vado-in-centro', 'vado a centro').why), 'why: in banca (a building), in centro (an area)');
 ok(ev("PREP_ITEMS.filter(n => n.level === 'luoghi').every(n => n.ownRule && /^<em>\\w+<\\/em> (takes the default|is)/.test(n.ownRule))"), 'every places card has its own line, naming its group');
-// About 20 each (Dec 2026, Nassim): places, getting about, where things are
-ok(size('luoghi') === 20 && size('mezzi') === 21 && size('posizione') === 20, `places ${size('luoghi')}, getting about ${size('mezzi')}, where things are ${size('posizione')} cards`);
+// About 20 each (Dec 2026, Nassim): places, getting about, where things are, da + a person
+ok(size('luoghi') === 20 && size('mezzi') === 21 && size('posizione') === 20 && size('da-persona') === 20, `places ${size('luoghi')}, getting about ${size('mezzi')}, where things are ${size('posizione')}, da + persona ${size('da-persona')} cards`);
+ok(/dal, not al: a shop can go by the person who runs it/.test(play('compro-il-pane-dal-fornaio', 'compro il pane al fornaio').why) && /da, not dalla: mia \+ one family member takes no article/.test(play('mangio-da-mia-madre', 'mangio dalla mia madre').why)
+   && /dai, not da: family in the plural keeps its article/.test(play('torno-dai-miei-genitori', 'torno da miei genitori').why) && /da, not dal: with a pronoun, da has nothing to join/.test(play('vado-da-lui', 'vado dal lui').why),
+   'why: dal fornaio (the shop by its shopkeeper), da mia madre but dai miei genitori, da lui');
 ok(/in, not alla: farmacia is a shop ending in -ia, and those take plain in/.test(play('vado-in-farmacia', 'vado alla farmacia').why) && /a, not al: teatro is on the short list/.test(play('andiamo-a-teatro', 'andiamo al teatro').why),
    'why: in farmacia (a shop in -ia, a group of its own now), a teatro (the short list)');
 ok(/a, not in: on horseback is a cavallo: like a piedi/.test(play('vado-a-cavallo', 'vado in cavallo').why) && /con, not in: one particular vehicle takes con \+ the article/.test(play('vado-con-la-macchina-di-marco', 'vado in macchina di Marco').why)
