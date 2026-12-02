@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gbOcFE/ebYjWqxtShGF8xK/O4c7lvFB0te9bZapQb7w=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Tqd6miMzpHnWNVjpoZdPcm3IX7/TO/PETL7hjNqNEmk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1837,7 +1837,7 @@
   .mpv-row .mpv-it { font-size: 17px; }
   .mpv-row .mpv-lit { display: block; font-size: 12px; color: var(--ink-faded); opacity: 1; }
   .mpv-row .mpv-lit em { font-family: 'Cormorant Garamond', serif; font-size: 14px; color: var(--ink); }
-  .prep-meanings .prep-mean-foot { margin-top: 8px; }   /* Preposizioni's chart: what each means, the same rows */
+  .prep-meanings .prep-mean-foot, .prep-places-foot { margin-top: 8px; }   /* Preposizioni's chart: what each means, the same rows */
 
   /* La mappa: every noun topic at a glance — in the site's own pieces: the theme row's
      dashed rules and eyebrow, the grid's colour key and tiles, the side panels (.endings),
@@ -13324,7 +13324,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["su-art", "art", "su + articolo", "sul · sullo · sull' · sulla · sui · sugli · sulle", "<em>su</em> is on — and it joins the article into one word: <em>sul, sullo, sull', sulla, sui, sugli, sulle</em>.", true],
     ["citta", "dove", "a + città", "cities take a", "cities take <em>a</em> — <em>a Roma</em>, <em>a Milano</em> (countries take <em>in</em>: <em>in Italia</em>).", false],
     ["paesi", "dove", "in + paese", "countries and regions take in", "countries and regions take <em>in</em> — <em>in Italia</em>, <em>in Sicilia</em> (cities take <em>a</em>: <em>a Roma</em>).", false],
-    ["luoghi", "dove", "a casa · in cucina · al bar", "places with and without the article", "some places take no article — <em>a casa, a scuola, a letto, in cucina, in ufficio, in centro, in banca</em>; others keep it — <em>al bar, al cinema, al ristorante</em>.", false],
+    ["luoghi", "dove", "a casa · in cucina · al bar", "places: a, in or a + the article", "most places take <em>a</em> + the article (<em>al cinema, al bar, al ristorante</em>); rooms, shops ending in <em>-ia</em>, areas and a few buildings take plain <em>in</em> (<em>in cucina, in farmacia, in centro, in banca</em>); a short list takes plain <em>a</em> (<em>a casa, a scuola, a letto, a teatro</em>).", false],
     ["da-persona", "dove", "da + persona", "to or at someone's place", "<em>da</em> + a person means to or at their place — <em>da Marco</em>, <em>dal medico</em>, <em>da me</em> (like French <em>chez</em>).", false],
     ["mezzi", "dove", "in treno · a piedi", "getting about", "getting about takes <em>in</em>, with no article — <em>in treno, in macchina, in autobus</em>; on foot is <em>a piedi</em>.", false],
     ["posizione", "dove", "vicino a · davanti a", "where things are", "place words bring their own preposition — <em>vicino a</em>, <em>lontano da</em>, <em>davanti a</em>, <em>accanto a</em>, <em>di fronte a</em>; <em>sotto</em> and <em>dietro</em> take the noun directly.", false],
@@ -13345,6 +13345,30 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["per", "altre", "per", "for, to, through, in order to", "<em>per</em> is for — <em>un regalo per te</em>; also leaving for (<em>parto per Roma</em>), through (<em>passo per Milano</em>) and in order to (<em>studio per imparare</em>).", false],
     ["tra", "altre", "tra · fra", "between, among", "<em>tra</em> and <em>fra</em> mean the same: between or among — <em>tra casa e lavoro</em>, <em>fra amici</em>.", false]
   ];
+  // Places (Dec 2026, Nassim: say why, and the pattern): a, in or a + the article is habit
+  // more than logic, but three groups cover most places. Each places card's Why names the
+  // group its place is in, then the other two. The chart and the topic panel show the same.
+  const PREP_PLACE_LINE = {
+    art: w => `<em>${w}</em> takes the default for places, <em>a</em> + the article — <em>al cinema, al bar, al ristorante, al mare</em>.`,
+    a: w => `<em>${w}</em> is on the short list that takes plain <em>a</em>, no article — <em>a casa, a scuola, a letto, a teatro</em>: learn these by heart.`,
+    room: w => `<em>${w}</em> is a room, and rooms take plain <em>in</em>, no article — <em>in cucina, in bagno, in camera</em>.`,
+    area: w => `<em>${w}</em> is an area, and areas take plain <em>in</em>, no article — <em>in centro, in città, in piazza, in montagna</em>.`,
+    building: w => `<em>${w}</em> is one of a few buildings that take plain <em>in</em>, no article — <em>in banca, in ufficio, in chiesa, in palestra, in biblioteca</em>.`
+  };
+  const PREP_PLACE_IN = 'rooms, shops ending in <em>-ia</em>, areas and a few buildings take plain <em>in</em> (<em>in cucina, in farmacia, in centro, in banca</em>)';
+  const PREP_PLACE_REST = {
+    art: `Only two kinds drop the article: ${PREP_PLACE_IN}, and a short list takes plain <em>a</em> (<em>a casa, a scuola, a letto, a teatro</em>).`,
+    a: `Otherwise ${PREP_PLACE_IN}; most other places take <em>a</em> + the article (<em>al cinema, al bar, al ristorante</em>).`,
+    in: 'Plain <em>a</em> is just for <em>casa, scuola, letto, teatro</em>; most other places take <em>a</em> + the article (<em>al cinema, al bar, al ristorante</em>).'
+  };
+  const prepPlace = (kind, word) => `${PREP_PLACE_LINE[kind](word)} ${PREP_PLACE_REST[kind === 'art' || kind === 'a' ? kind : 'in']}`;
+  // The three groups as rows: Le regole and the places topic's panel
+  const prepPlacesHTML = () => `
+          <p>Habit more than logic, but three groups cover most places:</p>
+          <div class="mpv-row" data-place="art"><span class="mpv-it">a + the article</span> — <span class="mpv-en">the default: most places</span><span class="mpv-lit"><em>al cinema, al bar, al ristorante, al mare, al parco, allo stadio</em></span></div>
+          <div class="mpv-row" data-place="in"><span class="mpv-it">in</span> — <span class="mpv-en">rooms, shops ending in -ia, areas, a few buildings</span><span class="mpv-lit"><em>in cucina, in bagno · in farmacia, in pizzeria · in centro, in piazza, in montagna · in banca, in ufficio, in chiesa, in palestra</em></span></div>
+          <div class="mpv-row" data-place="a"><span class="mpv-it">a</span> — <span class="mpv-en">a short list to learn by heart</span><span class="mpv-lit"><em>a casa, a scuola, a letto, a teatro</em></span></div>
+          <p class="prep-places-foot">Not sure? <em>a</em> + the article is the commonest. The article comes back when you say which one: <em>in banca</em>, but <em>nella banca di mio padre</em>. And it is habit: <em>a teatro</em> but <em>al cinema</em>; <em>al mare</em> is the seaside, <em>in mare</em> the water.</p>`;
   // [theme, person, Italian, English, other Italian, other English, word for word (in a
   //  fusion drill: its prompt), this card's own rule]. Person: who the verb is for (an
   //  optional subject pronoun is accepted); 'cosa' or null — nothing to add
@@ -13367,16 +13391,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["paesi", "io", "Lavoro in Lombardia.", "I work in Lombardy.", [], [], null, null],
     ["paesi", "io", "Abito negli Stati Uniti.", "I live in the United States.", ["Vivo negli Stati Uniti."], ["I live in the USA.", "I live in the US."], "I live in-the States United.", "a country that takes the article joins it — <em>gli Stati Uniti</em>, so <em>in</em> + <em>gli</em> = <em>negli</em>."],
 
-    ["luoghi", "io", "Sono a casa.", "I'm at home.", [], [], null, null],
-    ["luoghi", "io", "Vado a scuola.", "I go to school.", [], ["I'm going to school."], null, null],
-    ["luoghi", "io", "Vado a letto.", "I go to bed.", [], ["I'm going to bed."], null, null],
-    ["luoghi", "io", "Sono in cucina.", "I'm in the kitchen.", [], [], "I am in kitchen.", null],
-    ["luoghi", "io", "Lavoro in ufficio.", "I work in the office.", [], ["I work at the office."], "I work in office.", null],
-    ["luoghi", "io", "Vado in centro.", "I go into town.", [], ["I go downtown.", "I go to the centre.", "I go to the center.", "I'm going into town."], "I go in centre.", null],
-    ["luoghi", "io", "Sono in banca.", "I'm at the bank.", [], ["I'm in the bank."], "I am in bank.", null],
-    ["luoghi", "io", "Sono al bar.", "I'm at the bar.", [], ["I'm at the café.", "I'm at the cafe."], "I am at-the bar.", null],
-    ["luoghi", "io", "Vado al cinema.", "I go to the cinema.", [], ["I'm going to the cinema.", "I go to the movies."], null, null],
-    ["luoghi", "noi", "Andiamo al ristorante.", "We go to the restaurant.", [], ["We're going to the restaurant."], null, null],
+    ["luoghi", "io", "Sono a casa.", "I'm at home.", [], [], null, prepPlace('a', 'casa')],
+    ["luoghi", "io", "Vado a scuola.", "I go to school.", [], ["I'm going to school."], null, prepPlace('a', 'scuola')],
+    ["luoghi", "io", "Vado a letto.", "I go to bed.", [], ["I'm going to bed."], null, prepPlace('a', 'letto')],
+    ["luoghi", "io", "Sono in cucina.", "I'm in the kitchen.", [], [], "I am in kitchen.", prepPlace('room', 'cucina')],
+    ["luoghi", "io", "Lavoro in ufficio.", "I work in the office.", [], ["I work at the office."], "I work in office.", prepPlace('building', 'ufficio')],
+    ["luoghi", "io", "Vado in centro.", "I go into town.", [], ["I go downtown.", "I go to the centre.", "I go to the center.", "I'm going into town."], "I go in centre.", prepPlace('area', 'centro')],
+    ["luoghi", "io", "Sono in banca.", "I'm at the bank.", [], ["I'm in the bank."], "I am in bank.", prepPlace('building', 'banca')],
+    ["luoghi", "io", "Sono al bar.", "I'm at the bar.", [], ["I'm at the café.", "I'm at the cafe."], "I am at-the bar.", prepPlace('art', 'bar')],
+    ["luoghi", "io", "Vado al cinema.", "I go to the cinema.", [], ["I'm going to the cinema.", "I go to the movies."], null, prepPlace('art', 'cinema')],
+    ["luoghi", "noi", "Andiamo al ristorante.", "We go to the restaurant.", [], ["We're going to the restaurant."], null, prepPlace('art', 'ristorante')],
 
     ["da-persona", "io", "Vado da Marco.", "I go to Marco's.", [], ["I'm going to Marco's.", "I go to Marco's place.", "I go to Marco's house."], null, null],
     ["da-persona", "io", "Sono dal medico.", "I'm at the doctor's.", [], [], null, null],
@@ -13631,7 +13655,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
              mech: !!mech, mechPrompt: mech ? extra : null, rule: why || rule, ownRule: why || null, note,
              phrase: { key, it, en, itAlts: itAll, enAlts: enAlts.filter(x => x !== en), reg: 'neutral' } };
   })];
-  const PREP_THEMES = PREP_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: PREP_ITEMS.filter(n => n.level === key).map(n => n.noun) }));
+  const PREP_THEMES = PREP_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: PREP_ITEMS.filter(n => n.level === key).map(n => n.noun),
+    ...(key === 'luoghi' ? { intro: prepPlacesHTML() } : {}) }));   // the places' three groups open their panel
   const PREP_ORDER = PREP_ITEMS.map(n => n.noun);
 
   // ===== Possessivi (Nov 2026): my, your, his, her, our, their =====
@@ -15801,7 +15826,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
         <div class="endings-note">
           <div class="en-label">To, at, in</div>
-          <p><em>a</em> + a city (<em>a Roma</em>), <em>in</em> + a country (<em>in Italia</em>), <em>da</em> + a person (<em>da Marco</em>). No article: <em>a casa, in cucina, in treno</em>.</p>
+          <p><em>a</em> + a city (<em>a Roma</em>), <em>in</em> + a country (<em>in Italia</em>), <em>da</em> + a person (<em>da Marco</em>). Getting about: <em>in treno, in macchina, a piedi</em>.</p>
+        </div>
+        <div class="endings-note prep-places">
+          <div class="en-label">Places: a, in or al?</div>${prepPlacesHTML()}
         </div>
         <div class="endings-note">
           <div class="en-label">The uses of di</div>
@@ -18524,7 +18552,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-01T19:57Z';
+  const BUILD = '2026-12-02T12:17Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

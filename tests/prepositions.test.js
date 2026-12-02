@@ -83,7 +83,16 @@ r = play('aspetto-l-autobus', "aspetto per l'autobus");
 ok(/per isn't needed here: no preposition in Italian — aspettare is to wait for/.test(r.why) && /Word for word I wait the bus/.test(r.note), "why: aspetto l'autobus needs no preposition; word for word, I wait the bus");
 ok(/Correct\s*Aspetto l'autobus/.test(r.text || '') || !/>Io</.test(r.html || ''), 'the comparison uses the plain version — an optional Io is not shown as missing');
 ok(/Missing a: pensare a: to think about/.test(play('penso-a-te', 'penso te').why), 'why: a missing preposition, with the verb\'s own rule');
-ok(/in, not nella: no article here — just in: in cucina/.test(play('sono-in-cucina', 'sono nella cucina').why), 'why: in cucina takes no article');
+// Places (Dec 2026): each card's Why names its group — a + the article, plain in, plain a — then the other two
+ok(/in, not nella: cucina is a room, and rooms take plain in, no article/.test(play('sono-in-cucina', 'sono nella cucina').why), 'why: in cucina takes no article — rooms take plain in');
+r = play('vado-al-cinema', 'Vado in cinema');
+ok(!r.right && /al, not in: cinema takes the default for places, a \+ the article — al cinema/.test(r.why) && /Only two kinds drop the article: rooms, shops ending in -ia, areas and a few buildings take plain in .*a short list takes plain a \(a casa, a scuola, a letto, a teatro\)/.test(r.why),
+   'why: al cinema, not in — cinema takes the default (a + the article), and the two kinds that drop it');
+ok(/al, not a: cinema takes the default for places/.test(play('vado-al-cinema', 'vado a cinema').why), 'why: a cinema, the article dropped — the same line');
+r = play('vado-a-scuola', 'vado in scuola');
+ok(/a, not in: scuola is on the short list that takes plain a, no article/.test(r.why) && /most other places take a \+ the article/.test(r.why), 'why: a scuola — the short list, then the other two groups');
+ok(/in, not al: banca is one of a few buildings that take plain in/.test(play('sono-in-banca', 'sono al banca').why) && /in, not a: centro is an area/.test(play('vado-in-centro', 'vado a centro').why), 'why: in banca (a building), in centro (an area)');
+ok(ev("PREP_ITEMS.filter(n => n.level === 'luoghi').every(n => n.ownRule && /^<em>\\w+<\\/em> (takes the default|is)/.test(n.ownRule))"), 'every places card has its own line, naming its group');
 ok(/da, not per: for or since: Italian uses da with the present tense/.test(play('abito-qui-da-tre-anni', 'abito qui per tre anni').why), 'why: da + the present tense for "have lived … for"');
 ok(play('abito-negli-stati-uniti', 'abito negli Stati Uniti').right && /a country that takes the article joins it/.test(play('abito-negli-stati-uniti', 'abito in Stati Uniti').why),
    'negli Stati Uniti, with its own rule');
@@ -148,6 +157,13 @@ ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
 ['di-art', 'a-art', 'da-art', 'in-art', 'su-art'].forEach(k => d.querySelector(`.map-row[data-topic="${k}"] .map-add`).click());
 ok(ev('selectedNouns.size') === 79 && ev('PREP_ITEMS.filter(n => n.mech).every(n => selectedNouns.has(n.noun))'), "＋ Add on the five articolate rows: all 79 fusion pairs in your hand");
 ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
+d.querySelector('.map-row[data-topic="luoghi"] .map-head').click();   // the places topic's panel opens with the same three groups
+{
+  const intro = d.getElementById('map-panel').querySelector('.map-intro');
+  ok(intro && [...intro.querySelectorAll('.mpv-row')].map(x => x.dataset.place).join(' ') === 'art in a' && /Habit more than logic/.test(intro.textContent),
+     'the places topic: its panel opens with the three groups');
+}
+ev('mapOpen = null; showSetup()');
 d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
 const cells = [...d.querySelectorAll('#chart-overlay .prep-panel .eg-cell')].map(c => c.textContent.trim());
 ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && cells.includes('sugli') && /Stay apart/.test(d.querySelector('#chart-overlay .prep-panel').textContent), 'Le regole: the 35 joined forms, and what stays apart (con, per, tra)');
@@ -158,6 +174,10 @@ ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && 
   ok(rows.map(r => r.querySelector('.mpv-en').textContent).join('|') === 'of|from|to, at|in|on', '… each with its meaning');
   ok(/Lady Di/.test(hook('di')) && /da Vinci/.test(hook('da')) && /@/.test(hook('a')) && hook('in') === '' && /sumo/.test(hook('su')),
      '… and its hook (none for in)');
+  const places = d.querySelector('#chart-overlay .prep-places');
+  ok(places && /Places: a, in or al\?/.test(places.textContent) && [...places.querySelectorAll('.mpv-row')].map(x => x.dataset.place).join(' ') === 'art in a'
+     && /al cinema/.test(places.textContent) && /in farmacia/.test(places.textContent) && /a teatro/.test(places.textContent) && /nella banca di mio padre/.test(places.textContent),
+     'Le regole: places — a + the article (the default), plain in, plain a — and the article back for a particular one');
 }
 d.getElementById('chart-close').click();
 
