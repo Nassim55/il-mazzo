@@ -17,7 +17,7 @@ ok(ev("RACCONTI.every(s => s.paragraphs.every(p => p === '---' || storySegments(
 
 // ---- The contents (Dec 2026): La mappa's rows, the open story in the panel beside them ----
 const panel = () => d.getElementById('map-panel');
-ok(!!d.querySelector('.rc-home') && d.querySelectorAll('.rc-row').length === ev('RACCONTI.length') && /Il treno per Fontanella/.test(d.querySelector('.rc-row .map-it').textContent)
+ok(!!d.querySelector('.rc-home') && d.querySelectorAll('.rc-row').length === ev('RACCONTI.length') && /Il treno per Boarezzo/.test(d.querySelector('.rc-row .map-it').textContent)
    && /A1 · 1,1\d\d words · about 10 minutes/.test(panel().querySelector('.endings-sub').textContent) && /Leggi/.test(panel().querySelector('.map-actions [data-open]').textContent)
    && /None yet/.test(panel().querySelector('.rc-words').textContent) && /no words marked yet/.test(d.querySelector('.rc-row').textContent) && !d.querySelector('[data-rc-toggle]'),
    `the contents: a row per story, the open one beside them (${panel().querySelector('.endings-sub').textContent}) — no words yet, so nothing to add to your hand`);

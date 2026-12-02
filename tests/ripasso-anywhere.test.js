@@ -9,7 +9,7 @@ const stats = {
   'verbi-regolari-stats': JSON.stringify({ parlare: { attempts: 6, wrongs: 3 } }),
   'aggettivi-stats-v1': JSON.stringify({ piccolo: { seen: 4, wrong: 2 }, perfetto: { seen: 4, wrong: 2 } }),
   'racconti-stats-v1': JSON.stringify({ cestino: { seen: 3, wrong: 2 } }),
-  'mazzo-racconti-words-v1': JSON.stringify({ cestino: { ref: 'nouns:cestino', story: 'fontanella', p: 11, f: 'cestino', on: 1, at: 1 } })   // marked in Il treno per Fontanella
+  'mazzo-racconti-words-v1': JSON.stringify({ cestino: { ref: 'nouns:cestino', story: 'fontanella', p: 11, f: 'cestino', on: 1, at: 1 } })   // marked in Il treno per Boarezzo
 };
 let B = boot(stats);
 const due = (dir = 'en-it') => B.ev(`dueList('${dir}').map(x => x.subj + ':' + x.n.noun)`);

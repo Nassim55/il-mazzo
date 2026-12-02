@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z2THBBKNRbNALg/LWwUIhEACpVUImf4HOGYQZJpU37o=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RtYv1Qc5nZ2dw5NUoZjwX0OlxGaQs/ywPtvWqN6WsCs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11547,7 +11547,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // `glossary` (forms and expressions no deck has → RACCONTI_WORDS). '---' in `paragraphs` is a section break.
   const RACCONTI = [
     {
-      id: 'fontanella', n: 'I', title: 'Il treno per Fontanella', level: 'A1', minutes: 10,
+      // the id is from when the village was Fontanella: kept, as saved progress is keyed by it
+      id: 'fontanella', n: 'I', title: 'Il treno per Boarezzo', level: 'A1', minutes: 10,
       blurb: 'Paolo, an engineer in grey Milan, takes the train to the mountains one Saturday — and meets Rosa.',
       paragraphs: [
         "Mi chiamo Paolo. Ho trentadue anni e abito a Milano, in un appartamento piccolo vicino alla stazione. Sono ingegnere. Lavoro in un ufficio grande e grigio, con molte persone e molti computer. Lavoro dal lunedì al venerdì, dalle nove alle sei.",
@@ -11564,15 +11565,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         "Di fronte a me c'è una signora anziana. Ha i capelli bianchi, un vestito verde e un cestino grande sulle gambe. Nel cestino ci sono pane, formaggio e una bottiglia di vino. La signora mi guarda e sorride.",
         "«Buongiorno, giovanotto. Lei va a Varese?»",
         "«Sì, signora. Ma non conosco la città. Voglio camminare in montagna.»",
-        "«In montagna? Che bello! Io abito in un piccolo paese vicino a Varese. Si chiama Fontanella.»",
-        "«Fontanella? Non lo conosco.»",
+        "«In montagna? Che bello! Io abito in un piccolo paese vicino a Varese. Si chiama Boarezzo.»",
+        "«Boarezzo? Non lo conosco.»",
         "«Nessuno lo conosce!» ride la signora. «È molto piccolo. Ci sono solo trenta persone, una chiesa, una fontana e molti gatti.»",
         "La signora si chiama Rosa. Ha ottantadue anni. Ogni venerdì va a Milano da sua sorella, dorme da lei e il sabato mattina torna a casa. Rosa parla molto, ma io ascolto volentieri. Parla del paese, del suo giardino e del suo cane, Bruno.",
-        "«Paolo,» dice Rosa, «perché non viene a Fontanella? Intorno al paese ci sono molti sentieri nel bosco. E dalla collina si vede il lago.»",
+        "«Paolo,» dice Rosa, «perché non viene a Boarezzo? Intorno al paese ci sono molti sentieri nel bosco. E dalla collina si vede il lago.»",
         "Penso un momento. Non ho programmi. Non conosco nessuno a Varese.",
         "«Va bene,» rispondo. «Perché no?»",
         "Alla stazione di Varese prendiamo l'autobus. L'autobus è vecchio e lento. La strada sale tra gli alberi, curva dopo curva. Rosa conosce l'autista: si chiama Gianni e ha una figlia a Londra. Qui tutti conoscono tutti.",
-        "Dopo quaranta minuti arriviamo a Fontanella. Scendo dall'autobus e guardo intorno. Il paese è bellissimo. Le case sono di pietra, vecchie e grigie, ma non è un grigio triste come a Milano. Ci sono fiori rossi alle finestre. In piazza ci sono una piccola chiesa e una fontana con l'acqua fresca. Un gatto nero dorme al sole.",
+        "Dopo quaranta minuti arriviamo a Boarezzo. Scendo dall'autobus e guardo intorno. Il paese è bellissimo. Le case sono di pietra, vecchie e grigie, ma non è un grigio triste come a Milano. Ci sono fiori rossi alle finestre. In piazza ci sono una piccola chiesa e una fontana con l'acqua fresca. Un gatto nero dorme al sole.",
         "«Ecco casa mia,» dice Rosa.",
         "La casa di Rosa è piccola, con una porta di legno verde e un giardino pieno di pomodori, insalata e fiori. Un cane grande e marrone corre verso di noi.",
         "«Bruno! Bravo, Bruno!»",
@@ -11581,7 +11582,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         "«Un po', sì. Ma ho un panino nello zaino.»",
         "«Un panino? No, no, no. Oggi mangia con me.»",
         "Rosa cucina la pasta con i pomodori del giardino e il basilico. Poi mette in tavola il pane, il formaggio e il vino. Mangiamo fuori, sotto un albero. È tutto buonissimo.",
-        "Rosa parla della sua vita. Ha due figli. Il figlio abita a Torino e la figlia abita in Germania. Vengono a Fontanella solo a Natale e ad agosto.",
+        "Rosa parla della sua vita. Ha due figli. Il figlio abita a Torino e la figlia abita in Germania. Vengono a Boarezzo solo a Natale e ad agosto.",
         "«La casa è grande per una persona sola,» dice Rosa. «Ma ho Bruno, ho il giardino, ho i miei gatti. E il venerdì vado in città. Sono contenta.»",
         "Dopo pranzo prendo lo zaino.",
         "«Il sentiero per la collina comincia dietro la chiesa,» spiega Rosa. «È facile. Due ore per andare e tornare. Bruno viene con Lei. Lui conosce la strada.»",
@@ -11626,15 +11627,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         "Opposite me there’s an elderly lady. She has white hair, a green dress and a big basket on her lap (on her legs). In the basket there are bread, cheese and a bottle of wine. The lady looks at me and smiles.",
         "‘Good morning, young man. Are you (formal) going to Varese?’",
         "‘Yes, madam. But I don’t know the town. I want to walk in the mountains.’",
-        "‘In the mountains? How lovely! I live in a little village near Varese. It’s called Fontanella.’",
-        "‘Fontanella? I don’t know it.’",
+        "‘In the mountains? How lovely! I live in a little village near Varese. It’s called Boarezzo.’",
+        "‘Boarezzo? I don’t know it.’",
         "‘Nobody knows it!’ the lady laughs. ‘It’s very small. There are only thirty people, a church, a fountain and lots of cats.’",
         "The lady is called Rosa. She’s eighty-two. Every Friday she goes to Milan, to her sister’s; she sleeps at hers and on Saturday morning she comes back home. Rosa talks a lot, but I listen gladly. She talks about the village, her garden and her dog, Bruno.",
-        "‘Paolo,’ says Rosa, ‘why don’t you (formal) come to Fontanella? Around the village there are lots of paths in the woods. And from the hill you can see the lake.’",
+        "‘Paolo,’ says Rosa, ‘why don’t you (formal) come to Boarezzo? Around the village there are lots of paths in the woods. And from the hill you can see the lake.’",
         "I think for a moment. I have no plans. I don’t know anyone in Varese.",
         "‘All right,’ I answer. ‘Why not?’",
         "At Varese station we take the bus. The bus is old and slow. The road climbs through the trees, bend after bend. Rosa knows the driver: he’s called Gianni and he has a daughter in London. Here everybody knows everybody.",
-        "After forty minutes we arrive in Fontanella. I get off the bus and look around. The village is really beautiful. The houses are made of stone, old and grey, but it isn’t a sad grey like in Milan. There are red flowers at the windows. In the square there are a little church and a fountain with fresh water. A black cat is sleeping in the sun.",
+        "After forty minutes we arrive in Boarezzo. I get off the bus and look around. The village is really beautiful. The houses are made of stone, old and grey, but it isn’t a sad grey like in Milan. There are red flowers at the windows. In the square there are a little church and a fountain with fresh water. A black cat is sleeping in the sun.",
         "‘Here’s my house,’ says Rosa.",
         "Rosa’s house is small, with a green wooden door and a garden full of tomatoes, lettuce and flowers. A big brown dog runs towards us.",
         "‘Bruno! Good boy, Bruno!’",
@@ -11643,7 +11644,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         "‘A bit, yes. But I have a sandwich in my rucksack.’",
         "‘A sandwich? No, no, no. Today you (formal) are eating with me.’",
         "Rosa cooks pasta with tomatoes from the garden and basil. Then she puts the bread, the cheese and the wine on the table. We eat outside, under a tree. It’s all delicious.",
-        "Rosa talks about her life. She has two children. Her son lives in Turin and her daughter lives in Germany. They only come to Fontanella at Christmas and in August.",
+        "Rosa talks about her life. She has two children. Her son lives in Turin and her daughter lives in Germany. They only come to Boarezzo at Christmas and in August.",
         "‘The house is big for one person on her own,’ says Rosa. ‘But I have Bruno, I have the garden, I have my cats. And on Fridays I go into town. I’m happy.’",
         "After lunch I pick up my rucksack.",
         "‘The path up the hill starts behind the church,’ explains Rosa. ‘It’s easy. Two hours there and back. Bruno is coming with you (formal). He knows the way.’",
@@ -11716,7 +11717,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ["Poi mette in tavola il pane, il formaggio e il vino.", "Poi mette {il pane, il formaggio e il vino in tavola|il pane, il formaggio e il vino sul tavolo|sul tavolo il pane, il formaggio e il vino}."],
         ["È tutto buonissimo.", "{È tutto|Tutto è} {buonissimo|molto buono|delizioso}."],
         ["Il figlio abita a Torino e la figlia abita in Germania.", "{Il|Suo} figlio {abita|vive} a Torino e {la|sua} figlia {abita|vive} in Germania."],
-        ["Vengono a Fontanella solo a Natale e ad agosto.", "Vengono a Fontanella solo a Natale e in agosto."],
+        ["Vengono a Boarezzo solo a Natale e ad agosto.", "Vengono a Boarezzo solo a Natale e in agosto."],
         ["Dopo pranzo prendo lo zaino.", "Dopo pranzo prendo il mio zaino."],
         ["Due ore per andare e tornare.", "Due ore {andata e ritorno|tra andata e ritorno}."],
         ["Cammino nel bosco con Bruno.", "Cammino con Bruno nel bosco."],
@@ -11742,7 +11743,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ["Sono le otto di mattina e sono sul treno, come ogni giorno.", "Sono le otto del mattino e sono sul treno, come ogni giorno."],
         ["Nella tasca della giacca ho un foglio di carta.", "Nella tasca della mia giacca ho un foglio di carta."]
       ],
-      names: { paolo: 'Paolo — the narrator, an engineer in Milan', fontanella: "Fontanella — Rosa's village, near Varese", bruno: "Bruno — Rosa's dog", gianni: 'Gianni — the bus driver', alpi: 'le Alpi — the Alps' },
+      names: { paolo: 'Paolo — the narrator, an engineer in Milan', boarezzo: "Boarezzo — Rosa's village, near Varese", bruno: "Bruno — Rosa's dog", gianni: 'Gianni — the bus driver', alpi: 'le Alpi — the Alps' },
       senses: {
         sei: 'story:sei', sveglio: 'story:sveglio', natale: 'story:natale',
         solo: 'avverbi:solo-avv', vicino: 'avverbi:vicino-avv', lontano: 'avverbi:lontano-avv', come: 'avverbi:come', dopo: 'avverbi:dopo', quasi: 'avverbi:quasi',
@@ -11751,7 +11752,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         gambe: 'nouns:gamba', gatti: 'nouns:gatto', sentieri: 'nouns:sentiero', programmi: 'nouns:programma', alberi: 'nouns:albero', fiori: 'nouns:fiore', finestre: 'nouns:finestra',
         pomodori: 'nouns:pomodoro', figli: 'nouns:figlio', ore: 'nouns:ora', uccelli: 'nouns:uccello', telefoni: 'nouns:telefono', montagne: 'nouns:montagna', occhi: 'nouns:occhio',
         storie: 'nouns:storia', famiglie: 'nouns:famiglia', ospiti: 'nouns:ospite', parole: 'nouns:parola',
-        paolo: 'name:paolo', fontanella: 'name:fontanella', bruno: 'name:bruno', gianni: 'name:gianni', alpi: 'name:alpi'
+        paolo: 'name:paolo', boarezzo: 'name:boarezzo', bruno: 'name:bruno', gianni: 'name:gianni', alpi: 'name:alpi'
       },
       glossary: {
         "c' è": 'c-e', 'ci sono': 'ci-sono', "un po'": 'un-po', 'a piedi': 'a-piedi', 'di fronte': 'di-fronte-a', 'in cima': 'in-cima', 'fa caldo': 'fa-caldo', 'fa freddo': 'fa-freddo',
@@ -12367,7 +12368,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const RCW_TAKEN = new Set(['treno', 'autobus', 'caffe', 'aereo', 'taxi', 'tram', 'metro', 'gelato', 'cappuccino']);
   const RCW_ART = new Set(['il', 'lo', 'la', "l'", 'i', 'gli', 'le', 'un', 'uno', 'una', "un'"]);
   const RCW_DAYS = new Set(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica']);
-  const RCW_TOWNS = new Set(['milano', 'varese', 'torino', 'londra', 'roma', 'napoli', 'firenze', 'venezia', 'bologna', 'parigi', 'fontanella']);
+  const RCW_TOWNS = new Set(['milano', 'varese', 'torino', 'londra', 'roma', 'napoli', 'firenze', 'venezia', 'bologna', 'parigi', 'boarezzo']);
   const RCW_COUNTRIES = new Set(['italia', 'germania', 'francia', 'spagna', 'inghilterra', 'svizzera', 'america', 'lombardia', 'toscana', 'sicilia', 'sardegna']);
   const RCW_IN_PLACES = new Set(['cucina', 'ufficio', 'montagna', 'citta', 'banca', 'piazza', 'campagna', 'centro', 'biblioteca', 'farmacia']);
   const RCW_A_PLACES = new Set(['casa', 'scuola', 'letto', 'teatro']);
@@ -18760,7 +18761,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T18:28Z';
+  const BUILD = '2026-12-02T18:52Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
