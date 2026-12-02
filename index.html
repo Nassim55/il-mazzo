@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EEI8iKhlIN6zNNmhVq3sWiDDd5XXQ3Krx0kjQAyAHpU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EfCAmy2eSvTzytMKiriGsSHr2PS2EDQJXbs0bEd59Gw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13346,7 +13346,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["luoghi", "dove", "a casa · in cucina · al bar", "places: a, in or a + the article", "most places take <em>a</em> + the article (<em>al cinema, al bar, al ristorante</em>); rooms, shops ending in <em>-ia</em>, areas and a few buildings take plain <em>in</em> (<em>in cucina, in farmacia, in centro, in banca</em>); a short list takes plain <em>a</em> (<em>a casa, a scuola, a letto, a teatro</em>).", false],
     ["da-persona", "dove", "da + persona", "to or at someone's place", "<em>da</em> + a person means to or at their place — <em>da Marco</em>, <em>dal medico</em>, <em>da me</em> (like French <em>chez</em>).", false],
     ["mezzi", "dove", "in treno · a piedi", "getting about", "a vehicle takes <em>in</em>, no article, where English says 'by' — <em>in treno, in macchina, in bici</em>; your own feet take <em>a</em>, where English says 'on' — <em>a piedi</em> (and on horseback, <em>a cavallo</em>).", false],
-    ["posizione", "dove", "vicino a · davanti a", "where things are", "place words bring their own preposition — <em>vicino a</em>, <em>lontano da</em>, <em>davanti a</em>, <em>accanto a</em>, <em>di fronte a</em>; <em>sotto</em> and <em>dietro</em> take the noun directly.", false],
+    ["posizione", "dove", "vicino a · davanti a", "where things are", "place words bring their own preposition — most take <em>a</em> (<em>vicino a, davanti a, accanto a, di fronte a, in mezzo a</em>); <em>lontano</em> and <em>fuori</em> take <em>da</em>; <em>a destra</em> and <em>a sinistra</em> take <em>di</em>; <em>sotto, sopra, dietro, dentro</em> take the noun directly.", false],
     ["possesso", "di", "di chi è?", "Marco's book → il libro di Marco", "Italian has no 's — the owner comes after <em>di</em>: <em>il libro di Marco</em>; with an article, <em>di</em> joins it: <em>il nome del cane</em>.", false],
     ["origine", "di", "di o da?", "sono di Roma · vengo da Roma", "<em>di</em> + a place says where you're from (<em>sono di Roma</em>); <em>da</em> says where you're coming from (<em>vengo da Napoli</em>).", false],
     ["materia", "di", "di pietra · di vino", "what it's made of, what it holds", "<em>di</em> says what something is made of or holds — <em>una casa di pietra</em>, <em>un bicchiere di vino</em>.", false],
@@ -13371,6 +13371,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     art: w => `<em>${w}</em> takes the default for places, <em>a</em> + the article — <em>al cinema, al bar, al ristorante, al mare</em>.`,
     a: w => `<em>${w}</em> is on the short list that takes plain <em>a</em>, no article — <em>a casa, a scuola, a letto, a teatro</em>: learn these by heart.`,
     room: w => `<em>${w}</em> is a room, and rooms take plain <em>in</em>, no article — <em>in cucina, in bagno, in camera</em>.`,
+    shop: w => `<em>${w}</em> is a shop ending in <em>-ia</em>, and those take plain <em>in</em>, no article — <em>in farmacia, in pizzeria, in libreria, in macelleria</em>.`,
     area: w => `<em>${w}</em> is an area, and areas take plain <em>in</em>, no article — <em>in centro, in città, in piazza, in montagna</em>.`,
     building: w => `<em>${w}</em> is one of a few buildings that take plain <em>in</em>, no article — <em>in banca, in ufficio, in chiesa, in palestra, in biblioteca</em>.`
   };
@@ -13396,7 +13397,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="mpv-row" data-way="in"><span class="mpv-it">in</span> — <span class="mpv-en">any vehicle, where English says ‘by’</span><span class="mpv-lit"><em>in treno, in macchina, in autobus, in aereo, in bici, in moto</em></span></div>
           <div class="mpv-row" data-way="a"><span class="mpv-it">a</span> — <span class="mpv-en">your own feet, or a horse, where English says ‘on’</span><span class="mpv-lit"><em>a piedi, a cavallo</em></span></div>
           <div class="mpv-row" data-way="con"><span class="mpv-it">con</span> + <span class="mpv-en">the article: one particular vehicle</span><span class="mpv-lit"><em>con la macchina di Marco, con il treno delle otto</em></span></div>
-          <p>So <em>in</em> doesn't mean inside here: it's <em>in bici</em> and <em>in moto</em> though you sit on them.</p>`;
+          <p>So <em>in</em> doesn't mean inside here: it's <em>in bici</em> and <em>in moto</em> though you sit on them.</p>
+          <p>Getting on and off: <em>salgo sul treno</em> (<em>su</em> + the article), <em>scendo dal treno</em> (<em>da</em> + the article).</p>`;
+  // Getting about's own lessons (Dec 2026): a horse is like your feet; one particular vehicle
+  // takes con; two prepositions in one sentence each keep their own reason
+  const PREP_BY = w => `a vehicle takes plain <em>in</em>, where English says 'by' — <em>${w}</em>`;
+  const PREP_CON = "one particular vehicle takes <em>con</em> + the article — <em>con la macchina di Marco, con il treno delle otto</em>; any vehicle, no article: <em>in macchina, in treno</em>.";
+  const PREP_ON_OFF = "getting on is <em>salire su</em> + the article — <em>sull'autobus, sul treno</em> (into a car, plain <em>in</em>: <em>salgo in macchina</em>); getting off is <em>scendere da</em> + the article — <em>scendo dal treno, dall'autobus</em>.";
+  // Where things are (Dec 2026): each place word brings its own preposition — four groups.
+  // Each card's Why names its word's group; the chart and the topic panel show all four.
+  const PREP_POS_LINE = {
+    a: w => `<em>${w}</em> takes <em>a</em>, joined to the article — like most place words: <em>vicino a, davanti a, accanto a, di fronte a, in mezzo a, intorno a, in fondo a, in cima a</em>.`,
+    da: w => `<em>${w}</em> takes <em>da</em>, joined to the article — <em>lontano dal centro, fuori dal cinema</em>; most other place words take <em>a</em> (<em>vicino alla stazione</em>).`,
+    di: w => `<em>${w}</em> takes <em>di</em>, joined to the article — <em>a destra della banca, a sinistra del parco</em>; most other place words take <em>a</em> (<em>vicino alla stazione</em>).`,
+    none: w => `<em>${w}</em> takes the noun directly, no preposition — the group of <em>sotto, sopra, dietro, dentro</em> (<em>${w} al…</em> is heard too).`
+  };
+  const prepPos = (kind, word) => PREP_POS_LINE[kind](word);
+  const prepPositionHTML = () => `
+          <p>Each place word brings its own preposition. Four groups:</p>
+          <div class="mpv-row" data-pos="a"><span class="mpv-it">a</span> — <span class="mpv-en">most of them, joined to the article</span><span class="mpv-lit"><em>vicino a, davanti a, accanto a, di fronte a · in mezzo a, intorno a, in fondo a, in cima a</em></span></div>
+          <div class="mpv-row" data-pos="da"><span class="mpv-it">da</span> — <span class="mpv-en">away from, out of</span><span class="mpv-lit"><em>lontano da, fuori da</em></span></div>
+          <div class="mpv-row" data-pos="di"><span class="mpv-it">di</span> — <span class="mpv-en">to the right, to the left</span><span class="mpv-lit"><em>a destra di, a sinistra di</em></span></div>
+          <div class="mpv-row" data-pos="none"><span class="mpv-it">nothing</span> — <span class="mpv-en">the noun straight after</span><span class="mpv-lit"><em>sotto il tavolo, sopra il tavolo, dietro la casa, dentro la borsa</em></span></div>
+          <p>Before a pronoun, those last four take <em>di</em>: <em>dietro di me, sopra di noi</em>. The others keep theirs: <em>vicino a te</em>.</p>`;
   // [theme, person, Italian, English, other Italian, other English, word for word (in a
   //  fusion drill: its prompt), this card's own rule]. Person: who the verb is for (an
   //  optional subject pronoun is accepted); 'cosa' or null — nothing to add
@@ -13429,6 +13452,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["luoghi", "io", "Sono al bar.", "I'm at the bar.", [], ["I'm at the café.", "I'm at the cafe."], "I am at-the bar.", prepPlace('art', 'bar')],
     ["luoghi", "io", "Vado al cinema.", "I go to the cinema.", [], ["I'm going to the cinema.", "I go to the movies."], null, prepPlace('art', 'cinema')],
     ["luoghi", "noi", "Andiamo al ristorante.", "We go to the restaurant.", [], ["We're going to the restaurant."], null, prepPlace('art', 'ristorante')],
+    // Dec 2026 (Nassim: about 20): ten more, across the three groups
+    ["luoghi", "noi", "Andiamo a teatro.", "We go to the theatre.", [], ["We're going to the theatre.", "We go to the theater.", "We're going to the theater."], "We go to theatre.", prepPlace('a', 'teatro')],
+    ["luoghi", "io", "Sono in bagno.", "I'm in the bathroom.", [], ["I'm in the toilet.", "I'm in the loo."], "I am in bathroom.", prepPlace('room', 'bagno')],
+    ["luoghi", "io", "Vado in farmacia.", "I go to the chemist's.", [], ["I go to the pharmacy.", "I go to the chemist.", "I'm going to the chemist's.", "I'm going to the pharmacy."], "I go in pharmacy.", prepPlace('shop', 'farmacia')],
+    ["luoghi", "noi", "Mangiamo in pizzeria.", "We eat at the pizzeria.", [], ["We're eating at the pizzeria.", "We eat in the pizzeria."], "We eat in pizzeria.", prepPlace('shop', 'pizzeria')],
+    ["luoghi", "noi", "Siamo in piazza.", "We're in the square.", [], [], "We are in square.", prepPlace('area', 'piazza')],
+    ["luoghi", "noi", "Andiamo in montagna.", "We go to the mountains.", [], ["We're going to the mountains."], "We go in mountain.", prepPlace('area', 'montagna')],
+    ["luoghi", "io", "Vado in palestra.", "I go to the gym.", [], ["I'm going to the gym."], "I go in gym.", prepPlace('building', 'palestra')],
+    ["luoghi", "io", "Studio in biblioteca.", "I study in the library.", [], ["I study at the library.", "I'm studying in the library."], "I study in library.", prepPlace('building', 'biblioteca')],
+    ["luoghi", "noi", "Andiamo al mare.", "We go to the seaside.", [], ["We're going to the seaside.", "We go to the sea.", "We're going to the sea."], "We go to-the sea.", prepPlace('art', 'mare')],
+    ["luoghi", "io", "Sono al parco.", "I'm at the park.", ["Sono nel parco."], ["I'm in the park."], "I am at-the park.", prepPlace('art', 'parco')],
 
     ["da-persona", "io", "Vado da Marco.", "I go to Marco's.", [], ["I'm going to Marco's.", "I go to Marco's place.", "I go to Marco's house."], null, null],
     ["da-persona", "io", "Sono dal medico.", "I'm at the doctor's.", [], [], null, null],
@@ -13445,14 +13479,45 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ["mezzi", "io", "Vado a piedi.", "I go on foot.", [], ["I walk.", "I'm going on foot."], "I go at feet.", "on foot is <em>a piedi</em>: your own feet take <em>a</em>, as English says 'on' (<em>a cavallo</em>, on horseback, too); a vehicle takes <em>in</em>, as English says 'by' — <em>in treno, in macchina</em>."],
     ["mezzi", "io", "Vado in bicicletta.", "I go by bike.", [], ["I go by bicycle.", "I cycle."], "I go in bicycle.", null],
     ["mezzi", "io", "Arrivo in autobus.", "I arrive by bus.", [], ["I'm arriving by bus."], "I arrive in bus.", null],
+    // Dec 2026 (Nassim: about 20): more vehicles, a horse, con for one particular vehicle,
+    // getting on and off, and a place and a vehicle in one sentence
+    ["mezzi", "io", "Vado in metro.", "I go by metro.", [], ["I go by underground.", "I go by tube.", "I go by subway.", "I'm going by metro."], "I go in metro.", null],
+    ["mezzi", "io", "Vado in moto.", "I go by motorbike.", [], ["I go by motorcycle.", "I'm going by motorbike."], "I go in motorbike.", null],
+    ["mezzi", "io", "Vengo in taxi.", "I come by taxi.", [], ["I'm coming by taxi.", "I come by cab."], "I come in taxi.", null],
+    ["mezzi", "noi", "Viaggiamo in nave.", "We travel by ship.", [], ["We travel by boat.", "We're travelling by ship.", "We're traveling by ship."], "We travel in ship.", null],
+    ["mezzi", "noi", "Andiamo in barca.", "We go by boat.", [], ["We're going by boat."], "We go in boat.", null],
+    ["mezzi", "io", "Sono in macchina.", "I'm in the car.", [], ["I'm driving."], "I am in car.", "travelling in a vehicle is plain <em>in</em>, no article — <em>sono in macchina, sono in treno</em>; the article is for one particular car: <em>le chiavi sono nella macchina di Marco</em>."],
+    ["mezzi", "io", "Vado a cavallo.", "I go on horseback.", [], ["I go horse riding.", "I go riding.", "I ride a horse.", "I'm going on horseback."], "I go at horse.", "on horseback is <em>a cavallo</em>: like <em>a piedi</em>, it takes <em>a</em>, as English says 'on'; a vehicle takes <em>in</em>, as English says 'by' — <em>in treno, in macchina</em>."],
+    ["mezzi", "io", "Vado con la macchina di Marco.", "I go in Marco's car.", [], ["I'm going in Marco's car."], "I go with the car of Marco.", PREP_CON],
+    ["mezzi", "io", "Parto con il treno delle otto.", "I leave on the eight o'clock train.", ["Parto col treno delle otto."], ["I'm leaving on the eight o'clock train.", "I leave on the 8 o'clock train.", "I take the eight o'clock train."], "I leave with the train of-the eight.", PREP_CON],
+    ["mezzi", "io", "Salgo sull'autobus.", "I get on the bus.", ["Salgo in autobus."], ["I'm getting on the bus."], "I climb on-the bus.", PREP_ON_OFF],
+    ["mezzi", "io", "Scendo dal treno.", "I get off the train.", [], ["I'm getting off the train."], "I go-down from-the train.", PREP_ON_OFF],
+    ["mezzi", "io", "Vado al lavoro in macchina.", "I go to work by car.", ["Vado a lavorare in macchina."], ["I drive to work.", "I'm going to work by car."], "I go to-the work in car.", `two prepositions here: work is <em>al lavoro</em>, <em>a</em> + the article; and ${PREP_BY('in macchina')}.`],
+    ["mezzi", "noi", "Andiamo a Roma in treno.", "We go to Rome by train.", [], ["We're going to Rome by train.", "We take the train to Rome."], "We go at Rome in train.", `two prepositions here: cities take <em>a</em> — <em>a Roma</em>; and ${PREP_BY('in treno')}.`],
+    ["mezzi", "io", "Torno a casa a piedi.", "I walk home.", ["Vado a casa a piedi."], ["I go home on foot.", "I'm walking home.", "I come home on foot."], "I return at home at feet.", "two <em>a</em>'s: home takes plain <em>a</em> — <em>a casa</em>; and on foot is <em>a piedi</em>, as English says 'on'. A vehicle would take <em>in</em>: <em>torno a casa in macchina</em>."],
+    ["mezzi", "loro", "Vanno a scuola in autobus.", "They go to school by bus.", [], ["They're going to school by bus.", "They take the bus to school."], "They go at school in bus.", `two prepositions here: school takes plain <em>a</em> — <em>a scuola</em>; and ${PREP_BY('in autobus')}.`],
 
-    ["posizione", "cosa", "La banca è vicino alla stazione.", "The bank is near the station.", [], [], "The bank is near to-the station.", null],
-    ["posizione", "io", "Abito lontano dal centro.", "I live far from the centre.", ["Vivo lontano dal centro."], ["I live far from the center.", "I live far from the town centre."], "I live far from-the centre.", null],
-    ["posizione", "cosa", "Il bar è davanti alla chiesa.", "The bar is in front of the church.", [], ["The café is in front of the church.", "The cafe is in front of the church."], "The bar is in-front to-the church.", null],
-    ["posizione", "cosa", "La farmacia è accanto al supermercato.", "The chemist's is next to the supermarket.", [], ["The pharmacy is next to the supermarket.", "The chemist is next to the supermarket."], "The pharmacy is beside to-the supermarket.", null],
+    ["posizione", "cosa", "La banca è vicino alla stazione.", "The bank is near the station.", [], [], "The bank is near to-the station.", prepPos('a', 'vicino')],
+    ["posizione", "io", "Abito lontano dal centro.", "I live far from the centre.", ["Vivo lontano dal centro."], ["I live far from the center.", "I live far from the town centre."], "I live far from-the centre.", prepPos('da', 'lontano')],
+    ["posizione", "cosa", "Il bar è davanti alla chiesa.", "The bar is in front of the church.", [], ["The café is in front of the church.", "The cafe is in front of the church."], "The bar is in-front to-the church.", prepPos('a', 'davanti')],
+    ["posizione", "cosa", "La farmacia è accanto al supermercato.", "The chemist's is next to the supermarket.", [], ["The pharmacy is next to the supermarket.", "The chemist is next to the supermarket."], "The pharmacy is beside to-the supermarket.", prepPos('a', 'accanto')],
     ["posizione", "cosa", "Il gatto è sotto il tavolo.", "The cat is under the table.", [], [], null, "<em>sotto</em> takes the noun directly — <em>sotto il tavolo</em>, with no <em>a</em> or <em>di</em>."],
     ["posizione", "cosa", "La macchina è dietro la casa.", "The car is behind the house.", ["La macchina è dietro alla casa."], [], null, "<em>dietro</em> takes the noun directly — <em>dietro la casa</em> (<em>dietro alla casa</em> is heard too)."],
-    ["posizione", "cosa", "Il parco è di fronte alla scuola.", "The park is opposite the school.", [], ["The park is across from the school.", "The park is in front of the school."], "The park is of front to-the school.", null],
+    ["posizione", "cosa", "Il parco è di fronte alla scuola.", "The park is opposite the school.", [], ["The park is across from the school.", "The park is in front of the school."], "The park is of front to-the school.", prepPos('a', 'di fronte')],
+    // Dec 2026 (Nassim: about 20): the rest of the a group, da, di, the noun directly, and pronouns
+    ["posizione", "cosa", "Il cane dorme davanti alla porta.", "The dog sleeps in front of the door.", [], ["The dog is sleeping in front of the door."], "The dog sleeps in-front to-the door.", prepPos('a', 'davanti')],
+    ["posizione", "cosa", "Il tavolo è in mezzo alla stanza.", "The table is in the middle of the room.", [], [], "The table is in middle to-the room.", prepPos('a', 'in mezzo')],
+    ["posizione", "noi", "Camminiamo intorno al lago.", "We walk around the lake.", ["Camminiamo attorno al lago."], ["We walk round the lake.", "We're walking around the lake."], "We walk around to-the lake.", prepPos('a', 'intorno')],
+    ["posizione", "cosa", "Il bagno è in fondo al corridoio.", "The bathroom is at the end of the corridor.", [], ["The bathroom is at the end of the hall.", "The toilet is at the end of the corridor."], "The bathroom is in bottom to-the corridor.", prepPos('a', 'in fondo')],
+    ["posizione", "cosa", "La casa è in cima alla collina.", "The house is at the top of the hill.", [], ["The house is on top of the hill."], "The house is in top to-the hill.", prepPos('a', 'in cima')],
+    ["posizione", "io", "Abito vicino a te.", "I live near you. (tu)", ["Vivo vicino a te."], ["I live near you.", "I live close to you."], "I live near to you.", "with a pronoun, <em>vicino a</em> keeps its <em>a</em>, with no article to join — <em>vicino a te</em>, <em>accanto a me</em>, <em>davanti a noi</em>."],
+    ["posizione", "io", "Aspetto fuori dal cinema.", "I'm waiting outside the cinema.", ["Aspetto fuori del cinema."], ["I wait outside the cinema."], "I wait outside from-the cinema.", prepPos('da', 'fuori')],
+    ["posizione", "cosa", "La posta è a destra della banca.", "The post office is to the right of the bank.", [], ["The post office is on the right of the bank."], "The post is at right of-the bank.", prepPos('di', 'a destra')],
+    ["posizione", "cosa", "La scuola è a sinistra del parco.", "The school is to the left of the park.", [], ["The school is on the left of the park."], "The school is at left of-the park.", prepPos('di', 'a sinistra')],
+    ["posizione", "cosa", "La lampada è sopra il tavolo.", "The lamp is above the table.", ["La lampada è sopra al tavolo."], ["The lamp is over the table."], null, prepPos('none', 'sopra')],
+    ["posizione", "cose", "Le chiavi sono dentro la borsa.", "The keys are inside the bag.", ["Le chiavi sono dentro alla borsa.", "Le chiavi sono nella borsa."], ["The keys are in the bag."], null, prepPos('none', 'dentro')],
+    ["posizione", "loro", "Abitano sopra di noi.", "They live above us.", ["Vivono sopra di noi."], ["They live upstairs from us."], "They live above of us.", "before a pronoun, <em>sopra</em> takes <em>di</em> — <em>sopra di noi</em>, <em>sopra di me</em> — though before a noun it takes none: <em>sopra il negozio</em>. <em>Sotto, dietro</em> and <em>dentro</em> do the same."],
+    ["posizione", "cosa", "Marco è dietro di me.", "Marco is behind me.", [], [], "Marco is behind of me.", "before a pronoun, <em>dietro</em> takes <em>di</em> — <em>dietro di me</em>, <em>dietro di te</em> — though before a noun it takes none: <em>dietro la casa</em>. <em>Sopra, sotto</em> and <em>dentro</em> do the same."],
 
     ["possesso", null, "il libro di Marco", "Marco's book", [], ["the book of Marco"], "the book of Marco", null],
     ["possesso", null, "la casa di Maria", "Maria's house", [], ["the house of Maria"], "the house of Maria", null],
@@ -13684,7 +13749,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
              phrase: { key, it, en, itAlts: itAll, enAlts: enAlts.filter(x => x !== en), reg: 'neutral' } };
   })];
   const PREP_THEMES = PREP_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: PREP_ITEMS.filter(n => n.level === key).map(n => n.noun),
-    ...(key === 'luoghi' ? { intro: prepPlacesHTML() } : key === 'mezzi' ? { intro: prepTransportHTML() } : {}) }));   // the places' three groups, and getting about's, open their panel
+    ...(key === 'luoghi' ? { intro: prepPlacesHTML() } : key === 'mezzi' ? { intro: prepTransportHTML() } : key === 'posizione' ? { intro: prepPositionHTML() } : {}) }));   // the places' three groups, getting about's and where things are's open their panel
   const PREP_ORDER = PREP_ITEMS.map(n => n.noun);
 
   // ===== Possessivi (Nov 2026): my, your, his, her, our, their =====
@@ -14160,7 +14225,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // Words of a sentence and the deck cards they belong to (as in the story), with
   // plurals found from their singular: i bambini → il bambino
-  const SENTENCE_CH = { senses: { vicino: 'fn:vicino', dolci: 'nouns:dolce' }, glossary: {} };   // i dolci: sweets, not sweet   // vicino a: near, not the neighbour
+  const SENTENCE_CH = { senses: { vicino: 'fn:vicino', dolci: 'nouns:dolce', intorno: 'avverbi:intorno' }, glossary: {} };   // i dolci: sweets, not sweet   // vicino a: near, not the neighbour   // intorno a: its Avverbi card
   function sentencePluralNoun(n, idx) {
     const c = [];
     if (/chi$/.test(n)) c.push(n.slice(0, -3) + 'co');
@@ -15875,6 +15940,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
         <div class="endings-note prep-transport">
           <div class="en-label">Getting about: in or a?</div>${prepTransportHTML()}
+        </div>
+        <div class="endings-note prep-position">
+          <div class="en-label">Where things are: a, da, di or nothing?</div>${prepPositionHTML()}
         </div>
         <div class="endings-note">
           <div class="en-label">The uses of di</div>
@@ -18601,7 +18669,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T12:55Z';
+  const BUILD = '2026-12-02T14:28Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
