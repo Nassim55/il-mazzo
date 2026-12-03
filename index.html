@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4XY8br5UJ6pdoEDICNgSTJLUUTot3MrVzZo7MsoBZCo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EQTSStskxeAlJwuOJdKE4B7Hw78msApcLvPv/UZSu3s=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1157,6 +1157,20 @@
     font-size: 11px;
     color: var(--ink-faded);
   }
+  /* A quick round of the missed (Dec 2026): put right ones are ticked, and the round beside them leaves the deck alone */
+  .missed-item.fixed { border-bottom-color: var(--olive); color: var(--ink-soft); }
+  .missed-item.fixed::before { content: '✓ '; font-style: normal; font-size: 15px; color: var(--olive); }
+  .missed-quick {
+    margin-top: 14px; padding: 8px 14px; max-width: 100%;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.04em; line-height: 1.4;
+    color: var(--terracotta); background: transparent; border: 1px solid rgba(162, 62, 44, 0.45); border-radius: 3px; cursor: pointer;
+    touch-action: manipulation; transition: background 0.15s;
+  }
+  .missed-quick:hover { background: rgba(162, 62, 44, 0.07); }
+  .missed-quick:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  /* The old button, saying what it does: two lines, and allowed to wrap on a small phone */
+  .complete-actions button.missed-deck { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 26px; max-width: 100%; white-space: normal; }
+  .missed-deck .btn-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.06em; text-transform: none; color: var(--ink-soft); }
 
   .streak-flag {
     font-family: 'JetBrains Mono', monospace;
@@ -6456,6 +6470,11 @@
   // right" override takes a card back out. Drives "Practise the ones I missed".
   let roundMissed = new Map();
   let sessionIsReview = false;  // true while replaying a round's missed cards
+  // A quick round of the missed cards (Dec 2026, Nassim: option D of the canvas "Il Mazzo — practise the
+  // missed, just once"): a detour that leaves the deck alone. `detour` holds the finished round while the
+  // quick one plays; its end brings that round's summary back, the cards now right ticked (`missedFixed`).
+  let detour = null;
+  let missedFixed = new Set();
   // Ripasso del giorno: a mixed review of everything due today, across sections
   let reviewMode = false;
   let reviewReturn = null;      // the section to go back to afterwards
@@ -15400,6 +15419,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     direction = dir;
   }
   function beginMixedRound(cards, labels, inPlay) {
+    detour = null;
     sessionPool = cards;
     sessionMaxDeck = cards.slice(0, inPlay);
     sessionPickMode = 'random';
@@ -17004,6 +17024,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sessionPool = null;    // returning to setup resets the session layers
     sessionMaxDeck = null;
     sessionIsReview = false;
+    detour = null;
+    missedFixed = new Set();
     const cfg = SUBJECTS[subject];
     const isVerbs = isVerbSubject();
     document.getElementById('rules-btn').hidden = !chartKey();   // Le regole, by the title: sections with a chart
@@ -19138,7 +19160,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-02T23:54Z';
+  const BUILD = '2026-12-03T11:39Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -19843,13 +19865,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     hideConjPop();
     verbGate = null;
     gatedVerb = null;
+    missedFixed = new Set();   // a new round: the last summary's ticks go (a quick round puts them back)
     if (resume) {
+      detour = null;
       // Riprendi: the saved deck, in its own order — the cards still to come regrouped, near-synonyms side by side
       deck = inPlayOrder(deck, Math.min(deck.length, (resume.index || 0) + 1));
     } else if (sessionMaxDeck && sessionMaxDeck.length > 0) {
       // Play again / Reshuffle — replay the current active subset in new order (the numbers, in theirs)
       deck = inPlayOrder(shuffleDeck(deck));
     } else {
+      detour = null;
       savedLive = false;   // a new deck: the saved one stays as it was
       // Fresh entry from setup — the pool is the selection (or the whole deck
       // when nothing is selected but a number is set); the number only decides
@@ -20492,6 +20517,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     startGame();   // the session is set, so this shuffles these cards and starts
   }
 
+  // A quick round of the missed cards still not right, then back to this round's summary, the deck untouched.
+  // The finished round is set aside whole (its deck, score and session layers) and put back by showComplete.
+  function quickRound(cards) {
+    if (!cards || !cards.length) return;
+    const back = { deck: deck.slice(), score, streak, bestStreak, missed: roundMissed, fixed: missedFixed,
+      maxDeck: sessionMaxDeck, focused: sessionFocused, isReview: sessionIsReview, live: savedLive };
+    savedLive = false;   // the saved deck stays as it was
+    if (!sessionMaxDeck || !sessionMaxDeck.length) sessionMaxDeck = cards.slice();   // so startGame replays these, not the setup
+    deck = cards.slice();
+    startGame();
+    detour = back;
+  }
+  function endDetour() {
+    const d = detour;
+    detour = null;
+    deck.forEach(c => { if (!d.missed.has(c.key) || roundMissed.has(c.key)) return; d.fixed.add(c.key); });   // right this time
+    ({ deck, score, streak, bestStreak, missed: roundMissed, fixed: missedFixed, maxDeck: sessionMaxDeck, focused: sessionFocused, isReview: sessionIsReview, live: savedLive } = d);
+    index = deck.length;
+    scoreEl.textContent = String(score);
+    totalEl.textContent = deck.length;
+  }
+
   // Switch translation direction: same deck, reshuffled, from card one
   // Numeri's switch (Nov 2026): the hand's one direction, in numbers' words — In lettere is EN → IT,
   // In cifre is IT → EN, and A orecchio is Listen, answered in digits. Each keeps its own progress.
@@ -20550,6 +20597,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   function showComplete() {
+    if (detour) endDetour();   // a quick round's end: back to the round it left
     progressEl.style.width = '100%';
     const pct = Math.round((score / deck.length) * 100);
     let msg;
@@ -20603,12 +20651,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     const missedLabel = c => c.person ? `${c.pronounLabel.split(' / ')[0]} ${c.italian}` : c.italian;
     const MAX_SHOWN = 12;
+    const left = missed.filter(c => !missedFixed.has(c.key)), nowRight = missed.length - left.length;   // after quick rounds
     const missedHTML = missed.length ? `
         <div class="missed">
-          <div class="missed-head">Missed this round</div>
-          <div class="missed-list">${missed.slice(0, MAX_SHOWN).map(c => `<span class="missed-item">${escapeHTML(missedLabel(c))}</span>`).join('')}${missed.length > MAX_SHOWN ? `<span class="missed-more">+ ${missed.length - MAX_SHOWN} more</span>` : ''}</div>
+          <div class="missed-head">Missed this round${nowRight ? ` · ${left.length ? `${nowRight} now right` : 'all now right'}` : ''}</div>
+          <div class="missed-list">${missed.slice(0, MAX_SHOWN).map(c => `<span class="missed-item${missedFixed.has(c.key) ? ' fixed' : ''}">${escapeHTML(missedLabel(c))}</span>`).join('')}${missed.length > MAX_SHOWN ? `<span class="missed-more">+ ${missed.length - MAX_SHOWN} more</span>` : ''}</div>
+          ${left.length ? `<button type="button" class="missed-quick" id="missed-quick">↻ A quick round of ${nowRight ? `the ${left.length} left` : left.length === 1 ? 'the one I missed' : `the ${left.length} I missed`} · then back here</button>` : ''}
         </div>` : '';
-    const practiseLabel = missed.length === 1 ? 'the one I missed' : `the ${missed.length} I missed`;
+    const practiseLabel = left.length === 1 ? 'the one I missed' : `the ${left.length} I missed`;
 
     container.dataset.view = 'complete'; syncPinnedChart();
     gameArea.innerHTML = `
@@ -20624,7 +20674,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
         <div class="complete-actions">
           <button type="button" class="submit" id="play-again">↻ Play ${missed.length ? `all ${deck.length} ` : ''}again</button>
-          ${missed.length ? `<button type="button" class="submit secondary" id="practise-missed">↻ Practise ${practiseLabel}</button>` : ''}
+          ${left.length ? `<button type="button" class="submit secondary missed-deck" id="practise-missed"><span class="btn-main">⇄ Make ${practiseLabel} my deck</span><span class="btn-sub">replaces your ${deck.length}</span></button>` : ''}
           <button type="button" class="ghost" id="back-to-setup">${reviewMode ? '← Back to setup' : `← Change ${SUBJECTS[subject].itemWords}`}</button>
         </div>
       </div>
@@ -20633,7 +20683,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     delete container.dataset.round;
     closeRoundMenu();
     refreshDeckSliders();   // the next round's size, on the end card (the round menu is empty now)
-    if (missed.length) document.getElementById('practise-missed').addEventListener('click', () => practiseMissed(missed));
+    if (left.length) {
+      document.getElementById('practise-missed').addEventListener('click', () => practiseMissed(left));
+      document.getElementById('missed-quick').addEventListener('click', () => quickRound(left));
+    }
     document.getElementById('play-again').addEventListener('click', startGame);
     document.getElementById('back-to-setup').addEventListener('click', showSetup);
   }
