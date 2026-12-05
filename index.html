@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tlZE4dcjNj1qd5ob1xlKgVSsziYsGQw2Yj/0zKJx+Rs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-T0bL/CQo4o+1541AB/w5h37kIhRkjyI5HfNKT4+FK7U=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3387,7 +3387,7 @@
   /* ===== The section's heading as the map's column heads (Dec 2026, Nassim chose D2 of the canvas "Il Mazzo — a quieter
      section heading", Pke29ZFqrf31c5aUGgAaBA) =====
      In the setup view the header lines up with the map's rows: the name (24px, Le regole a book beside it) with the
-     Practise switch as words under it (else a short description) | four of the key's samples over the squares, the rest
+     Practise switch as words under it (nothing in a section without one: then the name and the book are one line) | four of the key's samples over the squares, the rest
      behind ⓘ | "known" over the % | the buttons' column. One dark rule under it, then the rows; the persons (infinito
      first) are a slim row under the rule. No "La mappa ·" line, no "Il Mazzo ·" subtitle. Narrow, the samples fold into
      ⓘ key; on a phone, the name on the left and ⓘ key on the right. */
@@ -3397,10 +3397,11 @@
   .container[data-view="setup"] > header .title-block { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 122px; column-gap: 12px; align-items: end; padding: 0 6px 9px 8px; }
   .container[data-view="setup"] > header .title { font-size: 24px; line-height: 1.05; vertical-align: middle; }
   .container[data-view="setup"] > header .subtitle { display: none; }
-  .container[data-view="setup"] .head-sub { display: block; margin-top: 3px; }
+  .container[data-view="setup"] > header .head-name { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
+  .container[data-view="setup"] > header .head-name .rules-btn { margin-left: 0; }
+  .container[data-view="setup"] .head-sub:not([hidden]) { display: block; flex-basis: 100%; margin-top: 3px; }
   .container[data-view="setup"] .head-key:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-bottom: 3px; font: 10px/1.35 'JetBrains Mono', monospace; color: var(--ink-soft); }
   .container[data-view="setup"] .head-known:not([hidden]) { display: block; padding-bottom: 4px; text-align: center; font: 9.5px 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-  .head-desc { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 15.5px; color: var(--ink-soft); }
   .head-switch { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 2px; }
   .head-switch .mode-option { flex: none; padding: 1px 0; border: 0; border-radius: 0; background: none; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 15.5px; letter-spacing: 0; text-transform: lowercase; color: #6f604f; }
   .head-switch .mode-option + .mode-option::before { content: '·'; display: inline-block; margin: 0 8px; color: var(--ink-faded); }
@@ -17454,17 +17455,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // Pke29ZFqrf31c5aUGgAaBA): in the setup view the header is the map's column heads — the name (and Le regole, a book
   // beside it), under it the Practise switch as words (or a short description where there's no switch), the key's
   // four samples over the squares (the rest behind its ⓘ), "known" over the %. No "La mappa ·" line, no "Il Mazzo ·".
-  function sectionDesc(cfg) {
-    const d = (cfg.subtitle || '').replace(/^Il Mazzo · /, '').toLowerCase();
-    const bare = d.replace(/^(il|lo|la|i|gli|le) /, '');
-    return bare === (cfg.title || '').toLowerCase() ? '' : d;   // I Pronomi under Pronomi says nothing new
-  }
   function renderSectionHead(cfg, modeOptions, currentMode) {
     const sub = document.getElementById('head-sub'), key = document.getElementById('head-key'), known = document.getElementById('head-known');
     if (!sub) return;
+    // the Practise switch under the name; a section without one has nothing there (Dec 2026, Nassim: the short
+    // descriptions added nothing), so its name and the book sit on one line
     sub.innerHTML = modeOptions
       ? `<div class="head-switch" id="mode-toggle" role="group" aria-label="Practise">${modeOptions.map(([k, label]) => `<button type="button" class="mode-option${currentMode === k ? ' active' : ''}" data-mode="${k}" aria-pressed="${currentMode === k}">${label}</button>`).join('')}</div>`
-      : `<span class="head-desc">${escapeHTML(sectionDesc(cfg))}</span>`;
+      : '';
+    sub.hidden = !modeOptions;
     const keyed = !!(cfg.map || cfg.racconti);
     key.innerHTML = keyed ? headKeyHTML(subject) : '';
     key.hidden = known.hidden = !keyed;
@@ -19783,7 +19782,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T22:28Z';
+  const BUILD = '2026-12-05T22:44Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

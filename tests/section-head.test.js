@@ -1,6 +1,6 @@
 // The section heading (Dec 2026, D2 of the canvas "Il Mazzo — a quieter section heading"):
 // the section's name with Le regole as a small book beside it; under the name the Practise
-// switch as quiet words, or a short description where a section has none; on map sections
+// switch as quiet words (nothing there in a section without one: the short descriptions went, Dec 2026); on map sections
 // the key's samples over the squares (the rest behind ⓘ) and "known" over the %; the verbs'
 // persons in a slim row under the rule, infinito first, with singular · plural only.
 const { boot, ok, done } = require('./harness');
@@ -11,9 +11,9 @@ const $ = id => d.getElementById(id);
 const sub = () => $('head-sub');
 const goTo = s => d.querySelector(`#subject-toggle [data-subject="${s}"]`).click();
 
-// ---- Sostantivi: no switch, so a short description; the key and "known" ----
-ok($('app-title').textContent === 'Sostantivi' && sub().querySelector('.head-desc').textContent === 'articolo determinativo' && !sub().querySelector('#mode-toggle'),
-   'Sostantivi: the name, then a short description in lower case (no Practise switch)');
+// ---- Sostantivi: no switch, so just the name and the book, on one line; the key and "known" ----
+ok($('app-title').textContent === 'Sostantivi' && sub().hidden && sub().innerHTML === '' && !/articolo determinativo/.test(d.querySelector('header .head-name').textContent.replace($('app-subtitle').textContent, '')),
+   'Sostantivi: just the name — no description under it (no Practise switch)');
 const rules = $('rules-btn');
 ok(rules && !rules.hidden && rules.getAttribute('aria-label') === 'Le regole' && rules.parentElement.classList.contains('head-name') && rules.previousElementSibling === $('app-title') && rules.querySelector('svg'),
    'Le regole is a small book right after the name');
@@ -35,8 +35,8 @@ ok(!d.querySelector('#noun-map .map-eyebrow') && !d.querySelector('#noun-map .sh
 // ---- Presente: the switch is the words under the name; Conjugations opens the persons ----
 goTo('presente');
 const words = () => [...sub().querySelectorAll('#mode-toggle .mode-option')];
-ok(words().map(b => b.textContent).join() === 'Infinitives only,Conjugations' && !sub().querySelector('.head-desc') && !d.querySelector('.section-tools #mode-toggle'),
-   'Presente: the Practise switch sits under the name, in place of the description');
+ok(words().map(b => b.textContent).join() === 'Infinitives only,Conjugations' && !sub().hidden && !d.querySelector('.section-tools #mode-toggle'),
+   'Presente: the Practise switch sits under the name');
 ok(words().filter(b => b.classList.contains('active')).length === 1 && words().every(b => b.getAttribute('aria-pressed') === String(b.classList.contains('active'))),
    'one word chosen, and it says so to screen readers');
 words().find(b => b.dataset.mode === 'infinitives').click();
@@ -57,13 +57,13 @@ ok(!$('head-key').hidden && !$('head-known').hidden, 'Presente has a map, so the
 
 // ---- Possessivi and Pronomi: their switches take the description's place ----
 goTo('possessives');
-ok(sub().querySelector('#mode-toggle') && !sub().querySelector('.head-desc'), 'Possessivi: its singular/plural switch under the name');
+ok(sub().querySelector('#mode-toggle') && !sub().hidden, 'Possessivi: its singular/plural switch under the name');
 goTo('pronomi');
 ok(words().map(b => b.textContent).join() === "Dall'inglese,Al posto del nome", "Pronomi: Dall'inglese · Al posto del nome under the name");
 
-// ---- Frasi, a section without a map: no key, its description stays ----
+// ---- Frasi, a section without a map or a switch: just the name and the book ----
 goTo('phrases');
-ok($('head-key').hidden && $('head-known').hidden && $('head-key').innerHTML === '' && sub().querySelector('.head-desc'), 'Frasi (no map): no key, no "known" — just the name and its description');
+ok($('head-key').hidden && $('head-known').hidden && $('head-key').innerHTML === '' && sub().hidden && sub().innerHTML === '', 'Frasi (no map, no switch): no key, no "known", nothing under the name');
 
 // ---- Racconti: the key, no book ----
 d.querySelector('#subject-toggle [data-go="racconti"]').click();
