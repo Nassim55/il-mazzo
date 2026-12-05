@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sMfZB77iyrbelsFmHaRE9T77rsv00GjpEubVoHgnVcU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0XCX2nrvbVX/QY9FxKXaRv6TAjozkfhyRz5vytEPC84=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3226,7 +3226,7 @@
       position: fixed; z-index: 10; width: 360px; margin: 0; box-sizing: border-box;
       top: calc(var(--band-h, 0px) + 20px);
       right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 1180px) / 2));
-      max-height: calc(100vh - var(--band-h, 0px) - var(--dock-h, 0px) - 40px);
+      max-height: calc(100vh - var(--band-h, 0px) - var(--dock-reach, var(--dock-h, 0px)) - 40px);   /* stops short of the cards rising under it */
       overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     }
   }
@@ -3251,6 +3251,16 @@
     .container[data-view="setup"] #table .hand-side > .submit { min-height: 42px; }
     #table .hand-big { font-size: 19px; }
     #table .dir-chip { min-height: 28px; padding: 0 10px; font-size: 10px; }
+  }
+  /* ===== Your cards on the right (Dec 2026, Nassim: the empty room under the panel is the place for them) =====
+     From 900px the count, the direction and Start sit at the dock's left and the fan at its right, in the panel's
+     column (360px, its right edge the panel's), so the cards rise into the room under the panel, not over the map.
+     The panel and the side column stop short of them (--dock-reach, set by syncDockRoom). */
+  @media (min-width: 900px) {
+    .container[data-view="setup"] #table .hand { padding-right: 0; }
+    .container[data-view="setup"] #table .hand-side { order: -1; }
+    .container[data-view="setup"] #table .hand-fan { flex: 0 1 360px; margin-left: auto; padding: 0 16px 0 14px; }
+    .container[data-view="setup"] #table .hand-side > .passive-msg:not(:empty) { right: auto; left: 30px; }   /* not over the cards */
   }
 </style>
 </head>
@@ -18221,8 +18231,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function fitSidebar() {
     const side = document.querySelector('.setup-side');
     if (!side) return;
-    const top = 20 + bandCover();   // clear of the heading above and the hand's dock below (Dec 2026)
-    side.style.top = `${Math.min(top, window.innerHeight - dockCover() - side.offsetHeight - 20)}px`;
+    const top = 20 + bandCover();   // clear of the heading above and the hand's dock and cards below (Dec 2026)
+    side.style.top = `${Math.min(top, window.innerHeight - dockReach() - side.offsetHeight - 20)}px`;
   }
   window.addEventListener('resize', fitSidebar);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSidebar);
@@ -19397,7 +19407,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T19:53Z';
+  const BUILD = '2026-12-05T20:16Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -19682,12 +19692,21 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function bandCover() { return coverOf(document.getElementById('setup-top'), 'sticky'); }
   function dockCover() { return coverOf(document.getElementById('table'), 'fixed'); }
+  // How far up from the window's foot the dock and the cards rising out of it reach (tilts included): from 900px the
+  // cards sit on the right, under the panel and the side column, which stop short of them (Dec 2026).
+  function dockReach() {
+    const cover = dockCover();
+    if (!cover) return 0;
+    const tops = [...document.querySelectorAll('#hand-fan > *')].map(c => c.getBoundingClientRect()).filter(b => b.height).map(b => b.top);   // not a hidden + Add
+    return Math.ceil(window.innerHeight - Math.min(window.innerHeight - cover, ...tops));
+  }
   function syncDockRoom() {
     const root = document.documentElement.style;
     root.setProperty('--band-h', `${bandCover()}px`);
     root.setProperty('--dock-h', `${dockCover()}px`);
     const fan = document.getElementById('hand-fan');
     if (fan) fitHandFan(fan);   // the count beside it may have grown: the cards share what room is left
+    root.setProperty('--dock-reach', `${dockReach()}px`);
     if (typeof ResizeObserver !== 'function') return;
     const w = syncDockRoom.w || (syncDockRoom.w = { ro: new ResizeObserver(() => { syncDockRoom(); mapPanelFollow(); fitSidebar(); }), band: null, table: null });
     const band = document.getElementById('setup-top'), table = document.getElementById('table');

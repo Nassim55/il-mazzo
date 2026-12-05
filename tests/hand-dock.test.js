@@ -57,8 +57,13 @@ ok(chip.textContent === 'EN → IT' && !ev('spassoOn()') && ev('direction') === 
 const wide = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).filter(r => r.media && /min-width: 900px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
 const rule = sel => wide.find(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
 const pr = rule('.container[data-view="setup"] #map-panel');
-ok(pr && pr.style.position === 'fixed' && /--band-h/.test(pr.style.top) && /--dock-h/.test(pr.style.getPropertyValue('max-height')) && pr.style.getPropertyValue('overflow-y') === 'auto',
-   'a wide screen: the panel is fixed under the heading, no taller than the room above the dock, and scrolls inside itself');
+ok(pr && pr.style.position === 'fixed' && /--band-h/.test(pr.style.top) && /--dock-reach/.test(pr.style.getPropertyValue('max-height')) && pr.style.getPropertyValue('overflow-y') === 'auto',
+   'a wide screen: the panel is fixed under the heading, stops short of the dock and its cards, and scrolls inside itself');
+// The cards on the right (Dec 2026): the fan sits in the panel's column, the count, direction and Start before it
+const fanR = rule('.container[data-view="setup"] #table .hand-fan'), sideR = rule('.container[data-view="setup"] #table .hand-side');
+ok(fanR && /360px/.test(fanR.style.flex) && fanR.style.getPropertyValue('margin-left') === 'auto' && sideR && sideR.style.order === '-1',
+   'a wide screen: the cards sit at the dock\'s right, under the panel; the count, direction and Start at its left');
+ok(ev('dockReach()') === 0 && d.documentElement.style.getPropertyValue('--dock-reach') === '0px', 'jsdom: no layout, so the cards reach nothing');
 ok(rule('.container[data-view="setup"] .map-layout:has(> #map-panel)') && wide.some(r => /:has\(#map-panel\) #game-area/.test(r.selectorText || '') && r.style.getPropertyValue('margin-right') === '382px'),
    'the page beside it is one column, clear of it');
 // Its own scroll survives a redraw of the same topic; another topic starts at its top
