@@ -15,6 +15,21 @@ ok(panel().querySelector('.prog-tiles + .prog-split') && panel().querySelector('
    'the known / learning / not tried bar sits right under the numbers it pictures, with its key');
 ok(Object.keys(hist()).length === 1 && hist()[t].k === 0 && /Your daily history starts/.test(panel().textContent), 'a first visit starts the history, today');
 
+// ---- The bar's key (Dec 2026): one item a line; known split into well known (Ripasso waits 8+ days) and newly known ----
+{
+  const ks = B.ev('NOUN_FREQUENCY_ORDER.slice(0, 9)'), st = {}, srs = {};
+  ks.forEach((k, i) => { st[k] = { seen: 10, wrong: 0 }; srs[k] = { b: i < 5 ? 5 : 3, d: t + 3, l: t - 1, rl: t - 1, rd: 4, h: '1111111111' }; });   // 5 at a 16-day gap, 3 at 4 days
+  st[ks[8]] = { seen: 3, wrong: 2 }; srs[ks[8]] = { b: 1, d: t + 1, l: t - 1, rl: t - 1, rd: 1, h: '010' };   // one still learning
+  const K = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs) });
+  const key = K.d.getElementById('map-panel').querySelector('.prog-split + .prog-split-key');
+  const lines = key ? [...key.children].map(li => `${li.querySelector('span').textContent} ${li.querySelector('b').textContent}`) : [];
+  const total = K.ev('SUBJECTS.nouns.items.length');
+  ok(key && key.tagName === 'UL' && lines.join(' | ') === `well known 5 | newly known 3 | learning 1 | not tried ${total - 9}`, `the key, a line each: ${lines.join(' | ')}`);
+  ok(/8\+ days/.test(key.children[0].title) && /within a week/.test(key.children[1].title) && key.children[1].querySelector('i.s-k2'),
+     'well known and newly known say what they mean on hover; newly known has the light green swatch');
+  ok(/5 well known, 3 newly known, 1 learning/.test(K.d.querySelector('#map-panel .prog-split').getAttribute('aria-label')), 'the bar\'s label names both greens');
+}
+
 // ---- Every answer goes into the day ----
 B.ev("selectedNouns = new Set(['pane', 'vino']); updateReadout();");
 B.d.getElementById('start-btn').click();
