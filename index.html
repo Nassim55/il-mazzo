@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-znoENY4b+EF1rOvphR/E+ITmDbASqQzkT9BlUq8qUWM=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+jdW1sMux1j75gKKHaV/5c/wViS2ozU4VonRjN86tGM=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2643,11 +2643,7 @@
 
   .feedback-body .fb-parts { justify-content: center; margin: 10px 0 2px; }
   .feedback-body .fb-parts, .feedback-body .fb-parts * { text-transform: none; letter-spacing: normal; }   /* the parts in their own lettering, not the feedback label's */
-  @media (max-width: 600px) {   /* a section's Practise switch shares the width on a phone (Numeri's has three) */
-    .setup-options .opt { flex-wrap: wrap; }
-    #mode-toggle { display: flex; flex: 1 1 100%; }
-    #mode-toggle .mode-option { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
-  }
+  @media (max-width: 600px) { .setup-options .opt { flex-wrap: wrap; } }
 
   /* A map's group subheadings (Nov 2026: Possessivi's Di chi? and Casi speciali) */
   .map-group { display: flex; align-items: baseline; gap: 10px; padding: 18px 4px 8px; }
@@ -2667,12 +2663,12 @@
 
   /* Le regole (Nov 2026): the section's chart, from a button by its title */
   .title-block .title { display: inline-block; vertical-align: middle; }
-  .rules-btn { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; height: 38px; margin-left: 16px; padding: 0 16px; border: 1px solid var(--line); border-radius: 19px;
-    background: transparent; color: var(--ink); font: 12px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+  .rules-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: 4px; width: 30px; height: 30px; margin-left: 8px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%;
+    background: transparent; color: var(--ink); cursor: pointer; }   /* Le regole (Dec 2026): a book by the section's name; its title and label say what it is */
   .rules-btn:hover { border-color: var(--ink); }
   .rules-btn[hidden], .container:not([data-view="setup"]) .rules-btn { display: none; }
   .chart-overlay.from-setup .chart-pin { display: none; }
-  @media (max-width: 600px) { .rules-btn { height: 36px; margin-left: 10px; padding: 0 12px; font-size: 11px; } }
+  @media (max-width: 600px) { .rules-btn { width: 36px; height: 36px; vertical-align: 2px; } }
 
   /* The hand (Nov 2026): a card hovered or focused comes to the top; the fan stays inside its sheet and clear of the + Add slot */
   .hand-card { z-index: var(--z, auto); }
@@ -3386,6 +3382,68 @@
   @media (max-width: 600px) {   /* a phone: the dock runs edge to edge (the tray follows its smaller cards) */
     .container[data-view="setup"] #table::after { left: 0; right: 0; border-left: 0; border-right: 0; border-radius: 16px 16px 0 0; }
   }
+
+  /* ===== The section's heading as the map's column heads (Dec 2026, Nassim chose D2 of the canvas "Il Mazzo — a quieter
+     section heading", Pke29ZFqrf31c5aUGgAaBA) =====
+     In the setup view the header lines up with the map's rows: the name (24px, Le regole a book beside it) with the
+     Practise switch as words under it (else a short description) | four of the key's samples over the squares, the rest
+     behind ⓘ | "known" over the % | the buttons' column. One dark rule under it, then the rows; the persons (infinito
+     first) are a slim row under the rule. No "La mappa ·" line, no "Il Mazzo ·" subtitle. Narrow, the samples fold into
+     ⓘ key; on a phone, the name on the left and ⓘ key on the right. */
+  .head-sub, .head-key, .head-known { display: none; }
+  .container[data-view="setup"] > header { display: block; margin-bottom: 18px; padding-bottom: 0; }
+  .container[data-view="setup"][data-map="1"] > header, .container[data-view="setup"]:has(.rc-home) > header { margin-bottom: 0; }
+  .container[data-view="setup"] > header .title-block { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 122px; column-gap: 12px; align-items: end; padding: 0 6px 9px 8px; }
+  .container[data-view="setup"] > header .title { font-size: 24px; line-height: 1.05; vertical-align: middle; }
+  .container[data-view="setup"] > header .subtitle { display: none; }
+  .container[data-view="setup"] .head-sub { display: block; margin-top: 3px; }
+  .container[data-view="setup"] .head-key:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-bottom: 3px; font: 10px/1.35 'JetBrains Mono', monospace; color: var(--ink-soft); }
+  .container[data-view="setup"] .head-known:not([hidden]) { display: block; padding-bottom: 4px; text-align: center; font: 9.5px 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+  .head-desc { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 15.5px; color: var(--ink-soft); }
+  .head-switch { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 2px; }
+  .head-switch .mode-option { flex: none; padding: 1px 0; border: 0; border-radius: 0; background: none; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 15.5px; letter-spacing: 0; text-transform: lowercase; color: #6f604f; }
+  .head-switch .mode-option + .mode-option::before { content: '·'; display: inline-block; margin: 0 8px; color: var(--ink-faded); }
+  .head-switch .mode-option:hover { color: var(--ink); }
+  .head-switch .mode-option.active, .head-switch .mode-option.active:hover { background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--terracotta); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .head-switch .mode-option:focus-visible, .head-persons button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .head-key .hk-samples { display: contents; }
+  .head-key .hk { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .head-key .hk-bar { display: inline-block; width: 40px; height: 8px; border-radius: 4px; }
+  .head-more { position: relative; }
+  .head-more > summary { display: inline-flex; align-items: center; gap: 5px; padding: 2px; border-radius: 4px; list-style: none; cursor: pointer; color: var(--ink); }
+  .head-more > summary::-webkit-details-marker { display: none; }
+  .head-more[open] > summary { color: var(--terracotta); }
+  .head-more .hk-word { display: none; }
+  .head-more-panel { position: absolute; z-index: 40; top: calc(100% + 8px); right: -8px; width: max-content; max-width: min(340px, 86vw); padding: 14px 16px; box-sizing: border-box;
+    background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.15); border-radius: 8px; box-shadow: 0 14px 30px -14px rgba(28, 22, 17, 0.45); white-space: normal; }
+  .head-more-panel .map-key { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+  .head-more-panel .map-key .mk { margin-left: 0; }
+  .head-more-panel .mk-scale { display: inline-flex; align-items: center; gap: 8px; }
+  .head-more-panel .shade-key-bar { width: 72px; }
+  .head-more-panel .map-how { display: block; margin: 4px 0 0; }
+  .head-more-panel .map-how p { max-width: none; }
+  .container[data-view="setup"] .section-tools { margin: 0; }
+  .head-persons:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; width: 100%; max-width: none; margin: 0; padding: 9px 6px 9px 8px; box-sizing: border-box; border-bottom: 1px solid rgba(28, 22, 17, 0.1); }
+  .head-persons .person-chip, .head-persons .inf-word { padding: 0 1px 1px; border: 0; border-radius: 0; background: none; cursor: pointer;
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 17px; line-height: 1.15; color: var(--ink-faded); text-decoration: line-through; text-decoration-color: rgba(28, 22, 17, 0.35); }
+  .head-persons .person-chip:hover, .head-persons .inf-word:hover { border: 0; color: var(--ink-soft); }
+  .head-persons .person-chip.active, .head-persons .inf-word.active { background: none; border: 0; color: var(--ink); text-decoration: none; }
+  .head-persons .head-vr { align-self: center; width: 1px; height: 16px; background: rgba(28, 22, 17, 0.2); }
+  .head-persons .person-quick { display: inline-flex; gap: 10px; font-size: 10.5px; }
+  .head-persons .person-quick .ghost { font: 10.5px 'JetBrains Mono', monospace; text-underline-offset: 3px; }
+  .head-persons .person-hint { min-height: 0; margin: 0; font-size: 12px; text-align: left; }
+  .head-persons .person-hint:empty { display: none; }
+  .container[data-view="setup"] .noun-map { margin-top: 0; padding-top: 0; border-top: 0; }
+  .container[data-view="setup"] .noun-map .map-rows, .container[data-view="setup"] .rc-home .map-rows { border-top: 0; }
+  @media (max-width: 730px), (min-width: 900px) and (max-width: 1112px) {   /* a narrow column: the samples fold into ⓘ key */
+    .head-key .hk-samples { display: none; }
+    .head-more .hk-word { display: inline; }
+  }
+  @media (max-width: 600px) {
+    .container[data-view="setup"] > header .title-block { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 0 4px 8px; }
+    .container[data-view="setup"] .head-known:not([hidden]) { display: none; }
+    .head-persons:not([hidden]) { gap: 6px 12px; padding: 8px 4px; }
+  }
 </style>
 </head>
 <body>
@@ -3393,8 +3451,13 @@
     <div class="setup-top" id="setup-top"></div>
     <header>
       <div class="title-block">
-        <h1 class="title" id="app-title">Sostantivi</h1><button type="button" class="rules-btn" id="rules-btn" aria-haspopup="dialog" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>Le regole</span></button>
-        <div class="subtitle" id="app-subtitle">Il Mazzo · Articolo Determinativo</div>
+        <div class="head-name">
+          <h1 class="title" id="app-title">Sostantivi</h1><button type="button" class="rules-btn" id="rules-btn" aria-haspopup="dialog" aria-label="Le regole" title="Le regole" hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6v13"/></svg></button>
+          <div class="subtitle" id="app-subtitle">Il Mazzo · Articolo Determinativo</div>
+          <div class="head-sub" id="head-sub"></div>
+        </div>
+        <div class="head-key" id="head-key" hidden></div>
+        <div class="head-known" id="head-known" aria-hidden="true" hidden>known</div>
       </div>
       <div class="stats">
         <div class="stat">
@@ -12547,16 +12610,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const rows = RACCONTI.map(s => ({ s, x: mapTopic(raccontoTheme(s.id), byKey, srs, st, back, 'racconti') })), cur = rows.find(r => r.s.id === shown);
     gameArea.innerHTML = `
       <div class="rc-home">
-        <div class="map-eyebrow-row"><div class="theme-eyebrow map-eyebrow">Le storie · ${DIR_LABELS[direction].long}</div></div>
-        <div class="shade-key map-key">
-          <span class="shade-key-end">rarely wrong</span>
-          <span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span>
-          <span class="shade-key-end">often wrong</span>
-          <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
-          <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
-          <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
-          ${mapKeyMoreHTML('racconti')}
-        </div>
+        <p class="vh map-dir">Le storie · ${DIR_LABELS[direction].long}</p>
         <div class="map-layout">
           <div class="map-rows">${rows.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')}</div>
           <aside class="endings map-panel rc-panel" id="map-panel" data-panel-of="${cur ? escapeHTML(cur.s.id) : ''}" aria-label="${cur ? escapeHTML(cur.s.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur.s, cur.x) : ''}</aside>
@@ -15919,7 +15973,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function renderPersonPicker() {
     const on = activePersons();
     const infFirst = document.getElementById('inf-first');
-    if (infFirst) infFirst.addEventListener('change', () => saveInfinitiveFirst(infFirst.checked));
+    if (infFirst) { const v = infinitiveFirst(); infFirst.classList.toggle('active', v); infFirst.setAttribute('aria-pressed', String(v)); }
     document.querySelectorAll('#person-picker .person-chip').forEach(b => {
       const active = on.includes(b.dataset.person);
       b.classList.toggle('active', active);
@@ -15935,6 +15989,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!picker) return;
     renderPersonPicker();
     picker.addEventListener('click', e => {
+      if (e.target.closest('#inf-first')) { saveInfinitiveFirst(!infinitiveFirst()); renderPersonPicker(); return; }   // infinito: one more word on the line (Dec 2026)
       const chip = e.target.closest('.person-chip'), set = e.target.closest('[data-set]');
       const hint = document.getElementById('person-hint');
       let next;
@@ -16350,7 +16405,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       direction = dir;   // one direction for the whole hand: every section follows
       Object.values(subjectState).forEach(st => { st.direction = direction; });
       document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.direction === direction));
-      if (SUBJECTS[subject].numeri || SUBJECTS[subject].pronomi) document.querySelectorAll('#mode-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.mode === direction));
+      if (SUBJECTS[subject].numeri || SUBJECTS[subject].pronomi) document.querySelectorAll('#mode-toggle .mode-option').forEach(b => { b.classList.toggle('active', b.dataset.mode === direction); b.setAttribute('aria-pressed', String(b.dataset.mode === direction)); });
       stats = loadStats();   // each direction keeps its own progress
       if (document.getElementById('setup-meta')) renderSetupMeta();
       updateReadout();
@@ -16913,6 +16968,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const CHART_TITLES = { plurale: 'Il plurale', presente: 'Il presente', participi: 'Il participio', numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
   // The chart for the card on screen (in Ripasso, the card's own section)
   document.getElementById('rules-btn').addEventListener('click', openRules);
+  // The heading's ⓘ (the whole key): a click anywhere else or Escape folds it away again
+  document.addEventListener('click', e => {
+    const more = document.querySelector('#head-key .head-more[open]');
+    if (more && !more.contains(e.target)) more.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    const more = e.key === 'Escape' && document.querySelector('#head-key .head-more[open]');
+    if (more) { more.open = false; more.querySelector('summary').focus(); }
+  });
   function chartKey() {
     const cfg = SUBJECTS[subject];
     let k = cfg && cfg.panel;
@@ -17371,6 +17435,35 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (setupRedrawWaiting && !setupMenuOpen()) { setupRedrawWaiting = false; redrawSetup(); }
     }, 0);
   }
+  // The section's heading (Dec 2026, Nassim chose D2 of the canvas "Il Mazzo — a quieter section heading",
+  // Pke29ZFqrf31c5aUGgAaBA): in the setup view the header is the map's column heads — the name (and Le regole, a book
+  // beside it), under it the Practise switch as words (or a short description where there's no switch), the key's
+  // four samples over the squares (the rest behind its ⓘ), "known" over the %. No "La mappa ·" line, no "Il Mazzo ·".
+  function sectionDesc(cfg) {
+    const d = (cfg.subtitle || '').replace(/^Il Mazzo · /, '').toLowerCase();
+    const bare = d.replace(/^(il|lo|la|i|gli|le) /, '');
+    return bare === (cfg.title || '').toLowerCase() ? '' : d;   // I Pronomi under Pronomi says nothing new
+  }
+  function renderSectionHead(cfg, modeOptions, currentMode) {
+    const sub = document.getElementById('head-sub'), key = document.getElementById('head-key'), known = document.getElementById('head-known');
+    if (!sub) return;
+    sub.innerHTML = modeOptions
+      ? `<div class="head-switch" id="mode-toggle" role="group" aria-label="Practise">${modeOptions.map(([k, label]) => `<button type="button" class="mode-option${currentMode === k ? ' active' : ''}" data-mode="${k}" aria-pressed="${currentMode === k}">${label}</button>`).join('')}</div>`
+      : `<span class="head-desc">${escapeHTML(sectionDesc(cfg))}</span>`;
+    const keyed = !!(cfg.map || cfg.racconti);
+    key.innerHTML = keyed ? headKeyHTML(subject) : '';
+    key.hidden = known.hidden = !keyed;
+  }
+  function headKeyHTML(s) {
+    return `<span class="hk-samples">`
+      + `<span class="hk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>`
+      + `<span class="hk"><i class="mk-cell mk-new"></i>not tried</span>`
+      + `<span class="hk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in deck</span>`
+      + `<span class="hk">few <span class="hk-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span> many mistakes</span>`
+      + `</span><details class="head-more"><summary title="The whole key, and how it's scored" aria-label="The whole key, and how it's scored">`
+      + `<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="hk-word">key</span></summary>`
+      + `<div class="head-more-panel">${mapFullKeyHTML(s)}</div></details>`;
+  }
   function showSetup() {
     setupDraws++;
     closeRoundMenu();
@@ -17414,6 +17507,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       : cfg.numberSwitch ? [['sg', 'Singolare'], ['both', 'Singolare e plurale']] : null;
     if (cfg.numberSwitch && !activeNumbers().includes('sg')) saveNumbers(['sg', 'pl']);   // the old toggle's plural-only: both, now
     const currentMode = isVerbs ? verbMode : cfg.participi ? ppMode : cfg.numeri || cfg.pronomi ? direction : cfg.numberSwitch ? (activeNumbers().includes('pl') ? 'both' : 'sg') : adjMode;
+    renderSectionHead(cfg, modeOptions, currentMode);   // the heading as the map's column heads (Dec 2026, D2)
     const fam = familyOf(subject) || FAMILIES[0];
     document.getElementById('setup-top').innerHTML = `
       <div class="setup-top-inner">
@@ -17474,19 +17568,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     gameArea.innerHTML = `
       <div class="section-tools">
-        ${modeOptions ? `<div class="setup-options">${modeOptions ? `<div class="opt"><span class="opt-label">Practise</span><div class="mode-toggle" id="mode-toggle">${modeOptions.map(([key, label]) => `<button type="button" class="mode-option${currentMode === key ? ' active' : ''}" data-mode="${key}">${label}</button>`).join('')}</div></div>` : ''}</div>` : ''}
-      ${isVerbs || cfg.participi ? `<div class="more-block verbs-block">
-      <div class="person-picker" id="person-picker"${(isVerbs ? verbMode === 'conjugations' : ppMode === 'coniugazioni') ? '' : ' hidden'}>
-        <div class="mode-label person-label">Persons
-          <span class="person-quick">${Object.entries({ all: 'all', sing: 'singular', plur: 'plural' }).map(([k, l]) => `<button type="button" class="ghost" data-set="${k}">${l}</button>`).join('<span class="meta-sep">·</span>')}</span>
-        </div>
-        <div class="person-chips" role="group" aria-label="Which persons to practise">
-          ${personOrder.map(p => `<button type="button" class="person-chip" data-person="${p}">${personLabel[p]}</button>`).join('')}
-        </div>
-        <p class="person-hint" id="person-hint" aria-live="polite"></p>
-        ${!isVerbs ? '' : `<label class="inf-first"><input type="checkbox" id="inf-first"${infinitiveFirst() ? ' checked' : ''}> <span class="inf-first-label">Prima l'infinito</span>
-          <span class="inf-first-sub">each verb's infinitive first (not scored), then kept above its forms</span></label>`}
-      </div></div>` : ''}
+      ${isVerbs || cfg.participi ? `<div class="person-picker head-persons" id="person-picker" role="group" aria-label="What to practise of each verb"${(isVerbs ? verbMode === 'conjugations' : ppMode === 'coniugazioni') ? '' : ' hidden'}>
+        ${isVerbs ? `<button type="button" class="inf-word" id="inf-first" aria-pressed="${infinitiveFirst()}" title="Prima l'infinito: each verb's infinitive first (not scored), then kept above its forms">infinito</button>` : ''}
+        ${personOrder.map(p => `<button type="button" class="person-chip" data-person="${p}">${personLabel[p]}</button>`).join('')}
+        <span class="head-vr" aria-hidden="true"></span>
+        <span class="person-quick">${Object.entries({ sing: 'singular', plur: 'plural' }).map(([k, l]) => `<button type="button" class="ghost" data-set="${k}">${l}</button>`).join('')}</span>
+        <span class="person-hint" id="person-hint" aria-live="polite"></span>
+      </div>` : ''}
       </div>
       <div class="setup-body">
       <div class="setup-main">
@@ -17536,19 +17624,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
     // ===== Verbs: practice mode and direction (as in the verb game's setup) =====
     if (modeOptions) {
-      gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(btn => {
+      const modeBtns = () => document.querySelectorAll('#mode-toggle .mode-option');
+      const markMode = m => modeBtns().forEach(b => { b.classList.toggle('active', b.dataset.mode === m); b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+      modeBtns().forEach(btn => {
         btn.addEventListener('click', () => {
           if (cfg.numeri || cfg.pronomi) { numeriSetMode(btn.dataset.mode); return; }
           if (cfg.numberSwitch) {   // Possessivi: one card a phrase, or each with its plural straight after
             saveNumbers(btn.dataset.mode === 'both' ? ['sg', 'pl'] : ['sg']);
-            gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.mode === btn.dataset.mode));
+            markMode(btn.dataset.mode);
             updateReadout();
             return;
           }
           if (isVerbs) verbMode = btn.dataset.mode; else if (cfg.participi) ppMode = btn.dataset.mode; else adjMode = btn.dataset.mode;
-          gameArea.querySelectorAll('#mode-toggle .mode-option').forEach(b => {
-            b.classList.toggle('active', b.dataset.mode === btn.dataset.mode);
-          });
+          markMode(btn.dataset.mode);
           const picker = document.getElementById('person-picker');
           if (picker) picker.hidden = cfg.participi ? ppMode !== 'coniugazioni' : verbMode !== 'conjugations';
           updateReadout();
@@ -18264,6 +18352,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (tip) tip.hidden = true;
     if (cross) cross.setAttribute('visibility', 'hidden');
   }
+  // The whole key (and How it's scored): behind the heading's ⓘ since Dec 2026 (renderSectionHead); four of its samples show in the heading
+  function mapFullKeyHTML(s) {
+    if (s === 'racconti') return `
+      <div class="shade-key map-key">
+        <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span><span class="shade-key-end">often wrong</span></span>
+        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
+        <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
+        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
+        ${mapKeyMoreHTML('racconti')}
+      </div>`;
+    return `
+      <div class="shade-key map-key">
+        <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span><span class="shade-key-end">often wrong</span></span>
+        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
+        <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
+        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
+        <span class="mk"><span class="mk-fade"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 0.5).c}; --dot: ${mapFadeColors(0, 5, 0.5).dot}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 1).c}; --dot: ${mapFadeColors(0, 5, 1).dot}"></i></span>fresh → 3 weeks unpractised</span>
+        ${mapKeyMoreHTML(s)}
+        <details class="map-how"><summary>How it's scored</summary>
+          ${mapHowHTML(s)}
+        </details>
+      </div>`;
+  }
   function nounMapInner() {
     { const mp = mapPrefs(); if (mp.hidden || mp.sortBy !== 'known') saveMapPrefs(Object.assign({}, mp, { hidden: false, sortBy: 'known' })); }   // most known first, always shown (Nov 2026)
     const p = mapPrefs(), dir = DIR_LABELS[direction].long;
@@ -18292,23 +18403,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>`;
     };
     return `
-      <div class="map-eyebrow-row">
-        <div class="theme-eyebrow map-eyebrow">La mappa · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</div>
-        
-      </div>
-      <div class="shade-key map-key">
-        <span class="shade-key-end">rarely wrong</span>
-        <span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span>
-        <span class="shade-key-end">often wrong</span>
-        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
-        <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
-        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
-        <span class="mk"><span class="mk-fade"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 0.5).c}; --dot: ${mapFadeColors(0, 5, 0.5).dot}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 1).c}; --dot: ${mapFadeColors(0, 5, 1).dot}"></i></span>fresh → 3 weeks unpractised</span>
-        ${mapKeyMoreHTML(subject)}
-        <details class="map-how"><summary>How it's scored</summary>
-          ${mapHowHTML(subject)}
-        </details>
-      </div>
+      <p class="vh map-dir">La mappa · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</p>
       <div class="map-layout">
         <div class="map-rows">${cfg.themeGroups   // Possessivi (Nov 2026): Di chi? then Casi speciali, in teaching order — mio before loro
           ? cfg.themeGroups.map(([g, label, en]) => `<div class="map-group" data-group="${g}" data-label="${escapeHTML(label)}"><span class="map-group-name">${label}</span><span class="map-group-en">${en}</span></div>`
@@ -19671,7 +19766,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T22:09Z';
+  const BUILD = '2026-12-05T22:18Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -21134,7 +21229,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     direction = dir;
     Object.values(subjectState).forEach(st => { st.direction = direction; });
     document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.direction === direction));
-    document.querySelectorAll('#mode-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.mode === direction));
+    document.querySelectorAll('#mode-toggle .mode-option').forEach(b => { b.classList.toggle('active', b.dataset.mode === direction); b.setAttribute('aria-pressed', String(b.dataset.mode === direction)); });
     stats = loadStats();
     if (document.getElementById('setup-meta')) renderSetupMeta();
     updateReadout();

@@ -1,0 +1,73 @@
+// The section heading (Dec 2026, D2 of the canvas "Il Mazzo — a quieter section heading"):
+// the section's name with Le regole as a small book beside it; under the name the Practise
+// switch as quiet words, or a short description where a section has none; on map sections
+// the key's samples over the squares (the rest behind ⓘ) and "known" over the %; the verbs'
+// persons in a slim row under the rule, infinito first, with singular · plural only.
+const { boot, ok, done } = require('./harness');
+
+const B = boot({ 'flipcards-subject': 'nouns' });
+const { d, ev } = B;
+const $ = id => d.getElementById(id);
+const sub = () => $('head-sub');
+const goTo = s => d.querySelector(`#subject-toggle [data-subject="${s}"]`).click();
+
+// ---- Sostantivi: no switch, so a short description; the key and "known" ----
+ok($('app-title').textContent === 'Sostantivi' && sub().querySelector('.head-desc').textContent === 'articolo determinativo' && !sub().querySelector('#mode-toggle'),
+   'Sostantivi: the name, then a short description in lower case (no Practise switch)');
+const rules = $('rules-btn');
+ok(rules && !rules.hidden && rules.getAttribute('aria-label') === 'Le regole' && rules.parentElement.classList.contains('head-name') && rules.previousElementSibling === $('app-title') && rules.querySelector('svg'),
+   'Le regole is a small book right after the name');
+ok(!$('head-key').hidden && !$('head-known').hidden && $('head-known').textContent === 'known'
+   && [...$('head-key').querySelectorAll('.hk-samples .hk')].length === 4 && /not tried/.test($('head-key').textContent) && /in deck/.test($('head-key').textContent),
+   'the key\'s four samples over the squares, "known" over the %');
+const more = $('head-key').querySelector('details.head-more');
+ok(more && !more.open && more.querySelector('summary').getAttribute('aria-label') === "The whole key, and how it's scored" && more.querySelector('.head-more-panel .shade-key') && more.querySelector('details.map-how'),
+   'the rest of the key and How it\'s scored wait behind ⓘ');
+more.open = true;
+d.body.click();
+ok(!more.open, 'a click elsewhere closes it');
+more.open = true;
+d.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+ok(!more.open, '…and so does Escape');
+ok(!d.querySelector('#noun-map .map-eyebrow') && !d.querySelector('#noun-map .shade-key') && d.querySelector('#noun-map .map-dir.vh'),
+   'the map no longer repeats its own heading or key (the direction stays, for screen readers)');
+
+// ---- Presente: the switch is the words under the name; Conjugations opens the persons ----
+goTo('presente');
+const words = () => [...sub().querySelectorAll('#mode-toggle .mode-option')];
+ok(words().map(b => b.textContent).join() === 'Infinitives only,Conjugations' && !sub().querySelector('.head-desc') && !d.querySelector('.section-tools #mode-toggle'),
+   'Presente: the Practise switch sits under the name, in place of the description');
+ok(words().filter(b => b.classList.contains('active')).length === 1 && words().every(b => b.getAttribute('aria-pressed') === String(b.classList.contains('active'))),
+   'one word chosen, and it says so to screen readers');
+words().find(b => b.dataset.mode === 'infinitives').click();
+ok(ev('verbMode') === 'infinitives' && $('person-picker').hidden && words().find(b => b.dataset.mode === 'infinitives').getAttribute('aria-pressed') === 'true',
+   'Infinitives only: the persons row is hidden');
+words().find(b => b.dataset.mode === 'conjugations').click();
+const row = $('person-picker');
+ok(ev('verbMode') === 'conjugations' && !row.hidden && row.classList.contains('head-persons'), 'Conjugations: the persons row opens');
+ok([...row.querySelectorAll('button')].map(b => b.textContent).join() === 'infinito,io,tu,lui / lei,noi,voi,loro,singular,plural',
+   'the row: infinito first, the six persons, then singular · plural — no "all", no tick box');
+ok(!row.querySelector('input[type="checkbox"]') && row.querySelector('.head-vr'), 'infinito is a word like the persons; a fine rule before the quick sets');
+const was = ev('infinitiveFirst()');
+$('inf-first').click();
+ok(ev('infinitiveFirst()') === !was && $('inf-first').getAttribute('aria-pressed') === String(!was), 'a tap on infinito turns Prima l\'infinito over');
+$('inf-first').click();
+ok(ev('infinitiveFirst()') === was, '…and back');
+ok(!$('head-key').hidden && !$('head-known').hidden, 'Presente has a map, so the key too');
+
+// ---- Possessivi and Pronomi: their switches take the description's place ----
+goTo('possessives');
+ok(sub().querySelector('#mode-toggle') && !sub().querySelector('.head-desc'), 'Possessivi: its singular/plural switch under the name');
+goTo('pronomi');
+ok(words().map(b => b.textContent).join() === "Dall'inglese,Al posto del nome", "Pronomi: Dall'inglese · Al posto del nome under the name");
+
+// ---- Frasi, a section without a map: no key, its description stays ----
+goTo('phrases');
+ok($('head-key').hidden && $('head-known').hidden && $('head-key').innerHTML === '' && sub().querySelector('.head-desc'), 'Frasi (no map): no key, no "known" — just the name and its description');
+
+// ---- Racconti: the key, no book ----
+d.querySelector('#subject-toggle [data-go="racconti"]').click();
+ok(!$('head-key').hidden && $('rules-btn').hidden && d.querySelector('.rc-home .map-dir.vh') && !d.querySelector('.rc-home .map-key:not(.head-more-panel .map-key)'),
+   'Racconti: the key over its stories, no Le regole (it has no chart)');
+ok(B.errors.length === 0, 'no errors along the way');
+done();

@@ -54,7 +54,7 @@ ok(en['voglio-vederlo'].right, 'the pronoun before the modal is right too: Lo vo
 ok(!en['le-telefono'].right && /Telefonare a/.test(en['le-telefono'].fb), 'La telefono is marked wrong — and the note says why: telefonare a');
 
 d.querySelector('#mode-toggle .mode-option[data-mode="it-en"]').click();
-ok(ev('direction') === 'it-en' && /Al posto del nome/.test(d.querySelector('#noun-map .map-eyebrow').textContent), 'Al posto del nome: the switch moves, and the map says so');
+ok(ev('direction') === 'it-en' && /Al posto del nome/.test(d.querySelector('#noun-map .map-dir').textContent), 'Al posto del nome: the switch moves, and the map says so');
 const sub = play(['lo-vedo', 'ne-voglio-due'], { 'lo-vedo': 'Lo vedo.', 'ne-voglio-due': 'ne voglio due' });
 ok(sub['lo-vedo'].prompt === 'Vedo Marco.' && sub['lo-vedo'].under === 'Marco' && sub['lo-vedo'].hint === 'al posto del nome',
    'the card is the Italian, the words to replace underlined: Vedo [Marco].');

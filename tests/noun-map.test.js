@@ -25,8 +25,10 @@ ok(B.d.querySelector('.container').dataset.map === '1' && ['presente', 'particip
 
 // ---- A topic's line ----
 ok(B.ev('NOUN_THEMES').every(t => row(t.key).querySelectorAll('.map-strip .map-cell').length === t.nouns.length), 'a square for every noun in every topic');
-ok(map().querySelector('.theme-eyebrow') && map().querySelector('.shade-key .shade-key-bar') && /La mappa · English → Italian/.test(map().querySelector('.map-eyebrow').textContent) && /in your deck/.test(map().querySelector('.shade-key').textContent) && map().querySelector('details.map-how'),
-   'in the site\'s own pieces: the theme row\'s eyebrow, the grid\'s colour key');
+const headKey = () => B.d.getElementById('head-key');   // the key sits in the section's heading, over the squares (Dec 2026, D2)
+ok(!map().querySelector('.map-eyebrow') && !map().querySelector('.shade-key') && /La mappa · English → Italian/.test(map().querySelector('.map-dir').textContent) && map().querySelector('.map-dir').classList.contains('vh')
+   && !headKey().hidden && headKey().querySelector('.head-more .shade-key .shade-key-bar') && /in your deck/.test(headKey().querySelector('.shade-key').textContent) && headKey().querySelector('details.map-how'),
+   'no "La mappa ·" line or key above the rows (the direction stays for screen readers); the grid\'s colour key is behind the heading\'s ⓘ');
 const topicOf = k => B.ev(`NOUN_THEMES.find(t => t.nouns.includes(${JSON.stringify(k)})).key`);
 const animali = row(topicOf('cane'));
 const titles = [...animali.querySelectorAll('.map-strip .map-cell')].map(c => c.getAttribute('title'));
@@ -50,7 +52,7 @@ const scores = [...map().querySelectorAll('.map-rows .map-row')].map(r => parseI
 const keysNow = [...map().querySelectorAll('.map-rows .map-row')].map(r => r.dataset.topic);
 ok(scores.every((x, i) => i === 0 || scores[i - 1] >= x) && keysNow[0] === [topicOf('casa'), topicOf('libro')].sort((a, b) => pctOf(b) - pctOf(a))[0] && !map().querySelector('[data-map-sort]') && !map().querySelector('#map-hide'),
    'topics by how much you know, the highest at the top — always, with no sort or hide links');
-ok(/dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days/.test(map().querySelector('.shade-key').textContent) && /the % is how much of the topic you know/.test(map().querySelector('.shade-key').textContent), 'the key says what the dots and the % mean');
+ok(/dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days/.test(headKey().querySelector('.shade-key').textContent) && /the % is how much of the topic you know/.test(headKey().querySelector('.shade-key').textContent), 'the key says what the dots and the % mean');
 
 // ---- The panel ----
 ok(panel().classList.contains('endings') && panel().querySelector('.endings-title').textContent === 'I progressi' && panel().querySelectorAll('.prog-tile').length === 3 && panel().querySelectorAll('.prog-chart').length === 2 && panel().querySelector('.prog-tiles + .prog-split'),
@@ -137,7 +139,7 @@ ok(B.ev('[...selectedNouns].sort().join()') === deckBefore2, '…and your deck i
 // ---- Hide, direction ----
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(stats) });
 B.ev("direction = 'it-en'; stats = loadStats(); showSetup();");
-ok(B.ev('direction') === 'en-it' && !!B.d.querySelector('#noun-map .map-cell:not(.new)') && /English → Italian/.test(B.d.querySelector('#noun-map .map-eyebrow').textContent),
+ok(B.ev('direction') === 'en-it' && !!B.d.querySelector('#noun-map .map-cell:not(.new)') && /English → Italian/.test(B.d.querySelector('#noun-map .map-dir').textContent),
    'a saved IT → EN shows the English → Italian map: the % is that way only (both ways, Dec 2026)');
 ok(B.errors.length === 0, 'no errors along the way');
 // ---- Each row: the known first, then the rest — each green to red (Nov 2026) ----

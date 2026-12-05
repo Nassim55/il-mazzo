@@ -18,9 +18,14 @@ const onScreen = B => B.ev('currentCard()');
 // ---- The setting ----
 let B = boot({ 'flipcards-subject': 'verbs' }, on);
 const box = el(B, 'inf-first');
-ok(box && box.checked && /Prima l'infinito/.test(box.closest('label').textContent), "Prima l'infinito sits with the persons, ticked from the start");
-box.checked = false; box.dispatchEvent(new B.w.Event('change'));
-ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).infinitiveFirst === false, 'unticking it is remembered (and synced, with the persons)');
+ok(box && box.tagName === 'BUTTON' && box.textContent === 'infinito' && box.getAttribute('aria-pressed') === 'true' && box.classList.contains('active') && /Prima l'infinito/.test(box.title)
+   && box === el(B, 'person-picker').firstElementChild, "infinito is the first word of the persons row, on from the start (Dec 2026: a word like the persons, no tick box)");
+box.click();
+ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).infinitiveFirst === false && el(B, 'inf-first').getAttribute('aria-pressed') === 'false' && !el(B, 'inf-first').classList.contains('active'),
+   'a tap turns it off, and that is remembered (and synced, with the persons)');
+el(B, 'inf-first').click();
+ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).infinitiveFirst === true && el(B, 'inf-first').getAttribute('aria-pressed') === 'true', 'another tap turns it back on');
+el(B, 'inf-first').click();
 
 // ---- A verb begins with its infinitive ----
 B = deal('verbs', ['parlare']);

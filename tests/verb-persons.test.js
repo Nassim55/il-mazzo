@@ -32,8 +32,9 @@ chip('io').click(); chip('tu').click(); chip('lui').click();
 ok(on() === 'lui' && /at least one/.test(d.getElementById('person-hint').textContent) && count() === '2', 'the last person can\'t be turned off — it says why');
 quick('plur').click();
 ok(on() === 'noi,voi,loro' && d.getElementById('person-hint').textContent === '', '"plural" picks noi, voi, loro');
-quick('all').click();
-ok(on() === 'io,tu,lui,noi,voi,loro' && quick('all').classList.contains('active'), '"all" brings back all six');
+ok(!quick('all') && [...d.querySelectorAll('#person-picker [data-set]')].map(b => b.textContent).join() === 'singular,plural', 'no "all" (Dec 2026): just singular and plural');
+chip('io').click(); chip('tu').click(); chip('lui').click();
+ok(on() === 'io,tu,lui,noi,voi,loro', 'tapping the others brings back all six');
 
 // ---- Infinitives mode, other sections ----
 quick('plur').click();

@@ -20,7 +20,7 @@ ok(ev('NUMERI_ITEMS.length') === 299 && ev('NUMERI_THEMES.map(t => t.nouns.lengt
    && ev("NUMERI_THEMES.map(t => NUMERI_DATA.find(p => p.key === t.nouns[0]).en + '-' + NUMERI_DATA.find(p => p.key === t.nouns[t.nouns.length - 1]).en).join()") === '0-100,200-10.000,20.000-1.000.000'
    && ev('NUMERI_ITEMS.every(n => n.note)') && ev('new Set(NUMERI_ITEMS.map(n => n.en)).size') === 299,
    '299 numbers in three rows — every number to 100, every hundred to 10.000, every ten thousand to a million — each with its note');
-ok(d.querySelectorAll('#noun-map .map-row').length === 3 && /In lettere/.test(d.querySelector('.map-eyebrow').textContent)
+ok(d.querySelectorAll('#noun-map .map-row').length === 3 && /In lettere/.test(d.querySelector('.map-dir').textContent)
    && [...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'In lettere,In cifre,A orecchio' && d.querySelector('#mode-toggle .mode-option.active').textContent === 'In lettere',
    'the map: three rows; the switch In lettere · In cifre · A orecchio — In lettere to start with');
 
@@ -46,7 +46,7 @@ ok(/ventitré/.test(lettere.find(r => r.key === 'n23').fb), '…and the card sho
 
 // ---- In cifre: the Italian, you type the digits ----
 [...d.querySelectorAll('#mode-toggle .mode-option')].find(b => b.textContent === 'In cifre').click();
-ok(ev('direction') === 'it-en' && d.querySelector('#direction-toggle .mode-option.active').dataset.direction === 'it-en' && /In cifre/.test(d.querySelector('.map-eyebrow').textContent),
+ok(ev('direction') === 'it-en' && d.querySelector('#direction-toggle .mode-option.active').dataset.direction === 'it-en' && /In cifre/.test(d.querySelector('.map-dir').textContent),
    'In cifre is IT → EN: the hand\'s switch follows, and so does the map');
 pick(['n1000']);
 d.getElementById('start-btn').click();
@@ -58,7 +58,7 @@ ok(B.ev("checkPhraseAnswer('1000', cardsForItem(NUMERI_ITEMS.find(n => n.noun ==
 
 // ---- A orecchio: heard, typed in digits ----
 [...d.querySelectorAll('#mode-toggle .mode-option')].find(b => b.textContent === 'A orecchio').click();
-ok(ev('direction') === 'listen' && /A orecchio/.test(d.querySelector('.map-eyebrow').textContent), 'A orecchio: the Listen direction, kept in Numeri');
+ok(ev('direction') === 'listen' && /A orecchio/.test(d.querySelector('.map-dir').textContent), 'A orecchio: the Listen direction, kept in Numeri');
 pick(['n47']);
 d.getElementById('start-btn').click();
 ok(d.getElementById('listen-btn') && /number you hear|no Italian voice/.test(d.getElementById('pronoun-hint').textContent) && d.getElementById('answer').placeholder === 'type the digits…',

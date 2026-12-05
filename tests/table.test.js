@@ -102,7 +102,7 @@ ok(ev('subject') === 'nouns' && d.getElementById('container').dataset.view === '
 // ---- One direction for the whole hand ----
 ok(!d.querySelector('#direction-toggle [data-direction="it-en"]'), 'no IT → EN on the hand\'s switch: it comes per topic, from 80% (both ways, Dec 2026)');
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
-ok(ev('direction') === 'en-it' && d.querySelector('#direction-toggle [data-direction="en-it"]').classList.contains('active') && /English → Italian/.test(d.querySelector('#noun-map .map-eyebrow').textContent),
+ok(ev('direction') === 'en-it' && d.querySelector('#direction-toggle [data-direction="en-it"]').classList.contains('active') && /English → Italian/.test(d.querySelector('#noun-map .map-dir').textContent),
    'the direction is the hand\'s: EN → IT on the Presente page too');
 ev(`(() => { const s = loadSrs('nouns', 'en-it'); s.casa = { d: today() - 1, b: 1 }; localStorage.setItem(srsKey('nouns', 'en-it'), JSON.stringify(s)); renderRipasso(); })()`);
 ok(!badge().hidden && badge().textContent === '1' && /\d+ due today/.test(d.getElementById('todo-items').textContent), 'cards due: a count on the bell, and Ripasso del giorno in its list — in the hand\'s direction');

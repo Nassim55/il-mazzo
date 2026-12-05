@@ -15,7 +15,7 @@ for (const [subj, charts, word] of [['presente', ['Le desinenze', 'Gli irregolar
   const titles = [...B.d.querySelectorAll('#chart-overlay .endings-title')].map(h => h.textContent);
   ok(titles.join() === charts.join(), `${subj}: Le regole, by the title, opens ${charts.join(' and ')} (${titles.join(', ')})`);
   B.d.getElementById('chart-close').click();
-  ok(B.d.querySelector('.section-tools #mode-toggle') && B.d.querySelector('#hand .setup-options #direction-toggle') && (subj === 'adjectives' || B.d.querySelector('.section-tools #person-picker')) && B.d.querySelector('#hand #start-btn'),
+  ok(B.d.querySelector('header #head-sub #mode-toggle') && B.d.querySelector('#hand .setup-options #direction-toggle') && (subj === 'adjectives' || B.d.querySelector('.section-tools #person-picker')) && B.d.querySelector('#hand #start-btn'),
      `${subj}: practice mode and direction in the hand${subj === 'adjectives' ? '' : ', the persons above the map'} — Start on the right`);
   ok(new RegExp(`${word}s over time`, 'i').test(map.textContent) && B.errors.length === 0, `${subj}: in its own words (${word}s over time), without errors`);
 }
