@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aKFIxX/9daa/WjryT9AaMgKAtFrVTX8+HkBT7jwo2Us=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gDmwETFdXZsGpnBegTbHXo4kjNkvt0alPGLRM0kE7p8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3456,6 +3456,43 @@
     .container[data-view="setup"] .head-known:not([hidden]) { display: none; }
     .head-persons:not([hidden]) { gap: 6px 12px; padding: 8px 4px; }
   }
+
+  /* ===== The empty hand (Dec 2026, Nassim chose B of the canvas "Il Mazzo — the empty hand", 2ey8ZNMw4Wek9dB9quJhUP:
+     the fan of option 4 with the button of option 6) =====
+     With no cards the dock holds a card you can press (.hand-add), the size of your real ones, with two blank, faded
+     cards fanned behind it (.hand-ghost). On hover the fan opens a little and the front card lifts, as your cards do;
+     a tap goes up to the map and each ＋ Add glows once (handAddTap, .glow-once). Below 900px the fan is at the dock's
+     left, so the slot keeps room for the cards behind it. */
+  .container[data-view="setup"] #table .hand-slot.hand-empty { width: 96px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .hand-empty > .hand-ghost, .hand-empty > .hand-add { position: absolute; inset: 0; box-sizing: border-box; border-radius: inherit; transform-origin: 50% 100%; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+  .hand-ghost { background: #f6efe0; opacity: 0.55; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.14), 0 4px 10px rgba(28, 22, 17, 0.06); transform: translateX(-30px) rotate(-11deg); }
+  .hand-ghost + .hand-ghost { background: #f9f3e6; opacity: 0.8; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.14), 0 4px 10px rgba(28, 22, 17, 0.08); transform: translateX(-14px) rotate(-5deg); }
+  .hand-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 8px; border: 0; background: #fffaf0; color: var(--ink);
+              font: 500 11px/1.3 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.16), 0 8px 18px rgba(28, 22, 17, 0.16); }
+  #table .hand-add .hand-plus { width: 28px; height: 28px; background: var(--ink); color: var(--paper); box-shadow: none; font-size: 14px; }
+  @media (hover: hover) {
+    .hand-empty:hover > .hand-ghost { transform: translateX(-44px) rotate(-16deg); }
+    .hand-empty:hover > .hand-ghost + .hand-ghost { transform: translateX(-21px) rotate(-8deg); }
+    .hand-empty:hover > .hand-add { transform: translateY(-8px); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.16), 0 14px 24px rgba(28, 22, 17, 0.2); }
+  }
+  .hand-add:focus-visible { transform: translateY(-8px); outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (max-width: 899px) {
+    .container[data-view="setup"] #table .hand-slot.hand-empty { margin-left: 44px !important; }
+    /* the fan keeps the card's room and Start's long empty-hand words wrap (before, on a phone, the slot ran over the count) */
+    .container[data-view="setup"] #table .hand:has(.hand-empty:first-child) .hand-fan { flex: none; }
+    .container[data-view="setup"] #table .hand:has(.hand-empty:first-child) .hand-side { flex: 0 1 auto; min-width: 0; }
+    #setup-top #table .hand:has(.hand-empty:first-child) #start-btn { flex: 0 1 auto; min-width: 0; white-space: normal; line-height: 1.25; }   /* ids: past the phone's one-line rule */
+  }
+  @media (max-width: 600px) {
+    .container[data-view="setup"] #table .hand-slot.hand-empty { width: 66px; margin-left: 30px !important; }
+    .hand-ghost { transform: translateX(-20px) rotate(-11deg); }
+    .hand-ghost + .hand-ghost { transform: translateX(-9px) rotate(-5deg); }
+    .hand-add { gap: 4px; padding: 4px; font-size: 9.5px; line-height: 1.2; }
+    #table .hand-add .hand-plus { width: 20px; height: 20px; font-size: 11px; }
+  }
+  @keyframes hand-glow { 0% { box-shadow: 0 0 0 0 rgba(176, 133, 64, 0); } 30% { box-shadow: 0 0 0 5px rgba(176, 133, 64, 0.45); } 100% { box-shadow: 0 0 0 0 rgba(176, 133, 64, 0); } }
+  .glow-once { animation: hand-glow 1.6s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .hand-empty > .hand-ghost, .hand-empty > .hand-add { transition: none; } }
 </style>
 </head>
 <body>
@@ -16264,8 +16301,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (loose) items.push({ s, loose, at: 1e9 });
     });
     items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
-    // the hand sits at the window's foot (Dec 2026): what it's built from is above it
-    const slotText = cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add on a story above' : (cfg.themes && cfg.themes.length && !cfg.facets ? 'Tap a group above to add it' : 'Add topics in any section');
+    // the hand sits at the window's foot (Dec 2026): what it's built from is above it. An empty hand is a card you
+    // can press (The empty hand, Dec 2026): its label short, the longer hint its tooltip; handAddTap goes up there
+    const slotText = { add: true,
+      label: cfg.map ? 'Add a topic' : cfg.racconti ? 'Add a story' : cfg.facets ? 'Choose sentences' : cfg.themes && cfg.themes.length ? 'Add a group' : 'Add a topic',
+      hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add on a story above' : cfg.facets ? 'Tap anything above to choose its sentences' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '',
@@ -16292,6 +16332,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const ci = cards.indexOf(it);
       const rot = it.slot || count < 2 ? 0 : -spread / 2 + step * ci, lift = Math.round(Math.abs(rot) * 1.6);
       const pos = `style="--rot: ${rot.toFixed(1)}deg; --lift: ${lift}px; --ov: ${overlap}px; --z: ${it.slot ? 0 : ci + 1}"`;
+      if (it.slot && it.slot.add) return `<div class="hand-card hand-slot hand-empty" ${pos}><span class="hand-ghost" aria-hidden="true"></span><span class="hand-ghost" aria-hidden="true"></span>`
+        + `<button type="button" class="hand-add" data-hand-add title="${escapeHTML(it.slot.hint)}"><span class="hand-plus" aria-hidden="true">＋</span><span>${escapeHTML(it.slot.label)}</span></button></div>`;
       if (it.slot) return `<div class="hand-card hand-slot" ${pos}><span class="hand-plus" aria-hidden="true">＋</span><span>${it.slot}</span></div>`;
       if (it.more) return `<div class="hand-card hand-more" ${pos}><div class="hand-mid"><span class="hand-name">+${it.more}</span><span class="hand-en">more topic${it.more === 1 ? '' : 's'}</span></div></div>`;
       const x = it.remove ? `<button type="button" class="hand-x" data-hand-remove="${it.remove}" data-section="${it.s}" aria-label="${escapeHTML(it.removeLabel || 'Take it out')}">✕</button>` : '';
@@ -16399,10 +16441,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     on('signout-here', () => syncSignOut(false));
     on('signout-everywhere', () => syncSignOut(true));
   }
+  // The empty hand's card (Dec 2026, Nassim chose B of the canvas "Il Mazzo — the empty hand"): a tap goes up to
+  // where this section's topics come from — scrolling only if the first ＋ Add is under the band or the dock — puts
+  // the focus on it, and makes each one not yet in the deck glow once (.glow-once)
+  let handGlowTimer = 0;
+  function handAddTap() {
+    const area = document.getElementById('game-area'), cfg = SUBJECTS[subject];
+    if (!area || !cfg) return;
+    const sel = cfg.map ? '[data-map-toggle]:not(.in)' : cfg.racconti ? '[data-rc-toggle]:not(.in)' : cfg.facets ? '.mp-chip:not(.none)' : '#theme-chips [data-theme]';
+    const adds = [...area.querySelectorAll(sel)].filter(b => !b.closest('[hidden]'));
+    const first = adds[0];
+    if (!first) return;
+    const r = first.getBoundingClientRect(), still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ((r.top < bandCover() || r.bottom > window.innerHeight - dockCover()) && first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+    first.focus({ preventScroll: true });
+    clearTimeout(handGlowTimer);
+    adds.forEach(b => { b.classList.remove('glow-once'); void b.offsetWidth; b.classList.add('glow-once'); });   // again from the start on a second tap
+    handGlowTimer = setTimeout(() => adds.forEach(b => b.classList.remove('glow-once')), 1800);
+  }
   function wireTable() {
     if (!document.getElementById('hand')) return;
     document.getElementById('hand').addEventListener('click', e => {
       if (e.target.closest('[data-deck-clear]')) { clearHand(); return; }
+      if (e.target.closest('[data-hand-add]')) { handAddTap(); return; }
       const rm = e.target.closest('[data-hand-remove]');
       if (!rm) return;
       const s = rm.dataset.section || subject, which = rm.dataset.handRemove;
@@ -19796,7 +19857,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T23:16Z';
+  const BUILD = '2026-12-05T23:49Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

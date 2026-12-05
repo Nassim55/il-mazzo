@@ -18,7 +18,8 @@ const fan = () => [...B.d.querySelectorAll('#hand-fan .hand-card')].map(c => c.c
 const add = k => B.d.querySelector(`.map-row[data-topic="${k}"] .map-add`).click();
 const nouns = k => B.ev(`NOUN_THEMES.find(t => t.key === '${k}').nouns`);
 B.ev("selectedNouns.clear(); deckTopics = []; updateReadout();");
-ok(fan().join() === 'slot' && /Tap ＋ Add on a topic above/.test(B.d.getElementById('hand-fan').textContent) && B.d.getElementById('start-btn').disabled, 'an empty hand: just the slot, saying what to do; Start waits');
+ok(fan().join() === 'slot' && B.d.querySelector('#hand-fan [data-hand-add]').textContent === '＋Add a topic' && B.d.querySelector('#hand-fan [data-hand-add]').title === 'Tap ＋ Add on a topic above' && B.d.getElementById('start-btn').disabled,
+   'an empty hand: just the slot, a card to press (Add a topic, the hint as its tooltip); Start waits');
 add('tempo'); add('animali');
 ok(fan().join() === 'tempo,animali,slot' && B.d.getElementById('selected-count').textContent === String(B.ev('selectedNouns.size')), 'two topics from the map: two cards, newest on top, and the count');
 const card = B.d.querySelector('#hand-fan .hand-card[data-topic="tempo"]');
@@ -50,7 +51,7 @@ ok(!B.d.querySelector('#direction-toggle [data-direction="it-en"]') && /English 
 B = boot({ 'flipcards-subject': 'phrases' });
 B.ev("selectedNouns.clear(); updateReadout();");
 B.d.querySelector('#theme-chips [data-theme]').click();
-ok(B.d.querySelectorAll('#hand-fan .hand-card[data-topic]').length === 1 && /Tap a group above/.test(B.d.getElementById('hand-fan').textContent), 'Frasi: a theme chip puts its group in the hand');
+ok(B.d.querySelectorAll('#hand-fan .hand-card[data-topic]').length === 1 && B.d.querySelector('#hand-fan [data-hand-add]').title === 'Tap a group above to add it', 'Frasi: a theme chip puts its group in the hand');
 ok(B.errors.length === 0, 'no errors along the way');
 // ---- The fan (Nov 2026): a hovered card can come to the top; + Add stands apart ----
 {

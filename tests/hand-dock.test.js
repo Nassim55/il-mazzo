@@ -26,8 +26,8 @@ ok(start.textContent === `▶ Start · ${n} cards` && start.querySelector('.star
    'a hand: ▶ Start · N cards, the count in .start-n (hidden on a narrow dock)');
 ok(d.querySelector('#table .hand-cards #card-count') && d.querySelector('#table .hand-unit').textContent === `nouns · ${n} cards`,
    'the count line reads as before; the cards part has a span of its own');
-ok(/Tap ＋ Add on a topic above/.test(ev("(() => { clearHand(); updateReadout(); return document.getElementById('hand-fan').textContent; })()")),
-   'an empty hand points up at the map: Tap ＋ Add on a topic above');
+ok(ev("(() => { clearHand(); updateReadout(); return document.querySelector('#hand-fan [data-hand-add]').title; })()") === 'Tap ＋ Add on a topic above',
+   'an empty hand points up at the map: Tap ＋ Add on a topic above (the empty card\'s tooltip since Dec 2026)');
 ev("topicsIn(['tempo']); updateReadout();");
 
 // ---- The direction as one chip ----
