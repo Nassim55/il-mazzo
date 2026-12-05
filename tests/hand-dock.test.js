@@ -1,6 +1,7 @@
 // The heading stays, the hand docks at the foot (Dec 2026, D1 of the canvas "Il Mazzo — the hand, apart from the
 // heading"): in the setup view the paper band (masthead and Il mio italiano) sticks to the top, and your hand is a
-// dock fixed to the window's foot; the map's panel and the side column keep clear of both. On a narrow screen the
+// dock fixed to the window's foot; the map's panel is fixed between them (from 900px), the side column keeps clear
+// of both. On a narrow screen the
 // direction folds into one chip that opens the three, and Start says just Start (the count in .start-n).
 const { boot, ok, done } = require('./harness');
 
@@ -52,12 +53,27 @@ ok(chip.textContent === '🎧 A spasso' && start.textContent.startsWith('🎧 A 
 opt('en-it').click();
 ok(chip.textContent === 'EN → IT' && !ev('spassoOn()') && ev('direction') === 'en-it', 'and back, straight from the three (a wide screen shows them all)');
 
-// ---- The map's panel keeps clear of the heading and the dock ----
-const st = (...a) => ev(`mapStickTop(${a.join(', ')})`);
-ok(st('Infinity', 0, 300, 800, 160, 121) === 160 && st(160, 400, 300, 800, 160, 121) === 160,
-   'a short panel sits 12px under the heading, and stays');
-ok(st(160, 300, 1000, 800, 160, 121) === -140 && st(-140, 5000, 1000, 800, 160, 121) === -321 && st(-321, -5000, 1000, 800, 160, 121) === 160,
-   'a tall one moves with the page until its foot is 12px above the dock, holds, and comes back under the heading');
+// ---- The map's panel stays put (from 900px; jsdom applies no media queries, so read the rules) ----
+const wide = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).filter(r => r.media && /min-width: 900px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
+const rule = sel => wide.find(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
+const pr = rule('.container[data-view="setup"] #map-panel');
+ok(pr && pr.style.position === 'fixed' && /--band-h/.test(pr.style.top) && /--dock-h/.test(pr.style.getPropertyValue('max-height')) && pr.style.getPropertyValue('overflow-y') === 'auto',
+   'a wide screen: the panel is fixed under the heading, no taller than the room above the dock, and scrolls inside itself');
+ok(rule('.container[data-view="setup"] .map-layout:has(> #map-panel)') && wide.some(r => /:has\(#map-panel\) #game-area/.test(r.selectorText || '') && r.style.getPropertyValue('margin-right') === '382px'),
+   'the page beside it is one column, clear of it');
+// Its own scroll survives a redraw of the same topic; another topic starts at its top
+Object.defineProperty(w.HTMLElement.prototype, 'scrollTop', { configurable: true, get() { return this._st || 0; }, set(v) { this._st = v; } });
+const mp = () => d.getElementById('map-panel');
+d.querySelector('.map-row[data-topic="cibo"] .map-head').click();
+mp().scrollTop = 150;
+const was = mp();
+mp().querySelector('[data-map-noun]').click();
+ok(mp() !== was && mp().scrollTop === 150 && ev('mapOpen') === 'cibo', 'a tap on a word in the open topic redraws the panel where it was');
+mp().scrollTop = 150;
+d.querySelector('.map-row[data-topic="casa"] .map-head').click();
+ok(ev('mapOpen') === 'casa' && mp().scrollTop === 0, `opening another topic starts it at its top (${ev('mapOpen')}, ${mp().scrollTop})`);
+delete w.HTMLElement.prototype.scrollTop;
+ev("mapOpen = null; topicsIn(['tempo']); updateReadout();");
 
 // ---- Only in the setup view ----
 start.click();

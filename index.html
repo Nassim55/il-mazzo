@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gNn5nMoDISZJdnrLS98eDmMhl/jsDHXOQkEr8PDCgq8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sMfZB77iyrbelsFmHaRE9T77rsv00GjpEubVoHgnVcU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3212,6 +3212,45 @@
     #setup-top .it-num { font-size: 21px; }
     #setup-top .it-cover .it-bar { flex: none; width: 56px; }
     #setup-top .it-more { margin: 0 0 0 4px; min-height: 36px; }
+  }
+  /* ===== The panel stays put, and a slimmer dock (Dec 2026, Nassim) =====
+     From 900px a map section's panel (I progressi, or the topic you open; the open story in Racconti) is fixed at the
+     column's right, between the heading and the dock, and never moves; the page beside it is one column, so nothing
+     slides under it. Taller than that room, it scrolls inside itself (keepPanelScroll holds its place on a redraw).
+     The dock is half as tall: the cards keep their size and rise further out of it; its words sit on one line. */
+  @media (min-width: 900px) {
+    .container[data-view="setup"]:has(#map-panel) > header,
+    .container[data-view="setup"]:has(#map-panel) #game-area { margin-right: 382px; }
+    .container[data-view="setup"] .map-layout:has(> #map-panel) { grid-template-columns: minmax(0, 1fr); }
+    .container[data-view="setup"] #map-panel {
+      position: fixed; z-index: 10; width: 360px; margin: 0; box-sizing: border-box;
+      top: calc(var(--band-h, 0px) + 20px);
+      right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 1180px) / 2));
+      max-height: calc(100vh - var(--band-h, 0px) - var(--dock-h, 0px) - 40px);
+      overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    }
+  }
+  .container[data-view="setup"] { padding-bottom: calc(var(--dock-h, 0px) + 110px); }   /* the last row clears the cards rising out of the dock */
+  .container[data-view="setup"] #table::before { height: 28px; }
+  .container[data-view="setup"] #table .hand { min-height: 56px; gap: 22px; }
+  .container[data-view="setup"] #table .hand-fan { margin-top: -94px; }   /* 132px cards, their tilted corners clear of the window's foot */
+  .container[data-view="setup"] #table .hand-side > .hand-count { row-gap: 0; }
+  #table .hand-count > .hand-title { margin: 0 0 1px; line-height: 1.2; }
+  #table .hand-big { font-size: 26px; }
+  .container[data-view="setup"] #table .hand-side > .submit { min-height: 40px; }
+  #table #direction-toggle .mode-option { min-height: 36px; }
+  @media (max-width: 900px) {
+    .container[data-view="setup"] #table .hand-side > .hand-count { grid-template-columns: auto auto auto; }
+    #table .hand-count > .deck-clear { grid-column: auto; }
+    #table .dir-chip { min-height: 38px; }
+  }
+  @media (max-width: 600px) {   /* still the count over the chip (the cards need the row's room), both smaller */
+    .container[data-view="setup"] #table .hand { min-height: 54px; }
+    .container[data-view="setup"] #table .hand-fan { margin-top: -50px; }   /* 90px cards */
+    .container[data-view="setup"] #table .hand-side { row-gap: 2px; padding: 3px 0; }
+    .container[data-view="setup"] #table .hand-side > .submit { min-height: 42px; }
+    #table .hand-big { font-size: 19px; }
+    #table .dir-chip { min-height: 28px; padding: 0 10px; font-size: 10px; }
   }
 </style>
 </head>
@@ -12385,7 +12424,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
         <div class="map-layout">
           <div class="map-rows">${rows.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')}</div>
-          <aside class="endings map-panel rc-panel" id="map-panel" aria-label="${cur ? escapeHTML(cur.s.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur.s, cur.x) : ''}</aside>
+          <aside class="endings map-panel rc-panel" id="map-panel" data-panel-of="${cur ? escapeHTML(cur.s.id) : ''}" aria-label="${cur ? escapeHTML(cur.s.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur.s, cur.x) : ''}</aside>
         </div>
       </div>`;
     const on = (sel, fn) => gameArea.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
@@ -12410,7 +12449,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     mapPanelFollow();
   }
   if (raccontiWideQuery) {   // across 900px the open story moves between the panel and its row
-    const redraw = () => { if (subject === 'racconti' && container.dataset.view === 'setup' && gameArea.querySelector('.rc-home')) renderRaccontiHome(); };
+    const redraw = () => { if (subject === 'racconti' && container.dataset.view === 'setup' && gameArea.querySelector('.rc-home')) keepPanelScroll(renderRaccontiHome); };
     if (typeof raccontiWideQuery.addEventListener === 'function') raccontiWideQuery.addEventListener('change', redraw); else if (raccontiWideQuery.addListener) raccontiWideQuery.addListener(redraw);
   }
   // ---- The reader ----
@@ -16119,7 +16158,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (document.getElementById('setup-meta')) renderSetupMeta();
       updateReadout();
       const mapBox = document.getElementById('noun-map');
-      if (mapBox) mapBox.innerHTML = nounMapInner();   // at once, not on the next tick
+      if (mapBox) keepPanelScroll(() => { mapBox.innerHTML = nounMapInner(); });   // at once, not on the next tick
     }));
     document.getElementById('start-btn').addEventListener('click', () => { if (spassoOn()) startPassiveHand(); else startHand(); });
     updateReadout();
@@ -18001,7 +18040,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           ? cfg.themeGroups.map(([g, label, en]) => `<div class="map-group" data-group="${g}" data-label="${escapeHTML(label)}"><span class="map-group-name">${label}</span><span class="map-group-en">${en}</span></div>`
               + inOrder.filter(x => x.t.group === g).map(row).join('')).join('')
           : topics.map(row).join('')}${cfg.pronomi ? `<div class="map-group map-later"><span class="map-group-name">Più avanti</span><span class="map-group-en">later</span></div><p class="map-later-note"><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p>` : ''}</div>
-        <aside class="endings map-panel" id="map-panel" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true) : mapProgressHTML()}</aside>
+        <aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true) : mapProgressHTML()}</aside>
       </div>`;
   }
   // One scroll, not two: the panel has no scrollbar of its own. Taller than the window, it
@@ -18009,6 +18048,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // back. (A sticky panel whose top goes negative: from 12px down to window − panel − 12px.)
   // Since Dec 2026 the heading sticks above and the hand's dock below: top and foot are 12px
   // clear of them (mapTopGap, dockCover).
+  // Since Dec 2026 the wide panel is fixed and scrolls inside itself: a redraw keeps its place while it shows the same
+  // topic (or story, or I progressi: data-panel-of, as drawn — the click handlers change mapOpen before they redraw); one
+  // newly opened starts at its top.
+  function keepPanelScroll(draw) {
+    const was = document.getElementById('map-panel'), at = was ? was.scrollTop : 0, open = was ? was.dataset.panelOf : null;
+    draw();
+    const now = document.getElementById('map-panel');
+    if (now && at && now.dataset.panelOf === open) now.scrollTop = at;
+  }
   const MAP_GAP = 12;
   const mapStickTop = (prev, dy, panelH, winH, top = MAP_GAP, foot = MAP_GAP) => Math.max(Math.min(top, winH - panelH - foot), Math.min(top, prev - dy));
   const mapStick = { top: Infinity, y: 0 };   // Infinity: at its top, wherever that is, until the page moves
@@ -18028,14 +18076,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function scheduleMapRefresh() {
     const box = document.getElementById('noun-map');
     if (!box || mapRedraw) return;
-    const go = () => { mapRedraw = 0; const b = document.getElementById('noun-map'); if (b) { b.innerHTML = nounMapInner(); mapPanelFollow(); } };
+    const go = () => { mapRedraw = 0; const b = document.getElementById('noun-map'); if (b) { keepPanelScroll(() => { b.innerHTML = nounMapInner(); }); mapPanelFollow(); } };
     mapRedraw = 1;
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go); else setTimeout(go, 0);
   }
   function wireNounMap(applyPick) {
     const box = document.getElementById('noun-map');
     if (!box) return;
-    const refresh = () => { box.innerHTML = nounMapInner(); mapPanelFollow(); };
+    const refresh = () => { keepPanelScroll(() => { box.innerHTML = nounMapInner(); }); mapPanelFollow(); };
     const setWords = keys => {   // words in or out, one by one: the topics in the deck stay as they are
       selectedNouns.clear();
       keys.forEach(k => selectedNouns.add(k));
@@ -19349,7 +19397,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T19:26Z';
+  const BUILD = '2026-12-05T19:53Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
