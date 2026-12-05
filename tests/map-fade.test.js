@@ -15,6 +15,7 @@ st[learning] = { seen: 4, wrong: 2 }; srs[learning] = { b: 1, d: T + 1, l: T - 3
 const B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs) });
 const { d, ev } = B;
 const row = k => d.querySelector(`.map-row[data-topic="${k}"]`);
+const fadingN = k => row(k).querySelectorAll('.map-cell.fading').length;   // no “N fading” under the name since Dec 2026: the squares say it
 const cell = (r, i) => row(r).querySelectorAll('.map-cell')[i];
 const sqOf = k => [...row('tempo').querySelectorAll('.map-cell')].find(c => c.title.startsWith(ev(`SUBJECTS.nouns.items.find(n => n.noun === ${JSON.stringify(k)}).it`) + ' —'));
 const cssVar = (el, v) => (el.getAttribute('style').match(new RegExp(v + ':\\s*([^;]+)')) || [])[1];
@@ -31,9 +32,9 @@ ok(!row('persone').querySelector(`.map-cell.fading[title^="${ev(`SUBJECTS.nouns.
 ok(/known — fading: last right 30 days ago/.test(faint.title), `its title says why: “${faint.title}”`);
 
 // ---- the row ----
-ok(row('tempo').querySelector('.map-fading').textContent === '30 fading' && !!row('tempo').querySelector('[data-map-ripassa="tempo"]') && !row('tempo').querySelector('[data-map-toggle]')
-   && /Ripassa · 30/.test(row('tempo').querySelector('[data-map-ripassa]').textContent), 'Tempo: “30 fading”, and ↻ Ripassa · 30 in place of ＋ Add');
-ok(row('persone').querySelector('.map-fading').textContent === '4 fading' && !row('persone').querySelector('[data-map-ripassa]') && !!row('persone').querySelector('[data-map-toggle]'),
+ok(fadingN('tempo') === 30 && !row('tempo').querySelector('.map-notes') && !!row('tempo').querySelector('[data-map-ripassa="tempo"]') && !row('tempo').querySelector('[data-map-toggle]')
+   && /Ripassa · 30/.test(row('tempo').querySelector('[data-map-ripassa]').textContent), 'Tempo: 30 fading squares, no note under its name, and ↻ Ripassa · 30 in place of ＋ Add');
+ok(fadingN('persone') === 4 && !row('persone').querySelector('[data-map-ripassa]') && !!row('persone').querySelector('[data-map-toggle]'),
    'Persone: 4 fading — under five, so its ＋ Add stays');
 ok(cssVar(row('tempo').querySelector('.map-score'), '--c') !== ev(`mapPctColor({ pct: 100 })`), 'the 100% underline fades with them');
 ok(/fresh → 3 weeks unpractised/.test(d.querySelector('.map-key').textContent) && d.querySelectorAll('.map-key .mk-fade .mk-cell').length === 3 && /fades once you haven't got it right either way round for a week/.test(d.querySelector('.map-how').textContent),
@@ -46,11 +47,11 @@ ok(d.querySelector('.container').dataset.view === 'game' && ev('deck.map(c => c.
 ok(ev('selectedNouns.size') === 0, 'and your deck stays as it was (empty here)');
 ev(`srsAnswer('nouns', 'en-it', ${JSON.stringify(tempo[5])}, true)`);
 ev('showSetup()');
-ok(!sqOf(tempo[5]).classList.contains('fading') && row('tempo').querySelector('.map-fading').textContent === '29 fading', 'answered right: its square is fresh again — 29 fading');
+ok(!sqOf(tempo[5]).classList.contains('fading') && fadingN('tempo') === 29, 'answered right: its square is fresh again — 29 fading');
 
 // ---- per direction, as knowing is; older records ----
 ev(`(() => { const s = loadSrs('nouns', 'it-en'); s[${JSON.stringify(tempo[6])}] = { b: 1, d: ${T + 1}, l: ${T}, rl: ${T}, rd: 1, h: '1' }; saveSrs('nouns', 'it-en', s); showSetup(); })()`);
-ok(!sqOf(tempo[6]).classList.contains('fading') && row('tempo').querySelector('.map-fading').textContent === '28 fading',
+ok(!sqOf(tempo[6]).classList.contains('fading') && fadingN('tempo') === 28,
    'right Italian → English today (both ways, Dec 2026): fresh again too — 28 fading — though it never counts for the %');
 ok(ev(`mapLastRight({ l: ${T - 9} })`) === T - 9 && ev(`mapLastRight({ b: 3, d: ${T + 1} })`) === T - 3 && ev('mapLastRight(null)') === null,
    'older records without the day: the last answer, else the day the review was set from (due day less its gap)');

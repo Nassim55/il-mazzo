@@ -19,6 +19,7 @@ const store = extra => ({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': J
 let B = boot(store());
 let { d, ev } = B;
 const row = k => d.querySelector(`.map-row[data-topic="${k}"]`);
+const toGo = k => ev(`(() => { const c = SUBJECTS.nouns; return mapTopic(c.themes.find(t => t.key === '${k}'), new Map(c.items.map(n => [n.noun, n])), loadSrs('nouns', mapDir('nouns')), readStats('nouns', mapDir('nouns')), mapBack('nouns')).toGo; })()`);
 
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors or warnings');
 
@@ -32,7 +33,7 @@ ok(ev('direction') === 'en-it', 'a saved IT → EN comes back as EN → IT');
 ok(row('tempo').classList.contains('done') && !!row('tempo').querySelector('.map-score.map-done .laurel') && row('tempo').querySelector('.map-score.map-done b').textContent === '100'
    && row('tempo').querySelector('.map-done-note').textContent === 'completo · per ora', 'Tempo, all known and fresh: the laurel round 100, “completo · per ora”');
 ok(/Completo, per ora: all \d+ known, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
-ok(row('persone').querySelector('.map-ways').textContent === '⇄ at 80% · 3 to go' && !row('persone').querySelector('.map-ways.open'), 'Persone: “⇄ at 80% · 3 to go”');
+ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways'), 'Persone: three to go, and nothing about it under its name (Dec 2026: the panel says it)');
 ok(/⇄ both ways — from 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-laurel .laurel') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
    'the key names both ways and the laurel');
 ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ both ways: once 80%/.test(d.querySelector('.map-how').textContent),
@@ -82,7 +83,7 @@ ok(ev('direction') === 'en-it' && ev('flipBase') === null, 'leaving mid-card tha
 const p = personeOrder[personeOrder.length - 1];
 for (let i = 0; i < 12; i++) ev(`srsAnswer('nouns', 'it-en', ${JSON.stringify(p)}, true)`);
 ev("showSetup();");
-ok(row('persone').querySelector('.map-ways').textContent === '⇄ at 80% · 3 to go', 'twelve right Italian → English: Persone still three short');
+ok(toGo('persone') === 3, 'twelve right Italian → English: Persone still three short');
 
 // ---- fading reads either way ----
 const old = {}, oldBack = {};
@@ -92,7 +93,7 @@ B = boot({ ...store(), 'sostantivi-stats-v1:srs': JSON.stringify({ ...srs, ...ol
 ({ d, ev } = B);
 const it0 = ev(`SUBJECTS.nouns.items.find(n => n.noun === ${JSON.stringify(tempo[0])}).it`);
 const sq = [...row('tempo').querySelectorAll('.map-cell')].find(c => c.title.startsWith(it0 + ' —'));
-ok(!sq.classList.contains('fading') && row('tempo').querySelector('.map-fading').textContent === `${tempo.length - 1} fading` && !row('tempo').classList.contains('done'),
+ok(!sq.classList.contains('fading') && row('tempo').querySelectorAll('.map-cell.fading').length === tempo.length - 1 && !row('tempo').classList.contains('done'),
    'last right English → Italian a month ago, but Italian → English yesterday: fresh; the rest fade, and the laurel goes');
 
 // ---- Ripasso turns nothing round ----

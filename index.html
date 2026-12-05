@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-T0bL/CQo4o+1541AB/w5h37kIhRkjyI5HfNKT4+FK7U=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/ZBHwJEP3Wb8Og8V5FMUh6cE8vYcJWL+4lNJyyligmc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1905,7 +1905,6 @@
   .map-indeck { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--gold); }
   /* Both ways and completo (Dec 2026): a line under the name; the laurel in the score's own column */
   .map-notes { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
-  .map-ways.open { color: #4f6233; }
   .map-done-note, .map-row.done .map-it { color: #7a5a20; }
   .map-score.map-done { position: relative; width: 50px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; }
   .map-score.map-done .laurel { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -2049,7 +2048,6 @@
   .map-add { width: 100%; box-sizing: border-box; text-align: center; justify-content: center;
              font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.05em; padding: 5px 8px; border-radius: 999px; border: 1px solid rgba(28, 22, 17, 0.25);
              background: transparent; color: var(--ink-soft); cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
-  .map-fading { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: #7a5a20; }   /* Nov 25: a known word's square fades after a week without a right answer */
   .map-add.map-ripassa { display: flex; align-items: center; gap: 6px; border-color: var(--gold); background: rgba(176, 133, 64, 0.16); color: var(--ink); }
   @media (hover: hover) { .map-add.map-ripassa:hover { background: rgba(176, 133, 64, 0.28); border-color: var(--gold); } }
   .map-add.in { background: var(--olive); border-color: var(--olive); color: var(--paper); }
@@ -18060,13 +18058,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (x.done) return `<span class="map-score map-done" title="${escapeHTML(mapDoneTitle(x))}">${LAUREL_SVG}<b>100</b></span>`;
     return `<span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known">${mapTopicPct(x)}</span>`;
   }
-  function mapNotesHTML(x, subs) {   // under a topic's name: completo, or both ways (or how far to go), and what's fading
-    if (x.done) return '<span class="map-notes map-done-note">completo · per ora</span>';
-    const ways = subs || !x.ways ? '' : x.ways === 'open' ? '<span class="map-ways open" title="Half its known words come Italian → English in your rounds">⇄ both ways</span>'
-      : x.known ? `<span class="map-ways" title="At ${x.need} of ${x.cells.length} known (80%), its known words start coming Italian → English too">⇄ at 80% · ${x.toGo} to go</span>` : '';
-    const parts = [ways, x.fading.length ? `<span class="map-fading">${x.fading.length} fading</span>` : ''].filter(Boolean);
-    return parts.length ? `<span class="map-notes">${parts.join('<span class="map-sep"> · </span>')}</span>` : '';
-  }
+  // under a topic's name: only completo (Dec 2026, Nassim: the ⇄ / fading line added nothing — the squares, the panel and Ripassa say it)
+  function mapNotesHTML(x) { return x.done ? '<span class="map-notes map-done-note">completo · per ora</span>' : ''; }
   const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg><span class="map-rip-word">Ripassa · </span>${x.fading.length}</button>`;
   const mapNotKnown = x => x.cells.filter(c => !c.known);
   function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, both ways, or how far to both ways
@@ -18407,7 +18400,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}${x.done ? ' done' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
           <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', both ways' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
-            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en} · ${x.cells.length}</span>${mapNotesHTML(x, subs)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
+            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en} · ${x.cells.length}</span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
             ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>`}
             ${mapScoreHTML(x)}
           </button>
@@ -19782,7 +19775,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T22:44Z';
+  const BUILD = '2026-12-05T23:06Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
