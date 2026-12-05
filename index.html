@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7dAPyZAJ/+gGRhtmFGiKtCEQ2MgyT6w4/G4WM7jWDHs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OCgeMKR2y/E+7X1mywQmWzVIXvZdU2Q65bYGi3nxp18=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2798,27 +2798,42 @@
   #setup-top .hand-title { margin: 0; font: 400 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #6f6152; }
   #setup-top .hand-sub { margin: 0; font-size: 9.5px; }
   #setup-top .hand-big { font-size: 40px; }
-  .it-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 4px 14px; border-bottom: 1px solid rgba(28, 22, 17, 0.12); }   /* under the masthead (Dec 2026, Nassim): its rule sits above */
-  #setup-top .masthead { margin-bottom: 0; }   /* the strip hugs the masthead's rule; the space goes below it, before the hand */
-  #setup-top .it-strip { margin-bottom: 20px; }
+  #setup-top .masthead { margin-bottom: 0; }
   .it-label { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--terracotta); }
-  .it-stat { display: inline-flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--ink-soft); }
   .it-num { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 26px; line-height: 1; color: var(--ink); }
-  .it-num.small { font-size: 21px; }
-  .it-cover, .it-week { align-items: center; }
   .it-bar { position: relative; display: inline-block; flex: none; width: 84px; height: 8px; border-radius: 4px; background: rgba(28, 22, 17, 0.1); }
   .it-bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--olive); }
   .it-bar > i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink-soft); }
   .it-strong { color: var(--ink); font-weight: 600; }
   .it-up { color: #4a5a2e; font-weight: 600; }
-  .it-empty { flex: 1; font-size: 13.5px; color: var(--ink-soft); }
-  .it-more { margin-left: auto; min-height: 40px; }
-  @media (max-width: 600px) {
-    .it-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
-    .it-more { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
-    .it-num { font-size: 24px; }
-    .it-cover, .it-empty { grid-column: 1 / -1; }
-    .it-cover .it-bar { flex: 1; width: auto; }
+  /* Il mio italiano as tiles (Dec 2026, Nassim chose B of the canvas "Il Mazzo — polishing the heading",
+     PVg1BjAyAYLdKszdT6Nz2t): a label cell with Details, then five tiles — a caption over one number, with the figure's
+     own small picture beside it. The 1px gap shows the strip's own colour, so the rules between tiles are right at any
+     number of columns. A tile too narrow for its picture drops it (container queries). */
+  .it-strip { display: grid; grid-template-columns: 148px repeat(5, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; overflow: hidden; background: rgba(28, 22, 17, 0.07); border: 1px solid rgba(28, 22, 17, 0.07); border-radius: 10px; }
+  .it-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 18px 14px; background: #f6eedc; container-type: inline-size; }
+  .it-lead { justify-content: space-between; gap: 10px; }
+  .it-lead .it-label { width: 72px; line-height: 1.5; }
+  .it-lead .it-more { align-self: flex-start; min-height: 0; padding: 0; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  .it-cap { overflow: hidden; font: 9.5px 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; color: #6f6152; }
+  .it-val { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+  .it-words .it-val { align-items: baseline; gap: 6px; }
+  .it-strip .it-num { font-size: 32px; }
+  .it-of { font-size: 20px; color: #6f6152; }
+  .it-cover .it-bar { flex: 1 1 auto; width: auto; min-width: 24px; height: 6px; border-radius: 3px; }
+  .it-cover .it-bar > span { border-radius: 3px; }
+  .it-cover .it-bar > i { top: -4px; bottom: -4px; width: 1.5px; margin-left: -0.75px; background: rgba(28, 22, 17, 0.4); }
+  .it-spark { flex: none; }
+  .it-dots { flex: none; display: grid; grid-template-columns: repeat(10, 5px); gap: 3px; }
+  .it-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(28, 22, 17, 0.13); }
+  .it-dots i.solid { background: var(--olive); }
+  .it-dots i.learning { background: #d6bd8a; }
+  @container (max-width: 144px) { .it-dots { display: none; } }
+  @container (max-width: 127px) { .it-spark { display: none; } }
+  .it-empty { grid-column: 2 / -1; display: flex; align-items: center; padding: 14px 18px; background: #f6eedc; font-size: 13.5px; color: var(--ink-soft); }
+  @media (max-width: 1000px) {   /* two rows of three */
+    .it-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .it-empty { grid-column: 2 / -1; }
   }
   .it-overlay { position: fixed; inset: 0; z-index: 320; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 20px 20px; box-sizing: border-box; background: rgba(28, 22, 17, 0.38); overflow-y: auto; }
   .it-sheet { width: min(1100px, 100%); box-sizing: border-box; padding: 20px 26px 26px; background: var(--paper); color: var(--ink); border-radius: 12px; box-shadow: 0 18px 40px rgba(28, 22, 17, 0.2); }
@@ -3150,7 +3165,7 @@
   html:has(.container[data-view="setup"]) { scroll-padding-top: calc(var(--band-h, 0px) + 12px); scroll-padding-bottom: calc(var(--dock-h, 0px) + 12px); }
   .container[data-view="setup"] { padding-bottom: calc(var(--dock-h, 0px) + 56px); }   /* the last row clears the dock and its rising cards */
   .container[data-view="setup"] .setup-top { position: sticky; top: 0; z-index: 30; padding-bottom: 0; box-shadow: 0 12px 24px -20px rgba(28, 22, 17, 0.4); }
-  #setup-top .it-strip { margin-bottom: 0; border-bottom: 0; }
+  #setup-top .it-strip { margin-bottom: 0; }
   .container[data-view="setup"] #table {
     position: fixed; z-index: 20; bottom: 0; margin: 0; box-sizing: border-box;
     left: max(calc(20px + env(safe-area-inset-left, 0px)), calc((100% - 1180px) / 2));
@@ -3229,15 +3244,21 @@
     #table .hand-count .deck-clear { display: none; }   /* ✕ on each card does it */
     #table .hand-ways { display: none; }   /* both ways' count: no room in a phone's dock */
     #table .dir-chip { min-height: 40px; padding: 0 11px; font-size: 10.5px; letter-spacing: 0.05em; }
-    #setup-top .it-strip { display: flex; flex-wrap: nowrap; gap: 18px; margin: 0 -14px; padding: 9px 14px 11px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    /* the tiles in one row you swipe, smaller, Details last (the label goes: Details names it) */
+    #setup-top .it-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
       -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
     #setup-top .it-strip::-webkit-scrollbar { display: none; }
-    #setup-top .it-strip > * { flex: none; white-space: nowrap; }
-    #setup-top .it-strip > .it-label { display: none; }   /* room for the numbers; Details names it */
-    #setup-top .it-strip > .it-empty { flex: 1 0 240px; white-space: normal; font-size: 12.5px; }
-    #setup-top .it-num { font-size: 21px; }
-    #setup-top .it-cover .it-bar { flex: none; width: 56px; }
-    #setup-top .it-more { margin: 0 0 0 4px; min-height: 36px; }
+    #setup-top .it-strip > * { flex: none; container-type: normal; }
+    #setup-top .it-tile { gap: 3px; padding: 8px 14px 9px; }
+    #setup-top .it-lead { order: 9; justify-content: center; padding-right: 30px; }
+    #setup-top .it-lead .it-label { display: none; }
+    #setup-top .it-lead .it-more { align-self: center; min-height: 36px; }
+    #setup-top .it-strip > .it-empty { flex: 1 0 240px; padding: 10px 14px; font-size: 12.5px; }
+    #setup-top .it-strip .it-num { font-size: 23px; }
+    #setup-top .it-of { font-size: 15px; }
+    #setup-top .it-cover .it-bar { flex: none; width: 48px; }
+    #setup-top .it-spark { width: 44px; height: 17px; }
+    #setup-top .it-dots { display: none; }
   }
   /* ===== The panel stays put, and a slimmer dock (Dec 2026, Nassim) =====
      From 900px a map section's panel (I progressi, or the topic you open; the open story in Racconti) is fixed at the
@@ -3287,6 +3308,49 @@
     .container[data-view="setup"] #table .hand-side { order: -1; }
     .container[data-view="setup"] #table .hand-fan { flex: 0 1 360px; margin-left: auto; padding: 0 16px 0 14px; }
     .container[data-view="setup"] #table .hand-side > .passive-msg:not(:empty) { right: auto; left: 30px; }   /* not over the cards */
+  }
+  /* ===== The heading as a card; your section and the bell in one capsule (Dec 2026, Nassim chose B with the floating
+     card and option 1 of the canvas "Il Mazzo — polishing the heading", PVg1BjAyAYLdKszdT6Nz2t) =====
+     No rule under the masthead (the tiles below are their own box) and the motto in italic. The section pill and the
+     bell share one outline, split by a hairline (.bell-wrap::before); the families' bar opens in the pill's place
+     inside it. From 601px the band floats: 14px below the top (sticky there), all corners round. Its paper is drawn by
+     ::after and ::before puts cream in the gap above, so what scrolls up behind the card never shows over it — both at
+     z-index -1, under the band's own content (the band is a stacking context). On a phone it still hangs from the top,
+     under the status bar. */
+  #setup-top .masthead { padding: 2px 0 16px; border-bottom: 0; }
+  #setup-top .mast-brand { gap: 6px 14px; }
+  #setup-top .mast-title { font-size: 42px; }
+  #setup-top .mast-sub { font: italic 500 18px 'Cormorant Garamond', serif; letter-spacing: 0; text-transform: none; color: #6f6152; }
+  #setup-top .mast-tools { gap: 0; height: 44px; box-sizing: border-box; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 22px; background: #fffaf0; }
+  #setup-top .section-pill { height: 42px; padding: 0 14px 0 16px; border: 0; border-radius: 21px 0 0 21px; background: transparent; font-size: 21px; }
+  #setup-top .section-pill .pill-dot { width: 8px; height: 8px; }
+  #setup-top .section-pill .family-chev { color: #6f6152; }
+  #setup-top .section-pill:hover, #setup-top .bell:hover { background: rgba(28, 22, 17, 0.05); }
+  #setup-top .bell-wrap::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: rgba(28, 22, 17, 0.15); }
+  #setup-top .bell { width: 50px; height: 42px; border: 0; border-radius: 0 21px 21px 0; background: transparent; }
+  #setup-top .bell svg { width: 18px; height: 18px; }
+  #setup-top .bell[aria-expanded="true"] { background: rgba(28, 22, 17, 0.08); }
+  #setup-top .bell-count { top: 6px; right: 9px; min-width: 16px; height: 16px; padding: 0 4px; border: 2px solid #fffaf0; border-radius: 8px; font: 600 9px/12px 'DM Sans', sans-serif; }
+  @media (max-width: 760px) { #setup-top .mast-sub { display: none; } }
+  @media (min-width: 601px) {
+    #setup-top .section-bar { height: 42px; padding: 0 2px 0 3px; border: 0; border-radius: 21px 0 0 21px; background: transparent; box-shadow: none; }
+    #setup-top .masthead .section-bar .family { height: 36px; min-height: 36px; border-radius: 18px; }
+    #setup-top .bar-close { width: 36px; height: 36px; }
+    .container[data-view="setup"] .setup-top {
+      --band-float: calc(14px + env(safe-area-inset-top, 0px));
+      top: var(--band-float); margin-top: calc(var(--band-float) - var(--page-top)); padding: 20px 32px 18px;
+      background: transparent; border: 0; border-radius: 0; box-shadow: none;
+    }
+    .container[data-view="setup"] .setup-top::before { content: ''; position: absolute; z-index: -1; left: -2px; right: -2px; top: calc(-1 * var(--band-float)); height: calc(var(--band-float) + 16px); background: var(--cream); }
+    .container[data-view="setup"] .setup-top::after { content: ''; position: absolute; z-index: -1; inset: 0; border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 12px; background: var(--paper); box-shadow: 0 12px 24px -20px rgba(28, 22, 17, 0.4); }
+  }
+  @media (max-width: 600px) {   /* one row: Il Mazzo, then the capsule at the right; the section's name shortens first */
+    #setup-top .mast-tools { display: flex; flex: 0 1 auto; min-width: 0; margin-left: auto; }
+    #setup-top .masthead .sections { order: 0; flex: 0 1 auto; min-width: 0; }
+    #setup-top .bell-wrap { order: 0; }
+    #setup-top .section-pill { height: 42px; padding: 0 clamp(9px, 3vw, 12px) 0 clamp(10px, 3.1vw, 13px); font-size: clamp(17px, 4.9vw, 19px); }
+    #setup-top .bell { width: 46px; }
+    #setup-top .sections.open + .bell-wrap::before { display: none; }   /* the families open below; the capsule holds just the bell */
   }
 </style>
 </head>
@@ -17180,14 +17244,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const s = italianoStats();
     const fresh = !s.understood && !s.patterns.some(x => x.state !== 'new');
     const spark = s.trend.slice(4).map(x => x.u);
-    el.innerHTML = `<span class="it-label">Il mio italiano</span>` + (fresh
+    // Tiles (Dec 2026, B of the canvas "Il Mazzo — polishing the heading"): a caption over one number each, the
+    // figure's own small picture beside it; the grammar dots run solid, learning, not yet.
+    const tile = (cls, cap, val, title = '') => `<div class="it-tile${cls ? ` ${cls}` : ''}"${title ? ` title="${title}"` : ''}><span class="it-cap">${cap}</span><span class="it-val">${val}</span></div>`;
+    const states = ['solid', 'learning', 'new'], count = st => s.patterns.filter(x => x.state === st).length;
+    const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
+    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label">Il mio italiano</span><button type="button" class="ghost it-more" id="italiano-more" aria-haspopup="dialog">Details ›</button></div>` + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
-      : `<span class="it-stat"><span class="it-num">${itFmt(s.understood)}</span> words you understand</span>`
-        + `<span class="it-stat"><span class="it-num">${itFmt(s.say)}</span> you can say</span>`
-        + `<span class="it-stat it-cover"><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span><span><span class="it-strong">${itPct(s.cover)}</span> of everyday Italian</span></span>`
-        + `<span class="it-stat it-week"><svg width="52" height="22" viewBox="0 0 52 22" aria-hidden="true"><path d="${itSpark(spark, 52, 22)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><span class="it-up">${s.week >= 0 ? '+' : ''}${s.week}</span> this week</span></span>`
-        + `<span class="it-stat"><span class="it-num small">${s.solid}/${s.patterns.length}</span> grammar patterns</span>`)
-      + `<button type="button" class="ghost it-more" id="italiano-more" aria-haspopup="dialog">Details ›</button>`;
+      : tile('it-words', 'Understood', `<span class="it-num">${itFmt(s.understood)}</span> words`)
+        + tile('it-words', 'You can say', `<span class="it-num">${itFmt(s.say)}</span> words`)
+        + tile('it-cover', 'Everyday Italian', `<span class="it-num">${itPct(s.cover)}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>`,
+          `Every word in Il Mazzo would take you to ${itPct(s.ceiling)}`)
+        + tile('it-week', 'This week', `<span class="it-num it-up">${s.week >= 0 ? '+' : ''}${s.week}</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="${itSpark(spark, 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`)
+        + tile('it-gram', 'Grammar patterns', `<span class="it-num">${s.solid}<span class="it-of">/${s.patterns.length}</span></span><span class="it-dots" aria-hidden="true">${dots}</span>`,
+          `${count('solid')} solid · ${count('learning')} learning · ${count('new')} not yet`));
     document.getElementById('italiano-more').addEventListener('click', openItaliano);
   }
   function italianoPanelHTML(s) {
@@ -17314,7 +17384,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.getElementById('setup-top').innerHTML = `
       <div class="setup-top-inner">
         <header class="masthead">
-          <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">Italiano, una carta alla volta</div></div>
+          <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">italiano, una carta alla volta</div></div>
           <div class="mast-tools">
             <nav class="sections" aria-label="Sections">
               <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -19567,7 +19637,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T21:05Z';
+  const BUILD = '2026-12-05T21:17Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -19848,7 +19918,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // second, and this runs on every readout.
   function coverOf(el, pos) {
     const h = el && container.dataset.view === 'setup' ? el.offsetHeight : 0;
-    return h && getComputedStyle(el).position === pos ? h : 0;
+    if (!h) return 0;
+    const cs = getComputedStyle(el);
+    if (cs.position !== pos) return 0;
+    return pos === 'sticky' ? h + (parseFloat(cs.top) || 0) : h;   // the floating heading sticks a little below the top (Dec 2026)
   }
   function bandCover() { return coverOf(document.getElementById('setup-top'), 'sticky'); }
   function dockCover() { return coverOf(document.getElementById('table'), 'fixed'); }

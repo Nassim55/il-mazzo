@@ -33,8 +33,16 @@ ok(s.cover > 0 && s.cover < s.ceiling && Math.abs(s.ceiling - 0.568) < 0.01, `ev
 ok(s.solid === 1 && s.patterns.length === 50 && s.patterns.find(x => x.state === 'solid').label === ev('SUBJECTS.possessives.themes[0].label'),
    `grammar: ${s.solid} of ${s.patterns.length} patterns solid — the Possessivi topic known in full`);
 ok(s.used >= 2 && s.kinds.find(k => k.k === 'number words').n === 1, `"Non ti piace il caffè?" got right: its words count as used (${s.used}) — and venti counts as a number word`);
-ok(/4 words you understand/.test(strip()) && /3 you can say/.test(strip()) && /of everyday Italian/.test(strip()) && /this week/.test(strip()) && /1\/50 grammar patterns/.test(strip()),
-   `the strip: ${strip().slice(0, 140)}…`);
+// The strip as tiles (Dec 2026, B of the canvas "Il Mazzo — polishing the heading"): a caption over each number
+const tileText = cls => d.querySelector(`#italiano-strip .${cls}`).textContent.replace(/\s+/g, ' ').trim();
+ok(tileText('it-lead') === 'Il mio italianoDetails ›' && d.querySelectorAll('#italiano-strip .it-tile').length === 6,
+   'the strip: Il mio italiano with Details, then five tiles');
+ok(/^Understood4 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[0].textContent")) && /^You can say3 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[1].textContent"))
+   && /^Everyday Italian\d+%$/.test(tileText('it-cover')) && /^This week[+-]?\d+$/.test(tileText('it-week')) && tileText('it-gram') === 'Grammar patterns1/50',
+   `each tile: ${strip().slice(0, 140)}…`);
+ok(d.querySelectorAll('#italiano-strip .it-dots i').length === 50 && d.querySelectorAll('#italiano-strip .it-dots i.solid').length === 1
+   && d.querySelector('#italiano-strip .it-gram').title === `1 solid · ${s.patterns.filter(x => x.state === 'learning').length} learning · ${s.patterns.filter(x => x.state === 'new').length} not yet`,
+   'grammar: a dot per pattern, the solid first — and the counts on hover');
 
 // ---- The full view ----
 d.getElementById('italiano-more').click();
