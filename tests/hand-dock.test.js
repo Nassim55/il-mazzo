@@ -79,6 +79,25 @@ ok(ev('mapOpen') === 'casa' && mp().scrollTop === 0, `opening another topic star
 delete w.HTMLElement.prototype.scrollTop;
 ev("mapOpen = null; topicsIn(['tempo']); updateReadout();");
 
+// ---- The tray under your hand (Dec 2026, D of the canvas "Il Mazzo — the fade above your hand") ----
+// The page sinks into a deeper paper with the page's own grain, the window's full width: a flat patch (the old fade)
+// showed as a paler box with hard sides. The dock's paper is ::after, over the tray; #table paints nothing itself.
+const all = [...d.styleSheets].flatMap(sh => [...sh.cssRules]);
+const top = sel => all.filter(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
+const prop = (rules, p) => rules.map(r => r.style.getPropertyValue(p)).filter(Boolean).pop() || '';
+const tray = top('.container[data-view="setup"] #table::before'), paper = top('.container[data-view="setup"] #table::after'), dockR = top('.container[data-view="setup"] #table');
+ok(/var\(--grain\)/.test(prop(tray, 'background')) && /fixed/.test(prop(tray, 'background-attachment')) && prop(tray, 'background-blend-mode') === 'multiply',
+   'the tray has the page\'s own grain, lined up with it');
+ok(/-100vw/.test(prop(tray, 'left')) && /-100vw/.test(prop(tray, 'right')) && /^0(px)?$/.test(prop(tray, 'bottom')) && /--tray-h/.test(prop(tray, 'top')),
+   'the tray runs the window\'s full width and down to its foot beside the dock: no sides');
+ok(/linear-gradient\(transparent/.test(prop(tray, 'mask-image')) && /--tray-h/.test(prop(tray, 'mask-image')) && prop(tray, 'z-index') === '-2',
+   'it fades in from nothing, under the dock\'s paper');
+ok(prop(paper, 'background') === 'var(--paper)' && prop(paper, 'z-index') === '-1' && /14px/.test(prop(paper, 'border-radius')),
+   'the dock\'s paper, edge and rounded top are ::after, over the tray');
+ok(/transparent/.test(prop(dockR, 'border')) && !dockR.some(r => r.style.getPropertyValue('background')),
+   '#table paints nothing itself (its border stays, transparent, so nothing inside it moves)');
+ok(/var\(--grain\)/.test(prop(top('body::before'), 'background-image')), 'the page\'s grain and the tray\'s are the same one');
+
 // ---- Only in the setup view ----
 start.click();
 ok(c.dataset.view === 'game' && w.getComputedStyle(d.getElementById('setup-top')).display === 'none', 'in a round the band and the dock are gone');
