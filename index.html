@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UzXMcQOqgnPmO2cLI37ixzG0y07Sfnh4BIaO1QedKYs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F02XKRhFpl9uiWUxjfGHWTxJvfxgArlQfiTKwXMAn/M=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2771,7 +2771,9 @@
   #setup-top .hand-title { margin: 0; font: 400 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #6f6152; }
   #setup-top .hand-sub { margin: 0; font-size: 9.5px; }
   #setup-top .hand-big { font-size: 40px; }
-  .it-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 4px 2px; border-top: 1px solid rgba(28, 22, 17, 0.12); }
+  .it-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 4px 14px; border-bottom: 1px solid rgba(28, 22, 17, 0.12); }   /* under the masthead (Dec 2026, Nassim): its rule sits above */
+  #setup-top .masthead { margin-bottom: 0; }   /* the strip hugs the masthead's rule; the space goes below it, before the hand */
+  #setup-top .it-strip { margin-bottom: 20px; }
   .it-label { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--terracotta); }
   .it-stat { display: inline-flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--ink-soft); }
   .it-num { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 26px; line-height: 1; color: var(--ink); }
@@ -17080,6 +17082,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             </div>
           </div>
         </header>
+        <div class="it-strip" id="italiano-strip" role="region" aria-label="Il mio italiano"></div>
         <section class="table" id="table" aria-label="La tua mano — your hand">
           <div class="table-panel" id="table-hand">
             <section class="hand" id="hand" aria-label="La tua mano — your hand">
@@ -17099,10 +17102,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             </section>
           </div>
         </section>
-        <div class="it-strip" id="italiano-strip" role="region" aria-label="Il mio italiano"></div>
       </div>
     `;
-    renderItalianoStrip();   // Il mio italiano, at the foot of the heading
+    renderItalianoStrip();   // Il mio italiano, just under the masthead (Dec 2026)
     if (direction === 'listen' && !cfg.racconti && !cfg.numeri) {   // the old typed Listen has left the setup: back to EN → IT
       direction = 'en-it';
       Object.values(subjectState).forEach(st => { if (st.direction === 'listen') st.direction = 'en-it'; });
@@ -19232,7 +19234,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T17:28Z';
+  const BUILD = '2026-12-05T18:10Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
