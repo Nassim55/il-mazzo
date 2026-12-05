@@ -79,19 +79,21 @@ ok(ev('mapOpen') === 'casa' && mp().scrollTop === 0, `opening another topic star
 delete w.HTMLElement.prototype.scrollTop;
 ev("mapOpen = null; topicsIn(['tempo']); updateReadout();");
 
-// ---- The tray under your hand (Dec 2026, D of the canvas "Il Mazzo — the fade above your hand") ----
-// The page sinks into a deeper paper with the page's own grain, the window's full width: a flat patch (the old fade)
-// showed as a paler box with hard sides. The dock's paper is ::after, over the tray; #table paints nothing itself.
+// ---- The page dissolves under your hand (Dec 2026, D of the canvas "Il Mazzo — the fade above your hand", then a dissolve) ----
+// The fade is the page itself (its cream and its own grain): a flat patch (the old fade) showed as a paler box with hard
+// sides, and D's deeper paper the window's full width showed as a band in the empty margins. It spans the column, its
+// sides softened. The dock's paper is ::after, over it; #table paints nothing itself.
 const all = [...d.styleSheets].flatMap(sh => [...sh.cssRules]);
 const top = sel => all.filter(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
 const prop = (rules, p) => rules.map(r => r.style.getPropertyValue(p)).filter(Boolean).pop() || '';
 const tray = top('.container[data-view="setup"] #table::before'), paper = top('.container[data-view="setup"] #table::after'), dockR = top('.container[data-view="setup"] #table');
-ok(/var\(--grain\)/.test(prop(tray, 'background')) && /fixed/.test(prop(tray, 'background-attachment')) && prop(tray, 'background-blend-mode') === 'multiply',
-   'the tray has the page\'s own grain, lined up with it');
-ok(/-100vw/.test(prop(tray, 'left')) && /-100vw/.test(prop(tray, 'right')) && /^0(px)?$/.test(prop(tray, 'bottom')) && /--tray-h/.test(prop(tray, 'top')),
-   'the tray runs the window\'s full width and down to its foot beside the dock: no sides');
-ok(/linear-gradient\(transparent/.test(prop(tray, 'mask-image')) && /--tray-h/.test(prop(tray, 'mask-image')) && prop(tray, 'z-index') === '-2',
-   'it fades in from nothing, under the dock\'s paper');
+ok(/var\(--grain\)/.test(prop(tray, 'background')) && /var\(--cream\)/.test(prop(tray, 'background')) && /fixed/.test(prop(tray, 'background-attachment')) && prop(tray, 'background-blend-mode') === 'multiply',
+   'the fade is the page itself: its cream and its own grain, lined up with it');
+ok(prop(tray, 'left') === '-24px' && prop(tray, 'right') === '-24px' && /^0(px)?$/.test(prop(tray, 'bottom')) && /--tray-h/.test(prop(tray, 'top')),
+   'it spans the column (24px past each side), down to the window\'s foot behind the dock: no band across the margins');
+const mask = prop(tray, 'mask-image');
+ok(/^linear-gradient\(transparent/.test(mask) && /--tray-h/.test(mask) && /linear-gradient\(to right, transparent/.test(mask) && /intersect/.test(prop(tray, 'mask-composite')) && prop(tray, 'z-index') === '-2',
+   'it fades in from nothing, its sides softened (two masks intersecting), under the dock\'s paper');
 ok(/--dock-reach/.test(prop(dockR, '--tray-h')) && /--dock-h/.test(prop(dockR, '--tray-h')),
    'it reaches the top of your cards: its height is how far they rise above the dock');
 ok(prop(paper, 'background') === 'var(--paper)' && prop(paper, 'z-index') === '-1' && /14px/.test(prop(paper, 'border-radius')),
