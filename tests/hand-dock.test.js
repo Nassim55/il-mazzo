@@ -92,6 +92,8 @@ ok(/-100vw/.test(prop(tray, 'left')) && /-100vw/.test(prop(tray, 'right')) && /^
    'the tray runs the window\'s full width and down to its foot beside the dock: no sides');
 ok(/linear-gradient\(transparent/.test(prop(tray, 'mask-image')) && /--tray-h/.test(prop(tray, 'mask-image')) && prop(tray, 'z-index') === '-2',
    'it fades in from nothing, under the dock\'s paper');
+ok(/--dock-reach/.test(prop(dockR, '--tray-h')) && /--dock-h/.test(prop(dockR, '--tray-h')),
+   'it reaches the top of your cards: its height is how far they rise above the dock');
 ok(prop(paper, 'background') === 'var(--paper)' && prop(paper, 'z-index') === '-1' && /14px/.test(prop(paper, 'border-radius')),
    'the dock\'s paper, edge and rounded top are ::after, over the tray');
 ok(/transparent/.test(prop(dockR, 'border')) && !dockR.some(r => r.style.getPropertyValue('background')),
