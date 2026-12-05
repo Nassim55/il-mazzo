@@ -36,19 +36,18 @@ const opt = k => group.querySelector(`[data-direction="${k}"]`);
 ok(chip && chip.textContent === 'EN → IT' && chip.getAttribute('aria-expanded') === 'false' && chip.getAttribute('aria-controls') === 'direction-toggle',
    'the chip names the active direction, closed');
 chip.click();
-ok(group.classList.contains('dir-open') && chip.getAttribute('aria-expanded') === 'true' && d.activeElement === opt('en-it'), 'a tap opens the three, the active one focused');
-opt('it-en').click();
-ok(!group.classList.contains('dir-open') && chip.getAttribute('aria-expanded') === 'false' && chip.textContent === 'IT → EN' && ev('direction') === 'it-en' && d.activeElement === chip,
-   'choosing one: it applies, the three close, the chip says it and has the focus back');
+ok(group.classList.contains('dir-open') && chip.getAttribute('aria-expanded') === 'true' && d.activeElement === opt('en-it'), 'a tap opens the choices, the active one focused');
+ok(!opt('it-en'), 'no IT → EN among them: it comes per topic, from 80% (both ways, Dec 2026)');
+opt('spasso').click();
+ok(!group.classList.contains('dir-open') && chip.getAttribute('aria-expanded') === 'false' && chip.textContent === '🎧 A spasso' && ev('spassoOn()') && d.activeElement === chip,
+   'choosing one: it applies, the choices close, the chip says it and has the focus back');
 chip.click();
 d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-ok(!group.classList.contains('dir-open') && d.activeElement === chip && ev('direction') === 'it-en', 'Escape closes them, nothing changed');
+ok(!group.classList.contains('dir-open') && d.activeElement === chip && ev('spassoOn()'), 'Escape closes them, nothing changed');
 chip.click();
 d.querySelector('.masthead').click();
 ok(!group.classList.contains('dir-open'), 'a click elsewhere closes them');
-chip.click();
-opt('spasso').click();
-ok(chip.textContent === '🎧 A spasso' && start.textContent.startsWith('🎧 A spasso') && start.querySelector('.start-n') && ev('direction') === 'it-en',
+ok(chip.textContent === '🎧 A spasso' && start.textContent.startsWith('🎧 A spasso') && start.querySelector('.start-n') && ev('direction') === 'en-it',
    'A spasso: the chip says so, Start plays the hand out and about; the direction underneath stays');
 opt('en-it').click();
 ok(chip.textContent === 'EN → IT' && !ev('spassoOn()') && ev('direction') === 'en-it', 'and back, straight from the three (a wide screen shows them all)');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0XCX2nrvbVX/QY9FxKXaRv6TAjozkfhyRz5vytEPC84=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7dAPyZAJ/+gGRhtmFGiKtCEQ2MgyT6w4/G4WM7jWDHs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1892,7 +1892,7 @@
 
   .map-rows { border-top: 1px solid rgba(28, 22, 17, 0.1); }
   .map-row { border-bottom: 1px solid rgba(28, 22, 17, 0.1); }
-  .map-head { display: grid; grid-template-columns: 132px minmax(0, 1fr) 40px; align-items: center; gap: 12px; width: 100%; padding: 8px 8px; margin: 0;
+  .map-head { display: grid; grid-template-columns: 132px minmax(0, 1fr) 52px; align-items: center; gap: 12px; width: 100%; padding: 8px 8px; margin: 0;
               background: none; border: 0; border-radius: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; transition: background 0.15s; }
   .map-head:hover { background: rgba(28, 22, 17, 0.035); }
   .map-row.open .map-head { background: var(--paper); box-shadow: inset 2px 0 0 var(--gold); }
@@ -1901,6 +1901,22 @@
   .map-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 19px; color: var(--ink); }
   .map-en { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
   .map-indeck { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--gold); }
+  /* Both ways and completo (Dec 2026): a line under the name; the laurel in the score's own column */
+  .map-notes { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
+  .map-ways.open { color: #4f6233; }
+  .map-done-note, .map-row.done .map-it { color: #7a5a20; }
+  .map-score.map-done { position: relative; width: 50px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; }
+  .map-score.map-done .laurel { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-score.map-done b { position: relative; font-weight: 500; color: #7a5a20; }
+  .map-ways-box { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 6px; }
+  .map-ways-box.open { border-color: rgba(90, 107, 58, 0.35); background: rgba(90, 107, 58, 0.07); }
+  .map-ways-box.done { display: flex; align-items: center; gap: 14px; border-color: rgba(176, 133, 64, 0.45); background: rgba(176, 133, 64, 0.08); }
+  .map-ways-box.done .map-score { flex: none; width: 58px; height: 40px; }
+  .mwb-head { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .map-ways-box.open .mwb-head { color: #4f6233; }
+  .map-ways-box.done .mwb-head { color: #7a5a20; }
+  .map-ways-box p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .map-ways-box p.mwb-sub { margin-top: 4px; font-size: 12px; color: var(--ink-soft); }
   .map-strip { display: flex; flex-wrap: wrap; gap: 2px; padding: 1px 0; }
   .map-cell { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
   .map-cell.new { background: transparent; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.2); }
@@ -1973,7 +1989,7 @@
 
   .map-cell.known { position: relative; }   /* known: counted in the topic's % */
   .map-cell.known::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--dot, rgba(250, 246, 236, 0.9)); }   /* fading: the dot takes the square's colour */
-  .map-score { justify-self: end; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-faded); }
+  .map-score { justify-self: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-faded); }   /* centred in a fixed column: a % and the laurel line up */
   .map-score[style] { color: var(--ink); border-bottom: 2px solid var(--c); padding-bottom: 1px; }
   .map-panel { display: none; }
   .map-panel, .map-inline { padding-bottom: 12px; }
@@ -2020,15 +2036,19 @@
   .mk-cell.mk-in { outline: 1.5px solid var(--ink); outline-offset: 1px; }
   .mk-cell.mk-known::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--dot, rgba(250, 246, 236, 0.9)); }
   .mk-fade { display: inline-flex; gap: 2px; }
+  .map-key .mk-ways { color: #4f6233; }
+  .mk-laurel { display: inline-block; width: 21px; height: 14px; }
+  .mk-laurel .laurel { display: block; width: 100%; height: 100%; }
   .map-how { display: inline-block; margin-left: 12px; }
   .map-how > summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-faded); text-decoration: underline; text-decoration-color: rgba(28, 22, 17, 0.25); text-underline-offset: 3px; }
   .map-how[open] { display: block; margin: 8px 0 0; }
   .map-how p { margin: 6px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.55; color: var(--ink-soft); max-width: 760px; }
-  .map-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-right: 6px; }
-  .map-add { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.05em; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(28, 22, 17, 0.25);
+  .map-line { display: grid; grid-template-columns: minmax(0, 1fr) 118px; align-items: center; gap: 8px; padding-right: 6px; }   /* the button's column is one width on every row */
+  .map-add { width: 100%; box-sizing: border-box; text-align: center; justify-content: center;
+             font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.05em; padding: 5px 8px; border-radius: 999px; border: 1px solid rgba(28, 22, 17, 0.25);
              background: transparent; color: var(--ink-soft); cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
   .map-fading { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: #7a5a20; }   /* Nov 25: a known word's square fades after a week without a right answer */
-  .map-add.map-ripassa { display: inline-flex; align-items: center; gap: 6px; border-color: var(--gold); background: rgba(176, 133, 64, 0.16); color: var(--ink); }
+  .map-add.map-ripassa { display: flex; align-items: center; gap: 6px; border-color: var(--gold); background: rgba(176, 133, 64, 0.16); color: var(--ink); }
   @media (hover: hover) { .map-add.map-ripassa:hover { background: rgba(176, 133, 64, 0.28); border-color: var(--gold); } }
   .map-add.in { background: var(--olive); border-color: var(--olive); color: var(--paper); }
   @media (hover: hover) {   /* a phone keeps :hover after a tap — the take-it-out colour only where there's a pointer */
@@ -2353,6 +2373,8 @@
   .hand-known { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ink-soft); }
   .hand-bar { display: block; height: 5px; margin-bottom: 5px; border-radius: 3px; background: rgba(28, 22, 17, 0.09); overflow: hidden; }
   .hand-bar i { display: block; height: 100%; background: var(--olive); }
+  .hand-done .hand-bar i { background: var(--gold); }   /* completo, per ora */
+  .hand-done .hand-known { color: #7a5a20; }
   .hand-slot { z-index: 0 !important; margin-left: 30px !important;   /* past the last card's tilt (about 21px), then a gap */ align-items: center; justify-content: center; gap: 10px; text-align: center; background: transparent; box-shadow: none; border: 1.5px dashed rgba(28, 22, 17, 0.28);
                color: var(--ink-soft); font-size: 12.5px; line-height: 1.35; padding: 16px; }
   .hand-plus { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.28); font-size: 15px; }
@@ -2395,8 +2417,10 @@
     .container[data-map="1"] .map-inline { display: none; }
   }
   @media (max-width: 600px) {
-    .map-head { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 4px; }
+    .map-head { grid-template-columns: minmax(0, 1fr) 52px; gap: 6px 10px; padding: 8px 4px; }
     .map-strip { grid-column: 1 / -1; grid-row: 2; }
+    .map-line { grid-template-columns: minmax(0, 1fr) 88px; }
+    .map-rip-word { display: none; }   /* ↻ 20: the title says the rest */
   }
 
   /* Il mazzo salvato: under Ripasso del giorno, in its style */
@@ -2632,11 +2656,11 @@
   .map-row.map-parent { border-bottom-color: transparent; }
   .map-subs-note { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.04em; color: var(--ink-faded); }
   .map-row.map-sub .map-line { margin-left: 18px; box-shadow: inset 2px 0 0 rgba(162, 62, 44, 0.22); }
-  .map-row.map-sub .map-head { grid-template-columns: 114px minmax(0, 1fr) 40px; }
+  .map-row.map-sub .map-head { grid-template-columns: 114px minmax(0, 1fr) 52px; }
   .map-row.map-sub .map-it { font-size: 17px; }
   @media (max-width: 600px) {
     .map-row.map-sub .map-line { margin-left: 10px; }
-    .map-row.map-sub .map-head { grid-template-columns: minmax(0, 1fr) auto; }
+    .map-row.map-sub .map-head { grid-template-columns: minmax(0, 1fr) 52px; }
   }
 
   /* Le regole (Nov 2026): the section's chart, from a button by its title */
@@ -2886,7 +2910,7 @@
 
   /* ===== Racconti (Nov 2026): the stories' contents, and a page made for reading ===== */
   /* The contents (Dec 2026): La mappa's own rows and panel — a row per story, the open one beside them from 900px */
-  .rc-home .map-head { grid-template-columns: 210px minmax(0, 1fr) 40px; }
+  .rc-home .map-head { grid-template-columns: 210px minmax(0, 1fr) 52px; }
   .rc-row-none { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
   .rc-panel .map-actions { margin-bottom: 14px; }
   .rc-words-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -2918,7 +2942,7 @@
     .rc-home .map-panel { display: block; position: sticky; top: 12px; }   /* mapPanelFollow moves it with the page, as on the maps */
   }
   @media (max-width: 600px) {
-    .rc-home .map-head { grid-template-columns: minmax(0, 1fr) auto; }
+    .rc-home .map-head { grid-template-columns: minmax(0, 1fr) 52px; }
     .rcw-prow { grid-template-columns: 60px minmax(0, 1fr) auto; }
   }
   .rc-reader { position: relative; }
@@ -3152,6 +3176,7 @@
   .container[data-view="setup"] #table .hand-side { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 22px; min-width: 0; }
   .container[data-view="setup"] #table .hand-side > .hand-count { flex: none; display: grid; grid-template-columns: auto auto auto; justify-content: start; align-items: baseline; gap: 2px 8px; }
   #table .hand-count > .hand-title { grid-column: 1 / -1; }
+  .hand-ways { grid-column: 1 / -1; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.02em; color: #4f6233; white-space: nowrap; }
   #table .hand-big { font-size: 32px; line-height: 1; }
   #table .hand-unit { white-space: nowrap; }
   #table .deck-clear { min-height: 0; padding: 0; font-size: 11px; }
@@ -3202,6 +3227,7 @@
     .container[data-view="setup"] #table .hand-side > .setup-options { grid-column: 1; grid-row: 2; }
     .container[data-view="setup"] #table .hand-side > .submit { grid-column: 2; grid-row: 1 / span 2; max-width: 104px; min-height: 50px; padding: 0 12px; font-size: 11.5px; letter-spacing: 0.1em; }
     #table .hand-count .deck-clear { display: none; }   /* ✕ on each card does it */
+    #table .hand-ways { display: none; }   /* both ways' count: no room in a phone's dock */
     #table .dir-chip { min-height: 40px; padding: 0 11px; font-size: 10.5px; letter-spacing: 0.05em; }
     #setup-top .it-strip { display: flex; flex-wrap: nowrap; gap: 18px; margin: 0 -14px; padding: 9px 14px 11px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
       -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
@@ -12371,12 +12397,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const n = x.cells.length, inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, added = n > 0 && inDeck === n && topicInHand(x.t);
     const sq = c => `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${selectedNouns.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
     return `
-      <div class="map-row rc-row${isOpen ? ' open' : ''}" data-story="${s.id}">
+      <div class="map-row rc-row${isOpen ? ' open' : ''}${x.done ? ' done' : ''}" data-story="${s.id}">
         <div class="map-line">
           <button type="button" class="map-head" data-rc-row="${s.id}" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${s.title}: ${n ? `${x.known} of ${n} words known (${x.pct}%)${inDeck ? `, ${inDeck} in your deck` : ''}` : 'no words marked yet'}`)}">
-            <span class="map-name"><span class="map-it" lang="it">${storyEsc(s.title)}</span><span class="map-en">${s.level} · ${s.minutes} min${n ? ` · ${n} word${n === 1 ? '' : 's'}` : ''}</span>${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
+            <span class="map-name"><span class="map-it" lang="it">${storyEsc(s.title)}</span><span class="map-en">${s.level} · ${s.minutes} min${n ? ` · ${n} word${n === 1 ? '' : 's'}` : ''}</span>${n ? mapNotesHTML(x) : ''}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
             <span class="map-strip" aria-hidden="true">${n ? x.cells.map(sq).join('') : '<span class="rc-row-none">no words marked yet</span>'}</span>
-            <span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''}>${n ? mapTopicPct(x) : ''}</span>
+            ${n ? mapScoreHTML(x) : '<span class="map-score untried"></span>'}
           </button>
           ${n ? `<button type="button" class="map-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? `Take the words of ${escapeHTML(s.title)} out of your deck` : `Put all ${n} words of ${escapeHTML(s.title)} in your deck`}">${added ? '✓ In deck' : '＋ Add'}</button>` : ''}
         </div>
@@ -12419,8 +12445,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const wide = raccontiWide();
     if (raccontiOpen === null || (raccontiOpen && !raccontoById(raccontiOpen))) raccontiOpen = raccontiLatest().id;
     const shown = raccontiOpen || (wide ? raccontiLatest().id : '');
-    const byKey = new Map(RACCONTI_ITEMS.map(n => [n.noun, n])), srs = loadSrs('racconti', direction), st = readStats('racconti', direction);
-    const rows = RACCONTI.map(s => ({ s, x: mapTopic(raccontoTheme(s.id), byKey, srs, st) })), cur = rows.find(r => r.s.id === shown);
+    const byKey = new Map(RACCONTI_ITEMS.map(n => [n.noun, n])), srs = loadSrs('racconti', mapDir('racconti')), st = readStats('racconti', mapDir('racconti')), back = mapBack('racconti');
+    const rows = RACCONTI.map(s => ({ s, x: mapTopic(raccontoTheme(s.id), byKey, srs, st, back, 'racconti') })), cur = rows.find(r => r.s.id === shown);
     gameArea.innerHTML = `
       <div class="rc-home">
         <div class="map-eyebrow-row"><div class="theme-eyebrow map-eyebrow">Le storie · ${DIR_LABELS[direction].long}</div></div>
@@ -12431,6 +12457,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
           <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
           <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
+          ${mapKeyMoreHTML('racconti')}
         </div>
         <div class="map-layout">
           <div class="map-rows">${rows.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')}</div>
@@ -15558,7 +15585,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const REVIEW_START = 30;   // cards in play at the start; Deck size reaches the rest
   const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', presente: 'verb', participi: 'participle', adjectives: 'adjective', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', sidice: 'expression', phrases: 'phrase', sentences: 'sentence', story: 'story word' };
   let ripassoDir = 'en-it';
-  try { const d = localStorage.getItem(RIPASSO_DIR_KEY); if (DIR_LABELS[d]) ripassoDir = d; } catch (e) { /* default */ }
+  try { const d = localStorage.getItem(RIPASSO_DIR_KEY); if (DIR_LABELS[d] && d !== 'it-en') ripassoDir = d; } catch (e) { /* default */ }   // both ways (Dec 2026): no Italian → English Ripasso
 
   // Point the game at one section's items, progress and associations without
   // touching the setup screen — used card by card in the mixed review
@@ -15576,6 +15603,50 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     updateChartBtn();   // Ripasso: this card's own chart, if its section has one
   }
 
+  // Both ways, in a round (Dec 2026): a card marked flip plays Italian → English. render() points the game's one
+  // direction at each card (setCardDir), as setCardContext points it at the card's section; flipBase keeps the round's
+  // own direction meanwhile, and unflip() puts it back (setup, the end, a new round). A hand started from Numeri's In cifre
+  // (or Pronomi's Al posto del nome) plays the other sections' cards English → Italian, as their setups would.
+  let flipBase = null, flipsOff = false, keepFlips = false;   // flipsOff: Ripasso (a review moves the English → Italian schedule); keepFlips: the missed, as they were missed
+  function cardDir(card) {
+    const base = flipBase || direction;
+    if (!card) return base;
+    if (card.flip) return 'it-en';
+    return base === 'it-en' && card.subject && bothWays(card.subject) ? 'en-it' : base;
+  }
+  function setCardDir(card) {
+    const want = cardDir(card), base = flipBase || direction;
+    if (want === direction) return;
+    direction = want;
+    flipBase = want === base ? null : base;
+    stats = loadStats();
+  }
+  function unflip() {
+    if (!flipBase) return;
+    direction = flipBase;
+    flipBase = null;
+    stats = loadStats();
+  }
+  // Half the words that may go Italian → English (flipKeys), every card of each, from 'from' on: the ones longest
+  // since their last Italian → English answer first. An odd one out goes either way at random.
+  function dealFlips(cards, from = 0) {
+    const out = cards.map((c, i) => i >= from && c && c.flip ? (({ flip, ...rest }) => rest)(c) : c);
+    if (flipsOff) return out;
+    const sects = new Map(), words = new Map(), id = c => `${c.subject || subject}:${c.noun}`;
+    for (let i = from; i < out.length; i++) {
+      const c = out[i], sj = c && (c.subject || subject);
+      if (!c || !c.noun || !bothWays(sj) || cardDir(c) !== 'en-it') continue;   // only a card that would play English → Italian
+      if (!sects.has(sj)) sects.set(sj, { keys: flipKeys(sj), back: loadSrs(sj, 'it-en') });
+      const x = sects.get(sj);
+      if (!x.keys.has(c.noun) || words.has(id(c))) continue;
+      const r = x.back[c.noun];
+      words.set(id(c), r && typeof r.l === 'number' ? r.l : -1);
+    }
+    const n = words.size, take = Math.floor(n / 2) + (n % 2 && Math.random() < 0.5 ? 1 : 0);
+    const pick = new Set(shuffle([...words.keys()]).sort((a, b) => words.get(a) - words.get(b)).slice(0, take));
+    return out.map((c, i) => i >= from && c && pick.has(id(c)) ? { ...c, flip: true } : c);
+  }
+
   function startRipassoMore() {   // today's dose done: the next ones on the schedule, one dose more
     startMixedSession(nextOnSchedule(ripassoDir, RIPASSO_DOSE), { title: 'Ripasso del giorno', subtitle: 'Il Mazzo · A few more', doc: 'Il Mazzo · Ripasso del giorno' });
   }
@@ -15583,6 +15654,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     startMixedSession(dueList(ripassoDir), { title: 'Ripasso del giorno', subtitle: 'Il Mazzo · Ripasso Quotidiano', doc: 'Il Mazzo · Ripasso del giorno' });
   }
   function enterMixed(dir) {   // remember the section we came from, with its setup, to return to afterwards
+    unflip();
+    flipsOff = false;
     Object.assign(subjectState[subject], { selected: selectedNouns, topics: deckTopics, capValue, capMode, direction });
     reviewReturn = subject;
     reviewMode = true;
@@ -15605,6 +15678,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function startMixedSession(list, labels) {
     if (!list.length) return;
     enterMixed(ripassoDir);
+    flipsOff = true;   // Ripasso reviews what's due English → Italian: nothing turns round
     // One card per due item: a noun, a phrase, an adjective's dictionary form, or one
     // conjugation of a verb (a different person each time)
     const keepVerbMode = verbMode, keepAdjMode = adjMode, keepPpMode = ppMode;
@@ -15941,6 +16015,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     return { sections, words, cards, pool, frequent };
   }
+  function handWays() {   // how many of the hand's cards will come Italian → English: half the words that may (dealFlips), every card of each
+    if (direction !== 'en-it' && direction !== 'it-en') return { n: 0 };   // In cifre: a hand of other sections still plays them English → Italian
+    let n = 0, about = false;
+    for (const s of handSections()) if (bothWays(s)) inSection(s, () => {
+      const keys = flipKeys(s), play = playableKeys(), counts = [];
+      for (const it of nounData) if (play.has(it.noun) && keys.has(it.noun)) counts.push(cardsForItem(it).length);
+      if (!counts.length) return;
+      const p = poolCardCount(), c = effectiveDeckSize(), share = p ? c / p : 1;
+      n += counts.reduce((a, b) => a + b, 0) / 2 * share;
+      if (share < 1 || counts.length % 2 || counts.some(x => x !== counts[0])) about = true;   // a cut deck, an odd one out, or words of more than one card
+    });
+    return { n: Math.round(n), about };
+  }
   function handCards() {   // every section's part, built as that section's own Start would build it
     return handSections().flatMap(s => inSection(s, () => passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s }))));
   }
@@ -16006,8 +16093,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const shown = inHand.filter(th => !inHand.some(o => o.nouns.length > th.nouns.length && topicWithin(th, o)));   // -iare is part of -are's card
       const covered = new Set(inHand.flatMap(th => th.nouns));
       const loose = nounData.filter(n => selectedNouns.has(n.noun) && !covered.has(n.noun)).length;
-      const byKey = new Map(scfg.items.map(n => [n.noun, n])), srs = loadSrs(s, direction), st = readStats(s, direction);
-      for (const th of shown) items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: mapTopic(th, byKey, srs, st).pct, at: handSeq.indexOf(`${s}:${th.key}`) });
+      const byKey = new Map(scfg.items.map(n => [n.noun, n])), srs = loadSrs(s, mapDir(s)), st = readStats(s, mapDir(s)), back = mapBack(s);
+      for (const th of shown) { const x = mapTopic(th, byKey, srs, st, back, s); items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: x.pct, ways: x.ways, done: x.done, at: handSeq.indexOf(`${s}:${th.key}`) }); }
       if (loose) items.push({ s, loose, at: 1e9 });
     });
     items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
@@ -16015,7 +16102,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const slotText = cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add on a story above' : (cfg.themes && cfg.themes.length && !cfg.facets ? 'Tap a group above to add it' : 'Add topics in any section');
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
-      : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, foot: ` · ${it.pct}% known`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
+      : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '',
+          foot: it.done ? ' · completo' : ` · ${it.pct}% known${it.ways === 'open' ? ' · ⇄' : ''}`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
   }
   // ===== The table's fans (Nov 2026): La tua mano, Ripasso del giorno and Il mazzo salvato, all as cards =====
   // items: { s (section), label, en, n (the number on the card), foot, pct (a known bar) | loose | remove (✕) | attrs }
@@ -16042,7 +16130,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (it.more) return `<div class="hand-card hand-more" ${pos}><div class="hand-mid"><span class="hand-name">+${it.more}</span><span class="hand-en">more topic${it.more === 1 ? '' : 's'}</span></div></div>`;
       const x = it.remove ? `<button type="button" class="hand-x" data-hand-remove="${it.remove}" data-section="${it.s}" aria-label="${escapeHTML(it.removeLabel || 'Take it out')}">✕</button>` : '';
       const size = it.label.length > 13 ? ' longer' : it.label.length > 9 ? ' long' : '';
-      return `<div class="hand-card${it.loose ? ' hand-loose' : ''}" ${pos}${it.attrs || ''}><div class="hand-top">${fanTag(it.s)}${x}</div>`
+      return `<div class="hand-card${it.loose ? ' hand-loose' : ''}${it.cls ? ` ${it.cls}` : ''}" ${pos}${it.attrs || ''}><div class="hand-top">${fanTag(it.s)}${x}</div>`
         + `<div class="hand-mid"><span class="hand-name${size}">${escapeHTML(it.label)}</span><span class="hand-en">${escapeHTML(it.en || '')}</span></div>`
         + `<div class="hand-known">${it.pct != null ? `<span class="hand-bar"><i style="width: ${it.pct}%"></i></span>` : ''}<span><span class="hand-n">${it.n}</span>${it.foot || ''}</span></div></div>`;
     }).join('');
@@ -16084,8 +16172,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function renderTableTabs() {   // the bell (Nov 2026): what's waiting — Ripasso del giorno and Il mazzo salvato — in Da fare
     const items = document.getElementById('todo-items');
     if (!items) return;
-    if (ripassoDir !== direction && DIR_LABELS[direction]) {   // Ripasso follows the hand's direction: one switch for everything
-      ripassoDir = direction;
+    const rDir = direction === 'it-en' ? 'en-it' : direction;   // both ways (Dec 2026): Ripasso reviews English → Italian, even from Numeri's In cifre
+    if (ripassoDir !== rDir && DIR_LABELS[rDir]) {   // Ripasso follows the hand's direction: one switch for everything
+      ripassoDir = rDir;
       try { localStorage.setItem(RIPASSO_DIR_KEY, ripassoDir); } catch (e) { /* ignore */ }
     }
     const list = dueList(ripassoDir);
@@ -17181,6 +17270,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function showSetup() {
     setupDraws++;
     closeRoundMenu();
+    unflip();   // a round left on a card that came Italian → English: the round's own direction back
+    flipsOff = false;
     if (footObserver) { footObserver.disconnect(); footWatched = null; }
     delete container.dataset.round;
     hideConjPop();
@@ -17204,6 +17295,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     detour = null;
     missedFixed = new Set();
     const cfg = SUBJECTS[subject];
+    if (direction === 'it-en' && bothWays(subject)) {   // both ways (Dec 2026): Italian → English is earned per topic, not a switch
+      direction = 'en-it';
+      Object.entries(subjectState).forEach(([k, st]) => { if (st.direction === 'it-en' && bothWays(k)) st.direction = 'en-it'; });
+      stats = loadStats();
+    }
     const isVerbs = isVerbSubject();
     document.getElementById('rules-btn').hidden = !chartKey();   // Le regole, by the title: sections with a chart
     const modeOptions = isVerbs ? [['infinitives', 'Infinitives only'], ['conjugations', 'Conjugations']]
@@ -17242,11 +17338,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             <section class="hand" id="hand" aria-label="La tua mano — your hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> cards<span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> cards<span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="hand-ways" id="hand-ways" hidden></span></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${!spassoOn() && direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
-                    <button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en">IT → EN</button>
+                    ${bothWays(subject) ? '' : `<button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en">IT → EN</button>`}
                     <button type="button" class="mode-option${spassoOn() ? ' active' : ''}" data-direction="spasso" title="Out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">🎧 A spasso</button>
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
@@ -17499,6 +17595,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.getElementById('card-count').textContent = h.cards;
     document.getElementById('hand-words').textContent = one ? one.itemWords : h.sections.length ? 'words' : (cfg.itemWords || 'words');
     document.getElementById('readout-scope').textContent = h.sections.length > 1 ? ` · ${h.sections.length} sections` : '';
+    const waysEl = document.getElementById('hand-ways');
+    if (waysEl) { const w = spassoOn() ? { n: 0 } : handWays(); waysEl.hidden = !w.n; waysEl.textContent = w.n ? `⇄ ${w.about ? 'about ' : ''}${w.n} of them Italian → English` : ''; }
     const start = document.getElementById('start-btn');
     start.disabled = h.cards === 0;
     start.innerHTML = h.cards === 0   // the count in its own span: the dock on a narrow screen says just Start (Dec 2026)
@@ -17685,24 +17783,54 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return { c: `rgb(${m(base, SHADE_PAPER, (1 - MAP_FLOOR) * f).join(', ')})`, dot: `rgb(${m(MAP_DOT, base, f).join(', ')})` };
   }
   const mapCellStyle = c => { if (!c.fade) return `--c: ${mapColor(c.rate, c.seen)}`; const x = mapFadeColors(c.rate, c.seen, c.fade); return `--c: ${x.c}; --dot: ${x.dot}`; };
+  // Both ways (Dec 2026, Nassim chose B of the canvas "Il Mazzo — Italian to English, earned", with the laurel): Italian →
+  // English is no longer a direction of its own to pick (it let him skip it). A section's % is English → Italian only;
+  // once a topic is 80% known that way, half of its known words come the other way round in any round (dealFlips), and
+  // those answers keep a word fresh (fading reads the last right answer either way) without counting for the %.
+  // Numeri and Pronomi keep their switch: their directions are modes (In cifre, Al posto del nome), not the reverse.
+  const UNLOCK_AT = 0.8;
+  const unlockNeed = n => Math.ceil(n * UNLOCK_AT);
+  const bothWays = s => !!(SUBJECTS[s] && !SUBJECTS[s].numeri && !SUBJECTS[s].pronomi);
+  const mapDir = (s, dir = direction) => bothWays(s) && dir === 'it-en' ? 'en-it' : dir;   // the direction a section's % reads
+  const mapBack = (s, dir = mapDir(s)) => bothWays(s) && dir === 'en-it' ? loadSrs(s, 'it-en') : null;   // its Italian → English answers, for fading
+  const lastRightOf = (srs, back, k) => { const a = mapLastRight(srs[k]), b = back ? mapLastRight(back[k]) : null; return a === null ? b : b === null ? a : Math.max(a, b); };
+  function flipKeys(s) {   // the words that may come Italian → English: known English → Italian, in a topic 80% known that way
+    const cfg = SUBJECTS[s];
+    if (!bothWays(s) || !cfg.themes) return new Set();
+    const srs = loadSrs(s, 'en-it'), st = readStats(s, 'en-it'), known = new Set();
+    for (const n of cfg.items) if (knowState(srs[n.noun], st[n.noun]).known) known.add(n.noun);
+    const parents = new Set(cfg.themes.map(t => t.sub).filter(Boolean)), out = new Set();   // a topic with rows inside (da + persona): its rows decide
+    for (const t of cfg.themes) {
+      if (parents.has(t.key) || !t.nouns || !t.nouns.length) continue;
+      const k = t.nouns.filter(x => known.has(x));
+      if (k.length >= unlockNeed(t.nouns.length)) k.forEach(x => out.add(x));
+    }
+    return out;
+  }
   // A topic's nouns, strongest first (then the most tried), the untried at the end
   // A topic's percentage is how much of it you know (knowState: your track record on each noun,
-  // in this direction). Untried nouns count as not known.
-  function mapTopic(t, byKey, srs = loadSrs(subject, direction), st = readStats(subject, direction)) {
+  // in this direction — English → Italian wherever both ways apply). Untried nouns count as not known.
+  // ways: 'open' (80% known: half the known words come Italian → English), 'locked', or null (Numeri, Pronomi);
+  // done: every word known and none fading — completo, per ora, till freshTill (the day the first would start to fade).
+  function mapTopic(t, byKey, srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject), s0 = subject) {
     const now = today();
     const cells = t.nouns.map(k => {
       const n = byKey.get(k), s = st[k], seen = s && s.seen > 0 ? s.seen : 0, wrong = seen ? Math.min(s.wrong || 0, seen) : 0;
-      const ks = knowState(srs[k], s), last = mapLastRight(srs[k]), age = last === null ? 0 : Math.max(0, now - last);
+      const ks = knowState(srs[k], s), last = lastRightOf(srs, back, k), age = last === null ? 0 : Math.max(0, now - last);
       return { key: k, it: n ? n.it : k, en: n ? n.en : '', seen, wrong, rate: seen ? wrong / seen : null, kpct: ks.pct, known: ks.known, why: ks.why,
-               age, fade: ks.known && seen ? mapFade(age) : 0 };
+               last, age, fade: ks.known && seen ? mapFade(age) : 0 };
     });
     const tried = cells.filter(c => c.seen || c.known)   // the known first, then the rest — each green to red, by colour (Nov 2026)
       .sort((a, b) => (b.known - a.known) || ((a.rate || 0) - (b.rate || 0)) || b.seen - a.seen || a.key.localeCompare(b.key));
     const fresh = cells.filter(c => !c.seen && !c.known);
     const seen = tried.reduce((x, c) => x + c.seen, 0), wrong = tried.reduce((x, c) => x + c.wrong, 0);
     const known = cells.filter(c => c.known).length, fading = cells.filter(c => c.fade > 0);
+    const need = unlockNeed(cells.length), done = cells.length > 0 && known === cells.length && !fading.length;
+    const lasts = cells.map(c => c.last).filter(x => x !== null);
     return { t, cells: [...tried, ...fresh], tried, fresh, seen, wrong, rate: seen ? wrong / seen : null,
              known, pct: cells.length ? Math.round(known / cells.length * 100) : 0,
+             need, ways: bothWays(s0) ? (known >= need ? 'open' : 'locked') : null, toGo: Math.max(0, need - known),
+             done, freshTill: done && lasts.length ? Math.min(...lasts) + MAP_FRESH : null,
              fading, ripassa: fading.length >= Math.max(5, Math.ceil(known / 4)),   // a quarter of what you know (at least 5 words) is fading: Ripassa takes the row's button
              fadeAvg: known ? cells.reduce((s, c) => s + c.fade, 0) / known : 0,
              often: tried.filter(c => c.rate >= 0.4).length, shaky: tried.filter(c => c.rate >= 0.15 && c.rate < 0.4).length };
@@ -17715,7 +17843,39 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const base = mapPctColor(x).match(/\d+/g).map(Number), u = (1 - MAP_FLOOR) * x.fadeAvg;
     return `rgb(${base.map((v, i) => Math.round(v + (SHADE_PAPER[i] - v) * u)).join(', ')})`;
   };
-  const mapNotKnown = x => x.cells.filter(c => !c.known);   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
+  // Completo, per ora (Dec 2026, the laurel of the canvas): every word known and none fading. The wreath takes the %'s
+  // place; the first fading word takes it away. The score and the row's button sit in columns of a fixed width, so the
+  // wreath, a % and every button line up from row to row whatever they say (Nassim).
+  const LAUREL_SVG = '<svg class="laurel" aria-hidden="true" viewBox="0 0 46 30"><g fill="#b08540"><ellipse cx="9" cy="25" rx="2.4" ry="4.6" transform="rotate(-50 9 25)"/><ellipse cx="5" cy="18" rx="2.4" ry="4.6" transform="rotate(-20 5 18)"/><ellipse cx="4.5" cy="10" rx="2.2" ry="4.2" transform="rotate(8 4.5 10)"/><ellipse cx="8" cy="3.5" rx="2" ry="3.6" transform="rotate(35 8 3.5)"/><ellipse cx="37" cy="25" rx="2.4" ry="4.6" transform="rotate(50 37 25)"/><ellipse cx="41" cy="18" rx="2.4" ry="4.6" transform="rotate(20 41 18)"/><ellipse cx="41.5" cy="10" rx="2.2" ry="4.2" transform="rotate(-8 41.5 10)"/><ellipse cx="38" cy="3.5" rx="2" ry="3.6" transform="rotate(-35 38 3.5)"/></g><path d="M16 28.5 Q7 23 6.5 6 M30 28.5 Q39 23 39.5 6" stroke="#8a6630" stroke-width="1" fill="none"/></svg>';
+  const mapDayLabel = d => new Date(d * 86400000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const mapDoneTitle = x => `Completo, per ora: all ${x.cells.length} known, none fading${x.freshTill !== null ? ` — till about ${mapDayLabel(x.freshTill)}, unless you practise them` : ''}`;
+  function mapScoreHTML(x) {
+    if (x.done) return `<span class="map-score map-done" title="${escapeHTML(mapDoneTitle(x))}">${LAUREL_SVG}<b>100</b></span>`;
+    return `<span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known">${mapTopicPct(x)}</span>`;
+  }
+  function mapNotesHTML(x, subs) {   // under a topic's name: completo, or both ways (or how far to go), and what's fading
+    if (x.done) return '<span class="map-notes map-done-note">completo · per ora</span>';
+    const ways = subs || !x.ways ? '' : x.ways === 'open' ? '<span class="map-ways open" title="Half its known words come Italian → English in your rounds">⇄ both ways</span>'
+      : x.known ? `<span class="map-ways" title="At ${x.need} of ${x.cells.length} known (80%), its known words start coming Italian → English too">⇄ at 80% · ${x.toGo} to go</span>` : '';
+    const parts = [ways, x.fading.length ? `<span class="map-fading">${x.fading.length} fading</span>` : ''].filter(Boolean);
+    return parts.length ? `<span class="map-notes">${parts.join('<span class="map-sep"> · </span>')}</span>` : '';
+  }
+  const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg><span class="map-rip-word">Ripassa · </span>${x.fading.length}</button>`;
+  const mapNotKnown = x => x.cells.filter(c => !c.known);
+  function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, both ways, or how far to both ways
+    if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${LAUREL_SVG}<b>100</b></span><div><div class="mwb-head">Completo, per ora</div>`
+      + `<p>All ${x.cells.length} known, none fading.${x.freshTill !== null ? ` It stays so till about <strong>${mapDayLabel(x.freshTill)}</strong> — practise them${x.ways ? ', either way round,' : ''} and it lasts longer.` : ''}</p></div></div>`;
+    if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
+    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Both ways</div><p>Its known words now come either way: half of them <strong>Italian → English</strong> each round.</p><p class="mwb-sub">Those keep words from fading. The % stays English → Italian.</p></div>`;
+    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Both ways at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian, and half of the known ones start coming Italian → English too.</p></div>` : '';
+  }
+  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ both ways — from 80%</span>' : ''}<span class="mk"><span class="mk-laurel">${LAUREL_SVG}</span>completo, per ora</span>`;
+  const mapHowHTML = s => `
+          <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often; fainter after only a few tries.</p>
+          <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · the colour is your whole history · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
+          ${bothWays(s) ? `<p>⇄ both ways: once 80% of a topic is known English → Italian, half of its known words come Italian → English in your rounds (the card says ⇄ IT → EN). Those answers keep a word fresh; they don't count for the %.</p>` : ''}
+          <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
+          <p>the laurel: completo, per ora — every word known and none fading. It stays till the first word starts to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
   // A topic's nouns, in the site's own pieces: the side panel's title and labels, the grid's
   // tiles (shaded by your record; dashed and faded when not in the deck, the gold mark when
   // they are), and the setup's text links for whole-topic picks
@@ -17731,7 +17891,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     };
     // The actions, as the game's buttons: the dark one starts a round, the outlined ones fill the deck
     const more = [   // Nov 2026: the words you know, to keep them fresh — in place of adding the untried ones
-      good.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="known">▶ Practise the ${good.length} you know</button>` : ''
+      good.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="known">▶ Practise the ${good.length} you know${x.ways === 'open' ? ' · both ways' : ''}</button>` : ''
     ].filter(Boolean);
     const group = (label, list) => list.length ? `<div class="endings-note"><div class="en-label">${label}</div><div class="map-tiles">${list.map(tile).join('')}</div></div>` : '';
     return `
@@ -17740,6 +17900,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="endings-sub">${x.t.en} · ${x.cells.length} ${SUBJECTS[subject].itemWords} · ${dirShort()}</div>
       ${x.t.intro ? `<div class="endings-note map-intro">${x.t.intro}</div>` : ''}
       <p class="map-sum"><strong>${x.known}</strong> of ${x.cells.length} known · ${x.tried.length} practised${x.often ? ` · ${x.often} often wrong` : ''} · <strong>${inDeck}</strong> in your deck</p>
+      ${mapWaysBoxHTML(x)}
       <div class="map-actions">
         <button type="button" class="submit map-addall${allIn ? ' in' : ''}" data-map-pick="${allIn ? 'none' : 'all'}">${allIn ? `✓ All ${x.cells.length} in your deck — take them out` : `＋ Add all ${x.cells.length} to your deck`}</button>
         <div class="map-actions-more">${unknown.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="unknown">▶ Practise the ${unknown.length} not yet known</button>` : ''}${more.join('')}</div>
@@ -18003,8 +18164,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     { const mp = mapPrefs(); if (mp.hidden || mp.sortBy !== 'known') saveMapPrefs(Object.assign({}, mp, { hidden: false, sortBy: 'known' })); }   // most known first, always shown (Nov 2026)
     const p = mapPrefs(), dir = DIR_LABELS[direction].long;
     if (p.hidden) return `<div class="theme-eyebrow map-eyebrow">↳ La mappa · every topic at a glance <button type="button" class="ghost" id="map-show">show</button></div>`;
-    const cfg = SUBJECTS[subject], byKey = new Map(cfg.items.map(n => [n.noun, n])), srs = loadSrs(subject, direction), st = readStats(subject, direction);
-    const inOrder = cfg.themes.map(t => mapTopic(t, byKey, srs, st));
+    const cfg = SUBJECTS[subject], byKey = new Map(cfg.items.map(n => [n.noun, n])), srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject);
+    const inOrder = cfg.themes.map(t => mapTopic(t, byKey, srs, st, back));
     const topics = p.sortBy === 'order' ? inOrder   // the most known at the top, unless you ask for the topics' own order
       : inOrder.map((x, i) => [x, i]).sort(([a, i], [b, j]) => b.pct - a.pct || i - j).map(([x]) => x);
     const open = topics.find(x => x.t.key === mapOpen) || null;
@@ -18013,14 +18174,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const isOpen = open === x, inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, added = inDeck === x.cells.length && topicInHand(x.t);
       const subs = cfg.themes.filter(o => o.sub === x.t.key).length;   // a topic with rows inside it (da + persona): they show the squares, it adds them all
       return `
-        <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
+        <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}${x.done ? ' done' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
-          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)}), ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
-            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en} · ${x.cells.length}</span>${x.fading.length ? `<span class="map-fading">${x.fading.length} fading</span>` : ''}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
+          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', both ways' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
+            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en} · ${x.cells.length}</span>${mapNotesHTML(x, subs)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
             ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>`}
-            <span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known">${mapTopicPct(x)}</span>
+            ${mapScoreHTML(x)}
           </button>
-          ${x.ripassa ? `<button type="button" class="map-add map-ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(x.t.label)} — your deck stays as it is"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Ripassa · ${x.fading.length}</button>`
+          ${x.ripassa ? mapRipassaHTML(x, x.t.label)
             : `<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.cells.length} of ${escapeHTML(x.t.label)} in your deck`}">${added ? '✓ In deck' : subs ? '＋ Add all' : '＋ Add'}</button>`}
           </div>
           ${isOpen ? `<div class="endings map-inline">${mapDetailHTML(x, false)}</div>` : ''}
@@ -18039,10 +18200,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
         <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
         <span class="mk"><span class="mk-fade"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 0.5).c}; --dot: ${mapFadeColors(0, 5, 0.5).dot}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 1).c}; --dot: ${mapFadeColors(0, 5, 1).dot}"></i></span>fresh → 3 weeks unpractised</span>
+        ${mapKeyMoreHTML(subject)}
         <details class="map-how"><summary>How it's scored</summary>
-          <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often; fainter after only a few tries.</p>
-          <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · the colour is your whole history · the % is how much of the topic you know · hover a square for why</p>
-          <p>fading: a known word's square fades once you haven't got it right for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
+          ${mapHowHTML(subject)}
         </details>
       </div>
       <div class="map-layout">
@@ -19407,7 +19567,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T20:16Z';
+  const BUILD = '2026-12-05T21:05Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -19767,7 +19927,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="mode-toggle menu-answer-mode" role="group" aria-label="How to answer"><button type="button" class="mode-option${answerMode === 'type' ? ' active' : ''}" data-answer-mode-btn="type" aria-pressed="${answerMode === 'type'}"><span class="am-it">Scrivi</span> <span class="am-en">type</span></button><button type="button" class="mode-option${answerMode === 'turn' ? ' active' : ''}" data-answer-mode-btn="turn" aria-pressed="${answerMode === 'turn'}"><span class="am-it">Gira</span> <span class="am-en">turn</span></button></div>
         <button type="button" class="ghost" id="save-deck-btn" title="Keep this exact deck — pick it up from the home page next time">${savedLive ? '✓ Deck saved' : '💾 Save deck'}</button>
         <button type="button" class="ghost" id="game-spasso-btn" title="Out and about: hear this round’s cards, the Italian then the English — no typing">🎧 A spasso</button>
-        <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode ? ' hidden' : ''}>
+        <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode || bothWays(subject) ? ' hidden' : ''}>
           <button type="button" data-dir="en-it" class="${direction === 'en-it' ? 'active' : ''}" aria-pressed="${direction === 'en-it'}">EN → IT</button>
           <button type="button" data-dir="it-en" class="${direction === 'it-en' ? 'active' : ''}" aria-pressed="${direction === 'it-en'}">IT → EN</button>
         </span>
@@ -19876,7 +20036,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ? others.sort((a, b) => compareFrequency(a.noun, b.noun))
         : verbsFirst(shuffle(others));
       const toAdd = focusLeftovers.concat(restOfPool).slice(0, newSize - deck.length);
-      deck = inPlayOrder(groupConjugations(deck.concat(shuffle(toAdd)), index + 1), index + 1); // new cards arrive in random play order (a verb's forms together; the numbers in order)
+      deck = dealFlips(inPlayOrder(groupConjugations(deck.concat(shuffle(toAdd)), index + 1), index + 1), index + 1); // new cards arrive in random play order (a verb's forms together; the numbers in order)
     } else {
       return; // beyond the pool
     }
@@ -19912,7 +20072,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const others = sessionPool.filter(c => !inDeck.has(c.key) && !isFocus(c));
     const ordered = sessionPickMode === 'frequent' ? others.sort((a, b) => compareFrequency(a.noun, b.noun)) : verbsFirst(shuffle(others));
     const addR = ordered.slice(0, Math.max(0, rWant - haveR));
-    deck = inPlayOrder(groupConjugations(kept.concat(shuffle(addF.concat(addR))), index + 1), index + 1);
+    deck = dealFlips(inPlayOrder(groupConjugations(kept.concat(shuffle(addF.concat(addR))), index + 1), index + 1), index + 1);
     afterResize(currentKey);
   }
 
@@ -20072,7 +20232,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       v: 1, at: Date.now(),
       subject: reviewMode ? null : subject, review: reviewMode, ret: reviewMode ? reviewReturn : null,
       labels: reviewMode ? { title: document.getElementById('app-title').textContent, subtitle: document.getElementById('app-subtitle').textContent, doc: document.title } : null,
-      direction, verbMode, adjMode, ppMode,
+      direction: flipBase || direction, verbMode, adjMode, ppMode, noFlips: flipsOff,
       cards: [...cards.values()],
       pool: (sessionPool || []).map(c => c.key), max: (sessionMaxDeck || []).map(c => c.key), deck: deck.map(c => c.key),
       focused: sessionFocused, isReview: sessionIsReview, pickMode: sessionPickMode,
@@ -20102,6 +20262,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function resumeSavedDeck(fromStart) {
     const s = savedDeck();
     if (!s || !s.deck.length || (!s.review && !SUBJECTS[s.subject])) return;
+    unflip();
+    flipsOff = !!s.noFlips;
     if (s.review) {   // a Ripasso round: as Ripasso starts one, remembering where we were
       Object.assign(subjectState[subject], { selected: selectedNouns, topics: deckTopics, capValue, capMode, direction });
       reviewReturn = subject;   // leaving goes back to where you are now
@@ -20110,6 +20272,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       applySubject(s.subject);
     }
     direction = s.direction || direction;
+    if (direction === 'it-en' && !s.review && bothWays(s.subject)) direction = 'en-it';   // a deck saved Italian → English before both ways
     verbMode = s.verbMode || verbMode;
     adjMode = s.adjMode || adjMode;
     ppMode = s.ppMode || ppMode;
@@ -20170,6 +20333,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   function startGame(resume) {
     closeRoundMenu();
+    unflip();
+    const keep = keepFlips;
+    keepFlips = false;
     if (!(resume && resume.resumeRound)) resume = null;   // a click passes its event: only a saved round resumes
     hideConjPop();
     verbGate = null;
@@ -20179,9 +20345,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       detour = null;
       // Riprendi: the saved deck, in its own order — the cards still to come regrouped, near-synonyms side by side
       deck = inPlayOrder(deck, Math.min(deck.length, (resume.index || 0) + 1));
+      deck = dealFlips(deck, Math.min(deck.length, resume.index || 0));   // the snapshot keeps no flips: the cards still to come are dealt again
     } else if (sessionMaxDeck && sessionMaxDeck.length > 0) {
       // Play again / Reshuffle — replay the current active subset in new order (the numbers, in theirs)
       deck = inPlayOrder(shuffleDeck(deck));
+      if (!keep) deck = dealFlips(deck);   // the missed cards keep the way they were missed
     } else {
       detour = null;
       savedLive = false;   // a new deck: the saved one stays as it was
@@ -20202,7 +20370,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       }
       sessionFocused = false;
       sessionIsReview = false;
-      deck = [...sessionMaxDeck];
+      deck = dealFlips(sessionMaxDeck);
     }
     roundMissed = new Map();
     index = 0;
@@ -20235,6 +20403,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (leaving) leaving.style.transform = '';   // a Gira drag's offset: the next card sits straight
     sweepDir = -1;
     renderedIndex = index;
+    if (index < deck.length) setCardDir(deck[index]); else unflip();   // this card's way round (both ways: some come Italian → English)
     watchCardFoot();
     syncOwnKeyboard();
     container.classList.toggle('kb-digits', !!(deck[index] && deck[index].num && answersEnglish(deck[index])));   // the number pad, when the answer is digits
@@ -20268,7 +20437,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const itToEn = answersEnglish(deck[index]);
     const promptEl = document.getElementById('prompt');
     const sectionEl = document.getElementById('card-section');
-    if (sectionEl) sectionEl.textContent = card.subject ? SUBJECTS[card.subject].title : '';
+    if (sectionEl) sectionEl.textContent = [card.subject ? SUBJECTS[card.subject].title : '', deck[index].flip ? '⇄ IT → EN' : ''].filter(Boolean).join(' · ');
     const hintEl = document.getElementById('pronoun-hint');
     const metaEl = document.getElementById('verb-meta');
     const ans = document.getElementById('answer');
@@ -20823,6 +20992,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sessionIsReview = true;
     savedLive = false;   // the missed cards are a round of their own; the saved deck stays as it was
     deck = cards.slice();
+    keepFlips = true;
     startGame();   // the session is set, so this shuffles these cards and starts
   }
 
@@ -20835,6 +21005,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     savedLive = false;   // the saved deck stays as it was
     if (!sessionMaxDeck || !sessionMaxDeck.length) sessionMaxDeck = cards.slice();   // so startGame replays these, not the setup
     deck = cards.slice();
+    keepFlips = true;
     startGame();
     detour = back;
   }
@@ -20899,6 +21070,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const NUMERI_SHORT = { 'en-it': 'In lettere', 'it-en': 'In cifre', listen: 'A orecchio' };
   const dirShort = () => (SUBJECTS[subject].numeri ? NUMERI_SHORT[direction] || NUMERI_SHORT['en-it'] : SUBJECTS[subject].pronomi ? PRON_SHORT[direction] || PRON_SHORT['en-it'] : DIR_LABELS[direction].short);
   function setDirection(dir) {
+    unflip();
     if (dir === direction) return;
     direction = dir;
     stats = loadStats();
@@ -20906,6 +21078,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   function showComplete() {
+    unflip();
     if (detour) endDetour();   // a quick round's end: back to the round it left
     progressEl.style.width = '100%';
     const pct = Math.round((score / deck.length) * 100);
@@ -21187,7 +21360,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       sessionMaxDeck = pickedCards;
       sessionFocused = true;
       sessionIsReview = false;   // your own pick, no longer just the missed cards
-      deck = inPlayOrder(shuffleDeck(pickedCards));
+      unflip();
+      deck = dealFlips(inPlayOrder(shuffleDeck(pickedCards)));
       index = 0;
       score = 0;
       streak = 0;

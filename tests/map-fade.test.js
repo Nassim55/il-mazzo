@@ -36,7 +36,7 @@ ok(row('tempo').querySelector('.map-fading').textContent === '30 fading' && !!ro
 ok(row('persone').querySelector('.map-fading').textContent === '4 fading' && !row('persone').querySelector('[data-map-ripassa]') && !!row('persone').querySelector('[data-map-toggle]'),
    'Persone: 4 fading — under five, so its ＋ Add stays');
 ok(cssVar(row('tempo').querySelector('.map-score'), '--c') !== ev(`mapPctColor({ pct: 100 })`), 'the 100% underline fades with them');
-ok(/fresh → 3 weeks unpractised/.test(d.querySelector('.map-key').textContent) && d.querySelectorAll('.map-key .mk-fade .mk-cell').length === 3 && /fades once you haven't got it right for a week/.test(d.querySelector('.map-how').textContent),
+ok(/fresh → 3 weeks unpractised/.test(d.querySelector('.map-key').textContent) && d.querySelectorAll('.map-key .mk-fade .mk-cell').length === 3 && /fades once you haven't got it right either way round for a week/.test(d.querySelector('.map-how').textContent),
    'the key shows the fade, and How it\'s scored explains it');
 
 // ---- Ripassa ----
@@ -49,8 +49,9 @@ ev('showSetup()');
 ok(!sqOf(tempo[5]).classList.contains('fading') && row('tempo').querySelector('.map-fading').textContent === '29 fading', 'answered right: its square is fresh again — 29 fading');
 
 // ---- per direction, as knowing is; older records ----
-ev("direction = 'it-en'; showSetup();");
-ok(!row('tempo').querySelector('.map-cell.fading') && !row('tempo').querySelector('.map-fading'), 'Italian → English has its own record: nothing known there, nothing fading');
+ev(`(() => { const s = loadSrs('nouns', 'it-en'); s[${JSON.stringify(tempo[6])}] = { b: 1, d: ${T + 1}, l: ${T}, rl: ${T}, rd: 1, h: '1' }; saveSrs('nouns', 'it-en', s); showSetup(); })()`);
+ok(!sqOf(tempo[6]).classList.contains('fading') && row('tempo').querySelector('.map-fading').textContent === '28 fading',
+   'right Italian → English today (both ways, Dec 2026): fresh again too — 28 fading — though it never counts for the %');
 ok(ev(`mapLastRight({ l: ${T - 9} })`) === T - 9 && ev(`mapLastRight({ b: 3, d: ${T + 1} })`) === T - 3 && ev('mapLastRight(null)') === null,
    'older records without the day: the last answer, else the day the review was set from (due day less its gap)');
 ok(B.errors.length === 0, 'no errors');

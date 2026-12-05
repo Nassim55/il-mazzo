@@ -53,7 +53,8 @@ d.getElementById('answer').value = 'where is the loo'; d.getElementById('submit'
 ok(d.getElementById('feedback').className.includes('correct'), '"where is the loo" accepted');
 // ---- Setup features ----
 d.getElementById('change-btn').click();
-ok(/IT → EN/.test(d.querySelector('#weak-panel .endings-sub').textContent) && /in this direction/.test(d.getElementById('weak-panel').textContent), 'Da ripassare follows the direction (IT→EN: nothing missed yet)');
+ok(/EN → IT/.test(d.querySelector('#weak-panel .endings-sub').textContent) && [...d.querySelectorAll('#weak-panel .weak-it')].map(e => e.textContent).join() === 'In bocca al lupo!',
+   'back on the page it is English → Italian again (both ways: no IT → EN of its own) — Da ripassare lists that record');
 d.getElementById('start-btn').click(); d.querySelector('.direction-toggle [data-dir="en-it"]').click(); d.getElementById('change-btn').click();
 ok([...d.querySelectorAll('#weak-panel .weak-it')].map(e => e.textContent).join() === 'In bocca al lupo!', 'EN→IT: Da ripassare lists the phrase you missed, as written');
 ev("nounData.forEach(n => selectedNouns.add(n.noun)); deckTopics = null; updateReadout();");   // a deck size picks from your hand

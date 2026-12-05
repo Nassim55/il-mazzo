@@ -137,8 +137,8 @@ ok(B.ev('[...selectedNouns].sort().join()') === deckBefore2, '…and your deck i
 // ---- Hide, direction ----
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(stats) });
 B.ev("direction = 'it-en'; stats = loadStats(); showSetup();");
-ok(!B.d.querySelector('#noun-map .map-cell:not(.new)') && /Italian → English/.test(B.d.querySelector('#noun-map .map-eyebrow').textContent),
-   'it follows the direction: Italian → English has its own record');
+ok(B.ev('direction') === 'en-it' && !!B.d.querySelector('#noun-map .map-cell:not(.new)') && /English → Italian/.test(B.d.querySelector('#noun-map .map-eyebrow').textContent),
+   'a saved IT → EN shows the English → Italian map: the % is that way only (both ways, Dec 2026)');
 ok(B.errors.length === 0, 'no errors along the way');
 // ---- Each row: the known first, then the rest — each green to red (Nov 2026) ----
 const [redKnown, greenNot] = B.ev('NOUN_THEMES[0].nouns.slice(0, 2)');

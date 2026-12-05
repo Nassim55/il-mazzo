@@ -79,9 +79,8 @@ ok(ev('reviewMode') && ev('deck.length') === n0 && ev('sessionPool.length') >= n
 d.getElementById('change-btn').click();
 ok(ev('subject') === 'nouns' && !ev('reviewMode'), 'and "← Back to setup" returns to the section');
 // ---- Other directions ----
-d.querySelector('#direction-toggle [data-direction="it-en"]').click();   // Ripasso follows the hand's direction
-ok(w.localStorage.getItem('mazzo-ripasso-dir') === 'it-en' && /come back here/.test(strip()), 'Italian → English has its own schedule (nothing yet)');
-d.querySelector('#direction-toggle [data-direction="en-it"]').click();
+ev("direction = 'it-en'; ripassoDir = 'it-en'; renderTableTabs(); direction = 'en-it';");   // Numeri's In cifre, or a schedule saved before both ways
+ok(w.localStorage.getItem('mazzo-ripasso-dir') === 'en-it' && ev('ripassoDir') === 'en-it', 'Ripasso has no Italian → English of its own any more (both ways, Dec 2026): it reviews English → Italian');
 // ---- Backups and reset ----
 const keys = Object.keys(ev('buildBackup()').data);
 ok(keys.includes('sostantivi-stats-v1:srs') && keys.includes('verbi-regolari-stats:srs') && keys.includes('mazzo-ripasso-dir'), 'backups include the schedules');
