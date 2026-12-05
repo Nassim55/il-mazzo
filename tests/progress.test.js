@@ -40,8 +40,9 @@ keys.forEach((k, i) => { stats[k] = { seen: 6, wrong: i < 45 ? 0 : 4 }; });
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(stats), 'sostantivi-stats-v1:hist': JSON.stringify(H) });
 const known = B.ev("knowCounts('nouns', 'en-it').k");
 ok(panel().querySelectorAll('.prog-big')[0].textContent === String(known) && panel().querySelectorAll('.prog-big')[1].textContent === String(60 - known), `known ${known}, learning ${60 - known} — from the track record`);
-const firstK = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); const ds = Object.keys(h).map(Number).filter(d => d >= ${t} - 89).sort((a, b) => a - b); return h[ds[0]].k; })()`);
-ok(panel().querySelectorAll('.prog-big')[2].textContent === `+${known - firstK}` && /in three months/.test(panel().querySelector('.prog-tiles').textContent), `gained: +${known - firstK} in three months (the default range)`);
+// Gained has its own range since Dec 2026 (a week by default; tests/progress-play.test.js has the rest)
+const weekK = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); const ds = Object.keys(h).map(Number).filter(d => d <= ${t} - 7).sort((a, b) => a - b); return h[ds[ds.length - 1]].k; })()`);
+ok(panel().querySelectorAll('.prog-big')[2].textContent === `+${known - weekK}` && /since \d+ \w+/.test(panel().querySelectorAll('.prog-sub')[2].textContent), `gained: +${known - weekK} in a week (its own range's default)`);
 const charts = () => panel().querySelectorAll('.prog-chart');
 ok(charts()[0].querySelectorAll('.prog-hit').length === 90 && charts()[0].querySelector('.prog-line') && charts()[0].querySelector('.prog-line2') && charts()[0].querySelector('.prog-area'), 'words over time: 90 days, known (with its area) and practised');
 ok(charts()[1].querySelectorAll('.prog-hit').length === 13 && charts()[1].querySelectorAll('.prog-vol').length > 0, 'getting it right: by week over three months, the answers as faint bars');

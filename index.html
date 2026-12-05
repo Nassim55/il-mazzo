@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EQTSStskxeAlJwuOJdKE4B7Hw78msApcLvPv/UZSu3s=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UzXMcQOqgnPmO2cLI37ixzG0y07Sfnh4BIaO1QedKYs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1913,6 +1913,20 @@
   .prog-what { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-top: 5px; }
   .prog-sub { font-size: 11.5px; color: var(--ink-faded); margin-top: 3px; line-height: 1.3; }
   .prog-sub b, .prog-cap b { color: var(--olive); font-weight: 600; }
+  /* The three numbers play their words (Dec 2026): hover lifts a tile and shows its ▶ */
+  .prog-subrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 18px; }
+  .prog-subrow .endings-sub { margin-bottom: 0; }
+  .prog-gain-label { color: var(--ink-faded); margin-right: 5px; }
+  button.prog-tile { position: relative; font: inherit; color: inherit; text-align: left; border: none; cursor: pointer; transition: background 0.15s, box-shadow 0.15s, transform 0.15s; }
+  button.prog-tile:hover, button.prog-tile:focus-visible { background: #eee2cb; transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px var(--ink), 0 4px 10px -4px rgba(28, 22, 17, 0.3); }
+  button.prog-tile:active { transform: none; }
+  button.prog-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .prog-play { position: absolute; top: 9px; right: 9px; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+               background: var(--ink); color: var(--cream); opacity: 0; transform: scale(0.8); transition: opacity 0.15s, transform 0.15s; pointer-events: none; }
+  .prog-play svg { margin-left: 1px; }
+  button.prog-tile:hover .prog-play, button.prog-tile:focus-visible .prog-play { opacity: 1; transform: none; }
+  @media (hover: none) { .prog-play { width: 20px; height: 20px; top: 7px; right: 7px; opacity: 1; transform: none; } }   /* no hover on a touch screen: the ▶ stays */
+  @media (prefers-reduced-motion: reduce) { button.prog-tile, .prog-play { transition: none; } button.prog-tile:hover, button.prog-tile:focus-visible { transform: none; } }
   .prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 24px 0 4px; }   /* a touch more room between the sections (Nov 2026) */
   .prog-head .en-label { margin: 0; }
   .prog-range { font-size: 10.5px; }
@@ -6646,7 +6660,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     const prev = srs[key] ? { ...srs[key] } : null;
     const r = srs[key] ? { ...srs[key] } : { b: 0, d: t, l: null };
-    if (logIt && typeof r.rd !== 'number') r.rd = knowState(r, readStats(subj, dir)[key]).days;   // days right: counted from now on, from the estimate
+    const sBefore = readStats(subj, dir)[key], wasKnown = !!prev && knowState(prev, sBefore).known;
+    if (logIt && typeof r.rd !== 'number') r.rd = knowState(r, sBefore).days;   // days right: counted from now on, from the estimate
     const firstToday = r.l !== t;
     if (correct) {
       if (firstToday) { r.b = Math.min(r.b + 1, SRS_MAX_BOX); r.d = t + SRS_INTERVALS[r.b]; }
@@ -6660,6 +6675,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (correct && firstToday && r.b < SRS_KNOWN_BOX && knowState(r, readStats(subj, dir)[key]).known) {   // a word you know skips the short gaps (Nov 2026)
       r.b = SRS_KNOWN_BOX;
       r.d = t + SRS_INTERVALS[r.b];
+    }
+    if (logIt) {   // the day it became known (Dec 2026, for I progressi's Gained): set as it turns known, gone if it stops being known
+      const s = sBefore || { seen: 0, wrong: 0 };
+      const isKnown = knowState(r, { seen: (s.seen || 0) + 1, wrong: (s.wrong || 0) + (correct ? 0 : 1) }).known;   // the stats as they'll be after this answer
+      if (!isKnown) delete r.kd;
+      else if (!wasKnown) r.kd = t;
     }
     srs[key] = r;
     saveSrs(subj, dir, srs);
@@ -17685,16 +17706,58 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<div class="prog-chart"><svg viewBox="0 0 ${PROG_W} ${H}" role="img" aria-label="${progTip(opts.aria)}">${body}</svg><div class="prog-tip" hidden></div></div>`;
   }
 
+  // I progressi's three numbers are buttons (Dec 2026, design A of the canvas "Il Mazzo — practise from I progressi"):
+  // each plays its words — every word known, every word being learnt, or the ones gained lately. Hover lifts the
+  // tile and shows a ▶ (always shown on touch screens); a tile with nothing behind it is plain.
+  function progTileHTML(kind, n, what, sub, tip, big = n) {
+    const inner = `<span class="prog-big">${big}</span><span class="prog-what">${what}</span><span class="prog-sub">${sub}</span>`;
+    if (!(n > 0)) return `<div class="prog-tile">${inner}</div>`;
+    return `<button type="button" class="prog-tile" data-prog-play="${kind}" title="${progTip(tip)}" aria-label="${progTip(`${tip} — ${big} ${what}, ${sub}`)}"><span class="prog-play" aria-hidden="true"><svg viewBox="0 0 9 10" width="9" height="10"><path d="M1.5 1l7 4-7 4z" fill="currentColor"/></svg></span>${inner}</button>`;
+  }
+  // Gained: known now, less known at the end of the day before the window — a week, two weeks, or since the
+  // history began (its own range, mapPrefs().gainRange; the charts keep theirs)
+  const PROG_GAIN = [['7', 'a week'], ['14', '2 weeks'], ['all', 'all']];
+  function progGain(hist, known, t) {
+    const pref = mapPrefs().gainRange, range = PROG_GAIN.some(([k]) => k === pref) ? pref : '7';
+    const ds = Object.keys(hist).map(Number).filter(d => hist[d] && typeof hist[d].k === 'number').sort((a, b) => a - b);
+    if (!ds.length) return { range, gained: 0, sub: 'since today — it grows as you go' };
+    const start = ds[0], before = range === 'all' ? start - 1 : t - Number(range);
+    const baseDay = ds.filter(d => d <= before).pop(), gained = known - hist[baseDay === undefined ? start : baseDay].k;
+    let sub;
+    if (Object.keys(hist).length < 3) sub = 'since today — it grows as you go';
+    else if (baseDay !== undefined) sub = `since ${progShort(before + 1)}`;
+    else {
+      const perWeek = gained / Math.max(1, (t - start) / 7);
+      sub = `since you started${gained > 0 ? ` · ${perWeek >= 1 ? Math.round(perWeek) : perWeek.toFixed(1)} a week` : ''}`;
+    }
+    return { range, gained, sub };
+  }
+  // The words behind a tile: 'known', 'learning' (practised, not yet known) or 'gained' — the most recently known,
+  // as many as Gained says: by the day each turned known (r.kd, noted from Dec 2026), then words known before
+  // that, those nearest their third day right first
+  function progWords(kind) {
+    const srs = seedSrs(subject, direction), st = readStats(subject, direction), known = [], learning = [];
+    for (const n of SUBJECTS[subject].items) {
+      const s = st[n.noun];
+      if (knowState(srs[n.noun], s).known) known.push(n.noun);
+      else if (s && s.seen > 0) learning.push(n.noun);
+    }
+    if (kind === 'known') return known;
+    if (kind === 'learning') return learning;
+    const rank = r => (r && typeof r.kd === 'number' ? [1, r.kd, 0] : [0, -((r && r.rd) || 0), (r && (r.rl || r.l)) || 0]);
+    const n = progGain(loadHist(subject, direction), known.length, today()).gained;
+    return known.map(k => [k, rank(srs[k])]).sort(([, a], [, b]) => (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2])).slice(0, Math.max(0, n)).map(([k]) => k);
+  }
   function mapProgressHTML() {
     const cfg = SUBJECTS[subject], t = today(), word = cfg.itemWords;
     const srs = seedSrs(subject, direction), st = readStats(subject, direction);
-    let known = 0, tried = 0, firm = 0;
-    for (const n of cfg.items) {
+    let known = 0, learning = 0, firm = 0;
+    for (const n of cfg.items) {   // as progWords counts them, so a tile's number is the round it plays
       const s = st[n.noun];
-      if (s && s.seen > 0) tried++;
       if (knowState(srs[n.noun], s).known) { known++; if (srs[n.noun] && srs[n.noun].b >= 4) firm++; }
+      else if (s && s.seen > 0) learning++;
     }
-    const total = cfg.items.length, learning = tried - known, pctOf = v => (total ? Math.round(v / total * 100) : 0);
+    const total = cfg.items.length, tried = known + learning, pctOf = v => (total ? Math.round(v / total * 100) : 0);
     // Today's counts; a first visit starts the history
     for (const sp of storeParts(subject)) {   // Presente: each part keeps its own record
       const h = loadHist(sp, direction), c = cfg.parts ? knowCounts(sp, direction) : { k: known, p: tried };
@@ -17715,9 +17778,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       kAt.push(d < start ? null : lastK);
       pAt.push(d < start ? null : lastP);
     }
-    const firstK = kAt.find(v => v !== null), gained = firstK === undefined ? 0 : known - firstK;
-    const weeksIn = Math.max(1, (t - Math.max(start, days[0])) / 7), perWeek = gained / weeksIn;
-    const rangeWords = { 14: 'in two weeks', 90: 'in three months', all: 'since you started' }[range];
+    const gain = progGain(hist, known, t);
     // Getting it right: % right per day over two weeks, per week beyond
     const bucket = range === '14' ? 1 : 7, nb = Math.ceil(span / bucket), acc = [];
     for (let b = 0; b < nb; b++) {
@@ -17731,14 +17792,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const seg = (cls, v, label) => (v ? `<span class="prog-seg ${cls}" style="flex: ${v}" title="${progTip(`${label}: ${v} (${pctOf(v)}%)`)}"></span>` : '');
     const ranges = [['14', '2 weeks'], ['90', '3 months'], ['all', 'all']].map(([k, l]) => `<button type="button" class="ghost${range === k ? ' active' : ''}" data-prog-range="${k}" aria-pressed="${range === k}">${l}</button>`).join('<span class="meta-sep">·</span>');
     const early = dayKeys.length < 3;
+    const gainRanges = PROG_GAIN.map(([k, l]) => `<button type="button" class="ghost${gain.range === k ? ' active' : ''}" data-gain-range="${k}" aria-pressed="${gain.range === k}">${l}</button>`).join('<span class="meta-sep">·</span>');
     const Word = word[0].toUpperCase() + word.slice(1);
     return `
       <h3 class="endings-title">I progressi</h3>
-      <div class="endings-sub">${escapeHTML(cfg.title)} · ${dirShort()}</div>
+      <div class="prog-subrow">
+        <div class="endings-sub">${escapeHTML(cfg.title)} · ${dirShort()}</div>
+        <span class="person-quick prog-range prog-gain-range"><span class="prog-gain-label">gained in</span>${gainRanges}</span>
+      </div>
       <div class="prog-tiles">
-        <div class="prog-tile"><span class="prog-big">${known}</span><span class="prog-what">known</span><span class="prog-sub">of ${total} · ${pctOf(known)}%</span></div>
-        <div class="prog-tile"><span class="prog-big">${learning}</span><span class="prog-what">learning</span><span class="prog-sub">practised, not yet known</span></div>
-        <div class="prog-tile"><span class="prog-big">${gained > 0 ? `+${gained}` : gained}</span><span class="prog-what">gained</span><span class="prog-sub">${early ? 'since today — it grows as you go' : `${rangeWords}${gained > 0 ? ` · ${perWeek >= 1 ? Math.round(perWeek) : perWeek.toFixed(1)} a week` : ''}`}</span></div>
+        ${progTileHTML('known', known, 'known', `of ${total} · ${pctOf(known)}%`, `Play all ${known} known`)}
+        ${progTileHTML('learning', learning, 'learning', 'practised, not yet known', `Play all ${learning} you’re learning`)}
+        ${progTileHTML('gained', gain.gained, 'gained', gain.sub, `Play the ${gain.gained} you learnt most recently`, gain.gained > 0 ? `+${gain.gained}` : gain.gained)}
       </div>
       <div class="prog-split" role="img" aria-label="${progTip(`${known} known, ${learning} learning, ${total - tried} not tried`)}">${seg('k', firm, 'Known, and spaced out a week or more')}${seg('k2', known - firm, 'Known')}${seg('l', learning, 'Still learning')}${seg('n', total - tried, 'Not tried yet')}</div>
       <p class="prog-legend"><span><i class="s-k"></i>known ${known}</span><span><i class="s-l"></i>learning ${learning}</span><span><i class="s-n"></i>not tried ${total - tried}</span></p>
@@ -17864,8 +17929,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const mapPractise = keys => {   // a round of these words, and off you go — your deck stays as it was for afterwards
       const keepWords = [...selectedNouns], keepTopics = syncDeckTopics().slice();
       applyPick(keys);
-      const start = document.getElementById('start-btn');
-      if (start) start.click();
+      if (spassoOn()) startPassive(); else startGame();   // just these words — not the rest of the hand from other sections (Dec 2026)
       selectedNouns.clear();
       keepWords.forEach(k => selectedNouns.add(k));
       deckTopics = keepTopics;
@@ -17896,6 +17960,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       }
       const pr = e.target.closest('[data-prog-range]');
       if (pr) { saveMapPrefs({ progRange: pr.dataset.progRange }); refresh(); return; }
+      const gr = e.target.closest('[data-gain-range]');
+      if (gr) { saveMapPrefs({ gainRange: gr.dataset.gainRange }); refresh(); return; }
+      const play = e.target.closest('[data-prog-play]');
+      if (play) {   // I progressi's numbers: a round of those words
+        const keys = progWords(play.dataset.progPlay);
+        if (keys.length) mapPractise(keys);
+        return;
+      }
       const head = e.target.closest('.map-head'), sort = e.target.closest('[data-map-sort]'), pick = e.target.closest('[data-map-pick]');
       const noun = e.target.closest('[data-map-noun]'), jump = e.target.closest('[data-map-open]');
       if (e.target.closest('#map-hide')) { saveMapPrefs({ hidden: true }); refresh(); renderHand(); return; }
@@ -19160,7 +19232,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-03T11:39Z';
+  const BUILD = '2026-12-05T17:28Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
