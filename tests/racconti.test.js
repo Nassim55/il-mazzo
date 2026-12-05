@@ -107,7 +107,7 @@ ok(d.querySelectorAll('.rc-row .map-cell').length === 2 && /2 words/.test(d.quer
 
 // ---- ＋ Add: the story's words in your hand ----
 const toggle = () => d.querySelector('[data-rc-toggle="fontanella"]');
-ok(toggle() && /Add/.test(toggle().textContent) && /Tap ＋ Add on a story below/.test(d.getElementById('hand-fan').textContent), 'the hand says where to add from');
+ok(toggle() && /Add/.test(toggle().textContent) && /Tap ＋ Add on a story above/.test(d.getElementById('hand-fan').textContent), 'the hand says where to add from');
 toggle().click();
 ok(ev('[...selectedNouns].sort().join()') === 'binario,prendere' && /In deck/.test(toggle().textContent) && /2 in your deck/.test(d.querySelector('.rc-row').textContent)
    && !!d.querySelector('#hand-fan .hand-card[data-section="racconti"][data-topic="fontanella"]') && ev('handSections().join()') === 'racconti',

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WUiH/juZJTN8Ii5NKokqmsfHIsrIywWwS+a+1Gdirvc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gNn5nMoDISZJdnrLS98eDmMhl/jsDHXOQkEr8PDCgq8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3117,6 +3117,102 @@
     .rcw-when { display: none; }
   }
 
+  /* ===== The heading stays; the hand docks at the foot (Dec 2026, Nassim chose D1 of the canvas "Il Mazzo — the hand,
+     apart from the heading", NzzuoGczJk1rEq4bnFqpzV) =====
+     The paper band at the top holds only the masthead and Il mio italiano, and sticks as the page scrolls. Your hand
+     (#table, still inside #setup-top) is a paper dock fixed to the window's foot, lined up with the column: its cards
+     rise out of its top edge, the count, the direction and Start sit along it, and the page fades under it.
+     --band-h / --dock-h (syncDockRoom) are what the two cover, for scrolling into view and the page's foot. */
+  html:has(.container[data-view="setup"]) { scroll-padding-top: calc(var(--band-h, 0px) + 12px); scroll-padding-bottom: calc(var(--dock-h, 0px) + 12px); }
+  .container[data-view="setup"] { padding-bottom: calc(var(--dock-h, 0px) + 56px); }   /* the last row clears the dock and its rising cards */
+  .container[data-view="setup"] .setup-top { position: sticky; top: 0; z-index: 30; padding-bottom: 0; box-shadow: 0 12px 24px -20px rgba(28, 22, 17, 0.4); }
+  #setup-top .it-strip { margin-bottom: 0; border-bottom: 0; }
+  .container[data-view="setup"] #table {
+    position: fixed; z-index: 20; bottom: 0; margin: 0; box-sizing: border-box;
+    left: max(calc(20px + env(safe-area-inset-left, 0px)), calc((100% - 1180px) / 2));
+    right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 1180px) / 2));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.12); border-bottom: 0; border-radius: 14px 14px 0 0;
+    box-shadow: 0 -12px 32px rgba(28, 22, 17, 0.1);
+  }
+  .container[data-view="setup"] #table::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 44px; pointer-events: none; background: linear-gradient(rgba(243, 234, 216, 0), var(--cream)); }
+  .container[data-view="setup"] #table .table-panel { background: transparent; box-shadow: none; border-radius: 0; }
+  .container[data-view="setup"] #table .hand { flex-wrap: nowrap; align-items: center; gap: 24px; min-height: 108px; margin: 0; padding: 0 24px 0 30px; background: transparent; box-shadow: none; }
+  .container[data-view="setup"] #table .hand-fan { flex: 1 1 auto; min-width: 0; min-height: 0; align-self: flex-start; justify-content: flex-start; align-items: flex-end; margin-top: -44px; padding: 0 6px 0 8px; }
+  .container[data-view="setup"] #table .hand-card { width: 96px; height: 132px; margin: 0 calc(var(--ov, 18px) * -0.35); padding: 8px 8px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.16), 0 8px 18px rgba(28, 22, 17, 0.16); }
+  .container[data-view="setup"] #table .hand-fan > .hand-slot:not(:first-child) { display: none; }   /* + Add only stands in for an empty hand: the map is where topics come from */
+  .container[data-view="setup"] #table .hand-slot { width: 112px; margin-left: 0 !important; gap: 6px; padding: 10px; font-size: 11px; box-shadow: none; background: #fffaf0; }
+  #table .hand-plus { width: 26px; height: 26px; }
+  #table .hand-name { font-size: 20px; } #table .hand-name.long { font-size: 17px; } #table .hand-name.longer { font-size: 14px; } #table .hand-loose .hand-name { font-size: 17px; }
+  #table .hand-en { margin-top: 4px; font-size: 7.5px; letter-spacing: 0.1em; }
+  #table .hand-known { font-size: 8.5px; } #table .hand-n { font-size: 10px; }
+  #table .hand-bar { height: 4px; margin-bottom: 4px; }
+  #table .hand-sect { font-size: 7px; max-width: 58px; }
+  #table .hand-x { width: 24px; height: 24px; margin: -5px -5px 0 0; font-size: 10px; }
+  .container[data-view="setup"] #table .hand-side { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 22px; min-width: 0; }
+  .container[data-view="setup"] #table .hand-side > .hand-count { flex: none; display: grid; grid-template-columns: auto auto auto; justify-content: start; align-items: baseline; gap: 2px 8px; }
+  #table .hand-count > .hand-title { grid-column: 1 / -1; }
+  #table .hand-big { font-size: 32px; line-height: 1; }
+  #table .hand-unit { white-space: nowrap; }
+  #table .deck-clear { min-height: 0; padding: 0; font-size: 11px; }
+  .container[data-view="setup"] #table .hand-side > .setup-options { flex: none; }
+  .container[data-view="setup"] #table .hand-side > .submit { flex: none; min-height: 52px; padding: 0 24px; }
+  .container[data-view="setup"] #table .hand-side > .passive-msg:not(:empty) { position: absolute; right: 24px; bottom: calc(100% + 10px); max-width: 420px; margin: 0; padding: 8px 12px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 8px; text-align: left; }
+  .container[data-view="setup"] #table .opt { position: relative; }
+  .dir-chip { display: none; }
+  /* a middling screen: Start says just Start (the count is beside it) */
+  @media (max-width: 1120px) {
+    #table .start-n { display: none; }
+    .container[data-view="setup"] #table .hand-side { gap: 18px; }
+    .container[data-view="setup"] #table .hand-side > .submit { max-width: 150px; padding: 0 18px; white-space: normal; line-height: 1.25; }
+  }
+  /* narrower: the direction folds into one chip that opens the three (setDirChip) */
+  @media (max-width: 900px) {
+    .container[data-view="setup"] #table .hand-side { gap: 14px; }
+    .container[data-view="setup"] #table .hand-side > .submit { max-width: 140px; padding: 0 16px; }
+    .container[data-view="setup"] #table .hand-side > .hand-count { grid-template-columns: auto auto; gap: 0 6px; }
+    #table .hand-count > .hand-title, #table .hand-count .hand-cards { display: none; }   /* the count of words is enough here */
+    #table .hand-count > .deck-clear { grid-column: 1 / -1; justify-self: start; }
+    #table .dir-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 22px; background: transparent; color: var(--ink);
+      font: 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+    #table .dir-chip::after { content: '▾'; font-size: 10px; }
+    #table .dir-chip[aria-expanded="true"] { border-color: var(--ink); }
+    #table #direction-toggle:not(.dir-open) { display: none; }
+    #table #direction-toggle.dir-open { position: absolute; z-index: 5; left: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; gap: 2px; width: max-content; min-width: 170px; padding: 6px;
+      background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 12px; box-shadow: 0 16px 34px -14px rgba(50, 35, 20, 0.45); }
+    #table #direction-toggle.dir-open .mode-option { justify-content: flex-start; min-height: 44px; padding: 0 14px; border-radius: 8px; text-align: left; }
+  }
+  /* a phone (D5): the dock runs edge to edge with smaller cards, and Il mio italiano is one line you can swipe */
+  @media (max-width: 600px) {
+    .container[data-view="setup"] #table { left: 0; right: 0; border-left: 0; border-right: 0; border-radius: 16px 16px 0 0; }
+    .container[data-view="setup"] #table .hand { min-height: 96px; gap: 12px; padding: 0 12px 0 16px; }
+    .container[data-view="setup"] #table .hand-fan { margin-top: -30px; padding: 0 4px 0 2px; overflow: visible; }
+    .container[data-view="setup"] #table .hand-card { width: 66px; height: 90px; padding: 5px 5px 6px; border-radius: 6px; margin: 0 calc(var(--ov, 18px) * -0.5); }
+    .container[data-view="setup"] #table .hand-slot { width: 92px; padding: 6px; font-size: 10px; line-height: 1.3; }
+    #table .hand-plus { width: 20px; height: 20px; font-size: 12px; }
+    #table .hand-name { font-size: 14px; } #table .hand-name.long { font-size: 12.5px; } #table .hand-name.longer { font-size: 11px; } #table .hand-loose .hand-name { font-size: 12.5px; }
+    #table .hand-en, #table .hand-sect, #table .hand-known > span:not(.hand-bar) { display: none; }
+    #table .hand-known .hand-bar { margin: 0; }
+    #table .hand-x { width: 22px; height: 22px; margin: -4px -4px 0 auto; font-size: 9px; }
+    #table .hand-big { font-size: 26px; }
+    #table .hand-unit { font-size: 10.5px; }
+    .container[data-view="setup"] #table .hand-side { display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px 10px; padding: 8px 0; }   /* the count above the chip, Start beside both */
+    .container[data-view="setup"] #table .hand-side > * { grid-column: auto; }
+    .container[data-view="setup"] #table .hand-side > .hand-count { grid-column: 1; grid-row: 1; flex-direction: row; align-items: baseline; gap: 5px; }
+    .container[data-view="setup"] #table .hand-side > .setup-options { grid-column: 1; grid-row: 2; }
+    .container[data-view="setup"] #table .hand-side > .submit { grid-column: 2; grid-row: 1 / span 2; max-width: 104px; min-height: 50px; padding: 0 12px; font-size: 11.5px; letter-spacing: 0.1em; }
+    #table .hand-count .deck-clear { display: none; }   /* ✕ on each card does it */
+    #table .dir-chip { min-height: 40px; padding: 0 11px; font-size: 10.5px; letter-spacing: 0.05em; }
+    #setup-top .it-strip { display: flex; flex-wrap: nowrap; gap: 18px; margin: 0 -14px; padding: 9px 14px 11px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+    #setup-top .it-strip::-webkit-scrollbar { display: none; }
+    #setup-top .it-strip > * { flex: none; white-space: nowrap; }
+    #setup-top .it-strip > .it-label { display: none; }   /* room for the numbers; Details names it */
+    #setup-top .it-strip > .it-empty { flex: 1 0 240px; white-space: normal; font-size: 12.5px; }
+    #setup-top .it-num { font-size: 21px; }
+    #setup-top .it-cover .it-bar { flex: none; width: 56px; }
+    #setup-top .it-more { margin: 0 0 0 4px; min-height: 36px; }
+  }
 </style>
 </head>
 <body>
@@ -12296,7 +12392,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     on('[data-rc-row]', b => {
       const id = b.dataset.rcRow, narrow = !raccontiWide();
       raccontiOpen = narrow && raccontiOpen === id ? '' : id;   // on a narrow screen a second tap folds it away
-      mapStick.top = MAP_GAP;
+      mapStick.top = mapTopGap();
       renderRaccontiHome();
       const row = gameArea.querySelector(`.rc-row[data-story="${id}"]`);
       if (narrow && row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -15866,7 +15962,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (loose) items.push({ s, loose, at: 1e9 });
     });
     items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
-    const slotText = cfg.map ? (mapPrefs().hidden ? 'Show the map below to add a topic' : 'Tap ＋ Add on a topic below') : cfg.racconti ? 'Tap ＋ Add on a story below' : (cfg.themes && cfg.themes.length && !cfg.facets ? 'Tap a group below to add it' : 'Add topics in any section');
+    // the hand sits at the window's foot (Dec 2026): what it's built from is above it
+    const slotText = cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add on a story above' : (cfg.themes && cfg.themes.length && !cfg.facets ? 'Tap a group above to add it' : 'Add topics in any section');
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, foot: ` · ${it.pct}% known`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
@@ -16001,11 +16098,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (s === subject) syncChipsToDeck();
       updateReadout();
     });
+    const dirChip = document.getElementById('dir-chip');
+    if (dirChip) dirChip.addEventListener('click', () => setDirChip(dirChip.getAttribute('aria-expanded') !== 'true'));
     document.querySelectorAll('#direction-toggle .mode-option').forEach(btn => btn.addEventListener('click', () => {
-      const was = spassoOn(), dir = btn.dataset.direction;
+      const was = spassoOn(), dir = btn.dataset.direction, fromChip = btn.parentElement.classList.contains('dir-open');
+      setDirChip(false);
+      if (fromChip && dirChip) dirChip.focus();
       setSpassoMode(dir === 'spasso');
       if (dir === 'spasso' || dir === direction) {   // A spasso is a mode, not a direction: the direction (and its scores, and Ripasso's) stays
         document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', dir === 'spasso' ? b.dataset.direction === 'spasso' : b.dataset.direction === direction));
+        syncDirChip();
         if (was !== spassoOn()) updateReadout();
         return;
       }
@@ -17091,13 +17193,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             <section class="hand" id="hand" aria-label="La tua mano — your hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span> · <strong id="card-count">0</strong> cards<span id="readout-scope"></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> cards<span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${!spassoOn() && direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
                     <button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en">IT → EN</button>
                     <button type="button" class="mode-option${spassoOn() ? ' active' : ''}" data-direction="spasso" title="Out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">🎧 A spasso</button>
-                  </div></div>
+                  </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
                 <button type="button" class="submit start-btn" id="start-btn">▶ Start</button>
                 <p class="passive-msg passive-msg-setup" id="passive-msg" aria-live="polite"></p>
@@ -17350,12 +17452,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.getElementById('readout-scope').textContent = h.sections.length > 1 ? ` · ${h.sections.length} sections` : '';
     const start = document.getElementById('start-btn');
     start.disabled = h.cards === 0;
-    start.textContent = h.cards === 0
-      ? `Add some ${cfg.itemWords || 'words'} to start`
-      : spassoOn() ? `🎧 A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}`
-      : `▶ Start · ${h.cards}${h.sections.length === 1 && h.frequent ? ' most common' : ''} card${h.cards === 1 ? '' : 's'}`;
+    start.innerHTML = h.cards === 0   // the count in its own span: the dock on a narrow screen says just Start (Dec 2026)
+      ? escapeHTML(`Add some ${cfg.itemWords || 'words'} to start`)
+      : spassoOn() ? `🎧 A spasso<span class="start-n"> · ${h.cards} card${h.cards === 1 ? '' : 's'}</span>`
+      : `▶ Start<span class="start-n"> · ${h.cards}${h.sections.length === 1 && h.frequent ? ' most common' : ''} card${h.cards === 1 ? '' : 's'}</span>`;
+    syncDirChip();
     renderTableTabs();
     renderHandBar();
+    syncDockRoom();
   }
 
   // Reads the cap input and returns the effective deck size (min of cap
@@ -17903,15 +18007,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // One scroll, not two: the panel has no scrollbar of its own. Taller than the window, it
   // moves with the page until its foot shows, then holds; scrolling back up brings its top
   // back. (A sticky panel whose top goes negative: from 12px down to window − panel − 12px.)
+  // Since Dec 2026 the heading sticks above and the hand's dock below: top and foot are 12px
+  // clear of them (mapTopGap, dockCover).
   const MAP_GAP = 12;
-  const mapStickTop = (prev, dy, panelH, winH) => Math.max(Math.min(MAP_GAP, winH - panelH - MAP_GAP), Math.min(MAP_GAP, prev - dy));
-  const mapStick = { top: MAP_GAP, y: 0 };
+  const mapStickTop = (prev, dy, panelH, winH, top = MAP_GAP, foot = MAP_GAP) => Math.max(Math.min(top, winH - panelH - foot), Math.min(top, prev - dy));
+  const mapStick = { top: Infinity, y: 0 };   // Infinity: at its top, wherever that is, until the page moves
+  function mapTopGap() { return MAP_GAP + bandCover(); }
   function mapPanelFollow() {
     const panel = document.getElementById('map-panel');
     const y = window.scrollY || 0, dy = y - mapStick.y;
     mapStick.y = y;
     if (!panel || getComputedStyle(panel).position !== 'sticky') return;
-    mapStick.top = mapStickTop(mapStick.top, dy, panel.offsetHeight, window.innerHeight);
+    mapStick.top = mapStickTop(mapStick.top, dy, panel.offsetHeight, window.innerHeight, mapTopGap(), MAP_GAP + dockCover());
     panel.style.top = `${mapStick.top}px`;
   }
   window.addEventListener('scroll', mapPanelFollow, { passive: true });
@@ -17986,7 +18093,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (head || jump) {
         const key = jump ? jump.dataset.mapOpen : head.closest('.map-row').dataset.topic;
         mapOpen = mapOpen === key && head ? null : key;
-        mapStick.top = MAP_GAP;   // a topic opens at its top
+        mapStick.top = mapTopGap();   // a topic opens at its top
         refresh();
         const panel = document.getElementById('map-panel'), row = box.querySelector(`.map-row[data-topic="${mapOpen}"]`);
         const wide = panel && panel.offsetParent !== null && getComputedStyle(panel).display !== 'none';
@@ -18066,7 +18173,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function fitSidebar() {
     const side = document.querySelector('.setup-side');
     if (!side) return;
-    side.style.top = `${Math.min(20, window.innerHeight - side.offsetHeight - 20)}px`;
+    const top = 20 + bandCover();   // clear of the heading above and the hand's dock below (Dec 2026)
+    side.style.top = `${Math.min(top, window.innerHeight - dockCover() - side.offsetHeight - 20)}px`;
   }
   window.addEventListener('resize', fitSidebar);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSidebar);
@@ -19241,7 +19349,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T18:49Z';
+  const BUILD = '2026-12-05T19:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -19512,6 +19620,59 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const b = e.target.closest('[data-bar]');
     if (!b) return;
     if (b.dataset.bar === 'start' && !spassoOn()) startHand(); else startPassiveHand();
+  });
+  // ===== The heading stays, your hand at the foot (Dec 2026, D1): what the two cover =====
+  // In the setup view #setup-top sticks to the top and #table is fixed to the window's foot (CSS). bandCover() and
+  // dockCover() measure them (0 in another view, or where they don't stick), for what else sticks — the map's panel,
+  // the side column; syncDockRoom() puts both in --band-h / --dock-h, for the page's foot and scrolling into view, and
+  // watches them for size. (With the table always in view, the hand bar below no longer shows.)
+  // The height first: with none (jsdom, or hidden) the style is never read — in jsdom getComputedStyle takes a third of a
+  // second, and this runs on every readout.
+  function coverOf(el, pos) {
+    const h = el && container.dataset.view === 'setup' ? el.offsetHeight : 0;
+    return h && getComputedStyle(el).position === pos ? h : 0;
+  }
+  function bandCover() { return coverOf(document.getElementById('setup-top'), 'sticky'); }
+  function dockCover() { return coverOf(document.getElementById('table'), 'fixed'); }
+  function syncDockRoom() {
+    const root = document.documentElement.style;
+    root.setProperty('--band-h', `${bandCover()}px`);
+    root.setProperty('--dock-h', `${dockCover()}px`);
+    const fan = document.getElementById('hand-fan');
+    if (fan) fitHandFan(fan);   // the count beside it may have grown: the cards share what room is left
+    if (typeof ResizeObserver !== 'function') return;
+    const w = syncDockRoom.w || (syncDockRoom.w = { ro: new ResizeObserver(() => { syncDockRoom(); mapPanelFollow(); fitSidebar(); }), band: null, table: null });
+    const band = document.getElementById('setup-top'), table = document.getElementById('table');
+    if (band && band !== w.band) { if (w.band) w.ro.unobserve(w.band); w.ro.observe(band); w.band = band; }
+    if (table !== w.table) { if (w.table) w.ro.unobserve(w.table); if (table) w.ro.observe(table); w.table = table; }
+  }
+  window.addEventListener('resize', syncDockRoom);
+  // The direction as one chip (Dec 2026, the dock on a narrow screen): it names the active choice and opens the three
+  // above it; choosing one, a click elsewhere or Escape closes them. Wider screens show the three as ever.
+  function syncDirChip() {
+    const chip = document.getElementById('dir-chip'), on = document.querySelector('#direction-toggle .mode-option.active');
+    if (!chip) return;
+    const label = on ? on.textContent.trim() : '';
+    chip.textContent = label;
+    chip.setAttribute('aria-label', `Direction: ${label} — change it`);
+  }
+  function setDirChip(open) {
+    const chip = document.getElementById('dir-chip'), group = document.getElementById('direction-toggle');
+    if (!chip || !group) return;
+    group.classList.toggle('dir-open', open);
+    chip.setAttribute('aria-expanded', String(open));
+    if (open) { const a = group.querySelector('.mode-option.active') || group.querySelector('.mode-option'); if (a) a.focus(); }
+  }
+  document.addEventListener('click', e => {
+    const g = document.getElementById('direction-toggle');
+    if (g && g.classList.contains('dir-open') && !(e.target.closest && e.target.closest('#direction-toggle, #dir-chip'))) setDirChip(false);
+  });
+  document.addEventListener('keydown', e => {
+    const g = document.getElementById('direction-toggle');
+    if (e.key !== 'Escape' || !g || !g.classList.contains('dir-open')) return;
+    setDirChip(false);
+    const chip = document.getElementById('dir-chip');
+    if (chip) chip.focus();
   });
   function watchTable() {   // the bar shows once the table has scrolled out of view
     if (handBarObserver) { handBarObserver.disconnect(); handBarObserver = null; }
