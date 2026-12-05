@@ -1,6 +1,6 @@
 // I progressi's three numbers play their words (Dec 2026, design A of the canvas "Il Mazzo — practise from
 // I progressi"): Known plays every word known, Learning every word practised but not yet known, Gained the
-// words learnt most recently — as many as it says, over its own range (a week, two weeks, all). Each word's
+// words learnt most recently — as many as it says, over the panel's range (all, last month, last week). Each word's
 // record notes the day it turned known (r.kd), so Gained knows which ones those are.
 const { boot, ok, done } = require('./harness');
 
@@ -35,16 +35,15 @@ ok(tiles(B).every(x => x.querySelector('.prog-play svg') && x.querySelector('.pr
    'a ▶ for hover in each tile, and no extra words on the page');
 ok(btn('known').title === 'Play all 45 known' && /^Play all 45 known — 45 known, of \d+ · \d+%$/.test(btn('known').getAttribute('aria-label')), `its name says what it plays (${btn('known').getAttribute('aria-label')})`);
 
-// ---- Gained: its own range, a week by default ----
-ok(btn('gained').querySelector('.prog-big').textContent === '+7' && new RegExp(`since ${B.ev(`progShort(${t - 6})`)}`).test(btn('gained').textContent)
-   && panel(B).querySelector('[data-gain-range="7"]').classList.contains('active'), `gained in a week: +7 (45 now, 38 a week ago) — ${btn('gained').querySelector('.prog-sub').textContent}`);
-panel(B).querySelector('[data-gain-range="14"]').click();
-ok(btn('gained').querySelector('.prog-big').textContent === '+25' && B.ev('mapPrefs().gainRange') === '14' && panel(B).querySelector('[data-gain-range="14"]').getAttribute('aria-pressed') === 'true',
-   'two weeks: +25 (20 known two weeks ago) — and remembered');
-panel(B).querySelector('[data-gain-range="all"]').click();
-ok(btn('gained').querySelector('.prog-big').textContent === '+25' && /since you started · \d+ a week/.test(btn('gained').textContent), `all: since the history began — ${btn('gained').querySelector('.prog-sub').textContent}`);
-ok(panel(B).querySelector('[data-prog-range="90"]').classList.contains('active'), 'the charts keep their own range');
-panel(B).querySelector('[data-gain-range="7"]').click();
+// ---- Gained follows the panel's one range: all by default ----
+ok(btn('gained').querySelector('.prog-big').textContent === '+25' && /since you started · \d+ a week/.test(btn('gained').textContent)
+   && panel(B).querySelector('[data-prog-range="all"]').classList.contains('active'), `all: since the history began, +25 (20 known on its first day) — ${btn('gained').querySelector('.prog-sub').textContent}`);
+panel(B).querySelector('[data-prog-range="30"]').click();
+ok(btn('gained').querySelector('.prog-big').textContent === '+25' && B.ev('mapPrefs().progRange') === '30' && panel(B).querySelector('[data-prog-range="30"]').getAttribute('aria-pressed') === 'true'
+   && panel(B).querySelector('.prog-chart').querySelectorAll('.prog-hit').length === 30, 'last month: +25 (20 known a month ago), the charts with it — and remembered');
+panel(B).querySelector('[data-prog-range="7"]').click();
+ok(btn('gained').querySelector('.prog-big').textContent === '+7' && new RegExp(`since ${B.ev(`progShort(${t - 6})`)}`).test(btn('gained').textContent),
+   `last week: +7 (45 now, 38 a week ago) — ${btn('gained').querySelector('.prog-sub').textContent}`);
 const recent = B.ev('progWords("gained")');
 ok(recent.length === 7 && recent[0] === keys[3] && recent[1] === keys[7] && recent[2] === keys[11] && same(recent.slice(3, 5), [keys[20], keys[21]]),
    'the 7 gained: the ones noted as known, newest first, then the nearest their third day right');

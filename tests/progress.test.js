@@ -55,13 +55,20 @@ keys.forEach((k, i) => { stats[k] = { seen: 6, wrong: i < 45 ? 0 : 4 }; });
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(stats), 'sostantivi-stats-v1:hist': JSON.stringify(H) });
 const known = B.ev("knowCounts('nouns', 'en-it').k");
 ok(panel().querySelectorAll('.prog-big')[0].textContent === String(known) && panel().querySelectorAll('.prog-big')[1].textContent === String(60 - known), `known ${known}, learning ${60 - known} — from the track record`);
-// Gained has its own range since Dec 2026 (a week by default; tests/progress-play.test.js has the rest)
-const weekK = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); const ds = Object.keys(h).map(Number).filter(d => d <= ${t} - 7).sort((a, b) => a - b); return h[ds[ds.length - 1]].k; })()`);
-ok(panel().querySelectorAll('.prog-big')[2].textContent === `+${known - weekK}` && /since \d+ \w+/.test(panel().querySelectorAll('.prog-sub')[2].textContent), `gained: +${known - weekK} in a week (its own range's default)`);
+// One range for the whole panel (Dec 2026): all · last month · last week, near the top, all by default
+const rangeBtns = () => [...panel().querySelectorAll('[data-prog-range]')];
+ok(rangeBtns().map(b => b.textContent).join() === 'all,last month,last week' && panel().querySelectorAll('.prog-range').length === 1 && rangeBtns().every(b => b.closest('.prog-subrow'))
+   && !panel().querySelector('[data-gain-range]') && !panel().querySelector('.prog-head .prog-range'),
+   'one range, beside the section\'s name: all · last month · last week — none by the charts, none of its own for Gained');
+ok(panel().querySelector('[data-prog-range="all"]').classList.contains('active') && panel().querySelector('[data-prog-range="all"]').getAttribute('aria-pressed') === 'true', 'all by default');
+ok(panel().querySelectorAll('.prog-big')[2].textContent === `+${known}` && /since you started/.test(panel().querySelectorAll('.prog-sub')[2].textContent), `gained: +${known} since the history began (0 known on its first day)`);
 const charts = () => panel().querySelectorAll('.prog-chart');
-ok(charts()[0].querySelectorAll('.prog-hit').length === 90 && charts()[0].querySelector('.prog-line') && charts()[0].querySelector('.prog-line2') && charts()[0].querySelector('.prog-area'), 'words over time: 90 days, known (with its area) and practised');
-ok(charts()[1].querySelectorAll('.prog-hit').length === 13 && charts()[1].querySelectorAll('.prog-vol').length > 0, 'getting it right: by week over three months, the answers as faint bars');
-const hit = charts()[0].querySelectorAll('.prog-hit')[89 - 2];   // two days ago (every third day has no practice)
+ok(charts()[0].querySelectorAll('.prog-hit').length === 41 && charts()[0].querySelector('.prog-line') && charts()[0].querySelector('.prog-line2') && charts()[0].querySelector('.prog-area'), 'words over time: from the first day of the history, known (with its area) and practised');
+ok(charts()[1].querySelectorAll('.prog-hit').length === 6 && charts()[1].querySelectorAll('.prog-vol').length > 0 && /by week/.test(panel().textContent), 'getting it right: by week over all of it, the answers as faint bars');
+const key = panel().querySelector('.prog-chart + .prog-split-key');
+ok(key && [...key.children].map(li => `${li.querySelector('span').textContent} ${li.querySelector('b').textContent}`).join(' | ') === `known ${known} | practised 60` && !/the gap/.test(panel().textContent),
+   'the chart\'s key is laid out like the bar\'s: known and practised, a line each, with today\'s counts');
+const hit = charts()[0].querySelectorAll('.prog-hit')[40 - 2];   // two days ago (every third day has no practice)
 hit.dispatchEvent(new B.w.Event('pointerover', { bubbles: true }));
 const tip = charts()[0].querySelector('.prog-tip');
 ok(!tip.hidden && new RegExp(`${H[t - 2].k} known · ${H[t - 2].p} practised`).test(tip.textContent) && charts()[0].querySelector('.prog-cross').getAttribute('visibility') === 'visible',
@@ -69,13 +76,18 @@ ok(!tip.hidden && new RegExp(`${H[t - 2].k} known · ${H[t - 2].p} practised`).t
 const out = new B.w.Event('pointerout', { bubbles: true }); Object.defineProperty(out, 'relatedTarget', { value: B.d.body });
 hit.dispatchEvent(out);
 ok(tip.hidden, '…and gone when you move away');
-panel().querySelector('[data-prog-range="14"]').click();
-ok(charts()[0].querySelectorAll('.prog-hit').length === 14 && charts()[1].querySelectorAll('.prog-hit').length === 14 && /by day/.test(panel().textContent) && B.ev('mapPrefs().progRange') === '14',
-   'two weeks: day by day — and remembered');
-panel().querySelector('[data-prog-range="all"]').click();
-ok(charts()[0].querySelectorAll('.prog-hit').length === 41, 'all: from the first day of the history');
+panel().querySelector('[data-prog-range="30"]').click();
+const monthK = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); const ds = Object.keys(h).map(Number).filter(d => d <= ${t} - 30).sort((a, b) => a - b); return h[ds[ds.length - 1]].k; })()`);
+ok(charts()[0].querySelectorAll('.prog-hit').length === 30 && charts()[1].querySelectorAll('.prog-hit').length === 30 && /by day/.test(panel().textContent) && B.ev('mapPrefs().progRange') === '30'
+   && panel().querySelectorAll('.prog-big')[2].textContent === `+${known - monthK}`, `last month: both charts day by day, gained +${known - monthK} — and remembered`);
+panel().querySelector('[data-prog-range="7"]').click();
+const weekK = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); const ds = Object.keys(h).map(Number).filter(d => d <= ${t} - 7).sort((a, b) => a - b); return h[ds[ds.length - 1]].k; })()`);
+ok(charts()[0].querySelectorAll('.prog-hit').length === 7 && charts()[1].querySelectorAll('.prog-hit').length === 7 && panel().querySelectorAll('.prog-big')[2].textContent === `+${known - weekK}`
+   && new RegExp(`since ${B.ev(`progShort(${t - 6})`)}`).test(panel().querySelectorAll('.prog-sub')[2].textContent) && panel().querySelector('[data-prog-range="7"]').getAttribute('aria-pressed') === 'true',
+   `last week: 7 days, gained +${known - weekK} since ${B.ev(`progShort(${t - 6})`)}`);
+B.ev("saveMapPrefs({ progRange: '90' }); showSetup()");
+ok(charts()[0].querySelectorAll('.prog-hit').length === 41 && panel().querySelector('[data-prog-range="all"]').classList.contains('active'), 'a range saved before (3 months) reads as all');
 const wk = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); let n = 0, r = 0; for (let d = ${t} - 6; d <= ${t}; d++) if (h[d]) { n += h[d].n; r += h[d].r; } return Math.round(r / n * 100); })()`);
-panel().querySelector('[data-prog-range="90"]').click();
 ok(charts()[1].querySelector('svg').getAttribute('aria-label').includes(`${wk}% lately`), `getting it right: ${wk}% in the latest week (in the chart's label; no caption)`);
 ok(!/Ripasso|due today/.test(panel().textContent), 'no Ripasso chart: the bell says what\'s due');
 
@@ -93,11 +105,11 @@ ok(B.errors.length === 0, 'no errors along the way');
 // ---- Getting it right: one line, dashed across days without practice; no sentence at the foot ----
 B.ev(`(() => { const t = today(), h = loadHist('nouns', 'en-it'); for (const d of [t - 3, t - 2, t - 1, t]) delete h[d];
   h[t - 3] = { k: 1, p: 3, n: 10, r: 6 }; h[t - 1] = { k: 2, p: 4, n: 10, r: 8 }; h[t] = { k: 3, p: 5, n: 10, r: 9 }; saveHist('nouns', 'en-it', h); showSetup(); })()`);
-const r14 = panel().querySelector('[data-prog-range="14"]'); if (r14) r14.click();
+panel().querySelector('[data-prog-range="7"]').click();
 const accChart = [...panel().querySelectorAll('.prog-chart')][1];
 ok(accChart && accChart.querySelector('line.prog-line-skip') && accChart.querySelectorAll('line.prog-line').length >= 1 && !/right on your last day|faint bars|Dashed:/.test(panel().textContent),
    'getting it right: one line — solid between days practised, dashed across a day without practice; no caption under it');
-ok(accChart && accChart.querySelectorAll('.prog-line-pt').length === B.ev(`(() => { const t = today(), h = loadHist('nouns', 'en-it'); let c = 0; for (let d = t - 13; d <= t; d++) if (h[d] && h[d].n) c++; return c; })()`),
+ok(accChart && accChart.querySelectorAll('.prog-line-pt').length === B.ev(`(() => { const t = today(), h = loadHist('nouns', 'en-it'); let c = 0; for (let d = t - 6; d <= t; d++) if (h[d] && h[d].n) c++; return c; })()`),
    'a dot only on the days practised — none on the day missed');
 ok(!/Tap a topic on the map/.test(panel().textContent), 'no sentence at the foot of the panel');
 done();
