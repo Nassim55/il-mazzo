@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/ZBHwJEP3Wb8Og8V5FMUh6cE8vYcJWL+4lNJyyligmc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aKFIxX/9daa/WjryT9AaMgKAtFrVTX8+HkBT7jwo2Us=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2809,9 +2809,19 @@
      number of columns. A tile too narrow for its picture drops it (container queries). */
   .it-strip { display: grid; grid-template-columns: 148px repeat(5, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; overflow: hidden; background: rgba(28, 22, 17, 0.07); border: 1px solid rgba(28, 22, 17, 0.07); border-radius: 10px; }
   .it-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 18px 14px; background: #f6eedc; container-type: inline-size; }
-  .it-lead { justify-content: space-between; gap: 10px; }
+  .it-lead { justify-content: center; }
   .it-lead .it-label { width: 72px; line-height: 1.5; }
-  .it-lead .it-more { align-self: flex-start; min-height: 0; padding: 0; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  /* Each tile opens its own part of Details (Dec 2026, Nassim chose A of the canvas "Il Mazzo — where Details goes",
+     UB9S5GT8uCqq1hnpzGUfcA): no Details link; pointing at a tile warms it, turns its caption terracotta and shows a ›. */
+  .it-door { position: relative; margin: 0; border: 0; border-radius: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .it-door::after { content: '›' / ''; position: absolute; top: 9px; right: 13px; font-size: 15px; line-height: 1; color: var(--terracotta); opacity: 0; transition: opacity 0.15s; }
+  .it-door:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .it-door:focus-visible::after { opacity: 1; }
+  @media (hover: hover) {
+    .it-door:hover { background: #fdf6e6; }
+    .it-door:hover .it-cap { color: var(--terracotta); }
+    .it-door:hover::after { opacity: 1; }
+  }
   .it-cap { overflow: hidden; font: 9.5px 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; color: #6f6152; }
   .it-val { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
   .it-words .it-val { align-items: baseline; gap: 6px; }
@@ -2859,6 +2869,9 @@
   .it-chip.learning, .it-key.learning { background: #f6ecd6; border: 1.5px solid var(--gold); color: var(--ink); }
   .it-chip.new, .it-key.new { border: 1px dashed rgba(28, 22, 17, 0.4); color: var(--ink-soft); }
   .it-legend i.it-key { box-sizing: border-box; }
+  .it-block.is-here { animation: it-here 1.8s ease-out; }
+  @keyframes it-here { 0%, 35% { box-shadow: inset 0 0 0 2px var(--gold); } 100% { box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.1); } }
+  @media (prefers-reduced-motion: reduce) { .it-block.is-here { animation: none; } .it-door::after { transition: none; } }
   @media (max-width: 760px) { .it-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 600px) {
     .it-overlay { align-items: flex-end; padding: 0; }
@@ -3240,15 +3253,14 @@
     #table .hand-count .deck-clear { display: none; }   /* ✕ on each card does it */
     #table .hand-ways { display: none; }   /* both ways' count: no room in a phone's dock */
     #table .dir-chip { min-height: 40px; padding: 0 11px; font-size: 10.5px; letter-spacing: 0.05em; }
-    /* the tiles in one row you swipe, smaller, Details last (the label goes: Details names it) */
+    /* the tiles in one row you swipe, smaller; no label cell (each tile opens its part); the last clears the fade */
     #setup-top .it-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
       -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
     #setup-top .it-strip::-webkit-scrollbar { display: none; }
     #setup-top .it-strip > * { flex: none; container-type: normal; }
     #setup-top .it-tile { gap: 3px; padding: 8px 14px 9px; }
-    #setup-top .it-lead { order: 9; justify-content: center; padding-right: 30px; }
-    #setup-top .it-lead .it-label { display: none; }
-    #setup-top .it-lead .it-more { align-self: center; min-height: 36px; }
+    #setup-top .it-lead { display: none; }
+    #setup-top .it-strip > .it-tile:last-child { padding-right: 34px; }
     #setup-top .it-strip > .it-empty { flex: 1 0 240px; padding: 10px 14px; font-size: 12.5px; }
     #setup-top .it-strip .it-num { font-size: 23px; }
     #setup-top .it-of { font-size: 15px; }
@@ -17358,20 +17370,23 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const spark = s.trend.slice(4).map(x => x.u);
     // Tiles (Dec 2026, B of the canvas "Il Mazzo — polishing the heading"): a caption over one number each, the
     // figure's own small picture beside it; the grammar dots run solid, learning, not yet.
-    const tile = (cls, cap, val, title = '') => `<div class="it-tile${cls ? ` ${cls}` : ''}"${title ? ` title="${title}"` : ''}><span class="it-cap">${cap}</span><span class="it-val">${val}</span></div>`;
+    // Each tile is a door to its own part of the full view (Dec 2026, A of the canvas "Il Mazzo — where Details goes").
+    const tile = (cls, door, cap, val, title = '') => `<button type="button" class="it-tile it-door ${cls}" data-it-tile="${door}" aria-haspopup="dialog"${title ? ` title="${title}"` : ''}><span class="it-cap">${cap}</span><span class="it-val">${val}</span></button>`;
     const states = ['solid', 'learning', 'new'], count = st => s.patterns.filter(x => x.state === st).length;
     const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
-    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label">Il mio italiano</span><button type="button" class="ghost it-more" id="italiano-more" aria-haspopup="dialog">Details ›</button></div>` + (fresh
+    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label">Il mio italiano</span></div>` + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
-      : tile('it-words', 'Understood', `<span class="it-num">${itFmt(s.understood)}</span> words`)
-        + tile('it-words', 'You can say', `<span class="it-num">${itFmt(s.say)}</span> words`)
-        + tile('it-cover', 'Everyday Italian', `<span class="it-num">${itPct(s.cover)}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>`,
+      : tile('it-words', 'understood', 'Understood', `<span class="it-num">${itFmt(s.understood)}</span> words`)
+        + tile('it-words', 'say', 'You can say', `<span class="it-num">${itFmt(s.say)}</span> words`)
+        + tile('it-cover', 'cover', 'Everyday Italian', `<span class="it-num">${itPct(s.cover)}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>`,
           `Every word in Il Mazzo would take you to ${itPct(s.ceiling)}`)
-        + tile('it-week', 'This week', `<span class="it-num it-up">${s.week >= 0 ? '+' : ''}${s.week}</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="${itSpark(spark, 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`)
-        + tile('it-gram', 'Grammar patterns', `<span class="it-num">${s.solid}<span class="it-of">/${s.patterns.length}</span></span><span class="it-dots" aria-hidden="true">${dots}</span>`,
+        + tile('it-week', 'week', 'This week', `<span class="it-num it-up">${s.week >= 0 ? '+' : ''}${s.week}</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="${itSpark(spark, 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`)
+        + tile('it-gram', 'gram', 'Grammar patterns', `<span class="it-num">${s.solid}<span class="it-of">/${s.patterns.length}</span></span><span class="it-dots" aria-hidden="true">${dots}</span>`,
           `${count('solid')} solid · ${count('learning')} learning · ${count('new')} not yet`));
-    document.getElementById('italiano-more').addEventListener('click', openItaliano);
+    el.querySelectorAll('[data-it-tile]').forEach(b => b.addEventListener('click', () => openItaliano(b.dataset.itTile)));
   }
+  const IT_TILE_PART = { understood: 'words', say: 'words', cover: 'cover', week: 'time', gram: 'grammar' };   // tile → the panel's section (its h3 id, it-…)
+  let italianoFrom = null;   // the tile that opened the full view: focus goes back to it
   function italianoPanelHTML(s) {
     const max = Math.max(10, ...s.trend.map(x => x.u)), X = i => 44 + i * 46, Y = v => 170 - v / max * 150;
     const line = key => s.trend.map((x, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(x[key]).toFixed(1)}`).join(' ');
@@ -17409,8 +17424,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </section>
       </div>`;
   }
-  function openItaliano() {
+  function openItaliano(from) {
     closeItaliano();
+    italianoFrom = typeof from === 'string' ? from : null;
     const ov = document.createElement('div');
     ov.className = 'it-overlay';
     ov.id = 'italiano-panel';
@@ -17419,14 +17435,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ov.addEventListener('click', e => { if (e.target === ov) closeItaliano(); });
     ov.querySelector('#it-close').addEventListener('click', closeItaliano);
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeItaliano(); } });
-    ov.querySelector('#it-close').focus();
+    ov.querySelector('#it-close').focus({ preventScroll: true });
+    const part = italianoFrom && ov.querySelector(`[aria-labelledby="it-${IT_TILE_PART[italianoFrom]}"]`);
+    if (part) {   // open at the tile's own part, and let it glow once
+      if (part.scrollIntoView) part.scrollIntoView({ block: 'nearest' });
+      part.classList.add('is-here');
+    }
   }
   function closeItaliano() {
     const ov = document.getElementById('italiano-panel');
     if (!ov) return;
     ov.remove();
-    const more = document.getElementById('italiano-more');
-    if (more) more.focus();
+    const back = italianoFrom && document.querySelector(`#italiano-strip [data-it-tile="${italianoFrom}"]`);
+    if (back) back.focus();
   }
   // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Da fare is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
@@ -19775,7 +19796,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-05T23:06Z';
+  const BUILD = '2026-12-05T23:16Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
