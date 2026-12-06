@@ -54,6 +54,14 @@ ok(ev('infinitiveFirst()') === !was && $('inf-first').getAttribute('aria-pressed
 $('inf-first').click();
 ok(ev('infinitiveFirst()') === was, '…and back');
 ok(!$('head-key').hidden && !$('head-known').hidden, 'Presente has a map, so the key too');
+// With a switch under the name, the key takes a line of its own under it, "known" beside it (Dec 2026, Nassim:
+// beside the switch it wrapped onto two lines); phones keep their own layout. jsdom doesn't lay out, so read the rules.
+const ownLine = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).filter(r => r.media && /min-width: 601px/.test(r.media.mediaText))
+  .flatMap(r => [...r.cssRules]).filter(r => /\.title-block:has\(\.head-sub:not\(\[hidden\]\)\)/.test(r.selectorText || ''));
+const placed = (el, prop) => { const r = ownLine.find(x => x.selectorText.endsWith('> .' + el)); return r ? r.style.getPropertyValue(prop).replace(/\s/g, '') : ''; };
+ok(placed('head-name', 'grid-column') === '1/3' && placed('head-key', 'grid-column') === '1/3' && placed('head-key', 'grid-row') === '2'
+   && placed('head-known', 'grid-column') === '3' && placed('head-known', 'grid-row') === '2',
+   'with a switch, the key has a line of its own under it, "known" on that line over the %');
 
 // ---- Possessivi and Pronomi: their switches take the description's place ----
 goTo('possessives');
