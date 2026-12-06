@@ -34,6 +34,9 @@ ok(/known — fading: last right 30 days ago/.test(faint.title), `its title says
 // ---- the row ----
 ok(fadingN('tempo') === 30 && !row('tempo').querySelector('.map-notes') && !!row('tempo').querySelector('[data-map-ripassa="tempo"]') && !row('tempo').querySelector('[data-map-toggle]')
    && /Ripassa · 30/.test(row('tempo').querySelector('[data-map-ripassa]').textContent), 'Tempo: 30 fading squares, no note under its name, and ↻ Ripassa · 30 in place of ＋ Add');
+{ const rip = row('tempo').querySelector('[data-map-ripassa]'), card = rip.querySelector('.map-card');
+  ok(card && card.dataset.n === '30' && card.querySelector('svg') && card.getAttribute('aria-hidden') === 'true' && rip.textContent === 'Ripassa · 30',
+     'Ripassa is a gold-edged card: ↻ over its 30, the words Ripassa · 30 for screen readers'); }
 ok(fadingN('persone') === 4 && !row('persone').querySelector('[data-map-ripassa]') && !!row('persone').querySelector('[data-map-toggle]'),
    'Persone: 4 fading — under five, so its ＋ Add stays');
 ok(cssVar(row('tempo').querySelector('.map-score'), '--c') !== ev(`mapPctColor({ pct: 100 })`), 'the 100% underline fades with them');

@@ -40,8 +40,8 @@ ok(/the % is how much of the topic you know, English → Italian/.test(d.querySe
    'How it\'s scored explains both');
 // the columns: one width for the score and one for the button on every row, so a % and the laurel line up
 const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
-ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 52px;/.test(css) && /\.map-line \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 118px;/.test(css)
-   && /\.map-score \{ justify-self: center;/.test(css) && /\.map-add \{ width: 100%;/.test(css), 'the score and the button sit in fixed-width columns, the score centred');
+ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 52px;/.test(css) && /\.map-line \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 44px;/.test(css)
+   && /\.map-score \{ justify-self: center;/.test(css) && /\.map-add \{ position: relative; width: 100%;/.test(css), 'the score and the button sit in fixed-width columns, the score centred (the button a small card since Dec 2026: 44px)');
 
 // ---- the panel ----
 row('tempo').querySelector('.map-head').click();

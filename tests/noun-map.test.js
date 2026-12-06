@@ -90,6 +90,16 @@ const topicSize = k => B.ev(`NOUN_THEMES.find(t => t.key === ${JSON.stringify(k)
 panel().querySelector('[data-map-pick="all"]').click();
 const animaliN = topicSize(topicOf('cane'));
 ok(B.ev('selectedNouns.size') === animaliN && /take them out/.test(panel().textContent) && row(topicOf('cane')).querySelector('.map-add.in'), `Add all: the whole topic (${animaliN}) is in — its line says ✓ In deck`);
+{ // the row's button is a dock card in small (Dec 2026, C2 of the canvas "Il Mazzo — the map's buttons"): ＋ or ✓ and the topic's count drawn by CSS, the words kept for screen readers
+  const inBtn = row(topicOf('cane')).querySelector('.map-add.in'), outBtn = row(topicOf('casa')).querySelector('.map-add:not(.in)');
+  const card = b => b.querySelector('.map-card');
+  ok(card(inBtn) && card(inBtn).getAttribute('aria-hidden') === 'true' && card(inBtn).dataset.n === String(animaliN) && inBtn.querySelector('.vh').textContent === '✓ In deck' && inBtn.textContent === '✓ In deck',
+     `in the deck: a card with the topic's ${animaliN} on it, and the words ✓ In deck for screen readers`);
+  ok(card(outBtn) && card(outBtn).dataset.n === String(topicSize(topicOf('casa'))) && outBtn.textContent === '＋ Add' && /in your deck/.test(outBtn.title),
+     'not in it: the dashed card with its count, the words ＋ Add, the tooltip saying what a tap does');
+  const css = [...B.d.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  ok(/\.map-card::before \{ content: '＋'; content: '＋' \/ '';/.test(css) && /\.map-add\.in \.map-card::before \{ content: '✓'; content: '✓' \/ ''; \}/.test(css) && /\.map-card::after \{ content: attr\(data-n\); content: attr\(data-n\) \/ '';/.test(css),
+     'the card\'s ＋ / ✓ and count come from CSS, hidden from screen readers (with a plain fallback where alt text isn\'t understood)'); }
 row(topicOf('casa')).querySelector('.map-head').click();
 ok(!panel().querySelector('[data-map-pick="new"]') && !/not tried<\/button>|Add the \d+ not tried/.test(panel().innerHTML), 'no button to add the untried ones (Nov 2026: it made way for the words you know)');
 panel().querySelector('[data-map-pick="all"]').click();
