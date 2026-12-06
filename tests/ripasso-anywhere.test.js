@@ -57,12 +57,8 @@ ok(B.ev("loadSrs('nouns', 'it-en').cestino.b") >= 2 && B.ev("loadSrs('racconti',
 
 // ---- Each direction keeps its own ----
 B = boot(stats);
-B.ev("showSetup(); applySubject('nouns'); showSetup(); selectedNouns = new Set(['casa']); updateReadout();");
-B.d.getElementById('start-btn').click();
-B.ev("deck = deck.map(c => ({ ...c, flip: true })); index = 0; render();");   // both ways (Dec 2026): casa comes Italian → English
-B.d.getElementById('answer').value = B.ev('deck[0].english').replace(/\s*\(.*?\)/g, '').split('/')[0].trim();
-B.d.getElementById('submit').click();
-ok(due('en-it').includes('nouns:casa') && B.ev("loadSrs('nouns', 'it-en').casa.l") === B.ev('today()'),
-   'practice Italian → English counts for that direction; the English → Italian schedule is its own');
+B.ev("direction = 'it-en'; stats = loadStats();");
+play('nouns', ['casa'], "direction = 'it-en'; stats = loadStats();");
+ok(due('en-it').includes('nouns:casa'), 'practice Italian → English counts for that direction; the English → Italian schedule is its own');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

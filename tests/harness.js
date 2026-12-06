@@ -19,6 +19,7 @@ function boot(storage = {}, setup = null) {
     beforeParse(w) { for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
                      w.MAZZO_INFINITIVE_FIRST = false;   // conjugation rounds without the infinitive card, unless a test's setup turns it on
                      w.MAZZO_VERB_MODE = 'conjugations';   // Presente opens on Infinitives only; the suites that drill forms start on Conjugations (a setup can delete this)
+                     w.MAZZO_IT_EN_OPEN = true;   // Italian → English plays only topics 80% known English → Italian; the suites that drill it find every topic open (a setup can delete this)
                      w.console.warn = (...a) => warns.push(a.join(' ')); w.addEventListener('error', e => errors.push(e.message)); if (setup) setup(w); } });
   const w = dom.window, d = w.document;
   return { w, d, warns, errors, ev: s => w.eval(s),

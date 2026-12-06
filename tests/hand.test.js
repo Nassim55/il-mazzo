@@ -47,7 +47,8 @@ B = boot({ 'flipcards-subject': 'verbs' });
 B.ev("selectedNouns.clear(); deckTopics = []; topicsIn(['freq1']); updateReadout();");   // the 50 most common, as their ＋ Add does
 const vfan = [...B.d.querySelectorAll('#hand-fan .hand-card[data-topic]')].map(c => c.dataset.topic);
 ok(vfan.join() === 'freq1' && B.d.querySelector('#hand-fan [data-topic="freq1"] .hand-name').textContent === '1–50', `the 50 most common verbs in the hand: one card, 1–50 (${vfan.join(', ')})`);
-ok(!B.d.querySelector('#direction-toggle [data-direction="it-en"]') && /English → Italian/.test(B.d.querySelector('#noun-map .map-dir').textContent), 'the verbs: no IT → EN to pick (both ways, Dec 2026); the map reads English → Italian');
+B.d.querySelector('#direction-toggle [data-direction="it-en"]').click();
+ok(B.ev('direction') === 'it-en' && /English → Italian/.test(B.d.querySelector('#noun-map .map-dir').textContent), 'IT → EN from the hand: the direction changes, the map keeps reading English → Italian (its % is that way only)');
 B = boot({ 'flipcards-subject': 'phrases' });
 B.ev("selectedNouns.clear(); updateReadout();");
 B.d.querySelector('#theme-chips [data-theme]').click();

@@ -87,7 +87,7 @@ ok(ev('subject') === 'presente' && !ev('reviewMode') && cards().join() === 'noun
 d.querySelector('#hand-fan [data-hand-remove="tempo"][data-section="nouns"]').click();
 ok(cards().join() === 'presente:freq1' && ev('subjectState.nouns.selected.size') === 0, '✕ on the nouns card, from the Presente page: Tempo leaves the hand');
 d.getElementById('start-btn').click();
-ok(!ev('reviewMode') && ev('deck.every(c => !c.subject)') && d.querySelector('.direction-toggle').hidden, 'just this section: a round as before (its direction toggle hidden: Presente goes both ways by itself)');
+ok(!ev('reviewMode') && ev('deck.every(c => !c.subject)') && !d.querySelector('.direction-toggle').hidden, 'just this section: a round as before (its own direction toggle and all)');
 d.getElementById('change-btn').click();
 
 // ---- A spasso: the whole hand ----
@@ -100,15 +100,15 @@ ev('stopPassive()');
 ok(ev('subject') === 'nouns' && d.getElementById('container').dataset.view === 'setup' && cards().join() === 'presente:freq1,nouns:corpo', '…and back on the nouns page, the hand as it was');
 
 // ---- One direction for the whole hand ----
-ok(!d.querySelector('#direction-toggle [data-direction="it-en"]'), 'no IT → EN on the hand\'s switch: it comes per topic, from 80% (both ways, Dec 2026)');
+d.querySelector('#direction-toggle [data-direction="it-en"]').click();
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
-ok(ev('direction') === 'en-it' && d.querySelector('#direction-toggle [data-direction="en-it"]').classList.contains('active') && /English → Italian/.test(d.querySelector('#noun-map .map-dir').textContent),
-   'the direction is the hand\'s: EN → IT on the Presente page too');
+ok(ev('direction') === 'it-en' && d.querySelector('#direction-toggle [data-direction="it-en"]').classList.contains('active') && /English → Italian/.test(d.querySelector('#noun-map .map-dir').textContent),
+   'the direction is the hand\'s: IT → EN on the nouns page, IT → EN on the Presente page (its map still reads English → Italian: the % is that way only)');
 ev(`(() => { const s = loadSrs('nouns', 'en-it'); s.casa = { d: today() - 1, b: 1 }; localStorage.setItem(srsKey('nouns', 'en-it'), JSON.stringify(s)); renderRipasso(); })()`);
 ok(!badge().hidden && badge().textContent === '1' && /\d+ due today/.test(d.getElementById('todo-items').textContent), 'cards due: a count on the bell, and Ripasso del giorno in its list — in the hand\'s direction');
 const rs = d.getElementById('ripasso-start');
 if (rs) { rs.click(); d.getElementById('change-btn').click(); }
-ok(ev('direction') === 'en-it', 'after a Ripasso round the hand\'s direction is as it was');
+ok(ev('direction') === 'it-en', 'a Ripasso round (always English → Italian) leaves the hand\'s IT → EN as it was');
 
 // ---- Adjectives start empty; clear empties every section ----
 B = boot({ 'flipcards-subject': 'adjectives' });

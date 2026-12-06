@@ -41,8 +41,8 @@ ok(tile(d, 'pane').classList.contains('unselected') && tile(d, 'pane').classList
 // ---- The direction's own record ----
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(nounStats), 'sostantivi-stats-iten-v1': JSON.stringify({ casa: { seen: 4, wrong: 4 } }) });
 B.ev("direction = 'it-en'; stats = loadStats(); showSetup();");
-ok(B.ev('direction') === 'en-it' && /English → Italian/.test(B.d.getElementById('shade-key').textContent) && !/Italian → English/.test(tile(B.d, 'casa').title),
-   'a saved IT → EN: the grid shows the English → Italian record (both ways, Dec 2026: no IT → EN to pick)');
+ok(redness(shade(B.d, 'casa')) > 0 && !tile(B.d, 'pane').classList.contains('shaded') && /Italian → English/.test(B.d.getElementById('shade-key').textContent)
+   && tile(B.d, 'casa').title === 'Wrong 4 of 4 times — 100% (Italian → English)', 'switch to Italian → English and the grid shows that record instead');
 
 // ---- Verbs: their own records ----
 B = boot({ 'flipcards-subject': 'verbs', 'verbi-regolari-stats': JSON.stringify({ parlare: { attempts: 8, wrongs: 0 }, cercare: { attempts: 10, wrongs: 6 } }) });

@@ -1,8 +1,9 @@
 // Both ways (Dec 2026, Nassim chose B of the canvas "Il Mazzo — Italian to English, earned", with the laurel):
-// Italian → English is no longer a direction to pick. A topic's % is English → Italian only; once 80% of it is known
-// that way, half of its known words come Italian → English in any round. Those answers keep a word fresh (fading reads
-// the last right answer either way) but never count for the %. A topic with every word known and none fading wears a
-// laurel round its 100: completo, per ora. Numeri and Pronomi keep their switch (their directions are modes).
+// A topic's % is English → Italian only. Italian → English is a choice on the hand's switch — never the default, never
+// dealt by itself (Nassim, Dec 6: "always just an option, not the default and never forced"); chosen, it plays the words
+// of topics 80% known English → Italian that way, and the rest stay English → Italian. Those answers keep a word fresh
+// (fading reads the last right answer either way) but never count for the %. A topic with every word known and none
+// fading wears a laurel round its 100: completo, per ora. Numeri and Pronomi keep their switch (their directions are modes).
 const { boot, ok, done } = require('./harness');
 const T = boot({}).ev('today()');
 const Z = boot({});
@@ -14,9 +15,10 @@ tempo.forEach(k => known(k));                                   // Tempo: every 
 const personeAll = Z.ev("NOUN_THEMES.find(t => t.key === 'persone').nouns"), need = Math.ceil(personeAll.length * 0.8);
 const personeOrder = [...persone, ...personeAll.filter(k => !persone.includes(k) && !tempo.includes(k))];   // its own words first, then those it shares
 personeOrder.slice(0, need - 3 - personeAll.filter(k => tempo.includes(k)).length).forEach(k => known(k));   // Persone: three short of 80% (Tempo's words in it count)
+const real = w => { delete w.MAZZO_IT_EN_OPEN; };   // the harness opens every topic; here the 80% rule decides
 const store = extra => ({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs),
   'sostantivi-stats-iten-v1:srs': JSON.stringify(back), ...extra });
-let B = boot(store());
+let B = boot(store(), real);
 let { d, ev } = B;
 const row = k => d.querySelector(`.map-row[data-topic="${k}"]`);
 const toGo = k => ev(`(() => { const c = SUBJECTS.nouns; return mapTopic(c.themes.find(t => t.key === '${k}'), new Map(c.items.map(n => [n.noun, n])), loadSrs('nouns', mapDir('nouns')), readStats('nouns', mapDir('nouns')), mapBack('nouns')).toGo; })()`);
@@ -24,19 +26,18 @@ const toGo = k => ev(`(() => { const c = SUBJECTS.nouns; return mapTopic(c.theme
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors or warnings');
 
 // ---- the switch ----
-ok(!d.querySelector('#direction-toggle [data-direction="it-en"]') && !!d.querySelector('#direction-toggle [data-direction="en-it"]') && !!d.querySelector('#direction-toggle [data-direction="spasso"]'),
-   'the hand\'s switch: EN → IT and A spasso — no IT → EN to pick');
-ev("direction = 'it-en'; showSetup();");
-ok(ev('direction') === 'en-it', 'a saved IT → EN comes back as EN → IT');
+ok(ev('direction') === 'en-it' && d.querySelector('#direction-toggle [data-direction="en-it"]').classList.contains('active'), 'English → Italian by default');
+ok(!!d.querySelector('#direction-toggle [data-direction="it-en"]') && /80%/.test(d.querySelector('#direction-toggle [data-direction="it-en"]').title),
+   'IT → EN is there to choose, its title saying it plays the topics at 80%');
 
 // ---- the map ----
 ok(row('tempo').classList.contains('done') && !!row('tempo').querySelector('.map-score.map-done .laurel') && row('tempo').querySelector('.map-score.map-done b').textContent === '100'
    && row('tempo').querySelector('.map-done-note').textContent === 'completo · per ora', 'Tempo, all known and fresh: the laurel round 100, “completo · per ora”');
 ok(/Completo, per ora: all \d+ known, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
 ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways'), 'Persone: three to go, and nothing about it under its name (Dec 2026: the panel says it)');
-ok(/⇄ both ways — from 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-laurel .laurel') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
-   'the key names both ways and the laurel');
-ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ both ways: once 80%/.test(d.querySelector('.map-how').textContent),
+ok(/⇄ IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-laurel .laurel') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
+   'the key names IT → EN at 80% and the laurel');
+ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ Italian → English: a topic opens once 80%/.test(d.querySelector('.map-how').textContent) && /Choose IT → EN on your hand's switch/.test(d.querySelector('.map-how').textContent),
    'How it\'s scored explains both');
 // the columns: one width for the score and one for the button on every row, so a % and the laurel line up
 const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
@@ -47,37 +48,48 @@ ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 5
 row('tempo').querySelector('.map-head').click();
 let panel = d.getElementById('map-panel');
 ok(!!panel.querySelector('.map-ways-box.done .laurel') && /Completo, per ora/.test(panel.textContent) && /stays so till about/.test(panel.textContent), 'Tempo\'s panel: completo, and till when');
-ok(/▶ Practise the \d+ you know · both ways/.test(panel.textContent), 'its known words: “· both ways”');
+ok(/▶ Practise the \d+ you know/.test(panel.textContent) && !/both ways/.test(panel.textContent), 'its known words, no “both ways”: the switch decides');
+ok(!panel.querySelector('.map-ways-box.open'), 'completo says nothing else (the open box is for a topic not yet completo)');
 row('persone').querySelector('.map-head').click();
 panel = d.getElementById('map-panel');
-ok(/⇄ Both ways at 80% — 3 more/.test(panel.textContent), 'Persone\'s panel: three more to go');
+ok(/⇄ Italian → English at 80% — 3 more/.test(panel.textContent) && /Till then its words stay English → Italian/.test(panel.textContent), 'Persone\'s panel: three more to go');
 
-// ---- a round: half the known words come Italian → English ----
+// ---- English → Italian, the default: nothing turned round ----
 ev(`selectedNouns = new Set(${JSON.stringify([...tempo, ...persone])}); deckTopics = null; updateReadout();`);
-const half = Math.floor(tempo.length / 2);
-ok(new RegExp(`⇄ (about )?${half}|⇄ (about )?${half + 1}`).test(d.getElementById('hand-ways').textContent) && !d.getElementById('hand-ways').hidden,
-   `the dock says how many will come the other way: “${d.getElementById('hand-ways').textContent}”`);
+ok(d.getElementById('hand-ways').hidden, 'English → Italian: the dock says nothing about the other way');
 d.getElementById('start-btn').click();
-const flipped = ev('deck.filter(c => c.flip).map(c => c.noun)');
-ok(flipped.length === half || flipped.length === half + 1, `${flipped.length} of Tempo's ${tempo.length} known words flipped: half`);
-ok(flipped.every(k => tempo.includes(k)), 'only from Tempo: Persone, under 80%, plays English → Italian only');
-// play to the first flipped card
-const at = ev('deck.findIndex(c => c.flip)');
+ok(ev('deck.length') > 0 && ev('deck.every(c => cardDir(c) === "en-it")'), 'a round English → Italian: every card that way, Tempo\'s included');
+for (let i = 0; i < Math.min(5, ev('deck.length')); i++) { ev(`index = ${i}; render();`); if (ev('direction') !== 'en-it') break; }
+ok(ev('direction') === 'en-it', 'no card turns round by itself');
+ev('showSetup()');
+
+// ---- IT → EN chosen: Tempo (100%) that way, Persone (under 80%) stays English → Italian ----
+d.querySelector('#direction-toggle [data-direction="it-en"]').click();
+ok(ev('direction') === 'it-en' && /English → Italian/.test(d.querySelector('#noun-map .map-dir').textContent), 'IT → EN chosen: the map still reads English → Italian');
+const ways = d.getElementById('hand-ways').textContent;
+ok(!d.getElementById('hand-ways').hidden && /Italian → English · the rest under 80%/.test(ways), `the dock says how many go that way: “${ways}”`);
+d.getElementById('start-btn').click();
+const dirs = ev('deck.map(c => [c.noun, cardDir(c)])');
+ok(dirs.filter(([k]) => tempo.includes(k)).every(([, x]) => x === 'it-en') && dirs.filter(([k]) => persone.includes(k)).every(([, x]) => x === 'en-it')
+   && dirs.some(([k]) => persone.includes(k)), 'Tempo\'s words Italian → English, Persone\'s English → Italian');
+const at = ev(`deck.findIndex(c => ${JSON.stringify(tempo)}.includes(c.noun))`);
 ev(`index = ${at}; render();`);
 const card = ev('deck[index]');
-ok(ev('direction') === 'it-en' && d.getElementById('prompt').textContent.trim() === card.italian && /⇄ IT → EN/.test(d.getElementById('card-section').textContent),
-   `a flipped card: the Italian asked (${card.italian}), the corner says ⇄ IT → EN`);
+ok(ev('direction') === 'it-en' && d.getElementById('prompt').textContent.trim() === card.italian && !/under 80%/.test(d.getElementById('card-section').textContent),
+   `a Tempo card: the Italian asked (${card.italian})`);
 const enBefore = JSON.stringify(ev(`loadSrs('nouns', 'en-it')[${JSON.stringify(card.noun)}]`));
 d.getElementById('answer').value = card.english.replace(/\s*\(.*?\)/g, '').split('/')[0].trim();
 d.getElementById('submit').click();
 ok(ev(`loadSrs('nouns', 'it-en')[${JSON.stringify(card.noun)}].rl`) === T && JSON.stringify(ev(`loadSrs('nouns', 'en-it')[${JSON.stringify(card.noun)}]`)) === enBefore,
    'answered: it goes on the Italian → English record, the English → Italian one untouched');
-const plainAt = ev('deck.findIndex((c, i) => i > index && !c.flip)');
-ev(`index = ${plainAt}; render();`);
-ok(ev('direction') === 'en-it' && d.getElementById('prompt').textContent.trim() !== ev('deck[index].italian'), 'the next unflipped card: English → Italian again');
-ev(`index = ${at}; render();`);
+const heldAt = ev(`deck.findIndex(c => ${JSON.stringify(persone)}.includes(c.noun))`);
+ev(`index = ${heldAt}; render();`);
+ok(ev('direction') === 'en-it' && d.getElementById('prompt').textContent.trim() !== ev('deck[index].italian') && /EN → IT · under 80%/.test(d.getElementById('card-section').textContent),
+   'a Persone card: English → Italian, its corner saying why');
 ev('showSetup()');
-ok(ev('direction') === 'en-it' && ev('flipBase') === null, 'leaving mid-card that came the other way: the setup is English → Italian');
+ok(ev('direction') === 'it-en' && ev('flipBase') === null, 'back on the page: IT → EN still chosen');
+d.querySelector('#direction-toggle [data-direction="en-it"]').click();
+ok(ev('direction') === 'en-it', 'and English → Italian again with a tap');
 
 // ---- Italian → English never counts for the % ----
 const p = personeOrder[personeOrder.length - 1];
@@ -89,7 +101,7 @@ ok(toGo('persone') === 3, 'twelve right Italian → English: Persone still three
 const old = {}, oldBack = {};
 tempo.forEach(k => { old[k] = { ...srs[k], l: T - 30, rl: T - 30 }; });
 oldBack[tempo[0]] = { b: 2, d: T + 3, l: T - 1, rl: T - 1, rd: 1, h: '1' };   // right Italian → English yesterday
-B = boot({ ...store(), 'sostantivi-stats-v1:srs': JSON.stringify({ ...srs, ...old }), 'sostantivi-stats-iten-v1:srs': JSON.stringify(oldBack) });
+B = boot({ ...store(), 'sostantivi-stats-v1:srs': JSON.stringify({ ...srs, ...old }), 'sostantivi-stats-iten-v1:srs': JSON.stringify(oldBack) }, real);
 ({ d, ev } = B);
 const it0 = ev(`SUBJECTS.nouns.items.find(n => n.noun === ${JSON.stringify(tempo[0])}).it`);
 const sq = [...row('tempo').querySelectorAll('.map-cell')].find(c => c.title.startsWith(it0 + ' —'));
@@ -98,8 +110,8 @@ ok(!sq.classList.contains('fading') && row('tempo').querySelectorAll('.map-cell.
 
 // ---- Ripasso turns nothing round ----
 ev(`localStorage.setItem('sostantivi-stats-v1:srs', JSON.stringify(Object.fromEntries(${JSON.stringify(tempo)}.map(k => [k, { b: 5, d: ${T}, l: ${T - 2}, rl: ${T - 2}, rd: 4, h: '1111111111' }])))); showSetup();`);
-ev('startRipasso()');
-ok(ev('deck.length') > 0 && ev('deck.every(c => !c.flip)') && ev('direction') === 'en-it', 'Ripasso: every card English → Italian');
+ev("direction = 'it-en'; showSetup(); startRipasso();");
+ok(ev('deck.length') > 0 && ev('direction') === 'en-it' && ev('deck.every(c => cardDir(c) === "en-it")'), 'Ripasso, even with IT → EN chosen: every card English → Italian');
 
 // ---- Numeri keeps its own switch ----
 B = boot({ 'flipcards-subject': 'numeri' });

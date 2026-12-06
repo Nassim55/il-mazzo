@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CtDhun5Zdt/qWWjdCfF9c8EC4A25dd9uAcmIRWSQVfo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KCiE7IetOzDAWWBR9xvfaH/r78cr6MT3WF79Ag2jQ2g=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12702,7 +12702,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const rows = RACCONTI.map(s => ({ s, x: mapTopic(raccontoTheme(s.id), byKey, srs, st, back, 'racconti') })), cur = rows.find(r => r.s.id === shown);
     gameArea.innerHTML = `
       <div class="rc-home">
-        <p class="vh map-dir">Le storie · ${DIR_LABELS[direction].long}</p>
+        <p class="vh map-dir">Le storie · ${DIR_LABELS[mapDir('racconti')].long}</p>
         <div class="map-layout">
           <div class="map-rows">${rows.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')}</div>
           <aside class="endings map-panel rc-panel" id="map-panel" data-panel-of="${cur ? escapeHTML(cur.s.id) : ''}" aria-label="${cur ? escapeHTML(cur.s.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur.s, cur.x) : ''}</aside>
@@ -18017,16 +18017,16 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     updateChartBtn();   // Ripasso: this card's own chart, if its section has one
   }
 
-  // Both ways, in a round (Dec 2026): a card marked flip plays Italian → English. render() points the game's one
+  // Italian → English in a round (Dec 2026): chosen, it plays only the words whose topic is open (openKeys: 80% known
+  // English → Italian); the rest play English → Italian, the card's corner saying why. render() points the game's one
   // direction at each card (setCardDir), as setCardContext points it at the card's section; flipBase keeps the round's
-  // own direction meanwhile, and unflip() puts it back (setup, the end, a new round). A hand started from Numeri's In cifre
-  // (or Pronomi's Al posto del nome) plays the other sections' cards English → Italian, as their setups would.
-  let flipBase = null, flipsOff = false, keepFlips = false;   // flipsOff: Ripasso (a review moves the English → Italian schedule); keepFlips: the missed, as they were missed
+  // own direction meanwhile, and unflip() puts it back (setup, the end, a new round). English → Italian never turns round.
+  let flipBase = null, flipsOff = false;   // flipsOff: a Ripasso round
   function cardDir(card) {
     const base = flipBase || direction;
-    if (!card) return base;
-    if (card.flip) return 'it-en';
-    return base === 'it-en' && card.subject && bothWays(card.subject) ? 'en-it' : base;
+    if (!card || base !== 'it-en') return base;
+    const sj = card.subject || subject;
+    return openKeys(sj).has(card.noun) ? 'it-en' : 'en-it';
   }
   function setCardDir(card) {
     const want = cardDir(card), base = flipBase || direction;
@@ -18040,25 +18040,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     direction = flipBase;
     flipBase = null;
     stats = loadStats();
-  }
-  // Half the words that may go Italian → English (flipKeys), every card of each, from 'from' on: the ones longest
-  // since their last Italian → English answer first. An odd one out goes either way at random.
-  function dealFlips(cards, from = 0) {
-    const out = cards.map((c, i) => i >= from && c && c.flip ? (({ flip, ...rest }) => rest)(c) : c);
-    if (flipsOff) return out;
-    const sects = new Map(), words = new Map(), id = c => `${c.subject || subject}:${c.noun}`;
-    for (let i = from; i < out.length; i++) {
-      const c = out[i], sj = c && (c.subject || subject);
-      if (!c || !c.noun || !bothWays(sj) || cardDir(c) !== 'en-it') continue;   // only a card that would play English → Italian
-      if (!sects.has(sj)) sects.set(sj, { keys: flipKeys(sj), back: loadSrs(sj, 'it-en') });
-      const x = sects.get(sj);
-      if (!x.keys.has(c.noun) || words.has(id(c))) continue;
-      const r = x.back[c.noun];
-      words.set(id(c), r && typeof r.l === 'number' ? r.l : -1);
-    }
-    const n = words.size, take = Math.floor(n / 2) + (n % 2 && Math.random() < 0.5 ? 1 : 0);
-    const pick = new Set(shuffle([...words.keys()]).sort((a, b) => words.get(a) - words.get(b)).slice(0, take));
-    return out.map((c, i) => i >= from && c && pick.has(id(c)) ? { ...c, flip: true } : c);
   }
 
   function startRipassoMore() {   // today's dose done: the next ones on the schedule, one dose more
@@ -18431,18 +18412,18 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     });
     return { sections, words, cards, pool, frequent };
   }
-  function handWays() {   // how many of the hand's cards will come Italian → English: half the words that may (dealFlips), every card of each
-    if (direction !== 'en-it' && direction !== 'it-en') return { n: 0 };   // In cifre: a hand of other sections still plays them English → Italian
-    let n = 0, about = false;
+  function handWays() {   // Italian → English chosen: how many of the hand's cards go that way (their topics at 80%) out of how many
+    if (direction !== 'it-en') return null;
+    let n = 0, total = 0, about = false;
     for (const s of handSections()) if (bothWays(s)) inSection(s, () => {
-      const keys = flipKeys(s), play = playableKeys(), counts = [];
-      for (const it of nounData) if (play.has(it.noun) && keys.has(it.noun)) counts.push(cardsForItem(it).length);
-      if (!counts.length) return;
+      const keys = openKeys(s), play = playableKeys();
+      let open = 0, all = 0;
+      for (const it of nounData) if (play.has(it.noun)) { const c = cardsForItem(it).length; all += c; if (keys.has(it.noun)) open += c; }
       const p = poolCardCount(), c = effectiveDeckSize(), share = p ? c / p : 1;
-      n += counts.reduce((a, b) => a + b, 0) / 2 * share;
-      if (share < 1 || counts.length % 2 || counts.some(x => x !== counts[0])) about = true;   // a cut deck, an odd one out, or words of more than one card
+      n += open * share; total += all * share;
+      if (share < 1 && open && open < all) about = true;   // a cut deck: which cards make it is the shuffle's
     });
-    return { n: Math.round(n), about };
+    return total ? { n: Math.round(n), total: Math.round(total), about } : null;
   }
   function handCards() {   // every section's part, built as that section's own Start would build it
     return handSections().flatMap(s => inSection(s, () => passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s }))));
@@ -19800,11 +19781,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     detour = null;
     missedFixed = new Set();
     const cfg = SUBJECTS[subject];
-    if (direction === 'it-en' && bothWays(subject)) {   // both ways (Dec 2026): Italian → English is earned per topic, not a switch
-      direction = 'en-it';
-      Object.entries(subjectState).forEach(([k, st]) => { if (st.direction === 'it-en' && bothWays(k)) st.direction = 'en-it'; });
-      stats = loadStats();
-    }
     const isVerbs = isVerbSubject();
     document.getElementById('rules-btn').hidden = !chartKey();   // Le regole, by the title: sections with a chart
     const modeOptions = isVerbs ? [['infinitives', 'Infinitives only'], ['conjugations', 'Conjugations']]
@@ -19848,7 +19824,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${!spassoOn() && direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
-                    ${bothWays(subject) ? '' : `<button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en">IT → EN</button>`}
+                    <button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en"${bothWays(subject) ? ' title="Italian → English, for the topics you know 80% of English → Italian — the rest stay English → Italian"' : ''}>IT → EN</button>
                     <button type="button" class="mode-option${spassoOn() ? ' active' : ''}" data-direction="spasso" title="Out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">🎧 A spasso</button>
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
@@ -20096,7 +20072,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     document.getElementById('hand-words').textContent = one ? one.itemWords : h.sections.length ? 'words' : (cfg.itemWords || 'words');
     document.getElementById('readout-scope').textContent = h.sections.length > 1 ? ` · ${h.sections.length} sections` : '';
     const waysEl = document.getElementById('hand-ways');
-    if (waysEl) { const w = spassoOn() ? { n: 0 } : handWays(); waysEl.hidden = !w.n; waysEl.textContent = w.n ? `⇄ ${w.about ? 'about ' : ''}${w.n} of them Italian → English` : ''; }
+    if (waysEl) {   // shown only when some cards will stay English → Italian
+      const w = spassoOn() ? null : handWays(), show = !!w && w.n < w.total;
+      waysEl.hidden = !show;
+      waysEl.textContent = !show ? '' : w.n ? `⇄ ${w.about ? 'about ' : ''}${w.n} of ${w.total} Italian → English · the rest under 80%` : '⇄ no topic at 80% yet: all English → Italian';
+    }
     const start = document.getElementById('start-btn');
     start.disabled = h.cards === 0;
     start.innerHTML = h.cards === 0   // the count in its own span: the dock on a narrow screen says just Start (Dec 2026)
@@ -20283,27 +20263,29 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     return { c: `rgb(${m(base, SHADE_PAPER, (1 - MAP_FLOOR) * f).join(', ')})`, dot: `rgb(${m(MAP_DOT, base, f).join(', ')})` };
   }
   const mapCellStyle = c => { if (!c.fade) return `--c: ${mapColor(c.rate, c.seen)}`; const x = mapFadeColors(c.rate, c.seen, c.fade); return `--c: ${x.c}; --dot: ${x.dot}`; };
-  // Both ways (Dec 2026, Nassim chose B of the canvas "Il Mazzo — Italian to English, earned", with the laurel): Italian →
-  // English is no longer a direction of its own to pick (it let him skip it). A section's % is English → Italian only;
-  // once a topic is 80% known that way, half of its known words come the other way round in any round (dealFlips), and
-  // those answers keep a word fresh (fading reads the last right answer either way) without counting for the %.
-  // Numeri and Pronomi keep their switch: their directions are modes (In cifre, Al posto del nome), not the reverse.
+  // Italian → English, earned (Dec 2026, from the canvas "Il Mazzo — Italian to English, earned", with the laurel): a
+  // section's % is English → Italian only. Italian → English is a choice on the hand's switch, never the default and never
+  // dealt by itself (Nassim, Dec 6): chosen, it plays the words of the topics 80% known English → Italian that way and
+  // leaves the rest English → Italian (cardDir). Those answers keep a word fresh (fading reads the last right answer either
+  // way) without counting for the %. Numeri and Pronomi: their directions are modes (In cifre, Al posto del nome), as before.
   const UNLOCK_AT = 0.8;
   const unlockNeed = n => Math.ceil(n * UNLOCK_AT);
   const bothWays = s => !!(SUBJECTS[s] && !SUBJECTS[s].numeri && !SUBJECTS[s].pronomi);
   const mapDir = (s, dir = direction) => bothWays(s) && dir === 'it-en' ? 'en-it' : dir;   // the direction a section's % reads
   const mapBack = (s, dir = mapDir(s)) => bothWays(s) && dir === 'en-it' ? loadSrs(s, 'it-en') : null;   // its Italian → English answers, for fading
   const lastRightOf = (srs, back, k) => { const a = mapLastRight(srs[k]), b = back ? mapLastRight(back[k]) : null; return a === null ? b : b === null ? a : Math.max(a, b); };
-  function flipKeys(s) {   // the words that may come Italian → English: known English → Italian, in a topic 80% known that way
+  const ALL_KEYS = { has: () => true };
+  function openKeys(s) {   // the words Italian → English plays that way: every word of a topic 80% known English → Italian
     const cfg = SUBJECTS[s];
-    if (!bothWays(s) || !cfg.themes) return new Set();
+    if (!bothWays(s)) return ALL_KEYS;
+    if (window.MAZZO_IT_EN_OPEN) return ALL_KEYS;   // the test harness: suites that drill Italian → English answers find every topic open
+    if (!cfg.themes) return new Set();
     const srs = loadSrs(s, 'en-it'), st = readStats(s, 'en-it'), known = new Set();
     for (const n of cfg.items) if (knowState(srs[n.noun], st[n.noun]).known) known.add(n.noun);
     const parents = new Set(cfg.themes.map(t => t.sub).filter(Boolean)), out = new Set();   // a topic with rows inside (da + persona): its rows decide
     for (const t of cfg.themes) {
       if (parents.has(t.key) || !t.nouns || !t.nouns.length) continue;
-      const k = t.nouns.filter(x => known.has(x));
-      if (k.length >= unlockNeed(t.nouns.length)) k.forEach(x => out.add(x));
+      if (t.nouns.filter(x => known.has(x)).length >= unlockNeed(t.nouns.length)) t.nouns.forEach(x => out.add(x));
     }
     return out;
   }
@@ -20357,18 +20339,18 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   function mapNotesHTML(x) { return x.done ? '<span class="map-notes map-done-note">completo · per ora</span>' : ''; }
   const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Ripassa · ${x.fading.length}</span></button>`;
   const mapNotKnown = x => x.cells.filter(c => !c.known);
-  function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, both ways, or how far to both ways
+  function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, Italian → English open, or how far to it
     if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${LAUREL_SVG}<b>100</b></span><div><div class="mwb-head">Completo, per ora</div>`
       + `<p>All ${x.cells.length} known, none fading.${x.freshTill !== null ? ` It stays so till about <strong>${mapDayLabel(x.freshTill)}</strong> — practise them${x.ways ? ', either way round,' : ''} and it lasts longer.` : ''}</p></div></div>`;
     if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
-    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Both ways</div><p>Its known words now come either way: half of them <strong>Italian → English</strong> each round.</p><p class="mwb-sub">Those keep words from fading. The % stays English → Italian.</p></div>`;
-    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Both ways at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian, and half of the known ones start coming Italian → English too.</p></div>` : '';
+    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Italian → English is open</div><p>Choose <strong>IT → EN</strong> on your hand's switch to practise these words that way round, whenever you like.</p><p class="mwb-sub">Those answers keep words from fading. The % stays English → Italian.</p></div>`;
+    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Italian → English at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian and IT → EN opens for this topic. Till then its words stay English → Italian.</p></div>` : '';
   }
-  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ both ways — from 80%</span>' : ''}<span class="mk"><span class="mk-laurel">${LAUREL_SVG}</span>completo, per ora</span>`;
+  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-laurel">${LAUREL_SVG}</span>completo, per ora</span>`;
   const mapHowHTML = s => `
           <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often; fainter after only a few tries.</p>
           <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · the colour is your whole history · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
-          ${bothWays(s) ? `<p>⇄ both ways: once 80% of a topic is known English → Italian, half of its known words come Italian → English in your rounds (the card says ⇄ IT → EN). Those answers keep a word fresh; they don't count for the %.</p>` : ''}
+          ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. Choose IT → EN on your hand's switch and its words come that way round; topics not yet open stay English → Italian. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
           <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
           <p>the laurel: completo, per ora — every word known and none fading. It stays till the first word starts to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
   // A topic's nouns, in the site's own pieces: the side panel's title and labels, the grid's
@@ -20386,7 +20368,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     };
     // The actions, as the game's buttons: the dark one starts a round, the outlined ones fill the deck
     const more = [   // Nov 2026: the words you know, to keep them fresh — in place of adding the untried ones
-      good.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="known">▶ Practise the ${good.length} you know${x.ways === 'open' ? ' · both ways' : ''}</button>` : ''
+      good.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="known">▶ Practise the ${good.length} you know</button>` : ''
     ].filter(Boolean);
     const group = (label, list) => list.length ? `<div class="endings-note"><div class="en-label">${label}</div><div class="map-tiles">${list.map(tile).join('')}</div></div>` : '';
     return `
@@ -20555,7 +20537,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // as many as Gained says: by the day each turned known (r.kd, noted from Dec 2026), then words known before
   // that, those nearest their third day right first
   function progWords(kind) {
-    const srs = seedSrs(subject, direction), st = readStats(subject, direction), known = [], learning = [];
+    const dir = mapDir(subject), srs = seedSrs(subject, dir), st = readStats(subject, dir), known = [], learning = [];
     for (const n of SUBJECTS[subject].items) {
       const s = st[n.noun];
       if (knowState(srs[n.noun], s).known) known.push(n.noun);
@@ -20564,12 +20546,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (kind === 'known') return known;
     if (kind === 'learning') return learning;
     const rank = r => (r && typeof r.kd === 'number' ? [1, r.kd, 0] : [0, -((r && r.rd) || 0), (r && (r.rl || r.l)) || 0]);
-    const n = progGain(loadHist(subject, direction), known.length, today()).gained;
+    const n = progGain(loadHist(subject, dir), known.length, today()).gained;
     return known.map(k => [k, rank(srs[k])]).sort(([, a], [, b]) => (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2])).slice(0, Math.max(0, n)).map(([k]) => k);
   }
   function mapProgressHTML() {
-    const cfg = SUBJECTS[subject], t = today(), word = cfg.itemWords;
-    const srs = seedSrs(subject, direction), st = readStats(subject, direction);
+    const cfg = SUBJECTS[subject], t = today(), word = cfg.itemWords, dir = mapDir(subject);   // English → Italian where Italian → English is earned
+    const srs = seedSrs(subject, dir), st = readStats(subject, dir);
     let known = 0, learning = 0, firm = 0;
     for (const n of cfg.items) {   // as progWords counts them, so a tile's number is the round it plays
       const s = st[n.noun];
@@ -20579,13 +20561,13 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const total = cfg.items.length, tried = known + learning, pctOf = v => (total ? Math.round(v / total * 100) : 0);
     // Today's counts; a first visit starts the history
     for (const sp of storeParts(subject)) {   // Presente: each part keeps its own record
-      const h = loadHist(sp, direction), c = cfg.parts ? knowCounts(sp, direction) : { k: known, p: tried };
+      const h = loadHist(sp, dir), c = cfg.parts ? knowCounts(sp, dir) : { k: known, p: tried };
       if (!Object.keys(h).length || (h[t] && (h[t].k !== c.k || h[t].p !== c.p))) {
         h[t] = { n: 0, r: 0, ...(h[t] || {}), ...c };
-        saveHist(sp, direction, h);
+        saveHist(sp, dir, h);
       }
     }
-    const hist = loadHist(subject, direction);
+    const hist = loadHist(subject, dir);
     const dayKeys = Object.keys(hist).map(Number).sort((a, b) => a - b), start = dayKeys[0];
     const range = progRange();
     const span = range === 'all' ? Math.max(14, t - start + 1) : +range;
@@ -20680,7 +20662,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   }
   function nounMapInner() {
     { const mp = mapPrefs(); if (mp.hidden || mp.sortBy !== 'known') saveMapPrefs(Object.assign({}, mp, { hidden: false, sortBy: 'known' })); }   // most known first, always shown (Nov 2026)
-    const p = mapPrefs(), dir = DIR_LABELS[direction].long;
+    const p = mapPrefs(), dir = DIR_LABELS[mapDir(subject)].long;
     if (p.hidden) return `<div class="theme-eyebrow map-eyebrow">↳ La mappa · every topic at a glance <button type="button" class="ghost" id="map-show">show</button></div>`;
     const cfg = SUBJECTS[subject], byKey = new Map(cfg.items.map(n => [n.noun, n])), srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject);
     const inOrder = cfg.themes.map(t => mapTopic(t, byKey, srs, st, back));
@@ -20694,7 +20676,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       return `
         <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}${x.done ? ' done' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
-          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', both ways' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
+          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', Italian → English open' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
             <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en} · ${x.cells.length}</span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
             ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>`}
             ${mapScoreHTML(x)}
@@ -22070,7 +22052,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-06T00:54Z';
+  const BUILD = '2026-12-06T01:43Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -22433,7 +22415,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         <div class="mode-toggle menu-answer-mode" role="group" aria-label="How to answer"><button type="button" class="mode-option${answerMode === 'type' ? ' active' : ''}" data-answer-mode-btn="type" aria-pressed="${answerMode === 'type'}"><span class="am-it">Scrivi</span> <span class="am-en">type</span></button><button type="button" class="mode-option${answerMode === 'turn' ? ' active' : ''}" data-answer-mode-btn="turn" aria-pressed="${answerMode === 'turn'}"><span class="am-it">Gira</span> <span class="am-en">turn</span></button></div>
         <button type="button" class="ghost" id="save-deck-btn" title="Keep this exact deck — pick it up from the home page next time">${savedLive ? '✓ Deck saved' : '💾 Save deck'}</button>
         <button type="button" class="ghost" id="game-spasso-btn" title="Out and about: hear this round’s cards, the Italian then the English — no typing">🎧 A spasso</button>
-        <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode || bothWays(subject) ? ' hidden' : ''}>
+        <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode ? ' hidden' : ''}>
           <button type="button" data-dir="en-it" class="${direction === 'en-it' ? 'active' : ''}" aria-pressed="${direction === 'en-it'}">EN → IT</button>
           <button type="button" data-dir="it-en" class="${direction === 'it-en' ? 'active' : ''}" aria-pressed="${direction === 'it-en'}">IT → EN</button>
         </span>
@@ -22544,7 +22526,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         ? others.sort((a, b) => compareFrequency(a.noun, b.noun))
         : verbsFirst(shuffle(others));
       const toAdd = focusLeftovers.concat(restOfPool).slice(0, newSize - deck.length);
-      deck = dealFlips(inPlayOrder(groupConjugations(deck.concat(shuffle(toAdd)), index + 1), index + 1), index + 1); // new cards arrive in random play order (a verb's forms together; the numbers in order)
+      deck = inPlayOrder(groupConjugations(deck.concat(shuffle(toAdd)), index + 1), index + 1); // new cards arrive in random play order (a verb's forms together; the numbers in order)
     } else {
       return; // beyond the pool
     }
@@ -22580,7 +22562,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const others = sessionPool.filter(c => !inDeck.has(c.key) && !isFocus(c));
     const ordered = sessionPickMode === 'frequent' ? others.sort((a, b) => compareFrequency(a.noun, b.noun)) : verbsFirst(shuffle(others));
     const addR = ordered.slice(0, Math.max(0, rWant - haveR));
-    deck = dealFlips(inPlayOrder(groupConjugations(kept.concat(shuffle(addF.concat(addR))), index + 1), index + 1), index + 1);
+    deck = inPlayOrder(groupConjugations(kept.concat(shuffle(addF.concat(addR))), index + 1), index + 1);
     afterResize(currentKey);
   }
 
@@ -22798,7 +22780,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       applySubject(s.subject);
     }
     direction = s.direction || direction;
-    if (direction === 'it-en' && !s.review && bothWays(s.subject)) direction = 'en-it';   // a deck saved Italian → English before both ways
     verbMode = s.verbMode || verbMode;
     adjMode = s.adjMode || adjMode;
     ppMode = s.ppMode || ppMode;
@@ -22861,8 +22842,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   function startGame(resume) {
     closeRoundMenu();
     unflip();
-    const keep = keepFlips;
-    keepFlips = false;
     if (!(resume && resume.resumeRound)) resume = null;   // a click passes its event: only a saved round resumes
     hideConjPop();
     verbGate = null;
@@ -22872,11 +22851,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       detour = null;
       // Riprendi: the saved deck, in its own order — the cards still to come regrouped, near-synonyms side by side
       deck = inPlayOrder(deck, Math.min(deck.length, (resume.index || 0) + 1));
-      deck = dealFlips(deck, Math.min(deck.length, resume.index || 0));   // the snapshot keeps no flips: the cards still to come are dealt again
     } else if (sessionMaxDeck && sessionMaxDeck.length > 0) {
       // Play again / Reshuffle — replay the current active subset in new order (the numbers, in theirs)
       deck = inPlayOrder(shuffleDeck(deck));
-      if (!keep) deck = dealFlips(deck);   // the missed cards keep the way they were missed
     } else {
       detour = null;
       savedLive = false;   // a new deck: the saved one stays as it was
@@ -22898,7 +22875,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       }
       sessionFocused = false;
       sessionIsReview = false;
-      deck = dealFlips(sessionMaxDeck);
+      deck = [...sessionMaxDeck];
     }
     roundMissed = new Map();
     index = 0;
@@ -22966,7 +22943,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const itToEn = answersEnglish(deck[index]);
     const promptEl = document.getElementById('prompt');
     const sectionEl = document.getElementById('card-section');
-    if (sectionEl) sectionEl.textContent = [card.subject ? SUBJECTS[card.subject].title : '', deck[index].flip ? '⇄ IT → EN' : ''].filter(Boolean).join(' · ');
+    const held = flipBase === 'it-en' && direction === 'en-it';   // Italian → English chosen, this word's topic not yet at 80%
+    if (sectionEl) sectionEl.textContent = [card.subject ? SUBJECTS[card.subject].title : '', held ? 'EN → IT · under 80%' : ''].filter(Boolean).join(' · ');
+    if (sectionEl) sectionEl.title = held ? 'Its topic opens Italian → English at 80% known English → Italian' : '';
     const hintEl = document.getElementById('pronoun-hint');
     const metaEl = document.getElementById('verb-meta');
     const ans = document.getElementById('answer');
@@ -23522,7 +23501,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     savedLive = false;   // the missed cards are a round of their own; the saved deck stays as it was
     newRoundId();        // a deck of its own: L'ultimo mazzo, from here
     deck = cards.slice();
-    keepFlips = true;
     startGame();   // the session is set, so this shuffles these cards and starts
   }
 
@@ -23535,7 +23513,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     savedLive = false;   // the saved deck stays as it was
     if (!sessionMaxDeck || !sessionMaxDeck.length) sessionMaxDeck = cards.slice();   // so startGame replays these, not the setup
     deck = cards.slice();
-    keepFlips = true;
     detour = back;   // before its first card: L'ultimo mazzo stays the round it came from (startGame's replay keeps it)
     startGame();
   }
@@ -23598,7 +23575,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     return `<div class="nb-parts fb-parts">${numeriParts(n).map(p => `<span class="nb-part"><span class="nb-pw">${escapeHTML(p.w)}</span><span class="nb-pv">${numeriDigits(p.v)}</span></span>`).join('')}</div>`;
   }
   const NUMERI_SHORT = { 'en-it': 'In lettere', 'it-en': 'In cifre', listen: 'A orecchio' };
-  const dirShort = () => (SUBJECTS[subject].numeri ? NUMERI_SHORT[direction] || NUMERI_SHORT['en-it'] : SUBJECTS[subject].pronomi ? PRON_SHORT[direction] || PRON_SHORT['en-it'] : DIR_LABELS[direction].short);
+  const dirShort = () => (SUBJECTS[subject].numeri ? NUMERI_SHORT[direction] || NUMERI_SHORT['en-it'] : SUBJECTS[subject].pronomi ? PRON_SHORT[direction] || PRON_SHORT['en-it'] : DIR_LABELS[mapDir(subject)].short);   // the map's and I progressi's: English → Italian where Italian → English is earned
   function setDirection(dir) {
     unflip();
     if (dir === direction) return;
@@ -23891,7 +23868,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       sessionFocused = true;
       sessionIsReview = false;   // your own pick, no longer just the missed cards
       unflip();
-      deck = dealFlips(inPlayOrder(shuffleDeck(pickedCards)));
+      deck = inPlayOrder(shuffleDeck(pickedCards));
       index = 0;
       score = 0;
       streak = 0;
