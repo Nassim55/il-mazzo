@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-A/Qi2x1FOXN3Q6T87qvCshuyGFd3Vfx8DVD+Uyyt69c=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CtDhun5Zdt/qWWjdCfF9c8EC4A25dd9uAcmIRWSQVfo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2135,6 +2135,29 @@
   .card .feedback .override-btn { display: block; margin: 10px auto 0; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
   .card .feedback .feedback-note { max-width: 34em; margin: 16px auto 0; padding: 14px 0 0; border: 0; border-top: 1px solid rgba(28, 22, 17, 0.12); background: none;
     font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.6; letter-spacing: 0; text-transform: none; color: var(--ink-soft); text-align: center; }
+  /* Where the word comes from (Dec 2026): the origin marks on the rule above the note, then the English relatives */
+  .card .feedback .origin { display: flex; align-items: center; gap: 8px; max-width: 34em; margin: 18px auto 0; letter-spacing: 0; text-transform: none; }
+  .card .feedback .origin-line { flex: 1 1 0; min-width: 12px; height: 1px; background: rgba(28, 22, 17, 0.14); }
+  .card .feedback .origin-seal { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d6c7a8; background: var(--paper); }
+  .card .feedback .origin-seal svg { display: block; width: 25px; height: 25px; }
+  .card .feedback .origin-via { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8a6526; }
+  .card .feedback .origin-lbl { flex: 0 1 auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.35; letter-spacing: 0.16em; text-transform: uppercase; color: #6e604f; text-align: left; }
+  .card .feedback .origin-en { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 34em; margin: 10px auto 0; letter-spacing: 0; text-transform: none; }
+  .card .feedback .origin-en-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #6e604f; }
+  .card .feedback .origin-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .card .feedback .origin-chip { display: inline-flex; align-items: center; gap: 7px; padding: 2px 4px 2px 9px; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 7px; background: #fffaf0; white-space: nowrap; }
+  .card .feedback .origin-chip em { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; line-height: 1.3; color: var(--ink); }
+  .card .feedback .origin-tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; }
+  .card .feedback .origin-tag.direct { color: #4c5c2e; background: rgba(90, 107, 58, 0.13); }
+  .card .feedback .origin-tag.via { color: #7a5618; background: rgba(176, 133, 64, 0.15); }
+  .card .feedback .feedback-note.after-origin { margin-top: 12px; padding-top: 0; border-top: 0; }
+  @media (max-width: 600px) {
+    .card .feedback .origin { gap: 6px; margin-top: 14px; }
+    .card .feedback .origin-seal { width: 30px; height: 30px; }
+    .card .feedback .origin-seal svg { width: 20px; height: 20px; }
+    .card .feedback .origin-lbl { font-size: 10px; letter-spacing: 0.12em; }
+    .card .feedback .origin-chip em { font-size: 16px; }
+  }
   .card .feedback .assoc { display: flex; flex-wrap: wrap; justify-content: center; margin: 12px 0 0; padding: 0; border: 0; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
   .card .feedback .assoc:empty { display: none; }
   /* A saved association (Dec 2026): a gold box right under the answer, so it stands out from the note */
@@ -2239,7 +2262,7 @@
     .container[data-view="game"] .stats { margin-left: auto; width: auto; flex: none; }
     .container[data-view="game"] .title { white-space: nowrap; }
     .container[data-round="1"][data-view="game"] .round-menu-btn { flex: none; }
-    .container.kb-open[data-view="game"] .card .feedback-note, .container.kb-open[data-view="game"] .card .assoc-foot { display: none; }
+    .container.kb-open[data-view="game"] .card .feedback-note, .container.kb-open[data-view="game"] .card .origin, .container.kb-open[data-view="game"] .card .origin-en, .container.kb-open[data-view="game"] .card .assoc-foot { display: none; }
     .container.kb-open[data-view="game"] .card .assoc-hook { margin-top: 6px; padding: 5px 14px 7px; }   /* a saved association stays, smaller */
     .container.kb-open[data-view="game"] .card .assoc-hook .assoc-text { font-size: 19px; }
     .container[data-view="game"] .title { font-size: 26px; }
@@ -15400,6 +15423,2160 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
   }
 
+  // ===== Where a word comes from: origin marks on the card's back (Dec 2026) =====
+  // Chosen with Nassim on the canvas "Il Mazzo — where the word comes from" (41f4d113-fac9-4adc-9ee1-f5546293b51d):
+  // a coloured drawing in a small round seal for each language, at most two (where the word began → the
+  // language that brought it to Italian; Latin is never a route), sitting on the rule above the note, with a
+  // label in mono capitals. A word that goes back to Latin also shows "From the same Latin, in English": up to
+  // three English relatives that its note names, each tagged direct (straight from Latin) or via French,
+  // Italian…. No icon for that line (Nassim). The data was read from each word's own note (Dec 2026); a word
+  // whose note names no language has no line here and shows no marks.
+  const ORIGIN_NAMES = { latin: 'Latin', greek: 'Greek', french: 'French', germanic: 'Germanic', arabic: 'Arabic', english: 'English',
+    spanish: 'Spanish', persian: 'Persian', celtic: 'Celtic', americas: 'The Americas', turkish: 'Turkish', chinese: 'Chinese',
+    far: 'Farther afield', unknown: 'Nobody knows', named: 'Named after', sound: 'A sound', roundtrip: 'Round trip' };
+  // Drawn on a 24 × 24 grid: Latin the legion's eagle and SPQR, Greek a temple, French the lily, Germanic a Lombard
+  // helmet, Arabic a striped arch, English three lions, Spanish a bull, Persian a rug, Celtic a triskele, the
+  // Americas a pyramid, Turkish the crescent and star, Chinese 茶 in a red seal, farther afield a globe; nobody
+  // knows a question mark, named after a red pin in a map, a sound, and a round trip's return ticket
+  const ORIGIN_ICONS = {
+    latin: "<path d=\"M11.55 8.5H12.45V21.6L12 23 11.55 21.6z\" fill=\"#c9952e\" stroke=\"#7a4d06\" stroke-width=\".25\" stroke-linejoin=\"round\"></path><path d=\"M11.85 18.4V21.4\" stroke=\"#f7df8c\" stroke-width=\".22\" stroke-linecap=\"round\"></path><ellipse cx=\"13.55\" cy=\"20\" rx=\".55\" ry=\".24\" transform=\"rotate(115 13.55 20)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"13.34\" cy=\"20.77\" rx=\".55\" ry=\".24\" transform=\"rotate(145 13.34 20.77)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"12.78\" cy=\"21.34\" rx=\".55\" ry=\".24\" transform=\"rotate(175 12.78 21.34)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"12\" cy=\"21.55\" rx=\".55\" ry=\".24\" transform=\"rotate(205 12 21.55)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"11.22\" cy=\"21.34\" rx=\".55\" ry=\".24\" transform=\"rotate(235 11.22 21.34)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"10.66\" cy=\"20.77\" rx=\".55\" ry=\".24\" transform=\"rotate(265 10.66 20.77)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"10.45\" cy=\"20\" rx=\".55\" ry=\".24\" transform=\"rotate(295 10.45 20)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"10.66\" cy=\"19.23\" rx=\".55\" ry=\".24\" transform=\"rotate(325 10.66 19.23)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"11.22\" cy=\"18.66\" rx=\".55\" ry=\".24\" transform=\"rotate(355 11.22 18.66)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"12\" cy=\"18.45\" rx=\".55\" ry=\".24\" transform=\"rotate(385 12 18.45)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"12.78\" cy=\"18.66\" rx=\".55\" ry=\".24\" transform=\"rotate(415 12.78 18.66)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><ellipse cx=\"13.34\" cy=\"19.22\" rx=\".55\" ry=\".24\" transform=\"rotate(445 13.34 19.22)\" fill=\"#7f9a3c\" stroke=\"#3f5a14\" stroke-width=\".12\"></ellipse><circle cx=\"12\" cy=\"20\" r=\"1.05\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\".25\"></circle><circle cx=\"12\" cy=\"20\" r=\".55\" fill=\"#f7df8c\" stroke=\"#c08a1c\" stroke-width=\".15\"></circle><path d=\"M6.5 9.05H17.5V9.75H6.5z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.25\" stroke-linejoin=\"round\"></path><circle cx=\"6.4\" cy=\"9.4\" r=\".5\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\".22\"></circle><circle cx=\"17.6\" cy=\"9.4\" r=\".5\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\".22\"></circle><path d=\"M6.6 9.8C6.4 10.8 6.8 11.8 6.6 12.8M17.4 9.8C17.6 10.8 17.2 11.8 17.4 12.8\" stroke=\"#c08a1c\" stroke-width=\".25\" stroke-linecap=\"round\"></path><path d=\"M6.6 12.7C6.1 13.1 6.1 14 6.6 14.4 7.1 14 7.1 13.1 6.6 12.7z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.2\" stroke-linejoin=\"round\"></path><path d=\"M17.4 12.7C16.9 13.1 16.9 14 17.4 14.4 17.9 14 17.9 13.1 17.4 12.7z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.2\" stroke-linejoin=\"round\"></path><path d=\"M7.4 9.75H16.6V17.25H7.4z\" fill=\"#b3202a\" stroke=\"#5e0c12\" stroke-width=\".3\" stroke-linejoin=\"round\"></path><path d=\"M7.95 10.3H16.05V16.7H7.95z\" stroke=\"#e5b53e\" stroke-width=\".22\"></path><path d=\"M7.4 9.75H16.6V10.25H7.4z\" fill=\"#8e1820\"></path><text x=\"12\" y=\"14.3\" text-anchor=\"middle\" font-family=\"Cinzel, 'Trajan Pro', 'Cormorant Garamond', Georgia, 'Times New Roman', serif\" font-weight=\"700\" font-size=\"2.3\" letter-spacing=\".1\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\".08\">SPQR</text><path d=\"M9.4 15.1H14.6\" stroke=\"#e5b53e\" stroke-width=\".18\" stroke-linecap=\"round\"></path><path d=\"M7.75 17.2v.85M8.3 17.2v.85M8.85 17.2v.85M9.4 17.2v.85M9.95 17.2v.85M10.5 17.2v.85M11.05 17.2v.85M11.6 17.2v.85M12.15 17.2v.85M12.7 17.2v.85M13.25 17.2v.85M13.8 17.2v.85M14.35 17.2v.85M14.9 17.2v.85M15.45 17.2v.85M16 17.2v.85M16.55 17.2v.85\" stroke=\"#e5b53e\" stroke-width=\".32\" stroke-linecap=\"round\"></path><path d=\"M7.4 17.2H16.6\" stroke=\"#c08a1c\" stroke-width=\".3\"></path><path d=\"M9.9 7.85H14.1C14.4 7.85 14.4 8.55 14.1 8.55H9.9C9.6 8.55 9.6 7.85 9.9 7.85z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.25\" stroke-linejoin=\"round\"></path><path d=\"M9.8 8.1 8.6 7.3 9.15 8.2 8 8.35 9.7 8.45z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.2\" stroke-linejoin=\"round\"></path><path d=\"M14.2 8.1 15.4 7.3 14.85 8.2 16 8.35 14.3 8.45z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.2\" stroke-linejoin=\"round\"></path><path d=\"M11.4 4.7C10.4 3 8.4 1.4 6 1L6.35 2.05L5.2 2.6L6.4 3.2L5.55 3.95L6.9 4.3L6.35 5.15L7.65 5.25L7.55 6.05L8.65 5.85L9 6.65L9.85 6.25L10.6 6.95L11.3 6.2z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.28\" stroke-linejoin=\"round\"></path><path d=\"M10.9 4.9C9.5 4 8 3.3 6.6 2.9M10.7 5.7C9.5 5.1 8.3 4.7 7.2 4.5\" stroke=\"#c08a1c\" stroke-width=\".22\" stroke-linecap=\"round\"></path><path d=\"M10.9 4C10 2.9 8.3 1.8 6.6 1.4\" stroke=\"#f7df8c\" stroke-width=\".35\" stroke-linecap=\"round\"></path><path d=\"M12.6 4.7C13.6 3 15.6 1.4 18 1L17.65 2.05L18.8 2.6L17.6 3.2L18.45 3.95L17.1 4.3L17.65 5.15L16.35 5.25L16.45 6.05L15.35 5.85L15 6.65L14.15 6.25L13.4 6.95L12.7 6.2z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.28\" stroke-linejoin=\"round\"></path><path d=\"M13.1 4.9C14.5 4 16 3.3 17.4 2.9M13.3 5.7C14.5 5.1 15.7 4.7 16.8 4.5\" stroke=\"#c08a1c\" stroke-width=\".22\" stroke-linecap=\"round\"></path><path d=\"M13.1 4C14 2.9 15.7 1.8 17.4 1.4\" stroke=\"#f7df8c\" stroke-width=\".35\" stroke-linecap=\"round\"></path><path d=\"M11.1 6.9 10.4 8.2H13.6L12.9 6.9z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.25\" stroke-linejoin=\"round\"></path><path d=\"M11.4 7.3 11.1 8.1M12 7.3V8.1M12.6 7.3 12.9 8.1\" stroke=\"#c08a1c\" stroke-width=\".18\"></path><path d=\"M11.05 4.1C10.4 4.9 10.4 6.3 11.1 7.3H12.9C13.6 6.3 13.6 4.9 12.95 4.1z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.28\" stroke-linejoin=\"round\"></path><path d=\"M11.3 5.2l.35.3.35-.3.35.3.35-.3M11.25 5.9l.35.3.35-.3.35.3.35-.3.35.3M11.4 6.6l.3.25.3-.25.3.25.3-.25\" stroke=\"#c08a1c\" stroke-width=\".16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12.3 4.3C12.6 3.6 12.4 2.7 11.6 2.4 10.9 2.2 10.3 2.6 10.1 3.1L9.5 3.4C9.4 3.5 9.5 3.7 9.7 3.7L10.2 3.6C10.4 4.1 10.9 4.5 11.5 4.6z\" fill=\"#e5b53e\" stroke=\"#7a4d06\" stroke-width=\"0.25\" stroke-linejoin=\"round\"></path><path d=\"M9.5 3.4C9.6 3.7 9.8 3.9 10.1 3.9\" stroke=\"#7a4d06\" stroke-width=\".2\" stroke-linecap=\"round\"></path><circle cx=\"11.05\" cy=\"3\" r=\".26\" fill=\"#2a1a06\"></circle><circle cx=\"11.12\" cy=\"2.94\" r=\".08\" fill=\"#fff8e0\"></circle><path d=\"M10.6 2.75C10.9 2.6 11.3 2.6 11.6 2.75\" stroke=\"#7a4d06\" stroke-width=\".16\" stroke-linecap=\"round\"></path><path d=\"M11.5 7.4 11.3 8M12.5 7.4 12.7 8\" stroke=\"#7a4d06\" stroke-width=\".3\" stroke-linecap=\"round\"></path>",
+    greek: "<path d=\"M2.8 8.6 12 3l9.2 5.6z\" fill=\"#2f5d8a\" stroke=\"#1d3550\" stroke-linejoin=\"round\"></path><path d=\"M7.4 7.6 12 4.9l4.6 2.7z\" fill=\"#4f7fae\"></path><rect x=\"3\" y=\"8.6\" width=\"18\" height=\"2\" fill=\"#fbf6ea\" stroke=\"#1d3550\"></rect><path d=\"M5 9.6h14\" stroke=\"#2f5d8a\" stroke-width=\".9\" stroke-dasharray=\"1 1\"></path><g fill=\"#fbf6ea\" stroke=\"#1d3550\"><rect x=\"4.8\" y=\"10.6\" width=\"2\" height=\"7.8\"></rect><rect x=\"8.9\" y=\"10.6\" width=\"2\" height=\"7.8\"></rect><rect x=\"13.1\" y=\"10.6\" width=\"2\" height=\"7.8\"></rect><rect x=\"17.2\" y=\"10.6\" width=\"2\" height=\"7.8\"></rect></g><rect x=\"3\" y=\"18.4\" width=\"18\" height=\"1.5\" fill=\"#4f7fae\" stroke=\"#1d3550\"></rect><rect x=\"2\" y=\"19.9\" width=\"20\" height=\"1.8\" rx=\".3\" fill=\"#2f5d8a\" stroke=\"#1d3550\"></rect>",
+    french: "<g transform=\"translate(0 1.2)\" fill=\"#dcae35\" stroke=\"#21409a\" stroke-width=\"1.05\" stroke-linejoin=\"round\"><path d=\"M12 2.2C13.6 4.2 14.2 6.4 13.8 8.6 13.5 10.4 12.9 11.8 12.8 13H11.2C11.1 11.8 10.5 10.4 10.2 8.6 9.8 6.4 10.4 4.2 12 2.2z\"></path><path d=\"M12.8 12.8C13.2 9.4 15.8 7.6 18.2 8.2 20.6 8.8 21 11.4 19 13.4 18.9 12 18 11 16.6 11 15 11 13.8 11.9 13.2 13z\"></path><path d=\"M11.2 12.8C10.8 9.4 8.2 7.6 5.8 8.2 3.4 8.8 3 11.4 5 13.4 5.1 12 6 11 7.4 11 9 11 10.2 11.9 10.8 13z\"></path><path d=\"M11.2 14.4 12 19.6l.8-5.2z\"></path><path d=\"M12.8 14.4c1.2.2 2.4 1 2.8 2.6-.8-.8-1.8-1.2-3-1.2z\"></path><path d=\"M11.2 14.4c-1.2.2-2.4 1-2.8 2.6.8-.8 1.8-1.2 3-1.2z\"></path><rect x=\"8.8\" y=\"12.8\" width=\"6.4\" height=\"1.6\" rx=\".8\"></rect></g>",
+    germanic: "<path d=\"M4.9 14.8h4.4v4c0 1.8-1.2 3-2.6 3.4-1.2-.9-1.8-2.4-1.8-4zM19.1 14.8h-4.4v4c0 1.8 1.2 3 2.6 3.4 1.2-.9 1.8-2.4 1.8-4z\" fill=\"#8f98a3\" stroke=\"#3a3f46\" stroke-linejoin=\"round\"></path><circle cx=\"7\" cy=\"16.4\" r=\".5\" fill=\"#d0a03a\"></circle><circle cx=\"17\" cy=\"16.4\" r=\".5\" fill=\"#d0a03a\"></circle><path d=\"M4.8 13.2C4.8 7.4 8 3.6 12 3.6s7.2 3.8 7.2 9.6z\" fill=\"#8f98a3\" stroke=\"#3a3f46\" stroke-linejoin=\"round\"></path><path d=\"M6.2 12.6C6.1 9 7.5 6 10 4.4 8.8 6.6 8.2 9.6 8.4 12.6z\" fill=\"#b9c0c8\"></path><path d=\"M12 3.8v8.8M8.4 12.6C8.2 9 9.4 5.8 12 3.8M15.6 12.6C15.8 9 14.6 5.8 12 3.8\" stroke=\"#6b4a12\" stroke-width=\"2.3\" stroke-linecap=\"round\"></path><path d=\"M12 3.8v8.8M8.4 12.6C8.2 9 9.4 5.8 12 3.8M15.6 12.6C15.8 9 14.6 5.8 12 3.8\" stroke=\"#d0a03a\" stroke-width=\"1.4\" stroke-linecap=\"round\"></path><circle cx=\"12\" cy=\"6.2\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"12\" cy=\"8.6\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"12\" cy=\"11\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"9.5\" cy=\"6.6\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"8.8\" cy=\"8.9\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"8.5\" cy=\"11.1\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"14.5\" cy=\"6.6\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"15.2\" cy=\"8.9\" r=\".32\" fill=\"#6b4a12\"></circle><circle cx=\"15.5\" cy=\"11.1\" r=\".32\" fill=\"#6b4a12\"></circle><rect x=\"4.3\" y=\"12.4\" width=\"15.4\" height=\"2.4\" rx=\".6\" fill=\"#d0a03a\" stroke=\"#6b4a12\"></rect><path d=\"M7.6 13.6h8.8\" stroke=\"#8a6418\" stroke-width=\".7\" stroke-dasharray=\".35 .85\" stroke-linecap=\"round\"></path><circle cx=\"5.9\" cy=\"13.6\" r=\".55\" fill=\"#6b4a12\"></circle><circle cx=\"18.1\" cy=\"13.6\" r=\".55\" fill=\"#6b4a12\"></circle><path d=\"M11.1 14.8h1.8v4.6l-.9 1.1-.9-1.1z\" fill=\"#d0a03a\" stroke=\"#6b4a12\" stroke-linejoin=\"round\"></path><rect x=\"11.3\" y=\"1.9\" width=\"1.4\" height=\"2\" fill=\"#d0a03a\" stroke=\"#6b4a12\" stroke-width=\".6\"></rect><circle cx=\"12\" cy=\"1.9\" r=\".85\" fill=\"#d0a03a\" stroke=\"#6b4a12\" stroke-width=\".6\"></circle>",
+    arabic: "<rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19.5\" rx=\".6\" fill=\"#f3e9d6\" stroke=\"#6b4a2a\"></rect><rect x=\"4\" y=\"4\" width=\"16\" height=\"18\" fill=\"none\" stroke=\"#b8572a\" stroke-width=\".8\"></rect><circle cx=\"6.1\" cy=\"6.1\" r=\".9\" fill=\"#2a5a9a\"></circle><circle cx=\"17.9\" cy=\"6.1\" r=\".9\" fill=\"#2a5a9a\"></circle><path d=\"M15.28 13.49 L17.08 14.76 A6.2 6.2 0 0 0 18.06 12.52 L15.91 12.05 A4 4 0 0 1 15.28 13.49 z\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M15.91 12.05 L18.06 12.52 A6.2 6.2 0 0 0 18.1 10.07 L15.93 10.47 A4 4 0 0 1 15.91 12.05 z\" fill=\"#f8f1e3\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M15.93 10.47 L18.1 10.07 A6.2 6.2 0 0 0 17.19 7.81 L15.35 9.01 A4 4 0 0 1 15.93 10.47 z\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M15.35 9.01 L17.19 7.81 A6.2 6.2 0 0 0 15.48 6.07 L14.24 7.89 A4 4 0 0 1 15.35 9.01 z\" fill=\"#f8f1e3\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M14.24 7.89 L15.48 6.07 A6.2 6.2 0 0 0 13.22 5.12 L12.79 7.28 A4 4 0 0 1 14.24 7.89 z\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M12.79 7.28 L13.22 5.12 A6.2 6.2 0 0 0 10.78 5.12 L11.21 7.28 A4 4 0 0 1 12.79 7.28 z\" fill=\"#f8f1e3\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M11.21 7.28 L10.78 5.12 A6.2 6.2 0 0 0 8.52 6.07 L9.76 7.89 A4 4 0 0 1 11.21 7.28 z\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M9.76 7.89 L8.52 6.07 A6.2 6.2 0 0 0 6.81 7.81 L8.65 9.01 A4 4 0 0 1 9.76 7.89 z\" fill=\"#f8f1e3\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M8.65 9.01 L6.81 7.81 A6.2 6.2 0 0 0 5.9 10.07 L8.07 10.47 A4 4 0 0 1 8.65 9.01 z\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M8.07 10.47 L5.9 10.07 A6.2 6.2 0 0 0 5.94 12.52 L8.09 12.05 A4 4 0 0 1 8.07 10.47 z\" fill=\"#f8f1e3\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M8.09 12.05 L5.94 12.52 A6.2 6.2 0 0 0 6.92 14.76 L8.72 13.49 A4 4 0 0 1 8.09 12.05 z\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".55\"></path><path d=\"M15.28 22 V13.49 A4 4 0 1 0 8.72 13.49 V22 z\" fill=\"#1e5f5a\" stroke=\"#6b4a2a\" stroke-width=\".7\"></path><rect x=\"8.72\" y=\"19.8\" width=\"2.18\" height=\"2.2\" fill=\"#e9c46a\"></rect><rect x=\"10.91\" y=\"19.8\" width=\"2.18\" height=\"2.2\" fill=\"#2f8a5a\"></rect><rect x=\"13.09\" y=\"19.8\" width=\"2.18\" height=\"2.2\" fill=\"#e9c46a\"></rect><rect x=\"7.47\" y=\"14.9\" width=\"1.2\" height=\"7.1\" fill=\"#e6d8bb\" stroke=\"#6b4a2a\" stroke-width=\".6\"></rect><rect x=\"7.12\" y=\"14.1\" width=\"1.9\" height=\".9\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".5\"></rect><rect x=\"15.33\" y=\"14.9\" width=\"1.2\" height=\"7.1\" fill=\"#e6d8bb\" stroke=\"#6b4a2a\" stroke-width=\".6\"></rect><rect x=\"14.98\" y=\"14.1\" width=\"1.9\" height=\".9\" fill=\"#b8572a\" stroke=\"#6b4a2a\" stroke-width=\".5\"></rect>",
+    english: "<path d=\"M3.6 2H20.4V11.4C20.4 17.4 16.6 18.7 12 21.8 7.4 18.7 3.6 17.4 3.6 11.4z\" fill=\"#c8102e\" stroke=\"#8a0c1c\" stroke-width=\".35\" stroke-linejoin=\"round\"></path><g transform=\"translate(5.1 2.3) scale(0.2)\"><path d=\"M53 13.1C53.8 13.1 56.1 12 57 11.1C58 10.1 58.6 8.6 58.6 7.4C58.7 6.2 58.2 4.8 57.1 4C56 3.1 54.3 2.7 52.1 2.5C49.9 2.2 46.9 2.2 44 2.3C41.1 2.4 37.5 2.5 34.9 2.8C32.4 3 30.2 3.5 28.8 4C27.4 4.6 26.6 5.5 26.6 6.2C26.6 6.9 27.5 7.8 28.9 8.1C30.3 8.5 33 8.4 35 8.3C37.1 8.2 40.2 7.8 41.3 7.5C42.3 7.2 42.2 6.5 41.1 6.5C40.1 6.5 37 7.2 35 7.3C33 7.4 30.3 7.2 29.1 7.1C27.9 6.9 27.8 6.5 27.8 6.2C27.8 5.9 28 5.5 29.2 5.2C30.4 4.8 32.6 4.3 35.1 4C37.5 3.8 41.2 3.7 44 3.7C46.8 3.7 49.9 3.7 51.9 3.9C53.9 4.2 55.3 4.7 56.1 5.2C57 5.8 57 6.6 57 7.4C56.9 8.1 56.6 9.1 55.8 9.7C55 10.4 52.6 10.7 52.2 11.3C51.7 11.9 52.2 13.1 53 13.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M30.5 3.9C38 3.4 46 3.4 53 4.2\" stroke=\"#d9ae1c\" stroke-width=\".55\" stroke-linecap=\"round\"></path><path d=\"M42.4 7.9Q45.5 5.1 46.4 1.4Q44.5 4.3 40.4 6.1zM42 8.2Q45.4 7 47.6 4.8Q45 6.1 41.2 6.2zM42 7.2Q42.6 3.5 43.8 0.8Q41.8 3.1 40.4 6.4z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M55.9 18.3Q57.2 19.6 59 19.4Q57.7 18.8 56.9 16.9z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M56.5 20.2Q57.6 21.5 59.4 21.6Q58.2 20.9 57.5 19z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M46.8 15.7C47.4 17 52.3 17.7 53.6 18.6C54.9 19.5 54.2 20.8 54.8 21.1C55.4 21.3 57 20.9 57.2 20.1C57.4 19.3 57.2 17.8 56 16.2C54.8 14.6 51.7 10.8 50.2 10.7C48.6 10.6 46.3 14.4 46.8 15.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M56.7 22.6Q56.8 23.8 57.7 24.5M56.1 22.7Q55.6 23.8 55.9 24.9M55.5 22.5Q54.5 23.1 54.2 24.2\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M57.9 21.6C57.9 21.9 57.7 22.4 57.4 22.6C57.1 22.8 56.6 23 56.2 23C55.8 23 55.3 22.8 55 22.6C54.7 22.4 54.5 21.9 54.5 21.6C54.5 21.3 54.7 20.8 55 20.6C55.3 20.4 55.8 20.2 56.2 20.2C56.6 20.2 57.1 20.4 57.4 20.6C57.7 20.8 57.9 21.3 57.9 21.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M35 17.9Q36.2 19.4 38.2 19.6Q36.9 18.7 36.2 16.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M32.8 19.5Q33.7 21.1 35.4 21.6Q34.3 20.6 34 18.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M36.2 11.5C35 11.5 33.7 14.8 32.5 16.1C31.3 17.4 29.4 18.3 29 19.1C28.7 20 29.6 21.3 30.6 21.2C31.5 21.2 33.1 19.6 34.7 18.7C36.2 17.8 39.6 16.9 39.8 15.7C40.1 14.5 37.4 11.4 36.2 11.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M27.9 21.4Q26.7 21.8 26.2 22.8M27.6 20.9Q26.5 20.6 25.4 21.2M27.7 20.2Q26.9 19.4 25.7 19.4\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M30.4 20.7C30.4 21 30.2 21.5 29.9 21.7C29.6 21.9 29.1 22.1 28.7 22.1C28.3 22.1 27.8 21.9 27.5 21.7C27.2 21.5 27 21 27 20.7C27 20.4 27.2 19.9 27.5 19.7C27.8 19.5 28.3 19.3 28.7 19.3C29.1 19.3 29.6 19.5 29.9 19.7C30.2 19.9 30.4 20.4 30.4 20.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M11.8 19.1Q12.1 20.7 13.6 21.6Q12.9 20.4 13.4 18.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M9.2 19.3Q9.2 20.8 10.4 21.8Q10 20.7 10.8 19.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M6.9 19.8Q6.7 21 7.6 22Q7.4 21 8.3 19.8z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M17.2 13.1C15.9 12.8 13.3 15.2 11.1 16.1C9 16.9 5.3 17.4 4.3 18.1C3.2 18.9 3.6 20.5 4.9 20.7C6.2 20.8 9.8 19.7 12.1 19.1C14.4 18.6 18 18.4 18.8 17.4C19.7 16.3 18.5 13.3 17.2 13.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M2.5 20.3Q1.3 20.5 0.6 21.4M2.3 19.7Q1.2 19.2 0.1 19.7M2.5 19.1Q1.8 18.1 0.6 17.9\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M5.1 19.7C5.1 20 4.9 20.5 4.6 20.7C4.3 20.9 3.8 21.1 3.4 21.1C3 21.1 2.5 20.9 2.2 20.7C1.9 20.5 1.7 20 1.7 19.7C1.7 19.4 1.9 18.9 2.2 18.7C2.5 18.5 3 18.3 3.4 18.3C3.8 18.3 4.3 18.5 4.6 18.7C4.9 18.9 5.1 19.4 5.1 19.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M10.6 12Q9.7 13.3 10.2 15Q10.5 13.7 12.2 12.8z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M8.5 11.3Q7.2 12.6 7.4 14.4Q8 13.1 9.9 12.3z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M6.6 10.1Q5.2 11.2 5 13Q5.8 11.8 7.8 11.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M17.6 10.6C16.4 9.6 11.2 10.1 9.3 9.1C7.3 8.2 6.8 5.3 5.8 4.8C4.9 4.4 3.5 5.2 3.8 6.4C4 7.6 5.4 10.6 7.5 12.1C9.7 13.5 14.8 15.3 16.4 15C18.1 14.8 18.8 11.6 17.6 10.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M3.1 3.8Q2.2 3 1 3.1M3.4 3.3Q3.1 2.2 2.1 1.6M4 3.1Q4.3 2 3.8 0.9\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M5.8 4.2C5.8 4.5 5.6 5 5.3 5.2C5 5.4 4.5 5.6 4.1 5.6C3.7 5.6 3.2 5.4 2.9 5.2C2.6 5 2.4 4.5 2.4 4.2C2.4 3.9 2.6 3.4 2.9 3.2C3.2 3 3.7 2.8 4.1 2.8C4.5 2.8 5 3 5.3 3.2C5.6 3.4 5.8 3.9 5.8 4.2z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M21 9.4C22.8 9.4 25.5 9.8 28 9.8C30.5 9.8 33.3 9.3 36 9.4C38.7 9.5 41.5 9.9 44 10.2C46.5 10.5 49.3 10.6 51 11C52.7 11.4 53.6 12 54 12.8C54.4 13.6 54.3 14.9 53.5 15.6C52.7 16.3 50.9 16.8 49 16.8C47.1 16.8 44.2 15.8 42 15.6C39.8 15.4 38.3 15.6 36 15.8C33.7 16 30.5 16.3 28 16.6C25.5 16.9 23.1 17.6 21 17.6C18.9 17.6 16.7 17.2 15.5 16.4C14.3 15.6 13.8 14.1 14 13C14.2 11.9 15.8 10.6 17 10C18.2 9.4 19.2 9.4 21 9.4z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M24 10.5C32 10.3 42 10.5 50.4 11.9M40 14.4C41.2 15.2 42.6 15.4 44 15.2\" stroke=\"#fbee99\" stroke-width=\"1.1\" stroke-linecap=\"round\"></path><path d=\"M36.6 11.6C38.8 12.8 40.2 14.4 40.2 16M47.4 11.6C50.4 12.6 52.4 14.2 52.8 16.2\" stroke=\"#d9ae1c\" stroke-width=\".55\" stroke-linecap=\"round\"></path><path d=\"M16.8 5.5Q16 3.9 13.5 4.6Q15 5 14.7 7.8zM17.5 4.9Q17.4 3.1 14.7 2.9Q16 3.8 14.8 6.3zM18.3 4.6Q18.9 2.8 16.5 1.7Q17.4 3 15.3 4.9zM19.3 4.5Q20.4 3 18.5 1.2Q18.9 2.7 16.3 3.9zM20.2 4.8Q21.7 3.8 20.6 1.4Q20.4 3 17.6 3.2zM20.9 5.4Q22.7 5 22.4 2.4Q21.8 3.8 19.1 3zM21.4 6.2Q23.2 6.4 23.9 3.8Q22.8 5 20.5 3.3zM21.6 7.1Q23.2 7.9 24.7 5.8Q23.3 6.4 21.7 4.1zM21.5 8Q22.7 9.4 24.9 7.8Q23.3 8 22.6 5.3zM21 8.9Q21.8 10.6 24.3 9.8Q22.8 9.4 23.1 6.7zM20.3 9.5Q20.4 11.3 23.1 11.5Q21.8 10.6 23 8.1zM19.5 10Q19.3 12.5 21.9 14Q20.8 12.2 22.4 9.3zM18.5 10Q17.4 12.3 19.4 14.6Q18.9 12.5 21.5 10.4zM17.6 9.7Q15.8 11.5 16.9 14.3Q17.1 12.2 20.2 11.1zM16.8 9.1Q14.5 10.2 14.6 13.2Q15.5 11.3 18.8 11.3zM16.3 8.3Q13.7 8.5 12.8 11.3Q14.3 9.9 17.4 11zM16.2 7.3Q14.6 6.5 13.1 8.7Q14.5 8 16.1 10.3zM16.3 6.4Q15.1 5 12.9 6.6Q14.5 6.4 15.2 9.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M16.8 4.3C16.8 3.9 15.8 2.2 15.6 2.3C15.4 2.4 15.2 4.3 15.4 4.6C15.6 4.9 16.8 4.7 16.8 4.3zM21 4.3C21 3.9 22 2.2 22.2 2.3C22.4 2.4 22.6 4.3 22.4 4.6C22.2 4.9 21 4.7 21 4.3z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M18.9 3.6C19.8 3.6 20.9 3.8 21.5 4.3C22.1 4.8 22.3 5.8 22.3 6.6C22.3 7.5 22 8.7 21.7 9.4C21.4 10.1 20.8 10.5 20.3 10.8C19.8 11.1 19.4 11.2 18.9 11.2C18.4 11.2 18 11.1 17.5 10.8C17 10.5 16.4 10.1 16.1 9.4C15.8 8.7 15.5 7.5 15.5 6.6C15.5 5.8 15.7 4.8 16.3 4.3C16.9 3.8 18 3.6 18.9 3.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M16.5 5.6Q17.5 4.9 18.4 6M21.3 5.6Q20.3 4.9 19.4 6\" stroke=\"#6b4a00\" stroke-width=\".55\" stroke-linecap=\"round\"></path><ellipse cx=\"17.6\" cy=\"6.5\" rx=\".85\" ry=\".6\" fill=\"#fffdf0\" stroke=\"#6b4a00\" stroke-width=\".35\"></ellipse><ellipse cx=\"20.2\" cy=\"6.5\" rx=\".85\" ry=\".6\" fill=\"#fffdf0\" stroke=\"#6b4a00\" stroke-width=\".35\"></ellipse><circle cx=\"17.7\" cy=\"6.5\" r=\".36\" fill=\"#6b4a00\"></circle><circle cx=\"20.1\" cy=\"6.5\" r=\".36\" fill=\"#6b4a00\"></circle><path d=\"M18 7.7Q18.9 7.4 19.8 7.7L18.9 8.7z\" fill=\"#6b4a00\"></path><path d=\"M17.5 9.2Q18.9 8.6 20.3 9.2L19.9 10.4Q18.9 10.9 17.9 10.4z\" fill=\"#7a1a10\" stroke=\"#6b4a00\" stroke-width=\".4\" stroke-linejoin=\"round\"></path><path d=\"M17.8 9.2l.3.7.3-.7M19.4 9.2l.3.7.3-.7\" fill=\"#fffdf0\"></path><path d=\"M18.4 9.8C18.2 11 17.6 12 17.3 12.8C18.2 12.4 19.1 11.4 19.4 9.8z\" fill=\"#3f70d6\"></path></g><g transform=\"translate(5.1 7.6) scale(0.2)\"><path d=\"M53 13.1C53.8 13.1 56.1 12 57 11.1C58 10.1 58.6 8.6 58.6 7.4C58.7 6.2 58.2 4.8 57.1 4C56 3.1 54.3 2.7 52.1 2.5C49.9 2.2 46.9 2.2 44 2.3C41.1 2.4 37.5 2.5 34.9 2.8C32.4 3 30.2 3.5 28.8 4C27.4 4.6 26.6 5.5 26.6 6.2C26.6 6.9 27.5 7.8 28.9 8.1C30.3 8.5 33 8.4 35 8.3C37.1 8.2 40.2 7.8 41.3 7.5C42.3 7.2 42.2 6.5 41.1 6.5C40.1 6.5 37 7.2 35 7.3C33 7.4 30.3 7.2 29.1 7.1C27.9 6.9 27.8 6.5 27.8 6.2C27.8 5.9 28 5.5 29.2 5.2C30.4 4.8 32.6 4.3 35.1 4C37.5 3.8 41.2 3.7 44 3.7C46.8 3.7 49.9 3.7 51.9 3.9C53.9 4.2 55.3 4.7 56.1 5.2C57 5.8 57 6.6 57 7.4C56.9 8.1 56.6 9.1 55.8 9.7C55 10.4 52.6 10.7 52.2 11.3C51.7 11.9 52.2 13.1 53 13.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M30.5 3.9C38 3.4 46 3.4 53 4.2\" stroke=\"#d9ae1c\" stroke-width=\".55\" stroke-linecap=\"round\"></path><path d=\"M42.4 7.9Q45.5 5.1 46.4 1.4Q44.5 4.3 40.4 6.1zM42 8.2Q45.4 7 47.6 4.8Q45 6.1 41.2 6.2zM42 7.2Q42.6 3.5 43.8 0.8Q41.8 3.1 40.4 6.4z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M55.9 18.3Q57.2 19.6 59 19.4Q57.7 18.8 56.9 16.9z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M56.5 20.2Q57.6 21.5 59.4 21.6Q58.2 20.9 57.5 19z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M46.8 15.7C47.4 17 52.3 17.7 53.6 18.6C54.9 19.5 54.2 20.8 54.8 21.1C55.4 21.3 57 20.9 57.2 20.1C57.4 19.3 57.2 17.8 56 16.2C54.8 14.6 51.7 10.8 50.2 10.7C48.6 10.6 46.3 14.4 46.8 15.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M56.7 22.6Q56.8 23.8 57.7 24.5M56.1 22.7Q55.6 23.8 55.9 24.9M55.5 22.5Q54.5 23.1 54.2 24.2\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M57.9 21.6C57.9 21.9 57.7 22.4 57.4 22.6C57.1 22.8 56.6 23 56.2 23C55.8 23 55.3 22.8 55 22.6C54.7 22.4 54.5 21.9 54.5 21.6C54.5 21.3 54.7 20.8 55 20.6C55.3 20.4 55.8 20.2 56.2 20.2C56.6 20.2 57.1 20.4 57.4 20.6C57.7 20.8 57.9 21.3 57.9 21.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M35 17.9Q36.2 19.4 38.2 19.6Q36.9 18.7 36.2 16.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M32.8 19.5Q33.7 21.1 35.4 21.6Q34.3 20.6 34 18.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M36.2 11.5C35 11.5 33.7 14.8 32.5 16.1C31.3 17.4 29.4 18.3 29 19.1C28.7 20 29.6 21.3 30.6 21.2C31.5 21.2 33.1 19.6 34.7 18.7C36.2 17.8 39.6 16.9 39.8 15.7C40.1 14.5 37.4 11.4 36.2 11.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M27.9 21.4Q26.7 21.8 26.2 22.8M27.6 20.9Q26.5 20.6 25.4 21.2M27.7 20.2Q26.9 19.4 25.7 19.4\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M30.4 20.7C30.4 21 30.2 21.5 29.9 21.7C29.6 21.9 29.1 22.1 28.7 22.1C28.3 22.1 27.8 21.9 27.5 21.7C27.2 21.5 27 21 27 20.7C27 20.4 27.2 19.9 27.5 19.7C27.8 19.5 28.3 19.3 28.7 19.3C29.1 19.3 29.6 19.5 29.9 19.7C30.2 19.9 30.4 20.4 30.4 20.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M11.8 19.1Q12.1 20.7 13.6 21.6Q12.9 20.4 13.4 18.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M9.2 19.3Q9.2 20.8 10.4 21.8Q10 20.7 10.8 19.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M6.9 19.8Q6.7 21 7.6 22Q7.4 21 8.3 19.8z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M17.2 13.1C15.9 12.8 13.3 15.2 11.1 16.1C9 16.9 5.3 17.4 4.3 18.1C3.2 18.9 3.6 20.5 4.9 20.7C6.2 20.8 9.8 19.7 12.1 19.1C14.4 18.6 18 18.4 18.8 17.4C19.7 16.3 18.5 13.3 17.2 13.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M2.5 20.3Q1.3 20.5 0.6 21.4M2.3 19.7Q1.2 19.2 0.1 19.7M2.5 19.1Q1.8 18.1 0.6 17.9\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M5.1 19.7C5.1 20 4.9 20.5 4.6 20.7C4.3 20.9 3.8 21.1 3.4 21.1C3 21.1 2.5 20.9 2.2 20.7C1.9 20.5 1.7 20 1.7 19.7C1.7 19.4 1.9 18.9 2.2 18.7C2.5 18.5 3 18.3 3.4 18.3C3.8 18.3 4.3 18.5 4.6 18.7C4.9 18.9 5.1 19.4 5.1 19.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M10.6 12Q9.7 13.3 10.2 15Q10.5 13.7 12.2 12.8z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M8.5 11.3Q7.2 12.6 7.4 14.4Q8 13.1 9.9 12.3z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M6.6 10.1Q5.2 11.2 5 13Q5.8 11.8 7.8 11.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M17.6 10.6C16.4 9.6 11.2 10.1 9.3 9.1C7.3 8.2 6.8 5.3 5.8 4.8C4.9 4.4 3.5 5.2 3.8 6.4C4 7.6 5.4 10.6 7.5 12.1C9.7 13.5 14.8 15.3 16.4 15C18.1 14.8 18.8 11.6 17.6 10.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M3.1 3.8Q2.2 3 1 3.1M3.4 3.3Q3.1 2.2 2.1 1.6M4 3.1Q4.3 2 3.8 0.9\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M5.8 4.2C5.8 4.5 5.6 5 5.3 5.2C5 5.4 4.5 5.6 4.1 5.6C3.7 5.6 3.2 5.4 2.9 5.2C2.6 5 2.4 4.5 2.4 4.2C2.4 3.9 2.6 3.4 2.9 3.2C3.2 3 3.7 2.8 4.1 2.8C4.5 2.8 5 3 5.3 3.2C5.6 3.4 5.8 3.9 5.8 4.2z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M21 9.4C22.8 9.4 25.5 9.8 28 9.8C30.5 9.8 33.3 9.3 36 9.4C38.7 9.5 41.5 9.9 44 10.2C46.5 10.5 49.3 10.6 51 11C52.7 11.4 53.6 12 54 12.8C54.4 13.6 54.3 14.9 53.5 15.6C52.7 16.3 50.9 16.8 49 16.8C47.1 16.8 44.2 15.8 42 15.6C39.8 15.4 38.3 15.6 36 15.8C33.7 16 30.5 16.3 28 16.6C25.5 16.9 23.1 17.6 21 17.6C18.9 17.6 16.7 17.2 15.5 16.4C14.3 15.6 13.8 14.1 14 13C14.2 11.9 15.8 10.6 17 10C18.2 9.4 19.2 9.4 21 9.4z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M24 10.5C32 10.3 42 10.5 50.4 11.9M40 14.4C41.2 15.2 42.6 15.4 44 15.2\" stroke=\"#fbee99\" stroke-width=\"1.1\" stroke-linecap=\"round\"></path><path d=\"M36.6 11.6C38.8 12.8 40.2 14.4 40.2 16M47.4 11.6C50.4 12.6 52.4 14.2 52.8 16.2\" stroke=\"#d9ae1c\" stroke-width=\".55\" stroke-linecap=\"round\"></path><path d=\"M16.8 5.5Q16 3.9 13.5 4.6Q15 5 14.7 7.8zM17.5 4.9Q17.4 3.1 14.7 2.9Q16 3.8 14.8 6.3zM18.3 4.6Q18.9 2.8 16.5 1.7Q17.4 3 15.3 4.9zM19.3 4.5Q20.4 3 18.5 1.2Q18.9 2.7 16.3 3.9zM20.2 4.8Q21.7 3.8 20.6 1.4Q20.4 3 17.6 3.2zM20.9 5.4Q22.7 5 22.4 2.4Q21.8 3.8 19.1 3zM21.4 6.2Q23.2 6.4 23.9 3.8Q22.8 5 20.5 3.3zM21.6 7.1Q23.2 7.9 24.7 5.8Q23.3 6.4 21.7 4.1zM21.5 8Q22.7 9.4 24.9 7.8Q23.3 8 22.6 5.3zM21 8.9Q21.8 10.6 24.3 9.8Q22.8 9.4 23.1 6.7zM20.3 9.5Q20.4 11.3 23.1 11.5Q21.8 10.6 23 8.1zM19.5 10Q19.3 12.5 21.9 14Q20.8 12.2 22.4 9.3zM18.5 10Q17.4 12.3 19.4 14.6Q18.9 12.5 21.5 10.4zM17.6 9.7Q15.8 11.5 16.9 14.3Q17.1 12.2 20.2 11.1zM16.8 9.1Q14.5 10.2 14.6 13.2Q15.5 11.3 18.8 11.3zM16.3 8.3Q13.7 8.5 12.8 11.3Q14.3 9.9 17.4 11zM16.2 7.3Q14.6 6.5 13.1 8.7Q14.5 8 16.1 10.3zM16.3 6.4Q15.1 5 12.9 6.6Q14.5 6.4 15.2 9.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M16.8 4.3C16.8 3.9 15.8 2.2 15.6 2.3C15.4 2.4 15.2 4.3 15.4 4.6C15.6 4.9 16.8 4.7 16.8 4.3zM21 4.3C21 3.9 22 2.2 22.2 2.3C22.4 2.4 22.6 4.3 22.4 4.6C22.2 4.9 21 4.7 21 4.3z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M18.9 3.6C19.8 3.6 20.9 3.8 21.5 4.3C22.1 4.8 22.3 5.8 22.3 6.6C22.3 7.5 22 8.7 21.7 9.4C21.4 10.1 20.8 10.5 20.3 10.8C19.8 11.1 19.4 11.2 18.9 11.2C18.4 11.2 18 11.1 17.5 10.8C17 10.5 16.4 10.1 16.1 9.4C15.8 8.7 15.5 7.5 15.5 6.6C15.5 5.8 15.7 4.8 16.3 4.3C16.9 3.8 18 3.6 18.9 3.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M16.5 5.6Q17.5 4.9 18.4 6M21.3 5.6Q20.3 4.9 19.4 6\" stroke=\"#6b4a00\" stroke-width=\".55\" stroke-linecap=\"round\"></path><ellipse cx=\"17.6\" cy=\"6.5\" rx=\".85\" ry=\".6\" fill=\"#fffdf0\" stroke=\"#6b4a00\" stroke-width=\".35\"></ellipse><ellipse cx=\"20.2\" cy=\"6.5\" rx=\".85\" ry=\".6\" fill=\"#fffdf0\" stroke=\"#6b4a00\" stroke-width=\".35\"></ellipse><circle cx=\"17.7\" cy=\"6.5\" r=\".36\" fill=\"#6b4a00\"></circle><circle cx=\"20.1\" cy=\"6.5\" r=\".36\" fill=\"#6b4a00\"></circle><path d=\"M18 7.7Q18.9 7.4 19.8 7.7L18.9 8.7z\" fill=\"#6b4a00\"></path><path d=\"M17.5 9.2Q18.9 8.6 20.3 9.2L19.9 10.4Q18.9 10.9 17.9 10.4z\" fill=\"#7a1a10\" stroke=\"#6b4a00\" stroke-width=\".4\" stroke-linejoin=\"round\"></path><path d=\"M17.8 9.2l.3.7.3-.7M19.4 9.2l.3.7.3-.7\" fill=\"#fffdf0\"></path><path d=\"M18.4 9.8C18.2 11 17.6 12 17.3 12.8C18.2 12.4 19.1 11.4 19.4 9.8z\" fill=\"#3f70d6\"></path></g><g transform=\"translate(6.3 12.9) scale(0.2)\"><path d=\"M53 13.1C53.8 13.1 56.1 12 57 11.1C58 10.1 58.6 8.6 58.6 7.4C58.7 6.2 58.2 4.8 57.1 4C56 3.1 54.3 2.7 52.1 2.5C49.9 2.2 46.9 2.2 44 2.3C41.1 2.4 37.5 2.5 34.9 2.8C32.4 3 30.2 3.5 28.8 4C27.4 4.6 26.6 5.5 26.6 6.2C26.6 6.9 27.5 7.8 28.9 8.1C30.3 8.5 33 8.4 35 8.3C37.1 8.2 40.2 7.8 41.3 7.5C42.3 7.2 42.2 6.5 41.1 6.5C40.1 6.5 37 7.2 35 7.3C33 7.4 30.3 7.2 29.1 7.1C27.9 6.9 27.8 6.5 27.8 6.2C27.8 5.9 28 5.5 29.2 5.2C30.4 4.8 32.6 4.3 35.1 4C37.5 3.8 41.2 3.7 44 3.7C46.8 3.7 49.9 3.7 51.9 3.9C53.9 4.2 55.3 4.7 56.1 5.2C57 5.8 57 6.6 57 7.4C56.9 8.1 56.6 9.1 55.8 9.7C55 10.4 52.6 10.7 52.2 11.3C51.7 11.9 52.2 13.1 53 13.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M30.5 3.9C38 3.4 46 3.4 53 4.2\" stroke=\"#d9ae1c\" stroke-width=\".55\" stroke-linecap=\"round\"></path><path d=\"M42.4 7.9Q45.5 5.1 46.4 1.4Q44.5 4.3 40.4 6.1zM42 8.2Q45.4 7 47.6 4.8Q45 6.1 41.2 6.2zM42 7.2Q42.6 3.5 43.8 0.8Q41.8 3.1 40.4 6.4z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M55.9 18.3Q57.2 19.6 59 19.4Q57.7 18.8 56.9 16.9z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M56.5 20.2Q57.6 21.5 59.4 21.6Q58.2 20.9 57.5 19z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M46.8 15.7C47.4 17 52.3 17.7 53.6 18.6C54.9 19.5 54.2 20.8 54.8 21.1C55.4 21.3 57 20.9 57.2 20.1C57.4 19.3 57.2 17.8 56 16.2C54.8 14.6 51.7 10.8 50.2 10.7C48.6 10.6 46.3 14.4 46.8 15.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M56.7 22.6Q56.8 23.8 57.7 24.5M56.1 22.7Q55.6 23.8 55.9 24.9M55.5 22.5Q54.5 23.1 54.2 24.2\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M57.9 21.6C57.9 21.9 57.7 22.4 57.4 22.6C57.1 22.8 56.6 23 56.2 23C55.8 23 55.3 22.8 55 22.6C54.7 22.4 54.5 21.9 54.5 21.6C54.5 21.3 54.7 20.8 55 20.6C55.3 20.4 55.8 20.2 56.2 20.2C56.6 20.2 57.1 20.4 57.4 20.6C57.7 20.8 57.9 21.3 57.9 21.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M35 17.9Q36.2 19.4 38.2 19.6Q36.9 18.7 36.2 16.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M32.8 19.5Q33.7 21.1 35.4 21.6Q34.3 20.6 34 18.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M36.2 11.5C35 11.5 33.7 14.8 32.5 16.1C31.3 17.4 29.4 18.3 29 19.1C28.7 20 29.6 21.3 30.6 21.2C31.5 21.2 33.1 19.6 34.7 18.7C36.2 17.8 39.6 16.9 39.8 15.7C40.1 14.5 37.4 11.4 36.2 11.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M27.9 21.4Q26.7 21.8 26.2 22.8M27.6 20.9Q26.5 20.6 25.4 21.2M27.7 20.2Q26.9 19.4 25.7 19.4\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M30.4 20.7C30.4 21 30.2 21.5 29.9 21.7C29.6 21.9 29.1 22.1 28.7 22.1C28.3 22.1 27.8 21.9 27.5 21.7C27.2 21.5 27 21 27 20.7C27 20.4 27.2 19.9 27.5 19.7C27.8 19.5 28.3 19.3 28.7 19.3C29.1 19.3 29.6 19.5 29.9 19.7C30.2 19.9 30.4 20.4 30.4 20.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M11.8 19.1Q12.1 20.7 13.6 21.6Q12.9 20.4 13.4 18.5z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M9.2 19.3Q9.2 20.8 10.4 21.8Q10 20.7 10.8 19.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M6.9 19.8Q6.7 21 7.6 22Q7.4 21 8.3 19.8z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M17.2 13.1C15.9 12.8 13.3 15.2 11.1 16.1C9 16.9 5.3 17.4 4.3 18.1C3.2 18.9 3.6 20.5 4.9 20.7C6.2 20.8 9.8 19.7 12.1 19.1C14.4 18.6 18 18.4 18.8 17.4C19.7 16.3 18.5 13.3 17.2 13.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M2.5 20.3Q1.3 20.5 0.6 21.4M2.3 19.7Q1.2 19.2 0.1 19.7M2.5 19.1Q1.8 18.1 0.6 17.9\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M5.1 19.7C5.1 20 4.9 20.5 4.6 20.7C4.3 20.9 3.8 21.1 3.4 21.1C3 21.1 2.5 20.9 2.2 20.7C1.9 20.5 1.7 20 1.7 19.7C1.7 19.4 1.9 18.9 2.2 18.7C2.5 18.5 3 18.3 3.4 18.3C3.8 18.3 4.3 18.5 4.6 18.7C4.9 18.9 5.1 19.4 5.1 19.7z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M10.6 12Q9.7 13.3 10.2 15Q10.5 13.7 12.2 12.8z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M8.5 11.3Q7.2 12.6 7.4 14.4Q8 13.1 9.9 12.3z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M6.6 10.1Q5.2 11.2 5 13Q5.8 11.8 7.8 11.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M17.6 10.6C16.4 9.6 11.2 10.1 9.3 9.1C7.3 8.2 6.8 5.3 5.8 4.8C4.9 4.4 3.5 5.2 3.8 6.4C4 7.6 5.4 10.6 7.5 12.1C9.7 13.5 14.8 15.3 16.4 15C18.1 14.8 18.8 11.6 17.6 10.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M3.1 3.8Q2.2 3 1 3.1M3.4 3.3Q3.1 2.2 2.1 1.6M4 3.1Q4.3 2 3.8 0.9\" stroke=\"#3f70d6\" stroke-width=\".85\" stroke-linecap=\"round\"></path><path d=\"M5.8 4.2C5.8 4.5 5.6 5 5.3 5.2C5 5.4 4.5 5.6 4.1 5.6C3.7 5.6 3.2 5.4 2.9 5.2C2.6 5 2.4 4.5 2.4 4.2C2.4 3.9 2.6 3.4 2.9 3.2C3.2 3 3.7 2.8 4.1 2.8C4.5 2.8 5 3 5.3 3.2C5.6 3.4 5.8 3.9 5.8 4.2z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M21 9.4C22.8 9.4 25.5 9.8 28 9.8C30.5 9.8 33.3 9.3 36 9.4C38.7 9.5 41.5 9.9 44 10.2C46.5 10.5 49.3 10.6 51 11C52.7 11.4 53.6 12 54 12.8C54.4 13.6 54.3 14.9 53.5 15.6C52.7 16.3 50.9 16.8 49 16.8C47.1 16.8 44.2 15.8 42 15.6C39.8 15.4 38.3 15.6 36 15.8C33.7 16 30.5 16.3 28 16.6C25.5 16.9 23.1 17.6 21 17.6C18.9 17.6 16.7 17.2 15.5 16.4C14.3 15.6 13.8 14.1 14 13C14.2 11.9 15.8 10.6 17 10C18.2 9.4 19.2 9.4 21 9.4z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M24 10.5C32 10.3 42 10.5 50.4 11.9M40 14.4C41.2 15.2 42.6 15.4 44 15.2\" stroke=\"#fbee99\" stroke-width=\"1.1\" stroke-linecap=\"round\"></path><path d=\"M36.6 11.6C38.8 12.8 40.2 14.4 40.2 16M47.4 11.6C50.4 12.6 52.4 14.2 52.8 16.2\" stroke=\"#d9ae1c\" stroke-width=\".55\" stroke-linecap=\"round\"></path><path d=\"M16.8 5.5Q16 3.9 13.5 4.6Q15 5 14.7 7.8zM17.5 4.9Q17.4 3.1 14.7 2.9Q16 3.8 14.8 6.3zM18.3 4.6Q18.9 2.8 16.5 1.7Q17.4 3 15.3 4.9zM19.3 4.5Q20.4 3 18.5 1.2Q18.9 2.7 16.3 3.9zM20.2 4.8Q21.7 3.8 20.6 1.4Q20.4 3 17.6 3.2zM20.9 5.4Q22.7 5 22.4 2.4Q21.8 3.8 19.1 3zM21.4 6.2Q23.2 6.4 23.9 3.8Q22.8 5 20.5 3.3zM21.6 7.1Q23.2 7.9 24.7 5.8Q23.3 6.4 21.7 4.1zM21.5 8Q22.7 9.4 24.9 7.8Q23.3 8 22.6 5.3zM21 8.9Q21.8 10.6 24.3 9.8Q22.8 9.4 23.1 6.7zM20.3 9.5Q20.4 11.3 23.1 11.5Q21.8 10.6 23 8.1zM19.5 10Q19.3 12.5 21.9 14Q20.8 12.2 22.4 9.3zM18.5 10Q17.4 12.3 19.4 14.6Q18.9 12.5 21.5 10.4zM17.6 9.7Q15.8 11.5 16.9 14.3Q17.1 12.2 20.2 11.1zM16.8 9.1Q14.5 10.2 14.6 13.2Q15.5 11.3 18.8 11.3zM16.3 8.3Q13.7 8.5 12.8 11.3Q14.3 9.9 17.4 11zM16.2 7.3Q14.6 6.5 13.1 8.7Q14.5 8 16.1 10.3zM16.3 6.4Q15.1 5 12.9 6.6Q14.5 6.4 15.2 9.1z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M16.8 4.3C16.8 3.9 15.8 2.2 15.6 2.3C15.4 2.4 15.2 4.3 15.4 4.6C15.6 4.9 16.8 4.7 16.8 4.3zM21 4.3C21 3.9 22 2.2 22.2 2.3C22.4 2.4 22.6 4.3 22.4 4.6C22.2 4.9 21 4.7 21 4.3z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M18.9 3.6C19.8 3.6 20.9 3.8 21.5 4.3C22.1 4.8 22.3 5.8 22.3 6.6C22.3 7.5 22 8.7 21.7 9.4C21.4 10.1 20.8 10.5 20.3 10.8C19.8 11.1 19.4 11.2 18.9 11.2C18.4 11.2 18 11.1 17.5 10.8C17 10.5 16.4 10.1 16.1 9.4C15.8 8.7 15.5 7.5 15.5 6.6C15.5 5.8 15.7 4.8 16.3 4.3C16.9 3.8 18 3.6 18.9 3.6z\" fill=\"#f5d548\" stroke=\"#c49a06\" stroke-width=\"0.8\" stroke-linejoin=\"round\"></path><path d=\"M16.5 5.6Q17.5 4.9 18.4 6M21.3 5.6Q20.3 4.9 19.4 6\" stroke=\"#6b4a00\" stroke-width=\".55\" stroke-linecap=\"round\"></path><ellipse cx=\"17.6\" cy=\"6.5\" rx=\".85\" ry=\".6\" fill=\"#fffdf0\" stroke=\"#6b4a00\" stroke-width=\".35\"></ellipse><ellipse cx=\"20.2\" cy=\"6.5\" rx=\".85\" ry=\".6\" fill=\"#fffdf0\" stroke=\"#6b4a00\" stroke-width=\".35\"></ellipse><circle cx=\"17.7\" cy=\"6.5\" r=\".36\" fill=\"#6b4a00\"></circle><circle cx=\"20.1\" cy=\"6.5\" r=\".36\" fill=\"#6b4a00\"></circle><path d=\"M18 7.7Q18.9 7.4 19.8 7.7L18.9 8.7z\" fill=\"#6b4a00\"></path><path d=\"M17.5 9.2Q18.9 8.6 20.3 9.2L19.9 10.4Q18.9 10.9 17.9 10.4z\" fill=\"#7a1a10\" stroke=\"#6b4a00\" stroke-width=\".4\" stroke-linejoin=\"round\"></path><path d=\"M17.8 9.2l.3.7.3-.7M19.4 9.2l.3.7.3-.7\" fill=\"#fffdf0\"></path><path d=\"M18.4 9.8C18.2 11 17.6 12 17.3 12.8C18.2 12.4 19.1 11.4 19.4 9.8z\" fill=\"#3f70d6\"></path></g>",
+    spanish: "<ellipse cx=\"12\" cy=\"19.3\" rx=\"10\" ry=\"1.7\" fill=\"#e6bd62\" stroke=\"#b1262c\" stroke-width=\".7\"></ellipse><ellipse cx=\"14\" cy=\"18.9\" rx=\"6.8\" ry=\".65\" fill=\"#c79a45\"></ellipse><path d=\"M10.4 14.4 8.6 18.4H7.4L9 14.2zM17.4 13.8l-.6 4.6h-1.2l.4-4.6z\" fill=\"#4a3c33\"></path><path d=\"M7.8 8.4C7.8 6.5 6.9 4.9 5.2 4.1 6.1 5.1 6.7 6.5 6.7 8.6z\" fill=\"#cdbb93\" stroke=\"#2b2118\" stroke-width=\".5\" stroke-linejoin=\"round\"></path><path d=\"M5.2 4.1c.5.25.9.6 1.2 1l-.5.2c-.2-.4-.4-.8-.7-1.2z\" fill=\"#2b2118\"></path><path d=\"M19.9 8.7c1.2 1.5 1.6 4.1 1.2 6.7\" stroke=\"#221b17\" stroke-width=\".8\" stroke-linecap=\"round\"></path><path d=\"M21.1 15c.7.8.7 1.9 0 2.5-.6-.6-.6-1.7 0-2.5z\" fill=\"#221b17\"></path><path d=\"M3 12.6C2.9 11.6 3.6 10.3 4.6 9.6 5.2 9.2 5.6 8.8 6 8.4 7.2 7 8.6 5.9 10.2 5.9 11.8 5.9 12.8 7 14.4 7.4 16.2 7.8 18.4 7.6 19.8 8.4 20.7 9 20.8 10.6 20.4 11.8 20.1 12.8 19.7 13.6 19.8 14.6L20 18.6H18.8L18.7 15.6C18.4 14.6 17.8 14 17 13.8 15.4 14.2 13.6 14.4 12 14.2L11.6 18.6H10.4L10.2 15.4C9.6 14.8 8.8 14.6 8 14.6 7 14.4 6.2 13.8 5.6 13.4 5 13.6 4.4 13.8 3.8 13.6 3.3 13.4 3 13.1 3 12.6z\" fill=\"#221b17\" stroke=\"#120e0b\" stroke-width=\".4\" stroke-linejoin=\"round\"></path><path d=\"M7.4 7.8C8.6 6.8 10 6.5 11.6 6.9M14.6 8.2c1.8.4 3.6.2 4.8.7\" stroke=\"#6b5546\" stroke-width=\".6\" stroke-linecap=\"round\"></path><path d=\"M11.2 9c-.6 1.6-.4 3.4.4 4.6\" stroke=\"#3f332c\" stroke-width=\".5\" stroke-linecap=\"round\"></path><circle cx=\"5.1\" cy=\"10.3\" r=\".42\" fill=\"#efe2c4\"></circle><path d=\"M6.7 8.9C6.6 6.9 5.4 5.3 3.3 4.7 4.4 5.7 5.2 7.1 5.4 9z\" fill=\"#efe2c4\" stroke=\"#2b2118\" stroke-width=\".5\" stroke-linejoin=\"round\"></path><path d=\"M3.3 4.7c.6.15 1.1.4 1.5.8l-.5.2c-.3-.4-.6-.7-1-1z\" fill=\"#2b2118\"></path>",
+    persian: "<path d=\"M7 3.4V1.8M9 3.4V1.8M11 3.4V1.8M13 3.4V1.8M15 3.4V1.8M17 3.4V1.8M7 20.6v1.6M9 20.6v1.6M11 20.6v1.6M13 20.6v1.6M15 20.6v1.6M17 20.6v1.6\" stroke=\"#b8a888\" stroke-width=\".9\" stroke-linecap=\"round\"></path><rect x=\"5\" y=\"3.4\" width=\"14\" height=\"17.2\" rx=\".4\" fill=\"#23305e\" stroke=\"#141c3a\"></rect><rect x=\"5.6\" y=\"4\" width=\"12.8\" height=\"16\" stroke=\"#d9a84a\" stroke-width=\".7\" stroke-dasharray=\".4 1.1\" stroke-linecap=\"round\"></rect><rect x=\"6.8\" y=\"5.2\" width=\"10.4\" height=\"13.6\" fill=\"#a8322a\" stroke=\"#f1e3bf\" stroke-width=\".6\"></rect><path d=\"M6.8 5.2h2.6a2.6 2.6 0 0 1-2.6 2.6zM17.2 5.2h-2.6a2.6 2.6 0 0 0 2.6 2.6zM6.8 18.8h2.6a2.6 2.6 0 0 0-2.6-2.6zM17.2 18.8h-2.6a2.6 2.6 0 0 1 2.6-2.6z\" fill=\"#23305e\"></path><path d=\"M12 6.6 15.2 12 12 17.4 8.8 12z\" fill=\"#23305e\" stroke=\"#f1e3bf\" stroke-width=\".6\" stroke-linejoin=\"round\"></path><path d=\"M12 8.6 13.9 12 12 15.4 10.1 12z\" fill=\"#f1e3bf\"></path><circle cx=\"12\" cy=\"12\" r=\".8\" fill=\"#a8322a\"></circle>",
+    celtic: "<circle cx=\"12\" cy=\"12\" r=\"9.8\" fill=\"#dcab6c\" stroke=\"#8a5226\"></circle><circle cx=\"12\" cy=\"12\" r=\"8.6\" stroke=\"#8a5226\" stroke-width=\".9\" stroke-dasharray=\".1 1.2\" stroke-linecap=\"round\"></circle><path d=\"M12 12A3.4 3.4 0 0 1 12 5.2A2.2 2.2 0 0 1 12 9.6A1.1 1.1 0 0 1 12 7.4\" transform=\"rotate(0 12 12)\" stroke=\"#6e3e16\" stroke-width=\"1.7\" stroke-linecap=\"round\"></path><path d=\"M12 12A3.4 3.4 0 0 1 12 5.2A2.2 2.2 0 0 1 12 9.6A1.1 1.1 0 0 1 12 7.4\" transform=\"rotate(120 12 12)\" stroke=\"#6e3e16\" stroke-width=\"1.7\" stroke-linecap=\"round\"></path><path d=\"M12 12A3.4 3.4 0 0 1 12 5.2A2.2 2.2 0 0 1 12 9.6A1.1 1.1 0 0 1 12 7.4\" transform=\"rotate(240 12 12)\" stroke=\"#6e3e16\" stroke-width=\"1.7\" stroke-linecap=\"round\"></path><circle cx=\"12\" cy=\"12\" r=\"1.15\" fill=\"#b8322a\" stroke=\"#6e3e16\" stroke-width=\".7\"></circle>",
+    americas: "<path d=\"M2.5 20.5h19\" stroke=\"#6b4320\" stroke-width=\"1.3\" stroke-linecap=\"round\"></path><g fill=\"#dba366\" stroke=\"#8a5a2b\" stroke-linejoin=\"round\"><path d=\"M3.5 20.5 5 17h14l1.5 3.5z\"></path><path d=\"M5.4 17l1.2-3.2h10.8l1.2 3.2z\"></path><path d=\"M7 13.8l1-3h8l1 3z\"></path><path d=\"M8.4 10.8l.8-2.4h5.6l.8 2.4z\"></path></g><path d=\"M10.2 20.5 11 8.4h2l.8 12.1z\" fill=\"#c4854a\" stroke=\"#8a5a2b\" stroke-linejoin=\"round\"></path><path d=\"M10.6 19.4h2.8M10.7 18.2h2.6M10.8 17h2.4M10.85 15.8h2.3M10.9 14.6h2.2M11 13.4h2M11 12.2h2M11.1 11h1.8M11.1 9.8h1.8\" stroke=\"#8a5a2b\" stroke-width=\".45\"></path><rect x=\"9.6\" y=\"4.8\" width=\"4.8\" height=\"3.6\" fill=\"#efe3cc\" stroke=\"#6b4320\"></rect><rect x=\"11.2\" y=\"6.2\" width=\"1.6\" height=\"2.2\" fill=\"#2b1d14\"></rect><path d=\"M9.2 3.8h5.6v1H9.2z\" fill=\"#2a9d8f\" stroke=\"#145a52\" stroke-width=\".6\"></path><path d=\"M9.5 3.8V2.7h1v1.1M11.5 3.8V2.7h1v1.1M13.5 3.8V2.7h1v1.1\" fill=\"#2a9d8f\" stroke=\"#145a52\" stroke-width=\".5\"></path><path d=\"M10 5.6h4\" stroke=\"#b8322a\" stroke-width=\".7\" stroke-dasharray=\".5 .5\"></path>",
+    turkish: "<path d=\"M16.51 6.84A8 8 0 1 0 16.51 17.16 6.6 6.6 0 1 1 16.51 6.84z\" fill=\"#c41e2c\" stroke=\"#b0822a\" stroke-width=\".7\" stroke-linejoin=\"round\"></path><path d=\"M3.92 9.64A6.9 6.9 0 0 1 8.04 5.52\" stroke=\"#e8746a\" stroke-width=\".7\" stroke-linecap=\"round\"></path><path d=\"M14.7 12L16.66 11.32L16.7 9.24L17.96 10.9L19.95 10.3L18.76 12L19.95 13.7L17.96 13.1L16.7 14.76L16.66 12.68z\" fill=\"#c41e2c\" stroke=\"#b0822a\" stroke-width=\".6\" stroke-linejoin=\"round\"></path>",
+    chinese: "<path d=\"M3.6 3.95L6 3.59L8.4 3.62L10.8 3.72L13.2 3.59L15.6 3.6L18 3.62L20.05 3.6L20.49 6L20.4 8.4L20.36 10.8L20.32 13.2L20.51 15.6L20.46 18L20.4 20.05L18 20.51L15.6 20.31L13.2 20.35L10.8 20.53L8.4 20.26L6 20.27L3.95 20.4L3.64 18L3.63 15.6L3.5 13.2L3.46 10.8L3.61 8.4L3.48 6z\" fill=\"#fbf1e1\" stroke=\"#c3262e\" stroke-width=\"1.1\" stroke-linejoin=\"round\"></path><path d=\"M5.8 6.4H18.2M9.2 4.9V8.1M14.8 4.9V8.1M12 8.6 6 12.6M12 8.6 18 12.6M8.2 13.6H15.8M12 11.6V18.6L10.9 17.8M9.6 15.4 7.4 18.2M14.4 15.4 16.6 18.2\" stroke=\"#c3262e\" stroke-width=\"1.15\" stroke-linejoin=\"miter\"></path><circle cx=\"6.9\" cy=\"6.4\" r=\"0.14\" fill=\"#fbf1e1\"></circle><circle cx=\"12\" cy=\"15.9\" r=\"0.12\" fill=\"#fbf1e1\"></circle><circle cx=\"16.9\" cy=\"11.9\" r=\"0.12\" fill=\"#fbf1e1\"></circle>",
+    far: "<circle cx=\"12\" cy=\"12\" r=\"10.9\" fill=\"#f1e2b8\" stroke=\"#6e5230\" stroke-width=\".85\"></circle><circle cx=\"12\" cy=\"12\" r=\"10.6\" stroke=\"#c99a3a\" stroke-width=\".4\"></circle><circle cx=\"12\" cy=\"12\" r=\"10.2\" fill=\"#c6d9d3\"></circle><circle cx=\"12\" cy=\"12\" r=\"9.7\" stroke=\"#a9c6bf\" stroke-width=\"1.1\"></circle><path d=\"M8.1 2.6L7.8 2.7L7.6 2.9L7.4 3L7.2 3.2L7.1 3.3L7 3.5L6.9 3.6L6.9 3.8L6.9 4L7 4.1L7.1 4.3L7.2 4.5L7.4 4.6L7.6 4.8L7.8 4.9L8.1 5L8.4 5.2L8.7 5.3L9.1 5.4L9.4 5.5L9.8 5.5L10.3 5.6L10.7 5.7L11.1 5.7L11.6 5.7L12 5.7L12.4 5.7L12.9 5.7L13.3 5.7L13.7 5.6L14.2 5.5L14.6 5.5L14.9 5.4L15.3 5.3L15.6 5.2L15.9 5L16.2 4.9L16.4 4.8L16.6 4.6L16.8 4.5L16.9 4.3L17 4.1L17.1 4L17.1 3.8L17.1 3.6L17 3.5L16.9 3.3L16.8 3.2L16.6 3L16.4 2.9L16.2 2.7L15.9 2.6M3.3 6.7L3.2 7L3.2 7.3L3.2 7.6L3.3 7.8L3.5 8.1L3.7 8.4L4 8.7L4.3 8.9L4.8 9.2L5.2 9.4L5.8 9.6L6.3 9.8L6.9 10L7.6 10.1L8.3 10.3L9 10.4L9.7 10.5L10.5 10.5L11.2 10.6L12 10.6L12.8 10.6L13.5 10.5L14.3 10.5L15 10.4L15.7 10.3L16.4 10.1L17.1 10L17.7 9.8L18.2 9.6L18.8 9.4L19.2 9.2L19.6 8.9L20 8.7L20.3 8.4L20.5 8.1L20.7 7.8L20.8 7.6L20.8 7.3L20.8 7L20.7 6.7M1.8 12L1.8 12.3L1.9 12.7L2.1 13L2.4 13.3L2.8 13.6L3.2 13.9L3.6 14.2L4.2 14.5L4.8 14.7L5.4 14.9L6.2 15.1L6.9 15.3L7.7 15.5L8.5 15.6L9.4 15.7L10.2 15.8L11.1 15.8L12 15.8L12.9 15.8L13.8 15.8L14.6 15.7L15.5 15.6L16.3 15.5L17.1 15.3L17.9 15.1L18.6 14.9L19.2 14.7L19.8 14.5L20.4 14.2L20.8 13.9L21.2 13.6L21.6 13.3L21.9 13L22.1 12.7L22.2 12.3L22.2 12M3.5 17.6L3.7 17.9L4 18.1L4.3 18.4L4.8 18.6L5.2 18.9L5.8 19.1L6.3 19.3L6.9 19.4L7.6 19.6L8.3 19.7L9 19.8L9.7 19.9L10.5 20L11.2 20L12 20L12.8 20L13.5 20L14.3 19.9L15 19.8L15.7 19.7L16.4 19.6L17.1 19.4L17.7 19.3L18.2 19.1L18.8 18.9L19.2 18.6L19.6 18.4L20 18.1L20.3 17.9L20.5 17.6M8.4 21.5L8.7 21.6L9.1 21.8L9.4 21.8L9.8 21.9L10.3 22L10.7 22L11.1 22.1L11.6 22.1L12 22.1L12.4 22.1L12.9 22.1L13.3 22L13.7 22L14.2 21.9L14.6 21.8L14.9 21.8L15.3 21.6L15.6 21.5M12 1.8L12 1.8L12 1.9L12 2L12 2.2L12 2.4M10.1 2L10.4 2L10.8 2L11.1 2.1L11.5 2.2L11.8 2.4M6.6 3.4L7.1 3.1L7.6 2.9L8.1 2.7L8.7 2.5L9.3 2.4L9.9 2.4L10.5 2.4L11.1 2.4L11.7 2.5M1.8 12L1.8 11.3L1.9 10.7L2 10L2.2 9.4L2.4 8.8L2.7 8.2L3 7.6L3.4 7L3.8 6.4L4.2 5.9L4.7 5.4L5.2 5L5.7 4.5L6.3 4.2L6.9 3.8L7.5 3.5L8.2 3.2L8.8 3L9.5 2.8L10.2 2.7L10.9 2.6L11.6 2.5M6.1 20.3L5.7 19.9L5.2 19.5L4.8 19.1L4.5 18.6L4.2 18.1L3.9 17.6L3.7 17L3.5 16.4L3.4 15.8L3.2 15.2L3.2 14.6L3.2 13.9L3.2 13.2L3.2 12.6L3.4 11.9L3.5 11.2L3.7 10.6L3.9 9.9L4.2 9.2L4.5 8.6L4.8 8L5.2 7.4L5.7 6.8L6.1 6.2L6.6 5.7L7.1 5.2L7.6 4.8L8.1 4.3L8.7 4L9.3 3.6L9.9 3.3L10.5 3L11.1 2.8L11.7 2.6M9.8 21.9L9.4 21.8L9.2 21.7L8.9 21.5L8.6 21.2L8.3 20.9L8.1 20.6L7.9 20.2L7.7 19.8L7.5 19.4L7.3 18.9L7.2 18.3L7.1 17.8L7 17.2L7 16.6L6.9 16L6.9 15.3L6.9 14.6L7 14L7 13.3L7.1 12.6L7.2 11.9L7.3 11.2L7.5 10.5L7.7 9.8L7.9 9.1L8.1 8.5L8.3 7.8L8.6 7.2L8.9 6.6L9.2 6L9.4 5.5L9.8 5L10.1 4.5L10.4 4L10.8 3.6L11.1 3.3L11.5 2.9L11.8 2.7M12 22.2L12 22.1L12 22L12 21.8L12 21.6L12 21.3L12 21L12 20.6L12 20.2L12 19.8L12 19.3L12 18.8L12 18.3L12 17.7L12 17.1L12 16.5L12 15.8L12 15.2L12 14.5L12 13.8L12 13.1L12 12.4L12 11.6L12 10.9L12 10.2L12 9.5L12 8.8L12 8.2L12 7.5L12 6.9L12 6.3L12 5.7L12 5.2L12 4.7L12 4.2L12 3.8L12 3.4L12 3L12 2.7M14.2 21.9L14.6 21.8L14.8 21.7L15.1 21.5L15.4 21.2L15.7 20.9L15.9 20.6L16.1 20.2L16.3 19.8L16.5 19.4L16.7 18.9L16.8 18.3L16.9 17.8L17 17.2L17.1 16.6L17.1 16L17.1 15.3L17.1 14.6L17.1 14L17 13.3L16.9 12.6L16.8 11.9L16.7 11.2L16.5 10.5L16.3 9.8L16.1 9.1L15.9 8.5L15.7 7.8L15.4 7.2L15.1 6.6L14.8 6L14.6 5.5L14.2 5L13.9 4.5L13.6 4L13.2 3.6L12.9 3.3L12.5 2.9L12.2 2.7M17.9 20.3L18.4 19.9L18.8 19.5L19.1 19.1L19.5 18.6L19.8 18.1L20.1 17.6L20.3 17L20.5 16.4L20.6 15.8L20.8 15.2L20.8 14.6L20.8 13.9L20.8 13.2L20.8 12.6L20.6 11.9L20.5 11.2L20.3 10.6L20.1 9.9L19.8 9.2L19.5 8.6L19.1 8L18.8 7.4L18.4 6.8L17.9 6.2L17.4 5.7L16.9 5.2L16.4 4.8L15.9 4.3L15.3 4L14.7 3.6L14.1 3.3L13.5 3L12.9 2.8L12.3 2.6M22.2 12L22.2 11.3L22.1 10.7L22 10L21.8 9.4L21.6 8.8L21.3 8.2L21 7.6L20.6 7L20.2 6.4L19.8 5.9L19.3 5.4L18.8 5L18.3 4.5L17.7 4.2L17.1 3.8L16.5 3.5L15.8 3.2L15.2 3L14.5 2.8L13.8 2.7L13.1 2.6L12.4 2.5M17.4 3.4L16.9 3.1L16.4 2.9L15.9 2.7L15.3 2.5L14.7 2.4L14.1 2.4L13.5 2.4L12.9 2.4L12.3 2.5M13.9 2L13.6 2L13.2 2L12.9 2.1L12.5 2.2L12.2 2.4\" stroke=\"#7a5a2c\" stroke-width=\".3\" opacity=\".45\"></path><path d=\"M12.4 1.8C12.3 1.8 12.3 1.8 12 1.8C11.7 1.8 11.2 1.8 10.8 1.9C10.4 1.9 10 2 9.7 2.1C9.3 2.2 9.1 2.4 8.7 2.5C8.3 2.7 7.7 2.9 7.3 3C7 3.2 6.7 3.5 6.5 3.6C6.3 3.8 6.1 3.9 6.2 3.9C6.4 3.8 7.1 3.4 7.3 3.4C7.4 3.4 7.2 3.6 7.1 3.8C6.9 4 6.7 4.1 6.5 4.4C6.3 4.6 6.2 4.9 5.9 5.1C5.6 5.3 5.1 5.4 4.8 5.5C4.5 5.6 4.2 5.8 4 5.9C3.8 6.1 3.6 6.3 3.4 6.5C3.2 6.8 2.9 7.4 2.9 7.4C2.9 7.4 3.2 6.9 3.3 6.7C3.4 6.5 3.6 6.2 3.7 6.1C3.7 6 3.8 5.9 3.7 6C3.6 6.2 3.4 6.6 3.2 6.8C3.1 7.1 2.9 7.3 2.8 7.5C2.7 7.8 2.6 7.9 2.5 8.2C2.4 8.5 2.2 9.2 2.1 9.5C2 9.8 2 10.1 2 10.2C1.9 10.2 1.9 10.2 2 9.9C2.1 9.6 2.3 8.8 2.5 8.2C2.8 7.6 3.3 6.8 3.5 6.3C3.8 5.8 3.9 5.8 4.2 5.4C4.6 5 5.2 4.4 5.6 4C6.1 3.6 6.8 3.3 7.1 3C7.5 2.8 7.6 2.8 7.9 2.7C8.2 2.5 8.7 2.4 9 2.2C9.4 2.1 9.9 2 10.2 1.9C10.6 1.9 10.9 1.9 11.2 1.8C11.6 1.8 12.4 1.8 12.5 1.8C12.7 1.8 12.2 1.8 12.2 1.8C12.2 1.8 12.4 1.8 12.4 1.8zM7.4 4.7C7.6 4.7 9.1 4.3 9.7 4.1C10.2 3.8 10.7 3.4 10.9 3.2C11.1 3 11 2.9 10.9 2.9C10.8 2.8 10.4 2.8 10.2 2.8C10 2.8 10 2.6 9.7 2.8C9.4 2.9 8.7 3.3 8.3 3.6C8 3.9 7.2 4.6 7.4 4.7zM2 10.2C2 10 2 9.8 2 9.9C2 10 2 10.4 2 10.9C2.1 11.3 2.3 12.1 2.3 12.5C2.4 12.9 2.2 12.9 2.4 13.3C2.6 13.7 3.5 14.6 3.7 15C3.9 15.4 3.8 15.6 3.8 15.8C3.8 16 3.6 16.1 3.5 16.4C3.5 16.6 3.7 17.1 3.7 17.3C3.7 17.4 3.5 17.3 3.5 17.4C3.5 17.6 3.8 18 3.9 18.2C4 18.4 4 18.4 4.1 18.5C4.2 18.6 4.2 18.5 4.3 18.7C4.5 18.9 4.8 19.2 5 19.4C5.2 19.6 5.3 19.7 5.5 19.8C5.6 20 5.9 20.2 5.8 20.1C5.8 20.1 5.6 19.9 5.3 19.7C5.1 19.5 4.8 19.2 4.5 18.9C4.2 18.5 3.8 18.1 3.6 17.7C3.3 17.4 3.2 17.2 3 16.8C2.8 16.3 2.4 15.4 2.2 14.9C2.1 14.5 2.1 14.4 2 13.9C1.9 13.5 1.8 12.5 1.8 12.1C1.8 11.7 1.8 11.5 1.8 11.3C1.8 11.1 1.8 11.2 1.9 11C1.9 10.8 1.9 10.4 2 10.2z\" fill=\"#c8d496\" stroke=\"#6e5230\" stroke-width=\".4\" stroke-linejoin=\"round\"></path><path d=\"M8.3 9.4C8.8 9.2 10.2 9.2 10.6 9.3C11 9.4 10.4 9.8 10.7 10C10.9 10.2 11.7 10.4 12 10.4C12.3 10.4 12.4 10.2 12.8 10.2C13.1 10.2 13.6 10.2 13.8 10.3C14.1 10.4 13.9 10.4 14.2 10.8C14.4 11.3 14.9 12.4 15.2 12.9C15.5 13.3 15.6 13.4 15.9 13.5C16.2 13.6 17.1 13.1 17.2 13.4C17.2 13.7 16.6 14.6 16.3 15.1C16 15.6 15.6 15.9 15.5 16.4C15.3 16.9 15.6 17.4 15.4 17.9C15.2 18.4 14.7 18.9 14.4 19.2C14.2 19.5 14.1 19.6 13.8 19.9C13.6 20.1 13.3 20.3 13 20.4C12.7 20.6 12.2 20.6 12 20.6C11.8 20.5 11.8 20.4 11.7 20.2C11.6 20.1 11.4 20 11.2 19.7C11 19.4 10.7 18.8 10.6 18.4C10.6 17.9 10.9 17.5 10.8 17.1C10.7 16.7 10.2 16.2 10.1 15.9C9.9 15.6 10.3 15.3 10.1 15.1C9.8 14.9 9 14.8 8.5 14.8C8.1 14.7 7.6 14.9 7.2 14.7C6.9 14.6 6.7 14.2 6.5 13.9C6.3 13.5 6.1 13.1 6 12.7C6 12.3 6.1 11.8 6.3 11.5C6.4 11.1 6.8 10.8 7 10.6C7.3 10.3 7.4 10.3 7.6 10.1C7.8 9.9 7.8 9.5 8.3 9.4zM16.8 17.2C17 17.2 17 17.5 16.9 17.8C16.8 18.1 16.4 18.9 16.2 19.1C16 19.3 15.9 19.1 15.8 18.9C15.8 18.8 15.8 18.4 16 18.1C16.1 17.8 16.7 17.3 16.8 17.2z\" fill=\"#efc979\" stroke=\"#6e5230\" stroke-width=\".4\" stroke-linejoin=\"round\"></path><path d=\"M8.1 9C8 8.8 8.2 8.2 8.4 8C8.6 7.8 9.1 8.2 9.2 8.1C9.4 7.9 9 7.5 9.2 7.3C9.3 7.1 9.8 7 10 6.9C10.2 6.8 10.3 6.7 10.4 6.7C10.5 6.6 10.7 6.6 10.8 6.5C10.8 6.5 11 6.2 10.9 6.1C10.9 6 10.6 6.1 10.6 5.9C10.6 5.8 10.6 5.6 10.8 5.4C10.9 5.2 11.3 4.8 11.6 4.7C11.9 4.5 12 4.3 12.3 4.3C12.6 4.3 13 4.7 13.4 4.7C13.7 4.7 14.2 4.4 14.3 4.2C14.5 4 14.2 3.8 14.3 3.7C14.3 3.6 14.6 3.6 14.6 3.5C14.6 3.4 14.2 3 14.3 2.9C14.3 2.8 14.7 3 14.8 2.9C14.9 2.9 15.1 2.7 15 2.6C14.9 2.5 14.5 2.2 14.2 2.1C14 2 13.4 1.9 13.5 1.9C13.6 1.9 14.2 2 14.6 2.1C14.9 2.2 15.2 2.3 15.5 2.4C15.8 2.5 16.2 2.7 16.5 2.8C16.8 3 17 3.1 17.2 3.2C17.4 3.4 17.6 3.5 17.9 3.6C18.1 3.8 18.4 4 18.8 4.4C19.1 4.7 19.7 5.4 19.9 5.5C20.1 5.7 19.9 5.5 19.8 5.5C19.8 5.4 19.5 5.1 19.6 5.3C19.8 5.5 20.3 6.2 20.6 6.5C20.8 6.9 21 7.2 21.1 7.5C21.3 7.8 21.4 8 21.4 8.2C21.5 8.4 21.4 8.4 21.5 8.7C21.6 9.1 21.9 9.8 22 10.1C22.1 10.4 22.1 10.8 22 10.8C22 10.9 21.8 10.3 21.8 10.5C21.8 10.8 22.1 12.1 22.1 12.2C22.1 12.4 22 11.8 21.9 11.5C21.8 11.1 21.7 10.5 21.6 10.2C21.4 9.8 21.1 9.6 21 9.6C20.9 9.5 20.8 9.7 20.8 10C20.7 10.3 20.6 10.9 20.5 11.4C20.5 11.8 20.6 12.7 20.5 12.7C20.4 12.8 20 11.9 19.8 11.6C19.6 11.3 19.5 11.1 19.3 10.9C19.1 10.7 19.1 10.4 18.8 10.4C18.5 10.3 17.7 10.6 17.6 10.8C17.4 10.9 18 10.9 17.9 11.2C17.9 11.5 17.5 12.1 17.2 12.5C16.9 12.9 16.4 13.5 16.1 13.4C15.7 13.4 15.4 12.4 15.1 12C14.8 11.6 14.5 11.2 14.3 10.8C14.2 10.4 14.3 9.7 14.1 9.4C13.9 9.2 13.4 9.4 13.1 9.3C12.8 9.3 12.6 9.3 12.4 9.2C12.2 9.1 12.1 9 12 8.8C11.9 8.7 12.1 8.7 11.9 8.5C11.8 8.4 11.4 8 11.2 7.9C11.1 7.9 11 8 11 8.2C11.1 8.3 11.3 8.5 11.5 8.6C11.6 8.7 11.8 8.8 11.8 8.8C11.8 8.9 11.6 9.2 11.4 9.2C11.3 9.1 11.1 8.7 10.9 8.5C10.8 8.3 10.8 8.2 10.6 8.1C10.4 8.1 10.1 8.1 9.8 8.2C9.6 8.4 9.3 9 9.1 9.2C8.9 9.3 8.7 9.3 8.5 9.2C8.3 9.2 8.1 9.2 8.1 9zM9.2 7C9.3 7.1 9.9 7 10 6.9C10.1 6.8 9.9 6.5 9.9 6.3C9.9 6.1 10 5.8 9.9 5.8C9.9 5.7 9.7 5.7 9.6 5.8C9.6 5.9 9.6 6.1 9.5 6.3C9.4 6.5 9.1 6.9 9.2 7zM22.2 11.9C22.2 11.7 22.2 11.4 22.2 11.1C22.1 10.9 22.1 10.4 22.1 10.4C22.1 10.4 22.1 10.9 22.2 11.2C22.2 11.5 22.2 12.1 22.2 12.3C22.2 12.5 22.2 12.6 22.2 12.5C22.2 12.4 22.2 12.1 22.2 11.9zM21.8 12.1C21.8 12 21.9 11.9 21.9 12.1C22 12.3 22.1 13.1 22.1 13.2C22.1 13.4 22.1 13.4 22.1 13.3C22.1 13.2 22.1 13 22 12.8C22 12.6 21.8 12.2 21.8 12.1z\" fill=\"#e8b298\" stroke=\"#6e5230\" stroke-width=\".4\" stroke-linejoin=\"round\"></path><path d=\"M11 8Q15.7 6.5 20.1 7.1\" stroke=\"#a8322a\" stroke-width=\".45\" stroke-dasharray=\".6 .45\" stroke-linecap=\"round\"></path><circle cx=\"11\" cy=\"8\" r=\".4\" fill=\"#a8322a\"></circle><circle cx=\"12\" cy=\"12\" r=\"10.2\" stroke=\"#6e5230\" stroke-width=\".6\"></circle>",
+    unknown: "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#e1e6ea\" stroke=\"#5a6a7a\" stroke-width=\"1.2\"></circle><path d=\"M9.2 9.2a2.9 2.9 0 1 1 4 2.6c-.8.4-1.2 1-1.2 1.8V14.5M12 17.6v.1\" stroke=\"#2f3e4e\" stroke-width=\"2\" stroke-linecap=\"round\"></path>",
+    named: "<path d=\"M2 9.4L8.67 8.6L15.33 9.4L22 8.6L22 20.6L15.33 21.4L8.67 20.6L2 21.4z\" fill=\"#efe0b9\" stroke=\"#7a5a2c\" stroke-width=\"0.4\" stroke-linejoin=\"round\"></path><path d=\"M2 9.4L8.67 8.6L11.6 8.95C12.3 10.6 10.4 11.9 11.2 13.9C12 15.9 14.6 15.5 16.2 17.4C17.2 18.6 17 20.2 16.9 21.25L15.33 21.4L8.67 20.6L2 21.4z\" fill=\"#d9c27e\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\"></path><path d=\"M11.6 8.95L15.33 9.4L22 8.6L22 20.6L16.9 21.21C17 20.2 17.2 18.6 16.2 17.4C14.6 15.5 12 15.9 11.2 13.9C10.4 11.9 12.3 10.6 11.6 8.95z\" fill=\"#a9cbc6\"></path><path d=\"M11.6 8.95C12.3 10.6 10.4 11.9 11.2 13.9C12 15.9 14.6 15.5 16.2 17.4C17.2 18.6 17 20.2 16.9 21.25\" stroke=\"#6e5230\" stroke-width=\".35\" stroke-linecap=\"round\"></path><path d=\"M11.9 9.4C12.5 10.9 10.8 12 11.6 13.8C12.4 15.5 14.9 15.3 16.5 17.1\" stroke=\"#6e9c96\" stroke-width=\".22\" stroke-dasharray=\".5 .4\" opacity=\".8\"></path><path d=\"M18.4 11.6C19.4 11.2 20.4 11.7 20.3 12.6 20.2 13.5 19 13.7 18.4 13.2 17.9 12.8 17.9 11.9 18.4 11.6z\" fill=\"#d9c27e\" stroke=\"#6e5230\" stroke-width=\"0.3\" stroke-linejoin=\"round\"></path><path d=\"M2 13.4L8.67 12.6L15.33 13.4L22 12.6M2 17.4L8.67 16.6L15.33 17.4L22 16.6\" stroke=\"#7a5a2c\" stroke-width=\".18\" opacity=\".35\"></path><path d=\"M3.6 19.4C5 18.6 5.4 17.2 6.8 16.6S9.4 15.6 10.4 14.6\" stroke=\"#8a3a22\" stroke-width=\".3\" stroke-dasharray=\".55 .45\" stroke-linecap=\"round\"></path><path d=\"M5.2 12.6l.5-1 .5 1M4.6 13.6h2.2\" stroke=\"#7a6a3a\" stroke-width=\".22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19.6 16.4v2.4M18.4 17.6h2.4\" stroke=\"#6e5230\" stroke-width=\".22\"></path><path d=\"M19.6 16.4l.35 1.2h-.7z\" fill=\"#8a3a22\"></path><path d=\"M8.67 8.6L15.33 9.4L15.33 21.4L8.67 20.6z\" fill=\"#3a2a10\" opacity=\".09\"></path><path d=\"M8.67 8.6V20.6M15.33 9.4V21.4\" stroke=\"#7a5a2c\" stroke-width=\".25\" opacity=\".7\"></path><path d=\"M2 9.4L8.67 8.6L15.33 9.4L22 8.6L22 20.6L15.33 21.4L8.67 20.6L2 21.4z\" fill=\"none\" stroke=\"#7a5a2c\" stroke-width=\"0.4\" stroke-linejoin=\"round\"></path><ellipse cx=\"12.1\" cy=\"13.95\" rx=\"1.5\" ry=\".42\" fill=\"#2a1a08\" opacity=\".28\"></ellipse><path d=\"M11.2 13.9C10.05 11.3 8.55 8.55 8.55 6.9A2.65 2.65 0 1 1 13.85 6.9C13.85 8.55 12.35 11.3 11.2 13.9z\" fill=\"#d0212b\" stroke=\"#7e1016\" stroke-width=\"0.35\" stroke-linejoin=\"round\"></path><path d=\"M9.3 6.3A1.95 1.95 0 0 1 10.9 4.85\" stroke=\"#f08a86\" stroke-width=\".45\" stroke-linecap=\"round\" opacity=\".9\"></path><circle cx=\"11.2\" cy=\"6.9\" r=\"1.05\" fill=\"#fbf3e4\" stroke=\"#7e1016\" stroke-width=\".25\"></circle>",
+    sound: "<circle cx=\"5.5\" cy=\"12\" r=\"1.6\" fill=\"#6d5a9c\"></circle><path d=\"M9 8.5a5 5 0 0 1 0 7M12.2 6a8.5 8.5 0 0 1 0 12M15.4 3.5a12 12 0 0 1 0 17\" stroke=\"#6d5a9c\" stroke-width=\"1.8\" stroke-linecap=\"round\"></path>",
+    roundtrip: "<g transform=\"rotate(-11 12 12)\"><rect x=\"2.9\" y=\"7.6\" width=\"19\" height=\"10\" rx=\".7\" fill=\"#2a1a08\" opacity=\".18\"></rect><rect x=\"2.5\" y=\"7\" width=\"19\" height=\"10\" rx=\".7\" fill=\"#f2dcac\" stroke=\"#7a5a2c\" stroke-width=\".3\"></rect><path d=\"M3.2 7H20.8A.7.7 0 0 1 21.5 7.7V9H2.5V7.7A.7.7 0 0 1 3.2 7z\" fill=\"#2f6e52\"></path><text x=\"12\" y=\"8.4\" text-anchor=\"middle\" font-size=\"1.15\" letter-spacing=\".08\" fill=\"#f6ecd2\" font-family=\"'JetBrains Mono', 'Courier New', monospace\" font-weight=\"700\">ANDATA E RITORNO</text><path d=\"M12 9.3V16.8\" stroke=\"#7a5a2c\" stroke-width=\".22\" stroke-dasharray=\".35 .3\"></path><text x=\"7.2\" y=\"11.1\" text-anchor=\"middle\" font-size=\"1.2\" fill=\"#3a2a14\" font-family=\"'JetBrains Mono', 'Courier New', monospace\" font-weight=\"700\">ANDATA</text><text x=\"16.8\" y=\"11.1\" text-anchor=\"middle\" font-size=\"1.2\" fill=\"#3a2a14\" font-family=\"'JetBrains Mono', 'Courier New', monospace\" font-weight=\"700\">RITORNO</text><path d=\"M4.3 13.3H9.8M8.6 12.1 10 13.3 8.6 14.5M19.7 13.3H14.2M15.4 12.1 14 13.3 15.4 14.5\" stroke=\"#b3202a\" stroke-width=\".75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><text x=\"7.2\" y=\"15.9\" text-anchor=\"middle\" font-size=\".95\" fill=\"#6e5a3a\" font-family=\"'JetBrains Mono', 'Courier New', monospace\" font-weight=\"700\">N. 0473</text><circle cx=\"19.4\" cy=\"15.6\" r=\".6\" fill=\"#fbf6ea\" stroke=\"#7a5a2c\" stroke-width=\".15\"></circle><path d=\"M2.5 11.4l.6.6-.6.6M21.5 11.4l-.6.6.6.6\" fill=\"#fbf6ea\" stroke=\"#7a5a2c\" stroke-width=\".15\"></path></g>"
+  };
+  const ORIGIN_KIND = { nouns: 'n', verbs: 'v', irregular: 'v', presente: 'v', adjectives: 'a', avverbi: 'd' };
+  const ORIGIN_SECTIONS = { n: ['nouns'], v: ['verbs', 'irregular'], a: ['adjectives'], d: ['avverbi'] };
+  // One line per word: kind | key | marks (the source, then the route) | label ('' = the marks' names) |
+  // English relatives, comma-separated, each `word` (straight from Latin) or `word:Route` (via French…)
+  const ORIGINS_TEXT = `
+n|anno|latin||annual:French,anniversary:French,annals
+n|parte|latin||part:French,partial:French,particle
+n|donna|latin||dominate,madonna:Italian,dame:French
+n|caso|latin||case:French,occasion:French,casual:French
+n|città|latin||city:French,civil:French,civic
+n|settimana|latin||September
+n|sera|latin||
+n|strada|latin||stratum
+n|padre|latin||paternal:French,patron:French
+n|testa|latin||test:French,testy:French
+n|storia|greek||
+n|corpo|latin||corpse:French,corporation,corps:French
+n|ufficio|latin||office:French,official:French,officious
+n|sistema|greek||
+n|albero|latin||arboretum
+n|vino|latin||vine:French,vinegar:French
+n|telefono|greek||
+n|stazione|latin||station:French,stationary
+n|cane|latin||canine,kennel:French
+n|persona|latin||person:French,personality:French,parson:French
+n|amica|latin||amicable,amiable:French
+n|presidente|latin||president:French,preside:French,sedentary:French
+n|faccia|latin||face:French,surface:French,facial
+n|dito|latin||digit,digital
+n|piazza|greek||place:French
+n|teatro|greek||
+n|ospedale|latin||hospital:French,hotel:French,hostel:French
+n|lago|latin||lake:French,lagoon:Italian
+n|secondo|latin||second:French,sequence:French,consequence:French
+n|dolore|latin||dolorous:French
+n|chiave|latin||clef:French,conclave:French
+n|canzone|latin||chant:French,enchant:French,canto:Italian
+n|borsa|greek||purse
+n|pasta|greek||paste:French,pastry:French
+n|mela|greek||melon:French
+n|gelato|latin||jelly:French,congeal:French,gelatine:French
+n|pioggia|latin||pluvial,plover:French
+n|aria|greek||air:French,aerial,aria:Italian
+n|zia|greek||
+n|spalla|latin||spatula
+n|labbro|latin||labial
+n|pollo|latin||poultry:French,pullet:French
+n|torta|latin||tart:French
+n|mucca|sound|A sound · perhaps baby talk|
+n|leone|greek||lion:French,leonine:French
+n|aereo|greek||
+n|orologio|greek||hour:French
+n|cuscino|latin french||cushion:French
+n|forno|latin||furnace:French
+n|pazienza|latin||patience:French,patient:French,passion:French
+n|sonno|latin||insomnia,somnolent:French
+n|pericolo|latin||peril:French,experiment:French,expert:French
+n|oceano|greek||
+n|corso|latin||course:French,current:French,cursor
+n|sport|english||
+n|fame|latin||famine:French,famished:French
+n|pomeriggio|latin||p.m.,meridian:French
+n|epoca|greek||
+n|poliziotto|greek||
+n|cugino|latin french||cousin:French
+n|caviglia|latin||
+n|posta|latin||post:French,postal:French
+n|quartiere|french||
+n|erba|latin||herb:French,herbal
+n|tempesta|latin||tempest:French,tempestuous
+n|miele|latin||mellifluous
+n|cucchiaio|latin||cochlea
+n|mosca|latin||mosquito:Spanish
+n|squalo|latin||
+n|taxi|latin||
+n|valigia|unknown||
+n|guanto|germanic|Frankish|
+n|collana|latin||collar:French
+n|muro|latin||intramural
+n|chitarra|greek spanish||
+n|passione|latin||passion:French,passive:French,patient:French
+n|cucina|latin||concoct
+n|balcone|germanic|Lombardic|
+n|doccia|latin||duct,douche:French
+n|soffitto|latin||fix:French
+n|materasso|arabic||
+n|scadenza|latin||decay:French,cadence:French
+n|obiettivo|latin||object,objective
+n|bilancio|latin||balance:French
+n|lista|germanic|Lombardic|
+n|prodotto|latin||product,produce,duke:French
+n|taglia|latin||tailor:French,detail:French,tally:French
+n|barba|latin||barber:French,barb:French
+n|tallone|latin||talon:French
+n|respiro|latin||spirit:French,inspire:French
+n|cotone|arabic||
+n|tariffa|arabic||
+n|tacco|unknown||
+n|orecchino|latin||aural,auricle
+n|triangolo|latin||triangle:French,angle:French
+n|cono|greek||
+n|colore|latin||colour:French
+n|nero|latin||denigrate
+n|viola|latin||violet:French
+n|carrozza|celtic|Gaulish|car:French,carriage:French,career:French
+n|tornello|latin||
+n|biglietteria|french||
+n|edicola|latin||
+n|passeggero|latin||passenger:French
+n|bagaglio|french||
+n|sconfitta|latin||discomfit:French
+n|campione|latin||
+n|maratona|named|Named after Marathon|
+n|rete|latin||retina
+n|palestra|greek||
+n|jeans|named english|Named after Genoa · via English|
+n|slip|english||
+n|braccialetto|latin||bracelet:French,embrace:French
+n|seta|latin||
+n|televisione|greek|Greek + Latin|vision:French
+n|spugna|greek||sponge
+n|maniglia|latin||manual:French
+n|shampoo|far english|Hindi · via English|
+n|deodorante|latin||deodorant,odour:French
+n|bibita|latin||beverage:French
+n|pannolino|latin||pane:French,panel:French
+n|roccia|latin||rock:French
+n|fulmine|latin||fulminate
+n|tronco|latin||trunk:French,truncate
+n|grotta|greek||crypt,grotto:Italian,grotesque:French
+n|ghiacciaio|latin||glacier:French
+n|olivo|greek||olive:French,oil:French
+n|corteccia|latin||cortex,cortisone
+n|costa|latin||coast:French
+n|palude|latin||
+n|cespuglio|latin|probably Latin|
+n|martedì|latin||March:French
+n|domenica|latin||
+n|periodo|greek||
+n|sveglia|latin||vigil:French,vigilant:French
+n|vacanza|latin||vacation:French,vacant:French,vacuum
+n|società|latin||society:French,social:French,associate
+n|senso|latin||sense:French,sensation:French,sentiment:French
+n|luogo|latin||local:French,locate,locomotive
+n|genere|latin||general:French,gender:French,genre:French
+n|motivo|latin||motive:French,motif:French
+n|posizione|latin||position:French,deposit,posit
+n|favore|latin||favour:French,favourite:French
+n|pagina|latin||page:French
+n|processo|latin||process:French,proceed:French,procession:French
+n|relazione|latin||relation:French,relate:French,refer:French
+n|spazio|latin||space:French,spacious:French,spatial
+n|territorio|latin||territory,terrain:French
+n|attenzione|latin||attention,attend:French
+n|membro|latin||member:French,membrane,dismember:French
+n|codice|latin||code:French,codex
+n|cece|latin||chickpea:French
+n|spinaci|persian||
+n|cavolo|latin||
+n|pesca|named|Named after Persia|
+n|albicocca|latin spanish||
+n|solaio|latin||
+n|camino|greek||chimney:French
+n|giunto|latin||junction
+n|legno|latin||lignite:French
+n|muffa|germanic|probably Germanic|
+n|multa|latin||
+n|rotonda|latin||round:French,rotund,rotunda:Italian
+n|motore|latin||motor,motion:French
+n|litro|greek french||
+n|paio|latin||pair:French,compare:French,par
+n|larghezza|latin||largesse:French
+n|dozzina|latin||dozen:French
+n|allergia|greek||
+n|termometro|greek||
+n|schermo|germanic||
+n|caricabatterie|latin||charge:French,cargo:Spanish
+n|account|english||
+n|ferragosto|latin||August
+n|battesimo|greek||
+n|residenza|latin||residence:French,reside:French
+n|timbro|greek french||
+n|lezione|latin||lesson:French,lectern:French
+n|diploma|greek||
+n|grembiule|latin||
+n|aiuola|latin||area
+n|annaffiatoio|unknown||
+n|accesso|latin||access:French
+n|catena|latin||chain:French,concatenate
+n|deviazione|latin||
+n|pedaggio|latin||
+n|traduzione|latin||traduce
+n|porto|latin||port
+n|silenzio|latin||silence:French
+n|ballo|greek||ball:French,ballet:French,ballad:French
+n|destra|latin||dexterous
+n|nord|germanic french|Old English · via French|
+n|segno|latin||sign:French,signal:French
+n|testimone|latin||
+n|edificio|latin||edifice:French,edify:French
+n|carriera|latin||career:French
+n|memoria|latin||memory:French
+n|sensazione|latin||sensation:French
+n|stile|latin||style:French,stylus
+n|sindaco|greek||
+n|faccenda|latin||
+n|conoscenza|latin||cognition
+n|infermiera|latin||infirmary
+n|gara|arabic||
+n|fuga|latin||fugitive:French,fugue:French
+n|opinione|latin||opinion:French
+n|disturbo|latin||disturb:French
+n|crisi|greek||
+n|ospite|latin||host:French,hospital:French
+n|proposta|latin||propose:French
+n|bugia|french|Provençal|
+n|anticipo|latin||anticipate
+n|incubo|latin||
+n|vendita|latin||vendor:French
+n|filo|latin||file:French,filament:French
+n|canale|latin||channel:French,canal:French
+n|conseguenza|latin||consequence:French
+n|foglio|latin||foliage:French,folio
+n|turista|french english||
+n|sentimento|latin||sentiment:French
+n|panetteria|latin||pantry:French
+n|pagnotta|latin french|Latin · probably via Provençal|
+n|focaccia|latin||focus,fuel:French
+n|fetta|unknown||
+n|cornetto|latin||cornet:French,cornucopia
+n|cannolo|latin||cane:French,cannon:French
+n|vetrina|latin||vitreous,vitrify:French
+n|pala|latin||palette:French
+n|serra|latin||serried:French
+n|letame|latin||
+n|petalo|greek||
+n|salvia|latin||sage:French,safe:French,salvation:French
+n|zucca|latin|probably Latin|zucchini:Italian
+n|gelateria|latin||jelly:French,congeal:French,gelatine:French
+n|drogheria|germanic|probably Dutch|
+n|libreria|latin||library:French,libretto:Italian
+n|profumeria|latin||perfume:French,fume:French
+n|merceria|latin||merchant:French,merchandise:French,mercer:French
+n|segheria|latin||section:French,insect,sector
+n|portineria|latin||porter:French,portal:French
+n|lotteria|germanic||
+n|tifoseria|greek||
+n|droghiere|germanic|probably Dutch|
+n|gioielliere|french||
+n|fruttivendolo|latin||fruit:French,vendor:French
+n|imbianchino|germanic||
+n|parrucchiere|unknown||
+n|corriere|latin||courier:French,current:French,course:French
+n|ferroviere|latin||ferrous,via
+n|bidello|germanic||
+n|apriscatole|latin||aperture
+n|tostapane|latin||toast:French
+n|spazzaneve|latin||niveous
+n|salvagente|latin||gentle:French,genteel:French
+n|ficcanaso|latin||
+n|battibecco|celtic|Gaulish|
+n|giudice|latin||judge:French,prejudice:French,judicial
+n|imprenditore|latin||enterprise:French,entrepreneur:French,apprehend:French
+n|ricercatore|latin||search:French,research:French,circle:French
+n|venditore|latin||vendor:French
+n|psicologo|greek||
+n|marinaio|latin||marine:French,mariner:French
+n|commercialista|latin||commerce:French
+n|giorno|latin||journey:French,journal:French,diurnal
+n|vita|latin||vitamin,vital:French,curriculum vitae
+n|lavoro|latin||labour:French,laboratory,elaborate
+n|momento|latin||moment:French,momentum
+n|acqua|latin||aquarium,aquatic:French,aqueduct
+n|famiglia|latin||
+n|mattina|latin||matinée:French,matins:French
+n|libro|latin||
+n|figlio|latin||filial:French,affiliate
+n|porta|latin||portal:French,porter:French,port:French
+n|cuore|latin||courage:French,record:French,cordial
+n|minuto|latin||minute:French,menu:French,minutiae
+n|fratello|latin||fraternity:French,fraternal,friar:French
+n|risultato|latin||result,insult:French,somersault:French
+n|cielo|latin||celestial:French
+n|fiore|latin||flower:French,flour:French,flourish:French
+n|caffè|arabic turkish||
+n|lettera|latin||letter:French,literal:French,literate
+n|signora|latin||sir:French,senior,sire:French
+n|gatto|latin||
+n|nonno|latin||
+n|medico|latin||medicine:French,remedy:French,medic
+n|ministro|latin||minister:French,administer:French,minstrel:French
+n|bocca|latin||
+n|capello|latin||capillary
+n|giardino|germanic french|Frankish · via French|
+n|ristorante|french||
+n|aeroporto|greek|Greek + Latin|
+n|fiume|latin||fluent,fluid:French,flume:French
+n|inizio|latin||initial:French,initiative:French,initiate
+n|libertà|latin||liberty:French,liberal:French,liberate
+n|estate|latin||
+n|penna|latin||pen:French
+n|gioco|latin||joke,jocular
+n|specchio|latin||spectacles:French,speculate
+n|pizza|unknown||
+n|formaggio|latin||
+n|piatto|greek||plate:French,plateau:French
+n|neve|latin||
+n|spiaggia|latin|probably Latin|
+n|re|latin||royal:French,regal:French,regime:French
+n|scrittore|latin||describe:French,script:French,scripture
+n|ginocchio|latin||genuflect
+n|osso|latin||
+n|cipolla|latin||chives:French
+n|panino|latin||panini:Italian
+n|orso|latin||ursine
+n|nave|latin||navy:French,nave
+n|cintura|latin||precinct,cincture
+n|lampada|greek||lamp:French
+n|gioia|latin french||joy:French,enjoy:French,rejoice:French
+n|coraggio|latin french||courage:French
+n|pensiero|latin||pension:French,pensive:French,compensate
+n|bosco|germanic||
+n|classe|latin||class:French,classic:French
+n|studio|latin||study:French,student:French,studio:Italian
+n|secolo|latin||secular:French
+n|sete|latin||
+n|mezzanotte|latin||medium
+n|cuoco|latin||concoct
+n|unghia|latin||ungulate
+n|petto|latin||pectoral:French,expectorate
+n|farmacia|greek||
+n|centro|greek||
+n|foglia|latin||foliage:French,folio
+n|ombra|latin||umbrella:Italian,sombre:French,umbrage:French
+n|uva|latin||uvula
+n|forchetta|latin||bifurcate
+n|ragno|latin||
+n|scimmia|latin||simian
+n|camion|unknown|Nobody knows · via French|
+n|zaino|germanic|probably Lombardic|
+n|sciarpa|french||
+n|quaderno|latin||quire:French
+n|armadio|latin||armoire:French,ambry:French
+n|noia|latin french|Latin · via Provençal|annoy:French,ennui:French
+n|rispetto|latin||respect:French,inspect,spectacle:French
+n|bagno|latin||
+n|scala|latin||scale
+n|vasca|latin||vase:French,vascular
+n|riunione|latin||union:French,unite,reunion:French
+n|pausa|greek||pause:French
+n|presentazione|latin||presentation:French
+n|denaro|latin||
+n|moneta|named|Named after Juno Moneta|
+n|carrello|celtic|Gaulish|car:French,carry:French,career:French
+n|cassa|latin||case:French
+n|orecchio|latin||aural,auricle
+n|viso|latin||visage:French,visor:French
+n|polmone|latin||
+n|sciroppo|arabic||
+n|alcol|arabic||
+n|algebra|arabic||
+n|manica|latin||
+n|smoking|english||
+n|rettangolo|latin||rectangle:French,rectify:French
+n|rombo|greek||
+n|rosso|latin||russet:French
+n|bianco|germanic||
+n|arancione|persian arabic||
+n|locomotiva|latin||locomotive,motive:French
+n|ingresso|latin||progress:French,ingress
+n|prenotazione|latin||note:French
+n|annuncio|latin||announce:French,Annunciation:French,nuncio:Italian
+n|ritardo|latin||tardy:French,ritardando:Italian
+n|pendolare|latin||pendulum,pending:French,depend:French
+n|pareggio|latin||pair:French,par,parity:French
+n|giocatore|latin||joke,jocular
+n|capitano|latin||captain:French,capital:French
+n|fallo|latin||fault:French,fallacy
+n|salto|latin||somersault:French,assault:French,salient
+n|nuoto|latin||
+n|panchina|germanic||
+n|felpa|unknown||
+n|sandalo|greek||sandal:French
+n|fazzoletto|latin||face:French,facial
+n|coltello|latin||cutlery:French,cutlass:French
+n|telecomando|greek||
+n|cassetto|latin||case:French,cassette:French
+n|serratura|latin||serried:French
+n|aceto|latin||acid:French,acetic:French
+n|bagnoschiuma|latin|Latin + Germanic|
+n|detersivo|latin||detergent:French
+n|pacco|germanic|Dutch|
+n|vulcano|named|Named after Vulcanus|volcano:Italian
+n|cima|greek||
+n|tuono|latin||tone:French,astonish:French
+n|crepuscolo|latin||crepuscular
+n|fungo|latin||fungus,fungi
+n|pianura|latin||plain:French,plane
+n|cipresso|greek||cypress:French
+n|brezza|unknown||
+n|baia|latin||bay:French
+n|torrente|latin||toast:French,torrent:French,torrid:French
+n|quercia|latin||
+n|mercoledì|latin||mercury
+n|stagione|latin||station:French,state:French
+n|durata|latin||duration:French,durable:French,endure:French
+n|volta|latin||vault:French
+n|servizio|latin||service:French,servant:French,serf:French
+n|causa|latin||cause:French,accuse:French
+n|situazione|latin||situation:French,site:French
+n|dato|latin||date:French,data
+n|titolo|latin||title:French
+n|ricerca|latin||search:French,research:French
+n|notizia|latin||notice:French,notify:French
+n|condizione|latin||condition:French
+n|interesse|latin||interest:French
+n|sicurezza|latin||sure:French,secure,security:French
+n|passo|latin||
+n|aiuto|latin||aid:French,adjutant
+n|cittadino|latin||citizen:French
+n|polizia|greek||
+n|tema|greek||
+n|movimento|latin||movement:French,motion:French,emotion:French
+n|manzo|latin||
+n|lenticchia|latin||lens
+n|basilico|greek||
+n|pera|latin||perry:French
+n|lampone|unknown|Nobody knows · probably dialect|
+n|maionese|named french|Probably named after Mahón · via French|
+n|parete|latin||parietal
+n|gradino|latin||degree:French,gradual
+n|fienile|latin||
+n|legna|latin||
+n|crepa|latin||crevice:French
+n|patente|latin||patent:French
+n|semaforo|greek||
+n|incidente|latin||accident:French,incident:French
+n|meccanico|greek||
+n|grammo|greek||
+n|pezzo|celtic|Gaulish|piece:French
+n|lunghezza|latin||longitude,elongate
+n|ricetta|latin||recipe,receipt:French
+n|dentista|latin||dentist:French,dental
+n|incendio|latin||incense:French,incendiary
+n|furto|latin||furtive:French
+n|email|english||
+n|festa|latin||feast:French,festival:French,fiesta:Spanish
+n|epifania|greek||
+n|modulo|latin||model:French,module:French,mould:French
+n|certificato|latin||certain:French,certificate,certify:French
+n|risparmio|germanic||
+n|lavagna|named|Named after Lavagna|
+n|pagella|latin||page:French
+n|scodella|latin||
+n|siepe|latin||
+n|direzione|latin||direction:French,direct
+n|tratto|latin||tract
+n|transito|latin||transit
+n|autovelox|latin||
+n|roba|germanic||
+n|intenzione|latin||intention:French,intend:French
+n|specie|latin||special:French,species
+n|compagnia|latin||company:French,companion:French
+n|calma|greek||
+n|direttore|latin||
+n|sud|germanic french|Old English · via French|
+n|indirizzo|latin||address:French,direct
+n|fiducia|latin||fidelity:French,fiduciary
+n|contrario|latin||contrary:French
+n|tribunale|latin||
+n|bacio|latin||
+n|entrata|latin||
+n|campagna|latin||campaign:French,champagne:French
+n|sguardo|germanic||
+n|suono|latin||sound:French,sonic
+n|distanza|latin||distance:French
+n|vicina|latin||vicinity
+n|premio|latin||premium
+n|terapia|greek||
+n|polvere|latin||powder:French,pulverise:French
+n|credito|latin||credit:French
+n|modello|latin||model:French,module:French
+n|argomento|latin||argument:French
+n|fattoria|latin||
+n|materiale|latin||matter:French,material:French
+n|nascita|latin||native:French,nascent
+n|cognato|latin||cognate
+n|municipio|latin||municipal:French
+n|aperitivo|latin||
+n|abitante|latin||inhabitant:French,habitat
+n|materia|latin||matter:French,material:French
+n|filone|latin||file:French,filament:French
+n|brioche|french||
+n|sfogliatella|latin||foliage:French,folio
+n|bancone|germanic||
+n|carriola|celtic|Gaulish|car:French,carry:French,career:French
+n|capanno|latin||cabin:French
+n|compost|roundtrip|Round trip · via English|compost:French
+n|menta|greek||
+n|lumaca|latin||
+n|macelleria|greek||
+n|rosticceria|germanic||
+n|cartoleria|greek||card:French,chart:French
+n|erboristeria|latin||herb:French,herbal,herbarium
+n|lavanderia|latin||laundry:French,lavatory
+n|fonderia|latin||foundry:French,refund:French,fuse
+n|cancelleria|latin||cancel:French,chancellor:French,chancery:French
+n|biancheria|germanic||
+n|cavalleria|latin||cavalry:French,chivalry:French,cavalier:French
+n|gelataio|latin||gelatine:French,congeal:French
+n|oste|latin||host:French,hospital:French,hostel:French
+n|orefice|latin||auriferous
+n|commesso|latin||commit,commission:French
+n|vetraio|latin||vitreous,vitrify:French
+n|barbiere|latin||barber:French,barbed:French
+n|fattorino|latin||factor:French
+n|magazziniere|arabic||
+n|spazzino|unknown||
+n|cavatappi|latin||cave:French,excavate
+n|asciugacapelli|latin||capillary
+n|stuzzicadenti|latin||dentist:French,dental
+n|salvadanaio|latin||
+n|tergicristallo|latin||detergent:French
+n|grattacielo|english|Calque of English|
+n|portaerei|greek||
+n|guastafeste|latin||waste:French,devastate
+n|segretario|latin||secret:French,secretary
+n|editore|latin||edition:French
+n|pittore|latin||picture,paint:French,pictorial
+n|fotografo|greek||
+n|traduttore|latin||duct,traduce
+n|psichiatra|greek||
+n|tempo|latin||temporary,contemporary,tempo:Italian
+n|cosa|latin||cause:French
+n|paese|latin||peasant:French,pagan
+n|fatto|latin||fact,feat:French
+n|mese|latin||menstrual
+n|notte|latin||nocturnal,equinox:French
+n|ragazzo|arabic|probably Arabic|
+n|nome|latin||nominate,nominal,noun:French
+n|figlia|latin||filial:French
+n|luce|latin||lucid,translucent,Lucifer
+n|scuola|greek||
+n|età|latin||age:French,eternal:French,medieval
+n|sorella|latin||sorority
+n|terra|latin||territory,Mediterranean,terrace:French
+n|animale|latin||animal,animate,unanimous
+n|latte|latin||lactose:French,lactate,latte:Italian
+n|studente|latin||student:French,study:French
+n|chiesa|greek||ecclesiastical
+n|viaggio|latin||voyage:French
+n|nonna|latin||nun
+n|dottore|latin||doctor:French,doctrine:French
+n|soldato|latin||soldier:French,solid:French
+n|naso|latin||nasal,nasturtium
+n|dente|latin||dentist:French,dental,dandelion:French
+n|parco|germanic||
+n|negozio|latin||
+n|università|latin||university:French,universe:French
+n|isola|latin||isle:French,peninsula,insulate
+n|ricordo|latin||record:French
+n|verità|latin||very:French,verify:French,verdict:French
+n|inverno|latin||hibernate
+n|carta|greek||card:French,chart:French,cartoon:Italian
+n|regalo|unknown|Nobody knows · via Spanish|
+n|sedia|latin||sedentary:French,sediment:French,session:French
+n|carne|latin||carnal,carnivore:French,incarnate
+n|olio|latin||oil:French,olive:French,linoleum
+n|bicchiere|latin||
+n|nuvola|latin||nuance:French
+n|regina|latin||regal:French,reign:French,Regina
+n|straniero|latin french||stranger:French,strange:French,extraneous
+n|collo|latin||collar:French,décolletage:French
+n|sangue|latin||sanguine:French
+n|aglio|latin||allium
+n|burro|greek||
+n|pecora|latin||pecuniary,peculiar
+n|farfalla|unknown||
+n|gonna|latin||gown:French
+n|candela|latin||candidate,candid:French,incandescent:French
+n|tristezza|latin||
+n|piacere|latin||please:French,pleasure:French,complacent
+n|idea|greek||
+n|collina|latin||
+n|esame|latin||exam:French,examine:French,exact
+n|azienda|latin spanish||hacienda:Spanish
+n|futuro|latin||future:French
+n|bisogno|germanic||
+n|cameriere|latin||camera,chamberlain:French
+n|stomaco|greek||stomach:French
+n|muscolo|latin||muscle:French,mussel
+n|biblioteca|greek||
+n|palazzo|latin||palace:French,paladin:French
+n|ramo|latin||ramification:French,ramify:French
+n|dolce|latin||dulcet:French,dulcimer:French
+n|cena|latin||cenacle:French
+n|gallina|latin||gallinaceous
+n|serpente|latin||serpent:French,serpentine:French
+n|lupo|latin||lupine
+n|barca|latin||barque:French,barge:French,embark:French
+n|cappello|latin||cap,chaplain:French
+n|ombrello|latin||umbrella:Italian
+n|matita|greek||haematite
+n|divano|arabic||
+n|vergogna|latin||revere:French,reverence:French
+n|dubbio|latin||doubt:French,dubious
+n|camera|latin||
+n|garage|french||
+n|tetto|latin||protect,detect
+n|padella|latin||patella
+n|progetto|latin||project,projectile,jet:French
+n|colloquio|latin||colloquial,eloquent:French
+n|documento|latin||document:French,doctor:French,doctrine:French
+n|pagamento|latin||pay:French,pacify:French
+n|fattura|latin||manufacture:French
+n|scatola|unknown|Nobody knows · perhaps Germanic|
+n|coda|latin||queue:French,coda:Italian
+n|gomito|latin||cubit
+n|fegato|latin||fig:French
+n|magazzino|arabic||
+n|carciofo|arabic||
+n|stivale|latin french||
+n|forma|latin||form:French,format:French,formula
+n|ovale|latin||oval:French,ovum,ovary
+n|piramide|far greek|Egyptian · via Greek|
+n|blu|germanic french||
+n|grigio|germanic|Frankish|
+n|azzurro|persian arabic||
+n|rotaia|latin||rotate,rotary
+n|uscita|latin||exit
+n|abbonamento|french||
+n|altoparlante|english|Modelled on English|
+n|fermata|latin||firm:French,affirm:French,fermata:Italian
+n|capotreno|latin||captain:French,capital:French
+n|torneo|french||
+n|arbitro|latin||arbiter,arbitrary,arbitration:French
+n|rigore|latin||rigour:French,rigid
+n|sci|germanic|Norwegian|
+n|campo|latin||camp:French,campus,campaign:French
+n|gilet|turkish french|perhaps Turkish · via French|
+n|berretto|latin||beret:French,biretta:Italian
+n|microonde|greek||
+n|tappeto|greek||tapestry:French
+n|scaffale|germanic|Lombardic|
+n|rubinetto|french||
+n|banana|far|West African, perhaps Wolof|
+n|rasoio|latin||razor:French,erase,abrasion
+n|tovagliolo|germanic||
+n|medicina|latin||medicine:French,medical:French
+n|deserto|latin||desert:French,deserter:French
+n|temporale|latin||temporal:French,temporary
+n|orizzonte|greek||
+n|ghiaccio|latin||glacier:French,glacial:French,glacé:French
+n|sentiero|latin||
+n|golfo|greek||
+n|ruscello|latin||rival
+n|pino|latin||pine
+n|uragano|americas spanish|Taíno · via Spanish|
+n|giovedì|latin||jovial:French
+n|decennio|latin||decennial,decade:French,annual:French
+n|tipo|greek||
+n|video|latin||video,vision:French,evident:French
+n|livello|latin||level:French
+n|termine|latin||term:French,terminal,determine:French
+n|via|latin||via,voyage:French,trivial
+n|consiglio|latin||counsel:French
+n|informazione|latin||information:French,form:French
+n|soldi|latin||soldier:French
+n|attività|latin||activity:French,act:French,agent
+n|prova|latin||prove:French,proof:French,probe
+n|esperienza|latin||experience:French,experiment:French,expert:French
+n|vista|latin||view:French,visit:French,vista:Italian
+n|arte|latin||art:French,artist:French,artificial:French
+n|evento|latin||
+n|ordine|latin||order:French,ordinary:French,ordinal
+n|testo|latin||text:French,textile,context
+n|autore|latin||author:French,authority:French,augment:French
+n|produzione|latin||production:French,produce
+n|provincia|latin||
+n|fonte|latin||fountain:French,font
+n|agnello|latin||
+n|tacchino|unknown|Nobody knows · perhaps a sound|
+n|pisello|latin||pea
+n|sedano|greek||
+n|prezzemolo|latin||parsley:French
+n|parmigiano|named|Named after Parma|
+n|senape|greek||
+n|tegola|latin||
+n|infisso|latin||
+n|calce|latin||calculate,calcium
+n|mattone|unknown||
+n|tarlo|latin||
+n|bolletta|latin||bill:French
+n|catasto|greek|Byzantine Greek|
+n|cantiere|latin||gantry:French
+n|benzina|arabic||
+n|targa|germanic||
+n|traffico|unknown||
+n|centimetro|latin||centimetre:French,century
+n|peso|latin||pension:French,pensive:French,peso:Spanish
+n|profondità|latin||profound:French
+n|febbre|latin||fever
+n|farmaco|greek||
+n|infermiere|latin||infirm,infirmary
+n|ambulanza|latin french||ambulance:French,amble:French
+n|ladro|latin||larceny:French
+n|password|english||
+n|stampante|germanic||
+n|natale|latin||natal,native:French,nation:French
+n|auguri|latin||augur,inaugurate
+n|carnevale|latin||
+n|ricevuta|latin||receipt:French,receive:French
+n|debito|latin||debt:French,debit,due:French
+n|insegnante|latin||sign:French,insignia
+n|fornello|latin||furnace:French
+n|teiera|chinese germanic|Chinese · via Dutch|
+n|zappa|unknown||
+n|velocità|latin||velocity:French
+n|curva|latin||curve
+n|bivio|latin||
+n|sacco|latin||
+n|chiamata|latin||claim:French,exclaim:French
+n|scena|greek||scene:French
+n|peccato|latin||peccadillo:Spanish
+n|pena|latin||pain:French,penal:French
+n|paziente|latin||patient:French,passion:French
+n|cambio|celtic||change:French
+n|est|germanic french|Old English · via French|
+n|operazione|latin||operation:French,opera:Italian
+n|laboratorio|latin||laboratory,labour:French
+n|turno|french||
+n|natura|latin||nature:French,native:French
+n|bordo|germanic||
+n|scopo|greek||
+n|paga|latin||pay:French
+n|compagno|latin||
+n|sposa|latin||spouse:French,sponsor
+n|regola|latin||rule:French,regular:French
+n|versione|latin||version:French
+n|analisi|greek||
+n|divorzio|latin||divorce:French,divert:French
+n|tavola|latin||table:French,tablet:French
+n|castello|latin||castle:French
+n|riposo|latin||repose:French
+n|frase|greek||
+n|sposo|latin||spouse:French
+n|ala|latin||
+n|cestino|latin||
+n|colla|greek||
+n|viaggiatore|latin||
+n|lenzuolo|latin||
+n|campanile|named|Named after Campania|
+n|fornaio|latin||furnace:French
+n|rosetta|latin||rosette:French
+n|piadina|greek|perhaps Greek|
+n|lievito|latin||leaven:French,lever:French,elevate
+n|crostata|latin||crust:French
+n|vassoio|latin|probably Latin|vase:French,vessel:French
+n|germoglio|latin||germ:French,germinate
+n|spina|latin||spine:French,spinal
+n|lombrico|latin||
+n|pescheria|latin||Pisces,piscine
+n|osteria|latin||host:French,hospital:French,hotel:French
+n|tabaccheria|americas spanish|probably Caribbean · via Spanish|
+n|orologeria|greek||hour:French
+n|carrozzeria|celtic|Gaulish|car:French,carriage:French,carry:French
+n|raffineria|french||
+n|infermeria|latin||infirmary,infirm,firm:French
+n|argenteria|latin||argent:French
+n|porcheria|latin||pork:French,porcine:French,porcupine:French
+n|macellaio|latin||
+n|barista|english||
+n|orologiaio|greek||hour:French
+n|cassiere|latin||cash:French,case:French,capsule:French
+n|fabbro|latin||fabric:French,fabricate,forge:French
+n|estetista|greek||
+n|tassista|french||
+n|facchino|arabic|perhaps Arabic|
+n|vigile|latin||vigil:French,vigilant:French,vigilante:Spanish
+n|schiaccianoci|latin||nucleus,nougat:French
+n|scaldabagno|latin||scald:French,cauldron:French
+n|contagocce|latin||count:French,compute:French
+n|reggiseno|latin||regent:French,sinus
+n|paraurti|french||
+n|parafulmine|latin||fulminate
+n|portavoce|latin||voice:French
+n|toccasana|latin||sane,sanatorium
+n|impiegato|latin||employ:French,employee:French,implicate
+n|ingegnere|latin||engineer:French,engine:French,ingenious:French
+n|calciatore|latin||recalcitrant:French
+n|interprete|latin||interpret:French,interpreter:French
+n|pescatore|latin||Pisces,piscine
+n|programmatore|greek||
+n|casa|latin||
+n|modo|latin||mode,model:French,modest:French
+n|punto|latin||point:French,punctual,puncture
+n|bambino|sound|A sound · baby talk|
+n|occhio|latin||ocular,inoculate
+n|parola|greek||parable:French,parabola,parole:French
+n|ragazza|arabic|probably Arabic|
+n|numero|latin||number:French,numeral,enumerate
+n|gente|latin||gentle:French,genteel:French,gentile
+n|posto|latin||post:French,position:French,deposit
+n|guerra|germanic||
+n|sole|latin||solar,solstice:French,parasol:French
+n|linea|latin||lingerie:French
+n|risposta|latin||response:French,respond:French,responsible:French
+n|vento|latin||vent:French,ventilate
+n|cibo|latin||
+n|tavolo|latin||table:French,tablet:French,tabulate
+n|zio|greek||
+n|stanza|latin||stanza:Italian
+n|voce|latin||voice:French,advocate:French,vowel:French
+n|marito|latin||marry:French,marriage:French
+n|professore|latin||professor,profess:French,profession:French
+n|nemico|latin||enemy:French,inimical
+n|braccio|latin||brace:French,embrace:French,bracelet:French
+n|lingua|latin||language:French,linguistics
+n|ponte|latin||pontoon:French,pontiff:French
+n|mercato|latin||merchant:French,merchandise:French,commerce:French
+n|montagna|latin||mountain:French,amount:French
+n|regione|latin||region:French,regal:French,regime:French
+n|sogno|latin||insomnia,somnolent:French
+n|pace|latin||peace:French,pacify:French,pact:French
+n|primavera|latin||prime:French
+n|prezzo|latin||price:French,precious:French,appreciate
+n|vestito|latin||vest:French,vestment:French,invest:French
+n|pesce|latin||Pisces,piscine
+n|sale|latin||salad:French,sauce:French,salary:French
+n|camicia|latin||chemise:French,camisole:French
+n|stella|latin||stellar,constellation:French
+n|cliente|latin||client:French,clientele:French
+n|giovane|latin||juvenile,junior
+n|schiena|germanic|Lombardic|
+n|uovo|latin||ovary,oval:French
+n|limone|persian arabic||
+n|birra|germanic|German|
+n|cavallo|latin||cavalry:French,cavalier:French,chivalry:French
+n|coniglio|latin||coney:French
+n|bicicletta|greek french||
+n|maglione|latin||mail:French,immaculate
+n|asciugamano|latin||
+n|bottiglia|latin french||bottle:French,butler:French
+n|rabbia|latin||rabies,rabid
+n|salute|latin||salute,salutary:French
+n|decisione|latin||decision:French,decide:French,precise:French
+n|valle|latin||valley:French,vale:French
+n|voto|latin||vote,vow:French,devotion:French
+n|fabbrica|latin||fabric:French,fabricate,forge:French
+n|passato|latin||pass:French,passage:French,pace:French
+n|data|latin||date:French
+n|contadino|latin||county:French,count:French
+n|guancia|germanic|Lombardic|
+n|cervello|latin||cerebral:French,cerebellum
+n|museo|greek||
+n|villaggio|latin french||village:French,villa:Italian,villain:French
+n|pietra|greek||petrify:French,petroleum
+n|biscotto|latin||biscuit:French
+n|pranzo|latin||postprandial
+n|asino|latin||asinine
+n|elefante|greek||elephant:French
+n|volpe|latin||vulpine
+n|maglietta|latin||mail:French
+n|cravatta|named french|Named after Croatia · via French|
+n|computer|roundtrip|Round trip · via English|compute:French,count:French
+n|palla|germanic|Lombardic|
+n|orgoglio|germanic|Frankish|
+n|salotto|germanic||
+n|pavimento|latin||pavement:French
+n|scrivania|latin||scribe,script:French,describe:French
+n|contratto|latin||contract:French,attract,tractor
+n|capo|latin||captain:French,capital:French,chief:French
+n|messaggio|latin french||message:French,messenger:French,mission
+n|spesa|latin||expense:French
+n|sacchetto|latin||satchel:French
+n|supermercato|latin||market:French,merchant:French,commerce:French
+n|mento|latin||
+n|pugno|latin||pugnacious,pugilist
+n|lacrima|latin||lachrymose
+n|zero|arabic||
+n|zafferano|arabic||
+n|pigiama|persian english||
+n|bottone|french||
+n|cerchio|latin||circle:French,circuit:French,circus
+n|sfera|greek||
+n|angolo|latin||angle:French,triangle:French
+n|verde|latin||verdure:French
+n|binario|latin||binary
+n|tunnel|french english||
+n|ascensore|latin||ascend,ascent
+n|cartello|latin||card:French,chart:French,cartel:French
+n|coincidenza|latin||coincidence:French
+n|macchinista|greek||machinist:French,mechanic
+n|squadra|latin||square:French,squad:French,squadron:Italian
+n|gol|english||
+n|coppa|latin||
+n|calcio|latin||
+n|tennis|french english|probably French · via English|
+n|ciclismo|greek||
+n|forza|latin||force:French,fortify:French,comfort:French
+n|laccio|latin||lace:French,lasso:Spanish
+n|portachiavi|latin||clavicle:French,conclave:French
+n|lavatrice|latin||lavatory,laundry:French
+n|scopa|latin||
+n|appendino|latin||append:French,appendix,pendant:French
+n|campanello|named|Named after Campania, it's said|
+n|dentifricio|latin||dentifrice:French,friction:French
+n|profumo|latin||perfume:French,fume:French
+n|cerotto|latin||
+n|prato|latin||prairie:French
+n|nebbia|latin||nebula
+n|rugiada|latin french|Latin · via Provençal|
+n|seme|latin||seminal:French,disseminate
+n|onda|latin||abound:French,redundant,inundate
+n|riva|latin||river:French,arrive:French
+n|papavero|latin||
+n|terreno|latin||terrain:French
+n|penisola|latin||penultimate
+n|sorgente|latin||source:French,surge:French,resurgence
+n|faggio|latin||
+n|clima|greek||
+n|venerdì|latin||
+n|mattinata|latin||matins:French,matinée:French
+n|millennio|latin||millennium,annual:French
+n|anniversario|latin||anniversary,version:French
+n|sito|latin||site:French,situation:French
+n|morte|latin||mortal:French,mortgage:French,mortuary:French
+n|articolo|latin||
+n|mezzo|latin||medium,media,mediate
+n|politica|greek||
+n|grado|latin||grade:French,degree:French,gradual
+n|programma|greek||
+n|questione|latin||question:French,quest:French,inquire:French
+n|valore|latin||value:French,valour:French,valid:French
+n|immagine|latin||image:French,imagine:French,imagination:French
+n|cultura|latin||culture:French,cultivate
+n|cura|latin||cure:French,curious:French,accurate
+n|ruolo|french||
+n|possibilità|latin||possibility:French,potent
+n|mente|latin||
+n|commento|latin||comment:French
+n|atto|latin||act:French
+n|colpa|latin||culpable:French,culprit:French
+n|soluzione|latin||solution:French,solve,dissolve
+n|vitello|latin||veal:French
+n|tonno|greek||tunny:French
+n|bistecca|english||
+n|carota|greek||carrot:French
+n|melanzana|persian arabic||
+n|mais|americas spanish|Taíno · via Spanish|
+n|melone|greek||melon:French
+n|ananas|americas|Tupi|
+n|mandorla|greek||
+n|farina|latin||
+n|trave|latin||trabeated
+n|coppo|latin||
+n|persiana|named|Named after Persia|
+n|malta|greek||
+n|cemento|latin||
+n|tubo|latin||tube:French
+n|planimetria|latin|Latin + Greek|
+n|distributore|latin||distribute
+n|autostrada|latin||
+n|gomma|far|Egyptian|gum:French
+n|etto|greek||
+n|misura|latin||measure:French,dimension:French,immense:French
+n|chilometro|greek||
+n|raffreddore|latin||frigid,refrigerator
+n|pillola|latin||
+n|visita|latin||visit:French
+n|soccorso|latin||succour:French
+n|denuncia|latin||denounce:French,announce:French
+n|app|english||
+n|cavo|latin||cable:French
+n|pasqua|far|Hebrew|paschal:French
+n|sagra|latin||sacred:French
+n|brindisi|germanic|probably German|
+n|tassa|latin||tax:French,task:French
+n|maestro|latin||magistrate:French,maestro:Italian
+n|tovaglia|germanic||
+n|caffettiera|arabic turkish||
+n|rastrello|latin||razor:French,erase,raze:French
+n|limite|latin||limit:French
+n|galleria|latin||gallery:French
+n|dosso|latin||
+n|fortuna|latin||fortune:French
+n|segreto|latin||secret:French
+n|incontro|latin||encounter:French
+n|sala|germanic||
+n|pubblico|latin||public:French
+n|spettacolo|latin||spectacle:French
+n|differenza|latin||difference:French,differ:French
+n|ovest|germanic french|Old English · via French|
+n|pressione|latin||pressure:French,press:French
+n|discorso|latin||discourse:French
+n|furgone|french||
+n|fidanzato|latin||
+n|fila|latin||file:French
+n|conversazione|latin||conversation:French,converse:French
+n|area|latin||area
+n|mostra|latin||demonstrate
+n|funerale|latin||funeral:French
+n|amicizia|latin||amicable
+n|puzza|latin||putrid
+n|trucco|french||
+n|promessa|latin||promise:French
+n|agenzia|latin||agency
+n|pensione|latin||pension:French
+n|nota|latin||note:French,notable:French
+n|vantaggio|french||
+n|opportunità|latin||opportunity:French
+n|sigaretta|spanish french||
+n|accendino|latin||
+n|suocero|latin||
+n|merenda|latin||merit:French
+n|trattoria|french||
+n|ditta|latin||
+n|michetta|latin||mica
+n|crosta|latin||crust:French,crustacean,custard:French
+n|ciambella|unknown||
+n|ripieno|latin||complete:French,replenish:French
+n|irrigatore|latin||irrigate
+n|terriccio|latin||terrain:French,terrier:French
+n|bulbo|greek||bulbous
+n|talea|latin||tally:French
+n|tulipano|turkish||
+n|coccinella|latin||cochineal:French
+n|salumeria|latin||salami:Italian,salary:French
+n|birreria|germanic|German|
+n|gioielleria|unknown|Nobody knows · perhaps Latin|
+n|bigiotteria|french||
+n|falegnameria|latin||ligneous,lignite:French
+n|distilleria|latin||distil:French
+n|scuderia|latin||squire:French,escutcheon:French
+n|ingegneria|latin||engineer:French,engine:French,ingenious:French
+n|fesseria|latin||fissure:French,fission
+n|pescivendolo|latin||Pisces,vendor:French
+n|libraio|latin||library:French,libretto:Italian
+n|fioraio|latin||flower:French,floral:French
+n|carrozziere|celtic|Gaulish|car:French,carry:French,carriage:French
+n|calzolaio|latin||calcaneus
+n|giardiniere|germanic|Frankish|
+n|autista|greek||
+n|portinaio|latin||porter:French,portal:French
+n|scolapasta|latin||percolate
+n|copriletto|latin||cover:French
+n|cacciavite|latin||
+n|poggiatesta|latin||test:French
+n|parasole|latin||parasol:French,solar
+n|portabandiera|germanic||
+n|passaparola|latin||parable:French,parole:French
+n|salvavita|latin||vital:French,vitamin
+n|regista|latin french||regent:French,regime:French
+n|musicista|greek||
+n|consulente|latin||consult:French,counsel:French
+n|notaio|latin||notary:French,note:French
+n|chirurgo|greek||
+n|veterinario|latin||veterinary,vet
+n|uomo|latin||human:French,homicide:French,hominid
+n|mondo|latin||mundane:French
+n|amico|latin||amicable,amiable:French
+n|ora|greek||hour:French
+n|amore|latin||amorous:French,enamoured:French,amateur:French
+n|macchina|greek||machine:French,mechanic:French
+n|madre|latin||maternal:French,matrimony:French,matrix
+n|piede|latin||pedal:French,pedestrian,pedicure:French
+n|gruppo|germanic||
+n|legge|latin||legal:French,legislate,loyal:French
+n|mare|latin||marine:French,submarine
+n|problema|greek||
+n|ragione|latin||reason:French,ratio,rational:French
+n|fuoco|latin||focus,fuel:French,curfew:French
+n|pane|latin||companion:French,company:French
+n|letto|latin||litter:French
+n|albergo|germanic||
+n|finestra|latin||fenestration,defenestrate
+n|zucchero|arabic||
+n|moglie|latin||
+n|attore|latin||actor,act:French
+n|popolo|latin||people:French,popular:French,population
+n|gamba|greek||gambol:French,gammon:French
+n|pelle|latin||pelt:French
+n|stato|latin||state:French,status,statue:French
+n|governo|greek||govern:French
+n|paura|latin||
+n|felicità|latin||felicity:French,felicitations:French
+n|autunno|latin||autumn:French,autumnal
+n|musica|greek||
+n|conto|latin||count:French,account:French,compute:French
+n|scarpa|unknown|Nobody knows · probably Germanic|
+n|frutta|latin||fruit:French,fructose,fruition:French
+n|riso|greek||rice:French
+n|giacca|french||
+n|luna|latin||lunar,lunatic:French
+n|vicino|latin||
+n|pancia|latin||paunch:French
+n|patata|americas spanish|Taíno and Quechua · via Spanish|
+n|arancia|persian arabic||
+n|tè|chinese germanic|Chinese · via Dutch|
+n|uccello|latin||aviation:French,aviary
+n|topo|latin||
+n|treno|latin french||
+n|cappotto|latin||cape:French,cap,chapel:French
+n|sapone|germanic||saponify:French
+n|tazza|persian arabic||
+n|malattia|latin||malady:French
+n|scelta|latin||elect,select,elite:French
+n|compito|latin||complete:French,comply:Italian
+n|moda|latin french||modern:French
+n|presente|latin||present:French,presence:French
+n|diritto|latin||direct
+n|attimo|greek||
+n|avvocato|latin||advocate:French,vocation:French
+n|nipote|latin||nephew:French,nepotism:French
+n|polso|latin||pulse:French,impulse
+n|bar|english||
+n|piscina|latin||Pisces,piscine
+n|pianta|latin||plant,plantar
+n|sabbia|latin||
+n|cioccolato|americas spanish|Nahuatl · via Spanish|
+n|colazione|latin||collation:French
+n|ape|latin||apiary
+n|delfino|greek||dolphin:French,dauphin:French
+n|autobus|roundtrip|Round trip · via French|bus:French,omnibus:French
+n|biglietto|latin french||bill:French,billet:French
+n|calza|latin||
+n|anello|latin||
+n|quadro|latin||square:French,quadrant
+n|giocattolo|latin||joke,jocular,juggle:French
+n|curiosità|latin||curiosity:French,curious:French,curate
+n|rumore|latin||rumour:French
+n|corridoio|latin||corridor:Italian,current:French,courier:French
+n|frigorifero|latin||frigid,refrigerator
+n|piano|latin||plane,plain:French,plan:French
+n|coperta|latin||cover:French,covert:French
+n|stipendio|latin||
+n|firma|latin||confirm:French,affirm:French
+n|offerta|latin||offer,offertory
+n|acquisto|latin||acquire:French,quest:French
+n|chilo|greek||
+n|sopracciglio|latin||supercilious
+n|coscia|latin||cushion:French
+n|sorriso|latin||ridiculous
+n|cifra|arabic||
+n|dogana|arabic||
+n|costume|latin||custom:French
+n|cerniera|latin french||cardinal
+n|quadrato|latin||quadrant,quadrangle:French
+n|cubo|greek||
+n|lato|latin||lateral,bilateral,collateral
+n|giallo|germanic||
+n|vagone|english french||
+n|marciapiede|french||
+n|finestrino|latin||defenestrate
+n|tabellone|latin||tablet:French,tabulate
+n|destinazione|latin||destination:French,destiny:French
+n|controllore|french||
+n|vittoria|latin||victory:French,victor:French,convince
+n|medaglia|latin||medal:French
+n|corsa|latin||course:French,courier:French,corridor:Italian
+n|racchetta|arabic french|probably Arabic · via French|
+n|stadio|greek||
+n|mutande|latin||mutate,mutable
+n|occhiali|latin||ocular
+n|lana|latin||
+n|interruttore|latin||interrupt,rupture:French
+n|termosifone|greek||
+n|crema|celtic french|Gaulish · via French|cream:French
+n|succo|latin||succulent
+n|cascata|latin||cascade:Italian
+n|grandine|latin||
+n|alba|latin||album,albumen
+n|radice|latin||radical,radish,eradicate
+n|fango|germanic|Gothic|
+n|stagno|latin||stagnant
+n|pendio|latin||pendulum,depend:French,pending:French
+n|muschio|latin||
+n|lava|latin||
+n|marea|latin||marine:French
+n|oasi|far|Egyptian|
+n|lunedì|latin||
+n|sabato|far|Hebrew|Sabbath
+n|calendario|latin||
+n|vigilia|latin||vigil:French
+n|esempio|latin||example:French,sample:French
+n|base|greek||
+n|film|english||
+n|opera|latin||opera:Italian,operate,opus
+n|zona|greek||
+n|realtà|latin||reality:French,real:French,rebus:French
+n|effetto|latin||effect:French,efficient:French
+n|uso|latin||use:French,usual:French,utensil:French
+n|successo|latin||success,succeed:French
+n|controllo|french||
+n|fondo|latin||fund:French,foundation:French,fundamental
+n|azione|latin||action:French,act:French,agent
+n|giro|greek||gyrate
+n|aspetto|latin||aspect,spectacle:French,inspect
+n|particolare|latin||particular:French,particle
+n|danno|latin||damage:French,damn:French,condemn:French
+n|genitore|latin||
+n|sede|latin||sedentary:French,sediment:French,see:French
+n|qualità|latin||quality:French,qualify:French
+n|salsiccia|latin||sausage:French
+n|salmone|latin||salmon:French
+n|fagiolo|latin||
+n|lattuga|latin||
+n|cetriolo|latin||citrus,citron:French
+n|fragola|latin||
+n|yogurt|turkish||
+n|pepe|latin||
+n|architrave|greek||
+n|ghiaia|latin||
+n|caldaia|latin||cauldron:French
+n|idraulico|greek||
+n|parcheggio|english||
+n|incrocio|latin||crucial:French,crux
+n|freno|latin||refrain:French
+n|metro|greek||
+n|metà|latin||moiety:French
+n|altezza|latin||altitude,alto:Italian,exalt:French
+n|quantità|latin||quantity:French,quantum
+n|tosse|latin||pertussis
+n|ferita|latin||interfere:French
+n|sintomo|greek||
+n|file|english||
+n|matrimonio|latin||matrimony:French
+n|passaporto|french||
+n|anagrafe|greek||
+n|mutuo|latin||mutual:French
+n|assegno|latin||assign:French,sign:French
+n|laurea|latin||laurel:French,laureate
+n|lavandino|latin||lavatory,laundry:French
+n|orto|latin||horticulture
+n|vaso|latin||vase:French,vessel:French,vascular
+n|confine|latin||confines:French
+n|divieto|latin||veto
+n|pedone|latin||pedestrian
+n|strettoia|latin||strict
+n|prigione|latin french||prison:French,apprehend:French
+n|colpo|greek||
+n|errore|latin||error:French,err:French
+n|contatto|latin||contact,tangible:French
+n|sinistra|latin||sinister:French
+n|energia|greek||
+n|scherzo|germanic||
+n|segnale|latin||signal:French
+n|coppia|latin||couple:French
+n|fidanzata|latin||
+n|fianco|germanic||
+n|assistente|latin||assistant:French
+n|richiesta|latin||request:French,query
+n|desiderio|latin||desire:French
+n|liceo|named|Named after Aristotle's Lykeion|
+n|taglio|latin||tailor:French,detail:French
+n|caduta|latin||cadence:French,decay:French
+n|protezione|latin||protect
+n|fumo|latin||fume:French,fumigate
+n|proprietario|latin||property:French,proprietor
+n|prestito|latin||
+n|intervento|latin||
+n|copia|latin||copy:French,copious:French
+n|divertimento|latin||divert:French
+n|esperto|latin||expert:French,experience:French
+n|clinica|greek||
+n|scienza|latin||science:French
+n|ferro|latin||ferrous
+n|vicolo|latin||
+n|guaio|germanic|Gothic|
+n|secchio|latin||
+n|lampadina|greek||
+n|pizzeria|unknown|Nobody knows · perhaps Lombardic|
+n|mancia|french||
+n|odore|latin||odour:French
+n|mollica|latin||mollify:French,emollient
+n|teglia|latin|probably Latin|tile
+n|bignè|french||
+n|vanga|germanic|perhaps Germanic|
+n|paletto|latin||pole,palisade:French,pale:French
+n|stelo|latin||style:French,stiletto:Italian
+n|rosmarino|latin||
+n|edera|latin||
+n|bruco|greek||
+n|latteria|latin||
+n|caffetteria|arabic turkish||
+n|oreficeria|latin||auriferous
+n|pelletteria|latin||peltry:French,pelt:French
+n|tappezzeria|greek||tapestry:French
+n|segreteria|latin||secretary,secret:French
+n|masseria|greek||mass:French
+n|pirateria|greek||pirate,piracy
+n|stregoneria|latin||
+n|salumiere|latin||salary:French,salami:Italian
+n|tabaccaio|americas spanish|probably Caribbean · via Spanish|
+n|giornalaio|latin||journal:French,diurnal
+n|benzinaio|arabic||
+n|sarto|latin||sartorial
+n|postino|latin||post:French,postal:French,position:French
+n|camionista|unknown|Nobody knows · via French|
+n|custode|latin||custody,custodian
+n|lavapiatti|latin||lavatory
+n|tritacarne|latin||carnivore:French,trite,attrition
+n|attaccapanni|latin||pane:French,panel:French
+n|giradischi|latin||gyrate
+n|segnalibro|latin||sign:French,signal:French,library:French
+n|portabagagli|french||
+n|paracadute|latin||accident:French,cadence:French
+n|rompiscatole|latin||rupture:French,abrupt
+n|rompicapo|latin||capital:French,chief:French
+n|coprifuoco|latin||curfew:French,focus
+n|operaio|latin||opera:Italian,operate,opus
+n|scienziato|latin||science:French,conscience:French,conscious
+n|architetto|greek||
+n|commerciante|latin||commerce:French,merchant:French
+n|ballerino|latin||ball:French,ballet:French,ballerina:Italian
+n|farmacista|greek||
+v|parlare|latin||parliament:French,parley:French
+v|trovare|unknown|Nobody knows · perhaps Latin|
+v|lavorare|latin||labour:French,laboratory,elaborate
+v|pensare|latin||
+v|portare|latin||support:French,report:French,portable:French
+v|guardare|germanic||
+v|chiamare|latin||claim:French,exclaim:French,clamour:French
+v|arrivare|latin||arrive:French
+v|aspettare|latin||expect,spectator
+v|lasciare|latin||release:French,lax
+v|cercare|latin||search:French
+v|provare|latin||prove:French,approve:French,probable:French
+v|amare|latin||amateur:French,amorous:French,amiable:French
+v|ricordare|latin||record:French
+v|comprare|latin||
+v|usare|latin||use:French,usual:French,abuse:French
+v|ascoltare|latin||auscultation
+v|mangiare|latin french||
+v|cambiare|celtic|Gaulish|change:French,exchange:French
+v|studiare|latin||study:French,student:French,studio:Italian
+v|tornare|greek||return:French,tour:French,tournament:French
+v|domandare|latin||demand:French
+v|preparare|latin||repair:French,separate,apparatus
+v|pagare|latin||pay:French
+v|iniziare|latin||initial:French,initiative:French,initiate
+v|mostrare|latin||monster:French,demonstrate,muster:French
+v|abitare|latin||habit:French,inhabit:French,habitat
+v|cominciare|latin||commence:French
+v|mandare|latin||command:French,recommend,demand:French
+v|continuare|latin||contain:French
+v|entrare|latin||enter:French,entry:French,entrance:French
+v|spiegare|latin||explicit:French
+v|cantare|latin||chant:French,enchant:French,incantation:French
+v|imparare|latin||
+v|aiutare|latin||aid:French,adjutant
+v|credere|latin||credit:French,credible,creed
+v|ricevere|latin||receive:French,recipe,receipt:French
+v|vendere|latin||vend:French,vendor:French
+v|ripetere|latin||appetite:French,petition:French
+v|temere|latin||timid:French,timorous:French
+v|sentire|latin||sense:French,sentence:French,scent:French
+v|dormire|latin||dormitory,dormant:French,dormer:French
+v|partire|latin||depart:French
+v|seguire|latin||sequence:French,sequel:French,consequence:French
+v|servire|latin||
+v|capire|latin||capture:French,capable:French,capacity:French
+v|finire|latin||final:French,finite,define:French
+v|preferire|latin||transfer:French,refer:French
+v|pulire|latin||polish:French,polite
+v|costruire|latin||construct,structure:French,destroy:French
+v|diventare|latin||
+v|passare|latin||pass:French,passage:French,passenger:French
+v|sperare|latin||despair:French,desperate
+v|presentare|latin||present:French
+v|considerare|unknown|Nobody knows · perhaps Latin|
+v|accettare|latin||accept:French
+v|desiderare|latin||desire:French
+v|incontrare|latin||encounter:French,contrary:French,counter:French
+v|tirare|unknown|Nobody knows · perhaps Germanic|
+v|mancare|latin||
+v|giocare|latin||joke,jocular,juggler:French
+v|accompagnare|latin||accompany:French
+v|guidare|germanic french|Germanic · via Provençal|
+v|immaginare|latin||imagine:French,image:French
+v|indicare|latin||indicate
+v|saltare|latin||assault:French,insult:French,salient
+v|camminare|celtic|Gaulish|
+v|suonare|latin||sound:French,resonate,sonnet:Italian
+v|lavare|latin||lavatory,laundry:French,lotion:French
+v|toccare|latin||touch:French
+v|controllare|french||
+v|utilizzare|latin french||utilize:French
+v|baciare|latin||
+v|viaggiare|latin french|Latin · via Provençal|voyage:French
+v|contare|latin||count:French,account:French,compute:French
+v|dichiarare|latin||declare:French,clear:French,clarify:French
+v|celebrare|latin||celebrity:French
+v|dimostrare|latin||demonstrate
+v|osservare|latin||preserve:French,reserve:French,conserve:French
+v|rappresentare|latin||represent:French
+v|costare|latin||cost:French,constant:French
+v|cucinare|latin||biscuit:French
+v|affermare|latin||affirm:French,confirm:French
+v|salutare|latin||
+v|vivere|latin||survive:French,vivid,vivacious
+v|correre|latin||current:French,course:French,corridor:French
+v|perdere|latin||perdition:French
+v|ridere|latin||ridiculous,ridicule:French,deride:French
+v|cadere|latin||accident:French,occasion:French,cadence:French
+v|godere|latin||joy:French,enjoy:French
+v|battere|latin||battle:French,combat:French,debate:French
+v|offrire|latin||
+v|aprire|latin||aperture,aperitif:French
+v|coprire|latin||cover:French,curfew:French,kerchief:French
+v|soffrire|latin||suffer:French
+v|vestire|latin||vest:French,vestment:French,invest:French
+v|garantire|germanic french||
+v|suggerire|latin||suggest
+v|sostituire|latin||statute:French,institute,constitute
+v|vedere|latin||video,vision:French,view:French
+v|sembrare|latin french||similar:French,resemble:French,semblance:French
+v|prendere|latin||prison:French,comprehend:French,apprehend:French
+v|mettere|latin||message:French,mission
+v|conoscere|latin||recognise:French,cognition,connoisseur:French
+v|chiedere|latin||question:French,request:French,query
+v|restare|latin||rest:French,arrest:French
+v|scusare|latin||excuse:French
+v|trattare|latin||treat:French,treaty:French,tractable
+v|pregare|latin||pray:French,precarious
+v|significare|latin||signify:French,significant
+v|rendere|latin||render:French,rent:French
+v|scrivere|latin||describe:French,script:French,scribe
+v|rispondere|latin||respond:French,responsible:French,spouse:French
+v|esistere|latin||exist:French,existence:French
+v|intendere|latin||intend:French,intention:French,intense:French
+v|funzionare|latin||function:French
+v|leggere|latin||legend:French,lecture,legible
+v|odiare|latin||annoy:French
+v|uccidere|latin||decide:French,homicide:French,pesticide
+v|chiudere|latin||close:French,closet:French,clause:French
+v|vincere|latin||victory:French,invincible:French,convince
+v|creare|latin||create,creature:French,recreation:French
+v|permettere|latin||permission:French,permit
+v|fermare|latin||firm:French,confirm:French
+v|girare|greek||
+v|decidere|latin||decide:French,decision:French
+v|sparare|unknown||
+v|ballare|greek||ball:French,ballet:French,ballad:French
+v|interessare|latin||
+v|sposare|latin||spouse:French,sponsor
+v|evitare|latin||inevitable
+v|sbagliare|unknown||
+v|salvare|latin||save:French,salvation:French,salvage:French
+v|occupare|latin||occupy:French,occupation:French
+v|meritare|latin||merit:French
+v|scappare|latin||escape:French
+v|raggiungere|latin||join:French,junction
+v|ringraziare|latin||grace:French,gratitude:French,gratis
+v|scendere|latin||descend:French,ascend,scan
+v|combattere|latin||combat:French,combatant:French
+v|svegliare|latin||vigil:French,vigilant:French
+v|adorare|latin||adore:French,oracle:French
+v|giurare|latin||jury:French,perjury:French,jurist:French
+v|puntare|latin||point:French,punctual,puncture
+v|piangere|latin||complain:French,plaintive:French
+v|preoccupare|latin||
+v|crescere|latin||increase:French,crescent:French,crescendo:Italian
+v|risolvere|latin||solve,solution:French
+v|riconoscere|latin||recognise:French,reconnoitre:French
+v|aggiungere|latin||join:French,adjunct
+v|gestire|latin||gesture,digest,suggest
+v|proteggere|latin||protect,detect
+v|nascondere|latin||abscond
+v|muovere|latin||move:French,motion:French,emotion:French
+v|dipendere|latin||depend:French,pendulum,pendant:French
+v|riportare|latin||report:French
+v|indossare|latin||endorse:French
+v|partecipare|latin||participate,participle:French
+v|tagliare|latin||tailor:French,detail:French
+v|ammettere|latin||admit:French
+v|alzare|latin||altitude,exalt:French
+v|rubare|germanic||
+v|superare|latin||superior:French,supreme:French
+v|richiedere|latin||request:French,require:French
+v|insegnare|latin||sign:French,signal:French,insignia
+v|discutere|latin||discuss,concussion
+v|organizzare|greek french|Greek · probably via French|
+v|buttare|germanic french||
+v|scherzare|germanic|Lombardic|
+v|comprendere|latin||comprehend:French
+v|promettere|latin||compromise:French
+v|colpire|greek||coup:French
+v|aumentare|latin||augment:French,auction,author:French
+v|confermare|latin||confirm:French,firm:French
+v|apprezzare|latin||appreciate,precious:French,praise:French
+v|assicurare|latin||sure:French,secure,assure:French
+v|rompere|latin||interrupt,erupt,rupture:French
+v|attaccare|germanic|probably Germanic|
+v|votare|latin||vote,vow:French,devote
+v|respirare|latin||spirit:French,inspire:French,respiration
+v|nascere|latin||nature:French,nation:French,native:French
+v|distruggere|latin||destroy:French,destruction:French,structure:French
+v|notare|latin||note:French,notation
+v|rischiare|unknown|Nobody knows · perhaps Arabic or Greek|
+v|guadagnare|germanic|Frankish|
+v|volare|latin||volatile:French,volley:French
+v|migliorare|latin||ameliorate:French
+v|assumere|latin||assume,consume:French
+v|rispettare|latin||respect:French,inspect,spectator
+v|riferire|latin||refer:French,transfer:French
+v|scommettere|latin||commit
+v|agire|latin||agent,agenda,agile:French
+v|procedere|latin||proceed:French,process:French,procession:French
+v|essere|latin||essential,essence:French,future:French
+v|avere|latin||habit:French,able:French,inhabit:French
+v|fare|latin||fact,fashion:French,affair:French
+v|potere|latin||power:French,possible:French,potent
+v|stare|latin||state:French,station:French,stable:French
+v|dire|latin||dictionary,predict,contradict
+v|andare|unknown|Nobody knows · perhaps Latin|
+v|volere|latin||voluntary:French,volunteer:French,benevolent:French
+v|sapere|latin||savour:French
+v|dovere|latin||debt:French,due:French,debit
+v|venire|latin||adventure:French,venue:French,souvenir:French
+v|dare|latin||date:French,data
+v|piacere|latin||please:French,pleasant:French,placid:French
+v|uscire|latin||exit
+v|tenere|latin||tenant:French,tenacious,tenor:French
+v|rimanere|latin||remain:French,permanent:French,mansion:French
+v|parere|latin||appear:French,apparent:French
+v|morire|latin||mortal:French,mortgage:French
+v|ottenere|latin||obtain:French
+v|valere|latin||value:French,valid:French,available:French
+v|scegliere|latin||elect,elegant:French
+v|sostenere|latin||sustain:French
+v|mantenere|latin||maintain:French
+v|salire|latin||salient
+v|apparire|latin||appear:French,apparent:French,apparition:French
+v|proporre|latin||propose:French,proposition:French
+v|produrre|latin||produce,product,production:French
+v|contenere|latin||contain:French,content:French
+v|bere|latin||beverage:French,imbibe:French
+v|porre|latin||position:French,opponent
+v|togliere|latin||
+v|raccogliere|latin||collect:French
+v|ridurre|latin||reduce:French
+v|appartenere|latin||pertinent:French,appertain:French
+v|possedere|latin||possess:French
+v|condurre|latin||conductor:French,duke:French
+v|intervenire|latin||intervene,intervention
+v|imporre|latin||imposition:French,impostor:French
+v|disporre|latin||disposition:French
+v|provenire|latin||provenance:French
+v|convenire|latin||convenient,convent:French,convene:French
+v|accogliere|latin||
+v|sedere|latin||president:French,session:French,residence:French
+v|tradurre|latin||
+v|introdurre|latin||
+v|divenire|latin||
+v|supporre|latin||supposition:French
+v|cogliere|latin||collect:French
+a|grande|latin||grand:French,grandeur:French
+a|piccolo|unknown|Nobody knows · perhaps expressive|
+a|alto|latin||altitude
+a|basso|latin||base:French
+a|lungo|latin||longitude,prolong:French
+a|corto|latin||curt
+a|grosso|latin||gross:French,grocer:French
+a|largo|latin||largesse:French
+a|stretto|latin||strict,strait:French
+a|profondo|latin||profound:French
+a|leggero|latin french||relieve:French,lever:French,levity:French
+a|pesante|latin||pensive:French,poise:French
+a|buono|latin||bonus,bounty:French,bona fide
+a|cattivo|latin||captive
+a|bello|latin||embellish:French,belle:French
+a|brutto|latin||brutal:French,brute:French
+a|vero|latin||very:French,verify:French,verdict:French
+a|giusto|latin||just:French,justice:French,justify:French
+a|sbagliato|unknown||
+a|sicuro|latin||sure:French,secure
+a|certo|latin||certain:French,ascertain:French
+a|nuovo|latin||novel:Italian,novice:French,innovate
+a|vecchio|latin||veteran:French
+a|primo|latin||prince:French,primary,prime:French
+a|ultimo|latin||ultimate,ultimatum
+a|giovane|latin||junior,juvenile
+a|prossimo|latin||approximate,proximity:French
+a|moderno|latin||modern:French
+a|antico|latin||antique:French,antiquity:French
+a|caldo|latin||scald:French,cauldron:French
+a|freddo|latin||frigid
+a|veloce|latin||velocity:French,velocipede:French
+a|lento|latin||
+a|dolce|latin||dulcet:French
+a|amaro|latin||
+a|salato|latin||salad:French,salary:French
+a|duro|latin||during:French,endure:French,durable:French
+a|morbido|latin||morbid
+a|fresco|germanic||
+a|forte|latin||effort:French,fort:French,fortitude
+a|debole|latin||debilitate,debility:French
+a|facile|latin||facility:French,facilitate:French,facile:French
+a|difficile|latin||difficult,difficulty
+a|felice|latin||felicity:French
+a|triste|latin||
+a|stanco|unknown||
+a|contento|latin||content:French
+a|arrabbiato|latin||
+a|calmo|greek||calm:French
+a|nervoso|latin||
+a|preoccupato|latin||
+a|ricco|germanic||
+a|povero|latin||poor:French,poverty:French,pauper
+a|caro|latin||charity:French,caress:French
+a|pieno|latin||plenty:French,replenish:French,plenary
+a|vuoto|latin||void:French,vacuum
+a|aperto|latin||aperture,overt:French
+a|chiuso|latin||close:French,closet:French,clause:French
+a|pulito|latin||polite,polished:French
+a|sporco|latin||
+a|libero|latin||deliver:French,liberty:French,liberal:French
+a|occupato|latin||occupied:French
+a|comodo|latin||accommodate,commodity:French,commode:French
+a|rotto|latin||interrupt,rupture:French,erupt
+a|sano|latin||sane,sanitary:French,sanatorium
+a|malato|latin||malady:French
+a|vivo|latin||vivid,revive:French
+a|morto|latin||mortal:French,mortuary:French
+a|bianco|germanic||
+a|nero|latin||
+a|rosso|latin||russet:French
+a|verde|latin||verdant:French,verdure:French
+a|giallo|latin french||
+a|blu|germanic french||
+a|grigio|germanic||
+a|gentile|latin||gentle:French,genteel:French
+a|simpatico|greek||
+a|intelligente|latin||
+a|interessante|latin||interest:French
+a|divertente|latin||divert:French,diversion
+a|noioso|latin||annoy:French
+a|serio|latin||serious:French
+a|allegro|latin||alacrity
+a|timido|latin||timid:French
+a|onesto|latin||honest:French
+a|generoso|latin||generous:French
+a|francese|named|Named after the Franks|
+a|inglese|named|Named after the Angles|
+a|americano|named|Named after Amerigo Vespucci|
+a|tedesco|germanic||
+a|spagnolo|named|Named after Spain|
+a|cinese|named|Named after the Qin · probably|
+a|russo|named|Named after Rus'|
+a|altro|latin||alter:French,alternative:French
+a|stesso|latin||
+a|solo|latin||solo:Italian,sole:French,solitary:French
+a|migliore|latin||
+a|unico|latin||unique:French
+a|secondo|latin||sequence:French
+a|pronto|latin||prompt:French
+a|possibile|latin||
+a|terzo|latin||tertiary
+a|diverso|latin||diverse:French,divert:French
+a|maggiore|latin||major,mayor:French
+a|bravo|unknown|Nobody knows · perhaps Latin|
+a|umano|latin||human:French,humane:French
+a|perfetto|latin||
+a|ottimo|latin||optimist:French,optimal
+a|pubblico|latin||public:French,publish:French
+a|strano|latin||strange:French,extraneous
+a|semplice|latin||simple:French
+a|chiaro|latin||clear:French
+a|speciale|latin||special:French,species
+a|fantastico|greek||
+a|presente|latin||present:French
+a|necessario|latin||necessary:French
+a|generale|latin||general:French,generic:French
+a|simile|latin||similar:French,simile
+a|ufficiale|latin||office:French,official:French
+a|stupido|latin||stupid:French,stupendous,stupor
+a|intero|latin||entire:French,integral,integer
+a|sociale|latin||social:French,society:French,associate
+a|vicino|latin||vicinity
+a|reale|latin||
+a|precedente|latin||precedent:French,preceding:French
+a|superiore|latin||superior:French
+a|normale|latin||normal
+a|tranquillo|latin||
+a|principale|latin||principal:French,prince:French
+a|nazionale|latin||national:French,native:French
+a|locale|latin||local:French,location
+a|esatto|latin||exact
+a|salvo|latin||safe:French,salvation:French
+a|lontano|latin||
+a|segreto|latin||secret:French
+a|pazzo|unknown||
+a|politico|greek||
+a|fermo|latin||firm:French,confirm:French
+a|attento|latin||attentive:French
+a|privato|latin||private,deprive:French
+a|personale|latin||personal:French
+a|breve|latin||brief:French,abbreviate
+a|comune|latin||common:French,community:French
+a|grave|latin||grave:French,gravity:French
+a|famoso|latin||famous:French,fame:French
+a|continuo|latin||continuous
+a|pericoloso|latin||peril:French
+a|solito|latin||
+a|incredibile|latin||credible
+a|naturale|latin||
+a|mezzo|latin||medium
+a|militare|latin||military:French,militia
+a|vario|latin||various,vary:French
+a|civile|latin||civil:French,civic
+a|economico|greek||
+a|interno|latin||internal
+a|enorme|latin||enormous
+a|peggiore|latin||pejorative:French
+a|diretto|latin||
+a|completo|latin||complete:French
+a|inutile|latin||utility:French
+a|noto|latin||notion,notorious
+a|positivo|latin||positive:French,position:French
+a|meraviglioso|latin||miracle:French,marvel:French
+a|legale|latin||legal:French,legislate
+a|medio|latin||medium,mediate
+a|europeo|named|Named after Europe|
+a|terribile|latin||terrible:French,terror:French
+a|quarto|latin||quarter:French,quart:French
+a|falso|latin||fallacy
+a|ministeriale|latin||
+a|regionale|latin||
+a|capace|latin||capable:French,capacious
+a|singolo|latin||single:French,singular:French
+a|zitto|sound|A sound · probably|
+a|massimo|latin||maximum
+a|centrale|greek||central:French
+a|tecnico|greek||
+a|recente|latin||recent:French
+a|piatto|greek||plate:French,plateau:French
+a|finale|latin||final:French,finish:French
+a|sessuale|latin||sexual
+a|ferito|latin||
+a|doppio|latin||double:French,duplicate
+a|criminale|latin||criminal:French
+a|potente|latin||potential:French,potent
+a|quinto|latin||quintessence:French,quintet:French
+a|preferito|latin||
+a|scientifico|latin||
+a|fortunato|latin||fortunate
+a|uguale|latin||equal,equation
+a|disponibile|latin||dispose:French
+a|particolare|latin||particular:French,particle
+a|storico|greek||
+a|negativo|latin||negative:French,negate
+a|mondiale|latin||
+a|assurdo|latin||absurd:French
+a|pari|latin||pair:French,peer:French,par
+a|minore|latin||minor,minority:French
+a|successivo|latin||succeed:French,successive
+a|originale|latin||original:French,origin:French
+a|minimo|latin||minimum
+a|sesto|latin||
+a|commerciale|latin||commerce:French,mercantile:French
+a|solare|latin||
+a|preciso|latin||precise:French
+a|straordinario|latin||extraordinary
+a|attuale|latin||
+a|splendido|latin||splendid:French,splendour:French
+a|utile|latin||utility:French,utensil:French
+a|puro|latin||pure:French,purify:French
+a|futuro|latin||
+a|ovvio|latin||obvious
+a|elettrico|greek||
+a|femminile|latin||female:French,feminine:French
+a|classico|latin||classic:French
+a|seguente|latin||sequel:French,sequence:French
+a|sufficiente|latin||sufficient:French,suffice:French
+a|ridicolo|latin||ridicule:French
+a|giapponese|named|Named after Japan|
+a|contrario|latin||contrary:French
+a|armato|latin||army:French,armed:French
+a|complicato|latin||complicated
+a|corrente|latin||current:French
+a|orribile|latin||horrible:French,horror:French
+a|specifico|latin||
+a|sincero|latin||sincere:French
+a|fondamentale|latin||fundamental
+a|nucleare|latin||nucleus
+a|violento|latin||violent:French,violate
+a|straniero|latin french||strange:French,stranger:French
+a|nudo|latin||nude
+a|tipico|greek||
+a|pessimo|latin||
+a|federale|latin||federal:French,federation:French
+a|responsabile|latin||responsible:French,respond:French
+a|esterno|latin||external
+a|religioso|latin||religious:French
+a|prezioso|latin||price:French,precious:French
+a|adatto|latin||adapt:French
+a|sacro|latin||sacred:French,sacrifice:French
+a|magnifico|latin||
+a|finanziario|latin french||
+a|ubriaco|latin||inebriated
+a|magico|greek||
+a|convinto|latin||convince,convict
+a|innocente|latin||innocent:French,noxious
+a|raro|latin||rare:French,rarefied:French
+a|totale|latin||total:French
+a|valido|latin||value:French,valid:French
+a|professionale|latin||profession:French
+a|orgoglioso|germanic french|Frankish · via French|
+a|ulteriore|latin||ulterior
+a|popolare|latin||popular:French
+a|assoluto|latin||absolute:French,absolve
+a|illegale|latin||illegal:French
+a|evidente|latin||evident:French,video
+a|probabile|latin||prove:French,probable:French
+a|attivo|latin||act,active:French
+a|relativo|latin||relative:French
+a|colpevole|latin||culprit:French,culpable:French
+a|corretto|latin||
+a|fisico|greek||
+a|mentale|latin||mental:French
+a|adulto|latin||adult,adolescent:French
+a|improvviso|latin||improvise:French
+a|stupendo|latin||stupendous,stupor
+a|pratico|greek||
+a|cristiano|greek||
+a|sportivo|french english||
+a|interessato|latin||
+a|complesso|latin||
+a|curioso|latin||curious:French
+a|rapido|latin||rapid
+a|digitale|latin||
+a|inferiore|latin||inferior,inferno:Italian
+a|notevole|latin||
+a|morale|latin||
+a|finto|latin||fiction:French,feign:French
+a|nobile|latin||noble:French
+a|romantico|french||
+a|domestico|latin||domestic:French
+a|oscuro|latin||obscure:French
+a|sconosciuto|latin||
+a|scolastico|greek||
+a|destro|latin||dexterity:French
+a|chimico|arabic||
+a|familiare|latin||family,familiar:French
+d|sempre|latin||sempiternal:French
+d|mai|latin||
+d|già|latin||
+d|ancora|latin|probably Latin|
+d|spesso|latin||
+d|presto|latin||presto:Italian
+d|tardi|latin||tardy:French
+d|subito|latin||subito:Italian
+d|adesso|latin|probably Latin|
+d|poi|latin||postpone,postscript
+d|dopo|latin||post-
+d|prima|latin||prime:French,primary
+d|ieri|latin||
+d|oggi|latin||
+d|domani|latin||
+d|di-solito|latin||insolent
+d|appena|latin||pain:French
+d|qui|latin||
+d|lì|latin||
+d|sopra|latin||
+d|sotto|latin||sub-
+d|dentro|latin||interior:French,intro-
+d|fuori|latin||foreign:French,forest:French
+d|vicino-avv|latin||
+d|lontano-avv|latin||
+d|davanti|latin||advance:French,ante-
+d|dietro|latin||retro:French,retrograde
+d|giù|latin||
+d|su-avv|latin||
+d|ovunque|latin||ubiquitous
+d|altrove|latin||alter:French,alibi
+d|molto-avv|latin||multi-,multitude:French
+d|poco-avv|latin||paucity:French
+d|troppo-avv|germanic|Frankish|
+d|più|latin||plus,plural:French
+d|meno|latin||minus,minor
+d|tanto-avv|latin||
+d|quasi|latin||quasi-
+d|circa|latin||circa,circle:French
+d|solo-avv|latin||solo:Italian,sole:French
+d|parecchio|latin||pair:French,par
+d|bene|latin||benefit:French,benevolent:French
+d|male|latin||maladroit:French
+d|così|latin||sic
+d|meglio|latin||
+d|peggio|latin||pejorative:French
+d|insieme|latin||simultaneous
+d|piano-avv|latin||piano:Italian
+d|forte-avv|latin||forte:Italian
+d|velocemente|latin||
+d|sì|latin||
+d|no|latin||
+d|non|latin||non-
+d|forse|latin||fortune:French
+d|proprio|latin||proper:French,property:French
+d|certo-avv|latin||certain:French,certify:French
+d|anche|unknown||
+d|magari|greek||
+d|sicuramente|latin||secure
+d|invece|latin||
+d|comunque|latin||
+d|anzi|latin||ante-
+d|allora|latin||
+d|inoltre|latin||
+d|dove|latin||ubiquity
+d|quando|latin||
+d|come|latin||
+d|quanto|latin||quantity:French,quantum
+d|e|latin||et cetera
+d|ma|latin||
+d|o|latin||
+d|però|latin||
+d|né|latin||
+d|quindi|latin||
+d|se|latin||
+d|mentre|latin||
+d|che-cong|latin||
+d|nonostante|latin||obstacle:French
+d|fino|latin||final:French,finish:French,define:French
+d|sia|latin||
+d|ecco|latin|probably Latin|
+d|pure|latin||pure:French
+d|oltre|latin||ultimate,outrage:French
+d|avanti|latin||advance:French,advantage:French,avant-garde:French
+d|veramente|latin||verify:French,verdict:French,very:French
+d|ovviamente|latin||obvious,via
+d|completamente|latin||complete:French,plenty:French,replete:French
+d|semplicemente|latin||simple:French,simplicity:French
+d|direttamente|latin||direct,direction:French
+d|assolutamente|latin||absolute:French,absolve
+d|esattamente|latin||exact,exigent
+d|poiché|latin||
+d|altrimenti|latin||alter:French,alternative:French
+d|particolarmente|latin||particle,particular:French
+d|benissimo|latin||generalissimo:Italian
+d|indietro|latin||retro:French,rear:French
+d|appunto-avv|latin||point:French
+d|attualmente|latin||actual:French
+d|addirittura|latin||
+d|specialmente|latin||special:French,species,specific:French
+d|immediatamente|latin||immediate:French,medium,intermediate
+d|praticamente|greek||
+d|principalmente|latin||principal:French,prince:French,principle:French
+d|chiaramente|latin||clear:French,clarify:French,claret:French
+d|gratis|latin||gratitude:French,gratuity:French
+d|naturalmente|latin||natural:French,nature:French,native:French
+d|mica|latin||
+d|oddio|latin||deity:French,divine:French
+d|perfettamente|latin||perfect:French,perfection:French
+d|estremamente|latin||extreme:French,extremity:French
+d|esclusivamente|latin||exclude,exclusive,close:French
+d|addosso|latin||
+d|successivamente|latin||succeed:French,success
+d|generalmente|latin||general:French,gender:French,generous:French
+d|ufficialmente|latin||office:French,official:French,officer:French
+d|decisamente|latin||decide:French,concise:French,incision:French
+d|talmente|latin||
+d|nuovamente|latin||novel:French,renovate
+d|totalmente|latin||total:French
+d|seriamente|latin||
+d|fortemente|latin||fort:French,fortress:French,effort:French
+d|relativamente|latin||relative:French,relate:French
+d|effettivamente|latin||effect:French,effective:French
+d|stamattina|latin||matins:French
+d|recentemente|latin||
+d|realmente|latin||real:French,reality:French,republic:French
+d|rapidamente|latin||rapid:French
+d|personalmente|latin||person:French,personal:French,personality:French
+d|letteralmente|latin||literal:French,letter:French,literature:French
+d|leggermente|latin french||levity,lever:French,relieve:French
+d|assai|latin||satisfy:French
+d|interamente|latin||entire:French,integer,integrity:French
+d|maggiormente|latin||major,majority:French,mayor:French
+d|solitamente|latin||insolent
+d|inizialmente|latin||initial:French,initiate
+d|evidentemente|latin||evident:French,evidence:French,video
+d|diversamente|latin||diverse:French,divert:French,divorce:French
+d|necessariamente|latin||necessary:French,necessity:French
+d|sinceramente|latin||sincere:French
+d|contemporaneamente|latin||contemporary,temporary,tempo:Italian
+d|profondamente|latin||profound:French,fund:French,foundation:French
+d|stavolta|latin||revolve,volume:French
+d|costantemente|latin||constant:French,stable:French
+d|ulteriormente|latin||ulterior
+d|normalmente|latin||normal,enormous
+d|regolarmente|latin||regular:French,rule:French,regal:French
+d|rispettivamente|latin||respect:French
+d|indipendentemente|latin||depend:French,pendant:French
+d|strettamente|latin||strict,stringent,strait:French
+d|definitivamente|latin||definitive:French,define:French
+d|continuamente|latin||continue:French,continuous:French,contain:French
+d|improvvisamente|latin||improvise:French,provide,proviso
+d|apparentemente|latin||apparent:French,appear:French
+d|sostanzialmente|latin||substance:French,substantial:French
+d|precedentemente|latin||precede:French,precedent:French
+d|liberamente|latin||liberty:French,liberal:French,deliver:French
+d|ampiamente|latin||ample:French,amplify:French
+d|pienamente|latin||plenty:French,replenish:French
+d|prevalentemente|latin||prevail,prevalent,valid:French
+d|innanzitutto|latin||
+d|altamente|latin||altitude,alto:Italian
+d|precisamente|latin||precise:French,concise:French,decide:French
+d|giustamente|latin||just:French,justice:French
+d|eventualmente|latin||event:French
+d|essenzialmente|latin||essence:French,essential
+d|automaticamente|greek||
+d|moltissimo|latin||multiply:French
+d|parzialmente|latin||part:French,partial:French
+d|politicamente|greek||
+d|ugualmente|latin||equal
+d|onestamente|latin||honest:French,honour:French
+d|difficilmente|latin||
+d|comunemente|latin||common:French,community:French,communicate
+d|alquanto|latin||quantity:French
+d|viceversa|latin||vicar:French
+d|unicamente|latin||unique:French,union:French
+d|tecnicamente|greek||
+d|originariamente|latin||origin:French,original:French,orient:French
+d|pubblicamente|latin||public:French,publish:French,republic:French
+d|fortunatamente|latin||fortune:French,fortunate
+d|d-altronde|latin||
+d|fisicamente|greek||
+d|tranquillamente|latin||
+d|legalmente|latin||legal:French,legislate,loyal:French
+d|storicamente|greek||
+d|tipicamente|greek||
+d|puramente|latin||pure:French,purify:French,purge:French
+d|esplicitamente|latin||explicit:French
+d|attentamente|latin||attentive:French,attend:French,tend:French
+d|inevitabilmente|latin||inevitable
+d|potenzialmente|latin||potential:French,potent,possible:French
+d|nettamente|latin||net:French,neat:French
+d|gravemente|latin||grave:French,gravity:French,grief:French
+d|attivamente|latin||active:French
+d|pochissimo|latin||paucity:French
+d|frequentemente|latin||frequent:French,frequency
+d|pressoché|latin||press:French
+d|formalmente|latin||form:French,formal:French,format:French
+d|presumibilmente|latin||presume:French,assume
+d|pesantemente|latin||poise:French,pensive:French
+d|largamente|latin||largesse:French
+d|gradualmente|latin||grade:French,degree:French,graduate
+d|indubbiamente|latin||doubt:French,dubious
+d|sufficientemente|latin||sufficient:French,suffice:French
+d|indirettamente|latin||indirect:French
+d|duramente|latin||endure:French,durable:French,duress:French
+d|fondamentalmente|latin||fundamental,foundation:French,fund:French
+d|complessivamente|latin||complex:French
+d|tradizionalmente|latin||tradition:French,traitor:French
+d|francamente|named|Named after the Franks|
+d|ripetutamente|latin||repeat:French,petition:French,compete:French
+d|espressamente|latin||express:French
+d|brevemente|latin||brief:French,brevity:French,abbreviate
+d|rigorosamente|latin||rigour:French,rigid
+d|propriamente|latin||proper:French,property:French,appropriate
+d|progressivamente|latin||progress,progressive:French,grade:French
+d|volontariamente|latin||voluntary:French,volunteer:French
+d|temporaneamente|latin||temporary,tempo:Italian,temporal:French
+d|possibilmente|latin||possible:French
+d|contrariamente|latin||contrary:French,contrast:French
+d|positivamente|latin||positive:French,position:French
+d|eccetera|latin||etc.
+d|eccessivamente|latin||excess:French,exceed:French
+d|adeguatamente|latin||adequate,equal
+d|radicalmente|latin||radical,radish,eradicate
+d|inutilmente|latin||utility:French,use:French
+d|invano|latin||vanity:French,vanish:French
+d|evviva|latin||vivid,survive:French
+d|minimamente|latin||minimum
+d|malgrado|latin||
+d|puntualmente|latin||punctual,point:French
+d|via-avv|latin||via,voyage:French,convey:French
+d|stanotte|latin||nocturnal
+d|gentilmente|latin||gentle:French,genteel:French
+d|malissimo|latin||malady:French,malice:French
+d|prontamente|latin||prompt:French
+d|disperatamente|latin||desperate,despair:French
+d|sistematicamente|greek||
+d|palesemente|latin||
+d|accuratamente|latin||accurate,cure:French,curious:French
+`;
+  const ORIGINS = (() => {
+    const o = { n: new Map(), v: new Map(), a: new Map(), d: new Map() };
+    for (const line of ORIGINS_TEXT.split('\n')) {
+      if (!line.trim()) continue;
+      const [kind, key, marks = '', label = '', en = ''] = line.split('|');
+      o[kind].set(key, { marks: marks ? marks.split(' ') : [], label,
+                         en: en ? en.split(',').map(x => { const [w, r = ''] = x.split(':'); return [w, r]; }) : [] });
+    }
+    return o;
+  })();
+  function originOf(card) {
+    const kind = card && ORIGIN_KIND[card.subject || subject];
+    return kind && card.noun != null ? ORIGINS[kind].get(String(card.noun)) || null : null;
+  }
+  function originLabel(o) { return o.label || o.marks.map(m => ORIGIN_NAMES[m]).join(' · via '); }
+  function originSealHTML(m) {
+    return `<span class="origin-seal" title="${ORIGIN_NAMES[m]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[m]}</svg></span>`;
+  }
+  // The rule above the note, with the marks and the label on it; then the English relatives, if any
+  function originHTML(card) {
+    const o = originOf(card);
+    if (!o || !o.marks.length) return '';
+    const label = escapeHTML(originLabel(o));
+    const seals = o.marks.map(originSealHTML).join('<span class="origin-via" aria-hidden="true">→</span>');
+    const en = o.en.length ? `<div class="origin-en"><span class="origin-en-lbl">From the same Latin, in English</span><div class="origin-chips">${
+      o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em><span class="origin-tag ${r ? 'via' : 'direct'}">${r ? `via ${escapeHTML(r)}` : 'direct'}</span></span>`).join('')}</div></div>` : '';
+    return `<div class="origin"><span class="origin-line"></span>${seals}<span class="origin-lbl">${label}</span><span class="origin-line"></span></div>${en}`;
+  }
+  // The note with its origin above it: used by every reveal (typed, Gira, I was right)
+  function noteBlockHTML(card) {
+    const origin = originHTML(card);
+    return origin + (card.note ? `<div class="feedback-note${origin ? ' after-origin' : ''}">${card.note}</div>` : '');
+  }
+
   (function validateSubjects() {
     function check(name, items, themes, order) {
       const keys = new Set(items.map(n => n.noun));
@@ -15726,6 +17903,22 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     racconti: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' }
   };
   let subject = null;
+  // The origin data, checked once SUBJECTS exists (the marks themselves are defined with the other data, above)
+  (function validateOrigins() {
+    const problems = [];
+    for (const [kind, map] of Object.entries(ORIGINS)) {
+      const keys = new Set(ORIGIN_SECTIONS[kind].flatMap(s => SUBJECTS[s].items.map(n => String(n.noun))));
+      for (const [key, o] of map) {
+        if (!keys.has(key)) problems.push(`${kind}|${key}: not a word in ${ORIGIN_SECTIONS[kind].join('/')}`);
+        if (!o.marks.length || o.marks.length > 2) problems.push(`${kind}|${key}: needs one or two marks`);
+        if (o.marks.some(m => !ORIGIN_ICONS[m])) problems.push(`${kind}|${key}: unknown mark in ${o.marks.join(' ')}`);
+        if (o.marks[1] === 'latin') problems.push(`${kind}|${key}: Latin is never a route`);
+        if (o.marks.length === 2 && ['unknown', 'sound', 'roundtrip'].includes(o.marks[0])) problems.push(`${kind}|${key}: ${o.marks[0]} stands alone`);
+        if (o.en.length > 3 || o.en.some(([w, r]) => !w || (r && !/^[A-Z][a-zç]+$/.test(r)))) problems.push(`${kind}|${key}: English relatives malformed`);
+      }
+    }
+    if (problems.length) console.warn('[origins]', problems);
+  })();
   let nounData = NOUN_ITEMS;            // the current subject's items (nouns or verbs)
   let THEMES = NOUN_THEMES;
   let FREQUENCY_ORDER = NOUN_FREQUENCY_ORDER;
@@ -19877,7 +22070,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-06T00:19Z';
+  const BUILD = '2026-12-06T00:54Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -20047,7 +22240,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pron = isVerbSubject() && card.pron ? ` <span class="pron">${card.pron}</span>` : '';
     const cue = isAdjSubject() && card.cue && !itToEn ? ` <span class="pron">(${escapeHTML(card.cue)})</span>` : '';
     const meaning = direction === 'listen' ? `<span class="fb-meaning">${escapeHTML(card.english)}</span>` : '';
-    const note = exampleHTML(card) + (card.note ? `<div class="feedback-note">${card.note}</div>` : '');
+    const note = exampleHTML(card) + noteBlockHTML(card);
     fb.className = 'feedback gira';
     fb.innerHTML = `<div class="feedback-body"><strong class="gira-answer">${shown}</strong>${pron}${cue}${speakBtnHTML()}${assocHookHTML()}${meaning}${note}<div class="assoc assoc-foot" id="assoc-foot"></div></div>`;
     renderAssociation(card);
@@ -21153,7 +23346,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
     // Teaching notes now show on every answer, right or wrong, so the history
     // behind a word isn't missed when it keeps being answered correctly
-    const noteHTML = numeriPartsHTML(card) + exampleHTML(card) + (card.note ? `<div class="feedback-note">${card.note}</div>` : '');
+    const noteHTML = numeriPartsHTML(card) + exampleHTML(card) + noteBlockHTML(card);
     const assocHTML = `<div class="assoc assoc-foot" id="assoc-foot"></div>`;   // + Add, at the foot
     const hookHTML = assocHookHTML();   // a saved association, right under the answer
     // In listening mode the meaning is new information, so show it with the answer
@@ -21308,7 +23501,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     scoreEl.textContent = score;
     const fb = document.getElementById('feedback');
     fb.className = 'feedback correct';
-    const noteHTML = numeriPartsHTML(card) + exampleHTML(card) + (card.note ? `<div class="feedback-note">${card.note}</div>` : '');
+    const noteHTML = numeriPartsHTML(card) + exampleHTML(card) + noteBlockHTML(card);
     const pronHTML = isVerbSubject() ? ` <span class="pron">${card.pron}</span>` : '';
     fb.innerHTML = `<div class="feedback-body">✓ Counted as correct — <strong>${card.english}</strong>${pronHTML}${speakBtnHTML()}${assocHookHTML()}${noteHTML}<div class="assoc assoc-foot" id="assoc-foot"></div></div>`;
     renderAssociation(card);
