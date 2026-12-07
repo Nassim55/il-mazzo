@@ -35,10 +35,15 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
      'A spasso is its own round button right after Start, headphones drawn in line, no words; the switch keeps to EN → IT and IT → EN');
   B.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
   const tempoN = B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length");
-  ok(!btn.hidden && btn.getAttribute('aria-label') === `A spasso · ${tempoN} cards: hear them, nothing to type` && /^▶ Start · /.test(start0.textContent), 'with a hand: shown, its name says what it plays; Start still says ▶ Start');
+  ok(tempoN > 10 && !btn.hidden && btn.getAttribute('aria-label') === `A spasso · choose up to 10 of your ${tempoN} cards to hear, nothing to type` && /^▶ Start · /.test(start0.textContent) && /choose up to 10 of your cards/.test(btn.title),
+     'with a hand: shown, its name says what it plays (10 of a bigger hand); Start still says ▶ Start');
+  B.ev("selectedNouns = new Set(['casa', 'pane', 'sole']); deckTopics = null; updateReadout();");
+  ok(btn.getAttribute('aria-label') === 'A spasso · 3 cards: hear them, nothing to type', '…and the whole hand when it\'s 10 or fewer');
+  B.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
   B.ev("window.__heard = 0; const realPH = startPassiveHand; startPassiveHand = () => { window.__heard++; }; window.__realPH = realPH;");
   btn.click();
-  ok(B.ev('window.__heard') === 1 && B.ev('direction') === 'en-it', 'a tap plays the hand out and about at once — no mode to leave on, the direction untouched');
+  ok(B.ev('window.__heard') === 0 && !B.d.getElementById('spasso-pop').hidden && B.ev('direction') === 'en-it', 'a tap opens the choice of cards (tests/spasso-pick) — no mode to leave on, the direction untouched');
+  btn.click();
   B.ev("startPassiveHand = window.__realPH;");
   B.ev("selectedNouns = new Set(); capValue = ''; updateReadout();");
   ok(start0.disabled && btn.hidden, 'with nothing to play, Start waits and A spasso goes');
@@ -82,10 +87,8 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
   const n0 = B.w.__said.length;
   for (let k = 0; k < 6; k++) await finish(B);
   ok(B.w.__said.length === n0 + 6 && B.ev('passive.index') !== at, 'three times each now');
-  B.d.querySelector('#passive-speed [data-slow="1"]').click();
-  await finish(B); await finish(B);
-  const lastIt = [...B.w.__said].reverse().find(u => u.voice.name === 'Alice');
-  ok(lastIt.rate === 0.7 && JSON.parse(B.w.localStorage.getItem('mazzo-passive-v1')).slow === true, 'Lento: the Italian slower');
+  ok(!B.d.getElementById('passive-speed') && !/Lento/.test(B.d.querySelector('.passive-settings').textContent) && B.w.__said.filter(u => u.voice.name === 'Alice').every(u => u.rate === 0.9),
+     'no Lento (Dec 2026): the Italian always at the one speed');
 
   // ---- The pocket lock ----
   const cover = B.d.getElementById('passive-cover'), unlock = B.d.getElementById('passive-unlock');
@@ -126,11 +129,37 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
   ok(view(B) === 'passive', 'Enter does nothing behind the player');
   ok(B.errors.length === 0 && B.warns.length === 0, 'no errors along the way');
 
+  // ---- A small deck: at most 10 cards of the hand, at random (Dec 2026) ----
+  B.d.getElementById('passive-end').click(); await wait(B);
+  B.ev("clearHand(); topicsIn(['tempo']); updateReadout();"); fast(B);
+  const tempo = B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns");
+  const dealt = [];
+  for (let k = 0; k < 4; k++) {
+    B.ev("startPassiveHand()"); await wait(B);
+    dealt.push(B.ev('passive.cards.map(c => c.noun)'));
+    B.d.getElementById('passive-end').click(); await wait(B);
+  }
+  ok(dealt.every(d => d.length === 10 && new Set(d).size === 10 && d.every(k => tempo.includes(k))) && new Set(dealt.map(d => [...d].sort().join())).size > 1,
+     'a hand of more: 10 of its cards, different ones each time');
+  ok(B.ev('handCards().length') === tempoN && view(B) === 'setup', 'Start still deals the whole hand');
+  B.ev("startPassiveHand()"); await wait(B);
+  const firstDeal = B.ev('passive.cards.map(c => c.noun).sort().join()');
+  B.ev('passive.index = passive.cards.length - 1; passive.rep = passive.reps || 5;');
+  for (let k = 0; k < 12 && B.ev('passive.pass') === 1; k++) await finish(B);
+  ok(B.ev('passive.pass') === 2 && B.ev('passive.cards.map(c => c.noun).sort().join()') === firstDeal, 'round again: the same 10, in a new order');
+  B.d.getElementById('passive-end').click(); await wait(B);
+  B.ev("applySubject('adjectives'); clearHand(); topicsIn(['freq1']); applySubject('nouns'); topicsIn(['tempo']); updateReadout();");
+  B.ev("startPassiveHand()"); await wait(B);
+  const mixed = B.ev("passive.cards.map(c => (c.subject || '') + ':' + c.noun)");
+  ok(mixed.length === 10 && mixed.every(k => /^(nouns|adjectives):/.test(k)) && new Set(mixed).size === 10, 'a hand from two sections: 10 cards too, from both at random');
+  B.d.getElementById('passive-end').click(); await wait(B);
+
   // ---- Verbs: the pronoun with the Italian; the English said cleanly ----
-  B = boot({ 'flipcards-subject': 'verbs' }, fakes());
+  B = boot({ 'flipcards-subject': 'verbs', 'mazzo-passive-v1': '{"reps":5,"slow":true}' }, fakes());
   start(B, ['parlare']);
   await wait(B);
   const card = B.ev('passive.cards[0]');
+  ok(last(B).rate === 0.9 && B.ev('passivePrefs.slow') === undefined, 'an old Lento setting on the device is let go');
   ok(last(B).text === B.ev('sayText(passive.cards[0])') && (!card.person || / /.test(last(B).text)), 'verbs: the Italian as the cards say it, with its pronoun');
   for (let k = 0; k < 12 && !(B.ev('passive.cards[passive.index].english') || '').includes('(pl)'); k++) await finish(B);
   const pl = B.ev('passive.cards[passive.index]');
@@ -142,6 +171,13 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
   ok(B.ev("spokenEnglish('to know (facts, how to)')") === 'to know' && B.ev("spokenEnglish('Good morning! What you take (formal)?')") === 'Good morning! What you take?'
      && B.ev("spokenEnglish('Do you like it? (tu) I do!')") === 'Do you like it? I do!' && B.ev("spokenEnglish('the wall (of a room)')") === 'the wall',
      'nothing in brackets is read out: "to know (facts, how to)" is said "to know"');
+  const per = B.ev('passive.cards.length');
+  B.d.getElementById('passive-end').click(); await wait(B);
+  start(B, ['parlare', 'abitare', 'ascoltare', 'arrivare', 'aspettare']);
+  await wait(B);
+  const vc = B.ev('passive.cards.map(c => c.noun)'), byVerb = {};
+  vc.forEach(k => { byVerb[k] = (byVerb[k] || 0) + 1; });
+  ok(per > 1 && vc.length <= 10 && vc.length === per * Math.floor(10 / per) && Object.values(byVerb).every(n => n === per), 'verbs: 10 at most, cut at a whole verb — never half its forms');
 
   // ---- No Italian voice ----
   B = boot({ 'flipcards-subject': 'nouns' }, fakes([VOICES[1]]));

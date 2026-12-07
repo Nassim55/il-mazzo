@@ -94,8 +94,14 @@ d.getElementById('change-btn').click();
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 d.querySelector('.map-row[data-topic="corpo"] .map-add').click();
 ev("chosenVoice = () => ({ name: 'Alice', lang: 'it-IT' });");
-ev("startPassiveHand()");
-ok(d.getElementById('container').dataset.view === 'passive' && ev('[...new Set(passive.cards.map(c => c.subject))].sort().join()') === 'nouns,presente', 'A spasso: the whole hand, nouns and verbs');
+d.getElementById('spasso-btn').click();
+d.querySelector('#spasso-pop [data-sp="none"]').click();
+const spRow = pre => [...d.querySelectorAll('#spasso-pop [data-sp-word]')].find(b => b.dataset.spWord.startsWith(pre)), spHeads = [...d.querySelectorAll('#spasso-pop .sp-sect')].map(h => h.textContent);
+spRow('nouns:').click();
+spRow('presente:').click();
+d.querySelector('#spasso-pop [data-sp="play"]').click();
+ok(spHeads.join() === 'Sostantivi,Presente' && d.getElementById('container').dataset.view === 'passive' && ev('[...new Set(passive.cards.map(c => c.subject))].sort().join()') === 'nouns,presente',
+   'A spasso: the whole hand to choose from, a section at a time — a noun and a verb chosen, both played');
 ev('stopPassive()');
 ok(ev('subject') === 'nouns' && d.getElementById('container').dataset.view === 'setup' && cards().join() === 'presente:freq1,nouns:corpo', '…and back on the nouns page, the hand as it was');
 

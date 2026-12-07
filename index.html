@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ezmtcdn8UC02mjRTywHvECSmdXan/cgYTxwL+i1yLF0=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qIKwxzoPxl/3jML2ZoJZfCXNJKCZduMJg7pXICRYKBs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1805,7 +1805,6 @@
   .passive-set-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faded); }
   .passive-step { width: 34px; height: 34px; background: transparent; border: 1px solid rgba(28, 22, 17, 0.25); border-radius: 50%; font-size: 17px; color: var(--ink); cursor: pointer; }
   .passive-reps-n { min-width: 22px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--ink); }
-  .mode-toggle.passive-speed { margin: 0; }
   .passive-lock-btn { display: block; width: 100%; margin: 26px 0 0; padding: 14px; background: transparent; border: 1px dashed rgba(28, 22, 17, 0.35); border-radius: 3px;
                       font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink-soft); cursor: pointer; }
   .passive-note { margin: 10px 0 0; font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.5; color: var(--ink-faded); text-align: center; }
@@ -3671,6 +3670,29 @@
   .lock-pop .lp-bar b { position: absolute; left: 80%; top: -4px; width: 2px; height: 14px; background: var(--ink); }
   @keyframes lock-pop-in { from { opacity: 0; margin-top: 4px; } }
   @media (prefers-reduced-motion: reduce) { .locked.nudge, .just-opened .lock-bar i, .just-opened .lock-shackle, .lock-pop { animation: none; } }
+  /* A spasso's choice of cards: the lock's pop-out, made to be used (Dec 2026) */
+  .spasso-pop { pointer-events: auto; width: min(330px, calc(100vw - 20px)); max-width: none; gap: 10px; }
+  .spasso-pop .sp-head { color: var(--ink); }
+  .spasso-pop .sp-head .spasso-ico { width: 16px; height: 16px; }
+  .spasso-pop .sp-tools { display: flex; align-items: baseline; gap: 14px; font-size: 12.5px; }
+  .spasso-pop .sp-n { margin-right: auto; font: 11.5px 'JetBrains Mono', monospace; color: var(--ink-soft); }
+  .spasso-pop .sp-link { padding: 0; border: 0; background: none; font: inherit; color: var(--terracotta); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; touch-action: manipulation; }
+  .spasso-pop .sp-list { max-height: min(340px, max(130px, calc(var(--pop-room, 70vh) - 230px))); overflow-y: auto; overscroll-behavior: contain; margin: 0 -16px; padding: 0 16px;
+    border-top: 1px solid var(--cream-deep); border-bottom: 1px solid var(--cream-deep); }
+  .spasso-pop .sp-sect { padding: 10px 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faded); }
+  .spasso-pop .sp-word { display: grid; grid-template-columns: 16px 1fr; column-gap: 10px; align-items: baseline; width: 100%; padding: 7px 0; border: 0; border-bottom: 1px dotted var(--cream-deep);
+    background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; touch-action: manipulation; }
+  .spasso-pop .sp-word:last-child { border-bottom: 0; }
+  .spasso-pop .sp-box { grid-row: 1 / span 2; align-self: center; box-sizing: border-box; width: 16px; height: 16px; border: 1.5px solid var(--ink-faded); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; color: var(--paper); }
+  .spasso-pop .sp-word.on .sp-box { background: var(--olive); border-color: var(--olive); }
+  .spasso-pop .sp-word.on .sp-box::after { content: '✓' / ''; }
+  .spasso-pop .sp-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; line-height: 1.15; }
+  .spasso-pop .sp-en { grid-column: 2; font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
+  .spasso-pop .sp-word[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  @media (hover: hover) { .spasso-pop .sp-word:not([aria-disabled="true"]):hover .sp-it { color: var(--terracotta); } }
+  .spasso-pop .sp-play { flex: none; width: 100%; height: 44px; margin: 0; }
+  .spasso-pop .sp-play:disabled { opacity: 0.45; cursor: default; }
   /* a new word's first look (Dec 2026): a gold tag above the prompt, Salta marked free; a free look's back in gold, stamped ✦ */
   .card-new { align-self: center; margin: 0 0 16px; padding: 3px 11px 3px 9px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: 999px;
     background: color-mix(in srgb, var(--gold) 9%, transparent); font: 500 10.5px/1.5 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase;
@@ -18956,13 +18978,17 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (!pop) { pop = document.createElement('div'); pop.id = 'lock-pop'; pop.className = 'lock-pop'; pop.setAttribute('role', 'status'); document.body.appendChild(pop); }
     pop.innerHTML = lockPopHTML(L);
     pop.hidden = false;
+    popOver(pop, btn);
+    lockPopFor = { btn, how };
+    clearTimeout(lockPopTimer);
+    if (how === 'tap') lockPopTimer = setTimeout(hideLockPop, 3600);
+  }
+  function popOver(pop, btn) {   // a pop-out over its button, centred on it, kept 10px inside the window, its arrow on the button
     const r = btn.getBoundingClientRect(), half = pop.offsetWidth / 2, winW = window.innerWidth || 0;
     pop.style.left = `${Math.round(winW && half ? Math.min(Math.max(r.left + r.width / 2, half + 10), winW - half - 10) : r.left + r.width / 2)}px`;
     pop.style.top = `${Math.round(r.top)}px`;
     pop.style.setProperty('--arrow-x', `${Math.round(r.left + r.width / 2 - (parseFloat(pop.style.left) - half))}px`);
-    lockPopFor = { btn, how };
-    clearTimeout(lockPopTimer);
-    if (how === 'tap') lockPopTimer = setTimeout(hideLockPop, 3600);
+    pop.style.setProperty('--pop-room', `${Math.round(r.top)}px`);   // the height above the button
   }
   function hideLockPop() {
     clearTimeout(lockPopTimer);
@@ -19021,8 +19047,120 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const parts = handSections();
     if (!parts.length) return;
     if (parts.length === 1 && parts[0] === subject) { startPassive(); return; }
-    startPassive(inPlayOrder(shuffleDeck(handCards())));
+    startPassive(inPlayOrder(passiveCut(shuffleDeck(handCards()))));   // at most PASSIVE_MAX, from every section at random
   }
+  // A spasso, chosen (Dec 2026, Nassim: the headphones open a pop-out, like the lock's, to pick the words): #spasso-pop,
+  // fixed on the body over the button. A row per word of the hand (a verb's forms are one word, costing its cards), up to
+  // PASSIVE_MAX cards in all; it opens with the last choice still in the hand, else as many as fit at random. ▶ plays them.
+  let spassoPick = null, spassoPop = null;   // the ids last chosen (this page only); the open pop-out's { words, sel }
+  const ARTICLE_RE = /^(?:il|lo|la|i|gli|le|un|uno|una)\s+|^(?:l|un|dell|all|nell|sull)['’]\s*/i;
+  function spassoWords() {   // the hand's words, a section at a time (in the hand's order), each A to Z (Numeri by value)
+    const groups = new Map(), order = handSections();
+    for (const c of handCards()) {
+      const id = `${c.subject}:${c.noun}`;
+      if (!groups.has(id)) groups.set(id, { id, s: c.subject, cards: [] });
+      groups.get(id).cards.push(c);
+    }
+    const words = [...groups.values()].map(g => {
+      const one = g.cards.length === 1 && g.cards[0], item = (SUBJECTS[g.s].items || []).find(n => n.noun === g.cards[0].noun) || {};
+      return { ...g, label: String(one ? one.italian : (item.display || item.it || item.noun)), en: String(one ? one.english : (item.en || g.cards[0].english || '')) };
+    });
+    const bare = w => w.label.replace(ARTICLE_RE, '').toLowerCase();
+    return words.sort((a, b) => (order.indexOf(a.s) - order.indexOf(b.s))
+      || (a.cards[0].num != null && b.cards[0].num != null ? a.cards[0].num - b.cards[0].num : bare(a).localeCompare(bare(b), 'it')));
+  }
+  const spassoCount = (words, sel) => words.reduce((n, w) => n + (sel.has(w.id) ? w.cards.length : 0), 0);
+  function spassoFill(words, sel, from) {   // add words from `from` while they fit
+    let n = spassoCount(words, sel);
+    from.forEach(w => { if (!sel.has(w.id) && n + w.cards.length <= PASSIVE_MAX) { sel.add(w.id); n += w.cards.length; } });
+    return sel;
+  }
+  function spassoFirstPick(words) {
+    const sel = spassoFill(words, new Set(), spassoPick ? words.filter(w => spassoPick.has(w.id)) : []);
+    return sel.size ? sel : spassoFill(words, sel, shuffle(words));
+  }
+  function spassoPopHTML() {
+    const { words, sel } = spassoPop, n = spassoCount(words, sel), multi = new Set(words.map(w => w.s)).size > 1;
+    let sect = '';
+    const rows = words.map(w => {
+      const on = sel.has(w.id), off = !on && n + w.cards.length > PASSIVE_MAX;
+      const head = multi && w.s !== sect ? `<div class="sp-sect">${escapeHTML(SECTION_SHORT[w.s] || SUBJECTS[w.s].title)}</div>` : '';
+      sect = w.s;
+      return `${head}<button type="button" class="sp-word${on ? ' on' : ''}" data-sp-word="${escapeHTML(w.id)}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''}>`
+        + `<span class="sp-box" aria-hidden="true"></span><span class="sp-it" lang="it">${escapeHTML(w.label)}</span>`
+        + `<span class="sp-en">${escapeHTML(w.en)}${w.cards.length > 1 ? ` · ${w.cards.length} forms` : ''}</span></button>`;
+    }).join('');
+    return `<div class="lp-head sp-head">${SPASSO_ICO}A spasso</div>`
+      + `<p class="lp-sub">Choose up to ${PASSIVE_MAX} cards to hear, each the Italian then the English.</p>`
+      + `<div class="sp-tools"><span class="sp-n" aria-live="polite">${n} of ${PASSIVE_MAX}</span>`
+      + `<button type="button" class="sp-link" data-sp="random">Random</button><button type="button" class="sp-link" data-sp="none">Clear</button></div>`
+      + `<div class="sp-list">${rows}</div>`
+      + `<button type="button" class="submit sp-play" data-sp="play"${n ? '' : ' disabled'}>▶ Play ${n} card${n === 1 ? '' : 's'}</button>`;
+  }
+  function drawSpassoPop(focusSel) {   // focusSel: a word's id or a tool's data-sp
+    const pop = document.getElementById('spasso-pop'), list = pop.querySelector('.sp-list'), top = list ? list.scrollTop : 0;
+    pop.innerHTML = spassoPopHTML();
+    pop.querySelector('.sp-list').scrollTop = top;
+    const f = focusSel && [...pop.querySelectorAll('[data-sp-word], [data-sp]')].find(b => (b.dataset.spWord || b.dataset.sp) === focusSel);
+    if (f) f.focus({ preventScroll: true });   // the button pressed, drawn afresh
+  }
+  function showSpassoPop() {
+    const btn = document.getElementById('spasso-btn');
+    if (!btn || btn.hidden) return;
+    const words = spassoWords();
+    if (!words.length) return;
+    hideLockPop();
+    spassoPop = { words, sel: spassoFirstPick(words) };
+    let pop = document.getElementById('spasso-pop');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'spasso-pop'; pop.className = 'lock-pop spasso-pop';
+      pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'A spasso: choose the cards to hear');
+      pop.addEventListener('click', spassoPopClick);
+      document.body.appendChild(pop);
+    }
+    pop.hidden = false;
+    drawSpassoPop();
+    popOver(pop, btn);
+    btn.setAttribute('aria-expanded', 'true');
+    const play = pop.querySelector('.sp-play');
+    if (play && !play.disabled) play.focus({ preventScroll: true });   // Enter plays the choice at once
+  }
+  function hideSpassoPop(focusBtn) {
+    if (!spassoPop) return;
+    spassoPop = null;
+    const pop = document.getElementById('spasso-pop'), btn = document.getElementById('spasso-btn');
+    if (pop) pop.hidden = true;
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); }
+  }
+  function spassoPopClick(e) {
+    const t = e.target.closest('[data-sp-word], [data-sp]');
+    if (!t || !spassoPop) return;
+    const { words, sel } = spassoPop;
+    if (t.dataset.spWord) {
+      const w = words.find(x => x.id === t.dataset.spWord);
+      if (!w) return;
+      if (sel.has(w.id)) sel.delete(w.id);
+      else if (spassoCount(words, sel) + w.cards.length <= PASSIVE_MAX) sel.add(w.id);
+      else return;   // no room: take one out first
+      spassoPick = new Set(sel);
+      drawSpassoPop(w.id);
+      return;
+    }
+    if (t.dataset.sp === 'play') {
+      const cards = words.filter(w => sel.has(w.id)).flatMap(w => w.cards);
+      spassoPick = new Set(sel);
+      hideSpassoPop();
+      if (cards.length) startPassive(inPlayOrder(shuffleDeck(cards)));
+      return;
+    }
+    spassoPop.sel = t.dataset.sp === 'random' ? spassoFill(words, new Set(), shuffle(words)) : new Set();
+    spassoPick = new Set(spassoPop.sel);
+    drawSpassoPop(t.dataset.sp);
+  }
+  document.addEventListener('click', e => { if (spassoPop && !(e.target.closest && e.target.closest('#spasso-pop, #spasso-btn'))) hideSpassoPop(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && spassoPop) { e.preventDefault(); hideSpassoPop(true); } });
+  window.addEventListener('resize', () => { if (spassoPop) hideSpassoPop(); });
   function clearHand() {   // the whole hand: every section's deck
     for (const s of Object.keys(SUBJECTS)) {
       const st = subjectState[s];
@@ -19324,7 +19462,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       if (mapBox) drawNounMap(mapBox);   // at once, not on the next tick
     }));
     document.getElementById('start-btn').addEventListener('click', () => startHand());
-    document.getElementById('spasso-btn').addEventListener('click', () => startPassiveHand());   // A spasso, its own button (Dec 2026)
+    document.getElementById('spasso-btn').addEventListener('click', () => { if (spassoPop) hideSpassoPop(); else showSpassoPop(); });   // A spasso, its own button: choose the cards (Dec 2026)
     wireLockPop(document.querySelector('#direction-toggle [data-direction="it-en"]'));
     updateReadout();
   }
@@ -20399,6 +20537,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     setupDraws++;
     closeRoundMenu();
     hideLockPop();
+    hideSpassoPop();
     unflip();   // a round left on a card that came Italian → English: the round's own direction back
     flipsOff = false;
     if (footObserver) { footObserver.disconnect(); footWatched = null; }
@@ -20471,7 +20610,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
                 <button type="button" class="submit start-btn" id="start-btn">▶ Start</button>
-                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" data-gloss="a spasso" title="A spasso — out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
+                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" data-gloss="a spasso" aria-haspopup="dialog" aria-expanded="false" title="A spasso — out and about: choose up to ${PASSIVE_MAX} of your cards, each read the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
                 <p class="passive-msg passive-msg-setup" id="passive-msg" aria-live="polite"></p>
               </div>
             </section>
@@ -20735,7 +20874,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const spasso = document.getElementById('spasso-btn');
     if (spasso) {   // beside Start, only with something to hear
       spasso.hidden = h.cards === 0;
-      spasso.setAttribute('aria-label', `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: hear them, nothing to type`);
+      spasso.setAttribute('aria-label', h.cards > PASSIVE_MAX ? `A spasso · choose up to ${PASSIVE_MAX} of your ${h.cards} cards to hear, nothing to type`
+        : `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: hear them, nothing to type`);
     }
     syncDirChip();
     renderTableTabs();
@@ -21675,8 +21815,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // voice this keeps the screen awake, with a pocket lock that ignores taps until you hold
   // to unlock; signed in, it plays recordings instead (see *A spasso, recorded*, below).
   const PASSIVE_KEY = 'mazzo-passive-v1';   // { reps, slow } — this device only
-  const passivePrefs = { reps: 5, slow: false };
+  const passivePrefs = { reps: 5 };
   try { Object.assign(passivePrefs, JSON.parse(localStorage.getItem(PASSIVE_KEY) || '{}')); } catch (e) { /* defaults */ }
+  delete passivePrefs.slow;   // Lento went in Dec 2026 (Nassim): one speed, so a deck's lines are made once
   function savePassivePrefs() {
     try { localStorage.setItem(PASSIVE_KEY, JSON.stringify(passivePrefs)); } catch (e) { /* ignore */ }
   }
@@ -21707,12 +21848,24 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       .replace(/\s+([.,!?;:])/g, '$1')
       .replace(/\s{2,}/g, ' ').trim();
   }
-  // The same cards a round would deal: the selection, the number, at random or most common first
-  function passiveDeck() {
+  // The same cards a round would deal: the selection, the number, at random or most common first.
+  // With max (A spasso), no more than that many, never splitting a verb's forms or a pair.
+  function passiveDeck(max) {
     if (playableKeys().size === 0) return [];
-    const pool = buildDeck(), cap = effectiveDeckSize();
-    if (capMode === 'frequent' && cap < pool.length) return inPlayOrder(shuffleDeck(takeCards([...pool].sort((a, b) => compareFrequency(a.noun, b.noun)), cap)));
-    return inPlayOrder(takeCards(shuffleDeck(pool), cap));
+    const pool = buildDeck(), cap = Math.min(effectiveDeckSize(), max || Infinity), take = max ? passiveCut : takeCards;
+    if (capMode === 'frequent' && cap < pool.length) return inPlayOrder(shuffleDeck(take([...pool].sort((a, b) => compareFrequency(a.noun, b.noun)), cap)));
+    return inPlayOrder(take(shuffleDeck(pool), cap));
+  }
+  // A spasso plays a small deck (Dec 2026, Nassim: it works better that way): at most
+  // PASSIVE_MAX cards of the hand, at random — the first n, cut back to the end of a verb's
+  // forms or a pair rather than through one (unless that would leave nothing)
+  const PASSIVE_MAX = 10;
+  function passiveCut(cards, n = PASSIVE_MAX) {
+    const group = c => conjPerson(c) ? `v|${c.subject || subject}|${c.noun}` : (SUBJECTS[c.subject || subject] || {}).keepPairs ? `p|${pairOf(c)}` : null;
+    const most = Math.min(n, cards.length);
+    let k = most;
+    while (k > 0 && k < cards.length && group(cards[k]) && group(cards[k]) === group(cards[k - 1])) k--;
+    return cards.slice(0, k || most);
   }
 
   // ===== A spasso, recorded (Dec 2026) =====
@@ -21900,7 +22053,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // round after round (each reshuffled) until SPASSO.min, never past SPASSO.max
   async function spassoTrack(p, token) {
     const live = () => passive === p && p.build === token;
-    const reps = passivePrefs.reps, itRate = passivePrefs.slow ? 0.7 : audioPrefs.rate;
+    const reps = passivePrefs.reps, itRate = audioPrefs.rate;
     const plan = [], pass0 = p.pass;
     let deck = p.cards, pass = pass0;
     const addPass = from => { deck.slice(from).forEach((card, k) => plan.push({ card, deck, i: from + k, pass })); };
@@ -22037,7 +22190,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   function startPassive(mixed) {
     const msg = document.getElementById('passive-msg'), rec = speechReady();
     if (!rec && !chosenVoice()) { if (msg) msg.textContent = 'There’s no Italian voice on this device yet — see the note on voices below.'; return; }
-    const cards = Array.isArray(mixed) ? mixed : passiveDeck();
+    const cards = Array.isArray(mixed) ? mixed : passiveDeck(PASSIVE_MAX);
     if (!cards.length) return;
     if (Array.isArray(mixed)) {   // the whole hand: back to this section afterwards, as after a mixed round
       Object.assign(subjectState[subject], { selected: selectedNouns, topics: deckTopics, capValue, capMode, direction });
@@ -22086,7 +22239,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       const u = new window.SpeechSynthesisUtterance(text);
       u.voice = voice;
       u.lang = voice.lang;
-      u.rate = it ? (passivePrefs.slow ? 0.7 : audioPrefs.rate) : 0.95;
+      u.rate = it ? audioPrefs.rate : 0.95;
       u.onstart = () => { began = true; };
       const done = () => { if (passive && run === passive.run) { clearTimeout(passive.watchdog); passiveAdvance(run); } };
       u.onend = done;
@@ -22190,10 +22343,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
             <span class="passive-reps-n" id="passive-reps">${passivePrefs.reps}</span>
             <button type="button" class="passive-step" id="passive-more" aria-label="More repeats">+</button>
           </div>
-          <div class="mode-toggle passive-speed" id="passive-speed" role="group" aria-label="Italian speed">
-            <button type="button" class="mode-option${passivePrefs.slow ? '' : ' active'}" data-slow="0" aria-pressed="${!passivePrefs.slow}">Normale</button>
-            <button type="button" class="mode-option${passivePrefs.slow ? ' active' : ''}" data-slow="1" aria-pressed="${passivePrefs.slow}">Lento</button>
-          </div>
         </div>
         <button type="button" class="passive-lock-btn" id="passive-lock">🔒 Blocca lo schermo</button>
         <p class="passive-note" id="passive-note"></p>
@@ -22215,13 +22364,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     };
     document.getElementById('passive-less').addEventListener('click', () => setReps(passivePrefs.reps - 1));
     document.getElementById('passive-more').addEventListener('click', () => setReps(passivePrefs.reps + 1));
-    document.querySelectorAll('#passive-speed .mode-option').forEach(b => b.addEventListener('click', () => {
-      const was = passivePrefs.slow;
-      passivePrefs.slow = b.dataset.slow === '1';
-      savePassivePrefs();
-      document.querySelectorAll('#passive-speed .mode-option').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
-      if (passive.mode === 'rec' && was !== passivePrefs.slow) spassoBuild();
-    }));
     // The pocket lock: a cover over everything; only a long press on its button lifts it
     const cover = document.getElementById('passive-cover'), unlock = document.getElementById('passive-unlock');
     document.getElementById('passive-lock').addEventListener('click', () => { cover.hidden = false; passiveShow(); });
@@ -23078,7 +23220,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T17:54Z';
+  const BUILD = '2026-12-07T18:01Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

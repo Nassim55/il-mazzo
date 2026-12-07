@@ -171,12 +171,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   await until(B, `passive.track && passive.track.url !== ${JSON.stringify(old)}`);
   ok(B.ev('passive.track.marks.length') === 4 && net.speech.length === asked && B.w.__revoked.includes(old) && audio(B).src === B.ev('passive.track.url') && !audio(B).paused,
      'fewer repeats: the track made again at once from the lines it has, the old one let go, still playing');
-  const before = B.ev('passive.track.url');
-  B.d.querySelector('#passive-speed [data-slow="1"]').click();
-  await until(B, `passive.track && passive.track.url !== ${JSON.stringify(before)}`);
-  ok(net.speech.length === asked + 2 && net.speech.slice(-2).every(s => s.lang === 'it' && s.rate === 0.7), 'Lento: the Italian lines fetched at the slower speed');
-  B.d.querySelector('#passive-speed [data-slow="0"]').click();
-  await until(B, '!passive.preparing');
+  ok(!B.d.getElementById('passive-speed') && net.speech.length && net.speech.every(s => s.rate === (s.lang === 'it' ? 0.9 : 0.95)), 'no Lento: each line at its one speed, so a deck\'s lines are made once');
   ok(await B.ev("speechClip('it', 'x'.repeat(401), 0.9)") === null && B.ev('speechReady()'), 'a line the server won\'t say (too long): left out, the recordings carry on');
   B.ev('SPASSO.waitMs = 5');
   tts.busy = 3;
