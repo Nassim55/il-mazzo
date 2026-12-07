@@ -1,7 +1,8 @@
 // The map fades with time (Nov 25): a known word's square stays fresh for a week after you last get it right, then
 // fades — washed into the paper, its dot in the square's own colour — and is faint (never gone) by three weeks.
 // Learning words don't fade. A row says how many are fading; when a quarter of a topic's known words (at least 5)
-// are, ↻ Ripassa takes the row's button: a round of just those, your deck kept as it was.
+// are, ↻ Ripassa appears beside the row's ＋ Add (Dec 2026: it used to take its place, and the topic couldn't be added):
+// a round of just those, your deck kept as it was.
 const { boot, ok, done } = require('./harness');
 const T = boot({}).ev('today()');
 const tempo = boot({}).ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns");
@@ -32,8 +33,12 @@ ok(!row('persone').querySelector(`.map-cell.fading[title^="${ev(`SUBJECTS.nouns.
 ok(/known — fading: last right 30 days ago/.test(faint.title), `its title says why: “${faint.title}”`);
 
 // ---- the row ----
-ok(fadingN('tempo') === 30 && !row('tempo').querySelector('.map-notes') && !!row('tempo').querySelector('[data-map-ripassa="tempo"]') && !row('tempo').querySelector('[data-map-toggle]')
-   && /Ripassa · 30/.test(row('tempo').querySelector('[data-map-ripassa]').textContent), 'Tempo: 30 fading squares, no note under its name, and ↻ Ripassa · 30 in place of ＋ Add');
+ok(fadingN('tempo') === 30 && !row('tempo').querySelector('.map-notes') && !!row('tempo').querySelector('[data-map-ripassa="tempo"]')
+   && /Ripassa · 30/.test(row('tempo').querySelector('[data-map-ripassa]').textContent), 'Tempo: 30 fading squares, no note under its name, and ↻ Ripassa · 30');
+{ const line = row('tempo').querySelector('.map-line'), rip = line.querySelector('[data-map-ripassa]'), tog = line.querySelector('[data-map-toggle="tempo"]');
+  ok(tog && /＋ Add/.test(tog.textContent) && rip.nextElementSibling === tog && line.lastElementChild === tog,
+     'its ＋ Add stays, just right of Ripassa: the whole topic can still go in your deck');
+  ok(d.querySelector('.map-rows').classList.contains('has-ripassa'), 'the map makes room for the second card on every row (has-ripassa), so the columns stay lined up'); }
 { const rip = row('tempo').querySelector('[data-map-ripassa]'), card = rip.querySelector('.map-card');
   ok(card && card.dataset.n === '30' && card.querySelector('svg') && card.getAttribute('aria-hidden') === 'true' && rip.textContent === 'Ripassa · 30',
      'Ripassa is a gold-edged card: ↻ over its 30, the words Ripassa · 30 for screen readers'); }
@@ -42,6 +47,13 @@ ok(fadingN('persone') === 4 && !row('persone').querySelector('[data-map-ripassa]
 ok(cssVar(row('tempo').querySelector('.map-score'), '--c') !== ev(`mapPctColor({ pct: 100 })`), 'the 100% underline fades with them');
 ok(/fresh → 3 weeks unpractised/.test(d.querySelector('.map-key').textContent) && d.querySelectorAll('.map-key .mk-fade .mk-cell').length === 3 && /fades once you haven't got it right either way round for a week/.test(d.querySelector('.map-how').textContent),
    'the key shows the fade, and How it\'s scored explains it');
+
+// ---- ＋ Add on a fading row ----
+d.querySelector('[data-map-toggle="tempo"]').click();
+ok(tempo.every(k => ev(`selectedNouns.has(${JSON.stringify(k)})`)) && /✓ In deck/.test(row('tempo').querySelector('[data-map-toggle]').textContent) && !!row('tempo').querySelector('[data-map-ripassa="tempo"]'),
+   `＋ Add puts all ${tempo.length} of Tempo in your deck; Ripassa stays beside it`);
+ev('clearHand(); updateReadout()');
+ok(ev('selectedNouns.size') === 0, 'hand emptied again');
 
 // ---- Ripassa ----
 const fadingKeys = tempo.slice(0, 30).sort().join();

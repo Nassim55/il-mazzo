@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-94V6gg/BTpTrligM9XUhkRoqy4AN3WmGnP4On2+RWhs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4Bbjhe/wTN11GxzXnkTkZqnImV8qtGaBQnubTdWMnYk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2039,6 +2039,12 @@
   .map-how[open] { display: block; margin: 8px 0 0; }
   .map-how p { margin: 6px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.55; color: var(--ink-soft); max-width: 760px; }
   .map-line { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding-right: 6px; }   /* the button's column is one width on every row */
+  /* A fading topic keeps its ＋ Add (Dec 2026, Nassim chose A: both cards side by side): ↻ Ripassa sits just left of it.
+     While any topic fades every row has the extra column, so the % and ＋ stay lined up down the map. */
+  .map-rows.has-ripassa .map-line { grid-template-columns: minmax(0, 1fr) 44px 44px; }
+  .map-line > .map-head { grid-column: 1; }
+  .map-line > .map-ripassa { grid-column: 2; }
+  .map-line > [data-map-toggle] { grid-column: -2; }
   /* The row's button is a dock card in small (Dec 2026, Nassim chose C2 of the canvas "Il Mazzo — the map's buttons",
      Pp4vDpgEhaqjfNU5wNiqYJ): the button is the hit area and .map-card the card drawn in it — dashed with ＋ to add, paper
      with a green top and ✓ once in your deck, gold-edged with ↻ to revisit — its count (data-n) at the foot. The glyph and
@@ -3517,7 +3523,9 @@
   .head-sub, .head-key, .head-known { display: none; }
   .container[data-view="setup"] > header { display: block; margin-bottom: 18px; padding-bottom: 0; }
   .container[data-view="setup"][data-map="1"] > header, .container[data-view="setup"]:has(.rc-home) > header { margin-bottom: 0; }
-  .container[data-view="setup"] > header .title-block { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 122px; column-gap: 12px; align-items: end; padding: 0 6px 9px 8px; }
+  .container[data-view="setup"] > header .title-block { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 48px; column-gap: 12px; align-items: end; padding: 0 6px 9px 8px; }
+  /* the last column is the map's button column (its 44px card, the row's gaps, less this grid's gap), so "known" sits over the %; one more card while a topic fades */
+  .container[data-view="setup"]:has(.map-rows.has-ripassa) > header .title-block { grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 100px; }
   .container[data-view="setup"] > header .title { font-size: 24px; line-height: 1.05; vertical-align: middle; }
   .container[data-view="setup"] > header .subtitle { display: none; }
   .container[data-view="setup"] > header .head-name { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
@@ -21155,8 +21163,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
             ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>`}
             ${mapScoreHTML(x)}
           </button>
-          ${x.ripassa ? mapRipassaHTML(x, x.t.label)
-            : `<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.cells.length} of ${escapeHTML(x.t.label)} in your deck`}"><span class="map-card" data-n="${x.cells.length}" aria-hidden="true"></span><span class="vh">${added ? '✓ In deck' : subs ? '＋ Add all' : '＋ Add'}</span></button>`}
+          ${x.ripassa ? mapRipassaHTML(x, x.t.label) : ''}<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.cells.length} of ${escapeHTML(x.t.label)} in your deck`}"><span class="map-card" data-n="${x.cells.length}" aria-hidden="true"></span><span class="vh">${added ? '✓ In deck' : subs ? '＋ Add all' : '＋ Add'}</span></button>
           </div>
           ${isOpen ? `<div class="endings map-inline">${mapDetailHTML(x, false)}</div>` : ''}
         </div>`;
@@ -21165,7 +21172,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const frame = `
       <p class="vh map-dir">La mappa · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</p>
       <div class="map-layout">
-        <div class="map-rows">${cfg.themeGroups   // Possessivi (Nov 2026): Di chi? then Casi speciali, in teaching order — mio before loro
+        <div class="map-rows${topics.some(x => x.ripassa) ? ' has-ripassa' : ''}">${cfg.themeGroups   // Possessivi (Nov 2026): Di chi? then Casi speciali, in teaching order — mio before loro
           ? cfg.themeGroups.map(([g, label, en]) => `<div class="map-group" data-group="${g}" data-label="${escapeHTML(label)}"><span class="map-group-name">${label}</span><span class="map-group-en">${en}</span></div>`
               + inOrder.filter(x => x.t.group === g).map(rowPart).join('')).join('')
           : topics.map(rowPart).join('')}${cfg.pronomi ? `<div class="map-group map-later"><span class="map-group-name">Più avanti</span><span class="map-group-en">later</span></div><p class="map-later-note"><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p>` : ''}</div>
@@ -22529,7 +22536,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T15:58Z';
+  const BUILD = '2026-12-07T16:07Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
