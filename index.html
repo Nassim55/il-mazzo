@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JvnNgM0nG3BXfYeFM5Ahgkj4fiqxrLQ3vlWuY3PdpmQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ezmtcdn8UC02mjRTywHvECSmdXan/cgYTxwL+i1yLF0=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18250,12 +18250,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     'nuova prova': ['a new go', 'Write the story back again from the start, with a fresh score.'],
     'le tue parole': ['your words', 'The words you’ve marked in this story.'],
   };
-  {   // the sections and families, by the names the pill, the heading and the bar show
+  {   // the sections, by the names their heading shows (not the menu: Nassim, no slips there)
     const SECTION_EN = { nouns: 'nouns', adjectives: 'adjectives', presente: 'the present tense', participi: 'past participles',
       avverbi: 'adverbs and conjunctions', numeri: 'numbers', possessives: 'possessives', pronomi: 'pronouns', prepositions: 'prepositions',
       mipiace: 'verbs the other way round', sidice: 'that’s how you say it', phrases: 'phrases', racconti: 'stories' };
-    for (const [s, en] of Object.entries(SECTION_EN)) for (const name of [navLabel(s), SUBJECTS[s].title]) GLOSS[glossKey(name)] = [en, SECTION_DESC[s]];
-    for (const f of FAMILIES) GLOSS[glossKey(f.name)] = GLOSS[glossKey(f.name)] || [f.en];
+    for (const [s, en] of Object.entries(SECTION_EN)) GLOSS[glossKey(SUBJECTS[s].title)] = [en, SECTION_DESC[s]];
   }
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
   function glossMark(el) {
@@ -18360,9 +18359,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const item = key => `<button type="button" class="mode-option${key === subject ? ' active' : ''}" data-subject="${key}" aria-pressed="${key === subject}"${key === subject ? ' aria-current="true"' : ''}>`
       + `<span class="section-name">${key === subject ? '<span class="pill-dot" aria-hidden="true"></span>' : ''}${navLabel(key)}</span><span class="section-desc">${SECTION_DESC[key] || ''}</span></button>`;
     const nameHTML = f.short ? `${f.short}<span class="family-more">${f.name.slice(f.short.length)}</span>` : f.name;
-    if (f.sections.length === 1) return `<div class="family-menu family-solo" data-family-menu="${f.key}"><button type="button" class="family family-go${f === fam ? ' active' : ''}" data-family="${f.key}" data-go="${f.sections[0]}"><span class="family-name"${glossAttr(f.name)}>${nameHTML}</span></button></div>`;
+    if (f.sections.length === 1) return `<div class="family-menu family-solo" data-family-menu="${f.key}"><button type="button" class="family family-go${f === fam ? ' active' : ''}" data-family="${f.key}" data-go="${f.sections[0]}"><span class="family-name">${nameHTML}</span></button></div>`;
     return `<div class="family-menu" data-family-menu="${f.key}">`
-      + `<button type="button" class="family${f === fam ? ' active' : ''}" data-family="${f.key}" aria-haspopup="true" aria-expanded="false" aria-controls="family-list-${f.key}"><span class="family-name"${glossAttr(f.name)}>${nameHTML}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
+      + `<button type="button" class="family${f === fam ? ' active' : ''}" data-family="${f.key}" aria-haspopup="true" aria-expanded="false" aria-controls="family-list-${f.key}"><span class="family-name">${nameHTML}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
       + `<div class="family-list" id="family-list-${f.key}" role="group" aria-label="${f.name}" hidden>`
       + (f.groups ? f.groups.map(g => `<div class="family-group" role="group" aria-label="${g.name}"><span class="family-group-name" aria-hidden="true">${g.name}</span>${g.sections.map(item).join('')}</div>`).join('') : f.sections.map(item).join(''))
       + `</div></div>`;
@@ -20443,7 +20442,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
           <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">italiano, una carta alla volta</div></div>
           <div class="mast-tools">
             <nav class="sections" aria-label="Sections">
-              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name"${glossAttr(navLabel(subject))}>${navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
               <div class="section-bar" id="section-bar" hidden>
                 <div class="family-row" id="subject-toggle" role="group" aria-label="Families">${FAMILIES.map(f => familyMenuHTML(f, fam)).join('')}</div>
                 <button type="button" class="bar-close" id="section-bar-close" aria-label="Close the sections"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -23079,7 +23078,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T17:46Z';
+  const BUILD = '2026-12-07T17:54Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

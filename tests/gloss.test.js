@@ -20,8 +20,7 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   let { d, ev } = B;
   ok(ev(`[glossKey('✓ Corretto'), glossKey('Avanti →'), glossKey('▶ Continua · ¶ 3'), glossKey('+ articolo'), glossKey('L’ultimo mazzo'), glossKey('✎ Scrivi dall’inglese'), glossKey('Si dice così')].join('|')`)
      === "corretto|avanti|continua|articolo|l'ultimo mazzo|scrivi dall'inglese|si dice così", 'glossKey reads a label as its words: lower case, no symbols, up to a · or —');
-  ok(ev(`FAMILIES.flatMap(f => f.sections).every(s => GLOSS[glossKey(navLabel(s))] && GLOSS[glossKey(SUBJECTS[s].title)]) && FAMILIES.every(f => GLOSS[glossKey(f.name)])`),
-     'every section in the menus, and every family, has an entry under the names the page shows');
+  ok(ev(`FAMILIES.flatMap(f => f.sections).every(s => GLOSS[glossKey(SUBJECTS[s].title)])`), 'every section in the menus has an entry under the name its heading shows');
   ok(ev(`glossAttr('Riprendi') === ' data-gloss="riprendi"' && glossAttr('Play it again') === '' && glossAttr('Start') === ''`), 'glossAttr marks only words with an entry');
 
   // ---- The setup page: the labels are marked, and every mark has an entry ----
@@ -29,7 +28,8 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   const missing = () => marks().filter(k => k !== 'auto' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));
   ok(['la tua mano', 'a spasso', 'da fare', 'le regole', 'sostantivi'].every(k => marks().includes(k)), 'the setup page: La tua mano, A spasso, Da fare, Le regole and the section are marked');
   ok(missing().length === 0, `every mark on the setup page has an entry${missing().length ? `: ${missing().join(', ')}` : ''}`);
-  ok(d.querySelector('.pill-name').dataset.gloss === 'sostantivi' && d.getElementById('app-title').dataset.gloss === 'sostantivi', 'the section pill and heading are marked with the section');
+  ok(d.getElementById('app-title').dataset.gloss === 'sostantivi', 'the section heading is marked with the section');
+  ok(!d.querySelector('.sections [data-gloss]'), 'the menu is not: the pill, the families and their sections carry no slip (Nassim)');
   const unexplained = new Set();
   for (const s of ev('FAMILIES.flatMap(f => f.sections)')) {
     ev(`applySubject('${s}'); showSetup();`);
