@@ -1,7 +1,7 @@
 const { boot, ok, done } = require('./harness');
 const { d, ev, setVal, errors, warns } = boot();
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
-const chip = v => d.querySelector(`.verb-chip[data-noun="${v}"] .verb-chip-english`).textContent;
+const chip = v => { ev('fillGrid()'); return d.querySelector(`.verb-chip[data-noun="${v}"] .verb-chip-english`).textContent; };   // the folded grid's tiles are made when it opens
 ok(chip('iniziare') === 'to start (initiate)' && chip('cominciare') === 'to begin (commence)', `chips: "${chip('iniziare')}" / "${chip('cominciare')}"`);
 ev("selectedNouns = new Set(['iniziare', 'cominciare']); updateReadout();");
 d.getElementById('start-btn').click();

@@ -6,12 +6,13 @@ const { boot, ok, done } = require('./harness');
 const rgb = c => (c.match(/\d+/g) || []).map(Number);
 const redness = c => { const [r, g, b] = rgb(c); return r - g; };                  // terracotta: high; olive: negative
 const strength = c => { const [r, g, b] = rgb(c); return Math.abs(251 - r) + Math.abs(246 - g) + Math.abs(234 - b); };   // distance from the paper
-const tile = (d, k) => d.querySelector(`.verb-chip[data-noun="${k}"]`);
+const tiles = d => { d.defaultView.fillGrid(); return d; };   // the folded grid's tiles are made when it opens
+const tile = (d, k) => tiles(d).querySelector(`.verb-chip[data-noun="${k}"]`);
 const shade = (d, k) => tile(d, k).style.getPropertyValue('--shade');
 
 // ---- Nothing practised: plain tiles, no key ----
 let B = boot({ 'flipcards-subject': 'nouns' });
-ok(!B.d.querySelector('.verb-chip.shaded') && !B.d.getElementById('shade-key'), 'nothing practised yet: every tile plain, and no key');
+ok(!tiles(B.d).querySelector('.verb-chip.shaded') && B.d.querySelector('.verb-chip') && !B.d.getElementById('shade-key'), 'nothing practised yet: every tile plain, and no key');
 ok(tile(B.d, 'casa').title === 'Not practised yet (English → Italian)', 'hovering an untried tile says so');
 
 // ---- A record: the colour follows the error rate ----

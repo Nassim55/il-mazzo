@@ -8,6 +8,7 @@ d.querySelector('.theme-chip[data-theme="casa"]').click();
 const n = ev('selectedNouns.size');
 const casaN = ev("NOUN_THEMES.find(t => t.key === 'casa').nouns.length");
 ok(n === casaN && d.getElementById('start-btn').textContent.includes(`${casaN} cards`), 'theme click updates counts and Start');
+ev('fillGrid()');   // the folded grid's tiles are made when it opens
 const chips = d.querySelectorAll('.verb-chip.unselected');
 fire(chips[0], 'mousedown'); fire(chips[1], 'mouseover'); fire(chips[2], 'mouseover'); fire(d, 'mouseup');
 ok(ev('selectedNouns.size') === n + 3, 'click-and-drag selects chips');
@@ -65,7 +66,7 @@ d.getElementById('answer').value = 'i soldi'; d.getElementById('submit').click()
 ok(d.getElementById('feedback').className.includes('correct') && /solidus/.test(d.querySelector('.feedback-note')?.textContent || ''), 'plural card "i soldi" with its note');
 // --- hand-pick with nothing selected ---
 d.getElementById('change-btn').click(); ev("selectedNouns.clear(); deckTopics = []; updateReadout();");
-ev("openFocusModal('setup')");
+ev('fillGrid()'); ev("openFocusModal('setup')");
 ok(d.getElementById('focus-total').textContent === '1526', 'Hand-pick with nothing selected lists all 1526');
 d.getElementById('focus-top-input').value = '100'; d.getElementById('focus-top-btn').click(); d.getElementById('focus-apply').click();
 ok(d.querySelectorAll('.verb-chip:not(.unselected)').length === 100, 'Hand-pick Top 100 lights up 100 chips');

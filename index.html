@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EL+W3gdBHFiHlQjc8oNNS4woQjZg5FHmYT+Eu0e89eQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JJcoL6ZHiqgU8t7H+leab7mp/Jm4Shv4C/4H7xv6Tlk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6598,6 +6598,24 @@
   function gridItems() {
     if (SUBJECTS[subject].chipOrder !== 'frequency') return nounData;
     return nounData.slice().sort((a, b) => rankOf(a.noun) - rankOf(b.noun));
+  }
+  function gridChipsHTML() {   // a tile per word, lit when it's in your deck
+    const isVerbs = isVerbSubject();
+    return gridItems().map(n => { const sh = chipShadeAttrs(n.noun); return `
+          <button type="button" class="verb-chip${selectedNouns.has(n.noun) ? '' : ' unselected'}${sh.cls}" data-noun="${n.noun}"${sh.attrs}>
+            <div class="verb-chip-mark">●</div>
+            <div class="verb-chip-italian">${n.display || n.noun}</div>
+            <div class="verb-chip-english">${isVerbs ? n.en.split(' / ').map(m => `<span class="meaning">${m}</span>`).join('&nbsp;/ ') : n.en}</div>
+          </button>
+        `; }).join('');
+  }
+  // A map section's grid (Every noun, one by one) is folded away and hidden: its tiles are made when the fold opens,
+  // not on every redraw of the page — two-thirds of the nouns page's elements, Dec 2026. The fold's toggle calls this.
+  function fillGrid() {
+    const grid = document.getElementById('verb-grid');
+    if (!grid || !grid.dataset.lazy) return;
+    delete grid.dataset.lazy;
+    grid.innerHTML = gridChipsHTML();
   }
   function compareFrequency(a, b) { return (rankOf(a) - rankOf(b)) || a.localeCompare(b); }
 
@@ -20258,15 +20276,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         <div class="theme-eyebrow">↳ Or pick individual ${cfg.itemWords} — tap, or click and drag${cfg.chipOrder === 'frequency' ? ' · most common first' : ''}</div>
         ${shadeKeyHTML()}
       </div>
-      <div class="verb-grid" id="verb-grid">
-        ${gridItems().map(n => { const sh = chipShadeAttrs(n.noun); return `
-          <button type="button" class="verb-chip${selectedNouns.has(n.noun) ? '' : ' unselected'}${sh.cls}" data-noun="${n.noun}"${sh.attrs}>
-            <div class="verb-chip-mark">●</div>
-            <div class="verb-chip-italian">${n.display || n.noun}</div>
-            <div class="verb-chip-english">${isVerbs ? n.en.split(' / ').map(m => `<span class="meaning">${m}</span>`).join('&nbsp;/ ') : n.en}</div>
-          </button>
-        `; }).join('')}
-      </div>${cfg.map ? '</details>' : ''}
+      <div class="verb-grid" id="verb-grid"${cfg.map ? ' data-lazy="1"' : ''}>${cfg.map ? '' : gridChipsHTML()}</div>${cfg.map ? '</details>' : ''}
       </div>
       ${cfg.panel && !cfg.map ? '<div class="setup-side">' : ''}
       ${cfg.panel && !cfg.map ? `<aside class="endings weak-panel" id="weak-panel" aria-label="Your weakest ${cfg.itemWords}"></aside></div>` : ''}
@@ -20347,6 +20357,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     }
 
     if (cfg.conjPopout) wireConjPop(grid);
+    document.getElementById('grid-fold')?.addEventListener('toggle', e => { if (e.target.open) fillGrid(); });
 
     grid.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return; // ignore right/middle clicks
@@ -22455,7 +22466,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T13:42Z';
+  const BUILD = '2026-12-07T14:45Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

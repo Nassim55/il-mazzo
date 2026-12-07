@@ -11,6 +11,7 @@ ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent ===
 d.getElementById('rules-btn').click();
 ok(!!d.querySelector('#chart-overlay .irregular-panel') && d.querySelector('#chart-overlay .irregular-panel .endings-title').textContent === 'Gli irregolari' && [...d.querySelectorAll('#chart-overlay .endings-title')].some(h => h.textContent === 'Le desinenze'), 'Le regole opens the irregular reference panel beside Le desinenze');
 d.getElementById('chart-close').click();
+ev('fillGrid()');   // the folded grid's tiles are made when it opens
 ok(!!d.getElementById('mode-toggle') && !!d.getElementById('direction-toggle') && d.querySelectorAll('.verb-chip').length === 250 && ev('IRREG_ITEMS.every(n => document.querySelector(`.verb-chip[data-noun="${n.noun}"]`))'), 'mode & direction toggles, 250 verb chips with all 50 irregular ones');
 ok(ev('selectedNouns.size') === 0, 'Presente starts with an empty selection');
 const chips = [...d.querySelectorAll('.theme-chip')].map(c => c.textContent.replace(/\s+/g, ' ').trim());

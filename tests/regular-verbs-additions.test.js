@@ -3,6 +3,7 @@ const NEW = require('./fixtures/added-regular-verbs.json');
 const { d, ev, errors, warns } = boot();
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
+ev('fillGrid()');   // the folded grid's tiles are made when it opens
 ok(d.querySelectorAll('.verb-chip').length === 250 && NEW.every(v => d.querySelector(`.verb-chip[data-noun="${v}"]`)), 'Presente: 250 verb chips (200 regular, 50 irregular), all 50 of the Oct batch present');
 ok(ev('VERB_FREQUENCY_ORDER.length') === 200 && new Set(ev('VERB_FREQUENCY_ORDER')).size === 200 && ev('VERB_FREQUENCY_ORDER[0]') === 'vedere', 'ranking: 200 distinct verbs, vedere first');
 const topics = ['comunicare', 'movimento', 'quotidiano', 'mente', 'inizio', 'persone'];

@@ -4,7 +4,7 @@
 const { boot, ok, done } = require('./harness');
 
 const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
-const chip = (B, k) => B.d.querySelector(`.verb-chip[data-noun="${k}"]`);
+const chip = (B, k) => { B.ev('fillGrid()'); return B.d.querySelector(`.verb-chip[data-noun="${k}"]`); };   // the folded grid's tiles are made when it opens
 const pop = B => B.d.getElementById('conj-pop');
 const shown = B => !!pop(B) && !pop(B).hidden;
 const over = (B, k) => chip(B, k).dispatchEvent(new B.w.MouseEvent('mouseover', { bubbles: true }));
