@@ -1,10 +1,10 @@
-// Both ways (Dec 2026, Nassim chose B of the canvas "Il Mazzo — Italian to English, earned", with the laurel):
+// Both ways (Dec 2026, Nassim chose B of the canvas "Il Mazzo — Italian to English, earned"):
 // A topic's % is English → Italian only. Italian → English is a choice on the hand's switch — never the default, never
 // dealt by itself (Nassim, Dec 6: "always just an option, not the default and never forced"); chosen, it plays the words
 // of topics 80% known English → Italian that way, and the rest stay English → Italian. Those answers keep a word fresh
 // (fading reads the last right answer either way) but never count for the %. A topic with every word known and none
 // fading — known both ways, English → Italian and Italian → English (Dec 7, Nassim: 100% English → Italian alone isn't
-// it) — wears a laurel round its 100: completo, per ora. Numeri and Pronomi keep their switch (their directions are modes).
+// it) — wears a postmark in place of its %, dated the day it lasts till (Dec 7: il timbro, in place of the laurel): completo, per ora. Numeri and Pronomi keep their switch (their directions are modes).
 const { boot, ok, done } = require('./harness');
 const T = boot({}).ev('today()');
 const Z = boot({});
@@ -33,16 +33,24 @@ ok(!!d.querySelector('#direction-toggle [data-direction="it-en"]') && /80%/.test
    'IT → EN is there to choose, its title saying it plays the topics at 80%');
 
 // ---- the map ----
-ok(row('tempo').classList.contains('done') && !!row('tempo').querySelector('.map-score.map-done .laurel') && row('tempo').querySelector('.map-score.map-done b').textContent === '100'
-   && row('tempo').querySelector('.map-done-note').textContent === 'completo · per ora', 'Tempo, all known and fresh: the laurel round 100, “completo · per ora”');
+const till = ev(`(() => { const c = SUBJECTS.nouns; return mapTopic(c.themes.find(t => t.key === 'tempo'), new Map(c.items.map(n => [n.noun, n]))).freshTill; })()`);
+const tillDay = new Date(till * 86400000), MONTHS = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+const stamp = row('tempo').querySelector('.map-score.map-done svg.stamp');
+ok(row('tempo').classList.contains('done') && !!stamp && !row('tempo').querySelector('.map-score.map-done b')
+   && row('tempo').querySelector('.map-done-note').textContent === 'completo · per ora', 'Tempo, all known and fresh: the postmark in place of the %, “completo · per ora”');
+ok([...stamp.querySelectorAll('.stamp-ring text')].map(t => t.textContent).join('') === 'COMPLETO·PERORA·' && stamp.getAttribute('aria-hidden') === 'true',
+   'its ring says COMPLETO · PER ORA, hidden from screen readers (the title and the row\'s label say it)');
+ok(stamp.querySelector('.stamp-day').textContent === String(tillDay.getUTCDate()) && stamp.querySelector('.stamp-mon').textContent === MONTHS[tillDay.getUTCMonth()],
+   `dated the day it lasts till: ${stamp.querySelector('.stamp-day').textContent} ${stamp.querySelector('.stamp-mon').textContent}`);
+ok(!!row('tempo').querySelector('.map-score.map-done .stamp-waves') && !d.querySelector('.laurel'), 'with its cancel waves; no laurel anywhere');
 ok(/Completo, per ora: all \d+ known both ways, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
 ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways'), 'Persone: three to go, and nothing about it under its name (Dec 2026: the panel says it)');
-ok(/⇄ IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-laurel .laurel') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
-   'the key names IT → EN at 80% and the laurel');
-ok(/the laurel: completo, per ora — every word known both ways, English → Italian and Italian → English, and none fading/.test(d.querySelector('.map-how').textContent), 'How it\'s scored: the laurel needs both ways');
+ok(/⇄ IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-stamp .stamp') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
+   'the key names IT → EN at 80% and the postmark');
+ok(/the postmark: completo, per ora — every word known both ways, English → Italian and Italian → English, and none fading/.test(d.querySelector('.map-how').textContent), 'How it\'s scored: the postmark needs both ways');
 ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ Italian → English: a topic opens once 80%/.test(d.querySelector('.map-how').textContent) && /Choose IT → EN on your hand's switch/.test(d.querySelector('.map-how').textContent),
    'How it\'s scored explains both');
-// the columns: one width for the score and one for the button on every row, so a % and the laurel line up
+// the columns: one width for the score and one for the button on every row, so a % and the postmark line up
 const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
 ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 52px;/.test(css) && /\.map-line \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 44px;/.test(css)
    && /\.map-score \{ justify-self: center;/.test(css) && /\.map-add \{ position: relative; width: 100%;/.test(css), 'the score and the button sit in fixed-width columns, the score centred (the button a small card since Dec 2026: 44px)');
@@ -50,7 +58,7 @@ ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 5
 // ---- the panel ----
 row('tempo').querySelector('.map-head').click();
 let panel = d.getElementById('map-panel');
-ok(!!panel.querySelector('.map-ways-box.done .laurel') && /Completo, per ora/.test(panel.textContent) && /stays so till about/.test(panel.textContent), 'Tempo\'s panel: completo, and till when');
+ok(!!panel.querySelector('.map-ways-box.done .stamp') && /Completo, per ora/.test(panel.textContent) && /stays so till about/.test(panel.textContent), 'Tempo\'s panel: completo, and till when');
 ok(/All \d+ known both ways, none fading/.test(panel.textContent), 'it says known both ways');
 ok(/▶ Practise the \d+ you know/.test(panel.textContent) && ![...panel.querySelectorAll('button')].some(b => /both ways/.test(b.textContent)), 'its known words, no “both ways” button: the switch decides');
 ok(!panel.querySelector('.map-ways-box.open'), 'completo says nothing else (the open box is for a topic not yet completo)');
@@ -58,25 +66,29 @@ row('persone').querySelector('.map-head').click();
 panel = d.getElementById('map-panel');
 ok(/⇄ Italian → English at 80% — 3 more/.test(panel.textContent) && /Till then its words stay English → Italian/.test(panel.textContent), 'Persone\'s panel: three more to go');
 
-// ---- 100% English → Italian, one word short Italian → English: no laurel ----
+// ---- 100% English → Italian, one word short Italian → English: no postmark ----
 {
   const shortBack = { ...back }, shortSt = { ...backSt }; delete shortBack[tempo[0]]; delete shortSt[tempo[0]];
   const S = boot(store({ 'sostantivi-stats-iten-v1': JSON.stringify(shortSt), 'sostantivi-stats-iten-v1:srs': JSON.stringify(shortBack) }), real);
   const r = S.d.querySelector('.map-row[data-topic="tempo"]');
-  ok(!r.classList.contains('done') && !r.querySelector('.map-done, .laurel, .map-done-note') && r.querySelector('.map-score').textContent === '100%',
-     'every word known English → Italian, one not yet Italian → English: a plain 100%, no laurel');
+  ok(!r.classList.contains('done') && !r.querySelector('.map-done, .stamp, .map-done-note') && r.querySelector('.map-score').textContent === '100%',
+     'every word known English → Italian, one not yet Italian → English: a plain 100%, no postmark');
   ok(new RegExp(`· ${tempo.length - 1} Italian → English`).test(r.querySelector('.map-score').title), `the %'s title counts Italian → English: “${r.querySelector('.map-score').title}”`);
-  ok(!S.d.querySelector('.hand-card.hand-done'), 'and no gold on the hand');
+  S.ev(`selectedNouns = new Set(${JSON.stringify(tempo)}); deckTopics = null; updateReadout();`);
+  ok(!!S.d.querySelector('.hand-card[data-topic="tempo"]') && !S.d.querySelector('.hand-card.hand-done, .hand-stamp'), 'and no gold or postmark on its hand card');
   r.querySelector('.map-head').click();
   const pn = S.d.getElementById('map-panel');
   ok(!pn.querySelector('.map-ways-box.done') && !!pn.querySelector('.map-ways-box.open')
-     && new RegExp(`The laurel: all ${tempo.length} known both ways\\. Italian → English: ${tempo.length - 1} of ${tempo.length} known`).test(pn.textContent),
-     'its panel: Italian → English open, and how far to the laurel');
+     && new RegExp(`Completo: all ${tempo.length} known both ways\\. Italian → English: ${tempo.length - 1} of ${tempo.length} known`).test(pn.textContent),
+     'its panel: Italian → English open, and how far to completo');
   ok(S.errors.length === 0, 'no errors');
 }
 
 // ---- English → Italian, the default: nothing turned round ----
 ev(`selectedNouns = new Set(${JSON.stringify([...tempo, ...persone])}); deckTopics = null; updateReadout();`);
+const tempoCard = d.querySelector('.hand-card[data-topic="tempo"]');
+ok(tempoCard.classList.contains('hand-done') && !!tempoCard.querySelector('svg.stamp.hand-stamp .stamp-day') && tempoCard.querySelector('.stamp-day').textContent === String(tillDay.getUTCDate()),
+   'Tempo\'s hand card wears the postmark on its corner, the same date');
 ok(d.getElementById('hand-ways').hidden, 'English → Italian: the dock says nothing about the other way');
 d.getElementById('start-btn').click();
 ok(ev('deck.length') > 0 && ev('deck.every(c => cardDir(c) === "en-it")'), 'a round English → Italian: every card that way, Tempo\'s included');

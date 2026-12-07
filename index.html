@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-w4rNk9HeVa+D8ACvSGQL++1mu8Vkqbv6HWBhKZP5+3s=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2rRBBOqdSVO9eVwZY1oB+KpS7WPXbMS/qVCh9oTOKEA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1903,16 +1903,23 @@
   .map-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 19px; color: var(--ink); }
   .map-en { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
   .map-indeck { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--gold); }
-  /* Both ways and completo (Dec 2026): a line under the name; the laurel in the score's own column */
+  /* Both ways and completo (Dec 2026): a line under the name; the postmark (il timbro) in the score's own column */
   .map-notes { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
   .map-done-note, .map-row.done .map-it { color: #7a5a20; }
   .map-score.map-done { position: relative; width: 50px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; }
-  .map-score.map-done .laurel { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .map-score.map-done b { position: relative; font-weight: 500; color: #7a5a20; }
+  .stamp { display: block; color: #7a5a20; overflow: visible; }
+  .stamp text { font-family: 'JetBrains Mono', monospace; text-anchor: middle; fill: currentColor; }
+  .stamp .stamp-ring { font-size: 6px; dominant-baseline: central; }
+  .stamp .stamp-day { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 12px; }
+  .stamp .stamp-mon { font-size: 5px; letter-spacing: 0.8px; }
+  .stamp-ink { fill: none; stroke: currentColor; stroke-opacity: 0.85; }
+  .map-score.map-done .stamp { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; transform: rotate(-12deg); }
+  .map-score.map-done .stamp-waves { position: absolute; right: 38px; top: 50%; width: 38px; height: 20px; margin-top: -10px; color: #7a5a20; opacity: 0.45; pointer-events: none; }
   .map-ways-box { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 6px; }
   .map-ways-box.open { border-color: rgba(90, 107, 58, 0.35); background: rgba(90, 107, 58, 0.07); }
   .map-ways-box.done { display: flex; align-items: center; gap: 14px; border-color: rgba(176, 133, 64, 0.45); background: rgba(176, 133, 64, 0.08); }
-  .map-ways-box.done .map-score { flex: none; width: 58px; height: 40px; }
+  .map-ways-box.done .map-score { flex: none; width: 58px; height: 48px; }
+  .map-ways-box.done .map-score .stamp { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
   .mwb-head { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
   .map-ways-box.open .mwb-head { color: #4f6233; }
   .map-ways-box.done .mwb-head { color: #7a5a20; }
@@ -1990,7 +1997,7 @@
 
   .map-cell.known { position: relative; }   /* known: counted in the topic's % */
   .map-cell.known::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--dot, rgba(250, 246, 236, 0.9)); }   /* fading: the dot takes the square's colour */
-  .map-score { justify-self: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-faded); }   /* centred in a fixed column: a % and the laurel line up */
+  .map-score { justify-self: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-faded); }   /* centred in a fixed column: a % and the postmark line up */
   .map-score[style] { color: var(--ink); border-bottom: 2px solid var(--c); padding-bottom: 1px; }
   .map-panel { display: none; }
   .map-panel, .map-inline { padding-bottom: 12px; }
@@ -2038,8 +2045,8 @@
   .mk-cell.mk-known::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--dot, rgba(250, 246, 236, 0.9)); }
   .mk-fade { display: inline-flex; gap: 2px; }
   .map-key .mk-ways { color: #4f6233; }
-  .mk-laurel { display: inline-block; width: 21px; height: 14px; }
-  .mk-laurel .laurel { display: block; width: 100%; height: 100%; }
+  .mk-stamp { display: inline-block; width: 18px; height: 18px; vertical-align: -5px; margin-right: 1px; }
+  .mk-stamp .stamp { width: 100%; height: 100%; transform: rotate(-12deg); }
   .map-how { display: inline-block; margin-left: 12px; }
   .map-how > summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-faded); text-decoration: underline; text-decoration-color: rgba(28, 22, 17, 0.25); text-underline-offset: 3px; }
   .map-how[open] { display: block; margin: 8px 0 0; }
@@ -2410,8 +2417,9 @@
   .hand-known { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ink-soft); }
   .hand-bar { display: block; height: 5px; margin-bottom: 5px; border-radius: 3px; background: rgba(28, 22, 17, 0.09); overflow: hidden; }
   .hand-bar i { display: block; height: 100%; background: var(--olive); }
-  .hand-done .hand-bar i { background: var(--gold); }   /* completo, per ora */
+  .hand-done .hand-bar i { background: var(--gold); }   /* completo, per ora: and the postmark on the card's corner */
   .hand-done .hand-known { color: #7a5a20; }
+  .hand-stamp { position: absolute; left: -14px; bottom: 24px; width: 48px; height: 48px; transform: rotate(-14deg); pointer-events: none; }   /* the left edge: the next card in the fan lies over the right */
   .hand-slot { z-index: 0 !important; margin-left: 30px !important;   /* past the last card's tilt (about 21px), then a gap */ align-items: center; justify-content: center; gap: 10px; text-align: center; background: transparent; box-shadow: none; border: 1.5px dashed rgba(28, 22, 17, 0.28);
                color: var(--ink-soft); font-size: 12.5px; line-height: 1.35; padding: 16px; }
   .hand-plus { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.28); font-size: 15px; }
@@ -3223,6 +3231,7 @@
   .container[data-view="setup"] #table .hand { flex-wrap: nowrap; align-items: center; gap: 24px; min-height: 108px; margin: 0; padding: 0 24px 0 30px; background: transparent; box-shadow: none; }
   .container[data-view="setup"] #table .hand-fan { flex: 1 1 auto; min-width: 0; min-height: 0; align-self: flex-start; justify-content: flex-start; align-items: flex-end; margin-top: -44px; padding: 0 6px 0 8px; }
   .container[data-view="setup"] #table .hand-card { width: 96px; height: 132px; margin: 0 calc(var(--ov, 18px) * -0.35); padding: 8px 8px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.16), 0 8px 18px rgba(28, 22, 17, 0.16); }
+  .container[data-view="setup"] #table .hand-stamp { left: -13px; bottom: 30px; width: 40px; height: 40px; }
   .container[data-view="setup"] #table .hand-fan > .hand-slot:not(:first-child) { display: none; }   /* + Add only stands in for an empty hand: the map is where topics come from */
   .container[data-view="setup"] #table .hand-slot { width: 112px; margin-left: 0 !important; gap: 6px; padding: 10px; font-size: 11px; box-shadow: none; background: #fffaf0; }
   #table .hand-plus { width: 26px; height: 26px; }
@@ -3272,6 +3281,7 @@
     .container[data-view="setup"] #table .hand { min-height: 96px; gap: 12px; padding: 0 12px 0 16px; }
     .container[data-view="setup"] #table .hand-fan { margin-top: -30px; padding: 0 4px 0 2px; overflow: visible; }
     .container[data-view="setup"] #table .hand-card { width: 66px; height: 90px; padding: 5px 5px 6px; border-radius: 6px; margin: 0 calc(var(--ov, 18px) * -0.5); }
+    .container[data-view="setup"] #table .hand-stamp { left: -4px; bottom: 16px; width: 30px; height: 30px; }
     .container[data-view="setup"] #table .hand-slot { width: 92px; padding: 6px; font-size: 10px; line-height: 1.3; }
     #table .hand-plus { width: 20px; height: 20px; font-size: 12px; }
     #table .hand-name { font-size: 14px; } #table .hand-name.long { font-size: 12.5px; } #table .hand-name.longer { font-size: 11px; } #table .hand-loose .hand-name { font-size: 12.5px; }
@@ -18491,7 +18501,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       const covered = new Set(inHand.flatMap(th => th.nouns));
       const loose = nounData.filter(n => selectedNouns.has(n.noun) && !covered.has(n.noun)).length;
       const byKey = new Map(scfg.items.map(n => [n.noun, n])), srs = loadSrs(s, mapDir(s)), st = readStats(s, mapDir(s)), back = mapBack(s);
-      for (const th of shown) { const x = mapTopic(th, byKey, srs, st, back, s); items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: x.pct, ways: x.ways, done: x.done, at: handSeq.indexOf(`${s}:${th.key}`) }); }
+      for (const th of shown) { const x = mapTopic(th, byKey, srs, st, back, s); items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: x.pct, ways: x.ways, done: x.done, till: x.freshTill, at: handSeq.indexOf(`${s}:${th.key}`) }); }
       if (loose) items.push({ s, loose, at: 1e9 });
     });
     items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
@@ -18502,11 +18512,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add on a story above' : cfg.facets ? 'Tap anything above to choose its sentences' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
-      : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '',
+      : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
           foot: it.done ? ' · completo' : ` · ${it.pct}% known${it.ways === 'open' ? ' · ⇄' : ''}`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
   }
   // ===== The table's fans (Nov 2026): La tua mano, Ripasso del giorno and Il mazzo salvato, all as cards =====
-  // items: { s (section), label, en, n (the number on the card), foot, pct (a known bar) | loose | remove (✕) | attrs }
+  // items: { s (section), label, en, n (the number on the card), foot, pct (a known bar), stamp (completo's postmark) | loose | remove (✕) | attrs }
   // Past seven the oldest fold into a +N card; single-word cards go last; a slot card, if given, after them.
   function fanTag(s) {
     const f = familyOf(s);
@@ -18534,7 +18544,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       const size = it.label.length > 13 ? ' longer' : it.label.length > 9 ? ' long' : '';
       return `<div class="hand-card${it.loose ? ' hand-loose' : ''}${it.cls ? ` ${it.cls}` : ''}" ${pos}${it.attrs || ''}><div class="hand-top">${fanTag(it.s)}${x}</div>`
         + `<div class="hand-mid"><span class="hand-name${size}">${escapeHTML(it.label)}</span><span class="hand-en">${escapeHTML(it.en || '')}</span></div>`
-        + `<div class="hand-known">${it.pct != null ? `<span class="hand-bar"><i style="width: ${it.pct}%"></i></span>` : ''}<span><span class="hand-n">${it.n}</span>${it.foot || ''}</span></div></div>`;
+        + `<div class="hand-known">${it.pct != null ? `<span class="hand-bar"><i style="width: ${it.pct}%"></i></span>` : ''}<span><span class="hand-n">${it.n}</span>${it.foot || ''}</span></div>${it.stamp || ''}</div>`;
     }).join('');
     fitHandFan(fan);
   }
@@ -20263,7 +20273,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     return { c: `rgb(${m(base, SHADE_PAPER, (1 - MAP_FLOOR) * f).join(', ')})`, dot: `rgb(${m(MAP_DOT, base, f).join(', ')})` };
   }
   const mapCellStyle = c => { if (!c.fade) return `--c: ${mapColor(c.rate, c.seen)}`; const x = mapFadeColors(c.rate, c.seen, c.fade); return `--c: ${x.c}; --dot: ${x.dot}`; };
-  // Italian → English, earned (Dec 2026, from the canvas "Il Mazzo — Italian to English, earned", with the laurel): a
+  // Italian → English, earned (Dec 2026, from the canvas "Il Mazzo — Italian to English, earned"): a
   // section's % is English → Italian only. Italian → English is a choice on the hand's switch, never the default and never
   // dealt by itself (Nassim, Dec 6): chosen, it plays the words of the topics 80% known English → Italian that way and
   // leaves the rest English → Italian (cardDir). Those answers keep a word fresh (fading reads the last right answer either
@@ -20272,7 +20282,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const unlockNeed = n => Math.ceil(n * UNLOCK_AT);
   const bothWays = s => !!(SUBJECTS[s] && !SUBJECTS[s].numeri && !SUBJECTS[s].pronomi);
   const mapDir = (s, dir = direction) => bothWays(s) && dir === 'it-en' ? 'en-it' : dir;   // the direction a section's % reads
-  // its Italian → English schedule and stats: for fading, and for the laurel (Dec 2026, Nassim: completo means known both ways)
+  // its Italian → English schedule and stats: for fading, and for completo (Dec 2026, Nassim: completo means known both ways)
   const mapBack = (s, dir = mapDir(s)) => bothWays(s) && dir === 'en-it' ? { srs: loadSrs(s, 'it-en'), st: readStats(s, 'it-en') } : null;
   const lastRightOf = (srs, back, k) => { const a = mapLastRight(srs[k]), b = back ? mapLastRight(back.srs[k]) : null; return a === null ? b : b === null ? a : Math.max(a, b); };
   const ALL_KEYS = { has: () => true };
@@ -20328,16 +20338,32 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const base = mapPctColor(x).match(/\d+/g).map(Number), u = (1 - MAP_FLOOR) * x.fadeAvg;
     return `rgb(${base.map((v, i) => Math.round(v + (SHADE_PAPER[i] - v) * u)).join(', ')})`;
   };
-  // Completo, per ora (Dec 2026, the laurel of the canvas): every word known — both ways, where a section has both (Nassim:
-  // 100% English → Italian alone isn't it) — and none fading. The wreath takes the %'s
-  // place; the first fading word takes it away. The score and the row's button sit in columns of a fixed width, so the
-  // wreath, a % and every button line up from row to row whatever they say (Nassim).
-  const LAUREL_SVG = '<svg class="laurel" aria-hidden="true" viewBox="0 0 46 30"><g fill="#b08540"><ellipse cx="9" cy="25" rx="2.4" ry="4.6" transform="rotate(-50 9 25)"/><ellipse cx="5" cy="18" rx="2.4" ry="4.6" transform="rotate(-20 5 18)"/><ellipse cx="4.5" cy="10" rx="2.2" ry="4.2" transform="rotate(8 4.5 10)"/><ellipse cx="8" cy="3.5" rx="2" ry="3.6" transform="rotate(35 8 3.5)"/><ellipse cx="37" cy="25" rx="2.4" ry="4.6" transform="rotate(50 37 25)"/><ellipse cx="41" cy="18" rx="2.4" ry="4.6" transform="rotate(20 41 18)"/><ellipse cx="41.5" cy="10" rx="2.2" ry="4.2" transform="rotate(-8 41.5 10)"/><ellipse cx="38" cy="3.5" rx="2" ry="3.6" transform="rotate(-35 38 3.5)"/></g><path d="M16 28.5 Q7 23 6.5 6 M30 28.5 Q39 23 39.5 6" stroke="#8a6630" stroke-width="1" fill="none"/></svg>';
+  // Completo, per ora (Dec 2026): every word known — both ways, where a section has both (Nassim: 100% English → Italian
+  // alone isn't it) — and none fading. Il timbro (Dec 2026, Nassim chose B of the canvas "Il Mazzo — a new mark for
+  // completo", 7vQhL5pE1tJLNbyaBasWDi, over the laurel): a postmark in gold-brown ink takes the %'s place — COMPLETO · PER
+  // ORA round its ring, the day it lasts till (freshTill) in the middle, its rim worn in places, faint cancel waves over
+  // the row's last squares; the hand's card wears it on its corner. The first fading word takes it away. The score and
+  // the row's button sit in columns of a fixed width, so the postmark, a % and every button line up from row to row (Nassim).
+  const STAMP_MONTHS = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+  function stampSVG(till, cls) {   // the letters placed one by one round the ring (no textPath: no ids to clash between rows)
+    const ring = 'COMPLETO · PER ORA · ', step = 360 / ring.length;
+    const letters = [...ring].map((ch, i) => {
+      if (ch === ' ') return '';
+      const a = 180 + step * (i + 0.5), r = a * Math.PI / 180, x = (25 + 17 * Math.cos(r)).toFixed(2), y = (25 + 17 * Math.sin(r)).toFixed(2);
+      return `<text x="${x}" y="${y}" transform="rotate(${(a + 90).toFixed(1)} ${x} ${y})">${ch}</text>`;
+    }).join('');
+    const d = till === null || till === undefined ? null : new Date(till * 86400000);
+    const mid = d ? `<text class="stamp-day" x="25" y="26">${d.getUTCDate()}</text><text class="stamp-mon" x="25" y="32.5">${STAMP_MONTHS[d.getUTCMonth()]}</text>`
+      : '<text class="stamp-day" x="25" y="29">100</text>';
+    return `<svg class="stamp${cls ? ` ${cls}` : ''}" viewBox="0 0 50 50" aria-hidden="true"><circle class="stamp-ink" cx="25" cy="25" r="23" stroke-width="1.7" stroke-dasharray="31 2 15 1.6 44 2.4 30 1"/>`
+      + `<circle class="stamp-ink" cx="25" cy="25" r="11.5" stroke-width="1"/><g class="stamp-ring">${letters}</g>${mid}</svg>`;
+  }
+  const STAMP_WAVES = '<svg class="stamp-waves" viewBox="0 0 40 22" aria-hidden="true">' + [5, 11, 17].map(y => `<path d="M0 ${y} q5 -3 10 0 t10 0 t10 0 t10 0" fill="none" stroke="currentColor" stroke-width="1.3"/>`).join('') + '</svg>';
   const mapDayLabel = d => new Date(d * 86400000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const mapBothWords = x => x.backKnown !== null ? ' both ways' : '';
   const mapDoneTitle = x => `Completo, per ora: all ${x.cells.length} known${mapBothWords(x)}, none fading${x.freshTill !== null ? ` — till about ${mapDayLabel(x.freshTill)}, unless you practise them` : ''}`;
   function mapScoreHTML(x) {
-    if (x.done) return `<span class="map-score map-done" title="${escapeHTML(mapDoneTitle(x))}">${LAUREL_SVG}<b>100</b></span>`;
+    if (x.done) return `<span class="map-score map-done" title="${escapeHTML(mapDoneTitle(x))}">${STAMP_WAVES}${stampSVG(x.freshTill)}</span>`;
     return `<span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known${x.backKnown !== null ? ` · ${x.backKnown} Italian → English` : ''}">${mapTopicPct(x)}</span>`;
   }
   // under a topic's name: only completo (Dec 2026, Nassim: the ⇄ / fading line added nothing — the squares, the panel and Ripassa say it)
@@ -20345,20 +20371,20 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Ripassa · ${x.fading.length}</span></button>`;
   const mapNotKnown = x => x.cells.filter(c => !c.known);
   function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, Italian → English open, or how far to it
-    if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${LAUREL_SVG}<b>100</b></span><div><div class="mwb-head">Completo, per ora</div>`
+    if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${stampSVG(x.freshTill)}</span><div><div class="mwb-head">Completo, per ora</div>`
       + `<p>All ${x.cells.length} known${mapBothWords(x)}, none fading.${x.freshTill !== null ? ` It stays so till about <strong>${mapDayLabel(x.freshTill)}</strong> — practise them${x.ways ? ', either way round,' : ''} and it lasts longer.` : ''}</p></div></div>`;
     if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
     if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Italian → English is open</div><p>Choose <strong>IT → EN</strong> on your hand's switch to practise these words that way round, whenever you like.</p><p class="mwb-sub">Those answers keep words from fading. The % stays English → Italian.</p>`
-      + (x.backKnown !== null ? `<p class="mwb-sub mwb-laurel">The laurel: all ${x.cells.length} known both ways. Italian → English: <strong>${x.backKnown}</strong> of ${x.cells.length} known.</p>` : '') + '</div>';
+      + (x.backKnown !== null ? `<p class="mwb-sub mwb-stamp">Completo: all ${x.cells.length} known both ways. Italian → English: <strong>${x.backKnown}</strong> of ${x.cells.length} known.</p>` : '') + '</div>';
     return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Italian → English at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian and IT → EN opens for this topic. Till then its words stay English → Italian.</p></div>` : '';
   }
-  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-laurel">${LAUREL_SVG}</span>completo, per ora</span>`;
+  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
   const mapHowHTML = s => `
           <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often; fainter after only a few tries.</p>
           <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · the colour is your whole history · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
           ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. Choose IT → EN on your hand's switch and its words come that way round; topics not yet open stay English → Italian. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
           <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
-          <p>the laurel: completo, per ora — every word known${bothWays(s) ? ' both ways, English → Italian and Italian → English,' : ''} and none fading. It stays till the first word starts to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
+          <p>the postmark: completo, per ora — every word known${bothWays(s) ? ' both ways, English → Italian and Italian → English,' : ''} and none fading. It's dated till the first word would start to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
   // A topic's nouns, in the site's own pieces: the side panel's title and labels, the grid's
   // tiles (shaded by your record; dashed and faded when not in the deck, the gold mark when
   // they are), and the setup's text links for whole-topic picks
@@ -22058,7 +22084,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T12:19Z';
+  const BUILD = '2026-12-07T12:34Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
