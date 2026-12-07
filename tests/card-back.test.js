@@ -98,6 +98,8 @@ ok(!prop('.card .feedback.correct .fb-answer', 'color') && prop('.card .feedback
    'a right answer stays in ink (no olive), and ✓ Corretto is kept only for screen readers');
 ok(!prop('.card .feedback .origin', 'background') && !prop('.card .feedback .origin', 'background-color') && !prop('.card .feedback .origin', 'border')
    && prop('.card .feedback .origin', 'justify-content') === 'center', 'the journey: centred, no tinted box');
+ok(prop('.card .feedback .origin.compact', 'flex-wrap') === 'wrap' && /100%/.test(prop('.card .feedback .origin.compact .origin-lbl', 'flex'))
+   && prop('.card .feedback .origin.compact .origin-lbl', 'text-align') === 'center', 'a compact journey: the label centred under its seal(s)');
 ok(/1px solid/.test(prop('.card .feedback .fb-line', 'border-top')) && prop('.card .feedback .fb-line', 'align-items') === 'center'
    && rules.some(r => /:not\(:has\(> \.origin\)\) > \.fb-lines > \.fb-line:first-child/.test(r.selectorText) && /^0(px)?$/.test(r.style.getPropertyValue('border-top'))),
    'a faint rule over every line, none straight under the head when there is no journey');
