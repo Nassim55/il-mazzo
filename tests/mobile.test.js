@@ -119,9 +119,9 @@ enter();
 ok(ev5('index') === 1 && !box().dataset.locked && d5.activeElement === box(), 'Enter: the next card, the box open and still focused');
 box().value = 'il qualcosa';
 enter();
-ev5('syncCardFoot()');   // the footer follows the hint a moment later (an observer); bring it up to date here
-ok(!box().dataset.locked && d5.activeElement === box() && /Type it below to go on/.test(d5.querySelector('#game-area > .card > .card-foot').textContent)
-   && d5.querySelector('#game-area > .card > .card-stamp'), 'wrong: open for retyping, focused; the card’s footer and stamp are the card’s own, outside its scrolling note');
+ok(!box().dataset.locked && d5.activeElement === box() && /Type it below to go on/.test(d5.getElementById('retype-hint').textContent)
+   && !d5.querySelector('.card-foot') && d5.querySelector('#game-area > .card > .card-stamp'),
+   'wrong: open for retyping, focused; the retype hint is for screen readers only (no footer line, Dec 2026), and the stamp is the card’s own, outside its scrolling note');
 d5.getElementById('round-menu-btn').click();
 const bandTap = new B5.w.Event('pointerdown', { bubbles: true, cancelable: true });
 d5.getElementById('reshuffle-btn').dispatchEvent(bandTap);

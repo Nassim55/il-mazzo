@@ -23,7 +23,7 @@ play('nouns', 'finestra', 'la finestra');
 ok(q('#feedback .fb-head > .fb-status .fb-verdict')?.textContent === '✓ Corretto' && q('.fb-head > .fb-word > .fb-answer')?.textContent === 'la finestra',
    'the head: ✓ Corretto (read out, not shown), the answer large under it');
 ok(/✓ Corretto — la finestra/.test(fbText()) && q('#feedback.correct .fb-dash'), 'the words still read ✓ Corretto — la finestra (the dash kept, set apart)');
-ok(q('.fb-word .speak-btn') || !ev('chosenVoice()'), 'the speaker sits by the answer');
+ok((q('.fb-head > .speak-btn') && !q('.fb-word .speak-btn')) || !ev('chosenVoice()'), 'the speaker is a seal on the head\'s rule, not beside the answer (Dec 2026), so the word sits on the true centre');
 const journey = q('#feedback .origin.journey');
 ok(journey && before(q('.fb-head'), journey) && before(journey, q('.fb-lines')), 'the journey comes under the head, before the lines');
 ok(journey.querySelector('.origin-src .origin-seal') && journey.querySelector('.origin-fork') && journey.querySelector('.origin-road i')?.textContent === 'la finestra',

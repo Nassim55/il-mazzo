@@ -30,6 +30,8 @@ d.getElementById('answer').value = 'il pane'; d.getElementById('submit').click()
 ok(last().text === 'il pane' && !!d.getElementById('speak-btn'), 'after answering: "il pane" is read aloud, with a 🔊 to replay');
 const n = w.__spoken.length; d.getElementById('speak-btn').click();
 ok(w.__spoken.length === n + 1 && last().text === 'il pane', '🔊 replays it');
+ok(d.querySelector('.feedback .fb-head > .speak-btn') && !d.querySelector('.feedback .fb-word .speak-btn') && d.querySelector('#speak-btn svg') && !/🔊/.test(d.getElementById('speak-btn').textContent),
+   'the speaker is a seal on the rule under the answer, not beside it (Dec 2026), drawn as a line icon, not the emoji');
 ev("index = deck.findIndex(c => c.noun === 'zaino'); render();");
 d.getElementById('answer').value = 'il zaino'; d.getElementById('submit').click();
 ok(last().text === 'lo zaino', 'a wrong answer reads the right one: "lo zaino"');
