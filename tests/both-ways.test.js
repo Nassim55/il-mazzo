@@ -3,21 +3,23 @@
 // dealt by itself (Nassim, Dec 6: "always just an option, not the default and never forced"); chosen, it plays the words
 // of topics 80% known English → Italian that way, and the rest stay English → Italian. Those answers keep a word fresh
 // (fading reads the last right answer either way) but never count for the %. A topic with every word known and none
-// fading wears a laurel round its 100: completo, per ora. Numeri and Pronomi keep their switch (their directions are modes).
+// fading — known both ways, English → Italian and Italian → English (Dec 7, Nassim: 100% English → Italian alone isn't
+// it) — wears a laurel round its 100: completo, per ora. Numeri and Pronomi keep their switch (their directions are modes).
 const { boot, ok, done } = require('./harness');
 const T = boot({}).ev('today()');
 const Z = boot({});
 const tempo = Z.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns");
 const persone = Z.ev("NOUN_THEMES.find(t => t.key === 'persone').nouns.filter(k => !NOUN_THEMES.some(t => t.key !== 'persone' && t.nouns.includes(k)))");
-const st = {}, srs = {}, back = {};
+const st = {}, srs = {}, back = {}, backSt = {};
 const known = (k, age = 2) => { st[k] = { seen: 10, wrong: 0 }; srs[k] = { b: 5, d: T + 9, l: T - age, rl: T - age, rd: 4, h: '1111111111' }; };
-tempo.forEach(k => known(k));                                   // Tempo: every word known, all fresh — completo
+const knownBack = (k, age = 2) => { backSt[k] = { seen: 10, wrong: 0 }; back[k] = { b: 5, d: T + 9, l: T - age, rl: T - age, rd: 4, h: '1111111111' }; };
+tempo.forEach(k => { known(k); knownBack(k); });                 // Tempo: every word known both ways, all fresh — completo
 const personeAll = Z.ev("NOUN_THEMES.find(t => t.key === 'persone').nouns"), need = Math.ceil(personeAll.length * 0.8);
 const personeOrder = [...persone, ...personeAll.filter(k => !persone.includes(k) && !tempo.includes(k))];   // its own words first, then those it shares
 personeOrder.slice(0, need - 3 - personeAll.filter(k => tempo.includes(k)).length).forEach(k => known(k));   // Persone: three short of 80% (Tempo's words in it count)
 const real = w => { delete w.MAZZO_IT_EN_OPEN; };   // the harness opens every topic; here the 80% rule decides
 const store = extra => ({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs),
-  'sostantivi-stats-iten-v1:srs': JSON.stringify(back), ...extra });
+  'sostantivi-stats-iten-v1': JSON.stringify(backSt), 'sostantivi-stats-iten-v1:srs': JSON.stringify(back), ...extra });
 let B = boot(store(), real);
 let { d, ev } = B;
 const row = k => d.querySelector(`.map-row[data-topic="${k}"]`);
@@ -33,10 +35,11 @@ ok(!!d.querySelector('#direction-toggle [data-direction="it-en"]') && /80%/.test
 // ---- the map ----
 ok(row('tempo').classList.contains('done') && !!row('tempo').querySelector('.map-score.map-done .laurel') && row('tempo').querySelector('.map-score.map-done b').textContent === '100'
    && row('tempo').querySelector('.map-done-note').textContent === 'completo · per ora', 'Tempo, all known and fresh: the laurel round 100, “completo · per ora”');
-ok(/Completo, per ora: all \d+ known, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
+ok(/Completo, per ora: all \d+ known both ways, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
 ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways'), 'Persone: three to go, and nothing about it under its name (Dec 2026: the panel says it)');
 ok(/⇄ IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-laurel .laurel') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
    'the key names IT → EN at 80% and the laurel');
+ok(/the laurel: completo, per ora — every word known both ways, English → Italian and Italian → English, and none fading/.test(d.querySelector('.map-how').textContent), 'How it\'s scored: the laurel needs both ways');
 ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ Italian → English: a topic opens once 80%/.test(d.querySelector('.map-how').textContent) && /Choose IT → EN on your hand's switch/.test(d.querySelector('.map-how').textContent),
    'How it\'s scored explains both');
 // the columns: one width for the score and one for the button on every row, so a % and the laurel line up
@@ -48,11 +51,29 @@ ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 5
 row('tempo').querySelector('.map-head').click();
 let panel = d.getElementById('map-panel');
 ok(!!panel.querySelector('.map-ways-box.done .laurel') && /Completo, per ora/.test(panel.textContent) && /stays so till about/.test(panel.textContent), 'Tempo\'s panel: completo, and till when');
-ok(/▶ Practise the \d+ you know/.test(panel.textContent) && !/both ways/.test(panel.textContent), 'its known words, no “both ways”: the switch decides');
+ok(/All \d+ known both ways, none fading/.test(panel.textContent), 'it says known both ways');
+ok(/▶ Practise the \d+ you know/.test(panel.textContent) && ![...panel.querySelectorAll('button')].some(b => /both ways/.test(b.textContent)), 'its known words, no “both ways” button: the switch decides');
 ok(!panel.querySelector('.map-ways-box.open'), 'completo says nothing else (the open box is for a topic not yet completo)');
 row('persone').querySelector('.map-head').click();
 panel = d.getElementById('map-panel');
 ok(/⇄ Italian → English at 80% — 3 more/.test(panel.textContent) && /Till then its words stay English → Italian/.test(panel.textContent), 'Persone\'s panel: three more to go');
+
+// ---- 100% English → Italian, one word short Italian → English: no laurel ----
+{
+  const shortBack = { ...back }, shortSt = { ...backSt }; delete shortBack[tempo[0]]; delete shortSt[tempo[0]];
+  const S = boot(store({ 'sostantivi-stats-iten-v1': JSON.stringify(shortSt), 'sostantivi-stats-iten-v1:srs': JSON.stringify(shortBack) }), real);
+  const r = S.d.querySelector('.map-row[data-topic="tempo"]');
+  ok(!r.classList.contains('done') && !r.querySelector('.map-done, .laurel, .map-done-note') && r.querySelector('.map-score').textContent === '100%',
+     'every word known English → Italian, one not yet Italian → English: a plain 100%, no laurel');
+  ok(new RegExp(`· ${tempo.length - 1} Italian → English`).test(r.querySelector('.map-score').title), `the %'s title counts Italian → English: “${r.querySelector('.map-score').title}”`);
+  ok(!S.d.querySelector('.hand-card.hand-done'), 'and no gold on the hand');
+  r.querySelector('.map-head').click();
+  const pn = S.d.getElementById('map-panel');
+  ok(!pn.querySelector('.map-ways-box.done') && !!pn.querySelector('.map-ways-box.open')
+     && new RegExp(`The laurel: all ${tempo.length} known both ways\\. Italian → English: ${tempo.length - 1} of ${tempo.length} known`).test(pn.textContent),
+     'its panel: Italian → English open, and how far to the laurel');
+  ok(S.errors.length === 0, 'no errors');
+}
 
 // ---- English → Italian, the default: nothing turned round ----
 ev(`selectedNouns = new Set(${JSON.stringify([...tempo, ...persone])}); deckTopics = null; updateReadout();`);

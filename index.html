@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KCiE7IetOzDAWWBR9xvfaH/r78cr6MT3WF79Ag2jQ2g=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-w4rNk9HeVa+D8ACvSGQL++1mu8Vkqbv6HWBhKZP5+3s=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20272,8 +20272,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const unlockNeed = n => Math.ceil(n * UNLOCK_AT);
   const bothWays = s => !!(SUBJECTS[s] && !SUBJECTS[s].numeri && !SUBJECTS[s].pronomi);
   const mapDir = (s, dir = direction) => bothWays(s) && dir === 'it-en' ? 'en-it' : dir;   // the direction a section's % reads
-  const mapBack = (s, dir = mapDir(s)) => bothWays(s) && dir === 'en-it' ? loadSrs(s, 'it-en') : null;   // its Italian → English answers, for fading
-  const lastRightOf = (srs, back, k) => { const a = mapLastRight(srs[k]), b = back ? mapLastRight(back[k]) : null; return a === null ? b : b === null ? a : Math.max(a, b); };
+  // its Italian → English schedule and stats: for fading, and for the laurel (Dec 2026, Nassim: completo means known both ways)
+  const mapBack = (s, dir = mapDir(s)) => bothWays(s) && dir === 'en-it' ? { srs: loadSrs(s, 'it-en'), st: readStats(s, 'it-en') } : null;
+  const lastRightOf = (srs, back, k) => { const a = mapLastRight(srs[k]), b = back ? mapLastRight(back.srs[k]) : null; return a === null ? b : b === null ? a : Math.max(a, b); };
   const ALL_KEYS = { has: () => true };
   function openKeys(s) {   // the words Italian → English plays that way: every word of a topic 80% known English → Italian
     const cfg = SUBJECTS[s];
@@ -20293,24 +20294,26 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // A topic's percentage is how much of it you know (knowState: your track record on each noun,
   // in this direction — English → Italian wherever both ways apply). Untried nouns count as not known.
   // ways: 'open' (80% known: half the known words come Italian → English), 'locked', or null (Numeri, Pronomi);
-  // done: every word known and none fading — completo, per ora, till freshTill (the day the first would start to fade).
+  // done: every word known — both ways where both apply (backKnown: how many Italian → English) — and none fading:
+  // completo, per ora, till freshTill (the day the first would start to fade).
   function mapTopic(t, byKey, srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject), s0 = subject) {
     const now = today();
     const cells = t.nouns.map(k => {
       const n = byKey.get(k), s = st[k], seen = s && s.seen > 0 ? s.seen : 0, wrong = seen ? Math.min(s.wrong || 0, seen) : 0;
       const ks = knowState(srs[k], s), last = lastRightOf(srs, back, k), age = last === null ? 0 : Math.max(0, now - last);
       return { key: k, it: n ? n.it : k, en: n ? n.en : '', seen, wrong, rate: seen ? wrong / seen : null, kpct: ks.pct, known: ks.known, why: ks.why,
-               last, age, fade: ks.known && seen ? mapFade(age) : 0 };
+               knownBack: back ? knowState(back.srs[k], back.st[k]).known : null, last, age, fade: ks.known && seen ? mapFade(age) : 0 };
     });
     const tried = cells.filter(c => c.seen || c.known)   // the known first, then the rest — each green to red, by colour (Nov 2026)
       .sort((a, b) => (b.known - a.known) || ((a.rate || 0) - (b.rate || 0)) || b.seen - a.seen || a.key.localeCompare(b.key));
     const fresh = cells.filter(c => !c.seen && !c.known);
     const seen = tried.reduce((x, c) => x + c.seen, 0), wrong = tried.reduce((x, c) => x + c.wrong, 0);
     const known = cells.filter(c => c.known).length, fading = cells.filter(c => c.fade > 0);
-    const need = unlockNeed(cells.length), done = cells.length > 0 && known === cells.length && !fading.length;
+    const backKnown = back ? cells.filter(c => c.knownBack).length : null;
+    const need = unlockNeed(cells.length), done = cells.length > 0 && known === cells.length && (!back || backKnown === cells.length) && !fading.length;
     const lasts = cells.map(c => c.last).filter(x => x !== null);
     return { t, cells: [...tried, ...fresh], tried, fresh, seen, wrong, rate: seen ? wrong / seen : null,
-             known, pct: cells.length ? Math.round(known / cells.length * 100) : 0,
+             known, backKnown, pct: cells.length ? Math.round(known / cells.length * 100) : 0,
              need, ways: bothWays(s0) ? (known >= need ? 'open' : 'locked') : null, toGo: Math.max(0, need - known),
              done, freshTill: done && lasts.length ? Math.min(...lasts) + MAP_FRESH : null,
              fading, ripassa: fading.length >= Math.max(5, Math.ceil(known / 4)),   // a quarter of what you know (at least 5 words) is fading: Ripassa takes the row's button
@@ -20325,15 +20328,17 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const base = mapPctColor(x).match(/\d+/g).map(Number), u = (1 - MAP_FLOOR) * x.fadeAvg;
     return `rgb(${base.map((v, i) => Math.round(v + (SHADE_PAPER[i] - v) * u)).join(', ')})`;
   };
-  // Completo, per ora (Dec 2026, the laurel of the canvas): every word known and none fading. The wreath takes the %'s
+  // Completo, per ora (Dec 2026, the laurel of the canvas): every word known — both ways, where a section has both (Nassim:
+  // 100% English → Italian alone isn't it) — and none fading. The wreath takes the %'s
   // place; the first fading word takes it away. The score and the row's button sit in columns of a fixed width, so the
   // wreath, a % and every button line up from row to row whatever they say (Nassim).
   const LAUREL_SVG = '<svg class="laurel" aria-hidden="true" viewBox="0 0 46 30"><g fill="#b08540"><ellipse cx="9" cy="25" rx="2.4" ry="4.6" transform="rotate(-50 9 25)"/><ellipse cx="5" cy="18" rx="2.4" ry="4.6" transform="rotate(-20 5 18)"/><ellipse cx="4.5" cy="10" rx="2.2" ry="4.2" transform="rotate(8 4.5 10)"/><ellipse cx="8" cy="3.5" rx="2" ry="3.6" transform="rotate(35 8 3.5)"/><ellipse cx="37" cy="25" rx="2.4" ry="4.6" transform="rotate(50 37 25)"/><ellipse cx="41" cy="18" rx="2.4" ry="4.6" transform="rotate(20 41 18)"/><ellipse cx="41.5" cy="10" rx="2.2" ry="4.2" transform="rotate(-8 41.5 10)"/><ellipse cx="38" cy="3.5" rx="2" ry="3.6" transform="rotate(-35 38 3.5)"/></g><path d="M16 28.5 Q7 23 6.5 6 M30 28.5 Q39 23 39.5 6" stroke="#8a6630" stroke-width="1" fill="none"/></svg>';
   const mapDayLabel = d => new Date(d * 86400000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const mapDoneTitle = x => `Completo, per ora: all ${x.cells.length} known, none fading${x.freshTill !== null ? ` — till about ${mapDayLabel(x.freshTill)}, unless you practise them` : ''}`;
+  const mapBothWords = x => x.backKnown !== null ? ' both ways' : '';
+  const mapDoneTitle = x => `Completo, per ora: all ${x.cells.length} known${mapBothWords(x)}, none fading${x.freshTill !== null ? ` — till about ${mapDayLabel(x.freshTill)}, unless you practise them` : ''}`;
   function mapScoreHTML(x) {
     if (x.done) return `<span class="map-score map-done" title="${escapeHTML(mapDoneTitle(x))}">${LAUREL_SVG}<b>100</b></span>`;
-    return `<span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known">${mapTopicPct(x)}</span>`;
+    return `<span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known${x.backKnown !== null ? ` · ${x.backKnown} Italian → English` : ''}">${mapTopicPct(x)}</span>`;
   }
   // under a topic's name: only completo (Dec 2026, Nassim: the ⇄ / fading line added nothing — the squares, the panel and Ripassa say it)
   function mapNotesHTML(x) { return x.done ? '<span class="map-notes map-done-note">completo · per ora</span>' : ''; }
@@ -20341,9 +20346,10 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const mapNotKnown = x => x.cells.filter(c => !c.known);
   function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, Italian → English open, or how far to it
     if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${LAUREL_SVG}<b>100</b></span><div><div class="mwb-head">Completo, per ora</div>`
-      + `<p>All ${x.cells.length} known, none fading.${x.freshTill !== null ? ` It stays so till about <strong>${mapDayLabel(x.freshTill)}</strong> — practise them${x.ways ? ', either way round,' : ''} and it lasts longer.` : ''}</p></div></div>`;
+      + `<p>All ${x.cells.length} known${mapBothWords(x)}, none fading.${x.freshTill !== null ? ` It stays so till about <strong>${mapDayLabel(x.freshTill)}</strong> — practise them${x.ways ? ', either way round,' : ''} and it lasts longer.` : ''}</p></div></div>`;
     if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
-    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Italian → English is open</div><p>Choose <strong>IT → EN</strong> on your hand's switch to practise these words that way round, whenever you like.</p><p class="mwb-sub">Those answers keep words from fading. The % stays English → Italian.</p></div>`;
+    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Italian → English is open</div><p>Choose <strong>IT → EN</strong> on your hand's switch to practise these words that way round, whenever you like.</p><p class="mwb-sub">Those answers keep words from fading. The % stays English → Italian.</p>`
+      + (x.backKnown !== null ? `<p class="mwb-sub mwb-laurel">The laurel: all ${x.cells.length} known both ways. Italian → English: <strong>${x.backKnown}</strong> of ${x.cells.length} known.</p>` : '') + '</div>';
     return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Italian → English at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian and IT → EN opens for this topic. Till then its words stay English → Italian.</p></div>` : '';
   }
   const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-laurel">${LAUREL_SVG}</span>completo, per ora</span>`;
@@ -20352,7 +20358,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
           <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · the colour is your whole history · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
           ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. Choose IT → EN on your hand's switch and its words come that way round; topics not yet open stay English → Italian. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
           <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
-          <p>the laurel: completo, per ora — every word known and none fading. It stays till the first word starts to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
+          <p>the laurel: completo, per ora — every word known${bothWays(s) ? ' both ways, English → Italian and Italian → English,' : ''} and none fading. It stays till the first word starts to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
   // A topic's nouns, in the site's own pieces: the side panel's title and labels, the grid's
   // tiles (shaded by your record; dashed and faded when not in the deck, the gold mark when
   // they are), and the setup's text links for whole-topic picks
@@ -22052,7 +22058,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-06T01:43Z';
+  const BUILD = '2026-12-07T12:19Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
