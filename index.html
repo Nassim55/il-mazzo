@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pt5yI748I8x+34ZzouAJdGMZ6Vxno6Vx79ImfKUNNjQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XqvSfeoUDJJQYtCxack8AplsklsQRp6hpA3MUZ372dk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2119,64 +2119,109 @@
   .container[data-view="game"] #controls .kbd-hints { font-size: 12px; line-height: 1.8; }
   @media (hover: none) and (pointer: coarse) { .kbd-hints, #mic-help { display: none !important; } }
   /* the card turns over to show its feedback */
-  /* the card's back (Nov 2026): the card itself, with a coloured edge along its top — olive right, terracotta not, gold in Gira —
-     the question small in its corner, a status line, the answer large, then its note; the retype line a quiet footer */
+  /* the card's back (Nov 2026; laid out Dec 2026 as B3a·1 of the canvas "Il Mazzo — the card's back, redesigned", KYD4LK6SF4o21FhKa54Pou):
+     a coloured edge along the top — olive right, terracotta not, gold in Gira — and the question small in its corner; then an index card:
+     the verdict in the margin beside the answer (a wrong typed answer marked inside it), a rule, the word's journey, and labelled lines */
   .card .feedback.hidden { display: none; }   /* not shown, no space: the front's word sits in the middle */
   .card .feedback, .card .feedback.correct, .card .feedback.incorrect, .card .feedback.gira { display: block; width: 100%; min-height: 0; margin: 0; padding: 0;
-    background: none; border: 0; border-radius: 0; box-shadow: none; text-align: center; }
-  .card:has(> .feedback:not(.hidden)) { --fb-accent: var(--ink-soft); padding: 66px 40px 60px; }
+    background: none; border: 0; border-radius: 0; box-shadow: none; text-align: left; }
+  .card:has(> .feedback:not(.hidden)) { --fb-accent: var(--ink-soft); --fb-margin: 120px; --fb-gap: 20px; justify-content: flex-start; align-items: stretch; padding: 58px 40px 50px; }
   .card:has(> .feedback.correct:not(.hidden)) { --fb-accent: var(--olive); }
   .card:has(> .feedback.incorrect:not(.hidden)) { --fb-accent: var(--terracotta); }
   .card:has(> .feedback.gira:not(.hidden)) { --fb-accent: var(--gold); }
   .card:has(> .feedback:not(.hidden))::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--fb-accent); }
   .card:has(> .feedback:not(.hidden)) .prompt { position: absolute; top: 20px; left: 26px; right: 120px; margin: 0; text-align: left; font-size: 16px !important; line-height: 1.3; color: var(--ink-soft); }
   .card:has(> .feedback:not(.hidden)) .pronoun-hint, .card:has(> .feedback:not(.hidden)) .natural-en, .card:has(> .feedback:not(.hidden)) .verb-meta { display: none; }
-  .card .feedback .feedback-body { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.7; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fb-accent); }
-  .card .feedback .feedback-body strong { margin: 0; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ink); }
-  .card .feedback .feedback-body > strong:last-of-type { display: block; margin: 8px 0 6px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 48px; line-height: 1.05; color: var(--ink); }
-  .card .feedback .fb-dash { display: none; }
-  .card .feedback .pron { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
-  .card .feedback .speak-btn { vertical-align: middle; margin-left: 6px; }
-  .card .feedback .fb-wrote { margin-top: 4px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+  .card .feedback .feedback-body { display: block; font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.55; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+  .card .feedback .feedback-body strong { margin: 0; font-weight: 600; color: var(--ink); }
+  /* the head: the verdict in the margin, level with the foot of the answer; anything else about it (what you wrote, I was right…) under it */
+  .card .feedback .fb-head { display: grid; grid-template-columns: var(--fb-margin) minmax(0, 1fr); column-gap: var(--fb-gap); padding-bottom: 14px;
+    border-bottom: 2px solid color-mix(in srgb, var(--fb-accent) 55%, transparent); }
+  .card .feedback .fb-status { grid-column: 1; grid-row: 1; align-self: end; padding-bottom: 10px; text-align: right;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fb-accent); }
+  .card .feedback .fb-status .fb-dash { display: none; }
+  .card .feedback .fb-rest.says { display: block; margin-top: 3px; font-family: 'DM Sans', sans-serif; font-size: 12.5px; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+  .card .feedback .fb-rest.says strong { font-weight: 600; }
+  .card .feedback .said-aloud { margin-top: 3px; font-size: 10px; color: var(--ink-soft); }
+  .card .feedback .fb-word { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 14px; row-gap: 2px; min-width: 0; }
+  .card .feedback .fb-answer { margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 52px; line-height: 1.05; color: var(--ink); overflow-wrap: anywhere; }
+  .card .feedback .fb-answer.fb-long { font-size: 36px; line-height: 1.15; }
+  .card .feedback .fb-answer.fb-longer { font-size: 27px; line-height: 1.25; }
+  .card .feedback.correct .fb-answer { color: var(--olive); }
+  .card .feedback .fb-word .pron { padding-bottom: 9px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+  .card .feedback .fb-word .speak-btn { margin: 0 0 6px; }
+  .card .feedback .fb-sub { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; }
+  .card .feedback .fb-wrote { font-size: 13.5px; color: var(--ink-soft); }
   .card .feedback .fb-wrote s { color: var(--ink-faded); }
-  .card .feedback .fb-meaning { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
-  .card .feedback .override-btn { display: block; margin: 10px auto 0; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
-  .card .feedback .feedback-note { max-width: 34em; margin: 16px auto 0; padding: 14px 0 0; border: 0; border-top: 1px solid rgba(28, 22, 17, 0.12); background: none;
-    font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.6; letter-spacing: 0; text-transform: none; color: var(--ink-soft); text-align: center; }
-  /* Where the word comes from (Dec 2026): the origin marks on the rule above the note, then the English relatives */
-  .card .feedback .origin { display: flex; align-items: center; gap: 8px; max-width: 34em; margin: 18px auto 0; letter-spacing: 0; text-transform: none; }
-  .card .feedback .origin-line { flex: 1 1 0; min-width: 12px; height: 1px; background: rgba(28, 22, 17, 0.14); }
-  .card .feedback .origin-seal { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d6c7a8; background: var(--paper); }
+  .card .feedback .fb-meaning { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 20px; line-height: 1.3; color: var(--ink-soft); }
+  .card .feedback .override-btn { margin: 0; font-family: 'DM Sans', sans-serif; font-size: 13px; }
+  .card .feedback .gate-note { margin: 0; }
+  /* your letters, inside the answer: olive where right, terracotta and underlined where not, what you typed small above it;
+     ‸ over a letter you left out, a small struck letter where you put one in too many (the marks are CSS: the words stay the answer) */
+  .card .feedback .fb-answer.marked { display: inline-block; padding-top: 0.36em; }
+  .card .feedback .fb-answer.marked .lt { position: relative; }
+  .card .feedback .fb-answer.marked .lt.ok { color: var(--ink); }   /* right letters in plain ink, only the wrong ones red (Dec 2026, Nassim) */
+  .card .feedback .fb-answer.marked .lt.bad, .card .feedback .fb-answer.marked .lt.miss { color: var(--terracotta); text-decoration: underline 3px; text-underline-offset: 0.1em; text-decoration-skip-ink: none; }
+  .card .feedback .fb-answer.marked .lt.miss { text-decoration-style: dashed; text-decoration-thickness: 2px; }
+  .card .feedback .fb-answer.marked .lt.bad::before, .card .feedback .fb-answer.marked .lt.miss::before {
+    position: absolute; left: 50%; bottom: 92%; transform: translateX(-50%); font: 500 15px/1 'JetBrains Mono', monospace; letter-spacing: 0; color: var(--terracotta); white-space: nowrap; }
+  .card .feedback .fb-answer.marked .lt.bad::before { content: attr(data-typed); content: attr(data-typed) / ''; text-decoration: line-through; }
+  .card .feedback .fb-answer.marked .lt.miss::before { content: '‸'; content: '‸' / ''; }
+  .card .feedback .fb-answer.marked .lt.extra { display: inline-block; vertical-align: top; margin: 0 1px; }
+  .card .feedback .fb-answer.marked .lt.extra::before { content: attr(data-typed); content: attr(data-typed) / ''; font: 500 15px/1 'JetBrains Mono', monospace; letter-spacing: 0; color: var(--terracotta); text-decoration: line-through; }
+  /* the word's journey: where it began (a large seal), then two roads — to Italian, and to the English words from the same source */
+  .card .feedback .origin { display: flex; align-items: center; margin: 12px 0 2px; padding: 11px 18px; background: #f5ecd8; border: 1px solid rgba(176, 133, 64, 0.25); border-radius: 6px; }
+  .card .feedback .origin-seal { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d6c7a8; background: var(--paper); }
   .card .feedback .origin-seal svg { display: block; width: 25px; height: 25px; }
+  .card .feedback .origin-src { flex: none; width: 102px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .card .feedback .origin-src .origin-seal { width: 60px; height: 60px; border-width: 2px; box-shadow: 0 3px 8px -4px rgba(28, 22, 17, 0.25); }
+  .card .feedback .origin-src .origin-seal svg { width: 40px; height: 40px; }
+  .card .feedback .origin-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.35; letter-spacing: 0.16em; text-transform: uppercase; color: #6e604f; text-align: center; }
+  .card .feedback .origin-fork { flex: none; width: 44px; height: 76px; stroke: var(--gold); stroke-width: 1.4; }
+  .card .feedback .origin-roads { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-left: 6px; }
+  .card .feedback .origin-road { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; column-gap: 10px; }
+  .card .feedback .origin-road-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+  .card .feedback .origin-road-lbl { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6e604f; }
+  .card .feedback .origin-road-body > i { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 21px; line-height: 1.2; color: var(--ink); }
+  .card .feedback .origin-road .origin-seal.is-route { width: 26px; height: 26px; border-width: 1px; }
+  .card .feedback .origin-road .origin-seal.is-route svg { width: 17px; height: 17px; }
   .card .feedback .origin-via { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8a6526; }
-  .card .feedback .origin-lbl { flex: 0 1 auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.35; letter-spacing: 0.16em; text-transform: uppercase; color: #6e604f; text-align: left; }
-  .card .feedback .origin-en { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 34em; margin: 10px auto 0; letter-spacing: 0; text-transform: none; }
-  .card .feedback .origin-en-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #6e604f; }
-  .card .feedback .origin-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-  .card .feedback .origin-chip { display: inline-flex; align-items: center; gap: 7px; padding: 2px 4px 2px 9px; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 7px; background: #fffaf0; white-space: nowrap; }
+  .card .feedback .origin-road-via, .card .feedback .origin-via-lbl { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #7a5618; }
+  .card .feedback .origin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 7px; background: #fffaf0; white-space: nowrap; }
+  .card .feedback .origin-chip:has(.origin-chip-seal) { padding-right: 4px; }
   .card .feedback .origin-chip em { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; line-height: 1.3; color: var(--ink); }
-  .card .feedback .origin-tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; }
-  .card .feedback .origin-tag.direct { color: #4c5c2e; background: rgba(90, 107, 58, 0.13); }
-  .card .feedback .origin-tag.via { color: #7a5618; background: rgba(176, 133, 64, 0.15); }
-  .card .feedback .feedback-note.after-origin { margin-top: 12px; padding-top: 0; border-top: 0; }
-  @media (max-width: 600px) {
-    .card .feedback .origin { gap: 6px; margin-top: 14px; }
-    .card .feedback .origin-seal { width: 30px; height: 30px; }
-    .card .feedback .origin-seal svg { width: 20px; height: 20px; }
-    .card .feedback .origin-lbl { font-size: 10px; letter-spacing: 0.12em; }
-    .card .feedback .origin-chip em { font-size: 16px; }
-  }
-  .card .feedback .assoc { display: flex; flex-wrap: wrap; justify-content: center; margin: 12px 0 0; padding: 0; border: 0; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
+  .card .feedback .origin-tag { display: inline-flex; align-items: center; }
+  .card .feedback .origin-chip-seal { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #d6c7a8; background: var(--paper); }
+  .card .feedback .origin-chip-seal svg { display: block; width: 16px; height: 16px; }
+  .card .feedback .origin-route-txt { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #7a5618; }
+  .card .feedback .origin.compact { gap: 8px; padding: 10px 16px; }   /* no English relatives: the seal(s) and the label, on one line */
+  .card .feedback .origin.compact .origin-seal { width: 44px; height: 44px; border-width: 2px; }
+  .card .feedback .origin.compact .origin-seal svg { width: 29px; height: 29px; }
+  .card .feedback .origin.compact .origin-lbl { margin-left: 6px; text-align: left; font-size: 10.5px; }
+  /* the lines: a label quiet in the margin, on the same line as what it labels; the association on a gold band */
+  .card .feedback .fb-lines { display: flex; flex-direction: column; margin-top: 12px; }
+  .card .feedback .fb-line { display: grid; grid-template-columns: var(--fb-margin) minmax(0, 1fr); column-gap: var(--fb-gap); align-items: baseline; padding: 12px 0; }
+  .card .feedback .fb-line.ruled ~ .fb-line.ruled, .card .feedback .fb-line.ruled ~ .fb-line-add { border-top: 1px solid rgba(28, 22, 17, 0.09); }
+  .card .feedback .fb-line:has(> .assoc:empty) { display: none; }
+  .card .feedback .fb-lbl { text-align: right; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 16px; line-height: 1.2; color: #8a7a66; }
+  .card .feedback .fb-line-assoc { padding: 9px 8px 10px 0; background: rgba(176, 133, 64, 0.12); border-radius: 4px; }
+  .card .feedback .fb-line-assoc .fb-lbl { color: #7a5618; }
+  .card .feedback .fb-line .feedback-note { max-width: none; margin: 0; padding: 0; border: 0; background: none; font-size: 14.5px; line-height: 1.6; color: #5a4d3f; text-align: left; }
+  .card .feedback .fb-line .feedback-note.pp-why { color: var(--terracotta); }
+  .card .feedback .fb-line .feedback-example { display: block; max-width: none; margin: 0; }
+  .card .feedback .fb-line .feedback-example .ex-it { display: block; font-size: 20px; }
+  .card .feedback .fb-line .feedback-example .ex-en { display: block; margin-top: 2px; }
+  .card .feedback .fb-line .fb-parts { margin: 0; justify-content: flex-start; }
+  .card .feedback .assoc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 0; border: 0; text-align: left; font-family: 'DM Sans', sans-serif; font-size: 13px; }
   .card .feedback .assoc:empty { display: none; }
-  /* A saved association (Dec 2026): a gold box right under the answer, so it stands out from the note */
-  .card .feedback .assoc-hook { align-items: baseline; gap: 2px 12px; width: fit-content; max-width: 100%; margin: 12px auto 4px; padding: 9px 22px 11px;
-    background: rgba(176, 133, 64, 0.13); border: 1px solid rgba(176, 133, 64, 0.4); border-radius: 6px; }
+  .card .feedback .assoc-text { flex: 1 1 auto; min-width: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 23px; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
   .card .feedback .assoc-hook:has(.assoc-edit-row) { width: 100%; }
-  .card .feedback .assoc-hook .assoc-label { flex-basis: 100%; color: var(--gold); }
-  .card .feedback .assoc-hook .assoc-text { font-size: 25px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
-  .card .feedback .assoc-hook .assoc-action { font-size: 11.5px; }
+  .card .feedback .assoc-pencil { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; color: #8a7a66; text-decoration: none; }
+  .card .feedback .assoc-pencil svg { width: 15px; height: 15px; }
+  .card .feedback .assoc-pencil:hover { background: rgba(28, 22, 17, 0.06); color: var(--ink); }
+  .card .feedback .assoc-add { padding: 0; font-size: 14px; font-weight: 500; color: #7a5618; text-decoration: none; }
+  .card .feedback .assoc-add:hover { color: var(--ink); }
   .card .feedback .retype-hint { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }   /* read out; shown as the card's footer */
-  .card .feedback .said-aloud { font-size: 10.5px; color: var(--ink-soft); }
   /* Participi: the pattern behind a card (Dec 2026) — its name, why, and four examples with the helper + participle in bold */
   .card .feedback .pp-pattern { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed rgba(28, 22, 17, 0.14); }
   .card .feedback .pp-pattern-name { margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
@@ -2189,20 +2234,59 @@
   .map-intro + .map-sum { margin-top: 4px; }   /* a topic panel's intro (Participi's patterns): the summary below it, not pulled up */
   .pp-chart-pattern .mpv-it, .map-intro .mpv-it { font-weight: 400; }
   .pp-chart-pattern .mpv-it strong, .map-intro .mpv-it strong { font-weight: 700; }
-  .card .feedback .sent-diff { max-width: 34em; margin: 12px auto 0; font-family: 'DM Sans', sans-serif; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); text-align: left; }
+  .card .feedback .sent-diff { max-width: 34em; margin: 0; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); text-align: left; }
+  /* a phone: the verdict over the answer, a narrower margin, a smaller journey; the example and the note a line each, opened with a tap */
   @media (max-width: 600px) {
-    .container[data-view="game"] .card:has(> .feedback:not(.hidden)) { padding: 52px 18px 64px; }   /* above the round's own phone padding */
-    .card:has(> .feedback:not(.hidden)) .prompt { top: 16px; left: 18px; right: 90px; font-size: 14px !important; }
-    .card .feedback .feedback-body > strong:last-of-type { font-size: 36px; }
-    .card .feedback .feedback-note { font-size: 14px; }
-    .container.kb-open[data-view="game"] .card:has(> .feedback:not(.hidden)) { padding: 44px 16px 36px; }
+    .card:has(> .feedback:not(.hidden)) { --fb-margin: 70px; --fb-gap: 10px; }
+    .container[data-view="game"] .card:has(> .feedback:not(.hidden)) { padding: 38px 14px 40px; }   /* above the round's own phone padding */
+    .card:has(> .feedback:not(.hidden)) .prompt { top: 14px; left: 16px; right: 90px; font-size: 14px !important; }
+    .card .feedback .fb-head { display: block; padding-bottom: 6px; }
+    .card .feedback .fb-status { padding: 0; text-align: left; font-size: 10px; letter-spacing: 0.12em; }
+    .card .feedback .fb-rest.says, .card .feedback .said-aloud { display: inline; margin: 0 0 0 8px; }
+    .card .feedback .fb-answer { font-size: 38px; }
+    .card .feedback .fb-answer.fb-long { font-size: 28px; }
+    .card .feedback .fb-answer.fb-longer { font-size: 22px; }
+    .card .feedback .fb-answer.marked .lt.bad::before, .card .feedback .fb-answer.marked .lt.miss::before, .card .feedback .fb-answer.marked .lt.extra::before { font-size: 11px; }
+    .card .feedback .fb-sub { margin-top: 4px; }
+    .card .feedback .origin { margin-top: 8px; padding: 7px 10px; }
+    .card .feedback .origin-src { width: auto; }
+    .card .feedback .origin-src .origin-seal { width: 46px; height: 46px; }
+    .card .feedback .origin-src .origin-seal svg { width: 31px; height: 31px; }
+    .card .feedback .origin-src .origin-lbl { font-size: 8.5px; letter-spacing: 0.1em; }
+    .card .feedback .origin-fork { width: 26px; height: 50px; }
+    .card .feedback .origin-roads { gap: 5px; padding-left: 4px; }
+    .card .feedback .origin-road { grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; }
+    .card .feedback .origin-road-body { gap: 4px; }
+    .card .feedback .origin-road-lbl { font-size: 8.5px; letter-spacing: 0.1em; }
+    .card .feedback .origin-road-body > i { font-size: 17px; }
+    .card .feedback .origin-chip { padding: 0 6px; gap: 4px; }
+    .card .feedback .origin-chip:has(.origin-chip-seal) { padding-right: 3px; }
+    .card .feedback .origin-chip em { font-size: 15px; }
+    .card .feedback .origin-chip-seal { width: 20px; height: 20px; }
+    .card .feedback .origin-chip-seal svg { width: 13px; height: 13px; }
+    .card .feedback .origin-via-lbl, .card .feedback .origin-road-via { font-size: 8px; }
+    .card .feedback .origin.compact .origin-seal { width: 36px; height: 36px; }
+    .card .feedback .origin.compact .origin-seal svg { width: 24px; height: 24px; }
+    .card .feedback .fb-lines { margin-top: 8px; }
+    .card .feedback .fb-line { grid-template-columns: var(--fb-margin) minmax(0, 1fr); padding: 9px 0; }
+    .card .feedback .fb-line.fold { grid-template-columns: var(--fb-margin) minmax(0, 1fr) auto; cursor: pointer; }
+    .card .feedback .fb-line.fold::after { content: '›'; content: '›' / ''; align-self: center; padding-left: 6px; color: #8a7a66; transition: transform 0.15s; }
+    .card .feedback .fb-line.fold.open::after { transform: rotate(90deg); }
+    .card .feedback .fb-line.fold:not(.open) > :not(.fb-lbl) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
+    .card .feedback .fb-line.fold:not(.open) .ex-en, .card .feedback .fb-line.fold:not(.open) .pp-pattern { display: none; }
+    .card .feedback .fb-line-assoc { padding: 7px 6px 8px 0; }
+    .card .feedback .fb-lbl { font-size: 13px; }
+    .card .feedback .fb-line .feedback-note { font-size: 13.5px; }
+    .card .feedback .fb-line .feedback-example .ex-it { font-size: 17px; }
+    .card .feedback .assoc-text { font-size: 19px; }
+    .container.kb-open[data-view="game"] .card:has(> .feedback:not(.hidden)) { padding: 36px 14px 34px; }
   }
   /* the answer arrives (Nov 2026, "Il timbro"): the back fades in, the answer settles with a small press, a ✓ or ✗ is stamped in the corner */
   @keyframes fb-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fb-press { from { transform: scale(1.14); } to { transform: none; } }
   @keyframes fb-stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.9); } to { opacity: 1; transform: rotate(-14deg) scale(1); } }
   .card .feedback:not(.hidden), .card:has(> .feedback:not(.hidden)) .prompt { animation: fb-in 0.16s ease both; }
-  .card .feedback:not(.hidden) .feedback-body > strong:last-of-type { animation: fb-press 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+  .card .feedback:not(.hidden) .fb-answer { animation: fb-press 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: left bottom; }
   .card > .card-stamp { display: none; }
   .card:has(> .feedback.correct:not(.hidden)) > .card-stamp, .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp {
     display: grid; position: absolute; top: 34px; right: 20px; z-index: 3; place-items: center; width: 40px; height: 40px; box-sizing: border-box;
@@ -2212,13 +2296,13 @@
   .card:has(> .feedback.correct:not(.hidden)) > .card-stamp::after { content: '✓'; }
   .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp { color: var(--terracotta); }
   .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp::after { content: '✗'; }
-  .card > .card-foot { position: absolute; left: 24px; right: 24px; bottom: 18px; z-index: 2; text-align: center; pointer-events: none;
-    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faded); }
+  .card > .card-foot { position: absolute; left: 24px; right: 24px; bottom: 16px; z-index: 2; text-align: center; pointer-events: none;
+    font-family: 'DM Sans', sans-serif; font-size: 12.5px; letter-spacing: 0; color: #8a7a66; }   /* plain sentence case (Dec 2026, B3a·1) */
   .card > .card-foot:empty { display: none; }
   .card .feedback.scrolls { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }
   /* constant-size cards (Nov 2026): the round's card keeps one height from front to back, so the answer box below never moves;
      a long note scrolls inside the card. The height changes only with the screen — or with the keyboard (--vv-h, the height still visible) */
-  .container[data-view="game"] #game-area > .card { height: 370px; min-height: 0; }
+  .container[data-view="game"] #game-area > .card { height: clamp(370px, calc(100dvh - 330px), 560px); min-height: 0; }   /* taller for the back's index card (Dec 2026), as the window allows */
   .container[data-view="game"] #game-area > .card > .feedback:not(.hidden) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .card:has(> .feedback:not(.hidden)) .streak-flag { top: auto; bottom: 18px; }   /* the question has the top corner on the back; the streak moves to the foot */
   @media (max-width: 600px) {
@@ -2234,10 +2318,10 @@
   .card-ghost, .card-ghost * { animation: none !important; }
   @media (max-width: 600px) {
     .card:has(> .feedback.correct:not(.hidden)) > .card-stamp, .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp { top: 30px; right: 14px; width: 34px; height: 34px; font-size: 15px; }
-    .card > .card-foot { left: 14px; right: 14px; bottom: 14px; font-size: 9px; letter-spacing: 0.08em; }
+    .card > .card-foot { left: 14px; right: 14px; bottom: 12px; font-size: 11.5px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card .feedback:not(.hidden), .card:has(> .feedback:not(.hidden)) .prompt, .card .feedback:not(.hidden) .feedback-body > strong:last-of-type,
+    .card .feedback:not(.hidden), .card:has(> .feedback:not(.hidden)) .prompt, .card .feedback:not(.hidden) .fb-answer,
     .card > .card-stamp { animation: none !important; }
   }
   /* the answer row: accent keys, and Salta beside them */
@@ -2270,9 +2354,9 @@
     .container[data-view="game"] .stats { margin-left: auto; width: auto; flex: none; }
     .container[data-view="game"] .title { white-space: nowrap; }
     .container[data-round="1"][data-view="game"] .round-menu-btn { flex: none; }
-    .container.kb-open[data-view="game"] .card .feedback-note, .container.kb-open[data-view="game"] .card .origin, .container.kb-open[data-view="game"] .card .origin-en, .container.kb-open[data-view="game"] .card .assoc-foot { display: none; }
-    .container.kb-open[data-view="game"] .card .assoc-hook { margin-top: 6px; padding: 5px 14px 7px; }   /* a saved association stays, smaller */
-    .container.kb-open[data-view="game"] .card .assoc-hook .assoc-text { font-size: 19px; }
+    .container.kb-open[data-view="game"] .card .fb-line.ruled, .container.kb-open[data-view="game"] .card .origin, .container.kb-open[data-view="game"] .card .fb-line-add { display: none; }
+    .container.kb-open[data-view="game"] .card .fb-line-assoc { padding-top: 5px; padding-bottom: 6px; }   /* a saved association stays, smaller */
+    .container.kb-open[data-view="game"] .card .assoc-hook .assoc-text { font-size: 18px; }
     .container[data-view="game"] .title { font-size: 26px; }
     .container[data-view="game"] .subtitle, .container[data-view="game"] .stat-label { display: none; }
     .container[data-view="game"] .stats { gap: 12px; align-items: center; }
@@ -17613,18 +17697,40 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     return kind && card.noun != null ? ORIGINS[kind].get(String(card.noun)) || null : null;
   }
   function originLabel(o) { return o.label || o.marks.map(m => ORIGIN_NAMES[m]).join(' · via '); }
-  function originSealHTML(m) {
-    return `<span class="origin-seal" title="${ORIGIN_NAMES[m]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[m]}</svg></span>`;
+  function originSealHTML(m, extra = '') {
+    return `<span class="origin-seal${extra}" title="${ORIGIN_NAMES[m]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[m]}</svg></span>`;
   }
-  // The rule above the note, with the marks and the label on it; then the English relatives, if any
+  // A road's way in: the route's own seal, small (French, Spanish…), or its name where it has none (Italian)
+  function originRouteHTML(route) {
+    const code = String(route).toLowerCase();
+    return ORIGIN_ICONS[code] ? `<span class="origin-chip-seal" title="via ${escapeHTML(route)}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[code]}</svg></span>`
+      : `<span class="origin-route-txt">via ${escapeHTML(route)}</span>`;
+  }
+  // The word's journey (Dec 2026, Nassim chose B3 of the canvas "Il Mazzo — the card's back, redesigned", KYD4LK6SF4o21FhKa54Pou):
+  // where the word began, as a large seal, then two roads — one to Italian (through its route's seal, if it took one), one to
+  // the English words from the same source, each marked with its own route. A word with no English relatives keeps one line:
+  // its seal(s) and the label. The Italian road names the dictionary word (the infinitive, the adjective's own form).
   function originHTML(card) {
     const o = originOf(card);
     if (!o || !o.marks.length) return '';
-    const label = escapeHTML(originLabel(o));
-    const seals = o.marks.map(originSealHTML).join('<span class="origin-via" aria-hidden="true">→</span>');
-    const en = o.en.length ? `<div class="origin-en"><span class="origin-en-lbl">From the same Latin, in English</span><div class="origin-chips">${
-      o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em><span class="origin-tag ${r ? 'via' : 'direct'}">${r ? `via ${escapeHTML(r)}` : 'direct'}</span></span>`).join('')}</div></div>` : '';
-    return `<div class="origin"><span class="origin-line"></span>${seals}<span class="origin-lbl">${label}</span><span class="origin-line"></span></div>${en}`;
+    const [src, route] = o.marks;
+    if (!o.en.length) {
+      const seals = o.marks.map(m => originSealHTML(m)).join('<span class="origin-via" aria-hidden="true">→</span>');
+      return `<div class="origin journey compact">${seals}<span class="origin-lbl">${escapeHTML(originLabel(o))}</span></div>`;
+    }
+    const full = originLabel(o), cut = route ? full.indexOf(' · ') : -1;
+    const srcLbl = cut > 0 ? full.slice(0, cut) : full, routeLbl = cut > 0 ? full.slice(cut + 3) : '';
+    const kind = ORIGIN_KIND[card.subject || subject];
+    const word = kind === 'v' || kind === 'a' ? String(card.noun) : String(card.italian || card.noun);
+    const italian = `<div class="origin-road"><span class="origin-road-lbl">Italian</span><span class="origin-road-body"><i lang="it">${escapeHTML(word)}</i>${
+      route ? `<span class="origin-via" aria-hidden="true">→</span>${originSealHTML(route, ' is-route')}<span class="origin-road-via">${escapeHTML(routeLbl || `via ${ORIGIN_NAMES[route]}`)}</span>` : ''}</span></div>`;
+    const routes = [...new Set(o.en.map(([, r]) => r).filter(r => r && ORIGIN_ICONS[r.toLowerCase()]))];
+    const chips = o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em>${
+      r ? `<span class="origin-tag via">${originRouteHTML(r)}<span class="vh"> via ${escapeHTML(r)}</span></span>` : '<span class="origin-tag direct vh">direct</span>'}</span>`).join('');
+    const english = `<div class="origin-road origin-en"><span class="origin-road-lbl">English</span><span class="origin-road-body origin-chips">${chips}${
+      routes.length ? `<span class="origin-via-lbl" aria-hidden="true">via ${routes.map(escapeHTML).join(' · ')}</span>` : ''}</span></div>`;
+    const fork = '<svg class="origin-fork" viewBox="0 0 44 76" fill="none" aria-hidden="true" focusable="false"><path d="M0 38C18 38 18 14 40 14"></path><path d="M0 38C18 38 18 62 40 62"></path><path d="M35 10l5 4-5 4M35 58l5 4-5 4"></path></svg>';
+    return `<div class="origin journey"><div class="origin-src">${originSealHTML(src)}<span class="origin-lbl">${escapeHTML(srcLbl)}</span></div>${fork}<div class="origin-roads">${italian}${english}</div></div>`;
   }
   // The note with its origin above it: used by every reveal (typed, Gira, I was right)
   function noteBlockHTML(card) {
@@ -22347,7 +22453,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T13:09Z';
+  const BUILD = '2026-12-07T13:19Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -22520,6 +22626,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const note = exampleHTML(card) + noteBlockHTML(card);
     fb.className = 'feedback gira';
     fb.innerHTML = `<div class="feedback-body"><strong class="gira-answer">${shown}</strong>${pron}${cue}${speakBtnHTML()}${assocHookHTML()}${meaning}${note}<div class="assoc assoc-foot" id="assoc-foot"></div></div>`;
+    shapeBack(fb);
     renderAssociation(card);
     wireSpeakBtn(card);
     if (audioPrefs.auto) speakCard(card);
@@ -23567,6 +23674,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     fb.className = `feedback ${result.correct ? 'correct' : 'incorrect'}`;
     fb.innerHTML = `<div class="feedback-body">${result.correct ? `✓ Corretto — <strong>${card.italian}</strong>${pron}` : `${skipped ? 'Skipped' : '✗ Not quite'} — the infinitive is <strong>${card.italian}</strong>${pron}`}${speakBtnHTML()}`
       + `<div class="gate-note">The infinitive doesn't count towards your score${result.correct ? ' — now its forms, io to loro.' : '.'}</div></div>`;
+    shapeBack(fb);
+    if (!result.correct && !skipped) markAnswer(fb, ans.value);
     wireSpeakBtn(card);
     if (audioPrefs.auto) speak(sayText(card));
     if (result.correct) gatedVerb = card.noun;
@@ -23686,10 +23795,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         document.getElementById('override-btn').addEventListener('click', () => acceptOverride(card, prevStreak));
       }
     }
+    shapeBack(fb);
+    if (!result.correct && !skipped && raw.trim() && !itToEn && !SUBJECTS[subject].sentences) markAnswer(fb, raw);   // your letters, inside the answer
     renderAssociation(card);
     wireSpeakBtn(card);
     if (audioPrefs.auto) speakCard(card);
-    if (result.correct && saidAloud) fb.querySelector('.feedback-body').insertAdjacentHTML('afterbegin', '<div class="said-aloud">🎙 Said aloud</div>');
+    if (result.correct && saidAloud) (fb.querySelector('.fb-status') || fb.querySelector('.feedback-body')).insertAdjacentHTML('beforeend', '<div class="said-aloud">🎙 Said aloud</div>');
     if (!result.correct) {   // type it right before the next card
       mustRetype = true;
       lockAnswer(ans, false);
@@ -23705,6 +23816,157 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     speakHint('');
     updateMicBtn();
   }
+
+  // ===== The card's back, laid out (Dec 2026, Nassim chose B3a·1 of the canvas "Il Mazzo — the card's back, redesigned",
+  // KYD4LK6SF4o21FhKa54Pou) =====
+  // An index card: the verdict small in the margin beside the answer, large (a wrong typed answer marked inside it: your
+  // letters olive where right, terracotta where not, what you typed small above); a rule; the word's journey (originHTML);
+  // then labelled lines — the association on a gold band, the example, the note — each label quiet in the margin. The
+  // reveals still write their words as before (screen readers and the tests read "✓ Corretto — X", "Not quite — the answer
+  // is X"); shapeBack only moves the pieces into place. The verdict is the words before the first dash; what follows it is
+  // read out but shown only where it says something (casa is feminine), not where it only leads in (the answer is).
+  const FB_LINES = [['.pp-why', 'perché', ''], ['#assoc', 'associazione', 'fb-line-assoc'], ['.fb-parts', 'parti', 'ruled'],
+    ['.feedback-example', 'esempio', 'ruled fold'], ['.feedback-note:not(.pp-why)', 'nota', 'ruled fold'], ['#assoc-foot', 'associazione', 'fb-line-add']];
+  const FB_SUB = '.fb-meaning, .fb-wrote, .override-btn, .gate-note, .sent-diff';
+  const PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>';
+  function shapeBack(fb) {
+    const body = fb && fb.querySelector('.feedback-body');
+    if (!body || body.querySelector(':scope > .fb-head')) return;
+    const el = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
+    const nodes = [...body.childNodes];
+    const blockAt = nodes.findIndex(n => n.nodeType === 1 && (n.tagName === 'DIV' || n.matches('.override-btn, .fb-meaning')) && !n.matches('.retype-hint, .said-aloud'));
+    const inHead = nodes.slice(0, blockAt < 0 ? nodes.length : blockAt).filter(n => !(n.nodeType === 1 && n.matches('.retype-hint, .said-aloud')));
+    const answer = body.querySelector(':scope > .gira-answer') || [...inHead].reverse().find(n => n.nodeType === 1 && n.tagName === 'STRONG');
+    if (!answer) return;
+    const head = el('div', 'fb-head'), status = el('div', 'fb-status'), verdict = el('span', 'fb-verdict'), rest = el('span', 'fb-rest');
+    let into = verdict;
+    for (const n of inHead.slice(0, inHead.indexOf(answer))) {
+      if (into === verdict && n.nodeType === 1 && n.classList.contains('fb-dash')) into = rest;
+      else if (into === verdict && n.nodeType === 3 && n.data.includes(' — ')) {
+        const i = n.data.indexOf(' — ');
+        const dash = el('span', 'fb-dash');
+        dash.textContent = ' — ';
+        verdict.append(n.data.slice(0, i));
+        rest.append(dash, n.data.slice(i + 3));
+        n.remove();
+        into = rest;
+        continue;
+      }
+      into.append(n);
+    }
+    const said = rest.textContent.replace(/^\s*—\s*/, '').trim();
+    rest.classList.add(!said || /^(the \w+ is|should be)$/i.test(said) || /\bmeans$/.test(said) ? 'vh' : 'says');
+    status.append(verdict, rest);
+    const word = el('div', 'fb-word');
+    answer.classList.add('fb-answer');
+    const len = answer.textContent.length;
+    if (len > 34) answer.classList.add('fb-longer'); else if (len > 16) answer.classList.add('fb-long');
+    word.append(answer, ...inHead.slice(inHead.indexOf(answer) + 1));
+    const speakBtn = body.querySelector(':scope > .speak-btn');   // after a sentence's comparison it comes later: it still sits by the answer
+    if (speakBtn) word.append(speakBtn);
+    head.append(status, word);
+    const sub = [...body.children].filter(n => n.matches(FB_SUB));
+    if (sub.length) { const s = el('div', 'fb-sub'); s.append(...sub); head.append(s); }
+    const lines = el('div', 'fb-lines');
+    for (const [sel, label, cls] of FB_LINES) {
+      const item = body.querySelector(`:scope > ${sel}`);
+      if (!item) continue;
+      const line = el('div', `fb-line ${cls}`.trim()), lbl = el('span', 'fb-lbl');
+      lbl.textContent = label;
+      line.append(lbl, item);
+      lines.append(line);
+    }
+    const origin = body.querySelector(':scope > .origin');
+    const left = [...body.children].filter(n => !n.matches('.retype-hint, .said-aloud, .origin'));   // anything else keeps its place, under the head
+    body.append(head, ...left, ...(origin ? [origin] : []), lines);
+  }
+  // A typed answer that was nearly right, marked inside the answer itself. Words are lined up first (a swapped article or
+  // helper is marked whole, your word above it), then the letters within each word. Accents, capitals and punctuation stay
+  // forgiven, and so does a missing apostrophe; an answer too far off isn't marked (you wrote… shows instead). Your letters
+  // live in data-typed and come from CSS, so the answer's words — what screen readers and the tests read — are unchanged.
+  const lmFold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’‘`´]/g, "'");
+  const lmSoft = c => /[^\p{L}\p{N}\s']/u.test(c);
+  function lmCharOps(right, typed) {
+    const a = [...right], b = [...typed], n = a.length, m = b.length, same = (x, y) => lmFold(x) === lmFold(y);
+    const D = Array.from({ length: n + 1 }, (_, i) => { const r = new Array(m + 1).fill(0); r[0] = i; return r; });
+    for (let j = 0; j <= m; j++) D[0][j] = j;
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (same(a[i - 1], b[j - 1]) ? 0 : 1));
+    const ops = [];
+    for (let i = n, j = m; i > 0 || j > 0;) {
+      if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (same(a[i - 1], b[j - 1]) ? 0 : 1)) { ops.push(same(a[i - 1], b[j - 1]) ? ['ok', a[i - 1]] : ['sub', a[i - 1], b[j - 1]]); i--; j--; }
+      else if (i > 0 && D[i][j] === D[i - 1][j] + 1) { ops.push(['miss', a[i - 1]]); i--; }
+      else { ops.push(['extra', b[j - 1]]); j--; }
+    }
+    return ops.reverse().flatMap(o => {   // punctuation is never marked; a missing apostrophe is forgiven
+      if (o[0] !== 'extra' && (lmSoft(o[1]) || (o[0] === 'miss' && /['’]/.test(o[1])))) return [['ok', o[1]]];
+      return o[0] === 'extra' && lmSoft(o[1]) ? [] : [o];
+    });
+  }
+  const lmChanged = ops => ops.filter(o => o[0] !== 'ok').length;
+  function letterMarksHTML(right, typed) {
+    const R = String(right).trim().split(/\s+/), T = String(typed).trim().split(/\s+/).filter(Boolean);
+    const PRON = /^(io|tu|lui|lei|noi|voi|loro)$/i;
+    if (T.length > R.length && PRON.test(T[0]) && !PRON.test(R[0])) T.shift();   // a subject pronoun before a verb form shown bare
+    if (!T.length) return '';
+    const n = R.length, m = T.length, cost = (r, t) => lmChanged(lmCharOps(r, t)) / Math.max([...r].length, [...t].length, 1);
+    const W = Array.from({ length: n + 1 }, (_, i) => { const r = new Array(m + 1).fill(0); r[0] = i; return r; });
+    for (let j = 0; j <= m; j++) W[0][j] = j;
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) W[i][j] = Math.min(W[i - 1][j] + 1, W[i][j - 1] + 1, W[i - 1][j - 1] + cost(R[i - 1], T[j - 1]));
+    const steps = [];
+    for (let i = n, j = m; i > 0 || j > 0;) {
+      if (i > 0 && j > 0 && Math.abs(W[i][j] - (W[i - 1][j - 1] + cost(R[i - 1], T[j - 1]))) < 1e-9) { steps.push(['pair', R[i - 1], T[j - 1]]); i--; j--; }
+      else if (i > 0 && Math.abs(W[i][j] - (W[i - 1][j] + 1)) < 1e-9) { steps.push(['miss', R[i - 1]]); i--; }
+      else { steps.push(['extra', T[j - 1]]); j--; }
+    }
+    steps.reverse();
+    const esc = escapeHTML, typedAttr = t => ` data-typed="${esc(t)}"`;
+    const words = [];
+    let pending = '', changed = 0;   // a word typed in excess is marked against the next word shown (or the last)
+    for (const [k, r, t] of steps) {
+      if (k === 'extra') { pending += `<span class="lt extra"${typedAttr(r)}></span>`; changed += [...r].length; continue; }
+      let html;
+      if (k === 'miss') { html = `<span class="lt miss word">${esc(r)}</span>`; changed += [...r].length; }
+      else {
+        const ops = lmCharOps(r, t), c = lmChanged(ops);
+        changed += c;
+        if (!c) html = `<span class="lt ok">${esc(r)}</span>`;
+        else if (c > Math.ceil([...r].length / 2)) html = `<span class="lt bad word"${typedAttr(t)}>${esc(r)}</span>`;
+        else {
+          html = '';
+          let run = '';
+          const flush = () => { if (run) html += `<span class="lt ok">${esc(run)}</span>`; run = ''; };
+          for (const [o, ch, ty] of ops) {
+            if (o === 'ok') { run += ch; continue; }
+            flush();
+            html += o === 'sub' ? `<span class="lt bad"${typedAttr(ty)}>${esc(ch)}</span>` : o === 'miss' ? `<span class="lt miss">${esc(ch)}</span>` : `<span class="lt extra"${typedAttr(ch)}></span>`;
+          }
+          flush();
+        }
+      }
+      words.push(pending + html);
+      pending = '';
+    }
+    if (pending) words.push((words.pop() || '') + pending);
+    const letters = R.join('').length;
+    if (!changed || changed > Math.max(2, Math.round(letters * 0.5))) return '';
+    return words.join(' ');
+  }
+  function markAnswer(fb, typed) {
+    const strong = fb && fb.querySelector('.fb-answer');
+    if (!strong || strong.children.length) return false;
+    const html = letterMarksHTML(strong.textContent, typed);
+    if (!html) return false;
+    strong.innerHTML = html;
+    strong.classList.add('marked');
+    const wrote = fb.querySelector('.fb-wrote');
+    if (wrote) wrote.classList.add('vh');   // still read out: the marks are drawn, not words
+    return true;
+  }
+  gameArea.addEventListener('click', e => {   // a phone folds the example and the note to a line each: a tap opens one
+    const line = e.target.closest && e.target.closest('.fb-line.fold');
+    if (!line || e.target.closest('button, a, input')) return;
+    line.classList.toggle('open');
+  });
 
   // ===== Association display & inline editor (inside the feedback box) =====
   let assocCard = null;
@@ -23722,7 +23984,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (other) other.innerHTML = '';
     if (editing) {
       box.innerHTML = `
-        <span class="assoc-label">Associazione</span>
         <div class="assoc-edit-row">
           <input type="text" id="assoc-input" maxlength="200" autocomplete="off" spellcheck="false" placeholder="a word, image or phrase that helps you remember…">
           <button type="button" class="ghost" id="assoc-save">Save</button>
@@ -23734,10 +23995,10 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       document.getElementById('assoc-cancel').addEventListener('click', cancelAssociationEdit);
       setTimeout(() => { input.focus(); input.select(); }, 0);
     } else if (text) {
-      box.innerHTML = `<span class="assoc-label">Associazione</span><span class="assoc-text">${escapeHTML(text)}</span><button type="button" class="ghost assoc-action" id="assoc-edit">edit</button>`;
+      box.innerHTML = `<span class="assoc-text">${escapeHTML(text)}</span><button type="button" class="ghost assoc-action assoc-pencil" id="assoc-edit" aria-label="Edit the association" title="Edit the association">${PENCIL_SVG}</button>`;
       document.getElementById('assoc-edit').addEventListener('click', () => renderAssociation(card, true));
     } else {
-      box.innerHTML = `<button type="button" class="ghost assoc-action" id="assoc-edit">+ Add a word association</button>`;
+      box.innerHTML = `<button type="button" class="ghost assoc-action assoc-add" id="assoc-edit" aria-label="Add a word association">＋ Add one</button>`;
       document.getElementById('assoc-edit').addEventListener('click', () => renderAssociation(card, true));
     }
   }
@@ -23784,6 +24045,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const noteHTML = numeriPartsHTML(card) + exampleHTML(card) + noteBlockHTML(card);
     const pronHTML = isVerbSubject() ? ` <span class="pron">${card.pron}</span>` : '';
     fb.innerHTML = `<div class="feedback-body">✓ Counted as correct — <strong>${card.english}</strong>${pronHTML}${speakBtnHTML()}${assocHookHTML()}${noteHTML}<div class="assoc assoc-foot" id="assoc-foot"></div></div>`;
+    shapeBack(fb);
     renderAssociation(card);
     wireSpeakBtn(card);
     endRetype();

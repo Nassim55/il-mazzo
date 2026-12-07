@@ -17,7 +17,7 @@ d.getElementById('assoc-edit').click();
 d.getElementById('assoc-input').value = 'companion'; key(d.getElementById('assoc-input'), 'Enter');
 const text = d.querySelector('.assoc-text');
 ok(text && hook().classList.contains('assoc-hook') && hook().contains(text) && foot().innerHTML === '', 'saved: it moves up into the hook, and the foot empties');
-ok(before(d.querySelector('.feedback-body > strong:last-of-type'), hook()) && before(hook(), d.querySelector('.feedback-note')), 'the hook sits under the answer and above the note');
+ok(before(d.querySelector('.fb-answer'), hook()) && before(hook(), d.querySelector('.feedback-note')), 'the hook sits under the answer and above the note');
 
 d.getElementById('assoc-edit').click();
 ok(hook().contains(d.getElementById('assoc-input')) && d.getElementById('assoc-input').value === 'companion', 'editing happens in place, in the hook');

@@ -46,7 +46,7 @@ ok(chips.length && chips.some(c => /fenestration/.test(c.textContent) && c.query
 ok(d.querySelector('.feedback-note').classList.contains('after-origin'), 'the note sits under the marks, its own rule dropped');
 const pos = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & B.w.Node.DOCUMENT_POSITION_FOLLOWING));
 ok(pos(origin(), d.querySelector('.feedback-note')), 'the marks come before the note');
-ok(d.querySelector('.feedback-body > strong:last-of-type')?.textContent === 'la finestra', 'the answer is still the big word on the back (the marks add no <strong>)');
+ok(d.querySelector('.fb-answer')?.textContent === 'la finestra', 'the answer is still the big word on the back (the seals add nothing to it)');
 
 // two marks, with the arrow between them
 ev("showSetup(); selectedNouns = new Set(['arancia']); updateReadout();");
