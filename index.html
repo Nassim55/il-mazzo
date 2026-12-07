@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+OtkDeDvY/WwbbPhRgmh/UJiUdF1jRImT9vwLTNfdfw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hxwozYuuUJhzS588GD2NNMFDI3cN0Y1YMrWVORgAUZM=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3428,9 +3428,10 @@
   .spasso-ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .spasso-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%;
     background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; transition: background 0.15s, color 0.15s; }
-  .spasso-btn[hidden] { display: none; }
-  .spasso-btn:active, .spasso-btn:focus-visible { background: var(--ink); color: var(--cream); }
-  @media (hover: hover) { .spasso-btn:hover { background: var(--ink); color: var(--cream); } }
+  .spasso-btn:not([aria-disabled="true"]):active, .spasso-btn:not([aria-disabled="true"]):focus-visible { background: var(--ink); color: var(--cream); }
+  @media (hover: hover) { .spasso-btn:not([aria-disabled="true"]):hover { background: var(--ink); color: var(--cream); } }
+  /* an empty hand: always there (Dec 2026, Nassim), faded like Start while it waits */
+  .spasso-btn[aria-disabled="true"] { border-color: rgba(28, 22, 17, 0.18); color: rgba(28, 22, 17, 0.28); cursor: not-allowed; }
   .container[data-view="setup"] #table .hand-side > .spasso-btn { margin-left: -12px; }   /* close to Start: two ways to play the same hand */
   @media (max-width: 1120px) { .container[data-view="setup"] #table .hand-side > .spasso-btn { margin-left: -8px; } }
   @media (max-width: 900px) { .container[data-view="setup"] #table .hand-side > .spasso-btn { margin-left: -4px; } }
@@ -19120,7 +19121,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   }
   function showSpassoPop() {
     const btn = document.getElementById('spasso-btn');
-    if (!btn || btn.hidden) return;
+    if (!btn || btn.getAttribute('aria-disabled') === 'true') return;
     const words = spassoWords();
     if (!words.length) return;
     hideLockPop();
@@ -20953,9 +20954,10 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     start.dataset.size = h.cards === 0 ? ''
       : `▶ Start · ${'0'.repeat(Math.max(3, String(h.cards).length))}${h.sections.length === 1 && h.frequent ? ' most common' : ''} cards`;
     const spasso = document.getElementById('spasso-btn');
-    if (spasso) {   // beside Start, only with something to hear
-      spasso.hidden = h.cards === 0;
-      spasso.setAttribute('aria-label', h.cards > PASSIVE_MAX ? `A spasso · choose up to ${PASSIVE_MAX} of your ${h.cards} cards to hear, nothing to type`
+    if (spasso) {   // beside Start, always there (Dec 2026, Nassim); with nothing to hear, faded and a tap does nothing
+      const none = h.cards === 0;
+      if (none) { spasso.setAttribute('aria-disabled', 'true'); hideSpassoPop(); } else spasso.removeAttribute('aria-disabled');
+      spasso.setAttribute('aria-label', none ? 'A spasso · add some cards to hear them' : h.cards > PASSIVE_MAX ? `A spasso · choose up to ${PASSIVE_MAX} of your ${h.cards} cards to hear, nothing to type`
         : `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: hear them, nothing to type`);
     }
     syncDirChip();
@@ -23301,7 +23303,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T22:29Z';
+  const BUILD = '2026-12-07T22:35Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

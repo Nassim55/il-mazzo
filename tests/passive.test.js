@@ -46,7 +46,13 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
   btn.click();
   B.ev("startPassiveHand = window.__realPH;");
   B.ev("selectedNouns = new Set(); capValue = ''; updateReadout();");
-  ok(start0.disabled && btn.hidden, 'with nothing to play, Start waits and A spasso goes');
+  ok(start0.disabled && !btn.hidden && btn.getAttribute('aria-disabled') === 'true' && btn.getAttribute('aria-label') === 'A spasso · add some cards to hear them',
+     'with nothing to play, Start waits and A spasso stays, faded');
+  btn.click();
+  ok(B.d.getElementById('spasso-pop').hidden && btn.getAttribute('aria-expanded') === 'false', '…and a tap on it opens nothing');
+  B.ev("selectedNouns = new Set(['casa']); deckTopics = null; updateReadout();");
+  ok(!btn.hasAttribute('aria-disabled'), 'a card in the hand wakes it');
+  B.ev("selectedNouns = new Set(); updateReadout();");
 
   // ---- Italian, then English, five times; then the next card ----
   start(B, ['casa', 'pane']);
