@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JJcoL6ZHiqgU8t7H+leab7mp/Jm4Shv4C/4H7xv6Tlk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5ZJdocd+4yfV1JipZsATDik3EpsDIAggZvuReOu2qJQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3445,6 +3445,23 @@
     .container[data-view="setup"] #table .hand-fan { flex: 0 1 360px; margin-left: auto; padding: 0 16px 0 14px; }
     .container[data-view="setup"] #table .hand-side > .passive-msg:not(:empty) { right: auto; left: 30px; }   /* not over the cards */
   }
+  /* ===== A spasso, its own button (Dec 2026, Nassim chose A of the mock-ups): round, beside Start, headphones drawn in
+     line (the landing page's) in the button's own colour — the 🎧 emoji was a grey picture that never took it. The
+     direction switch keeps to directions. ===== */
+  .spasso-ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .spasso-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%;
+    background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; transition: background 0.15s, color 0.15s; }
+  .spasso-btn[hidden] { display: none; }
+  .spasso-btn:active, .spasso-btn:focus-visible { background: var(--ink); color: var(--cream); }
+  @media (hover: hover) { .spasso-btn:hover { background: var(--ink); color: var(--cream); } }
+  .container[data-view="setup"] #table .hand-side > .spasso-btn { margin-left: -12px; }   /* close to Start: two ways to play the same hand */
+  @media (max-width: 1120px) { .container[data-view="setup"] #table .hand-side > .spasso-btn { margin-left: -8px; } }
+  @media (max-width: 900px) { .container[data-view="setup"] #table .hand-side > .spasso-btn { margin-left: -4px; } }
+  @media (max-width: 600px) {   /* a third column: the count and the chip, Start, then this */
+    .container[data-view="setup"] #table .hand-side { grid-template-columns: auto auto auto; column-gap: 8px; }
+    .container[data-view="setup"] #table .hand-side > .spasso-btn { grid-column: 3; grid-row: 1 / span 2; width: 42px; height: 42px; margin-left: 0; }
+  }
+  #game-spasso-btn .spasso-ico { width: 15px; height: 15px; margin-right: 7px; vertical-align: -3px; }
   /* ===== The heading as a card; your section and the bell in one capsule (Dec 2026, Nassim chose B with the floating
      card and option 1 of the canvas "Il Mazzo — polishing the heading", PVg1BjAyAYLdKszdT6Nz2t) =====
      No rule under the masthead (the tiles below are their own box) and the motto in italic. The section pill and the
@@ -18671,6 +18688,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
 
   const LOCK_INNER = label => '<svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path class="lock-shackle" d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
     + `<span class="lock-label">${label}</span><span class="lock-bar" aria-hidden="true"><i></i></span>`;
+  const SPASSO_ICO = '<svg class="spasso-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"/><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>';
   function paintLock(btn, L) {   // a locked IT → EN: no choosing it, the bar at how far, the why in its title
     if (!btn) return;
     const locked = !!(L && L.locked) && !btn.classList.contains('active');
@@ -18757,7 +18775,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   function handDirection(dir) {   // the hand's one direction: every section follows (the switch, and the lock's fallback)
     direction = dir;
     Object.values(subjectState).forEach(st => { st.direction = direction; });
-    document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.direction === (spassoOn() ? 'spasso' : direction)));
+    document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.direction === direction));
     if (SUBJECTS[subject].numeri || SUBJECTS[subject].pronomi) document.querySelectorAll('#mode-toggle .mode-option').forEach(b => { b.classList.toggle('active', b.dataset.mode === direction); b.setAttribute('aria-pressed', String(b.dataset.mode === direction)); });
     stats = loadStats();   // each direction keeps its own progress
     if (document.getElementById('setup-meta')) renderSetupMeta();
@@ -19062,22 +19080,17 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (dirChip) dirChip.addEventListener('click', () => setDirChip(dirChip.getAttribute('aria-expanded') !== 'true'));
     document.querySelectorAll('#direction-toggle .mode-option').forEach(btn => btn.addEventListener('click', () => {
       if (btn.classList.contains('locked')) { tapLock(btn); return; }   // IT → EN under 80%: a nudge and the why, nothing chosen
-      const was = spassoOn(), dir = btn.dataset.direction, fromChip = btn.parentElement.classList.contains('dir-open');
+      const dir = btn.dataset.direction, fromChip = btn.parentElement.classList.contains('dir-open');
       setDirChip(false);
       if (fromChip && dirChip) dirChip.focus();
-      setSpassoMode(dir === 'spasso');
-      if (dir === 'spasso' || dir === direction) {   // A spasso is a mode, not a direction: the direction (and its scores, and Ripasso's) stays
-        document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', dir === 'spasso' ? b.dataset.direction === 'spasso' : b.dataset.direction === direction));
-        syncDirChip();
-        if (was !== spassoOn()) updateReadout();
-        return;
-      }
+      if (dir === direction) return;
       handDirection(dir);
       updateReadout();
       const mapBox = document.getElementById('noun-map');
       if (mapBox) keepPanelScroll(() => { mapBox.innerHTML = nounMapInner(); });   // at once, not on the next tick
     }));
-    document.getElementById('start-btn').addEventListener('click', () => { if (spassoOn()) startPassiveHand(); else startHand(); });
+    document.getElementById('start-btn').addEventListener('click', () => startHand());
+    document.getElementById('spasso-btn').addEventListener('click', () => startPassiveHand());   // A spasso, its own button (Dec 2026)
     wireLockPop(document.querySelector('#direction-toggle [data-direction="it-en"]'));
     updateReadout();
   }
@@ -20217,12 +20230,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
                 <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
-                    <button type="button" class="mode-option${!spassoOn() && direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
-                    <button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en">${bothWays(subject) ? LOCK_INNER('IT → EN') : 'IT → EN'}</button>
-                    <button type="button" class="mode-option${spassoOn() ? ' active' : ''}" data-direction="spasso" title="Out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">🎧 A spasso</button>
+                    <button type="button" class="mode-option${direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
+                    <button type="button" class="mode-option${direction === 'it-en' ? ' active' : ''}" data-direction="it-en">${bothWays(subject) ? LOCK_INNER('IT → EN') : 'IT → EN'}</button>
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
                 <button type="button" class="submit start-btn" id="start-btn">▶ Start</button>
+                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" title="A spasso — out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
                 <p class="passive-msg passive-msg-setup" id="passive-msg" aria-live="polite"></p>
               </div>
             </section>
@@ -20469,8 +20482,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     start.disabled = h.cards === 0;
     start.innerHTML = h.cards === 0   // the count in its own span: the dock on a narrow screen says just Start (Dec 2026)
       ? escapeHTML(`Add some ${cfg.itemWords || 'words'} to start`)
-      : spassoOn() ? `🎧 A spasso<span class="start-n"> · ${h.cards} card${h.cards === 1 ? '' : 's'}</span>`
       : `▶ Start<span class="start-n"> · ${h.cards}${h.sections.length === 1 && h.frequent ? ' most common' : ''} card${h.cards === 1 ? '' : 's'}</span>`;
+    const spasso = document.getElementById('spasso-btn');
+    if (spasso) {   // beside Start, only with something to hear
+      spasso.hidden = h.cards === 0;
+      spasso.setAttribute('aria-label', `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: hear them, nothing to type`);
+    }
     syncDirChip();
     renderTableTabs();
     renderHandBar();
@@ -21161,7 +21178,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const mapPractise = keys => {   // a round of these words, and off you go — your deck stays as it was for afterwards
       const keepWords = [...selectedNouns], keepTopics = syncDeckTopics().slice();
       applyPick(keys);
-      if (spassoOn()) startPassive(); else startGame();   // just these words — not the rest of the hand from other sections (Dec 2026)
+      startGame();   // just these words — not the rest of the hand from other sections (Dec 2026)
       selectedNouns.clear();
       keepWords.forEach(k => selectedNouns.add(k));
       deckTopics = keepTopics;
@@ -22466,7 +22483,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T14:45Z';
+  const BUILD = '2026-12-07T15:06Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -22716,10 +22733,10 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* offline play unavailable */ }); });
   }
   let handBarWanted = false, handBarObserver = null;
-  // A spasso as a mode (Nov 2026): the third option of the hand's switch, where Listen was; chosen, Start plays the
-  // hand out and about. The direction underneath is untouched. The old typed Listen is gone from the setup.
-  function spassoOn() { try { return localStorage.getItem('mazzo-spasso-mode') === '1'; } catch (e) { return false; } }
-  function setSpassoMode(on) { try { localStorage.setItem('mazzo-spasso-mode', on ? '1' : '0'); } catch (e) { /* ignore */ } }
+  // A spasso (Dec 2026, option A of the mock-ups): its own round button beside Start, a line drawing of headphones
+  // (the landing page's), not a third option of the direction switch — it isn't a direction, and the 🎧 emoji, a grey
+  // picture, never took the button's colour. A tap plays the hand out and about (startPassiveHand); there is no mode
+  // to leave on, so Start always types. (Nov 2026's mode kept 'mazzo-spasso-mode' in localStorage; nothing reads it.)
   function renderHandBar() {
     const bar = document.getElementById('hand-bar');
     if (!bar) return;
@@ -22731,13 +22748,13 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const unit = (document.getElementById('hand-words') || {}).textContent || 'words', scope = (document.getElementById('readout-scope') || {}).textContent || '';
     bar.innerHTML = `<span class="hand-bar-fan" aria-hidden="true"><i></i><i></i><i></i></span>`
       + `<div class="hand-bar-text"><span class="hand-bar-title">La tua mano${label ? ` · ${escapeHTML(label)}` : ''}</span><span class="hand-bar-sub">${words} ${escapeHTML(unit)} · ${escapeHTML(cards)} cards${escapeHTML(scope)}</span></div>`
-      + `<button type="button" class="submit hand-bar-start" data-bar="start">${spassoOn() ? '🎧 A spasso' : '▶ Start'}<span class="hand-bar-n"> · ${escapeHTML(cards)} cards</span></button>`;
+      + `<button type="button" class="submit hand-bar-start" data-bar="start">▶ Start<span class="hand-bar-n"> · ${escapeHTML(cards)} cards</span></button>`;
     bar.hidden = !handBarWanted;
   }
   document.getElementById('hand-bar').addEventListener('click', e => {
     const b = e.target.closest('[data-bar]');
     if (!b) return;
-    if (b.dataset.bar === 'start' && !spassoOn()) startHand(); else startPassiveHand();
+    if (b.dataset.bar === 'start') startHand();
   });
   // ===== The heading stays, your hand at the foot (Dec 2026, D1): what the two cover =====
   // In the setup view #setup-top sticks to the top and #table is fixed to the window's foot (CSS). bandCover() and
@@ -22830,7 +22847,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         <button type="button" class="ghost chart-btn" id="chart-btn" hidden></button>
         <div class="mode-toggle menu-answer-mode" role="group" aria-label="How to answer"><button type="button" class="mode-option${answerMode === 'type' ? ' active' : ''}" data-answer-mode-btn="type" aria-pressed="${answerMode === 'type'}"><span class="am-it">Scrivi</span> <span class="am-en">type</span></button><button type="button" class="mode-option${answerMode === 'turn' ? ' active' : ''}" data-answer-mode-btn="turn" aria-pressed="${answerMode === 'turn'}"><span class="am-it">Gira</span> <span class="am-en">turn</span></button></div>
         <button type="button" class="ghost" id="save-deck-btn" title="Keep this exact deck — pick it up from the home page next time">${savedLive ? '✓ Deck saved' : '💾 Save deck'}</button>
-        <button type="button" class="ghost" id="game-spasso-btn" title="Out and about: hear this round’s cards, the Italian then the English — no typing">🎧 A spasso</button>
+        <button type="button" class="ghost" id="game-spasso-btn" title="Out and about: hear this round’s cards, the Italian then the English — no typing">${SPASSO_ICO}A spasso</button>
         <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode ? ' hidden' : ''}>
           <button type="button" data-dir="en-it" class="${direction === 'en-it' ? 'active' : ''}" aria-pressed="${direction === 'en-it'}">EN → IT</button>
           <button type="button" data-dir="it-en" class="${direction === 'it-en' ? 'active' : ''}" aria-pressed="${direction === 'it-en'}">${bothWays(subject) ? LOCK_INNER('IT → EN') : 'IT → EN'}</button>
@@ -24106,7 +24123,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // Numeri's switch (Nov 2026): the hand's one direction, in numbers' words — In lettere is EN → IT,
   // In cifre is IT → EN, and A orecchio is Listen, answered in digits. Each keeps its own progress.
   function numeriSetMode(dir) {
-    if (spassoOn()) setSpassoMode(false);
     direction = dir;
     Object.values(subjectState).forEach(st => { st.direction = direction; });
     document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.direction === direction));

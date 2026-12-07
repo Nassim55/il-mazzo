@@ -29,16 +29,19 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
 (async () => {
   // ---- On the setup screen ----
   let B = boot({ 'flipcards-subject': 'nouns' }, fakes());
-  const btn = B.d.querySelector('#direction-toggle [data-direction="spasso"]');
-  ok(btn && /A spasso/.test(btn.textContent) && /the Italian then the English, 5 times over, on a loop/.test(btn.title) && !B.d.getElementById('passive-btn') && !B.d.querySelector('#direction-toggle [data-direction="listen"]'),
-     'A spasso is the switch\'s third option, where Listen was: hear each card, Italian then English, 5 times over, on a loop');
+  const btn = B.d.getElementById('spasso-btn'), start0 = B.d.getElementById('start-btn');
+  ok(btn && btn.previousElementSibling === start0 && btn.textContent.trim() === '' && btn.querySelector('svg.spasso-ico') && /^A spasso — .*the Italian then the English, 5 times over, on a loop/.test(btn.title)
+       && !B.d.querySelector('#direction-toggle [data-direction="spasso"]') && B.d.querySelectorAll('#direction-toggle [data-direction]').length === 2 && !B.d.querySelector('#direction-toggle [data-direction="listen"]'),
+     'A spasso is its own round button right after Start, headphones drawn in line, no words; the switch keeps to EN → IT and IT → EN');
   B.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
+  const tempoN = B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length");
+  ok(!btn.hidden && btn.getAttribute('aria-label') === `A spasso · ${tempoN} cards: hear them, nothing to type` && /^▶ Start · /.test(start0.textContent), 'with a hand: shown, its name says what it plays; Start still says ▶ Start');
+  B.ev("window.__heard = 0; const realPH = startPassiveHand; startPassiveHand = () => { window.__heard++; }; window.__realPH = realPH;");
   btn.click();
-  ok(btn.classList.contains('active') && /A spasso · \d+ card/.test(B.d.getElementById('start-btn').textContent), 'chosen: the big button says A spasso');
-  B.d.querySelector('#direction-toggle [data-direction="en-it"]').click();
-  ok(/^▶ Start · /.test(B.d.getElementById('start-btn').textContent) && !btn.classList.contains('active'), 'EN → IT again: ▶ Start');
+  ok(B.ev('window.__heard') === 1 && B.ev('direction') === 'en-it', 'a tap plays the hand out and about at once — no mode to leave on, the direction untouched');
+  B.ev("startPassiveHand = window.__realPH;");
   B.ev("selectedNouns = new Set(); capValue = ''; updateReadout();");
-  ok(B.d.getElementById('start-btn').disabled, 'with nothing to play, it waits');
+  ok(start0.disabled && btn.hidden, 'with nothing to play, Start waits and A spasso goes');
 
   // ---- Italian, then English, five times; then the next card ----
   start(B, ['casa', 'pane']);

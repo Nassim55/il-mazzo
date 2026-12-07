@@ -76,7 +76,7 @@ ok(JSON.parse(w.localStorage.getItem('verbi-regolari-stats-listen')).capire.atte
 key(d.body, 'Enter');
 ok(w.__spoken.length >= k + 3, 'moving on speaks the next card');
 d.getElementById('change-btn').click();
-ok(ev('direction') === 'en-it' && !d.querySelector('#direction-toggle [data-direction="listen"]') && d.querySelector('#direction-toggle [data-direction="spasso"]'), 'back at the setup, the old Listen is gone: EN → IT, with A spasso beside it');
+ok(ev('direction') === 'en-it' && !d.querySelector('#direction-toggle [data-direction="listen"]') && d.getElementById('spasso-btn'), 'back at the setup, the old Listen is gone: EN → IT, with A spasso by Start');
 // ---- Nouns & phrases in listening ----
 d.querySelector('#subject-toggle [data-subject="phrases"]').click();
 ev('clearHand()');

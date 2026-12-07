@@ -36,22 +36,25 @@ const opt = k => group.querySelector(`[data-direction="${k}"]`);
 ok(chip && chip.textContent === 'EN → IT' && chip.getAttribute('aria-expanded') === 'false' && chip.getAttribute('aria-controls') === 'direction-toggle',
    'the chip names the active direction, closed');
 chip.click();
-ok(group.classList.contains('dir-open') && chip.getAttribute('aria-expanded') === 'true' && d.activeElement === opt('en-it'), 'a tap opens the three, the active one focused');
+ok(group.classList.contains('dir-open') && chip.getAttribute('aria-expanded') === 'true' && d.activeElement === opt('en-it') && group.querySelectorAll('[data-direction]').length === 2, 'a tap opens the two, the active one focused');
 opt('it-en').click();
 ok(!group.classList.contains('dir-open') && chip.getAttribute('aria-expanded') === 'false' && chip.textContent === 'IT → EN' && ev('direction') === 'it-en' && d.activeElement === chip,
-   'choosing one: it applies, the three close, the chip says it and has the focus back');
+   'choosing one: it applies, the two close, the chip says it and has the focus back');
 chip.click();
 d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(!group.classList.contains('dir-open') && d.activeElement === chip && ev('direction') === 'it-en', 'Escape closes them, nothing changed');
 chip.click();
 d.querySelector('.masthead').click();
 ok(!group.classList.contains('dir-open'), 'a click elsewhere closes them');
-chip.click();
-opt('spasso').click();
-ok(chip.textContent === '🎧 A spasso' && start.textContent.startsWith('🎧 A spasso') && start.querySelector('.start-n') && ev('direction') === 'it-en',
-   'A spasso: the chip says so, Start plays the hand out and about; the direction underneath stays');
 opt('en-it').click();
-ok(chip.textContent === 'EN → IT' && !ev('spassoOn()') && ev('direction') === 'en-it', 'and back, straight from the three (a wide screen shows them all)');
+ok(chip.textContent === 'EN → IT' && ev('direction') === 'en-it', 'and back, straight from the two (a wide screen shows them all)');
+const sp = d.getElementById('spasso-btn');
+ok(sp && start.nextElementSibling === sp && !sp.closest('#direction-toggle') && !opt('spasso') && start.textContent.startsWith('▶ Start'),
+   'A spasso is not in the chip\'s list: its own round button sits right after Start (Dec 2026)');
+const sheetRules = [...d.styleSheets].flatMap(sh => [...sh.cssRules]);
+const phone = sheetRules.filter(r => r.media && /max-width: 600px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
+ok(phone.some(r => /#table \.hand-side > \.spasso-btn/.test(r.selectorText || '') && r.style.getPropertyValue('grid-column') === '3'),
+   'on a phone it takes a third column, beside Start');
 
 // ---- The map's panel stays put (from 900px; jsdom applies no media queries, so read the rules) ----
 const wide = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).filter(r => r.media && /min-width: 900px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
