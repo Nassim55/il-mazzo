@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZLdxCLFj2Yvm0LrZMIR1jGWuRlsS/lrKFHLpKdbuDqo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pt5yI748I8x+34ZzouAJdGMZ6Vxno6Vx79ImfKUNNjQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3246,7 +3246,6 @@
   .container[data-view="setup"] #table .hand-side { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 22px; min-width: 0; }
   .container[data-view="setup"] #table .hand-side > .hand-count { flex: none; display: grid; grid-template-columns: auto auto auto; justify-content: start; align-items: baseline; gap: 2px 8px; }
   #table .hand-count > .hand-title { grid-column: 1 / -1; }
-  .hand-ways { grid-column: 1 / -1; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.02em; color: #4f6233; white-space: nowrap; }
   #table .hand-big { font-size: 32px; line-height: 1; }
   #table .hand-unit { white-space: nowrap; }
   #table .deck-clear { min-height: 0; padding: 0; font-size: 11px; }
@@ -3298,7 +3297,6 @@
     .container[data-view="setup"] #table .hand-side > .setup-options { grid-column: 1; grid-row: 2; }
     .container[data-view="setup"] #table .hand-side > .submit { grid-column: 2; grid-row: 1 / span 2; max-width: 104px; min-height: 50px; padding: 0 12px; font-size: 11.5px; letter-spacing: 0.1em; }
     #table .hand-count .deck-clear { display: none; }   /* ✕ on each card does it */
-    #table .hand-ways { display: none; }   /* both ways' count: no room in a phone's dock */
     #table .dir-chip { min-height: 40px; padding: 0 11px; font-size: 10.5px; letter-spacing: 0.05em; }
     /* the tiles in one row you swipe, smaller; no label cell (each tile opens its part); the last clears the fade */
     #setup-top .it-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
@@ -3339,9 +3337,6 @@
   #table .hand-count > .hand-title { margin: 0 0 1px; line-height: 1.2; }
   #table .hand-big { font-size: 26px; }
   .container[data-view="setup"] #table .hand-side > .submit { min-height: 40px; }
-  @media (min-width: 601px) {   /* the both-ways line under the count: off the window's very edge (a phone hides it) */
-    .container[data-view="setup"] #table .hand-side:has(#hand-ways:not([hidden])) { padding-block: 7px; }
-  }
   #table #direction-toggle .mode-option { min-height: 36px; }
   @media (max-width: 900px) {
     .container[data-view="setup"] #table .hand-side > .hand-count { grid-template-columns: auto auto auto; }
@@ -3557,6 +3552,45 @@
   @keyframes hand-glow { 0% { box-shadow: 0 0 0 0 rgba(176, 133, 64, 0); } 30% { box-shadow: 0 0 0 5px rgba(176, 133, 64, 0.45); } 100% { box-shadow: 0 0 0 0 rgba(176, 133, 64, 0); } }
   .glow-once { animation: hand-glow 1.6s ease-out; }
   @media (prefers-reduced-motion: reduce) { .hand-empty > .hand-ghost, .hand-empty > .hand-add { transition: none; } }
+  /* IT → EN, locked till 80% (Dec 2026, option B of the canvas "Il Mazzo — locking Italian → English"): a padlock and a
+     bar filling to 80% inside the button, which can't be chosen; why, in a pop-out (fixed, on the body) so nothing in the
+     dock or the round menu moves. The bar and the lock show only while locked, and for a moment as it opens. */
+  #direction-toggle [data-direction="it-en"], .direction-toggle [data-dir="it-en"] { position: relative; }
+  .lock-ico { display: none; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .lock-bar { display: none; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 3px; border-radius: 2px; background: rgba(28, 22, 17, 0.1); overflow: hidden; }
+  .lock-bar i { display: block; height: 100%; width: calc(var(--lock-fill, 0) * 100%); border-radius: inherit; background: #b5703f; }
+  .direction-toggle .lock-bar { left: 8px; right: 8px; bottom: 2px; height: 2px; }
+  .locked .lock-ico, .just-opened .lock-ico { display: inline-block; }
+  .locked .lock-bar, .just-opened .lock-bar { display: block; }
+  .mode-option.locked, .direction-toggle button.locked { color: #b3a593; cursor: not-allowed; }
+  .mode-option.locked:hover, .direction-toggle button.locked:hover { color: #9c8b77; }
+  .locked.nudge { color: var(--terracotta); animation: lock-nudge 0.42s ease-out; }
+  @keyframes lock-nudge { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+  .just-opened { color: var(--olive) !important; }
+  .just-opened .lock-bar i { width: 100%; background: var(--olive); animation: lock-fill 0.9s ease-out both; }
+  .just-opened .lock-shackle { transform-box: fill-box; transform-origin: 100% 100%; animation: lock-spring 0.5s 0.8s ease-out both; }
+  @keyframes lock-fill { from { width: calc(var(--lock-fill, 0.9) * 100%); background: #b5703f; } }
+  @keyframes lock-spring { to { transform: translateY(-3px) rotate(18deg); } }
+  #table #direction-toggle.dir-open .mode-option.locked { min-height: 58px; padding-bottom: 22px; }   /* the why under it, out of the flow: the list keeps its width */
+  #table #direction-toggle.dir-open .mode-option.locked::after { content: attr(data-why); position: absolute; left: 14px; right: 14px; bottom: 13px; font: 10px 'JetBrains Mono', monospace; letter-spacing: 0; text-transform: none;
+    color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lock-pop { position: fixed; z-index: 90; transform: translate(-50%, calc(-100% - 12px)); width: max-content; max-width: min(300px, calc(100vw - 20px)); box-sizing: border-box; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 10px; box-shadow: 0 10px 30px rgba(28, 22, 17, 0.16);
+    font-family: 'DM Sans', sans-serif; color: var(--ink); text-align: left; pointer-events: none; animation: lock-pop-in 0.16s ease-out; }
+  .lock-pop[hidden] { display: none; }
+  .lock-pop::after { content: ''; position: absolute; left: var(--arrow-x, 50%); bottom: -7px; width: 12px; height: 12px; margin-left: -6px; background: var(--paper);
+    border-right: 1px solid rgba(28, 22, 17, 0.14); border-bottom: 1px solid rgba(28, 22, 17, 0.14); transform: rotate(45deg); }
+  .lock-pop .lp-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--terracotta); }
+  .lock-pop .lp-ico { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .lock-pop .lp-sub { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+  .lock-pop .lp-topic { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .lock-pop .lp-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; }
+  .lock-pop .lp-n { font: 11.5px 'JetBrains Mono', monospace; color: var(--ink-soft); white-space: nowrap; }
+  .lock-pop .lp-bar { position: relative; height: 6px; border-radius: 3px; background: var(--cream-deep); }
+  .lock-pop .lp-bar i { display: block; height: 100%; border-radius: inherit; background: #b5703f; }
+  .lock-pop .lp-bar b { position: absolute; left: 80%; top: -4px; width: 2px; height: 14px; background: var(--ink); }
+  @keyframes lock-pop-in { from { opacity: 0; margin-top: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .locked.nudge, .just-opened .lock-bar i, .just-opened .lock-shackle, .lock-pop { animation: none; } }
 </style>
 </head>
 <body>
@@ -18449,19 +18483,162 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     });
     return { sections, words, cards, pool, frequent };
   }
-  function handWays() {   // Italian → English chosen: how many of the hand's cards go that way (their topics at 80%) out of how many
-    if (direction !== 'it-en') return null;
-    let n = 0, total = 0, about = false;
-    for (const s of handSections()) if (bothWays(s)) inSection(s, () => {
-      const keys = openKeys(s), play = playableKeys();
-      let open = 0, all = 0;
-      for (const it of nounData) if (play.has(it.noun)) { const c = cardsForItem(it).length; all += c; if (keys.has(it.noun)) open += c; }
-      const p = poolCardCount(), c = effectiveDeckSize(), share = p ? c / p : 1;
-      n += open * share; total += all * share;
-      if (share < 1 && open && open < all) about = true;   // a cut deck: which cards make it is the shuffle's
-    });
-    return total ? { n: Math.round(n), total: Math.round(total), about } : null;
+  // IT → EN, locked till 80% (Dec 2026, Nassim chose B of the canvas "Il Mazzo — locking Italian → English",
+  // DqSE8gPacLHvn32nrzyhqJ): Italian → English can be chosen only when every word in play goes that way (openKeys: a
+  // topic of its at 80%). Till then the button is locked — a padlock, and a bar filling as the topic furthest from 80%
+  // nears it; a tap nudges it and the dock's line says how far. No more rounds half one way, half the other.
+  // lockWeakest: for each shut word the nearest of its topics (the hand's own first), then the furthest of those.
+  function lockWeakest(s, shut, prefer) {
+    const cfg = SUBJECTS[s], themes = cfg.themes || [], parents = new Set(themes.map(t => t.sub).filter(Boolean));
+    const srs = loadSrs(s, 'en-it'), st = readStats(s, 'en-it'), known = new Set(), score = new Map();
+    for (const n of cfg.items) if (knowState(srs[n.noun], st[n.noun]).known) known.add(n.noun);
+    const of = t => {
+      if (!score.has(t.key)) { const k = t.nouns.filter(x => known.has(x)).length, need = unlockNeed(t.nouns.length); score.set(t.key, { label: t.label, known: k, n: t.nouns.length, need, fill: need ? Math.min(1, k / need) : 1 }); }
+      return score.get(t.key);
+    };
+    const usable = themes.filter(t => !parents.has(t.key) && t.nouns && t.nouns.length);
+    let weak = null;
+    for (const w of shut) {
+      const mine = usable.filter(t => t.nouns.includes(w)), pref = mine.filter(t => prefer.has(t.key));
+      const best = (pref.length ? pref : mine).map(of).sort((a, b) => b.fill - a.fill)[0] || { label: cfg.title, known: 0, n: 1, need: 1, fill: 0 };
+      if (!weak || best.fill < weak.fill) weak = best;
+    }
+    return weak;
   }
+  const LOCK_OPEN = { locked: false, weak: null, fill: 1 };
+  function handLock() {   // { locked, weak: the topic holding it furthest from 80% (null for an empty hand), fill: 0–1 }
+    if (window.MAZZO_IT_EN_OPEN) return LOCK_OPEN;   // the test harness: every topic open
+    const parts = handSections();
+    if (!parts.length) return { locked: true, weak: null, fill: 0 };   // nothing in the hand: nothing at 80% yet
+    let weak = null;
+    for (const s of parts) if (bothWays(s)) inSection(s, () => {
+      const keys = openKeys(s), play = playableKeys(), shut = nounData.filter(n => play.has(n.noun) && !keys.has(n.noun)).map(n => n.noun);
+      if (!shut.length) return;
+      const hand = new Set(syncDeckTopics());
+      (THEMES || []).forEach(t => { if (t.sub && hand.has(t.sub)) hand.add(t.key); });   // a topic with rows inside: its rows
+      const w = lockWeakest(s, shut, hand);
+      if (!weak || w.fill < weak.fill) weak = w;
+    });
+    return weak ? { locked: true, weak, fill: weak.fill } : LOCK_OPEN;
+  }
+  function roundLock() {   // the round's own cards (the round menu's switch): locked if any of them isn't open
+    if (window.MAZZO_IT_EN_OPEN) return LOCK_OPEN;
+    const shut = new Map();
+    for (const c of deck) {
+      const s = c.subject || subject;
+      if (!bothWays(s)) continue;
+      if (!shut.has(s)) shut.set(s, { keys: openKeys(s), words: new Set() });
+      const x = shut.get(s);
+      if (!x.keys.has(c.noun)) x.words.add(c.noun);
+    }
+    let weak = null;
+    for (const [s, x] of shut) if (x.words.size) {
+      const w = lockWeakest(s, [...x.words], s === subject && !reviewMode ? new Set(syncDeckTopics()) : new Set());
+      if (!weak || w.fill < weak.fill) weak = w;
+    }
+    return weak ? { locked: true, weak, fill: weak.fill } : LOCK_OPEN;
+  }
+  function lockWhy(L) {   // a locked button's why, in words (its aria-label; under the option in a phone's list)
+    const w = L.weak;
+    if (!w) return 'Opens when every topic in your hand is at 80%';
+    const more = Math.max(1, w.need - w.known);
+    return `Opens at 80% · ${w.label}: ${more} more word${more === 1 ? '' : 's'}`;
+  }
+
+  const LOCK_INNER = label => '<svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path class="lock-shackle" d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
+    + `<span class="lock-label">${label}</span><span class="lock-bar" aria-hidden="true"><i></i></span>`;
+  function paintLock(btn, L) {   // a locked IT → EN: no choosing it, the bar at how far, the why in its title
+    if (!btn) return;
+    const locked = !!(L && L.locked) && !btn.classList.contains('active');
+    btn.classList.toggle('locked', locked);
+    if (locked) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.style.setProperty('--lock-fill', String(L.fill));
+      btn.dataset.why = L.weak ? `${L.weak.label} · ${Math.max(1, L.weak.need - L.weak.known)} more to 80%` : 'every topic at 80%';   // short: a phone's list shows it under the option
+      btn.setAttribute('aria-label', `IT → EN, locked: ${lockWhy(L)}`);
+      btn.removeAttribute('title');   // the pop-out says it
+      btn._lock = L;
+    } else {
+      btn.removeAttribute('aria-disabled');
+      btn.removeAttribute('aria-label');
+      btn.style.removeProperty('--lock-fill');
+      delete btn.dataset.why;
+      btn._lock = null;
+      btn.title = L ? 'Italian → English: every topic in your hand is 80% known English → Italian' : '';
+    }
+  }
+  function lockNudge(btn) {   // a tap on the lock: a small shake, nothing chosen
+    btn.classList.remove('nudge');
+    void btn.offsetWidth;   // restart the animation
+    btn.classList.add('nudge');
+    setTimeout(() => btn.classList.remove('nudge'), 450);
+  }
+  // Why it's locked, in a pop-out over the button (Nassim, Dec 2026: nothing may move or reshape the dock) — position:
+  // fixed, on the body, so neither the dock nor the round menu's drawer changes shape or clips it. A tap shows it for a
+  // few seconds (and nudges the button); a mouse over the button shows it while there; a click elsewhere, Escape, a
+  // scroll or a new view hides it. In a phone's direction list the why is under the option itself (data-why).
+  let handLockWas = null, lockPopTimer = 0, lockPopFor = null;
+  function lockPopHTML(L) {
+    const w = L && L.weak, head = '<div class="lp-head"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Italian → English opens at 80%</div>';
+    if (!w) return `${head}<p class="lp-sub">Every topic in your hand needs to be 80% known English → Italian first.</p>`;
+    const more = Math.max(1, w.need - w.known), pct = Math.round(w.known / w.n * 100);
+    return `${head}<p class="lp-sub">Every topic in your hand needs 80% known English → Italian first.</p>`
+      + `<div class="lp-topic"><span class="lp-name">${escapeHTML(w.label)}</span><span class="lp-n">${pct}% · ${more} more word${more === 1 ? '' : 's'}</span></div>`
+      + `<div class="lp-bar" aria-hidden="true"><i style="width: ${Math.min(100, pct)}%"></i><b></b></div>`;
+  }
+  function showLockPop(btn, how) {
+    const L = btn && btn._lock;
+    if (!L) return;
+    let pop = document.getElementById('lock-pop');
+    if (!pop) { pop = document.createElement('div'); pop.id = 'lock-pop'; pop.className = 'lock-pop'; pop.setAttribute('role', 'status'); document.body.appendChild(pop); }
+    pop.innerHTML = lockPopHTML(L);
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect(), half = pop.offsetWidth / 2, winW = window.innerWidth || 0;
+    pop.style.left = `${Math.round(winW && half ? Math.min(Math.max(r.left + r.width / 2, half + 10), winW - half - 10) : r.left + r.width / 2)}px`;
+    pop.style.top = `${Math.round(r.top)}px`;
+    pop.style.setProperty('--arrow-x', `${Math.round(r.left + r.width / 2 - (parseFloat(pop.style.left) - half))}px`);
+    lockPopFor = { btn, how };
+    clearTimeout(lockPopTimer);
+    if (how === 'tap') lockPopTimer = setTimeout(hideLockPop, 3600);
+  }
+  function hideLockPop() {
+    clearTimeout(lockPopTimer);
+    lockPopFor = null;
+    const pop = document.getElementById('lock-pop');
+    if (pop) pop.hidden = true;
+  }
+  document.addEventListener('click', e => { if (lockPopFor && !(e.target.closest && e.target.closest('.locked, #lock-pop'))) hideLockPop(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && lockPopFor) hideLockPop(); });
+  window.addEventListener('scroll', () => { if (lockPopFor) hideLockPop(); });   // the page's own scroll (a panel's redraw scrolls inside itself)
+  window.addEventListener('resize', () => { if (lockPopFor) hideLockPop(); });
+  function wireLockPop(btn) {   // a mouse over a locked button: the pop-out while it's there
+    if (!btn) return;
+    btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && btn.classList.contains('locked') && !btn.closest('.dir-open')) showLockPop(btn, 'hover'); });
+    btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && lockPopFor && lockPopFor.btn === btn && lockPopFor.how === 'hover') hideLockPop(); });
+  }
+  function tapLock(btn) {   // a tap on the lock: a small shake, nothing chosen, and why
+    lockNudge(btn);
+    if (!btn.closest('.dir-open')) showLockPop(btn, 'tap');   // a phone's list says it under the option
+  }
+  function syncHandLock(L) {
+    const btn = document.querySelector('#direction-toggle [data-direction="it-en"]');
+    paintLock(btn, L);
+    if (btn && L && handLockWas === true && !L.locked && !btn.classList.contains('active')) {   // it opened since last time: the bar fills green, the lock springs
+      btn.classList.add('just-opened');
+      setTimeout(() => btn.classList.remove('just-opened'), 2400);
+    }
+    if (L) handLockWas = L.locked;
+    if (lockPopFor && lockPopFor.btn === btn) { if (btn && btn.classList.contains('locked')) showLockPop(btn, lockPopFor.how); else hideLockPop(); }
+  }
+  function handDirection(dir) {   // the hand's one direction: every section follows (the switch, and the lock's fallback)
+    direction = dir;
+    Object.values(subjectState).forEach(st => { st.direction = direction; });
+    document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.direction === (spassoOn() ? 'spasso' : direction)));
+    if (SUBJECTS[subject].numeri || SUBJECTS[subject].pronomi) document.querySelectorAll('#mode-toggle .mode-option').forEach(b => { b.classList.toggle('active', b.dataset.mode === direction); b.setAttribute('aria-pressed', String(b.dataset.mode === direction)); });
+    stats = loadStats();   // each direction keeps its own progress
+    if (document.getElementById('setup-meta')) renderSetupMeta();
+  }
+
   function handCards() {   // every section's part, built as that section's own Start would build it
     return handSections().flatMap(s => inSection(s, () => passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s }))));
   }
@@ -18760,6 +18937,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const dirChip = document.getElementById('dir-chip');
     if (dirChip) dirChip.addEventListener('click', () => setDirChip(dirChip.getAttribute('aria-expanded') !== 'true'));
     document.querySelectorAll('#direction-toggle .mode-option').forEach(btn => btn.addEventListener('click', () => {
+      if (btn.classList.contains('locked')) { tapLock(btn); return; }   // IT → EN under 80%: a nudge and the why, nothing chosen
       const was = spassoOn(), dir = btn.dataset.direction, fromChip = btn.parentElement.classList.contains('dir-open');
       setDirChip(false);
       if (fromChip && dirChip) dirChip.focus();
@@ -18770,17 +18948,13 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         if (was !== spassoOn()) updateReadout();
         return;
       }
-      direction = dir;   // one direction for the whole hand: every section follows
-      Object.values(subjectState).forEach(st => { st.direction = direction; });
-      document.querySelectorAll('#direction-toggle .mode-option').forEach(b => b.classList.toggle('active', b.dataset.direction === direction));
-      if (SUBJECTS[subject].numeri || SUBJECTS[subject].pronomi) document.querySelectorAll('#mode-toggle .mode-option').forEach(b => { b.classList.toggle('active', b.dataset.mode === direction); b.setAttribute('aria-pressed', String(b.dataset.mode === direction)); });
-      stats = loadStats();   // each direction keeps its own progress
-      if (document.getElementById('setup-meta')) renderSetupMeta();
+      handDirection(dir);
       updateReadout();
       const mapBox = document.getElementById('noun-map');
       if (mapBox) keepPanelScroll(() => { mapBox.innerHTML = nounMapInner(); });   // at once, not on the next tick
     }));
     document.getElementById('start-btn').addEventListener('click', () => { if (spassoOn()) startPassiveHand(); else startHand(); });
+    wireLockPop(document.querySelector('#direction-toggle [data-direction="it-en"]'));
     updateReadout();
   }
   const SECTION_CHARTS = {
@@ -19851,6 +20025,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (lastDeckLive()) saveLastDeck();   // leaving a round: L'ultimo mazzo, an answered card counted as done
     setupDraws++;
     closeRoundMenu();
+    hideLockPop();
     unflip();   // a round left on a card that came Italian → English: the round's own direction back
     flipsOff = false;
     if (footObserver) { footObserver.disconnect(); footWatched = null; }
@@ -19915,11 +20090,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French
             <section class="hand" id="hand" aria-label="La tua mano — your hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="hand-ways" id="hand-ways" hidden></span></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${!spassoOn() && direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
-                    <button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en"${bothWays(subject) ? ' title="Italian → English, for the topics you know 80% of English → Italian — the rest stay English → Italian"' : ''}>IT → EN</button>
+                    <button type="button" class="mode-option${!spassoOn() && direction === 'it-en' ? ' active' : ''}" data-direction="it-en">${bothWays(subject) ? LOCK_INNER('IT → EN') : 'IT → EN'}</button>
                     <button type="button" class="mode-option${spassoOn() ? ' active' : ''}" data-direction="spasso" title="Out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">🎧 A spasso</button>
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
@@ -20169,12 +20344,10 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (cardUnit) cardUnit.textContent = h.cards === 1 ? 'card' : 'cards';   // 1 card, not 1 cards
     document.getElementById('hand-words').textContent = one ? (h.words === 1 ? one.itemWord : one.itemWords) : h.sections.length ? 'words' : (cfg.itemWords || 'words');
     document.getElementById('readout-scope').textContent = h.sections.length > 1 ? ` · ${h.sections.length} sections` : '';
-    const waysEl = document.getElementById('hand-ways');
-    if (waysEl) {   // shown only when some cards will stay English → Italian
-      const w = spassoOn() ? null : handWays(), show = !!w && w.n < w.total;
-      waysEl.hidden = !show;
-      waysEl.textContent = !show ? '' : w.n ? `⇄ ${w.about ? 'about ' : ''}${w.n} of ${w.total} Italian → English · the rest under 80%` : '⇄ no topic at 80% yet: all English → Italian';
-    }
+    // IT → EN, locked till 80% (Dec 2026): a hand not all at 80% can't have it — chosen before, it goes back to EN → IT
+    const lock = bothWays(subject) ? handLock() : null;   // Numeri, Pronomi: IT → EN is a mode of theirs, never locked
+    if (lock && lock.locked && direction === 'it-en') handDirection('en-it');
+    syncHandLock(lock);
     const start = document.getElementById('start-btn');
     start.disabled = h.cards === 0;
     start.innerHTML = h.cards === 0   // the count in its own span: the dock on a narrow screen says just Start (Dec 2026)
@@ -20462,15 +20635,15 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${stampSVG(x.freshTill)}</span><div><div class="mwb-head">Completo, per ora</div>`
       + `<p>All ${x.cells.length} known${mapBothWords(x)}, none fading.${x.freshTill !== null ? ` It stays so till about <strong>${mapDayLabel(x.freshTill)}</strong> — practise them${x.ways ? ', either way round,' : ''} and it lasts longer.` : ''}</p></div></div>`;
     if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
-    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Italian → English is open</div><p>Choose <strong>IT → EN</strong> on your hand's switch to practise these words that way round, whenever you like.</p><p class="mwb-sub">Those answers keep words from fading. The % stays English → Italian.</p>`
+    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Italian → English is open</div><p>With every topic in your hand at 80%, choose <strong>IT → EN</strong> on its switch to practise these words that way round, whenever you like.</p><p class="mwb-sub">Those answers keep words from fading. The % stays English → Italian.</p>`
       + (x.backKnown !== null ? `<p class="mwb-sub mwb-stamp">Completo: all ${x.cells.length} known both ways. Italian → English: <strong>${x.backKnown}</strong> of ${x.cells.length} known.</p>` : '') + '</div>';
-    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Italian → English at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian and IT → EN opens for this topic. Till then its words stay English → Italian.</p></div>` : '';
+    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Italian → English at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian and IT → EN opens for this topic. Till then it locks IT → EN for any hand it's in.</p></div>` : '';
   }
   const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
   const mapHowHTML = s => `
           <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often; fainter after only a few tries.</p>
           <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · the colour is your whole history · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
-          ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. Choose IT → EN on your hand's switch and its words come that way round; topics not yet open stay English → Italian. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
+          ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. IT → EN on your hand's switch unlocks once every topic in your hand is open — till then it's locked, its bar filling as the topic furthest from 80% nears it. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
           <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
           <p>the postmark: completo, per ora — every word known${bothWays(s) ? ' both ways, English → Italian and Italian → English,' : ''} and none fading. It's dated till the first word would start to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
   // A topic's nouns, in the site's own pieces: the side panel's title and labels, the grid's
@@ -22174,7 +22347,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T12:57Z';
+  const BUILD = '2026-12-07T13:09Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -22524,6 +22697,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     handBarObserver.observe(table);
   }
   function showGameControls() {
+    hideLockPop();
     container.dataset.round = '1';
     controlsEl.innerHTML = `
       <div class="round-menu-head"><div><h2 class="round-menu-title">Questo giro</h2><div class="round-menu-sub">This round</div></div>
@@ -22539,7 +22713,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         <button type="button" class="ghost" id="game-spasso-btn" title="Out and about: hear this round’s cards, the Italian then the English — no typing">🎧 A spasso</button>
         <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode ? ' hidden' : ''}>
           <button type="button" data-dir="en-it" class="${direction === 'en-it' ? 'active' : ''}" aria-pressed="${direction === 'en-it'}">EN → IT</button>
-          <button type="button" data-dir="it-en" class="${direction === 'it-en' ? 'active' : ''}" aria-pressed="${direction === 'it-en'}">IT → EN</button>
+          <button type="button" data-dir="it-en" class="${direction === 'it-en' ? 'active' : ''}" aria-pressed="${direction === 'it-en'}">${bothWays(subject) ? LOCK_INNER('IT → EN') : 'IT → EN'}</button>
         </span>
       </div>
       <span class="kbd-hints"><kbd>Enter</kbd> submits · then again for next<span id="mic-help" hidden> · <kbd>⇧ Enter</kbd> or the microphone to say it</span></span>
@@ -22561,9 +22735,14 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     updateChartBtn();
     const focusBtn = document.getElementById('game-focus-btn');
     if (focusBtn) focusBtn.addEventListener('click', () => openFocusModal('game'));
+    const roundIt = controlsEl.querySelector('.direction-toggle [data-dir="it-en"]'), roundL = !reviewMode && bothWays(subject) && (flipBase || direction) !== 'it-en' ? roundLock() : null;
+    paintLock(roundIt, roundL);   // IT → EN, locked till 80%: a card of this round under 80% keeps it shut
     controlsEl.querySelectorAll('.direction-toggle button').forEach(btn => {
-      btn.addEventListener('click', () => setDirection(btn.dataset.dir));
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('locked')) tapLock(btn); else setDirection(btn.dataset.dir);
+      });
     });
+    wireLockPop(roundIt);
     refreshDeckSliders();
   }
 

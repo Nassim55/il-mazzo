@@ -5,6 +5,8 @@
 // (fading reads the last right answer either way) but never count for the %. A topic with every word known and none
 // fading — known both ways, English → Italian and Italian → English (Dec 7, Nassim: 100% English → Italian alone isn't
 // it) — wears a postmark in place of its %, dated the day it lasts till (Dec 7: il timbro, in place of the laurel): completo, per ora. Numeri and Pronomi keep their switch (their directions are modes).
+// Locked till 80% (Dec 2026, Nassim chose B of the canvas "Il Mazzo — locking Italian → English"): IT → EN can be chosen
+// only when every word in the hand is in a topic at 80% — till then a padlock and a filling bar, and why in a pop-out.
 const { boot, ok, done } = require('./harness');
 const T = boot({}).ev('today()');
 const Z = boot({});
@@ -29,8 +31,10 @@ ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors or warni
 
 // ---- the switch ----
 ok(ev('direction') === 'en-it' && d.querySelector('#direction-toggle [data-direction="en-it"]').classList.contains('active'), 'English → Italian by default');
-ok(!!d.querySelector('#direction-toggle [data-direction="it-en"]') && /80%/.test(d.querySelector('#direction-toggle [data-direction="it-en"]').title),
-   'IT → EN is there to choose, its title saying it plays the topics at 80%');
+const itBtn = () => d.querySelector('#direction-toggle [data-direction="it-en"]');
+ok(!!itBtn() && itBtn().classList.contains('locked') && itBtn().getAttribute('aria-disabled') === 'true' && /80%/.test(itBtn().getAttribute('aria-label')),
+   'IT → EN is there but locked with an empty hand, its label saying it opens at 80%');
+ok(itBtn().textContent.trim() === 'IT → EN' && !!itBtn().querySelector('.lock-ico') && !!itBtn().querySelector('.lock-bar i'), 'its words stay IT → EN; a padlock and a bar inside');
 
 // ---- the map ----
 const till = ev(`(() => { const c = SUBJECTS.nouns; return mapTopic(c.themes.find(t => t.key === 'tempo'), new Map(c.items.map(n => [n.noun, n]))).freshTill; })()`);
@@ -48,7 +52,7 @@ ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways
 ok(/⇄ IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-stamp .stamp') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
    'the key names IT → EN at 80% and the postmark');
 ok(/the postmark: completo, per ora — every word known both ways, English → Italian and Italian → English, and none fading/.test(d.querySelector('.map-how').textContent), 'How it\'s scored: the postmark needs both ways');
-ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ Italian → English: a topic opens once 80%/.test(d.querySelector('.map-how').textContent) && /Choose IT → EN on your hand's switch/.test(d.querySelector('.map-how').textContent),
+ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ Italian → English: a topic opens once 80%/.test(d.querySelector('.map-how').textContent) && /IT → EN on your hand's switch unlocks once every topic in your hand is/.test(d.querySelector('.map-how').textContent),
    'How it\'s scored explains both');
 // the columns: one width for the score and one for the button on every row, so a % and the postmark line up
 const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
@@ -64,7 +68,7 @@ ok(/▶ Practise the \d+ you know/.test(panel.textContent) && ![...panel.querySe
 ok(!panel.querySelector('.map-ways-box.open'), 'completo says nothing else (the open box is for a topic not yet completo)');
 row('persone').querySelector('.map-head').click();
 panel = d.getElementById('map-panel');
-ok(/⇄ Italian → English at 80% — 3 more/.test(panel.textContent) && /Till then its words stay English → Italian/.test(panel.textContent), 'Persone\'s panel: three more to go');
+ok(/⇄ Italian → English at 80% — 3 more/.test(panel.textContent) && /Till then it locks IT → EN for any hand it's in/.test(panel.textContent), 'Persone\'s panel: three more to go');
 
 // ---- 100% English → Italian, one word short Italian → English: no postmark ----
 {
@@ -89,24 +93,46 @@ ev(`selectedNouns = new Set(${JSON.stringify([...tempo, ...persone])}); deckTopi
 const tempoCard = d.querySelector('.hand-card[data-topic="tempo"]');
 ok(tempoCard.classList.contains('hand-done') && !!tempoCard.querySelector('svg.stamp.hand-stamp .stamp-day') && tempoCard.querySelector('.stamp-day').textContent === String(tillDay.getUTCDate()),
    'Tempo\'s hand card wears the postmark on its corner, the same date');
-ok(d.getElementById('hand-ways').hidden, 'English → Italian: the dock says nothing about the other way');
+ok(!d.getElementById('hand-ways') && !d.getElementById('lock-pop'), 'no line under the count, and no pop-out till asked (Nassim: nothing moves the dock)');
 d.getElementById('start-btn').click();
 ok(ev('deck.length') > 0 && ev('deck.every(c => cardDir(c) === "en-it")'), 'a round English → Italian: every card that way, Tempo\'s included');
 for (let i = 0; i < Math.min(5, ev('deck.length')); i++) { ev(`index = ${i}; render();`); if (ev('direction') !== 'en-it') break; }
 ok(ev('direction') === 'en-it', 'no card turns round by itself');
+// the round menu's switch: a Persone card in the round keeps it shut
+let roundIt = d.querySelector('#controls .direction-toggle [data-dir="it-en"]');
+ok(roundIt.classList.contains('locked') && !!roundIt.querySelector('.lock-bar'), 'in the round: IT → EN locked too');
+const before = ev('deck.map(c => c.key).join()');
+roundIt.click();
+ok(ev('direction') === 'en-it' && ev('deck.map(c => c.key).join()') === before, 'a tap on it: nothing changes, the round goes on');
+ok(!d.getElementById('lock-pop').hidden && /Persone/.test(d.getElementById('lock-pop').textContent), `and a pop-out says why: “${d.getElementById('lock-pop').textContent}”`);
 ev('showSetup()');
+ok(d.getElementById('lock-pop').hidden, 'leaving the round hides it');
 
-// ---- IT → EN chosen: Tempo (100%) that way, Persone (under 80%) stays English → Italian ----
-d.querySelector('#direction-toggle [data-direction="it-en"]').click();
+// ---- Tempo (100%) with Persone (three short): locked ----
+ok(itBtn().classList.contains('locked'), 'Tempo and Persone in the hand: IT → EN locked');
+const fill = +itBtn().style.getPropertyValue('--lock-fill');
+ok(fill > 0.9 && fill < 1, `its bar nearly full: Persone is three short (${fill.toFixed(2)})`);
+ok(/Persone: 3 more words/.test(itBtn().getAttribute('aria-label')) && itBtn().dataset.why === 'Persone · 3 more to 80%', `its why names the topic holding it: “${itBtn().getAttribute('aria-label')}” (a phone's list: “${itBtn().dataset.why}”)`);
+const dockBefore = d.getElementById('table').innerHTML.replace(/ class="[^"]*"| style="[^"]*"/g, '');
+itBtn().click();
+ok(ev('direction') === 'en-it' && d.querySelector('#direction-toggle [data-direction="en-it"]').classList.contains('active'), 'a tap on it chooses nothing: still English → Italian');
+ok(itBtn().classList.contains('nudge'), 'it gives a small shake');
+const pop = d.getElementById('lock-pop');
+ok(!!pop && !pop.hidden && pop.parentElement === d.body && /Italian → English opens at 80%/.test(pop.textContent) && /Persone/.test(pop.textContent) && /3 more words/.test(pop.textContent),
+   `why, in a pop-out on the page, not in the dock: “${pop.textContent}”`);
+ok(d.getElementById('table').innerHTML.replace(/ class="[^"]*"| style="[^"]*"/g, '') === dockBefore, 'the dock itself unchanged: nothing added to it');
+d.body.click();
+ok(pop.hidden, 'a click elsewhere hides it');
+
+// ---- Tempo alone: open ----
+ev(`selectedNouns = new Set(${JSON.stringify(tempo)}); deckTopics = null; updateReadout();`);
+ok(!itBtn().classList.contains('locked') && !itBtn().hasAttribute('aria-disabled') && itBtn().classList.contains('just-opened'), 'Persone out: IT → EN opens, the bar filling green as it does');
+itBtn().click();
 ok(ev('direction') === 'it-en' && /English → Italian/.test(d.querySelector('#noun-map .map-dir').textContent), 'IT → EN chosen: the map still reads English → Italian');
-const ways = d.getElementById('hand-ways').textContent;
-ok(!d.getElementById('hand-ways').hidden && /Italian → English · the rest under 80%/.test(ways), `the dock says how many go that way: “${ways}”`);
 d.getElementById('start-btn').click();
-const dirs = ev('deck.map(c => [c.noun, cardDir(c)])');
-ok(dirs.filter(([k]) => tempo.includes(k)).every(([, x]) => x === 'it-en') && dirs.filter(([k]) => persone.includes(k)).every(([, x]) => x === 'en-it')
-   && dirs.some(([k]) => persone.includes(k)), 'Tempo\'s words Italian → English, Persone\'s English → Italian');
-const at = ev(`deck.findIndex(c => ${JSON.stringify(tempo)}.includes(c.noun))`);
-ev(`index = ${at}; render();`);
+ok(ev('deck.length') > 0 && ev('deck.every(c => cardDir(c) === "it-en")'), 'every card of the round Italian → English');
+roundIt = d.querySelector('#controls .direction-toggle [data-dir="it-en"]');
+ok(roundIt.classList.contains('active') && !roundIt.classList.contains('locked'), 'the round menu: IT → EN chosen, no lock');
 const card = ev('deck[index]');
 ok(ev('direction') === 'it-en' && d.getElementById('prompt').textContent.trim() === card.italian && !/under 80%/.test(d.getElementById('card-section').textContent),
    `a Tempo card: the Italian asked (${card.italian})`);
@@ -115,14 +141,22 @@ d.getElementById('answer').value = card.english.replace(/\s*\(.*?\)/g, '').split
 d.getElementById('submit').click();
 ok(ev(`loadSrs('nouns', 'it-en')[${JSON.stringify(card.noun)}].rl`) === T && JSON.stringify(ev(`loadSrs('nouns', 'en-it')[${JSON.stringify(card.noun)}]`)) === enBefore,
    'answered: it goes on the Italian → English record, the English → Italian one untouched');
+ev('showSetup()');
+ok(ev('direction') === 'it-en' && ev('flipBase') === null, 'back on the page: IT → EN still chosen');
+
+// ---- a topic under 80% back in the hand: back to English → Italian ----
+ev(`selectedNouns = new Set(${JSON.stringify([...tempo, ...persone])}); deckTopics = null; updateReadout();`);
+ok(ev('direction') === 'en-it' && itBtn().classList.contains('locked') && d.querySelector('#direction-toggle [data-direction="en-it"]').classList.contains('active'),
+   'Persone back in: IT → EN locks again and the hand is English → Italian');
+
+// ---- a round that was Italian → English before the lock (a saved deck): a card under 80% still plays English → Italian ----
+ev('direction = "it-en"; startGame();');
 const heldAt = ev(`deck.findIndex(c => ${JSON.stringify(persone)}.includes(c.noun))`);
 ev(`index = ${heldAt}; render();`);
 ok(ev('direction') === 'en-it' && d.getElementById('prompt').textContent.trim() !== ev('deck[index].italian') && /EN → IT · under 80%/.test(d.getElementById('card-section').textContent),
    'a Persone card: English → Italian, its corner saying why');
 ev('showSetup()');
-ok(ev('direction') === 'it-en' && ev('flipBase') === null, 'back on the page: IT → EN still chosen');
-d.querySelector('#direction-toggle [data-direction="en-it"]').click();
-ok(ev('direction') === 'en-it', 'and English → Italian again with a tap');
+ok(ev('direction') === 'en-it', 'and back on the page the lock puts the hand English → Italian');
 
 // ---- Italian → English never counts for the % ----
 const p = personeOrder[personeOrder.length - 1];
