@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ddOX3aiYbLSf9R4Qr5IgOTqK2QqJZmb47IUApmvwuys=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XVpR+SRdqfGpRNTwKDscmKXNuZ/2us5qdkY0TC/tPss=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3671,6 +3671,24 @@
   .lock-pop .lp-bar b { position: absolute; left: 80%; top: -4px; width: 2px; height: 14px; background: var(--ink); }
   @keyframes lock-pop-in { from { opacity: 0; margin-top: 4px; } }
   @media (prefers-reduced-motion: reduce) { .locked.nudge, .just-opened .lock-bar i, .just-opened .lock-shackle, .lock-pop { animation: none; } }
+  /* a new word's first look (Dec 2026): a gold tag above the prompt, Salta marked free; a free look's back in gold, stamped ✦ */
+  .card-new { align-self: center; margin: 0 0 16px; padding: 3px 11px 3px 9px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: 999px;
+    background: color-mix(in srgb, var(--gold) 9%, transparent); font: 500 10.5px/1.5 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase;
+    color: color-mix(in srgb, var(--gold) 78%, var(--ink)); }
+  .card-new::before { content: '✦ '; }
+  .card-new[hidden], .card:has(> .feedback:not(.hidden)) .card-new { display: none; }
+  .skip-btn.free, .skip-top.free { color: color-mix(in srgb, var(--gold) 78%, var(--ink)); }
+  .card:has(> .feedback.fresh:not(.hidden)) { --fb-accent: var(--gold); }
+  .card:has(> .feedback.fresh:not(.hidden)) > .card-stamp { display: grid; position: absolute; top: 34px; right: 20px; z-index: 3; place-items: center; width: 40px; height: 40px;
+    box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; font: 600 17px/1 'DM Sans', sans-serif; transform: rotate(-14deg); pointer-events: none;
+    color: var(--gold); animation: fb-stamp 0.26s cubic-bezier(0.3, 1.4, 0.5, 1) 0.11s both; }
+  .card:has(> .feedback.fresh:not(.hidden)) > .card-stamp::after { content: '✦'; }
+  @media (max-width: 600px) {
+    .card-new { margin-bottom: 10px; }
+    .card:has(> .feedback.fresh:not(.hidden)) > .card-stamp { top: 30px; right: 14px; width: 34px; height: 34px; font-size: 15px; }
+    .container.kb-open .card-new { margin-bottom: 4px; padding: 1px 8px; font-size: 9.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card > .card-stamp { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -22104,7 +22122,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const BACKUP_APP = 'il-mazzo';
 
   function storageKeys() {
-    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_KEY]);
+    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_KEY, FREE_LOOK_KEY]);
     for (const s of Object.values(SUBJECTS)) {
       if (!s.statsKeys) continue;   // Presente: its parts' stores
       Object.values(s.statsKeys).forEach(k => { keys.add(k); keys.add(`${k}:srs`); if (s.map) keys.add(`${k}:hist`); });
@@ -22182,6 +22200,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     keys.set(VERB_PERSONS_KEY, 'assoc');   // which persons each verb section drills
     keys.set(SAVED_DECK_KEY, 'latest');    // the saved deck: the newer snapshot wins
     keys.set(LAST_DECK_KEY, 'latest');     // L'ultimo mazzo: the round played last, on any device
+    keys.set(FREE_LOOK_KEY, 'latest');     // the new words whose one free skip was taken, on any device
     return keys;
   }
   const syncIsObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -22756,6 +22775,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       <div class="card-corner streak-flag" id="streak-display"></div>
       <div class="card-corner right">№ <span id="cardnum">001</span></div>
       <div class="card-corner card-section" id="card-section"></div>
+      <div class="card-new" id="card-new" hidden></div>
       <div class="verb-meta" id="verb-meta" style="display: none"></div>
       <div class="prompt" id="prompt"></div>
       <div class="natural-en" id="natural-en" hidden></div>
@@ -22860,7 +22880,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T17:00Z';
+  const BUILD = '2026-12-07T17:06Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -23669,6 +23689,10 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (SUBJECTS[subject].parts) updateChartBtn();   // Presente: a regular verb's chart, or an irregular one's
     verbGate = wantsInfinitive(card) ? infinitiveCard(card) : null;
     if (verbGate) card = verbGate;   // the verb's infinitive first
+    cardFresh = !verbGate && freshCard(card);   // never answered: says so, and its Salta is free
+    const newTag = document.getElementById('card-new');
+    if (newTag) { newTag.hidden = !cardFresh; newTag.textContent = cardFresh ? `new ${SUBJECTS[subject].itemWord}` : ''; }
+    setSkipLabels(cardFresh);
     const itToEn = answersEnglish(deck[index]);
     const promptEl = document.getElementById('prompt');
     const sectionEl = document.getElementById('card-section');
@@ -24014,14 +24038,52 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     updateMicBtn();
   }
 
-  // What a skip shows, before the answer is typed out
-  function skipMessage(card, itToEn) {
-    if (itToEn) return `Skipped — <strong>${card.italian}</strong> means <strong>${card.english}</strong>`;
-    if (isVerbSubject()) return `Skipped — the answer is <strong>${card.italian}</strong> <span class="pron">${card.pron}</span>`;
-    if (SUBJECTS[subject].sentences) return `Skipped — the ${SUBJECTS[subject].itemWord} is <strong>${card.italian}</strong>`;
-    if (isPhraseSubject()) return `Skipped — the phrase is <strong>${card.italian}</strong>`;
-    if (isAdjSubject()) return `Skipped — the answer is <strong>${card.italian}</strong>${card.cue ? ` (${card.cue})` : ''}`;
-    return `Skipped — the answer is <strong>${card.italian}</strong>`;
+  // What a skip shows, before the answer is typed out (`lead`: a new word's free look says New noun, New verb…)
+  function skipMessage(card, itToEn, lead = 'Skipped') {
+    if (itToEn) return `${lead} — <strong>${card.italian}</strong> means <strong>${card.english}</strong>`;
+    if (isVerbSubject()) return `${lead} — the answer is <strong>${card.italian}</strong> <span class="pron">${card.pron}</span>`;
+    if (SUBJECTS[subject].sentences) return `${lead} — the ${SUBJECTS[subject].itemWord} is <strong>${card.italian}</strong>`;
+    if (isPhraseSubject()) return `${lead} — the phrase is <strong>${card.italian}</strong>`;
+    if (isAdjSubject()) return `${lead} — the answer is <strong>${card.italian}</strong>${card.cue ? ` (${card.cue})` : ''}`;
+    return `${lead} — the answer is <strong>${card.italian}</strong>`;
+  }
+
+  // ===== A new word's first look (Dec 2026, Nassim: a word you've never answered should say so the first time, and you
+  // can type it as usual or take one free skip) =====
+  // A card whose word has no answer yet, in any direction, shows a quiet "new noun" (verb, phrase…) above its prompt, and
+  // its Salta reads "Salta · free": the answer shows and is typed out as after any skip, but nothing is counted — no score,
+  // the streak kept, no history, no review, not among the missed. Once per word: the free look is kept (FREE_LOOK_KEY,
+  // synced, in backups), so the word's next card is an ordinary one, though the map shows it "not tried" until it's answered.
+  // Typing an answer instead counts as it always has. Not the infinitive card (it counts for nothing anyway).
+  const FREE_LOOK_KEY = 'mazzo-free-look-v1';   // { "<section>:<word key>": { at } } — Presente's words under their part (verbs, irregular)
+  const newWordsOn = () => window.MAZZO_NEW_WORDS !== false;   // the test harness turns it off: its suites press Salta for a miss
+  const freeLookId = (s, key) => `${partOf(s, key)}:${key}`;
+  let cardFresh = false;   // the card on screen is a new word's, its free look not yet taken
+  function freeLooks() {
+    try { const o = JSON.parse(localStorage.getItem(FREE_LOOK_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function freshCard(card) {
+    if (!card || card.gate || !newWordsOn()) return false;
+    const s = card.subject || subject;
+    if (!SUBJECTS[s] || freeLooks()[freeLookId(s, card.noun)]) return false;
+    return ['en-it', 'it-en', 'listen'].every(dir => !((readStats(s, dir)[card.noun] || {}).seen > 0));
+  }
+  function takeFreeLook(card) {
+    const all = freeLooks();
+    all[freeLookId(card.subject || subject, card.noun)] = { at: Date.now() };
+    try { localStorage.setItem(FREE_LOOK_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
+  }
+  const SKIP_TITLE = 'Show the answer — it counts as wrong, then type it out';
+  const FREE_SKIP_TITLE = "A new word: see the answer — it won't count against you — then type it out";
+  function setSkipLabels(free) {
+    for (const id of ['skip-btn', 'skip-top']) {
+      const b = document.getElementById(id);
+      if (!b) continue;
+      b.textContent = free ? 'Salta · free' : 'Salta';
+      b.title = free ? FREE_SKIP_TITLE : SKIP_TITLE;
+      b.classList.toggle('free', free);
+    }
   }
 
   // skip === true only from Salta (as a click handler this gets the click event)
@@ -24040,6 +24102,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const raw = skipped ? '' : ans.value;
     const itToEn = answersEnglish(deck[index]);
     const result = skipped ? { correct: false } : checkCard(raw, card, itToEn);
+    const freeLook = skipped && cardFresh;   // a new word's one free skip
     const skipBtn = document.getElementById('skip-btn');
     if (skipBtn) skipBtn.hidden = true;   // until the next card
     const prevStreak = streak;
@@ -24048,9 +24111,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     lockAnswer(ans, true);
     sub.textContent = 'Avanti →';
 
-    // A typed answer or a skip (Salta) — both count; an empty Enter never gets here
-    recordAnswer(card.noun, result.correct);
-    if (result.correct) roundMissed.delete(card.key); else roundMissed.set(card.key, card);
+    // A typed answer or a skip (Salta) — both count; an empty Enter never gets here. A new word's free look counts for nothing.
+    if (freeLook) { takeFreeLook(card); cardFresh = false; }
+    else {
+      recordAnswer(card.noun, result.correct);
+      if (result.correct) roundMissed.delete(card.key); else roundMissed.set(card.key, card);
+    }
 
     // Teaching notes now show on every answer, right or wrong, so the history
     // behind a word isn't missed when it keeps being answered correctly
@@ -24071,11 +24137,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       const shown = isAdjSubject() && !itToEn ? result.match : (itToEn ? card.english : card.italian);
       fb.innerHTML = `<div class="feedback-body">${isAdjSubject() ? '✓ Bravo' : '✓ Corretto'}<span class="fb-dash"> — </span><strong>${shown}</strong>${pronHTML}${speakBtnHTML()}${hookHTML}${meaningHTML}${noteHTML}${assocHTML}</div>`;
     } else {
-      streak = 0;
-      fb.className = 'feedback incorrect';
+      if (!freeLook) streak = 0;
+      fb.className = freeLook ? 'feedback fresh' : 'feedback incorrect';
       let main, whyHTML = '';
       if (skipped) {
-        main = skipMessage(card, itToEn);
+        main = skipMessage(card, itToEn, freeLook ? `New ${SUBJECTS[subject].itemWord}` : 'Skipped');
       } else if (isVerbSubject()) {
         const answer = itToEn ? card.english : card.italian;
         const pron = ` <span class="pron">${card.pron}</span>`;
@@ -24128,7 +24194,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       ans.placeholder = 'now type the right answer…';
       ans.classList.add('retype');
       sub.textContent = 'Riscrivi →';
-      fb.querySelector('.feedback-body').insertAdjacentHTML('afterbegin', `<div class="retype-hint" id="retype-hint">Type it below to go on — it won't change your score.</div>`);
+      fb.querySelector('.feedback-body').insertAdjacentHTML('afterbegin', `<div class="retype-hint" id="retype-hint">${freeLook ? "A new word's first look is free — type it below to go on." : "Type it below to go on — it won't change your score."}</div>`);
       ans.focus({ preventScroll: true });   // at once, inside the tap or key that got here: a phone keeps its keyboard up
     setTimeout(() => ans.focus(), 30);
     }
