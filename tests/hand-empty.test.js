@@ -70,5 +70,8 @@ const { boot, ok, done } = require('./harness');
      'the glow is an animation; with reduced motion the fan does not move');
   ok(/\.hand:has\(\.hand-empty:first-child\) \.hand-fan \{ flex: none; \}/.test(css) && /\.hand:has\(\.hand-empty:first-child\) #start-btn \{[^}]*white-space: normal/.test(css),
      'below 900px the empty card keeps its room and Start\'s long words wrap, so nothing runs over the count');
+  ok(/@media \(min-width: 900px\) \{\s*\.container\[data-view="setup"\] #table \.hand-slot\.hand-empty \{ margin-left: 44px !important; \}\s*\.container\[data-view="setup"\] #table \.hand:has\(\.hand-empty:first-child\) \.hand-fan \{ justify-content: center; min-width: 170px; \}/.test(css)
+       && /@media \(min-width: 900px\) and \(max-width: 1120px\) \{[^@]*\.hand-fan \{ flex-shrink: 100; \}[^@]*#start-btn \{[^}]*white-space: normal/.test(css),
+     'from 900px the empty card sits mid-column with room for the cards behind (clear of A spasso); up to 1120px the fan gives way, then Start wraps');
   done();
 })();

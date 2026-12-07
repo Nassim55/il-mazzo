@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hxwozYuuUJhzS588GD2NNMFDI3cN0Y1YMrWVORgAUZM=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hKMphJmuW94oxaJPDZ3BjDInUj0/vAm0Yz7Y0cFHJ2w=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3626,6 +3626,17 @@
     .hand-empty:hover > .hand-add { transform: translateY(-8px); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.16), 0 14px 24px rgba(28, 22, 17, 0.2); }
   }
   .hand-add:focus-visible { transform: translateY(-8px); outline: 2px solid var(--ink); outline-offset: 3px; }
+  /* From 900px (Dec 2026, Nassim: further right): in the middle of the panel's column, with room on its left for the
+     cards behind, so they never lie over A spasso; up to 1120px the fan gives way first, then Start's words wrap */
+  @media (min-width: 900px) {
+    .container[data-view="setup"] #table .hand-slot.hand-empty { margin-left: 44px !important; }
+    .container[data-view="setup"] #table .hand:has(.hand-empty:first-child) .hand-fan { justify-content: center; min-width: 170px; }
+  }
+  @media (min-width: 900px) and (max-width: 1120px) {
+    .container[data-view="setup"] #table .hand:has(.hand-empty:first-child) .hand-fan { flex-shrink: 100; }
+    .container[data-view="setup"] #table .hand:has(.hand-empty:first-child) .hand-side { flex-shrink: 1; min-width: 0; }
+    #setup-top #table .hand:has(.hand-empty:first-child) #start-btn { flex: 0 1 auto; min-width: 0; white-space: normal; line-height: 1.25; }
+  }
   @media (max-width: 899px) {
     .container[data-view="setup"] #table .hand-slot.hand-empty { margin-left: 44px !important; }
     /* the fan keeps the card's room and Start's long empty-hand words wrap (before, on a phone, the slot ran over the count) */
@@ -23303,7 +23314,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T22:35Z';
+  const BUILD = '2026-12-07T22:43Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
