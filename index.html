@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-S3d24PIgZUv2JhWSHYU5+uu1ERgZE5ujsRuuuh8/B/A=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JvnNgM0nG3BXfYeFM5Ahgkj4fiqxrLQ3vlWuY3PdpmQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3689,6 +3689,23 @@
     .container.kb-open .card-new { margin-bottom: 4px; padding: 1px 8px; font-size: 9.5px; }
   }
   @media (prefers-reduced-motion: reduce) { .card > .card-stamp { animation: none !important; } }
+  /* the app's own Italian, explained (Dec 2026, A of "Il Mazzo — the Italian, explained"): a faint dotted line under
+     each glossed label; the paper slip a hover or a long press brings up */
+  [data-gloss] { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .gloss-slip { position: fixed; z-index: 1000; box-sizing: border-box; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 11px 15px 12px;
+    border: 1px solid rgba(28, 22, 17, 0.16); border-radius: 8px; background: var(--paper); box-shadow: 0 18px 34px -14px rgba(28, 22, 17, 0.42);
+    color: var(--ink); text-align: left; pointer-events: none; animation: gloss-in 0.14s ease-out; }
+  .gloss-slip[hidden] { display: none; }
+  .gloss-slip::after { content: ''; position: absolute; bottom: -6.5px; left: var(--gloss-x, 50%); width: 11px; height: 11px; box-sizing: border-box;
+    border: solid rgba(28, 22, 17, 0.16); border-width: 0 1px 1px 0; background: var(--paper); transform: translateX(-50%) rotate(45deg); }
+  .gloss-slip.below::after { top: -6.5px; bottom: auto; border-width: 1px 0 0 1px; }
+  .gloss-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
+  .gloss-it { font: italic 600 20px/1.1 'Cormorant Garamond', serif; }
+  .gloss-en { font: italic 500 15.5px/1.2 'Cormorant Garamond', serif; color: var(--ink-soft); }
+  .gloss-does { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(28, 22, 17, 0.12); font: 400 13px/1.45 'DM Sans', sans-serif; color: #3b3127; }
+  @keyframes gloss-in { from { opacity: 0; transform: translateY(3px); } }
+  @media (prefers-reduced-motion: reduce) { .gloss-slip { animation: none; } }
 </style>
 </head>
 <body>
@@ -3697,7 +3714,7 @@
     <header>
       <div class="title-block">
         <div class="head-name">
-          <h1 class="title" id="app-title">Sostantivi</h1><button type="button" class="rules-btn" id="rules-btn" aria-haspopup="dialog" aria-label="Le regole" title="Le regole" hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6v13"/></svg></button>
+          <h1 class="title" id="app-title">Sostantivi</h1><button type="button" class="rules-btn" id="rules-btn" aria-haspopup="dialog" aria-label="Le regole" title="Le regole" data-gloss="le regole" hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6v13"/></svg></button>
           <div class="subtitle" id="app-subtitle">Il Mazzo · Articolo Determinativo</div>
           <div class="head-sub" id="head-sub"></div>
         </div>
@@ -3714,9 +3731,9 @@
           <div class="stat-value"><span id="current">1</span><span class="sub">/<span id="total">831</span></span></div>
         </div>
       </div>
-      <button type="button" class="ghost skip-top" id="skip-top" title="Show the answer — it counts as wrong, then type it out">Salta</button>
-      <button type="button" class="round-menu-btn" id="round-menu-btn" aria-label="This round: deck size, direction, shuffle, pick, save" title="Questo giro" aria-expanded="false" aria-controls="controls"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
-      <button type="button" class="exit-btn" id="change-btn" title="Back to your cards"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg><span>Esci</span></button>
+      <button type="button" class="ghost skip-top" id="skip-top" data-gloss="salta" title="Show the answer — it counts as wrong, then type it out">Salta</button>
+      <button type="button" class="round-menu-btn" id="round-menu-btn" data-gloss="questo giro" aria-label="This round: deck size, direction, shuffle, pick, save" title="Questo giro" aria-expanded="false" aria-controls="controls"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+      <button type="button" class="exit-btn" id="change-btn" data-gloss="esci" title="Back to your cards"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg><span>Esci</span></button>
     </header>
     <div id="controls" role="region" aria-label="This round"></div>
 
@@ -12865,7 +12882,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const open = s.english ? rcwOpenProva(s.id) : null, cur = open ? rcwTodo(s, open, open.cur) : null;
     const write = !s.english ? ''
       : open ? `<button type="button" class="submit secondary" data-rcw-resume="${s.id}">✎ Riprendi ${storyEsc(rcwProvaName(open))}${cur !== null ? ` · ¶ ${rcwScope(s, open).indexOf(cur) + 1}` : ''}</button>`
-      : `<button type="button" class="submit secondary" data-write="${s.id}">✎ Scrivi dall’inglese</button>`;
+      : `<button type="button" class="submit secondary" data-write="${s.id}" data-gloss="scrivi dall'inglese">✎ Scrivi dall’inglese</button>`;
     const words = raccontiLoad(RACCONTI_WORDS_KEY), learning = raccontoLearning(s.id).length;
     const tile = c => {
       const sh = c.seen ? errorShade(c) : null;
@@ -12881,12 +12898,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="endings-sub">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · about ${s.minutes} minutes${reads ? ` · read ${reads === 1 ? 'once' : `${reads} times`}` : ''}</div>
       <p class="map-sum">${storyEsc(s.blurb)}</p>
       <div class="map-actions">
-        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''}>${at > 0 ? `▶ Continua · ¶ ${para}` : read.done ? '▶ Rileggi' : '▶ Leggi'}</button>
+        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''} data-gloss="auto">${at > 0 ? `▶ Continua · ¶ ${para}` : read.done ? '▶ Rileggi' : '▶ Leggi'}</button>
         ${write}
       </div>
       ${s.english ? rcwHomeHTML(s) : ''}
       <div class="endings-note rc-words">
-        <div class="rc-words-head"><span class="en-label">Le tue parole${x.cells.length ? ` · ${x.cells.length}` : ''}</span>${learning ? `<button type="button" class="ghost" data-practise="${s.id}">▶ Ripassa · ${learning}</button>` : ''}</div>
+        <div class="rc-words-head"><span class="en-label" data-gloss="le tue parole">Le tue parole${x.cells.length ? ` · ${x.cells.length}` : ''}</span>${learning ? `<button type="button" class="ghost" data-practise="${s.id}" data-gloss="ripassa">▶ Ripassa · ${learning}</button>` : ''}</div>
         ${x.cells.length ? tiles : `<p class="map-hint rc-empty">None yet: tap a word you don’t know as you read, and press <em>Segna</em>.</p>`}
       </div>`;
   }
@@ -13042,7 +13059,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <p class="rc-pop-en">${storyEsc(info.en)}</p>${person}
       <p class="rc-pop-status${on && a < 1 ? ' is-on' : ''}">${status}</p>
       <div class="rc-pop-actions">
-        ${info.name ? '' : on ? `<button type="button" class="ghost" data-pop="unmark">Togli</button>` : `<button type="button" class="submit rc-pop-mark" data-pop="mark">Segna</button>`}
+        ${info.name ? '' : on ? `<button type="button" class="ghost" data-pop="unmark" data-gloss="togli">Togli</button>` : `<button type="button" class="submit rc-pop-mark" data-pop="mark" data-gloss="segna">Segna</button>`}
         <button type="button" class="ghost" data-pop="say"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ascolta</button>
         <button type="button" class="ghost rc-pop-close" data-pop="close" aria-label="Close">×</button>
       </div>`;
@@ -13770,7 +13787,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (phase === 'type') {
       return `${bar}<div class="rcw-in">
         <div class="rcw-head">${lab}</div>
-        <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
+        <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go" data-gloss="auto">Controlla</button></div>
       </div>`;
     }
     const res = rcw.res, all = res.right === res.of;
@@ -13778,7 +13795,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `${bar}<div class="rcw-in">
       <div class="rcw-head">${lab}<span class="rcw-lab ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
       <div class="rcw-marked">${rcwFeedbackHTML(res)}</div>
-      <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>
+      <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go" data-gloss="auto">Avanti →</button></div>
     </div>`;
   }
   function rcwEndHTML(pr) {
@@ -13793,7 +13810,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <span class="rcw-lab">${storyEsc(rcwProvaName(pr))} · finished</span>
       <p class="rcw-score"><b>${sc.clean}</b> of ${sc.total} paragraph${sc.total === 1 ? '' : 's'} clean${delta !== null ? ` <span class="rcw-delta">${delta >= 0 ? '+' : '−'}${Math.abs(delta)} on ${storyEsc(rcwProvaName(prev))}</span>` : ''}</p>
       ${chips ? `<div class="rcw-chips"><span class="rcw-lab">Where you slipped</span>${chips}</div>` : '<p class="rcw-note">Not one slip.</p>'}
-      <div class="rcw-row rcw-end-actions">${redo.length ? `<button type="button" class="submit" id="rcw-redo">Just the ${redo.length} to redo</button>` : ''}<button type="button" class="submit${redo.length ? ' secondary' : ''}" id="rcw-new">Nuova prova</button><button type="button" class="ghost" id="rcw-home">Back to the stories</button></div>
+      <div class="rcw-row rcw-end-actions">${redo.length ? `<button type="button" class="submit" id="rcw-redo">Just the ${redo.length} to redo</button>` : ''}<button type="button" class="submit${redo.length ? ' secondary' : ''}" id="rcw-new" data-gloss="nuova prova">Nuova prova</button><button type="button" class="ghost" id="rcw-home">Back to the stories</button></div>
     </div>`;
   }
   function rcwAfterRender() {
@@ -13985,7 +14002,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const st = patternState(id);
       return `<button type="button" class="rcw-chip is-bad" data-rcw-sheet="${id}">↻ ${RCW_BY_ID.get(id).name} · ${st.miss5} of ${st.of5}</button>`;
     }).join('');
-    const links = [open ? `<button type="button" class="ghost" data-rcw-new="${s.id}">Nuova prova</button>` : '', redo.length ? `<button type="button" class="ghost" data-rcw-redo="${s.id}">Just the ${redo.length} to redo</button>` : ''].filter(Boolean);
+    const links = [open ? `<button type="button" class="ghost" data-rcw-new="${s.id}" data-gloss="nuova prova">Nuova prova</button>` : '', redo.length ? `<button type="button" class="ghost" data-rcw-redo="${s.id}">Just the ${redo.length} to redo</button>` : ''].filter(Boolean);
     return `<div class="endings-note rc-write">
       <div class="en-label">Le tue prove</div>
       <div class="rcw-prove">${rows}</div>
@@ -18164,14 +18181,188 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const RETIRED = { verbs: 'presente', irregular: 'presente' };
   const familyOf = s => FAMILIES.find(f => f.sections.includes(s));
   const navLabel = s => NAV_LABEL[s] || SUBJECTS[s].switchLabel;
+
+  // ===== The app's own Italian, explained (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the Italian, explained",
+  // Q165Da5tywscZsKCM7ENAe) =====
+  // The frame's Italian (Salta, Esci, La tua mano, the card's back labels…) stays Italian, with a faint dotted line under
+  // it ([data-gloss]). Hover it with a mouse, or press and hold it on a touch screen, and a paper slip (#gloss-slip) gives
+  // the word, its meaning and what it does here. Keys are the label's own words as glossKey() reads them (lower case, no
+  // symbols, up to a ' · ' or ' — '): glossAttr(text) writes the attribute into a template only when there's an entry,
+  // glossMark(el) does the same for an element whose words were just set, and data-gloss="auto" (buttons whose words
+  // change: Controlla / Avanti / Riscrivi) looks its words up when asked. An entry is [English, what it does, the word
+  // shown]; with no `does` the slip reads the element's title (Salta's says when the skip is free). While the slip is
+  // up, the title is set aside (data-gloss-title) so the browser's own tooltip doesn't show as well.
+  const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
+    .replace(/[^a-zàèéìíòóù' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const GLOSS = {
+    'da fare': ['to do', 'What’s waiting for you: the day’s review, and any deck you saved or left part-way.'],
+    'ripasso del giorno': ['the day’s review', 'Up to 30 words a day, from every section, each brought back just before you’d forget it.'],
+    'il mazzo salvato': ['the saved deck', 'A deck you kept with Salva, waiting where you left it.'],
+    "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
+    riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
+    'il mio italiano': ['my Italian', 'How much you know so far: the words you understand and can say, how much of everyday Italian they cover, and this week. Each tile opens the details.'],
+    'le regole': ['the rules', 'How this section’s words work, in tables and short notes.'],
+    'la tua mano': ['your hand', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
+    'a spasso': ['out for a walk', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.'],
+    esci: ['go out, leave', 'Back to your cards.'],
+    salta: ['skip it'],
+    'questo giro': ['this round', 'How many cards, which way; shuffle, pick or save this deck.'],
+    mescola: ['shuffle', 'Deal this deck again, in a new order.'],
+    scegli: ['choose', 'Pick which of this deck’s cards to practise.'],
+    salva: ['save it', 'Keep this exact deck, to pick up from Da fare next time. Once kept it says ✓ Salvato: saved.'],
+    parla: ['speak', 'Say the answer in Italian instead of typing it (⇧ Enter).'],
+    controlla: ['check it', 'Check your answer.'],
+    avanti: ['forward, go on', 'On to the next one.'],
+    riscrivi: ['write it again', 'Type the right answer out once, then on to the next card.'],
+    corretto: ['correct', 'Your answer was right.'],
+    articolo: ['the article', 'Write the noun with its article: il, lo, la, l’, i, gli or le.', '+ articolo'],
+    aggettivo: ['the adjective', 'Write the adjective in Italian.', '+ aggettivo'],
+    pronome: ['the pronoun', 'Write the Italian pronoun.', '+ pronome'],
+    possessivo: ['the possessive', 'Write it in Italian, with its possessive: la mia casa.', '+ possessivo'],
+    'preposizione articolata': ['a joined preposition', 'The preposition and the article joined in one word: di + il → del.', '+ preposizione articolata'],
+    frase: ['the phrase', 'Write the whole phrase in Italian.', '+ frase'],
+    'in inglese': ['in English', 'Answer in English.'],
+    "l'infinito": ['the infinitive', 'The verb’s dictionary form, before its forms. Not scored.'],
+    infinito: ['the infinitive', 'Each verb’s infinitive first, not scored, then kept above its forms.'],
+    'ascolta di nuovo': ['listen again', 'Hear the Italian again.'],
+    'in lettere': ['in letters', 'Write the number out in words: ventitré, not 23.'],
+    'in cifre': ['in figures', 'Write the number in digits: 23.'],
+    'a orecchio': ['by ear', 'Hear the number, then type it in digits.'],
+    "dall'inglese": ['from the English', 'See the English, write the Italian pronoun.'],
+    'al posto del nome': ['in place of the noun', 'The underlined words are to be said with a pronoun instead.'],
+    participio: ['the participle', 'One card a verb: ho mangiato, sono andato.'],
+    coniugazioni: ['conjugations', 'Every person: ho mangiato, hai mangiato, ha mangiato…'],
+    singolare: ['singular', 'One of each: la mia casa.'],
+    'singolare e plurale': ['singular and plural', 'One and more than one: la mia casa, le mie case.'],
+    'perché': ['why', 'Why your answer wasn’t right.'],
+    associazione: ['association', 'Your own way to remember the word: a picture, a sound, a story.'],
+    parti: ['parts', 'The pieces the answer is built from.'],
+    esempio: ['example', 'The word in a sentence.'],
+    nota: ['note', 'Where the word comes from, English words that share it, and tips.'],
+    ripassa: ['review it'],
+    'i progressi': ['progress', 'How your words in this section are growing, over time.'],
+    segna: ['mark it', 'Keep this word: it becomes a card in Racconti, to practise.'],
+    togli: ['take it out', 'Unmark this word.'],
+    leggi: ['read', 'Open the story.'],
+    continua: ['carry on', 'Back to where you stopped reading.'],
+    rileggi: ['read it again', 'The story again, from the start.'],
+    "scrivi dall'inglese": ['write it from the English', 'The story in English, a paragraph at a time: you write the Italian back.'],
+    'nuova prova': ['a new go', 'Write the story back again from the start, with a fresh score.'],
+    'le tue parole': ['your words', 'The words you’ve marked in this story.'],
+  };
+  {   // the sections and families, by the names the pill, the heading and the bar show
+    const SECTION_EN = { nouns: 'nouns', adjectives: 'adjectives', presente: 'the present tense', participi: 'past participles',
+      avverbi: 'adverbs and conjunctions', numeri: 'numbers', possessives: 'possessives', pronomi: 'pronouns', prepositions: 'prepositions',
+      mipiace: 'verbs the other way round', sidice: 'that’s how you say it', phrases: 'phrases', racconti: 'stories' };
+    for (const [s, en] of Object.entries(SECTION_EN)) for (const name of [navLabel(s), SUBJECTS[s].title]) GLOSS[glossKey(name)] = [en, SECTION_DESC[s]];
+    for (const f of FAMILIES) GLOSS[glossKey(f.name)] = GLOSS[glossKey(f.name)] || [f.en];
+  }
+  const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
+  function glossMark(el) {
+    if (!el) return;
+    const k = glossKey(el.textContent);
+    if (GLOSS[k]) el.dataset.gloss = k; else el.removeAttribute('data-gloss');
+  }
+  const glossTitled = el => [el, el.closest('button')].filter((x, i, a) => x && a.indexOf(x) === i);
+  function glossEntry(el) {
+    const k = el.dataset.gloss === 'auto' ? glossKey(el.textContent) : el.dataset.gloss, g = GLOSS[k];
+    if (!g) return null;
+    const titled = glossTitled(el).find(x => x.hasAttribute('title') || x.dataset.glossTitle);
+    const title = titled ? titled.getAttribute('title') || titled.dataset.glossTitle || '' : '';
+    return { it: g[2] || k.replace(/'/g, '’'), en: g[0], does: g[1] || title };
+  }
+  const GLOSS_HOVER_MS = 400, GLOSS_HOLD_MS = 480;
+  let glossSlip = null, glossOver = null, glossTimer = 0, glossPress = null, glossSwallow = 0;
+  function glossSetTitlesAside(el) {
+    for (const x of glossTitled(el)) if (x.hasAttribute('title')) { x.dataset.glossTitle = x.getAttribute('title'); x.removeAttribute('title'); }
+  }
+  function glossPutTitlesBack() {   // a title the page set meanwhile (Salta's, on a new card) is the newer one: it stays
+    document.querySelectorAll('[data-gloss-title]').forEach(x => {
+      if (!x.hasAttribute('title')) x.setAttribute('title', x.dataset.glossTitle);
+      x.removeAttribute('data-gloss-title');
+    });
+  }
+  function showGloss(el) {
+    const g = el.isConnected && glossEntry(el);
+    if (!g) return;
+    if (!glossSlip) {
+      glossSlip = document.createElement('div');
+      glossSlip.className = 'gloss-slip';
+      glossSlip.id = 'gloss-slip';
+      glossSlip.setAttribute('role', 'tooltip');
+      document.body.append(glossSlip);
+    }
+    glossSlip.innerHTML = `<div class="gloss-head"><span class="gloss-it" lang="it">${escapeHTML(g.it)}</span><span class="gloss-en">${escapeHTML(g.en)}</span></div>`
+      + (g.does ? `<div class="gloss-does">${escapeHTML(g.does)}</div>` : '');
+    glossSlip.hidden = false;
+    const r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth;
+    const w = glossSlip.offsetWidth, h = glossSlip.offsetHeight, cx = r.left + r.width / 2;
+    const left = Math.max(8, Math.min(cx - w / 2, vw - w - 8)), below = r.top - h - 12 < 8;   // above it, unless there's no room
+    glossSlip.classList.toggle('below', below);
+    glossSlip.style.left = `${Math.round(left)}px`;
+    glossSlip.style.top = `${Math.round(below ? r.bottom + 12 : r.top - h - 12)}px`;
+    glossSlip.style.setProperty('--gloss-x', `${Math.round(Math.max(14, Math.min(cx - left, w - 14)))}px`);
+  }
+  function hideGloss() {
+    clearTimeout(glossTimer);
+    glossTimer = 0;
+    glossOver = null;
+    if (glossSlip) glossSlip.hidden = true;
+    glossPutTitlesBack();
+  }
+  const glossTarget = e => (e.target && e.target.closest ? e.target.closest('[data-gloss]') : null);
+  // A mouse: the slip after a short rest on the word; leaving it, a press or a key puts it away. A finger or a pen: a
+  // press held still for GLOSS_HOLD_MS shows it until the next touch, and the click that ends that press is let go
+  // (a long press never presses Salta). Other pointer events (the tests' plain ones) are left alone.
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const t = glossTarget(e);
+    if (t === glossOver) return;
+    hideGloss();
+    if (!t || !glossEntry(t)) return;
+    glossOver = t;
+    glossSetTitlesAside(t);
+    glossTimer = setTimeout(() => showGloss(t), GLOSS_HOVER_MS);
+  });
+  document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !e.relatedTarget) hideGloss(); });
+  document.addEventListener('pointerdown', e => {
+    hideGloss();
+    glossPress = null;
+    glossSwallow = 0;
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    const t = glossTarget(e);
+    if (!t || !glossEntry(t)) return;
+    const press = glossPress = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    glossTimer = setTimeout(() => {
+      if (glossPress !== press) return;
+      glossPress = null;
+      glossSwallow = Date.now();
+      glossSetTitlesAside(t);
+      showGloss(t);
+    }, GLOSS_HOLD_MS);
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (glossPress && e.pointerId === glossPress.id && Math.hypot(e.clientX - glossPress.x, e.clientY - glossPress.y) > 10) { glossPress = null; clearTimeout(glossTimer); }
+  }, true);
+  const glossLetGo = () => { if (glossPress) { glossPress = null; clearTimeout(glossTimer); } };
+  document.addEventListener('pointerup', glossLetGo, true);
+  document.addEventListener('pointercancel', glossLetGo, true);
+  document.addEventListener('click', e => {
+    glossLetGo();
+    if (glossSwallow && Date.now() - glossSwallow < 2000) { e.preventDefault(); e.stopPropagation(); }
+    glossSwallow = 0;
+  }, true);
+  document.addEventListener('contextmenu', e => { if (glossSwallow || glossPress) e.preventDefault(); }, true);
+  document.addEventListener('keydown', () => { if (glossTimer || (glossSlip && !glossSlip.hidden)) hideGloss(); }, true);
+  window.addEventListener('scroll', () => { if (glossSlip && !glossSlip.hidden) hideGloss(); }, { capture: true, passive: true });
   // A family's menu (Nov 2026): its sections, under small headings where it has them — the one you're on with the green dot
   function familyMenuHTML(f, fam) {
     const item = key => `<button type="button" class="mode-option${key === subject ? ' active' : ''}" data-subject="${key}" aria-pressed="${key === subject}"${key === subject ? ' aria-current="true"' : ''}>`
       + `<span class="section-name">${key === subject ? '<span class="pill-dot" aria-hidden="true"></span>' : ''}${navLabel(key)}</span><span class="section-desc">${SECTION_DESC[key] || ''}</span></button>`;
     const nameHTML = f.short ? `${f.short}<span class="family-more">${f.name.slice(f.short.length)}</span>` : f.name;
-    if (f.sections.length === 1) return `<div class="family-menu family-solo" data-family-menu="${f.key}"><button type="button" class="family family-go${f === fam ? ' active' : ''}" data-family="${f.key}" data-go="${f.sections[0]}"><span class="family-name">${nameHTML}</span></button></div>`;
+    if (f.sections.length === 1) return `<div class="family-menu family-solo" data-family-menu="${f.key}"><button type="button" class="family family-go${f === fam ? ' active' : ''}" data-family="${f.key}" data-go="${f.sections[0]}"><span class="family-name"${glossAttr(f.name)}>${nameHTML}</span></button></div>`;
     return `<div class="family-menu" data-family-menu="${f.key}">`
-      + `<button type="button" class="family${f === fam ? ' active' : ''}" data-family="${f.key}" aria-haspopup="true" aria-expanded="false" aria-controls="family-list-${f.key}"><span class="family-name">${nameHTML}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
+      + `<button type="button" class="family${f === fam ? ' active' : ''}" data-family="${f.key}" aria-haspopup="true" aria-expanded="false" aria-controls="family-list-${f.key}"><span class="family-name"${glossAttr(f.name)}>${nameHTML}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
       + `<div class="family-list" id="family-list-${f.key}" role="group" aria-label="${f.name}" hidden>`
       + (f.groups ? f.groups.map(g => `<div class="family-group" role="group" aria-label="${g.name}"><span class="family-group-name" aria-hidden="true">${g.name}</span>${g.sections.map(item).join('')}</div>`).join('') : f.sections.map(item).join(''))
       + `</div></div>`;
@@ -18202,6 +18393,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     container.dataset.map = cfg.map ? '1' : '0';   // the word sections: the map, with its panel beside it
     mapOpen = null;   // topics are per section
     document.getElementById('app-title').textContent = cfg.title;
+    glossMark(document.getElementById('app-title'));
     document.getElementById('app-subtitle').textContent = cfg.subtitle;
     document.title = `Il Mazzo · ${cfg.title}`;
     totalEl.textContent = nounData.length;
@@ -18285,6 +18477,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     sessionIsReview = false;
     deck = sessionMaxDeck.slice();
     document.getElementById('app-title').textContent = labels.title;
+    glossMark(document.getElementById('app-title'));
     document.getElementById('app-subtitle').textContent = labels.subtitle;
     document.title = labels.doc;
     startGame();   // the session is set, so this shuffles these cards and starts
@@ -19033,12 +19226,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const rip = ripassoBell(ripassoDir), counts = rip.counts;
     ripassoDue = rip.due;
     const parts = RIPASSO_SECTIONS.filter(x => counts[x]).map(x => `${counts[x]} ${REVIEW_LABEL[x]}${counts[x] === 1 ? '' : 's'}`);
-    const go = word => `<span class="todo-go">${word}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
+    const go = word => `<span class="todo-go"${glossAttr(word)}>${word}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
     const rows = [];
     if (rip.due) {
       rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="ripasso-start">`
         + `<span class="todo-icon review" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name">Ripasso del giorno</span><span class="todo-line">${rip.due} due today${parts.length ? ` — ${parts.join(' · ')}` : ''}</span></span>${go('Start')}</button></div>`);
+        + `<span class="todo-text"><span class="todo-name" data-gloss="ripasso del giorno">Ripasso del giorno</span><span class="todo-line">${rip.due} due today${parts.length ? ` — ${parts.join(' · ')}` : ''}</span></span>${go('Start')}</button></div>`);
     }
     const deckWhat = d => (d.review ? (d.labels && d.labels.title) || 'Ripasso del giorno' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);
     const deckWhere = d => (d.done ? `finished · ${d.score} of ${d.deck.length} right` : d.index ? `card ${d.index + 1} of ${d.deck.length} · ${d.score} right so far` : `${d.deck.length} cards, not started`);
@@ -19049,7 +19242,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       waiting++;
       rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="saved-resume">`
         + `<span class="todo-icon saved" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name">Il mazzo salvato</span><span class="todo-line">${escapeHTML(what)} · ${where}</span></span>${go(sv.done ? 'Play it again' : 'Riprendi')}</button>`
+        + `<span class="todo-text"><span class="todo-name" data-gloss="il mazzo salvato">Il mazzo salvato</span><span class="todo-line">${escapeHTML(what)} · ${where}</span></span>${go(sv.done ? 'Play it again' : 'Riprendi')}</button>`
         + `<div class="todo-more">${sv.done || !sv.index ? '' : '<button type="button" class="ghost" id="saved-restart">from the start</button>'}<button type="button" class="ghost" id="saved-forget">forget it</button></div></div>`);
     }
     const last = lastDeck();   // L'ultimo mazzo: the round you played last, saved as you went (not when it is the saved deck)
@@ -19057,7 +19250,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       if (last.index && !last.done) waiting++;   // left mid-round: waiting; finished or never begun: just there to go back to
       rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="last-resume">`
         + `<span class="todo-icon last" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name">L’ultimo mazzo</span><span class="todo-line">${escapeHTML(deckWhat(last))} · ${deckWhere(last)}</span></span>${go(last.done ? 'Play it again' : 'Riprendi')}</button>`
+        + `<span class="todo-text"><span class="todo-name" data-gloss="l'ultimo mazzo">L’ultimo mazzo</span><span class="todo-line">${escapeHTML(deckWhat(last))} · ${deckWhere(last)}</span></span>${go(last.done ? 'Play it again' : 'Riprendi')}</button>`
         + `<div class="todo-more">${last.done || !last.index ? '' : '<button type="button" class="ghost" id="last-restart">from the start</button>'}<button type="button" class="ghost" id="last-forget">forget it</button></div></div>`);
     }
     let note = '';
@@ -20071,7 +20264,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const tile = (cls, door, cap, val, title = '') => `<button type="button" class="it-tile it-door ${cls}" data-it-tile="${door}" aria-haspopup="dialog"${title ? ` title="${title}"` : ''}><span class="it-cap">${cap}</span><span class="it-val">${val}</span></button>`;
     const states = ['solid', 'learning', 'new'], count = st => s.patterns.filter(x => x.state === st).length;
     const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
-    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label">Il mio italiano</span></div>` + (fresh
+    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="il mio italiano">Il mio italiano</span></div>` + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
       : tile('it-words', 'understood', 'Understood', `<span class="it-num">${itFmt(s.understood)}</span> words`)
         + tile('it-words', 'say', 'You can say', `<span class="it-num">${itFmt(s.say)}</span> words`)
@@ -20185,7 +20378,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     // the Practise switch under the name; a section without one has nothing there (Dec 2026, Nassim: the short
     // descriptions added nothing), so its name and the book sit on one line
     sub.innerHTML = modeOptions
-      ? `<div class="head-switch" id="mode-toggle" role="group" aria-label="Practise">${modeOptions.map(([k, label]) => `<button type="button" class="mode-option${currentMode === k ? ' active' : ''}" data-mode="${k}" aria-pressed="${currentMode === k}">${label}</button>`).join('')}</div>`
+      ? `<div class="head-switch" id="mode-toggle" role="group" aria-label="Practise">${modeOptions.map(([k, label]) => `<button type="button" class="mode-option${currentMode === k ? ' active' : ''}" data-mode="${k}" aria-pressed="${currentMode === k}"${glossAttr(label)}>${label}</button>`).join('')}</div>`
       : '';
     sub.hidden = !modeOptions;
     const keyed = !!(cfg.map || cfg.racconti);
@@ -20250,16 +20443,16 @@ d|accuratamente|latin||accurate,cure:French,curious:French
           <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">italiano, una carta alla volta</div></div>
           <div class="mast-tools">
             <nav class="sections" aria-label="Sections">
-              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name"${glossAttr(navLabel(subject))}>${navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
               <div class="section-bar" id="section-bar" hidden>
                 <div class="family-row" id="subject-toggle" role="group" aria-label="Families">${FAMILIES.map(f => familyMenuHTML(f, fam)).join('')}</div>
                 <button type="button" class="bar-close" id="section-bar-close" aria-label="Close the sections"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
               </div>
             </nav>
             <div class="bell-wrap">
-              <button type="button" class="bell" id="bell" aria-haspopup="dialog" aria-expanded="false" aria-controls="todo" aria-label="Da fare"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-count" id="bell-count" hidden></span></button>
+              <button type="button" class="bell" id="bell" aria-haspopup="dialog" aria-expanded="false" aria-controls="todo" aria-label="Da fare" data-gloss="da fare"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-count" id="bell-count" hidden></span></button>
               <div class="todo" id="todo" role="dialog" aria-label="Da fare" hidden>
-                <div class="todo-head"><span class="todo-title">Da fare</span><button type="button" class="todo-close" id="todo-close" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+                <div class="todo-head"><span class="todo-title" data-gloss="da fare">Da fare</span><button type="button" class="todo-close" id="todo-close" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                 <div class="todo-items" id="todo-items"></div>
               </div>
             </div>
@@ -20271,7 +20464,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
             <section class="hand" id="hand" aria-label="La tua mano — your hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="count-room" id="count-room" aria-hidden="true"><strong class="hand-big" data-room=""></strong><span class="hand-unit" data-room=""><span class="hand-cards" data-room=""></span></span></span></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title" data-gloss="la tua mano">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="count-room" id="count-room" aria-hidden="true"><strong class="hand-big" data-room=""></strong><span class="hand-unit" data-room=""><span class="hand-cards" data-room=""></span></span></span></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
@@ -20279,7 +20472,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
                 <button type="button" class="submit start-btn" id="start-btn">▶ Start</button>
-                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" title="A spasso — out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
+                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" data-gloss="a spasso" title="A spasso — out and about: hear each card, the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
                 <p class="passive-msg passive-msg-setup" id="passive-msg" aria-live="polite"></p>
               </div>
             </section>
@@ -20305,7 +20498,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     gameArea.innerHTML = `
       <div class="section-tools">
       ${isVerbs || cfg.participi ? `<div class="person-picker head-persons" id="person-picker" role="group" aria-label="What to practise of each verb"${(isVerbs ? verbMode === 'conjugations' : ppMode === 'coniugazioni') ? '' : ' hidden'}>
-        ${isVerbs ? `<button type="button" class="inf-word" id="inf-first" aria-pressed="${infinitiveFirst()}" title="Prima l'infinito: each verb's infinitive first (not scored), then kept above its forms">infinito</button>` : ''}
+        ${isVerbs ? `<button type="button" class="inf-word" id="inf-first" data-gloss="infinito" aria-pressed="${infinitiveFirst()}" title="Prima l'infinito: each verb's infinitive first (not scored), then kept above its forms">infinito</button>` : ''}
         ${personOrder.map(p => `<button type="button" class="person-chip" data-person="${p}">${personLabel[p]}</button>`).join('')}
         <span class="head-vr" aria-hidden="true"></span>
         <span class="person-quick">${Object.entries({ sing: 'singular', plur: 'plural' }).map(([k, l]) => `<button type="button" class="ghost" data-set="${k}">${l}</button>`).join('')}</span>
@@ -20820,7 +21013,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   }
   // under a topic's name: only completo (Dec 2026, Nassim: the ⇄ / fading line added nothing — the squares, the panel and Ripassa say it)
   function mapNotesHTML(x) { return x.done ? '<span class="map-notes map-done-note">completo · per ora</span>' : ''; }
-  const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Ripassa · ${x.fading.length}</span></button>`;
+  const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-gloss="ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Ripassa · ${x.fading.length}</span></button>`;
   const mapNotKnown = x => x.cells.filter(c => !c.known);
   function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, Italian → English open, or how far to it
     if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${stampSVG(x.freshTill)}</span><div><div class="mwb-head">Completo, per ora</div>`
@@ -21094,7 +21287,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     // A key like the bar's: a swatch, a name and today's count, one a line
     const keyHTML = rows => `<ul class="prog-legend prog-split-key">${rows.map(([c, l, v, tip]) => `<li${tip ? ` title="${progTip(tip)}"` : ''}><i class="${c}"></i><span>${l}</span><b>${v}</b></li>`).join('')}</ul>`;
     return `
-      <h3 class="endings-title">I progressi</h3>
+      <h3 class="endings-title" data-gloss="i progressi">I progressi</h3>
       <div class="prog-subrow">
         <div class="endings-sub">${escapeHTML(cfg.title)} · ${dirShort()}</div>
         <span class="person-quick prog-range" role="group" aria-label="Period">${ranges}</span>
@@ -22785,7 +22978,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       <div class="verb-meta" id="verb-meta" style="display: none"></div>
       <div class="prompt" id="prompt"></div>
       <div class="natural-en" id="natural-en" hidden></div>
-      <div class="pronoun-hint" id="pronoun-hint">+ articolo</div>
+      <div class="pronoun-hint" id="pronoun-hint" data-gloss="articolo">+ articolo</div>
       <button type="button" class="card-speak" id="card-speak" aria-label="Hear the Italian" title="Hear the Italian" hidden>🔊</button>
       <span class="card-stamp" aria-hidden="true"></span>
       <div class="card-foot" aria-hidden="true"></div>
@@ -22794,13 +22987,13 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     <div class="input-row">
       <div class="answer-wrap" id="answer-wrap">
         <input type="text" class="answer" id="answer" placeholder="type the italian with article…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" lang="it">
-        <button type="button" class="mic-btn" id="mic-btn" aria-pressed="false" aria-label="Parla — say the answer in Italian" title="Parla — say it in Italian (⇧ Enter)" hidden><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-label">Parla</span></button>
+        <button type="button" class="mic-btn" id="mic-btn" data-gloss="parla" aria-pressed="false" aria-label="Parla — say the answer in Italian" title="Parla — say it in Italian (⇧ Enter)" hidden><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-label">Parla</span></button>
       </div>
-      <button type="button" class="submit" id="submit">Controlla</button>
+      <button type="button" class="submit" id="submit" data-gloss="auto">Controlla</button>
     </div>
     <div class="answer-extras">
       <div class="accent-keys" role="group" aria-label="Accented letters"><button type="button" class="accent-key" data-ch="à" aria-label="Type à">à</button><button type="button" class="accent-key" data-ch="è" aria-label="Type è">è</button><button type="button" class="accent-key" data-ch="é" aria-label="Type é">é</button><button type="button" class="accent-key" data-ch="ì" aria-label="Type ì">ì</button><button type="button" class="accent-key" data-ch="ò" aria-label="Type ò">ò</button><button type="button" class="accent-key" data-ch="ù" aria-label="Type ù">ù</button><button type="button" class="accent-key" data-ch="'" aria-label="Type an apostrophe">’</button></div>
-      <button type="button" class="ghost skip-btn" id="skip-btn" title="Show the answer — it counts as wrong, then type it out">Salta</button>
+      <button type="button" class="ghost skip-btn" id="skip-btn" data-gloss="salta" title="Show the answer — it counts as wrong, then type it out">Salta</button>
     </div>
     <div class="speak-hint" id="speak-hint" aria-live="polite"></div>
   `;
@@ -22886,7 +23079,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T17:30Z';
+  const BUILD = '2026-12-07T17:46Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -23172,9 +23365,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         </span>
       </div>
       <div class="band-acts">
-        <button type="button" class="band-btn" id="reshuffle-btn" title="Deal this deck again, in a new order">${bandIcon('mix')}<span>Mescola</span></button>
-        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn" title="Pick which cards to practise">${bandIcon('pick')}<span>Scegli</span></button>`}
-        <button type="button" class="band-btn" id="save-deck-btn" title="Keep this exact deck — pick it up from the home page next time">${bandIcon('save')}<span class="band-word">${savedLive ? '✓ Salvato' : 'Salva'}</span></button>
+        <button type="button" class="band-btn" id="reshuffle-btn" data-gloss="mescola" title="Deal this deck again, in a new order">${bandIcon('mix')}<span>Mescola</span></button>
+        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn" data-gloss="scegli" title="Pick which cards to practise">${bandIcon('pick')}<span>Scegli</span></button>`}
+        <button type="button" class="band-btn" id="save-deck-btn" data-gloss="salva" title="Keep this exact deck — pick it up from the home page next time">${bandIcon('save')}<span class="band-word">${savedLive ? '✓ Salvato' : 'Salva'}</span></button>
         <button type="button" class="band-btn chart-btn" id="chart-btn" hidden></button>
       </div>
     `;
@@ -23552,6 +23745,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     sessionPickMode = s.pickMode || 'random';
     if (s.review && s.labels) {
       document.getElementById('app-title').textContent = s.labels.title;
+      glossMark(document.getElementById('app-title'));
       document.getElementById('app-subtitle').textContent = s.labels.subtitle;
       document.title = s.labels.doc;
     }
@@ -23766,7 +23960,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     cardSpeak.onclick = () => { speak(sayText(card)); ans.focus(); };
     if (direction === 'listen') {
       promptEl.classList.remove('long');
-      promptEl.innerHTML = '<button type="button" class="listen-btn" id="listen-btn" aria-label="Play the Italian again"><span class="listen-icon">🔊</span><span class="listen-label">ascolta di nuovo</span></button>';
+      promptEl.innerHTML = '<button type="button" class="listen-btn" id="listen-btn" aria-label="Play the Italian again"><span class="listen-icon">🔊</span><span class="listen-label" data-gloss="ascolta di nuovo">ascolta di nuovo</span></button>';
       metaEl.style.display = 'none';
       hintEl.style.display = '';
       hintEl.textContent = card.num ? 'type the number you hear, in digits' : 'type what you hear';
@@ -23775,6 +23969,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       if (!speak(sayText(card))) hintEl.textContent = 'no Italian voice found on this device';
     }
 
+    glossMark(hintEl);   // + articolo, in cifre… explained; io, tu or an English hint isn't
     const sub = document.getElementById('submit');
     const fb = document.getElementById('feedback');
     ans.value = '';
@@ -24247,6 +24442,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     }
     const said = rest.textContent.replace(/^\s*—\s*/, '').trim();
     rest.classList.add(!said || /^(the \w+ is|should be)$/i.test(said) || /\bmeans$/.test(said) ? 'vh' : 'says');
+    glossMark(verdict);   // ✓ Corretto explained (Not quite is English)
     status.append(verdict, rest);
     const word = el('div', 'fb-word');
     answer.classList.add('fb-answer');
@@ -24264,6 +24460,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       if (!item) continue;
       const line = el('div', `fb-line ${cls}`.trim()), lbl = el('span', 'fb-lbl');
       lbl.textContent = label;
+      lbl.dataset.gloss = label;
       line.append(lbl, item);
       lines.append(line);
     }
