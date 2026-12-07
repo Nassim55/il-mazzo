@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XqvSfeoUDJJQYtCxack8AplsklsQRp6hpA3MUZ372dk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EL+W3gdBHFiHlQjc8oNNS4woQjZg5FHmYT+Eu0e89eQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21118,7 +21118,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const panel = document.getElementById('map-panel');
     const y = window.scrollY || 0, dy = y - mapStick.y;
     mapStick.y = y;
-    if (!panel || getComputedStyle(panel).position !== 'sticky') return;
+    // The height first, as in coverOf: a panel not on show has nothing to follow, and in jsdom (no layout, so no height)
+    // getComputedStyle took over a second here on every map redraw — an eighth of the test suite's time.
+    if (!panel || !panel.offsetHeight || getComputedStyle(panel).position !== 'sticky') return;
     mapStick.top = mapStickTop(mapStick.top, dy, panel.offsetHeight, window.innerHeight, mapTopGap(), MAP_GAP + dockCover());
     panel.style.top = `${mapStick.top}px`;
   }
@@ -22453,7 +22455,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T13:19Z';
+  const BUILD = '2026-12-07T13:42Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
