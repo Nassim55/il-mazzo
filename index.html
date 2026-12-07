@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dp9Y2xM/ao//Qo/T+SAFb96tk6hdTRi7tpzu0ncUiss=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-94V6gg/BTpTrligM9XUhkRoqy4AN3WmGnP4On2+RWhs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2504,7 +2504,7 @@
   .grid-fold > summary:hover { color: var(--ink); }
   @media (min-width: 900px) {
     .container[data-map="1"] .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 360px); gap: 22px; align-items: start; }
-    .container[data-map="1"] .map-panel { display: block; position: sticky; top: 12px; }   /* no scrollbar of its own: mapPanelFollow moves it with the page */
+    .container[data-map="1"] .map-panel { display: block; position: sticky; top: 12px; }   /* in the setup view, fixed instead (The panel stays put, below) */
     .container[data-map="1"] .map-inline { display: none; }
   }
   @media (max-width: 600px) {
@@ -3050,7 +3050,7 @@
   .rc-write .rcw-chip { min-height: 30px; font-size: 12px; }
   @media (min-width: 900px) {
     .rc-home .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 22px; align-items: start; }
-    .rc-home .map-panel { display: block; position: sticky; top: 12px; }   /* mapPanelFollow moves it with the page, as on the maps */
+    .rc-home .map-panel { display: block; position: sticky; top: 12px; }   /* fixed in the setup view, as on the maps */
   }
   @media (max-width: 600px) {
     .rc-home .map-head { grid-template-columns: minmax(0, 1fr) 52px; }
@@ -7180,10 +7180,36 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const now = Date.now();
     return Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / 86400000);
   }
+  // Kept while what it read stays the same (Dec 2026, quicker setup pages): figures worked out from your progress — Il mio
+  // italiano, the bell's Ripasso count — were worked out afresh on every tap and every page. keptWhileSame(compute, idOf)
+  // works one out again only when a store it read through lsGet (loadSrs, readStats, loadHist) holds something else, or
+  // it's another day, or idOf(...args) says otherwise. What it returns is shared: callers only read it.
+  var lsReads = null;   // the stores read while one is worked out (var: nothing to trip over if read before this line runs)
+  function lsGet(key) {
+    const v = localStorage.getItem(key);
+    if (lsReads) lsReads.set(key, v);
+    return v;
+  }
+  function keptWhileSame(compute, idOf = () => '') {
+    let seen = null, value;
+    return (...args) => {
+      const id = `${today()}|${idOf(...args)}`;
+      let same = !!seen && seen.id === id;
+      try { if (same) for (const [k, v] of seen.reads) if (localStorage.getItem(k) !== v) { same = false; break; } } catch (e) { same = false; }
+      if (same) {
+        if (lsReads) for (const [k, v] of seen.reads) lsReads.set(k, v);   // one kept inside another: the outer one read these too
+        return value;
+      }
+      const outer = lsReads, reads = lsReads = new Map();
+      try { value = compute(...args); seen = { id, reads }; }
+      finally { lsReads = outer; if (outer) for (const [k, v] of reads) outer.set(k, v); }
+      return value;
+    };
+  }
   function srsKey(subj, dir) { return `${SUBJECTS[subj].statsKeys[dir]}:srs`; }
   function loadSrs(subj, dir) {
     if (SUBJECTS[subj].parts) return mergeParts(subj, p => loadSrs(p, dir));
-    try { const o = JSON.parse(localStorage.getItem(srsKey(subj, dir)) || '{}'); return o && typeof o === 'object' ? o : {}; }
+    try { const o = JSON.parse(lsGet(srsKey(subj, dir)) || '{}'); return o && typeof o === 'object' ? o : {}; }
     catch (e) { return {}; }
   }
   function saveSrs(subj, dir, srs) {
@@ -7194,7 +7220,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function readStats(subj, dir) {
     if (SUBJECTS[subj].parts) return mergeParts(subj, p => readStats(p, dir));
     try {
-      const parsed = JSON.parse(localStorage.getItem(SUBJECTS[subj].statsKeys[dir]) || '{}') || {};
+      const parsed = JSON.parse(lsGet(SUBJECTS[subj].statsKeys[dir]) || '{}') || {};
       if (SUBJECTS[subj].statsFormat !== 'verb') return parsed;
       const out = {};
       for (const [k, s] of Object.entries(parsed)) out[k] = { seen: s.attempts || 0, wrong: s.wrongs || 0 };
@@ -12856,7 +12882,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     on('[data-rc-row]', b => {
       const id = b.dataset.rcRow, narrow = !raccontiWide();
       raccontiOpen = narrow && raccontiOpen === id ? '' : id;   // on a narrow screen a second tap folds it away
-      mapStick.top = mapTopGap();
       renderRaccontiHome();
       const row = gameArea.querySelector(`.rc-row[data-story="${id}"]`);
       if (narrow && row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -12871,7 +12896,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     on('[data-open]', b => openRacconto(b.dataset.open, +(b.dataset.at || 0), b.dataset.word || null));
     on('[data-practise]', b => raccontoPractise(raccontoLearning(b.dataset.practise)));
     rcwWireHome();
-    mapPanelFollow();
+    applyDockReach();
   }
   if (raccontiWideQuery) {   // across 900px the open story moves between the panel and its row
     const redraw = () => { if (subject === 'racconti' && container.dataset.view === 'setup' && gameArea.querySelector('.rc-home')) keepPanelScroll(renderRaccontiHome); };
@@ -18953,6 +18978,23 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     }
     return items.sort((a, b) => a.n - b.n);   // the biggest on top
   }
+  // What the bell says about Ripasso (Dec 2026, kept while your schedules are the same: it was worked out on every tap):
+  // how many are due and from where, and — with none due — whether there's any history, tomorrow's count, and more to do
+  var ripassoBellKept = null;
+  function ripassoBell(dir) {
+    if (!ripassoBellKept) ripassoBellKept = keptWhileSame(d => {
+      const list = dueList(d), counts = {};
+      for (const { subj } of list) counts[subj] = (counts[subj] || 0) + 1;
+      const out = { due: list.length, counts, anyHistory: false, tomorrow: 0, more: false };
+      if (!list.length) {
+        out.anyHistory = RIPASSO_SECTIONS.some(x => Object.keys(loadSrs(x, d)).length);
+        out.tomorrow = out.anyHistory ? dueOnDay(d, today() + 1) : 0;
+        out.more = out.anyHistory && nextOnSchedule(d, 1).length > 0;
+      }
+      return out;
+    }, d => `${d}|${RACCONTI_ITEMS.map(n => n.noun).join(',')}`);   // a story's marked words come and go from Ripasso with their marks
+    return ripassoBellKept(dir);
+  }
   function renderTableTabs() {   // the bell (Nov 2026): what's waiting — Ripasso del giorno and Il mazzo salvato — in Da fare
     const items = document.getElementById('todo-items');
     if (!items) return;
@@ -18961,17 +19003,15 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       ripassoDir = rDir;
       try { localStorage.setItem(RIPASSO_DIR_KEY, ripassoDir); } catch (e) { /* ignore */ }
     }
-    const list = dueList(ripassoDir);
-    ripassoDue = list.length;
-    const counts = {};
-    for (const { subj } of list) counts[subj] = (counts[subj] || 0) + 1;
+    const rip = ripassoBell(ripassoDir), counts = rip.counts;
+    ripassoDue = rip.due;
     const parts = RIPASSO_SECTIONS.filter(x => counts[x]).map(x => `${counts[x]} ${REVIEW_LABEL[x]}${counts[x] === 1 ? '' : 's'}`);
     const go = word => `<span class="todo-go">${word}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
     const rows = [];
-    if (list.length) {
+    if (rip.due) {
       rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="ripasso-start">`
         + `<span class="todo-icon review" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name">Ripasso del giorno</span><span class="todo-line">${list.length} due today${parts.length ? ` — ${parts.join(' · ')}` : ''}</span></span>${go('Start')}</button></div>`);
+        + `<span class="todo-text"><span class="todo-name">Ripasso del giorno</span><span class="todo-line">${rip.due} due today${parts.length ? ` — ${parts.join(' · ')}` : ''}</span></span>${go('Start')}</button></div>`);
     }
     const deckWhat = d => (d.review ? (d.labels && d.labels.title) || 'Ripasso del giorno' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);
     const deckWhere = d => (d.done ? `finished · ${d.score} of ${d.deck.length} right` : d.index ? `card ${d.index + 1} of ${d.deck.length} · ${d.score} right so far` : `${d.deck.length} cards, not started`);
@@ -18994,10 +19034,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         + `<div class="todo-more">${last.done || !last.index ? '' : '<button type="button" class="ghost" id="last-restart">from the start</button>'}<button type="button" class="ghost" id="last-forget">forget it</button></div></div>`);
     }
     let note = '';
-    if (!list.length) {   // nothing due: all done for today, or nothing to review yet
-      const anyHistory = RIPASSO_SECTIONS.some(x => Object.keys(loadSrs(x, ripassoDir)).length);
-      const tomorrow = anyHistory ? dueOnDay(ripassoDir, today() + 1) : 0;
-      const more = anyHistory && nextOnSchedule(ripassoDir, 1).length;
+    if (!rip.due) {   // nothing due: all done for today, or nothing to review yet
+      const { anyHistory, tomorrow, more } = rip;
       note = anyHistory ? `<p class="todo-empty">Ripasso del giorno. All done for today ✓${tomorrow ? ` — ${tomorrow} due tomorrow` : ''}${more ? ` <button type="button" class="ghost" id="ripasso-more">${RIPASSO_DOSE} more</button>` : ''}</p>`
         : `<p class="todo-empty">Nothing waiting yet. Practise some words and they'll come back here just before you'd forget them${sv ? '' : '; a deck you save mid-round waits here too'}.</p>`;
     }
@@ -19064,7 +19102,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       handDirection(dir);
       updateReadout();
       const mapBox = document.getElementById('noun-map');
-      if (mapBox) keepPanelScroll(() => { mapBox.innerHTML = nounMapInner(); });   // at once, not on the next tick
+      if (mapBox) drawNounMap(mapBox);   // at once, not on the next tick
     }));
     document.getElementById('start-btn').addEventListener('click', () => startHand());
     document.getElementById('spasso-btn').addEventListener('click', () => startPassiveHand());   // A spasso, its own button (Dec 2026)
@@ -19969,7 +20007,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const at = (s, d, day) => { let k = 0; for (const [t, v] of hs[`${s}|${d}`]) { if (t > day) break; k = v; } return k; };
     return { first, points: days.map(day => ({ day, u: secs.reduce((a, s) => a + Math.max(...IT_DIRS.map(d => at(s, d, day))), 0), s: secs.reduce((a, s) => a + at(s, 'en-it', day), 0) })) };
   }
-  function italianoStats() {
+  var italianoKept = null;
+  function italianoStats() { return (italianoKept || (italianoKept = keptWhileSame(italianoFigures)))(); }   // kept while your progress is the same
+  function italianoFigures() {
     const read = italianoReader(), words = italianoWords();
     const ok = (ref, dirs) => ref.keys.filter(k => dirs.some(d => read(ref.subj, d).known(k))).length >= ref.need;
     const und = words.filter(w => w.refs.some(r => ok(r, IT_DIRS))), say = words.filter(w => w.refs.some(r => ok(r, ['en-it'])));
@@ -20234,6 +20274,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       renderRaccontiHome();
       return;
     }
+    const mapM = cfg.map ? nounMapParts() : null, mapHTML = mapM ? mapM.html : '';
     gameArea.innerHTML = `
       <div class="section-tools">
       ${isVerbs || cfg.participi ? `<div class="person-picker head-persons" id="person-picker" role="group" aria-label="What to practise of each verb"${(isVerbs ? verbMode === 'conjugations' : ppMode === 'coniugazioni') ? '' : ' hidden'}>
@@ -20259,7 +20300,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         </div>
       </div>`}
 
-      ${cfg.map ? `<section class="noun-map" id="noun-map" aria-label="La mappa: your ${cfg.itemWords} by topic">${nounMapInner()}</section>
+      ${cfg.map ? `<section class="noun-map" id="noun-map" aria-label="La mappa: your ${cfg.itemWords} by topic">${mapHTML}</section>
       <details class="grid-fold" id="grid-fold" hidden><summary>Every ${cfg.itemWord}, one by one <span>(${gridItems().length})</span></summary>` : ''}
 
       <div class="noun-grid-head">
@@ -20383,6 +20424,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       updateReadout();
     });
 
+    if (mapM) mapDrawn = { box: document.getElementById('noun-map'), html: mapM.html, frame: mapM.frame, parts: new Map(mapM.parts) };   // a redraw puts in only what changes
     wireNounMap(applyPick);   // La mappa's buttons pick the same way as the ones above the grid
     document.getElementById('select-all')?.addEventListener('click', () => {
       nounData.forEach(n => selectedNouns.add(n.noun));
@@ -20808,7 +20850,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const histKey = (subj, dir) => `${SUBJECTS[subj].statsKeys[dir]}:hist`;
   function loadHist(subj, dir) {
     if (SUBJECTS[subj].parts) return sumHist(SUBJECTS[subj].parts.map(p => loadHist(p, dir)));
-    try { const o = JSON.parse(localStorage.getItem(histKey(subj, dir)) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+    try { const o = JSON.parse(lsGet(histKey(subj, dir)) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
   }
   function sumHist(hs) {   // the parts' days added up: that day's answers, and each part's known and practised as it last stood
     const days = [...new Set(hs.flatMap(h => Object.keys(h).map(Number)))].sort((a, b) => a - b), last = hs.map(() => ({ k: 0, p: 0 })), out = {};
@@ -20862,7 +20904,20 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     return out;
   }
 
-  const progDate = (day, opts = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(day * 86400000).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
+  // One formatter per style and each day's words kept (Dec 2026): toLocaleDateString built a new formatter on every call,
+  // and the charts ask for hundreds of dates — a fifth of a map redraw.
+  const progDateFormats = new Map(), progDateSeen = new Map();
+  const progDate = (day, opts = { weekday: 'short', day: 'numeric', month: 'short' }) => {
+    const style = `${opts.weekday || ''}|${opts.day || ''}|${opts.month || ''}`, at = `${style}|${day}`;
+    let s = progDateSeen.get(at);
+    if (s !== undefined) return s;
+    let f = progDateFormats.get(style);
+    if (!f) progDateFormats.set(style, f = new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }));
+    s = f.format(new Date(day * 86400000));
+    if (progDateSeen.size > 5000) progDateSeen.clear();
+    progDateSeen.set(at, s);
+    return s;
+  };
   const progShort = d => progDate(d, { day: 'numeric', month: 'short' });
   const progTip = s => escapeHTML(s).replace(/"/g, '&quot;');
   // The known / learning / not tried bar splits known in two by Ripasso's gap (box 4 = 8 days): its key says which is which (Dec 2026, one item a line)
@@ -21075,10 +21130,14 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         </details>
       </div>`;
   }
-  function nounMapInner() {
+  // The map in parts (Dec 2026, quicker setup pages): each row, and the panel, apart from the frame around them, so a
+  // redraw can put in just the rows that changed (drawNounMap) — a tap on ＋ Add rebuilt and laid out all ~3,000 squares.
+  // nounMapInner is the whole of it, as one piece of HTML. Each part is trimmed: put in by outerHTML, its spaces would pile up.
+  function nounMapInner() { return nounMapParts().html; }
+  function nounMapParts() {
     { const mp = mapPrefs(); if (mp.hidden || mp.sortBy !== 'known') saveMapPrefs(Object.assign({}, mp, { hidden: false, sortBy: 'known' })); }   // most known first, always shown (Nov 2026)
     const p = mapPrefs(), dir = DIR_LABELS[mapDir(subject)].long;
-    if (p.hidden) return `<div class="theme-eyebrow map-eyebrow">↳ La mappa · every topic at a glance <button type="button" class="ghost" id="map-show">show</button></div>`;
+    if (p.hidden) { const html = `<div class="theme-eyebrow map-eyebrow">↳ La mappa · every topic at a glance <button type="button" class="ghost" id="map-show">show</button></div>`; return { html, frame: html, parts: [] }; }
     const cfg = SUBJECTS[subject], byKey = new Map(cfg.items.map(n => [n.noun, n])), srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject);
     const inOrder = cfg.themes.map(t => mapTopic(t, byKey, srs, st, back));
     const topics = p.sortBy === 'order' ? inOrder   // the most known at the top, unless you ask for the topics' own order
@@ -21102,59 +21161,82 @@ d|accuratamente|latin||accurate,cure:French,curious:French
           ${isOpen ? `<div class="endings map-inline">${mapDetailHTML(x, false)}</div>` : ''}
         </div>`;
     };
-    return `
+    const parts = [], part = (id, html) => { parts.push([id, html.trim()]); return `<!--part:${id}-->`; }, rowPart = x => part(`row:${x.t.key}`, row(x));
+    const frame = `
       <p class="vh map-dir">La mappa · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</p>
       <div class="map-layout">
         <div class="map-rows">${cfg.themeGroups   // Possessivi (Nov 2026): Di chi? then Casi speciali, in teaching order — mio before loro
           ? cfg.themeGroups.map(([g, label, en]) => `<div class="map-group" data-group="${g}" data-label="${escapeHTML(label)}"><span class="map-group-name">${label}</span><span class="map-group-en">${en}</span></div>`
-              + inOrder.filter(x => x.t.group === g).map(row).join('')).join('')
-          : topics.map(row).join('')}${cfg.pronomi ? `<div class="map-group map-later"><span class="map-group-name">Più avanti</span><span class="map-group-en">later</span></div><p class="map-later-note"><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p>` : ''}</div>
-        <aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true) : mapProgressHTML()}</aside>
+              + inOrder.filter(x => x.t.group === g).map(rowPart).join('')).join('')
+          : topics.map(rowPart).join('')}${cfg.pronomi ? `<div class="map-group map-later"><span class="map-group-name">Più avanti</span><span class="map-group-en">later</span></div><p class="map-later-note"><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p>` : ''}</div>
+        ${part('panel', `<aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true) : mapProgressHTML()}</aside>`)}
       </div>`;
+    const byId = new Map(parts);
+    return { html: frame.replace(/<!--part:([^>]*?)-->/g, (m, id) => byId.get(id)), frame, parts };
   }
-  // One scroll, not two: the panel has no scrollbar of its own. Taller than the window, it
-  // moves with the page until its foot shows, then holds; scrolling back up brings its top
-  // back. (A sticky panel whose top goes negative: from 12px down to window − panel − 12px.)
-  // Since Dec 2026 the heading sticks above and the hand's dock below: top and foot are 12px
-  // clear of them (mapTopGap, dockCover).
-  // Since Dec 2026 the wide panel is fixed and scrolls inside itself: a redraw keeps its place while it shows the same
-  // topic (or story, or I progressi: data-panel-of, as drawn — the click handlers change mapOpen before they redraw); one
-  // newly opened starts at its top.
+  // Since Dec 2026 the wide panel is fixed and scrolls inside itself (before, it stuck and moved with the page): a redraw
+  // keeps its place while it shows the same topic (or story, or I progressi: data-panel-of, as drawn — the click handlers
+  // change mapOpen before they redraw); one newly opened starts at its top.
   function keepPanelScroll(draw) {
     const was = document.getElementById('map-panel'), at = was ? was.scrollTop : 0, open = was ? was.dataset.panelOf : null;
     draw();
     const now = document.getElementById('map-panel');
     if (now && at && now.dataset.panelOf === open) now.scrollTop = at;
   }
-  const MAP_GAP = 12;
-  const mapStickTop = (prev, dy, panelH, winH, top = MAP_GAP, foot = MAP_GAP) => Math.max(Math.min(top, winH - panelH - foot), Math.min(top, prev - dy));
-  const mapStick = { top: Infinity, y: 0 };   // Infinity: at its top, wherever that is, until the page moves
-  function mapTopGap() { return MAP_GAP + bandCover(); }
-  function mapPanelFollow() {
-    const panel = document.getElementById('map-panel');
-    const y = window.scrollY || 0, dy = y - mapStick.y;
-    mapStick.y = y;
-    // The height first, as in coverOf: a panel not on show has nothing to follow, and in jsdom (no layout, so no height)
-    // getComputedStyle took over a second here on every map redraw — an eighth of the test suite's time.
-    if (!panel || !panel.offsetHeight || getComputedStyle(panel).position !== 'sticky') return;
-    mapStick.top = mapStickTop(mapStick.top, dy, panel.offsetHeight, window.innerHeight, mapTopGap(), MAP_GAP + dockCover());
-    panel.style.top = `${mapStick.top}px`;
+  // The map, drawn (Dec 2026, quicker setup pages): drawNounMap draws it now, and does any redraw already asked for —
+  // a tap on ＋ Add used to draw the whole map twice, in the tap and again on the next frame. What hasn't changed stays:
+  // the same map is left be; with the same frame (rows in the same order), only the rows and the panel that changed are
+  // put in, so the page lays out a row or two, not every square — and a button that had the focus keeps it.
+  let mapRedraw = null;   // the redraw asked for: { id, raf }
+  let mapDrawn = { box: null, html: '', frame: '', parts: new Map() };   // the map last drawn, and what it was drawn from
+  function cancelMapRedraw() {
+    if (!mapRedraw) return;
+    if (mapRedraw.raf) cancelAnimationFrame(mapRedraw.id); else clearTimeout(mapRedraw.id);
+    mapRedraw = null;
   }
-  window.addEventListener('scroll', mapPanelFollow, { passive: true });
-  window.addEventListener('resize', mapPanelFollow);
+  function drawNounMap(box = document.getElementById('noun-map')) {
+    cancelMapRedraw();
+    if (!box) return;
+    const m = nounMapParts(), here = mapDrawn.box === box && !!box.firstChild;
+    if (here && mapDrawn.html === m.html) return;
+    if (!(here && mapDrawn.frame === m.frame && mapPatch(box, m.parts))) keepPanelScroll(() => { box.innerHTML = m.html; });
+    mapDrawn = { box, html: m.html, frame: m.frame, parts: new Map(m.parts) };
+    applyDockReach();
+  }
+  function mapPatch(box, parts) {   // the parts that changed, put in place of the old ones; false if one can't be found
+    const changed = parts.filter(([id, html]) => mapDrawn.parts.get(id) !== html);
+    const rows = box.querySelector('.map-rows'), live = new Map();
+    if (rows) for (const el of rows.children) if (el.dataset && el.dataset.topic) live.set(`row:${el.dataset.topic}`, el);
+    const panel = box.querySelector('#map-panel');
+    if (panel) live.set('panel', panel);
+    if (changed.some(([id]) => !live.has(id))) return false;
+    const had = document.activeElement, keep = had && box.contains(had) ? mapFocusKey(had) : null;
+    for (const [id, html] of changed) {
+      if (id === 'panel') keepPanelScroll(() => { live.get(id).outerHTML = html; });
+      else live.get(id).outerHTML = html;
+    }
+    if (keep && !box.contains(had)) { const back = box.querySelector(keep); if (back) back.focus({ preventScroll: true }); }
+    return true;
+  }
+  function mapFocusKey(el) {   // the button the focus was on, found again in the redrawn row
+    const q = (attr, v) => `[${attr}="${String(v).replace(/["\\]/g, m => `\\${m}`)}"]`;
+    const b = el.closest('[data-map-toggle], [data-map-ripassa], [data-map-noun], [data-map-pick], [data-prog-play], [data-prog-range], [data-map-close]');
+    if (b) for (const a of ['data-map-toggle', 'data-map-ripassa', 'data-map-noun', 'data-map-pick', 'data-prog-play', 'data-prog-range']) if (b.hasAttribute(a)) return q(a, b.getAttribute(a));
+    if (b) return '[data-map-close]';
+    const row = el.closest('.map-head') && el.closest('.map-row');
+    return row ? `.map-row${q('data-topic', row.dataset.topic)} .map-head` : null;
+  }
   // The deck changed (a tap here, a pick button, the grid): redraw once, on the next frame
-  let mapRedraw = 0;
   function scheduleMapRefresh() {
-    const box = document.getElementById('noun-map');
-    if (!box || mapRedraw) return;
-    const go = () => { mapRedraw = 0; const b = document.getElementById('noun-map'); if (b) { keepPanelScroll(() => { b.innerHTML = nounMapInner(); }); mapPanelFollow(); } };
-    mapRedraw = 1;
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go); else setTimeout(go, 0);
+    if (mapRedraw || !document.getElementById('noun-map')) return;
+    const go = () => { mapRedraw = null; drawNounMap(); };
+    const raf = typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function';
+    mapRedraw = { raf, id: raf ? requestAnimationFrame(go) : setTimeout(go, 0) };
   }
   function wireNounMap(applyPick) {
     const box = document.getElementById('noun-map');
     if (!box) return;
-    const refresh = () => { keepPanelScroll(() => { box.innerHTML = nounMapInner(); }); mapPanelFollow(); };
+    const refresh = () => drawNounMap(box);
     const setWords = keys => {   // words in or out, one by one: the topics in the deck stay as they are
       selectedNouns.clear();
       keys.forEach(k => selectedNouns.add(k));
@@ -21212,7 +21294,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       if (head || jump) {
         const key = jump ? jump.dataset.mapOpen : head.closest('.map-row').dataset.topic;
         mapOpen = mapOpen === key && head ? null : key;
-        mapStick.top = mapTopGap();   // a topic opens at its top
         refresh();
         const panel = document.getElementById('map-panel'), row = box.querySelector(`.map-row[data-topic="${mapOpen}"]`);
         const wide = panel && panel.offsetParent !== null && getComputedStyle(panel).display !== 'none';
@@ -22448,7 +22529,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T15:56Z';
+  const BUILD = '2026-12-07T15:58Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -22643,21 +22724,33 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   function dockCover() { return coverOf(document.getElementById('table'), 'fixed'); }
   // How far up from the window's foot the dock and the cards rising out of it reach (tilts included): from 900px the
   // cards sit on the right, under the panel and the side column, which stop short of them (Dec 2026).
-  function dockReach() {
-    const cover = dockCover();
+  function dockReach(cover = dockCover()) {
     if (!cover) return 0;
     const tops = [...document.querySelectorAll('#hand-fan > *')].map(c => c.getBoundingClientRect()).filter(b => b.height).map(b => b.top);   // not a hidden + Add
     return Math.ceil(window.innerHeight - Math.min(window.innerHeight - cover, ...tops));
   }
+  // How far the cards reach goes on its two readers, the dock (its fade) and the map's panel (its foot), not on the root:
+  // it changes as cards come and go, and a new value on the root restyled the whole page on every tap (Dec 2026).
+  // drawNounMap and renderRaccontiHome put it on the panel they draw.
+  let dockReachPx = '';
+  function applyDockReach() {
+    if (!dockReachPx) return;
+    for (const el of [document.getElementById('table'), document.getElementById('map-panel')]) {
+      if (el && el.style.getPropertyValue('--dock-reach') !== dockReachPx) el.style.setProperty('--dock-reach', dockReachPx);
+    }
+  }
   function syncDockRoom() {
-    const root = document.documentElement.style;
-    root.setProperty('--band-h', `${bandCover()}px`);
-    root.setProperty('--dock-h', `${dockCover()}px`);
+    // Written only when they change (Dec 2026): a new value on the root restyles every element on the page
+    const root = document.documentElement.style, put = (name, v) => { if (root.getPropertyValue(name) !== v) root.setProperty(name, v); };
+    const dock = dockCover();
+    put('--band-h', `${bandCover()}px`);
+    put('--dock-h', `${dock}px`);
     const fan = document.getElementById('hand-fan');
     if (fan) fitHandFan(fan);   // the count beside it may have grown: the cards share what room is left
-    root.setProperty('--dock-reach', `${dockReach()}px`);
+    dockReachPx = `${dockReach(dock)}px`;
+    applyDockReach();
     if (typeof ResizeObserver !== 'function') return;
-    const w = syncDockRoom.w || (syncDockRoom.w = { ro: new ResizeObserver(() => { syncDockRoom(); mapPanelFollow(); fitSidebar(); }), band: null, table: null });
+    const w = syncDockRoom.w || (syncDockRoom.w = { ro: new ResizeObserver(() => { syncDockRoom(); fitSidebar(); }), band: null, table: null });
     const band = document.getElementById('setup-top'), table = document.getElementById('table');
     if (band && band !== w.band) { if (w.band) w.ro.unobserve(w.band); w.ro.observe(band); w.band = band; }
     if (table !== w.table) { if (w.table) w.ro.unobserve(w.table); if (table) w.ro.observe(table); w.table = table; }
@@ -23996,7 +24089,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (document.getElementById('setup-meta')) renderSetupMeta();
     updateReadout();
     const mapBox = document.getElementById('noun-map');
-    if (mapBox) mapBox.innerHTML = nounMapInner();
+    if (mapBox) drawNounMap(mapBox);
   }
   // The builder (Nov 2026): any number, spelled out in parts with the rule it uses
   const NUMERI_RULES = [
