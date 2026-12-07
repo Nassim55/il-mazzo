@@ -35,6 +35,21 @@ ok(get('n', 'cravatta')?.marks[0] === 'named', 'la cravatta: named after');
 ok(get('n', 'computer')?.marks.join() === 'roundtrip', 'il computer: a round trip');
 ok(get('n', 'teiera')?.marks[0] === 'chinese', 'la teiera: Chinese');
 
+// every noun (Dec 2026, Nassim: none left out): a note, an origin line, its English relatives named in the note, and the
+// word it began as (when there is one) named there too
+const nouns = JSON.parse(ev("JSON.stringify(NOUN_ITEMS.map(n => ({ k: String(n.noun), note: n.note || '', o: ORIGINS.n.get(String(n.noun)) || null })))"));
+ok(nouns.every(n => n.note), 'every noun has a note');
+const noLine = nouns.filter(n => !n.o || !n.o.marks.length).map(n => n.k);
+ok(noLine.length === 0, `every noun has an origin line${noLine.length ? ': missing ' + noLine.slice(0, 10).join(', ') : ''}`);
+const unnamed = nouns.filter(n => n.o && n.o.en.some(([w]) => !n.note.includes(`'${w}'`))).map(n => n.k);
+ok(unnamed.length === 0, `every English relative is one the note names${unnamed.length ? ': ' + unnamed.slice(0, 10).join(', ') : ''}`);
+const words = nouns.filter(n => n.o && n.o.word);
+ok(words.length > 1000, `most nouns show the word they began as (${words.length})`);
+ok(words.every(n => n.o.word.split(' + ').every(p => n.note.includes(`<em>${p}</em>`))), 'each of those words is named in the note');
+ok(get('n', 'quadro')?.word === 'quadrus', 'il quadro began as Latin quadrus');
+ok(get('n', 'cestino')?.marks[0] === 'greek' && get('n', 'cestino')?.word === 'kistē', 'il cestino: the word under the first mark, Greek kistē (not Latin cista)');
+ok(!get('n', 'giardino')?.word, 'il giardino: no Frankish word on record, so none shown');
+
 // ---- on the card ----
 ev("selectedNouns = new Set(['finestra']); updateReadout();");
 d.getElementById('start-btn').click();
@@ -47,13 +62,22 @@ ok(d.querySelector('.feedback-note').classList.contains('after-origin'), 'the no
 const pos = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & B.w.Node.DOCUMENT_POSITION_FOLLOWING));
 ok(pos(origin(), d.querySelector('.feedback-note')), 'the marks come before the note');
 ok(d.querySelector('.fb-answer')?.textContent === 'la finestra', 'the answer is still the big word on the back (the seals add nothing to it)');
+const srcWord = () => origin()?.querySelector('.origin-src .origin-word');
+ok(srcWord()?.textContent === 'fenestra' && pos(origin().querySelector('.origin-lbl'), srcWord()), 'under the seal: the language, then the word it began as');
+
+// the word under the seal, in the full journey and the short band; none where the note names none
+const backOf = key => { ev(`showSetup(); selectedNouns = new Set([${JSON.stringify(key)}]); updateReadout();`); d.getElementById('start-btn').click(); d.getElementById('skip-btn').click(); return origin(); };
+ok(backOf('quadro')?.querySelector('.origin-src .origin-word')?.textContent === 'quadrus', 'il quadro: Latin, quadrus');
+const shortBand = backOf('bacio');
+ok(shortBand?.classList.contains('compact') && shortBand.querySelector('.origin-word')?.textContent === 'basium', 'il bacio, no English relatives: the short band ends with basium');
+ok(backOf('giardino') && !origin().querySelector('.origin-word'), 'il giardino: just the language');
 
 // two marks, with the arrow between them
 ev("showSetup(); selectedNouns = new Set(['arancia']); updateReadout();");
 d.getElementById('start-btn').click();
 d.getElementById('answer').value = 'wrong'; d.getElementById('submit').click();
 ok(origin()?.querySelectorAll('.origin-seal').length === 2 && origin().querySelector('.origin-via')?.textContent === '→', 'a wrong answer too: two marks, source → route');
-ok(/via/i.test(origin().querySelector('.origin-lbl').textContent), 'the label names the route');
+ok(/via Arabic/i.test(origin().textContent), 'the journey names the route (on the Italian road, now that arancia has English relatives)');
 
 
 // a verb in Presente, an adjective, a small word
