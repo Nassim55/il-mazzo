@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LUcLLeINUQaernUKxHnJtTsZ2XROmixlWNPoucuC5lg=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ddOX3aiYbLSf9R4Qr5IgOTqK2QqJZmb47IUApmvwuys=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21442,8 +21442,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       return true;
     } catch (e) { return false; }
   }
-  // What a card says once its answer shows: the word, and its example sentence where it has one
-  function speakCard(card) { return speakSeq([sayText(card), card.example ? card.example[0] : '']); }
+  // What a card says once its answer shows: the word — and, for a story's word, the sentence you met
+  // it in. Avverbi's examples are shown, not read (Dec 2026, Nassim: the word only, like everywhere else)
+  function speakCard(card) { return speakSeq([sayText(card), card.example && (card.subject || subject) !== 'avverbi' ? card.example[0] : '']); }
   // The example, shown with the answer: the sentence with the word in bold, its English beneath
   function exampleHTML(card) {
     if (!card.example) return '';
@@ -22859,7 +22860,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T16:54Z';
+  const BUILD = '2026-12-07T17:00Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

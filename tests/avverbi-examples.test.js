@@ -1,5 +1,5 @@
 // Avverbi e congiunzioni, examples (Nov 2026): every word has an example sentence, shown with the answer — the
-// word in bold, the English beneath — and read out after the word, whether the answer was typed or the card turned.
+// word in bold, the English beneath. Only the word is read out (Dec 2026, Nassim: the sentence was read after it until then).
 const { boot, ok, done } = require('./harness');
 function fakeSpeech(voices) {
   return w => {
@@ -25,15 +25,17 @@ d.getElementById('answer').value = 'qwerty'; d.getElementById('submit').click();
 const exEl = () => d.querySelector('#feedback .feedback-example');
 ok(!!exEl() && exEl().querySelector('.ex-it strong').textContent.toLowerCase() === card.it.toLowerCase() && exEl().querySelector('.ex-en').textContent === card.ex[1]
    && exEl().querySelector('.ex-it').textContent === card.ex[0], `a wrong answer shows the example: “${card.ex[0]}” — ${card.ex[1]}`);
-ok(JSON.stringify(after()) === JSON.stringify([card.it, card.ex[0]]), `…and reads the word, then the sentence: ${after().join(' → ')}`);
+ok(JSON.stringify(after()) === JSON.stringify([card.it]), `…and reads the word only, not the sentence: ${after().join(' → ')}`);
 d.getElementById('speak-btn').click();
-ok(JSON.stringify(after()) === JSON.stringify([card.it, card.ex[0]]), '🔊 replays both');
+ok(JSON.stringify(after()) === JSON.stringify([card.it]), '🔊 replays the word');
 d.getElementById('answer').value = card.it; d.getElementById('submit').click();   // retype the word: on to the next card
 card = ev('({ it: deck[index].italian, ex: deck[index].example })');
 d.getElementById('answer').value = card.it; d.getElementById('submit').click();
-ok(!!exEl() && exEl().querySelector('.ex-it').textContent === card.ex[0] && JSON.stringify(after()) === JSON.stringify([card.it, card.ex[0]]),
-   `a right answer too: ${card.it} → “${card.ex[0]}”`);
+ok(!!exEl() && exEl().querySelector('.ex-it').textContent === card.ex[0] && JSON.stringify(after()) === JSON.stringify([card.it]),
+   `a right answer too: “${card.ex[0]}” shown, ${card.it} said`);
 // ---- Other sections are as they were ----
 ok(ev("speakCard({ italian: 'il pane', example: null })") && JSON.stringify(after()) === JSON.stringify(['il pane']), 'a card with no example: just the word, as before');
+ok(ev("speakCard({ italian: 'il binario', example: ['Pago e vado al binario quattro.', ''], subject: 'racconti' })") && JSON.stringify(after()) === JSON.stringify(['il binario', 'Pago e vado al binario quattro.']),
+   "a story's word still reads the sentence you met it in");
 ok(B.errors.length === 0, 'no errors');
 done();
