@@ -1,7 +1,9 @@
 // The card's back as an index card (Dec 2026, Nassim chose B3a·1 of the canvas "Il Mazzo — the card's back, redesigned",
-// KYD4LK6SF4o21FhKa54Pou): the verdict in the margin beside the answer; a wrong typed answer marked inside the answer
+// KYD4LK6SF4o21FhKa54Pou): the verdict over the answer; a wrong typed answer marked inside the answer
 // (right letters in plain ink, wrong ones terracotta, what you typed above); the word's journey; then labelled lines —
-// associazione, esempio, nota — the example and the note folding to a line each on a phone.
+// associazione, esempio, nota — the example and the note folding to a line each on a phone. Centred since Dec 2026
+// (Nassim, from mock-ups of each kind of back): no box round the journey, a right answer in ink with its verdict only
+// read out, each line under a centred subtitle, a faint rule between every section, the association styled like the rest.
 const { boot, ok, done } = require('./harness');
 
 const B = boot({ 'flipcards-subject': 'nouns' });
@@ -19,7 +21,7 @@ const fbText = () => d.getElementById('feedback').textContent;
 // ---- a right answer: the layout ----
 play('nouns', 'finestra', 'la finestra');
 ok(q('#feedback .fb-head > .fb-status .fb-verdict')?.textContent === '✓ Corretto' && q('.fb-head > .fb-word > .fb-answer')?.textContent === 'la finestra',
-   'the head: ✓ Corretto in the margin, the answer large beside it');
+   'the head: ✓ Corretto (read out, not shown), the answer large under it');
 ok(/✓ Corretto — la finestra/.test(fbText()) && q('#feedback.correct .fb-dash'), 'the words still read ✓ Corretto — la finestra (the dash kept, set apart)');
 ok(q('.fb-word .speak-btn') || !ev('chosenVoice()'), 'the speaker sits by the answer');
 const journey = q('#feedback .origin.journey');
@@ -38,7 +40,7 @@ ok(ans.classList.contains('marked') && ans.textContent === 'fuori', 'fuora: the 
 const bad = ans.querySelector('.lt.bad');
 ok(bad && bad.textContent === 'i' && bad.dataset.typed === 'a' && ans.querySelector('.lt.ok')?.textContent === 'fuor', 'fuor right, the i wrong — you typed a');
 ok(q('.fb-wrote.vh') && /you wrote fuora/.test(q('.fb-wrote').textContent), '“you wrote fuora” stays for screen readers, out of sight');
-ok(q('.fb-verdict').textContent === '✗ Not quite' && q('.fb-rest.vh') && /Not quite — the phrase is fuori/.test(fbText()), 'the verdict alone in the margin; “the phrase is” only read out');
+ok(q('.fb-verdict').textContent === '✗ Not quite' && q('.fb-rest.vh') && /Not quite — the phrase is fuori/.test(fbText()), 'the verdict alone over the answer; “the phrase is” only read out');
 const exLine = q('.feedback-example')?.closest('.fb-line');
 ok(exLine && exLine.querySelector('.fb-lbl').textContent === 'esempio' && exLine.classList.contains('fold'), 'the example on a line of its own, labelled esempio');
 exLine.click();
@@ -55,14 +57,14 @@ ok(q('.fb-answer .lt.extra')?.dataset.typed === 'u' && q('.fb-answer').textConte
 play('nouns', 'casa', 'il casa');
 const art = q('.fb-answer .lt.bad.word');
 ok(art && art.textContent === 'la' && art.dataset.typed === 'il' && q('.fb-answer').textContent === 'la casa', 'il casa: the article marked whole, il over la');
-ok(q('.fb-rest.says') && /casa is feminine/.test(q('.fb-rest.says').textContent), 'the margin keeps what helps: casa is feminine');
+ok(q('.fb-rest.says') && /casa is feminine/.test(q('.fb-rest.says').textContent), 'the verdict keeps what helps: casa is feminine');
 
 // too far off: not marked, what you wrote is shown instead
 play('nouns', 'finestra', 'xyzzy pottery');
 ok(!q('.fb-answer.marked') && q('.fb-wrote') && !q('.fb-wrote').classList.contains('vh'), 'an answer far off: no marks, “you wrote …” shown');
 // a skip: nothing typed, nothing marked
 play('nouns', 'finestra', null);
-ok(q('.fb-verdict')?.textContent === 'Skipped' && !q('.fb-answer.marked') && !q('.fb-wrote'), 'a skip: Skipped in the margin, nothing marked');
+ok(q('.fb-verdict')?.textContent === 'Skipped' && !q('.fb-answer.marked') && !q('.fb-wrote'), 'a skip: Skipped over the answer, nothing marked');
 
 // Participi: the helper swapped, marked whole
 play('participi', 'andare-pp', 'ho andato');
@@ -84,6 +86,26 @@ ok(!/lt (bad|miss)[^>]*>!/.test(marks('In bocca al lupo!', 'in bocca a lupo')) &
    'punctuation and capitals forgiven: In bocca al lupo! vs in bocca a lupo marks only the l');
 ok(/data-typed="n"[^>]*>m</.test(marks('parliamo', 'noi parliano')) && !/noi/.test(marks('parliamo', 'noi parliano')), 'a subject pronoun before a bare verb form is left out: parliano → the n over the m');
 ok(marks("l'arancia", 'larancia') === '', "a missing apostrophe is forgiven: nothing to mark");
+
+// ---- the layout, centred (Dec 2026): jsdom draws nothing, so read the rules ----
+const rules = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).filter(r => r.selectorText);
+const rule = sel => rules.find(r => r.selectorText === sel);
+const prop = (sel, p) => rule(sel)?.style.getPropertyValue(p) || '';
+ok(prop('.card .feedback .fb-head', 'display') === 'flex' && prop('.card .feedback .fb-head', 'flex-direction') === 'column'
+   && prop('.card .feedback .fb-head', 'align-items') === 'center' && prop('.card .feedback .fb-word', 'justify-content') === 'center',
+   'the head is centred: the verdict over the answer, the answer in the middle');
+ok(!prop('.card .feedback.correct .fb-answer', 'color') && prop('.card .feedback.correct .fb-verdict', 'clip-path') === 'inset(50%)',
+   'a right answer stays in ink (no olive), and ✓ Corretto is kept only for screen readers');
+ok(!prop('.card .feedback .origin', 'background') && !prop('.card .feedback .origin', 'background-color') && !prop('.card .feedback .origin', 'border')
+   && prop('.card .feedback .origin', 'justify-content') === 'center', 'the journey: centred, no tinted box');
+ok(/1px solid/.test(prop('.card .feedback .fb-line', 'border-top')) && prop('.card .feedback .fb-line', 'align-items') === 'center'
+   && rules.some(r => /:not\(:has\(> \.origin\)\) > \.fb-lines > \.fb-line:first-child/.test(r.selectorText) && /^0(px)?$/.test(r.style.getPropertyValue('border-top'))),
+   'a faint rule over every line, none straight under the head when there is no journey');
+ok(parseFloat(prop('.card .feedback .fb-lbl', 'font-size')) > parseFloat(prop('.card .feedback .fb-line .feedback-note', 'font-size'))
+   && prop('.card .feedback .fb-lbl', 'text-align') === 'center', 'each subtitle centred, a little larger than the text under it');
+ok(!rules.some(r => /\.fb-line-assoc/.test(r.selectorText) && (r.style.getPropertyValue('background') || r.style.getPropertyValue('background-color')))
+   && prop('.card .feedback .assoc-text', 'font-size') === prop('.card .feedback .fb-line .feedback-note', 'font-size'),
+   'associazione like the rest: no gold band, its words the size of the note');
 
 ok(errors.length === 0, 'no runtime errors');
 done();
