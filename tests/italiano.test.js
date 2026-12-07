@@ -1,5 +1,5 @@
 // Il mio italiano (Nov 2026): progress across every section, counted in words, not cards — a strip at the foot
-// of the shared heading, and the full view behind its tiles (each opens its own part; Dec 2026). A word counts once, whatever section teaches it;
+// of the shared heading, and the full view behind its tiles (each opens its own view; Dec 2026). A word counts once, whatever section teaches it;
 // understood = known in any direction, can say = known English → Italian; sentences add no words, but the words in
 // a sentence you've got right count as used; grammar is a list of patterns, solid at 80% known English → Italian.
 const { boot, ok, done } = require('./harness');
@@ -46,26 +46,63 @@ ok(d.querySelectorAll('#italiano-strip .it-dots i').length === 50 && d.querySele
    && d.querySelector('#italiano-strip .it-gram').title === `1 solid · ${s.patterns.filter(x => x.state === 'learning').length} learning · ${s.patterns.filter(x => x.state === 'new').length} not yet`,
    'grammar: a dot per pattern, the solid first — and the counts on hover');
 
-// ---- The full view, opened from a tile at its own part (Dec 2026, A of the canvas "Il Mazzo — where Details goes") ----
+// ---- Each tile opens its own view (Dec 2026, Nassim: every tile opened the same page) ----
 const door = t => d.querySelector(`#italiano-strip [data-it-tile="${t}"]`);
-const here = () => [...d.querySelectorAll('#italiano-panel .it-block.is-here h3')].map(h => h.textContent).join(' · ');
+const view = () => d.getElementById('it-view');
+const shown = () => { const t = d.querySelector('#italiano-panel [role="tab"][aria-selected="true"]'); return t ? t.dataset.itView : null; };
+const viewText = () => view().textContent.replace(/\s+/g, ' ').trim();
 door('understood').click();
 const panel = d.getElementById('italiano-panel');
-ok(!!panel && [...panel.querySelectorAll('h3')].map(h => h.textContent).join(' · ') === 'Words · How much Italian · Over time · Grammar' && panel.querySelector('.it-sheet').getAttribute('aria-modal') === 'true',
-   'a tile opens the full view: Words · How much Italian · Over time · Grammar');
-ok(here() === 'Words', 'Understood opens it at Words');
-ok(/of [\d,]+ in Il Mazzo/.test(panel.textContent) && /The 500 most common/.test(panel.textContent) && panel.querySelectorAll('.it-chip').length === 50 && panel.querySelectorAll('.it-chip.solid').length === 1,
-   'every word in Il Mazzo, the milestones, and all 50 patterns — one solid');
+ok(!!panel && panel.querySelector('.it-sheet').getAttribute('aria-modal') === 'true'
+   && [...panel.querySelectorAll('[role="tab"]')].map(t => t.textContent).join(' · ') === 'Understood · You can say · Everyday Italian · This week · Grammar patterns'
+   && panel.querySelectorAll('[role="tabpanel"]').length === 1,
+   'a tile opens the full view: a tab per tile, in the tiles\' own captions, and one view at a time');
+ok(shown() === 'understood' && view().getAttribute('aria-labelledby') === 'it-tab-understood' && d.getElementById('it-tab-understood').tabIndex === 0,
+   'Understood opens on Understood');
+ok(/^4\s*words you understand, of [\d,]+ in Il Mazzo/.test(viewText()) && view().querySelectorAll('.it-row').length === 5
+   && /nouns\s*2 of [\d,]+/.test(viewText()) && /adjectives\s*1 of/.test(viewText()) && /number words\s*1 of \d+/.test(viewText()) && /used in a sentence you got right/.test(viewText()),
+   `Understood in full: of every word, by kind, and the words used in sentences — ${viewText().slice(0, 120)}…`);
 ok(d.activeElement && d.activeElement.id === 'it-close', 'focus starts on its close button');
 panel.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(!d.getElementById('italiano-panel') && d.activeElement === door('understood'), 'Escape closes it, back to the tile that opened it');
-const parts = [['say', 'Words'], ['cover', 'How much Italian'], ['week', 'Over time'], ['gram', 'Grammar']].map(([t, h]) => {
-  door(t).click();
-  const got = here();
-  d.getElementById('it-close').click();
-  return got === h && d.activeElement === door(t);
-});
-ok(parts.every(Boolean), 'You can say → Words, Everyday Italian → How much Italian, This week → Over time, Grammar patterns → Grammar — and × goes back to each tile');
+
+door('say').click();
+ok(shown() === 'say' && /^3\s*words you can say/.test(viewText()) && /1 more you understand but can't say yet/.test(viewText()) && view().querySelectorAll('.it-row').length === 5,
+   'You can say: its own number, by kind, and the one word understood but not yet said');
+d.getElementById('it-close').click();
+
+door('cover').click();
+const next = [...view().querySelectorAll('.it-next li')];
+ok(shown() === 'cover' && /of everyday Italian/.test(viewText()) && /The 500 most common/.test(viewText()) && /The 2,000 most common/.test(viewText())
+   && next.length === 10 && next[0].querySelector('.it-next-it').textContent === 'essere' && /^to be/.test(next[0].querySelector('.it-next-en').textContent)
+   && /^\+\d+\.\d+%$/.test(next[0].querySelector('.it-count').textContent) && !next.some(li => li.querySelector('.it-next-it').textContent === 'la casa'),
+   `Everyday Italian: the milestones, and the ten commonest words not yet known — ${next.slice(0, 3).map(li => li.textContent).join(' | ')}`);
+d.getElementById('it-close').click();
+
+door('week').click();
+ok(shown() === 'week' && /words understood this week/.test(viewText()) && /you can say/.test(viewText()) && view().querySelector('svg.it-chart')
+   && [...view().querySelectorAll('.it-row .it-row-name')].map(x => x.textContent).join(',') === 'nouns,verbs,adjectives,adverbs',
+   'This week: the gain, where it came from by kind, and the twelve weeks');
+d.getElementById('it-close').click();
+
+door('gram').click();
+ok(shown() === 'gram' && /^1\/50\s*grammar patterns solid/.test(viewText()) && view().querySelectorAll('.it-prow').length === 50 && view().querySelectorAll('.it-prow.solid').length === 1
+   && view().querySelector('.it-prow.solid .it-count').textContent === `${s.patterns.find(x => x.state === 'solid').total}/${s.patterns.find(x => x.state === 'solid').total}`,
+   'Grammar patterns: every pattern a row, with how much of it is known — one solid');
+d.getElementById('it-close').click();
+ok(d.activeElement === door('gram'), '× goes back to the tile');
+
+// The tabs move between the views, by click and by the arrows
+door('understood').click();
+d.getElementById('it-tab-cover').click();
+ok(shown() === 'cover' && /of everyday Italian/.test(viewText()) && view().getAttribute('aria-labelledby') === 'it-tab-cover', 'a tab shows its own view');
+d.getElementById('it-tab-cover').dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+ok(shown() === 'week' && d.activeElement && d.activeElement.id === 'it-tab-week', '→ moves to the next tab, focus with it');
+d.getElementById('it-tab-week').dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+d.activeElement.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+ok(shown() === 'understood', 'End, then → wraps round to the first');
+d.getElementById('it-close').click();
+ok(d.activeElement === door('understood'), 'and closing still goes back to the tile that opened it');
 door('gram').click();
 ev('renderItalianoStrip()');   // the strip redrawn under the open view (progress from another device)
 d.getElementById('it-close').click();

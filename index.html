@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qIKwxzoPxl/3jML2ZoJZfCXNJKCZduMJg7pXICRYKBs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+OtkDeDvY/WwbbPhRgmh/UJiUdF1jRImT9vwLTNfdfw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2934,41 +2934,55 @@
     .it-empty { grid-column: 2 / -1; }
   }
   .it-overlay { position: fixed; inset: 0; z-index: 320; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 20px 20px; box-sizing: border-box; background: rgba(28, 22, 17, 0.38); overflow-y: auto; }
-  .it-sheet { width: min(1100px, 100%); box-sizing: border-box; padding: 20px 26px 26px; background: var(--paper); color: var(--ink); border-radius: 12px; box-shadow: 0 18px 40px rgba(28, 22, 17, 0.2); }
-  .it-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 14px; }
+  .it-sheet { width: min(760px, 100%); box-sizing: border-box; padding: 20px 26px 26px; background: var(--paper); color: var(--ink); border-radius: 12px; box-shadow: 0 18px 40px rgba(28, 22, 17, 0.2); }
+  .it-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 8px; }
   .it-head h2 { margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1; }
   .it-sub { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
   .it-close { margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
   @media (max-width: 600px) { .it-head .it-sub { order: 1; flex-basis: 100%; } }   /* a phone: × stays beside the title, the line under both (it fell to a row of its own) */
-  .it-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  /* A tab per tile, in the tiles' own captions (Dec 2026): the one shown in terracotta, underlined */
+  .it-tabs { position: relative; display: flex; gap: 0 22px; margin: 0 0 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(28, 22, 17, 0.1); }
+  .it-tabs::-webkit-scrollbar { display: none; }
+  .it-tab { flex: none; min-height: 44px; margin: 0 0 -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: #6f6152; cursor: pointer; }
+  .it-tab[aria-selected="true"] { color: var(--terracotta); border-bottom-color: var(--terracotta); }
+  .it-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  @media (hover: hover) { .it-tab:hover { color: var(--terracotta); } }
   .it-block { min-width: 0; box-sizing: border-box; padding: 18px 20px; background: #fffaf0; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.1); display: flex; flex-direction: column; gap: 10px; }
-  .it-block h3 { margin: 0; font: 400 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--terracotta); }
+  .it-block h3 { margin: 10px 0 0; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
   .it-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px; color: var(--ink-soft); }
   .it-big .it-num { font-size: 50px; }
+  .it-big .it-of { font-size: 28px; }
   .it-line { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
-  .it-kinds { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: rgba(28, 22, 17, 0.08); }
   .it-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 10.5px 'JetBrains Mono', monospace; color: var(--ink-soft); }
   .it-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; }
-  .it-bands { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 13px; }
-  .it-bands .it-bar { width: auto; }
-  .it-count { font: 11px 'JetBrains Mono', monospace; color: var(--ink-soft); text-align: right; }
+  .it-rows { display: flex; flex-direction: column; gap: 7px; }
+  .it-row { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr) 7.5em; gap: 12px; align-items: center; font-size: 13px; }
+  .it-row .it-bar { width: auto; }
+  .it-prow.new .it-row-name { color: var(--ink-soft); }
+  .it-count { font: 11px 'JetBrains Mono', monospace; color: var(--ink-soft); text-align: right; white-space: nowrap; }
+  .it-cover-bar { width: auto; height: 10px; border-radius: 5px; }
+  .it-cover-bar > span { border-radius: 5px; }
   .it-chart { width: 100%; height: auto; }
-  .it-pgroup { display: flex; flex-direction: column; gap: 5px; }
-  .it-pgroup-name { font: 10px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6f6152; }
-  .it-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .it-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; box-sizing: border-box; border-radius: 14px; font-size: 12.5px; }
-  .it-chip.solid, .it-key.solid { background: var(--olive); color: #fffaf0; }
-  .it-chip.learning, .it-key.learning { background: #f6ecd6; border: 1.5px solid var(--gold); color: var(--ink); }
-  .it-chip.new, .it-key.new { border: 1px dashed rgba(28, 22, 17, 0.4); color: var(--ink-soft); }
-  .it-legend i.it-key { box-sizing: border-box; }
-  .it-block.is-here { animation: it-here 1.8s ease-out; }
-  @keyframes it-here { 0%, 35% { box-shadow: inset 0 0 0 2px var(--gold); } 100% { box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.1); } }
-  @media (prefers-reduced-motion: reduce) { .it-block.is-here { animation: none; } .it-door::after { transition: none; } }
-  @media (max-width: 760px) { .it-grid { grid-template-columns: minmax(0, 1fr); } }
+  .it-pgroups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; }
+  .it-pgroup { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .it-pgroup .it-row { grid-template-columns: minmax(0, 1fr) 56px 3.6em; }
+  .it-next { margin: 0; padding: 0; list-style: none; counter-reset: it-next; display: flex; flex-direction: column; }
+  .it-next li { counter-increment: it-next; display: grid; grid-template-columns: 1.6em auto minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px dotted rgba(28, 22, 17, 0.18); }
+  .it-next li:first-child { border-top: 0; }
+  .it-next li::before { content: counter(it-next); font: 11px 'JetBrains Mono', monospace; color: #6f6152; }
+  .it-next-it { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 19px; color: var(--ink); }
+  .it-next-en { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink-soft); }
+  @media (prefers-reduced-motion: reduce) { .it-door::after { transition: none; } }
+  @media (max-width: 760px) { .it-pgroups { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 600px) {
     .it-overlay { align-items: flex-end; padding: 0; }
     .it-sheet { max-height: 92vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .it-block { padding: 16px 14px; }
     .it-big .it-num { font-size: 42px; }
+    .it-row { grid-template-columns: minmax(0, 40%) minmax(0, 1fr) 6.6em; gap: 10px; }
+    .it-next li { grid-template-columns: 1.4em auto minmax(0, 1fr); }
+    .it-next li .it-count { grid-column: 3; grid-row: 1; }
+    .it-next-en { grid-column: 2 / -1; grid-row: 2; white-space: normal; }
   }
 
   /* The section pill (Nov 2026): at rest your section, with the one green dot; tapped, the full bar of families */
@@ -20362,7 +20376,17 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       if (f && (first === null || f[0] < first)) first = f[0];
     }
     const at = (s, d, day) => { let k = 0; for (const [t, v] of hs[`${s}|${d}`]) { if (t > day) break; k = v; } return k; };
-    return { first, points: days.map(day => ({ day, u: secs.reduce((a, s) => a + Math.max(...IT_DIRS.map(d => at(s, d, day))), 0), s: secs.reduce((a, s) => a + at(s, 'en-it', day), 0) })) };
+    return { first, points: days.map(day => {
+      const by = {};   // each section's understood that day (This week's view splits the week's gain by kind)
+      for (const s of secs) by[s] = Math.max(...IT_DIRS.map(d => at(s, d, day)));
+      return { day, by, u: secs.reduce((a, s) => a + by[s], 0), s: secs.reduce((a, s) => a + at(s, 'en-it', day), 0) };
+    }) };
+  }
+  function itWordFace(w) {   // a word's Italian and English, from a section that teaches it — the verb before its noun (potere)
+    const ref = w.refs.find(r => r.subj === 'verbs' || r.subj === 'irregular') || w.refs[0];
+    if (ref.subj === 'mipiace') { const b = MP_BACKWARDS.find(x => x[0] === w.id); return { it: w.id, en: b ? b[1] : '' }; }
+    const n = SUBJECTS[ref.subj].items.find(x => x.noun === ref.keys[0]);
+    return { it: n ? n.it : w.id, en: n ? n.en : '' };
   }
   var italianoKept = null;
   function italianoStats() { return (italianoKept || (italianoKept = keptWhileSame(italianoFigures)))(); }   // kept while your progress is the same
@@ -20379,9 +20403,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       understood: und.length, say: say.length, total: words.length,
       cover: und.reduce((a, w) => a + weight(w), 0) / IT_EVERYDAY, ceiling: words.reduce((a, w) => a + weight(w), 0) / IT_EVERYDAY,
       milestones: [500, 1000, 2000].map(n => ({ n, known: ranked.slice(0, n).filter(w => undSet.has(w.id)).length })),
-      kinds: IT_KINDS.map(([k, color]) => ({ k, color, n: und.filter(w => w.kind === k).length })),
+      kinds: IT_KINDS.map(([k, color]) => ({ k, color, n: und.filter(w => w.kind === k).length, say: say.filter(w => w.kind === k).length, total: words.filter(w => w.kind === k).length })),
+      next: ranked.filter(w => !undSet.has(w.id) && weight(w) > 0).slice(0, 10).map(w => ({ ...itWordFace(w), share: weight(w) / IT_EVERYDAY })),   // the commonest words not yet understood
       used: italianoUsed(read), patterns, solid: patterns.filter(x => x.state === 'solid').length,
-      trend: pts, first: trend.first, week: pts[11].u - pts[10].u, month: pts[11].u - pts[7].u
+      trend: pts, first: trend.first, week: pts[11].u - pts[10].u, month: pts[11].u - pts[7].u, weekSay: pts[11].s - pts[10].s,
+      weekKinds: IT_KINDS.filter(([k]) => Object.values(IT_WORD_SECTIONS).includes(k)).map(([k, color]) => ({ k, color,
+        n: Object.keys(pts[11].by).filter(sec => IT_WORD_SECTIONS[sec] === k).reduce((a, sec) => a + pts[11].by[sec] - pts[10].by[sec], 0) }))
     };
   }
   const itFmt = n => n.toLocaleString('en-GB'), itPct = x => `${Math.round(x * 100)}%`;
@@ -20412,44 +20439,93 @@ d|accuratamente|latin||accurate,cure:French,curious:French
           `${count('solid')} solid · ${count('learning')} learning · ${count('new')} not yet`));
     el.querySelectorAll('[data-it-tile]').forEach(b => b.addEventListener('click', () => openItaliano(b.dataset.itTile)));
   }
-  const IT_TILE_PART = { understood: 'words', say: 'words', cover: 'cover', week: 'time', gram: 'grammar' };   // tile → the panel's section (its h3 id, it-…)
+  // Each tile opens its own view (Dec 2026, Nassim: every tile opened the same page): the sheet's tabs carry the
+  // tiles' captions, it opens on the tile you tapped, and each view tells that one figure in full.
+  const IT_VIEWS = [['understood', 'Understood'], ['say', 'You can say'], ['cover', 'Everyday Italian'], ['week', 'This week'], ['gram', 'Grammar patterns']];
   let italianoFrom = null;   // the tile that opened the full view: focus goes back to it
-  function italianoPanelHTML(s) {
-    const max = Math.max(10, ...s.trend.map(x => x.u)), X = i => 44 + i * 46, Y = v => 170 - v / max * 150;
-    const line = key => s.trend.map((x, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(x[key]).toFixed(1)}`).join(' ');
-    const groups = [...new Set(s.patterns.map(x => x.group))];
-    const kindTotal = Math.max(1, s.kinds.reduce((a, k) => a + k.n, 0));
+  // A row: its name, a bar (frac of it filled, in color), the count
+  const itRow = (label, frac, count, { cls = '', color = '', title = '' } = {}) => `<div class="it-row${cls ? ` ${cls}` : ''}"${title ? ` title="${title}"` : ''}><span class="it-row-name">${label}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(Math.max(0, Math.min(1, frac)) * 100).toFixed(1)}%${color ? `; background: ${color}` : ''}"></span></span><span class="it-count">${count}</span></div>`;
+  const itSigned = n => `${n >= 0 ? '+' : ''}${itFmt(n)}`;
+  const itShare = x => `${(x * 100).toFixed(x >= 0.01 ? 1 : 2)}%`;
+  const IT_VIEW_HTML = {
+    understood: s => `
+      <div class="it-big"><span class="it-num">${itFmt(s.understood)}</span><span>words you understand, of ${itFmt(s.total)} in Il Mazzo</span></div>
+      <p class="it-line">Known in any direction — English → Italian, Italian → English or by ear. A word counts once, however many sections teach it.</p>
+      <h3>By kind</h3>
+      <div class="it-rows">${s.kinds.map(k => itRow(k.k, k.n / k.total, `${itFmt(k.n)} of ${itFmt(k.total)}`, { color: k.color })).join('')}</div>
+      <p class="it-line"><span class="it-strong">${itFmt(s.used)}</span> used in a sentence you got right.</p>`,
+    say: s => {
+      const gap = s.understood - s.say;
+      return `
+      <div class="it-big"><span class="it-num">${itFmt(s.say)}</span><span>words you can say, of ${itFmt(s.total)} in Il Mazzo</span></div>
+      <p class="it-line">Known English → Italian: given the English, you bring the Italian yourself — harder than recognising it.</p>
+      <h3>By kind</h3>
+      <div class="it-rows">${s.kinds.map(k => itRow(k.k, k.say / k.total, `${itFmt(k.say)} of ${itFmt(k.total)}`, { color: k.color })).join('')}</div>
+      <p class="it-line">${gap ? `<span class="it-strong">${itFmt(gap)}</span> more you understand but can't say yet — practise them English → Italian.` : 'Every word you understand, you can say.'}</p>`;
+    },
+    cover: s => `
+      <div class="it-big"><span class="it-num">${itPct(s.cover)}</span><span>of everyday Italian</span></div>
+      <span class="it-bar it-cover-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>
+      <p class="it-line">The words you understand, weighted by how often Italians use them — <em>essere</em> counts for far more than <em>pangrattato</em>. Little words like <em>il</em>, <em>di</em> and <em>che</em> belong to grammar, so they're left out. Every word in Il Mazzo would take you to ${itPct(s.ceiling)} (the tick).</p>
+      <h3>The most common words</h3>
+      <div class="it-rows">${s.milestones.map(m => itRow(`The ${itFmt(m.n)} most common`, m.known / m.n, `${itFmt(m.known)} of ${itFmt(m.n)}`)).join('')}</div>
+      ${s.next.length ? `<h3>Worth learning next</h3>
+      <ol class="it-next">${s.next.map(w => `<li><span class="it-next-it">${escapeHTML(w.it)}</span><span class="it-next-en">${escapeHTML(w.en)}</span><span class="it-count" title="of everyday Italian">+${itShare(w.share)}</span></li>`).join('')}</ol>
+      <p class="it-line">The commonest words you don't know yet, and how much of everyday Italian each would add.</p>` : ''}`,
+    week: s => {
+      const max = Math.max(10, ...s.trend.map(x => x.u)), X = i => 44 + i * 46, Y = v => 170 - v / max * 150;
+      const line = key => s.trend.map((x, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(x[key]).toFixed(1)}`).join(' ');
+      const most = Math.max(1, ...s.weekKinds.map(k => k.n));
+      return `
+      <div class="it-big"><span class="it-num it-up">${itSigned(s.week)}</span><span>words understood this week</span></div>
+      <p class="it-line"><span class="it-up">${itSigned(s.weekSay)}</span> you can say · <span class="it-up">${itSigned(s.month)}</span> understood in four weeks${s.first === null ? ' — your history starts as you practise' : ''}</p>
+      <h3>This week, by kind</h3>
+      <div class="it-rows">${s.weekKinds.map(k => itRow(k.k, k.n / most, itSigned(k.n), { color: k.color })).join('')}</div>
+      <h3>Twelve weeks</h3>
+      <svg class="it-chart" viewBox="0 0 560 196" role="img" aria-label="Words understood and words you can say, week by week for twelve weeks: now ${s.trend[11].u} and ${s.trend[11].s}">
+        <g stroke="rgba(28, 22, 17, 0.1)">${[20, 95, 170].map(y => `<path d="M40 ${y} H550"></path>`).join('')}</g>
+        <g font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-soft)"><text x="0" y="24">${itFmt(max)}</text><text x="0" y="99">${itFmt(Math.round(max / 2))}</text><text x="30" y="174">0</text><text x="40" y="192">12 weeks ago</text><text x="526" y="192">now</text></g>
+        <path d="${line('u')}" fill="none" stroke="var(--olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="${line('s')}" fill="none" stroke="var(--terracotta)" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <div class="it-legend"><span><i style="background: var(--olive)"></i>understood</span><span><i style="background: var(--terracotta)"></i>can say</span></div>`;
+    },
+    gram: s => {
+      const groups = [...new Set(s.patterns.map(x => x.group))], count = st => s.patterns.filter(x => x.state === st).length;
+      const color = { solid: 'var(--olive)', learning: 'var(--gold)', new: '' };
+      return `
+      <div class="it-big"><span class="it-num">${s.solid}<span class="it-of">/${s.patterns.length}</span></span><span>grammar patterns solid</span></div>
+      <p class="it-line">Solid once at least 80% of it is known English → Italian · <span class="it-strong">${count('learning')}</span> learning · <span class="it-strong">${count('new')}</span> not yet</p>
+      <div class="it-pgroups">${groups.map(g => `<div class="it-pgroup"><h3>${g}</h3><div class="it-rows">${s.patterns.filter(x => x.group === g).map(x =>
+        itRow(escapeHTML(x.label), x.known / x.total, `${x.known}/${x.total}`, { cls: `it-prow ${x.state}`, color: color[x.state], title: x.state === 'solid' ? 'solid' : x.state === 'learning' ? 'learning' : 'not yet' })).join('')}</div></div>`).join('')}</div>`;
+    }
+  };
+  function italianoPanelHTML() {
     return `
       <div class="it-head"><h2 id="it-title">Il mio italiano</h2><span class="it-sub">Every section · each word counted once</span>
         <button type="button" class="it-close" id="it-close" aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-      <div class="it-grid">
-        <section class="it-block" aria-labelledby="it-words"><h3 id="it-words">Words</h3>
-          <div class="it-big"><span class="it-num">${itFmt(s.understood)}</span><span>words you understand, of ${itFmt(s.total)} in Il Mazzo</span></div>
-          <p class="it-line"><span class="it-strong">${itFmt(s.say)}</span> you can say · <span class="it-strong">${itFmt(s.used)}</span> used in a sentence you got right</p>
-          <div class="it-kinds" role="img" aria-label="By kind: ${s.kinds.map(k => `${k.n} ${k.k}`).join(', ')}">${s.kinds.map(k => k.n ? `<span style="width: ${(k.n / kindTotal * 100).toFixed(2)}%; background: ${k.color}"></span>` : '').join('')}</div>
-          <div class="it-legend">${s.kinds.map(k => `<span><i style="background: ${k.color}"></i>${itFmt(k.n)} ${k.k}</span>`).join('')}</div>
-        </section>
-        <section class="it-block" aria-labelledby="it-cover"><h3 id="it-cover">How much Italian</h3>
-          <div class="it-big"><span class="it-num">${itPct(s.cover)}</span><span>of everyday Italian</span></div>
-          <p class="it-line">The words you understand, weighted by how often Italians use them — <em>essere</em> counts for far more than <em>pangrattato</em>. Little words like <em>il</em>, <em>di</em> and <em>che</em> belong to grammar, so they're left out. Every word in Il Mazzo would take you to ${itPct(s.ceiling)}.</p>
-          <div class="it-bands">${s.milestones.map(m => `<span>The ${itFmt(m.n)} most common</span><span class="it-bar"><span style="width: ${(m.known / m.n * 100).toFixed(1)}%"></span></span><span class="it-count">${itFmt(m.known)} of ${itFmt(m.n)}</span>`).join('')}</div>
-        </section>
-        <section class="it-block" aria-labelledby="it-time"><h3 id="it-time">Over time</h3>
-          <p class="it-line"><span class="it-up">${s.week >= 0 ? '+' : ''}${s.week}</span> this week · <span class="it-up">${s.month >= 0 ? '+' : ''}${s.month}</span> in four weeks${s.first === null ? ' — your history starts as you practise' : ''}</p>
-          <svg class="it-chart" viewBox="0 0 560 196" role="img" aria-label="Words understood and words you can say, week by week for twelve weeks: now ${s.trend[11].u} and ${s.trend[11].s}">
-            <g stroke="rgba(28, 22, 17, 0.1)">${[20, 95, 170].map(y => `<path d="M40 ${y} H550"></path>`).join('')}</g>
-            <g font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-soft)"><text x="0" y="24">${itFmt(max)}</text><text x="0" y="99">${itFmt(Math.round(max / 2))}</text><text x="30" y="174">0</text><text x="40" y="192">12 weeks ago</text><text x="526" y="192">now</text></g>
-            <path d="${line('u')}" fill="none" stroke="var(--olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
-            <path d="${line('s')}" fill="none" stroke="var(--terracotta)" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-          <div class="it-legend"><span><i style="background: var(--olive)"></i>understood</span><span><i style="background: var(--terracotta)"></i>can say</span></div>
-        </section>
-        <section class="it-block" aria-labelledby="it-grammar"><h3 id="it-grammar">Grammar</h3>
-          <p class="it-line"><span class="it-strong">${s.solid}</span> of ${s.patterns.length} patterns solid — at least 80% known, English → Italian</p>
-          ${groups.map(g => `<div class="it-pgroup"><span class="it-pgroup-name">${g}</span><div class="it-chips">${s.patterns.filter(x => x.group === g).map(x => `<span class="it-chip ${x.state}" title="${x.known} of ${x.total} known">${escapeHTML(x.label)}</span>`).join('')}</div></div>`).join('')}
-          <div class="it-legend"><span><i class="it-key solid"></i>solid</span><span><i class="it-key learning"></i>learning</span><span><i class="it-key new"></i>not yet</span></div>
-        </section>
-      </div>`;
+      <div class="it-tabs" role="tablist" aria-label="Il mio italiano">${IT_VIEWS.map(([v, name]) => `<button type="button" class="it-tab" role="tab" id="it-tab-${v}" data-it-view="${v}" aria-controls="it-view" aria-selected="false" tabindex="-1">${name}</button>`).join('')}</div>
+      <section class="it-block" id="it-view" role="tabpanel"></section>`;
+  }
+  function showItalianoView(view, focus) {
+    const ov = document.getElementById('italiano-panel');
+    if (!ov || !IT_VIEW_HTML[view]) return;
+    const row = ov.querySelector('.it-tabs');
+    ov.querySelectorAll('[data-it-view]').forEach(t => {
+      const on = t.dataset.itView === view;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus({ preventScroll: true });
+      // a phone's row of tabs scrolls sideways: bring the chosen one into it
+      if (on && (t.offsetLeft < row.scrollLeft || t.offsetLeft + t.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, t.offsetLeft - 16);
+    });
+    const body = ov.querySelector('#it-view');
+    body.setAttribute('aria-labelledby', `it-tab-${view}`);
+    body.dataset.view = view;
+    body.innerHTML = IT_VIEW_HTML[view](italianoStats());
+    const sheet = ov.querySelector('.it-sheet');
+    if (sheet) sheet.scrollTop = 0;   // a phone's sheet scrolls itself
+    ov.scrollTop = 0;
   }
   function openItaliano(from) {
     closeItaliano();
@@ -20457,18 +20533,23 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const ov = document.createElement('div');
     ov.className = 'it-overlay';
     ov.id = 'italiano-panel';
-    ov.innerHTML = `<div class="it-sheet" role="dialog" aria-modal="true" aria-labelledby="it-title">${italianoPanelHTML(italianoStats())}</div>`;
+    ov.innerHTML = `<div class="it-sheet" role="dialog" aria-modal="true" aria-labelledby="it-title">${italianoPanelHTML()}</div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click', e => { if (e.target === ov) closeItaliano(); });
     ov.querySelector('#it-close').addEventListener('click', closeItaliano);
+    const tabs = ov.querySelector('.it-tabs');
+    tabs.addEventListener('click', e => { const t = e.target.closest('[data-it-view]'); if (t) showItalianoView(t.dataset.itView); });
+    tabs.addEventListener('keydown', e => {   // the arrows, Home and End move along the tabs
+      const all = IT_VIEWS.map(([v]) => v), at = all.indexOf((e.target.closest('[data-it-view]') || {}).dataset?.itView);
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (at < 0 || to === undefined) return;
+      e.preventDefault();
+      showItalianoView(all[(to + all.length) % all.length], true);
+    });
     // Escape closes it wherever the focus is: a click on the sheet's text drops the focus to the page (Dec 2026)
     document.addEventListener('keydown', italianoEsc, true);
+    showItalianoView(IT_VIEW_HTML[italianoFrom] ? italianoFrom : 'understood');
     ov.querySelector('#it-close').focus({ preventScroll: true });
-    const part = italianoFrom && ov.querySelector(`[aria-labelledby="it-${IT_TILE_PART[italianoFrom]}"]`);
-    if (part) {   // open at the tile's own part, and let it glow once
-      if (part.scrollIntoView) part.scrollIntoView({ block: 'nearest' });
-      part.classList.add('is-here');
-    }
   }
   function italianoEsc(e) {
     if (e.key !== 'Escape' || !document.getElementById('italiano-panel')) return;
@@ -23220,7 +23301,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T18:01Z';
+  const BUILD = '2026-12-07T22:29Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
