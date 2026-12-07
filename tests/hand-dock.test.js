@@ -30,6 +30,27 @@ ok(ev("(() => { clearHand(); updateReadout(); return document.querySelector('#ha
    'an empty hand points up at the map: Tap ＋ Add on a topic above (the empty card\'s tooltip since Dec 2026)');
 ev("topicsIn(['tempo']); updateReadout();");
 
+// ---- The dock keeps its place as the hand grows (Dec 2026, Nassim: everything stepped right past 100) ----
+// Unseen digits (#count-room, drawn by CSS from data-room) make the count up to three digits, and Start carries its
+// label with three 0s (data-size, a zero-height ::after), so the direction, Start and A spasso stay put.
+const room = d.getElementById('count-room'), roomOf = sel => room.querySelector(sel).dataset.room;
+const hold = k => ev(`(() => { deckTopics = null; selectedNouns.clear(); SUBJECTS.nouns.items.slice(0, ${k}).forEach(x => selectedNouns.add(x.noun)); updateReadout(); })()`);
+ok(room && room.getAttribute('aria-hidden') === 'true' && room.textContent === '' && room.parentElement.classList.contains('hand-count'),
+   'the room sits in the count, hidden from screen readers, with no text of its own');
+for (const k of [1, 2, 9, 10, 99, 100, 104, 999, 1000]) {
+  hold(k);
+  const words = d.getElementById('selected-count').textContent, cards = d.getElementById('card-count').textContent;
+  const fill = (shown, pad) => shown.length + pad.length === Math.max(3, shown.length) && /^0*$/.test(pad);
+  ok(words === String(k) && fill(words, roomOf('.hand-big')) && fill(cards, roomOf('.hand-cards').slice(cards === '1' ? 1 : 0))
+     && roomOf('.hand-unit') === (k === 1 ? '0' : '') && roomOf('.hand-cards').length === Math.max(0, 3 - cards.length) + (cards === '1' ? 1 : 0)
+     && start.dataset.size === `▶ Start · ${'0'.repeat(Math.max(3, cards.length))} cards`,
+     `${k} in the hand: the count made up to three digits (and a plural's s), Start sized for ${'0'.repeat(Math.max(3, cards.length))}`);
+}
+ok(d.querySelector('#table .hand-unit').textContent === `nouns · ${d.getElementById('card-count').textContent} cards`, 'the count line still reads as before');
+ev('clearHand(); updateReadout();');
+ok(start.dataset.size === '', 'an empty hand: Start sized by its own words');
+ev("topicsIn(['tempo']); updateReadout();");
+
 // ---- The direction as one chip ----
 const chip = d.getElementById('dir-chip'), group = d.getElementById('direction-toggle');
 const opt = k => group.querySelector(`[data-direction="${k}"]`);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5ZJdocd+4yfV1JipZsATDik3EpsDIAggZvuReOu2qJQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PJ+Snz9sLMR76bP/MLyOvG4tzUYtfwMmZcCy2sRPNoA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3462,6 +3462,17 @@
     .container[data-view="setup"] #table .hand-side > .spasso-btn { grid-column: 3; grid-row: 1 / span 2; width: 42px; height: 42px; margin-left: 0; }
   }
   #game-spasso-btn .spasso-ico { width: 15px; height: 15px; margin-right: 7px; vertical-align: -3px; }
+  /* ===== The dock keeps its place as the hand grows (Dec 2026, Nassim: everything stepped right past 100 cards) =====
+     #count-room, after clear, holds unseen digits in the count's own classes (so its fonts follow every width): the
+     count is always as wide as three digits, with the room at its end, before the direction. It is placed by row and
+     column (1 / 4) so the grid lays it first: a column alone, the number would flow into the new column 4. Tabular figures make an
+     unseen 0 exactly a digit wide. Start gets a zero-height line of its label with three 0s (DM Sans has no tabular
+     figures; 0 is its widest digit), so it is as wide for 9 cards as for 999. */
+  #table .hand-big { font-variant-numeric: tabular-nums; }
+  #table .count-room { grid-area: 1 / 4; display: flex; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+  #table .count-room [data-room]::before { content: attr(data-room); }
+  #table #start-btn:not([data-size=""])::after { content: attr(data-size); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
+  @media (max-width: 1120px) { #table #start-btn:not([data-size=""])::after { content: none; } }   /* Start says just Start here */
   /* ===== The heading as a card; your section and the bell in one capsule (Dec 2026, Nassim chose B with the floating
      card and option 1 of the canvas "Il Mazzo — polishing the heading", PVg1BjAyAYLdKszdT6Nz2t) =====
      No rule under the masthead (the tiles below are their own box) and the motto in italic. The section pill and the
@@ -20227,7 +20238,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
             <section class="hand" id="hand" aria-label="La tua mano — your hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="count-room" id="count-room" aria-hidden="true"><strong class="hand-big" data-room=""></strong><span class="hand-unit" data-room=""><span class="hand-cards" data-room=""></span></span></span></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
@@ -20474,6 +20485,14 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (cardUnit) cardUnit.textContent = h.cards === 1 ? 'card' : 'cards';   // 1 card, not 1 cards
     document.getElementById('hand-words').textContent = one ? (h.words === 1 ? one.itemWord : one.itemWords) : h.sections.length ? 'words' : (cfg.itemWords || 'words');
     document.getElementById('readout-scope').textContent = h.sections.length > 1 ? ` · ${h.sections.length} sections` : '';
+    // The dock keeps its place as the hand grows (Dec 2026, Nassim): unseen digits make up the count to three (and a
+    // plural's s), so the direction, Start and A spasso don't step right at 10 or 100. Drawn by CSS, so no textContent.
+    const room = document.getElementById('count-room'), pad = n => '0'.repeat(Math.max(0, 3 - String(n).length));
+    if (room) {
+      room.querySelector('.hand-big').dataset.room = pad(h.words);
+      room.querySelector('.hand-unit').dataset.room = h.words === 1 ? '0' : '';
+      room.querySelector('.hand-cards').dataset.room = pad(h.cards) + (h.cards === 1 ? '0' : '');
+    }
     // IT → EN, locked till 80% (Dec 2026): a hand not all at 80% can't have it — chosen before, it goes back to EN → IT
     const lock = bothWays(subject) ? handLock() : null;   // Numeri, Pronomi: IT → EN is a mode of theirs, never locked
     if (lock && lock.locked && direction === 'it-en') handDirection('en-it');
@@ -20483,6 +20502,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     start.innerHTML = h.cards === 0   // the count in its own span: the dock on a narrow screen says just Start (Dec 2026)
       ? escapeHTML(`Add some ${cfg.itemWords || 'words'} to start`)
       : `▶ Start<span class="start-n"> · ${h.cards}${h.sections.length === 1 && h.frequent ? ' most common' : ''} card${h.cards === 1 ? '' : 's'}</span>`;
+    // Start as wide as its label with three of the widest digit, so it doesn't grow as the count does (::after)
+    start.dataset.size = h.cards === 0 ? ''
+      : `▶ Start · ${'0'.repeat(Math.max(3, String(h.cards).length))}${h.sections.length === 1 && h.frequent ? ' most common' : ''} cards`;
     const spasso = document.getElementById('spasso-btn');
     if (spasso) {   // beside Start, only with something to hear
       spasso.hidden = h.cards === 0;
@@ -22483,7 +22505,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T15:06Z';
+  const BUILD = '2026-12-07T15:28Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
