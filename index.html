@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XVpR+SRdqfGpRNTwKDscmKXNuZ/2us5qdkY0TC/tPss=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-S3d24PIgZUv2JhWSHYU5+uu1ERgZE5ujsRuuuh8/B/A=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21534,7 +21534,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // out, no key on the server, offline with lines never fetched — the phone's own voice, as
   // before; the tap primes it, so it can take over without another.
   const SPEECH_CACHE = 'mazzo-speech-v1';   // the lines, filed by language, speed and words (bump to fetch them afresh, say after a voice change)
-  const SPASSO = { min: 45 * 60, max: 60 * 60, atOnce: 6, look: 8, enRate: 0.95 };
+  const SPASSO = { min: 45 * 60, max: 60 * 60, atOnce: 6, look: 8, enRate: 0.95, waits: 30, waitMs: 5000 };   // waits: how often to wait out Google's per-minute limit (429) for one line, waitMs apart — 2½ minutes, past a whole minute's window even at a low limit
   const speechMem = new Map();   // this page's copies of the lines
   let speechOff = false;   // the server has no recordings (or refused): this page uses the phone's voice
   let speechBusy = 0, spassoAudio = null, spassoPrimeURL = null;
@@ -21545,8 +21545,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   }
   const speechSlot = () => new Promise(r => { if (speechBusy < SPASSO.atOnce) { speechBusy++; r(); } else speechQueue.push(r); });
   const speechFree = () => { const next = speechQueue.shift(); if (next) next(); else speechBusy--; };
-  // One line as MP3 bytes: this page's copy, the device's, or the server's (asked twice if
-  // it stumbles); null for a line the server won't say (the track goes on without it)
+  // One line as MP3 bytes: this page's copy, the device's, or the server's (asked twice if it
+  // stumbles; over Google's per-minute limit, asked again after a wait, up to SPASSO.waits
+  // times); null for a line the server won't say (the track goes on without it)
   async function speechClip(lang, text, rate) {
     const key = `${lang}|${rate}|${text}`;
     if (speechMem.has(key)) return speechMem.get(key);
@@ -21561,7 +21562,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     }
     if (speechOff) throw new Error('no-speech');
     let res = null;
-    for (let tries = 0; tries < 2 && (!res || res.status >= 500); tries++) {
+    for (let fails = 0, waits = 0; ;) {
+      let err = null;
       await speechSlot();
       try {
         const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -21573,8 +21575,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
             body: JSON.stringify({ lang, text, rate })
           });
         } finally { if (timer) clearTimeout(timer); }
-      } catch (e) { if (tries) throw e; res = null; }
+      } catch (e) { err = e; res = null; }
       finally { speechFree(); }
+      if (res && res.status === 429 && waits++ < SPASSO.waits) { await new Promise(r => setTimeout(r, SPASSO.waitMs)); continue; }   // the slot is free meanwhile
+      if ((err || res.status >= 500) && ++fails < 2) continue;
+      if (err) throw err;
+      break;
     }
     if ([401, 403, 404, 503].includes(res.status)) { speechOff = true; throw new Error('no-speech'); }
     if (res.status === 400) return null;
@@ -22880,7 +22886,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T17:06Z';
+  const BUILD = '2026-12-07T17:30Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

@@ -24,9 +24,10 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
 (async () => {
   const google = await makeGoogle();
   google.install();
-  const signInFetch = globalThis.fetch, ids = new Map(), tts = { calls: 0 };
+  const signInFetch = globalThis.fetch, ids = new Map(), tts = { calls: 0, busy: 0 };
   globalThis.fetch = async (url, init) => {
     if (String(url) !== TTS_URL) return signInFetch(url, init);
+    if (tts.busy > 0) { tts.busy--; return new Response('{}', { status: 429 }); }   // over the per-minute quota
     const b = JSON.parse(init.body), k = `${b.voice.languageCode}|${b.audioConfig.speakingRate}|${b.input.text}`;
     if (!ids.has(k)) ids.set(k, ids.size + 1);
     tts.calls++;
@@ -177,6 +178,14 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   B.d.querySelector('#passive-speed [data-slow="0"]').click();
   await until(B, '!passive.preparing');
   ok(await B.ev("speechClip('it', 'x'.repeat(401), 0.9)") === null && B.ev('speechReady()'), 'a line the server won\'t say (too long): left out, the recordings carry on');
+  B.ev('SPASSO.waitMs = 5');
+  tts.busy = 3;
+  const gotBusy = await B.ev("speechClip('it', 'la tazza', 0.9).then(b => b && mp3Frames(b).frames.length)");
+  ok(gotBusy === framesFor('la tazza') && tts.busy === 0 && B.ev('speechReady()'), 'over Google\'s per-minute limit: it waits and asks again, and the line comes');
+  tts.busy = 100;
+  const gaveUp = await B.ev("speechClip('it', 'il piatto', 0.9).then(() => 'came', () => 'gave up')");
+  ok(gaveUp === 'gave up' && B.ev('speechReady()'), '…but not for ever: after 30 waits (2½ minutes in real life) it gives up on the line, and the round falls back to the phone\'s voice');
+  tts.busy = 0;
 
   // ---- Long enough: whole rounds, reshuffled, then the loop ----
   const one = B.ev('passive.track.secs');

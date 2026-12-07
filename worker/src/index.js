@@ -198,6 +198,7 @@ async function speech(request, env) {
     });
     let res = await ask({ languageCode, name });
     if (res.status === 400) res = await ask({ languageCode });   // a voice Google doesn't know: its default for the language
+    if (res.status === 429) return json(request, 429, { error: 'speech-busy' });   // over the per-minute quota: the app waits and asks again
     if (!res.ok) return json(request, 502, { error: 'speech-failed', status: res.status });
     audio = (await res.json()).audioContent;
     if (typeof audio !== 'string' || !audio) return json(request, 502, { error: 'speech-failed' });
