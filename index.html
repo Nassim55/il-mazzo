@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2rRBBOqdSVO9eVwZY1oB+KpS7WPXbMS/qVCh9oTOKEA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FQDLj7gid+jCp4gDmwysCY2PTaXliRkq0T82tosmF5Y=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1902,6 +1902,7 @@
   .map-name { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
   .map-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 19px; color: var(--ink); }
   .map-en { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
+  .map-n { white-space: nowrap; }   /* the count keeps to the last word: never "Work & Profession ·" over a lone "82" */
   .map-indeck { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--gold); }
   /* Both ways and completo (Dec 2026): a line under the name; the postmark (il timbro) in the score's own column */
   .map-notes { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
@@ -2891,6 +2892,7 @@
   .it-head h2 { margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1; }
   .it-sub { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
   .it-close { margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  @media (max-width: 600px) { .it-head .it-sub { order: 1; flex-basis: 100%; } }   /* a phone: × stays beside the title, the line under both (it fell to a row of its own) */
   .it-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .it-block { min-width: 0; box-sizing: border-box; padding: 18px 20px; background: #fffaf0; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.1); display: flex; flex-direction: column; gap: 10px; }
   .it-block h3 { margin: 0; font: 400 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--terracotta); }
@@ -3337,6 +3339,9 @@
   #table .hand-count > .hand-title { margin: 0 0 1px; line-height: 1.2; }
   #table .hand-big { font-size: 26px; }
   .container[data-view="setup"] #table .hand-side > .submit { min-height: 40px; }
+  @media (min-width: 601px) {   /* the both-ways line under the count: off the window's very edge (a phone hides it) */
+    .container[data-view="setup"] #table .hand-side:has(#hand-ways:not([hidden])) { padding-block: 7px; }
+  }
   #table #direction-toggle .mode-option { min-height: 36px; }
   @media (max-width: 900px) {
     .container[data-view="setup"] #table .hand-side > .hand-count { grid-template-columns: auto auto auto; }
@@ -3503,6 +3508,12 @@
     .head-key .hk-samples { display: none; }
     .head-more .hk-word { display: inline; }
   }
+  /* Folded, ⓘ key sits at the left of its column, just after the name (or under it): the key opens rightwards, into
+     the page — hung from its right edge it ran off the window's left side (Dec 2026). A phone keeps ⓘ key at the right. */
+  @media (min-width: 601px) and (max-width: 730px), (min-width: 900px) and (max-width: 1112px) {
+    .head-more-panel { left: -8px; right: auto; }
+  }
+  @container (max-width: 380px) { .head-key .head-more-panel { left: -8px; right: auto; } }
   @media (max-width: 600px) {
     .container[data-view="setup"] > header .title-block { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 0 4px 8px; }
     .container[data-view="setup"] .head-known:not([hidden]) { display: none; }
@@ -18301,6 +18312,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       else return;
       selectedNouns.clear();
       if (mpAnyChosen()) MIPIACE_ITEMS.forEach(n => { if (mpMatches(n)) selectedNouns.add(n.noun); });
+      deckTopics = null;   // the taps choose the words afresh: each whole verb among them is a card of its own (after a clear they fell into Parole scelte)
       document.querySelectorAll('#verb-grid .verb-chip').forEach(c => c.classList.toggle('unselected', !selectedNouns.has(c.dataset.noun)));
       updateReadout();
       refresh();
@@ -18309,6 +18321,17 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       const el = document.getElementById(id);
       if (el) el.addEventListener('click', () => { Object.values(mpFacet).forEach(s => s.clear()); refresh(); });
     }
+  }
+  // The hand changed outside the chooser (Dec 2026): ✕ on one of its cards, or clear. A verb taken out is untapped; if the
+  // taps then no longer choose what's in the hand, they start again from nothing — before, they stayed lit over an empty
+  // hand, and the next tap brought the cleared sentences back. Runs with Al contrario's words (inSection, or its page).
+  function mpFacetFollow(removed) {
+    const th = removed && MIPIACE_THEMES.find(t => t.key === removed);
+    if (th) mpFacet.lemma.delete(th.label);
+    const chosen = mpAnyChosen() ? MIPIACE_ITEMS.filter(n => mpMatches(n)).map(n => n.noun) : [];
+    if (chosen.length !== selectedNouns.size || chosen.some(k => !selectedNouns.has(k))) Object.values(mpFacet).forEach(s => s.clear());
+    const box = document.getElementById('mp-choose');
+    if (box) box.innerHTML = mpChooseHTML();
   }
 
   // ===== Each section's chart: on its setup screen, and on demand in a round =====
@@ -18348,7 +18371,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     return all.filter(th => !all.some(o => o.nouns.length > th.nouns.length && topicWithin(th, o)));
   }
   function syncDeckTopics() {   // worked out once from the words; a topic with none of its words left drops out
-    if (deckTopics === null) deckTopics = coveredTopics().map(th => th.key);
+    if (deckTopics === null) {
+      deckTopics = coveredTopics().map(th => th.key);
+      // newly in the hand, so newest in the fan (Dec 2026: a verb chosen in Al contrario went to the back of the fan)
+      for (const k of deckTopics) { const at = `${subject}:${k}`; if (!handSeq.includes(at)) handSeq.push(at); }
+    }
     deckTopics = deckTopics.filter(k => { const th = themeByKey(k); return th && th.nouns.some(n => selectedNouns.has(n)); });
     return deckTopics;
   }
@@ -18467,6 +18494,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     selectedNouns.clear();
     deckTopics = [];
     handSeq = [];
+    Object.values(mpFacet).forEach(s => s.clear());   // Al contrario's taps go with its sentences
+    const mpBox = document.getElementById('mp-choose');
+    if (mpBox) mpBox.innerHTML = mpChooseHTML();
     syncChipsToDeck();
     updateReadout();
   }
@@ -18511,7 +18541,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       label: cfg.map ? 'Add a topic' : cfg.racconti ? 'Add a story' : cfg.facets ? 'Choose sentences' : cfg.themes && cfg.themes.length ? 'Add a group' : 'Add a topic',
       hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add on a story above' : cfg.facets ? 'Tap anything above to choose its sentences' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
-      ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
+      ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(it.loose === 1 ? SUBJECTS[it.s].itemWord : SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
           foot: it.done ? ' · completo' : ` · ${it.pct}% known${it.ways === 'open' ? ' · ⇄' : ''}`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
   }
@@ -18676,6 +18706,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
           const inTopics = new Set(syncDeckTopics().map(themeByKey).filter(Boolean).flatMap(th => th.nouns));
           [...selectedNouns].forEach(k => { if (!inTopics.has(k)) selectedNouns.delete(k); });
         } else topicsOut([which]);
+        if (s === 'mipiace') mpFacetFollow(which);
       });
       if (s === subject) syncChipsToDeck();
       updateReadout();
@@ -19699,7 +19730,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     document.body.appendChild(ov);
     ov.addEventListener('click', e => { if (e.target === ov) closeItaliano(); });
     ov.querySelector('#it-close').addEventListener('click', closeItaliano);
-    ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeItaliano(); } });
+    // Escape closes it wherever the focus is: a click on the sheet's text drops the focus to the page (Dec 2026)
+    document.addEventListener('keydown', italianoEsc, true);
     ov.querySelector('#it-close').focus({ preventScroll: true });
     const part = italianoFrom && ov.querySelector(`[aria-labelledby="it-${IT_TILE_PART[italianoFrom]}"]`);
     if (part) {   // open at the tile's own part, and let it glow once
@@ -19707,7 +19739,14 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       part.classList.add('is-here');
     }
   }
+  function italianoEsc(e) {
+    if (e.key !== 'Escape' || !document.getElementById('italiano-panel')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    closeItaliano();
+  }
   function closeItaliano() {
+    document.removeEventListener('keydown', italianoEsc, true);
     const ov = document.getElementById('italiano-panel');
     if (!ov) return;
     ov.remove();
@@ -19830,7 +19869,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
             <section class="hand" id="hand" aria-label="La tua mano — your hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> cards<span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="hand-ways" id="hand-ways" hidden></span></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="hand-ways" id="hand-ways" hidden></span></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${!spassoOn() && direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
@@ -20079,7 +20118,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const cfg = SUBJECTS[subject], h = handTotals(), one = h.sections.length === 1 ? SUBJECTS[h.sections[0]] : null;
     countEl.textContent = h.words;
     document.getElementById('card-count').textContent = h.cards;
-    document.getElementById('hand-words').textContent = one ? one.itemWords : h.sections.length ? 'words' : (cfg.itemWords || 'words');
+    const cardUnit = document.getElementById('card-unit');
+    if (cardUnit) cardUnit.textContent = h.cards === 1 ? 'card' : 'cards';   // 1 card, not 1 cards
+    document.getElementById('hand-words').textContent = one ? (h.words === 1 ? one.itemWord : one.itemWords) : h.sections.length ? 'words' : (cfg.itemWords || 'words');
     document.getElementById('readout-scope').textContent = h.sections.length > 1 ? ` · ${h.sections.length} sections` : '';
     const waysEl = document.getElementById('hand-ways');
     if (waysEl) {   // shown only when some cards will stay English → Italian
@@ -20709,7 +20750,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
         <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}${x.done ? ' done' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
           <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', Italian → English open' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
-            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en} · ${x.cells.length}</span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
+            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en}<span class="map-n"> · ${x.cells.length}</span></span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
             ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>`}
             ${mapScoreHTML(x)}
           </button>
@@ -22084,7 +22125,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T12:34Z';
+  const BUILD = '2026-12-07T12:51Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
