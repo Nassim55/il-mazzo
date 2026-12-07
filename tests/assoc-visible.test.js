@@ -1,6 +1,6 @@
 // A saved word association stands out (Dec 2026, Nassim: "it should be more visible on the card"):
 // it sits in a box right under the answer, above the note — not at the foot. With none saved,
-// '+ Add a word association' waits at the foot; once saved it moves up. Gira's reveal shows it too.
+// '+ Add a word association' waits at the foot; once saved it moves up.
 const { boot, ok, done } = require('./harness');
 
 const B = boot({ 'flipcards-subject': 'nouns' });
@@ -25,8 +25,5 @@ key(d.getElementById('assoc-input'), 'Escape');
 
 key(d.body, 'Enter');   // on to the end of the round
 d.getElementById('play-again').click();
-ev("setAnswerMode('turn')");
-d.getElementById('gira-turn').click();
-ok(d.querySelector('.feedback.gira .assoc-hook .assoc-text')?.textContent === 'companion', 'Gira: the association shows when the card turns');
 ok(errors.length === 0, 'no runtime errors');
 done();

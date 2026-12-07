@@ -41,7 +41,7 @@ ev("selectedNouns = new Set(['pane']); updateReadout();");
 d.getElementById('ripasso-start').click();
 ok(ev('reviewMode') && d.getElementById('app-title').textContent === 'Ripasso del giorno' && ev('deck.length') === 4, 'Start: a review of the 4 due cards');
 ok(new Set(ev('deck.map(c => c.subject)')).size === 3 && ev("deck.every(c => c.key.startsWith(c.subject + ':'))"), 'cards from three sections, each keyed by section');
-ok(d.querySelector('.direction-toggle').hidden && !d.getElementById('game-focus-btn') && d.getElementById('change-btn').textContent === '← Back to setup', 'direction and Focus are hidden; "← Back to setup"');
+ok(d.querySelector('.direction-toggle').hidden && !d.getElementById('game-focus-btn') && /Esci/.test(d.getElementById('change-btn').textContent), 'direction and Focus are hidden; Esci in the header');
 const verbCard = ev("deck.find(c => c.subject === 'presente')");
 ok(!!verbCard.person && !!verbCard.pron, `verbs appear as a conjugation, in Presente (${verbCard.pronounLabel} ${verbCard.italian})`);
 let rightAll = true; const sections = [];

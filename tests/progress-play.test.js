@@ -74,7 +74,7 @@ ok(rec().kd === t, 'a right answer on its third day: known, and today noted as t
 B.ev(`srsAnswer('nouns', 'en-it', ${JSON.stringify(w)}, true)`);
 ok(rec().kd === t, 'another right answer keeps the day');
 B.ev(`srsAnswer('nouns', 'en-it', ${JSON.stringify(w)}, false, false)`);
-ok(rec().kd === t, 'Gira leaves it alone');
+ok(rec().kd === t, 'an unlogged answer (logIt false) leaves it alone');
 B.ev(`srsAnswer('nouns', 'en-it', ${JSON.stringify(w)}, false); srsAnswer('nouns', 'en-it', ${JSON.stringify(w)}, false)`);
 ok(rec().kd === undefined, 'two wrong in a row: not known any more, and the day is gone');
 ok(B.ev(`syncMergeSchedule({}, { a: { b: 4, d: 9, l: 5, kd: 5 } }, { a: { b: 3, d: 8, l: 4 } }).a.kd`) === 5, 'the day travels with the record when devices sync');

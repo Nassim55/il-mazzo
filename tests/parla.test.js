@@ -37,7 +37,6 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   const { d, ev } = B, mic = () => d.getElementById('mic-btn');
   ok(!mic().hidden && !!mic().querySelector('svg.mic-icon') && /^Parla/.test(mic().getAttribute('aria-label')) && mic().parentElement.id === 'answer-wrap'
      && mic().previousElementSibling.id === 'answer' && d.getElementById('answer-wrap').classList.contains('has-mic'), 'on an English card, a microphone inside the answer box (at its right edge)');
-  ok(!d.getElementById('mic-help').hidden && /⇧ Enter/.test(d.getElementById('mic-help').textContent), 'and the help line under the card says so: ⇧ Enter or the microphone to say it');
   const c0 = ev('deck[0]'), s0 = ev(`JSON.stringify(stats[${JSON.stringify(c0.noun)}] || null)`);
   mic().click(); await B.flush();
   ok(last().started && last().lang === 'it-IT' && last().maxAlternatives === 5 && last().interimResults === true && mic().classList.contains('listening') && mic().getAttribute('aria-pressed') === 'true'
@@ -154,7 +153,7 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   // ---- Directions, shadowing, and listening stopped when it should be ----
   B = round('nouns', ['casa'], 'it-en');
   await B.flush();
-  ok(B.d.getElementById('mic-btn').hidden && B.d.getElementById('mic-help').hidden, 'Italian → English: the answer is English, so no Parla (and no mention of it)');
+  ok(B.d.getElementById('mic-btn').hidden, 'Italian → English: the answer is English, so no Parla');
   B = round('mipiace', ['mi-manca-l-italia'], 'listen');   // a sentence section (Scrittura was removed in Dec 2026)
   await B.flush();
   ok(!B.d.getElementById('mic-btn').hidden, 'Listen: hear it, then say it back — shadowing');

@@ -26,7 +26,7 @@ ok(known('pane') && why('pane') === '', 'and right on a third day: known');
 onDay(3); answer('pane', false);
 ok(days('pane') === 3, 'a mistake never takes days away');
 B.ev("srsAnswer('nouns', 'en-it', 'pane', true, false)");
-ok(days('pane') === 3, "Gira's own judgement doesn't count a day");
+ok(days('pane') === 3, "an unlogged answer (logIt false) doesn't count a day");
 
 // ---- The last answers ----
 answer('sole', ...Array(20).fill(true), false); threeDays('sole');

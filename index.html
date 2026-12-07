@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PJ+Snz9sLMR76bP/MLyOvG4tzUYtfwMmZcCy2sRPNoA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-soGmWSjxV1kgT1oMdT1lkcLVDVsmDywuSP0D73EPzmA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1027,20 +1027,6 @@
     color: var(--ink);
     font-weight: 500;
   }
-
-  #controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 24px;
-    font-size: 11px;
-    color: var(--ink-faded);
-    letter-spacing: 0.04em;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .controls-left { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 
   .game-trim {
     display: inline-flex;
@@ -2088,47 +2074,53 @@
   /* ===== On a phone (Nov 2026) ===== */
   body { padding: calc(32px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }   /* the page's own padding, clear of a notch and the home bar */
   button, a, input, select, label, summary, .verb-chip, .map-row { touch-action: manipulation; }
-  /* the round's ⋯: its controls in a drawer — a sheet on a phone */
-  .round-menu-btn { display: none; }
-  .container[data-round="1"][data-view="game"] .round-menu-btn { display: inline-flex; align-items: center; gap: 8px; align-self: center; min-height: 44px; padding: 0 14px; margin-left: 12px;
-    border: 1.5px solid rgba(28, 22, 17, 0.3); border-radius: 3px; background: transparent; color: var(--ink); cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
-  .container[data-round="1"][data-view="game"] .round-menu-btn:hover { background: rgba(28, 22, 17, 0.05); }
-  .round-menu-head { display: none; }
-  .container[data-view="game"] #controls { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(420px, 92vw); margin: 0; box-sizing: border-box;
-    padding: 24px 24px calc(24px + env(safe-area-inset-bottom)); background: var(--paper); box-shadow: -18px 0 40px rgba(28, 22, 17, 0.16);
-    display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 14px; overflow-y: auto;
-    font-size: 14px; color: var(--ink-soft); transform: translateX(105%); visibility: hidden; transition: transform 0.22s ease, visibility 0.22s; }
-  .container.menu-open[data-view="game"] #controls { transform: none; visibility: visible; }
-  .container[data-view="game"] .round-menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .round-menu-title { margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 32px; line-height: 1; color: var(--ink); }
-  .round-menu-sub { margin-top: 5px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #6f6152; }
-  .round-menu-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -8px -10px 0 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); font-size: 16px; cursor: pointer; }
-  .round-menu-close:hover { background: rgba(28, 22, 17, 0.06); color: var(--ink); }
-  .round-menu-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(28, 22, 17, 0.28); }
-  .container:not([data-view="game"]) .round-menu-backdrop { display: none; }
-  .container[data-view="game"] #controls .controls-left { flex-direction: column; align-items: stretch; gap: 4px; }
-  .container[data-view="game"] #controls .controls-left > .ghost { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 4px; text-align: left;
-    font-size: 15px; text-decoration: none; color: var(--ink); }
-  .container[data-view="game"] #controls .controls-left > .ghost:hover { background: rgba(28, 22, 17, 0.05); }
-  .container[data-view="game"] #controls .controls-left > .ghost[hidden] { display: none; }
-  .container[data-view="game"] #controls .direction-toggle { display: flex; order: -1; margin-bottom: 8px; }
-  .container[data-view="game"] #controls .direction-toggle[hidden] { display: none; }
-  .container[data-view="game"] #controls .direction-toggle button { flex: 1; min-height: 44px; }
-  .container[data-view="game"] #controls .game-trim { order: -1; padding: 4px 0 8px; }
-  .container[data-view="game"] #controls .kbd-hints { font-size: 12px; line-height: 1.8; }
-  @media (hover: none) and (pointer: coarse) { .kbd-hints, #mic-help { display: none !important; } }
+  /* the round's band (Dec 2026, A·3·2 of the canvas "Il Mazzo — a simpler round menu", Yaf2dwGCmWqhnr8sycj6Xk): the sliders mark
+     folds a slim band down under the header — how many cards, which way, Mescola · Scegli · Salva · the chart — and Esci leaves */
+  .round-menu-btn, .exit-btn { display: none; }
+  .container[data-round="1"][data-view="game"] .round-menu-btn { display: inline-grid; place-items: center; flex: none; align-self: center; width: 40px; height: 40px; margin-left: 12px;
+    padding: 0; border: 0; border-radius: 50%; background: rgba(28, 22, 17, 0.07); color: var(--ink); cursor: pointer; }
+  .container[data-round="1"][data-view="game"] .round-menu-btn:hover { background: rgba(28, 22, 17, 0.12); }
+  .container[data-round="1"][data-view="game"] .round-menu-btn[aria-expanded="true"] { background: rgba(28, 22, 17, 0.2); }
+  .container[data-round="1"][data-view="game"] .exit-btn { display: inline-flex; align-items: center; gap: 8px; flex: none; align-self: center; height: 38px; margin-left: 8px;
+    padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 14px/1 'DM Sans', sans-serif; cursor: pointer; }
+  .container[data-round="1"][data-view="game"] .exit-btn:hover { background: #3b3027; }
+  #controls { display: none; }
+  .container.menu-open[data-round="1"][data-view="game"] #controls { display: flex; flex-direction: column; gap: 10px; margin: -14px 0 16px; padding: 0 0 4px;
+    font-size: 13px; color: var(--ink-soft); }
+  #controls .band-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+  #controls .game-trim { display: flex; flex: 1 1 260px; flex-direction: column; align-items: stretch; gap: 6px; }
+  #controls .trim-slider { display: flex; align-items: center; gap: 10px; }
+  #controls .trim-slider input[type="range"] { flex: 1; width: auto; min-width: 80px; }
+  #controls .trim-name { font: 500 10px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6f6152; }
+  #controls .trim-value { font: 500 12px 'JetBrains Mono', monospace; }
+  #controls .direction-toggle { display: flex; flex: 0 0 220px; }
+  #controls .direction-toggle[hidden] { display: none; }
+  #controls .direction-toggle button { flex: 1; min-height: 38px; }
+  #controls .band-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .band-btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border: 1px solid rgba(28, 22, 17, 0.16); border-radius: 6px;
+    background: var(--paper); color: var(--ink); font: italic 600 17px/1 'Cormorant Garamond', serif; white-space: nowrap; cursor: pointer; }
+  .band-btn:hover { border-color: rgba(28, 22, 17, 0.4); }
+  .band-btn[hidden] { display: none; }
+  .band-btn .chart-glyph { font-style: normal; font-size: 16px; line-height: 1; }
+  @media (max-width: 600px) {
+    .container[data-round="1"][data-view="game"] .round-menu-btn { width: 38px; height: 38px; margin-left: 2px; }
+    .container[data-round="1"][data-view="game"] .exit-btn { height: 34px; margin-left: 4px; padding: 0 12px 0 10px; gap: 5px; font-size: 13px; }
+    .container.menu-open[data-round="1"][data-view="game"] #controls { margin: 4px 0 10px; padding-bottom: 2px; }
+    #controls .direction-toggle { flex: 1 1 100%; }
+    #controls .band-acts { flex-wrap: nowrap; }
+    #controls .band-btn { flex: 1 1 0; min-width: 0; height: auto; min-height: 46px; flex-direction: column; justify-content: center; gap: 3px; padding: 4px; font-size: 14.5px;
+      white-space: normal; text-align: center; line-height: 1.05; }
+  }
   /* the card turns over to show its feedback */
   /* the card's back (Nov 2026; laid out Dec 2026 as B3a·1 of the canvas "Il Mazzo — the card's back, redesigned", KYD4LK6SF4o21FhKa54Pou):
-     a coloured edge along the top — olive right, terracotta not, gold in Gira — and the question small in its corner; then an index card:
+     a coloured edge along the top — olive right, terracotta not — and the question small in its corner; then an index card:
      the verdict in the margin beside the answer (a wrong typed answer marked inside it), a rule, the word's journey, and labelled lines */
   .card .feedback.hidden { display: none; }   /* not shown, no space: the front's word sits in the middle */
-  .card .feedback, .card .feedback.correct, .card .feedback.incorrect, .card .feedback.gira { display: block; width: 100%; min-height: 0; margin: 0; padding: 0;
+  .card .feedback, .card .feedback.correct, .card .feedback.incorrect { display: block; width: 100%; min-height: 0; margin: 0; padding: 0;
     background: none; border: 0; border-radius: 0; box-shadow: none; text-align: left; }
   .card:has(> .feedback:not(.hidden)) { --fb-accent: var(--ink-soft); --fb-margin: 120px; --fb-gap: 20px; justify-content: flex-start; align-items: stretch; padding: 58px 40px 50px; }
   .card:has(> .feedback.correct:not(.hidden)) { --fb-accent: var(--olive); }
   .card:has(> .feedback.incorrect:not(.hidden)) { --fb-accent: var(--terracotta); }
-  .card:has(> .feedback.gira:not(.hidden)) { --fb-accent: var(--gold); }
   .card:has(> .feedback:not(.hidden))::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--fb-accent); }
   .card:has(> .feedback:not(.hidden)) .prompt { position: absolute; top: 20px; left: 26px; right: 120px; margin: 0; text-align: left; font-size: 16px !important; line-height: 1.3; color: var(--ink-soft); }
   .card:has(> .feedback:not(.hidden)) .pronoun-hint, .card:has(> .feedback:not(.hidden)) .natural-en, .card:has(> .feedback:not(.hidden)) .verb-meta { display: none; }
@@ -2353,7 +2345,6 @@
     .container[data-view="game"] header > div:first-child { min-width: 0; }
     .container[data-view="game"] .stats { margin-left: auto; width: auto; flex: none; }
     .container[data-view="game"] .title { white-space: nowrap; }
-    .container[data-round="1"][data-view="game"] .round-menu-btn { flex: none; }
     .container.kb-open[data-view="game"] .card .fb-line.ruled, .container.kb-open[data-view="game"] .card .origin, .container.kb-open[data-view="game"] .card .fb-line-add { display: none; }
     .container.kb-open[data-view="game"] .card .fb-line-assoc { padding-top: 5px; padding-bottom: 6px; }   /* a saved association stays, smaller */
     .container.kb-open[data-view="game"] .card .assoc-hook .assoc-text { font-size: 18px; }
@@ -2361,8 +2352,6 @@
     .container[data-view="game"] .subtitle, .container[data-view="game"] .stat-label { display: none; }
     .container[data-view="game"] .stats { gap: 12px; align-items: center; }
     .container[data-view="game"] .stat-value { font-size: 18px; }
-    .container[data-round="1"][data-view="game"] .round-menu-btn { width: 44px; padding: 0; margin-left: 4px; justify-content: center; border: 0; border-radius: 50%; }
-    .round-menu-label { display: none; }
     .container[data-view="game"] .card { min-height: 190px; padding: 38px 18px 24px; margin-bottom: 12px; }
     .container.kb-open[data-view="game"] .card { min-height: 0; padding: 30px 16px 16px; }
     .container.kb-open[data-view="game"] .progress-bar { margin-bottom: 8px; }
@@ -2373,33 +2362,9 @@
     .accent-keys, .answer-extras { gap: 4px; }
     .answer-extras { margin-top: -2px; flex-wrap: nowrap; }
     .answer-extras .skip-btn { padding: 0 4px; }
-    /* the round's controls: a sheet from the bottom */
-    .container[data-view="game"] #controls { top: auto; left: 0; right: 0; width: auto; max-height: 82vh; padding-top: 18px; border-radius: 18px 18px 0 0;
-      box-shadow: 0 -16px 40px rgba(28, 22, 17, 0.2); transform: translateY(105%); }
-    .container.menu-open[data-view="game"] #controls { transform: none; }
     .start-bar { left: 0; right: 0; bottom: 0; width: auto; transform: none; border-radius: 14px 14px 0 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); animation: none; }
     .hand-bar-n { display: none; }
   }
-  /* Gira: practise without typing */
-  .answer-mode { display: flex; justify-content: center; gap: 2px; width: max-content; margin: 0 auto 14px; }
-  .answer-mode .mode-option { min-height: 40px; padding: 0 16px; }
-  .am-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; letter-spacing: 0; text-transform: none; }
-  .am-en { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: lowercase; opacity: 0.8; }
-  .gira-row, .gira-hint { display: none; }
-  .container[data-answer-mode="turn"] .input-row, .container[data-answer-mode="turn"] .answer-extras, .container[data-answer-mode="turn"] .speak-hint { display: none; }
-  .container[data-answer-mode="turn"] .gira-row { display: flex; gap: 12px; margin: 2px 0 10px; }
-  .container[data-answer-mode="turn"] .gira-hint { display: block; margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--ink-faded); }
-  .gira-row > button { flex: 1; min-height: 60px; margin: 0; }
-  .gira-row > [hidden] { display: none !important; }
-  .gira-no, .gira-yes { border-radius: 3px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
-  .gira-no { border: 1.5px solid var(--terracotta); background: transparent; color: var(--terracotta); }
-  .gira-yes { border: 0; background: var(--olive); color: var(--paper); }
-  .container[data-answer-mode="turn"] .card { touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform 0.15s ease; }
-  .feedback.gira { background: transparent; border: 0; justify-content: center; text-align: center; }
-  .feedback.gira .gira-answer { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 38px; line-height: 1.1; color: var(--ink); }
-  @media (max-width: 600px) { .feedback.gira .gira-answer { font-size: 32px; } }
-  .hint-touch { display: none; }
-  @media (hover: none) and (pointer: coarse) { .hint-keys { display: none; } .hint-touch { display: inline; } }
   /* Sideways on a phone: the card on the left, the answer on the right */
   @media (orientation: landscape) and (max-height: 500px) {
     body:has(> .container[data-view="game"]) { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
@@ -2412,9 +2377,6 @@
     .container[data-round="1"][data-view="game"] #game-area { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
     .container[data-round="1"][data-view="game"] #game-area > .card { grid-column: 1; grid-row: 1 / span 8; min-height: 0; margin: 0; padding: 26px 18px 18px; }
     .container[data-round="1"][data-view="game"] #game-area > :not(.card) { grid-column: 2; }
-    .container[data-round="1"][data-view="game"] .answer-mode { margin: 0 0 10px; }
-    .container[data-round="1"][data-view="game"] .round-menu-btn { width: 44px; padding: 0; margin-left: 4px; justify-content: center; border: 0; border-radius: 50%; flex: none; }
-    .container[data-view="game"] .round-menu-label { display: none; }
     .container[data-view="game"] .input-row { flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; }
     .container[data-view="game"] #submit { flex: none; width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 0; letter-spacing: 0; }
     .container[data-view="game"] #submit::after { content: '→'; font-size: 21px; letter-spacing: 0; }
@@ -2422,7 +2384,6 @@
     .accent-keys, .answer-extras { gap: 4px; }
     .answer-extras { flex-wrap: nowrap; }
     .answer-extras .skip-btn { padding: 0 4px; }
-    .gira-row > button { min-height: 52px; }
   }
   /* the answer box, answered: locked (it keeps its focus), looking as it did when disabled */
   .answer.locked { opacity: 0.55; cursor: default; caret-color: transparent; }
@@ -2670,27 +2631,24 @@
 
   /* ===== A phone's round, just the card and the answer (Nov 2026) =====
      One slim header row (the section small, the score, the card count, Salta, ⋯); no rule beneath it but the
-     progress line; Scrivi / Gira lives in ⋯; no accent keys (a phone's keyboard gives accents on a long press);
+     progress line; no accent keys (a phone's keyboard gives accents on a long press);
      the card takes the space. On a computer, nothing changes. */
-  .skip-top, .menu-answer-mode { display: none; }
+  .skip-top { display: none; }
   @media (max-width: 600px) {
     .container[data-view="game"] > header { align-items: center; gap: 10px; margin-bottom: 6px; padding-bottom: 0; border-bottom: 0; }
     .container[data-view="game"] > header .title { font-size: 21px; }
     .container[data-view="game"] > header .subtitle { display: none; }
     .container[data-view="game"] > header .stats { gap: 12px; }
     .container[data-view="game"] > header .stat-value { font-size: 17px; }
-    .container[data-view="game"][data-answer-mode="type"] .skip-top { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; font-size: 14px; }
-    .container[data-view="game"] #game-area > .answer-mode { display: none; }
+    .container[data-view="game"] .skip-top { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; font-size: 14px; }
     .container[data-view="game"] .answer-extras { display: none; }
-    #controls .menu-answer-mode { display: flex; width: 100%; margin: 4px 0 10px; }
-    #controls .menu-answer-mode .mode-option { flex: 1; min-height: 44px; }
     .container[data-view="game"] #game-area > .card { margin-top: 6px; }
     .container.kb-open[data-view="game"] #game-area > .card { height: clamp(160px, calc(var(--vv-h, 510px) - 160px), 360px); }
   }
 
   /* ===== Il Mazzo's own keyboard (Nov 2026): a phone's typed round — the phone's keyboard and iOS's bar never open ===== */
   .mz-kb { display: none; }
-  .container.own-kb[data-view="game"][data-answer-mode="type"] .mz-kb {
+  .container.own-kb[data-view="game"] .mz-kb {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; gap: 6px;
     padding: 8px 3px calc(10px + env(safe-area-inset-bottom, 0px)); background: #e9dfca; border-top: 1px solid rgba(28, 22, 17, 0.12);
   }
@@ -2705,7 +2663,7 @@
   .mz-bottom .mz-key { height: 54px; }
   .mz-space { flex: 1 1 auto; color: #6f6152; font: 11px 'JetBrains Mono', monospace; letter-spacing: 0.24em; text-transform: uppercase; }
   .mz-go { flex: 0 0 120px; border: 0; background: var(--ink); color: var(--paper); }
-  .container.own-kb[data-view="game"][data-answer-mode="type"] #submit { display: none; }
+  .container.own-kb[data-view="game"] #submit { display: none; }
   .container.own-kb[data-view="game"] #answer { pointer-events: none; caret-color: transparent; }
   /* A phone's round fits the screen exactly (Nov 2026): one column — the slim header (no section name), the card
      taking whatever height is left, the answer box, the keyboard — so nothing overlaps and nothing scrolls.
@@ -2728,8 +2686,7 @@
   .container.own-kb[data-view="game"] #game-area > * { flex: none; }
   .container.own-kb[data-view="game"] #game-area > .card { flex: 1 1 auto; height: auto; min-height: 0; margin-top: 8px; }
   .container.own-kb[data-view="game"] #game-area > .input-row { margin: 10px 0 0; }
-  .container.own-kb[data-view="game"] #game-area > .gira-row { margin-top: 10px; padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .container.own-kb[data-view="game"][data-answer-mode="type"] .mz-kb { position: static; margin: 0 -14px; }
+  .container.own-kb[data-view="game"] .mz-kb { position: static; margin: 0 -14px; }
 
   /* A tap you can see (Nov 2026): the key sinks; a letter pops up above the finger, as on a phone's own keyboard */
   .mz-key { position: relative; }
@@ -3461,7 +3418,6 @@
     .container[data-view="setup"] #table .hand-side { grid-template-columns: auto auto auto; column-gap: 8px; }
     .container[data-view="setup"] #table .hand-side > .spasso-btn { grid-column: 3; grid-row: 1 / span 2; width: 42px; height: 42px; margin-left: 0; }
   }
-  #game-spasso-btn .spasso-ico { width: 15px; height: 15px; margin-right: 7px; vertical-align: -3px; }
   /* ===== The dock keeps its place as the hand grows (Dec 2026, Nassim: everything stepped right past 100 cards) =====
      #count-room, after clear, holds unseen digits in the count's own classes (so its fonts follow every width): the
      count is always as wide as three digits, with the room at its end, before the direction. It is placed by row and
@@ -3729,8 +3685,10 @@
         </div>
       </div>
       <button type="button" class="ghost skip-top" id="skip-top" title="Show the answer — it counts as wrong, then type it out">Salta</button>
-      <button type="button" class="round-menu-btn" id="round-menu-btn" aria-label="This round: direction, deck size, focus, save, back" aria-expanded="false" aria-controls="controls"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg><span class="round-menu-label">This round</span></button>
+      <button type="button" class="round-menu-btn" id="round-menu-btn" aria-label="This round: deck size, direction, shuffle, pick, save" title="Questo giro" aria-expanded="false" aria-controls="controls"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+      <button type="button" class="exit-btn" id="change-btn" title="Back to your cards"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg><span>Esci</span></button>
     </header>
+    <div id="controls" role="region" aria-label="This round"></div>
 
     <div class="progress-bar">
       <div class="progress-fill" id="progress" style="width: 0%"></div>
@@ -3749,8 +3707,6 @@
       <div class="mz-row mz-digits"><button type="button" class="mz-key mz-del" data-k="del" aria-label="Delete"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M13 9l5 6M18 9l-5 6"/></svg></button><button type="button" class="mz-key" data-k="0">0</button><button type="button" class="mz-key mz-go" data-k="go" aria-label="Check"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </div>
 
-    <div id="controls"></div>
-    <div class="round-menu-backdrop" id="round-menu-backdrop" hidden></div>
     <div class="start-bar" id="hand-bar" role="region" aria-label="La tua mano" hidden></div>
   </div>
 
@@ -7266,7 +7222,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return srs;
   }
   let lastSrsChange = null;   // so "I was right" can undo a demotion
-  function srsAnswer(subj, dir, key, correct, logIt = true) {   // logIt false (Gira): the schedule moves, the record towards knowing it doesn't
+  function srsAnswer(subj, dir, key, correct, logIt = true) {   // logIt false: the schedule moves, the record towards knowing it doesn't
     const srs = loadSrs(subj, dir), t = today();
     if (!srs[key]) {   // first time on the schedule: start from any earlier history
       const s = readStats(subj, dir)[key];
@@ -17778,7 +17734,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const fork = '<svg class="origin-fork" viewBox="0 0 44 76" fill="none" aria-hidden="true" focusable="false"><path d="M0 38C18 38 18 14 40 14"></path><path d="M0 38C18 38 18 62 40 62"></path><path d="M35 10l5 4-5 4M35 58l5 4-5 4"></path></svg>';
     return `<div class="origin journey"><div class="origin-src">${originSealHTML(src)}<span class="origin-lbl">${escapeHTML(srcLbl)}</span></div>${fork}<div class="origin-roads">${italian}${english}</div></div>`;
   }
-  // The note with its origin above it: used by every reveal (typed, Gira, I was right)
+  // The note with its origin above it: used by every reveal (typed, I was right)
   function noteBlockHTML(card) {
     const origin = originHTML(card);
     return origin + (card.note ? `<div class="feedback-note${origin ? ' after-origin' : ''}">${card.note}</div>` : '');
@@ -19678,7 +19634,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (!btn) return;
     const k = chartKey();
     btn.hidden = !k;
-    if (k) btn.textContent = `▦ ${CHART_TITLES[k]}`;
+    if (k) btn.innerHTML = `<span class="chart-glyph" aria-hidden="true">▦</span> <span class="band-word">${CHART_TITLES[k]}</span>`;   // reads ▦ Title; on a phone the ▦ sits over the word like the band's icons
     syncPinnedChart();
   }
   // Pinned (Nov 2026): the drawer stays open beside the round instead of over it — no
@@ -21463,14 +21419,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     } catch (e) { /* not allowed here, or not supported: the screen may sleep */ }
   }
 
-  function spassoFromRound() {   // the round menu's A spasso: this round's cards — your hand, the saved deck, a Focus round, Ripasso — from the card you're on
-    if (!deck || !deck.length) return;
-    const at = Math.min(index, deck.length - 1);
-    const cards = deck.slice(at).concat(deck.slice(0, at));
-    closeRoundMenu();
-    showSetup();   // leave the round as Change nouns does: your sections and the saved deck as they were
-    startPassive(cards);
-  }
   function startPassive(mixed) {
     const msg = document.getElementById('passive-msg');
     if (!chosenVoice()) { if (msg) msg.textContent = 'There’s no Italian voice on this device yet — see the note on voices below.'; return; }
@@ -22382,10 +22330,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
 
   // ===== Game view =====
   const cardHTML = `
-    <div class="mode-toggle answer-mode" role="group" aria-label="How to answer">
-      <button type="button" class="mode-option" data-answer-mode-btn="type" aria-pressed="false"><span class="am-it">Scrivi</span> <span class="am-en">type</span></button>
-      <button type="button" class="mode-option" data-answer-mode-btn="turn" aria-pressed="false"><span class="am-it">Gira</span> <span class="am-en">turn</span></button>
-    </div>
     <div class="card">
       <div class="card-corner streak-flag" id="streak-display"></div>
       <div class="card-corner right">№ <span id="cardnum">001</span></div>
@@ -22410,12 +22354,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       <div class="accent-keys" role="group" aria-label="Accented letters"><button type="button" class="accent-key" data-ch="à" aria-label="Type à">à</button><button type="button" class="accent-key" data-ch="è" aria-label="Type è">è</button><button type="button" class="accent-key" data-ch="é" aria-label="Type é">é</button><button type="button" class="accent-key" data-ch="ì" aria-label="Type ì">ì</button><button type="button" class="accent-key" data-ch="ò" aria-label="Type ò">ò</button><button type="button" class="accent-key" data-ch="ù" aria-label="Type ù">ù</button><button type="button" class="accent-key" data-ch="'" aria-label="Type an apostrophe">’</button></div>
       <button type="button" class="ghost skip-btn" id="skip-btn" title="Show the answer — it counts as wrong, then type it out">Salta</button>
     </div>
-    <div class="gira-row">
-      <button type="button" class="submit gira-turn" id="gira-turn">↻ Gira la carta</button>
-      <button type="button" class="gira-no" id="gira-no" hidden>✗ Not yet</button>
-      <button type="button" class="gira-yes" id="gira-yes" hidden>✓ Knew it</button>
-    </div>
-    <p class="gira-hint"><span class="hint-keys">Space turns the card · ← not yet · → knew it</span><span class="hint-touch">Tap the card to turn it · swipe → if you knew it, ← if not</span></p>
     <div class="speak-hint" id="speak-hint" aria-live="polite"></div>
   `;
 
@@ -22450,29 +22388,24 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     footWatched = card;
     if (card) footObserver.observe(card, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   }
-  function openRoundMenu() {
+  function openRoundMenu() {   // the band under the header: it covers nothing, so typing carries on with it open
     if (container.dataset.round !== '1' || container.dataset.view !== 'game') return;
     container.classList.add('menu-open');
-    document.getElementById('round-menu-backdrop').hidden = false;
     document.getElementById('round-menu-btn').setAttribute('aria-expanded', 'true');
-    const c = document.getElementById('round-menu-close');
-    if (c) c.focus();
   }
   function closeRoundMenu() {
     if (!container.classList.contains('menu-open')) return;
     container.classList.remove('menu-open');
-    const b = document.getElementById('round-menu-backdrop'), m = document.getElementById('round-menu-btn');
-    if (b) b.hidden = true;
-    if (m) {
-      m.setAttribute('aria-expanded', 'false');
-      const ans = document.getElementById('answer');
-      if (container.dataset.view === 'game' && answerMode !== 'turn' && ans) ans.focus();   // straight back to typing
-      else if (container.dataset.view === 'game') m.focus();
-    }
+    document.getElementById('round-menu-btn').setAttribute('aria-expanded', 'false');
+    const ans = document.getElementById('answer');
+    if (container.dataset.view === 'game' && ans) ans.focus();   // straight back to typing
   }
   document.getElementById('round-menu-btn').addEventListener('click', () => (container.classList.contains('menu-open') ? closeRoundMenu() : openRoundMenu()));
-  document.getElementById('round-menu-backdrop').addEventListener('click', closeRoundMenu);
+  document.getElementById('change-btn').addEventListener('click', showSetup);   // Esci: back to your cards
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && container.classList.contains('menu-open')) { e.preventDefault(); closeRoundMenu(); } });
+  controlsEl.addEventListener('pointerdown', e => {   // a tap on the band's buttons leaves the answer box focused (the slider still takes it, to drag)
+    if (document.activeElement && document.activeElement.id === 'answer' && e.target.closest('button')) e.preventDefault();
+  });
   gameArea.addEventListener('pointerdown', e => {   // keep the keyboard up: taps in the round leave the answer box focused — only other text boxes take it
     if (!document.activeElement || document.activeElement.id !== 'answer') return;
     if (e.target.closest('input, textarea, select, a, [contenteditable="true"]')) return;
@@ -22505,7 +22438,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T15:28Z';
+  const BUILD = '2026-12-07T15:48Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -22611,7 +22544,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     });
   })();
   document.addEventListener('keydown', e => {   // a hardware keyboard on a phone still types into the answer box
-    if (!ownKb() || container.dataset.view !== 'game' || answerMode === 'turn' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!ownKb() || container.dataset.view !== 'game' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && e.target.matches && e.target.matches('textarea, input:not(#answer), [contenteditable="true"]')) return;   // a word association, say
     if (e.key === 'Backspace') { e.preventDefault(); kbType('del'); }
     else if (e.key.length === 1 && /[\p{L}\p{N}' ’,:/.]/u.test(e.key)) { e.preventDefault(); kbType(e.key === '’' ? "'" : e.key); }
@@ -22619,12 +22552,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // ===== The next card (Nov 2026, "Nuova carta") =====
   // Moving on from an answered card, a copy of it — over the real card, which already holds the next
   // one — is swept off the table to the left. Not with "reduce motion" on, nor where there's no animate().
-  let renderedIndex = -1, sweepDir = -1;   // which way the answered card leaves: left, or as Gira's judging says
+  let renderedIndex = -1;
   function dealAway(cardEl, dir = -1) {
     if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ghost = cardEl.cloneNode(true);
     if (typeof ghost.animate !== 'function') return;
-    const from = cardEl.style.transform || 'translate(0px, 0px) rotate(0deg)';   // where a Gira drag left it, or in place
+    const from = 'translate(0px, 0px) rotate(0deg)';
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     ghost.classList.add('card-ghost');
@@ -22644,67 +22577,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     };
     (window.requestAnimationFrame || (f => setTimeout(f, 16)))(go);   // after the next card is drawn: no dropped first frame
   }
-  // ===== Gira (Nov 2026): practise without typing =====
-  // Turn the card (Gira la carta, a tap on the card, or Space), then say whether you knew it:
-  // Knew it / Not yet (the buttons, a swipe, → / ←). It counts in the round and moves the card
-  // along Ripasso's schedule, but only typed answers count towards knowing a word — so the map's
-  // colours and dots, and I progressi, don't change with Gira. Each device remembers the choice.
-  const ANSWER_MODE_KEY = 'mazzo-answer-mode';
-  let answerMode = 'type', giraTurned = false, giraDrag = null;
-  try { if (localStorage.getItem(ANSWER_MODE_KEY) === 'turn') answerMode = 'turn'; } catch (e) { /* default */ }
-  function giraReset() {
-    giraTurned = false;
-    container.dataset.answerMode = answerMode;
-    document.querySelectorAll('[data-answer-mode-btn]').forEach(b => { const on = b.dataset.answerModeBtn === answerMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
-    const turn = document.getElementById('gira-turn'), yes = document.getElementById('gira-yes'), no = document.getElementById('gira-no');
-    if (turn) turn.hidden = false;
-    if (yes) yes.hidden = true;
-    if (no) no.hidden = true;
-  }
-  function setAnswerMode(m) {
-    answerMode = m === 'turn' ? 'turn' : 'type';
-    try { localStorage.setItem(ANSWER_MODE_KEY, answerMode); } catch (e) { /* storage unavailable */ }
-    if (container.dataset.view === 'game' && index < deck.length && !answered) render();
-    else giraReset();
-  }
-  function giraTurn() {
-    if (answerMode !== 'turn' || giraTurned || answered || container.dataset.view !== 'game' || index >= deck.length) return;
-    const card = deck[index], itToEn = answersEnglish(card), fb = document.getElementById('feedback');
-    giraTurned = true;
-    const shown = itToEn ? card.english : card.italian;
-    const pron = isVerbSubject() && card.pron ? ` <span class="pron">${card.pron}</span>` : '';
-    const cue = isAdjSubject() && card.cue && !itToEn ? ` <span class="pron">(${escapeHTML(card.cue)})</span>` : '';
-    const meaning = direction === 'listen' ? `<span class="fb-meaning">${escapeHTML(card.english)}</span>` : '';
-    const note = exampleHTML(card) + noteBlockHTML(card);
-    fb.className = 'feedback gira';
-    fb.innerHTML = `<div class="feedback-body"><strong class="gira-answer">${shown}</strong>${pron}${cue}${speakBtnHTML()}${assocHookHTML()}${meaning}${note}<div class="assoc assoc-foot" id="assoc-foot"></div></div>`;
-    shapeBack(fb);
-    renderAssociation(card);
-    wireSpeakBtn(card);
-    if (audioPrefs.auto) speakCard(card);
-    document.getElementById('gira-turn').hidden = true;
-    document.getElementById('gira-no').hidden = false;
-    document.getElementById('gira-yes').hidden = false;
-  }
-  function giraJudge(knew) {
-    if (answerMode !== 'turn' || !giraTurned || container.dataset.view !== 'game' || index >= deck.length) return;
-    sweepDir = knew ? 1 : -1;   // Knew it leaves to the right, Not yet to the left
-    const card = deck[index];
-    srsAnswer(subject, direction, card.noun, knew, false);   // the schedule only
-    if (knew) {
-      score++; streak++; bestStreak = Math.max(bestStreak, streak);
-      scoreEl.textContent = score;
-      roundMissed.delete(card.key);
-    } else {
-      streak = 0;
-      roundMissed.set(card.key, card);
-    }
-    index++;
-    render();
-  }
-  document.addEventListener('click', e => {   // the round menu's Scrivi / Gira (phones), and the header's Salta
-    const inMenu = e.target.closest && e.target.closest('#controls [data-answer-mode-btn]');
-    if (inMenu) { setAnswerMode(inMenu.dataset.answerModeBtn); return; }
+  document.addEventListener('click', e => {   // the header's Salta (phones)
     if (e.target.closest && e.target.closest('#skip-top')) {
       const s = document.getElementById('skip-btn');
       if (s && !s.hidden && !s.disabled && container.dataset.view === 'game') s.click();   // only when Salta is there to press
@@ -22713,42 +22586,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   document.addEventListener('pointerdown', e => {   // keep the answer box focused (and a phone's keyboard up) when Salta is tapped up top
     if (e.target.closest && e.target.closest('#skip-top') && document.activeElement && document.activeElement.id === 'answer') e.preventDefault();
   });
-  gameArea.addEventListener('click', e => {
-    const m = e.target.closest('[data-answer-mode-btn]');
-    if (m) { setAnswerMode(m.dataset.answerModeBtn); return; }
-    if (e.target.closest('#gira-turn')) giraTurn();
-    else if (e.target.closest('#gira-yes')) giraJudge(true);
-    else if (e.target.closest('#gira-no')) giraJudge(false);
-  });
-  document.addEventListener('keydown', e => {   // Space turns; → knew it; ← not yet
-    if (answerMode !== 'turn' || container.dataset.view !== 'game' || index >= deck.length || container.classList.contains('menu-open')) return;
-    if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const k = e.key;
-    if ((k === ' ' || k === 'Enter') && !giraTurned) { e.preventDefault(); e.stopImmediatePropagation(); giraTurn(); }
-    else if (k === 'ArrowRight' && giraTurned) { e.preventDefault(); e.stopImmediatePropagation(); giraJudge(true); }
-    else if (k === 'ArrowLeft' && giraTurned) { e.preventDefault(); e.stopImmediatePropagation(); giraJudge(false); }
-    else if (k === 'Enter' || k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); }   // nothing to type in Gira
-  }, true);
-  gameArea.addEventListener('pointerdown', e => {   // a tap turns the card; once turned, a swipe judges it
-    const cardEl = e.target.closest('.card');
-    if (!cardEl || answerMode !== 'turn' || container.dataset.view !== 'game' || e.target.closest('button, a, input')) return;
-    giraDrag = { x: e.clientX, y: e.clientY, el: cardEl };
-  });
-  gameArea.addEventListener('pointermove', e => {
-    if (!giraDrag || !giraTurned) return;
-    const dx = e.clientX - giraDrag.x;
-    giraDrag.el.style.transform = `translateX(${dx}px) rotate(${dx / 24}deg)`;
-  });
-  gameArea.addEventListener('pointerup', e => {
-    if (!giraDrag) return;
-    const d = giraDrag, dx = e.clientX - d.x, dy = e.clientY - d.y;
-    giraDrag = null;
-    if (!giraTurned) { d.el.style.transform = ''; if (Math.abs(dx) < 12 && Math.abs(dy) < 12) giraTurn(); return; }
-    if (dx > 70) giraJudge(true);   // the card carries on from where the finger let it go
-    else if (dx < -70) giraJudge(false);
-    else d.el.style.transform = '';
-  });
-  gameArea.addEventListener('pointercancel', () => { if (giraDrag) { giraDrag.el.style.transform = ''; giraDrag = null; } });
   // The installable app (Nov 2026): on the hosted site, a service worker keeps Il Mazzo working
   // offline (sw.js); opened from a file, there's none
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -22855,41 +22692,42 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     });
     handBarObserver.observe(table);
   }
+  // The round's band (Dec 2026, Nassim chose A·3·2 of the canvas "Il Mazzo — a simpler round menu", Yaf2dwGCmWqhnr8sycj6Xk):
+  // under the header, opened by the sliders mark — how many cards, which way, and four things to do. The way out is Esci, in the header.
+  const BAND_ICONS = {
+    mix: '<path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/>',
+    pick: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    save: '<path d="M7 3h10v18l-5-4-5 4z"/>',
+  };
+  const bandIcon = k => `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${BAND_ICONS[k]}</svg>`;
   function showGameControls() {
     hideLockPop();
     container.dataset.round = '1';
     controlsEl.innerHTML = `
-      <div class="round-menu-head"><div><h2 class="round-menu-title">Questo giro</h2><div class="round-menu-sub">This round</div></div>
-        <button type="button" class="round-menu-close" id="round-menu-close" aria-label="Close">✕</button></div>
-      <div class="controls-left">
-        <button type="button" class="ghost" id="reshuffle-btn">↻ Reshuffle</button>
-        <button type="button" class="ghost" id="change-btn">${reviewMode ? '← Back to setup' : `← Change ${SUBJECTS[subject].itemWords}`}</button>
+      <div class="band-row">
         <div class="game-trim" id="game-trim"></div>
-        ${reviewMode ? '' : '<button type="button" class="ghost" id="game-focus-btn">→ Focus…</button>'}
-        <button type="button" class="ghost chart-btn" id="chart-btn" hidden></button>
-        <div class="mode-toggle menu-answer-mode" role="group" aria-label="How to answer"><button type="button" class="mode-option${answerMode === 'type' ? ' active' : ''}" data-answer-mode-btn="type" aria-pressed="${answerMode === 'type'}"><span class="am-it">Scrivi</span> <span class="am-en">type</span></button><button type="button" class="mode-option${answerMode === 'turn' ? ' active' : ''}" data-answer-mode-btn="turn" aria-pressed="${answerMode === 'turn'}"><span class="am-it">Gira</span> <span class="am-en">turn</span></button></div>
-        <button type="button" class="ghost" id="save-deck-btn" title="Keep this exact deck — pick it up from the home page next time">${savedLive ? '✓ Deck saved' : '💾 Save deck'}</button>
-        <button type="button" class="ghost" id="game-spasso-btn" title="Out and about: hear this round’s cards, the Italian then the English — no typing">${SPASSO_ICO}A spasso</button>
         <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode ? ' hidden' : ''}>
           <button type="button" data-dir="en-it" class="${direction === 'en-it' ? 'active' : ''}" aria-pressed="${direction === 'en-it'}">EN → IT</button>
           <button type="button" data-dir="it-en" class="${direction === 'it-en' ? 'active' : ''}" aria-pressed="${direction === 'it-en'}">${bothWays(subject) ? LOCK_INNER('IT → EN') : 'IT → EN'}</button>
         </span>
       </div>
-      <span class="kbd-hints"><kbd>Enter</kbd> submits · then again for next<span id="mic-help" hidden> · <kbd>⇧ Enter</kbd> or the microphone to say it</span></span>
+      <div class="band-acts">
+        <button type="button" class="band-btn" id="reshuffle-btn" title="Deal this deck again, in a new order">${bandIcon('mix')}<span>Mescola</span></button>
+        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn" title="Pick which cards to practise">${bandIcon('pick')}<span>Scegli</span></button>`}
+        <button type="button" class="band-btn" id="save-deck-btn" title="Keep this exact deck — pick it up from the home page next time">${bandIcon('save')}<span class="band-word">${savedLive ? '✓ Salvato' : 'Salva'}</span></button>
+        <button type="button" class="band-btn chart-btn" id="chart-btn" hidden></button>
+      </div>
     `;
-    document.getElementById('round-menu-close').addEventListener('click', closeRoundMenu);
     document.getElementById('reshuffle-btn').addEventListener('click', () => startGame());
     document.getElementById('save-deck-btn').addEventListener('click', e => {
-      if (!saveDeckNow()) { e.currentTarget.textContent = 'Couldn\'t save'; return; }
+      const word = e.currentTarget.querySelector('.band-word');
+      if (!saveDeckNow()) { word.textContent = 'Couldn\'t save'; return; }
       savedLive = true;
       const last = lastDeck();
       if (last && roundId && last.id === roundId) forgetLastDeck();   // this round is Il mazzo salvato now: not twice in Da fare
-      e.currentTarget.textContent = '✓ Deck saved — it\'s on the home page';
-      setTimeout(() => { const b = document.getElementById('save-deck-btn'); if (b) b.textContent = '✓ Deck saved'; }, 2600);
+      word.textContent = '✓ Salvato — on the home page';
+      setTimeout(() => { const w = document.querySelector('#save-deck-btn .band-word'); if (w) w.textContent = '✓ Salvato'; }, 2600);
     });
-    document.getElementById('change-btn').addEventListener('click', showSetup);
-    const spassoBtn = document.getElementById('game-spasso-btn');
-    if (spassoBtn) spassoBtn.addEventListener('click', spassoFromRound);
     document.getElementById('chart-btn').addEventListener('click', openChart);
     updateChartBtn();
     const focusBtn = document.getElementById('game-focus-btn');
@@ -23364,9 +23202,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
 
   function render() {
     const leaving = gameArea.querySelector('.card:not(.card-ghost)'), fbNow = leaving && leaving.querySelector('#feedback');
-    if (leaving && fbNow && !fbNow.classList.contains('hidden') && renderedIndex === index - 1 && index < deck.length && container.dataset.view === 'game') dealAway(leaving, sweepDir);
-    if (leaving) leaving.style.transform = '';   // a Gira drag's offset: the next card sits straight
-    sweepDir = -1;
+    if (leaving && fbNow && !fbNow.classList.contains('hidden') && renderedIndex === index - 1 && index < deck.length && container.dataset.view === 'game') dealAway(leaving);
     renderedIndex = index;
     if (index < deck.length) setCardDir(deck[index]); else unflip();   // this card's way round (both ways: some come Italian → English)
     watchCardFoot();
@@ -23385,7 +23221,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const natLine = document.getElementById('natural-en');
     if (natLine) { natLine.hidden = true; natLine.innerHTML = ''; }
     mustRetype = false;
-    giraReset();
     stopListening();
     speakHint('');
     const skipReset = document.getElementById('skip-btn');
@@ -23398,7 +23233,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     let card = deck[index];
     if (card.subject) setCardContext(card.subject);   // mixed review: this card's section
     if (SUBJECTS[subject].parts) updateChartBtn();   // Presente: a regular verb's chart, or an irregular one's
-    verbGate = answerMode !== 'turn' && wantsInfinitive(card) ? infinitiveCard(card) : null;   // Gira has no infinitive step
+    verbGate = wantsInfinitive(card) ? infinitiveCard(card) : null;
     if (verbGate) card = verbGate;   // the verb's infinitive first
     const itToEn = answersEnglish(deck[index]);
     const promptEl = document.getElementById('prompt');
@@ -23514,8 +23349,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     b.setAttribute('aria-label', listening ? 'Listening — press to stop' : 'Parla — say the answer in Italian');
     const wrap = document.getElementById('answer-wrap');
     if (wrap) wrap.classList.toggle('has-mic', !b.hidden);
-    const help = document.getElementById('mic-help');
-    if (help) help.hidden = !SpeechRec || micBlocked || direction === 'it-en';
   }
   function speakHint(text) {
     const h = document.getElementById('speak-hint');
@@ -23888,7 +23721,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     const nodes = [...body.childNodes];
     const blockAt = nodes.findIndex(n => n.nodeType === 1 && (n.tagName === 'DIV' || n.matches('.override-btn, .fb-meaning')) && !n.matches('.retype-hint, .said-aloud'));
     const inHead = nodes.slice(0, blockAt < 0 ? nodes.length : blockAt).filter(n => !(n.nodeType === 1 && n.matches('.retype-hint, .said-aloud')));
-    const answer = body.querySelector(':scope > .gira-answer') || [...inHead].reverse().find(n => n.nodeType === 1 && n.tagName === 'STRONG');
+    const answer = [...inHead].reverse().find(n => n.nodeType === 1 && n.tagName === 'STRONG');
     if (!answer) return;
     const head = el('div', 'fb-head'), status = el('div', 'fb-status'), verdict = el('span', 'fb-verdict'), rest = el('span', 'fb-rest');
     let into = verdict;
@@ -24074,7 +23907,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // After editing, put focus back on the submit button so Enter moves on
   function focusSubmit() {   // back to the answer box in a typing round (Enter moves on from there, and a phone keeps its keyboard)
     const ans = document.getElementById('answer');
-    if (ans && container.dataset.view === 'game' && answerMode !== 'turn') { ans.focus(); return; }
+    if (ans && container.dataset.view === 'game') { ans.focus(); return; }
     const sub = document.getElementById('submit');
     if (sub) sub.focus();
   }
@@ -24334,8 +24167,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       return;
     }
     if (container.dataset.view !== 'game') return;
-    // If focus is on the deck-size select, let the browser handle it normally
-    if (e.target && e.target.closest && e.target.closest('.game-trim')) return;
+    // the band (the slider, its buttons) and the header's buttons keep their own Enter
+    if (e.target && e.target.closest && e.target.closest('#controls, #round-menu-btn, #change-btn')) return;
     e.preventDefault();
     handleSubmit();
   });

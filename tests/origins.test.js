@@ -55,12 +55,6 @@ d.getElementById('answer').value = 'wrong'; d.getElementById('submit').click();
 ok(origin()?.querySelectorAll('.origin-seal').length === 2 && origin().querySelector('.origin-via')?.textContent === '→', 'a wrong answer too: two marks, source → route');
 ok(/via/i.test(origin().querySelector('.origin-lbl').textContent), 'the label names the route');
 
-// Gira's reveal
-ev("showSetup(); selectedNouns = new Set(['finestra']); updateReadout(); setAnswerMode('turn');");
-d.getElementById('start-btn').click();
-d.getElementById('gira-turn').click();
-ok(d.querySelector('.feedback.gira .origin .origin-seal'), 'Gira: the marks show when the card turns');
-ev("setAnswerMode('type')");
 
 // a verb in Presente, an adjective, a small word
 const firstWith = (s, kind) => ev(`(SUBJECTS.${s}.items.find(n => ORIGINS.${kind}.has(String(n.noun))) || {}).noun`);

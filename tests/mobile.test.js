@@ -1,4 +1,4 @@
-// On a phone (Nov 2026): the round's controls behind ⋯ (a drawer; a sheet on a phone); accent keys
+// On a phone (Nov 2026): the round's controls in a band under the header (Dec 2026), Esci beside them; accent keys
 // that type at the caret and keep the keyboard up; the card that turns over to show its feedback;
 // the answer box's keyboard hints (Go; Italian or English); a buzz on a wrong answer; and the setup's
 // hand bar, with Start, once the table has scrolled away.
@@ -16,22 +16,20 @@ ok(bar.innerHTML && /La tua mano · Tempo/.test(bar.textContent) && new RegExp(`
    'the hand bar: La tua mano · Tempo, all its nouns as cards, one button — Start');
 ok(bar.hidden, '…waiting out of sight until the table scrolls away');
 
-// ---- The round: ⋯ and its controls ----
+// ---- The round: the sliders mark, Esci, and the band ----
 bar.querySelector('[data-bar="start"]').click();
 ok(c.dataset.view === 'game' && c.dataset.round === '1', 'the bar\'s Start starts the round');
-const menuBtn = d.getElementById('round-menu-btn'), controls = d.getElementById('controls');
-ok(menuBtn && ['change-btn', 'reshuffle-btn', 'save-deck-btn', 'game-focus-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('.direction-toggle') && controls.querySelector('.round-menu-head'),
-   'the round\'s controls — change, reshuffle, save, focus, direction, deck size — are in the ⋯ panel');
+const menuBtn = d.getElementById('round-menu-btn'), controls = d.getElementById('controls'), exit = d.getElementById('change-btn');
+ok(menuBtn && exit && /Esci/.test(exit.textContent) && exit.closest('header') && !controls.contains(exit), 'Esci, the way out, sits in the header beside the sliders mark — not in the band');
+ok(['reshuffle-btn', 'save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('.direction-toggle') && controls.querySelector('#game-trim'),
+   'the band holds the deck size, the direction, Mescola, Scegli, Salva and the chart');
+ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or backdrop');
 menuBtn.click();
-ok(c.classList.contains('menu-open') && !d.getElementById('round-menu-backdrop').hidden && menuBtn.getAttribute('aria-expanded') === 'true', '⋯ opens it');
+ok(c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'true', 'the sliders mark opens the band');
 d.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-ok(!c.classList.contains('menu-open') && d.getElementById('round-menu-backdrop').hidden, 'Esc closes it');
-menuBtn.click();
-d.getElementById('round-menu-backdrop').click();
-ok(!c.classList.contains('menu-open'), 'so does a tap outside');
-menuBtn.click();
-d.getElementById('round-menu-close').click();
-ok(!c.classList.contains('menu-open'), '…and its ✕');
+ok(!c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'false', 'Esc folds it away');
+menuBtn.click(); menuBtn.click();
+ok(!c.classList.contains('menu-open'), '…and so does the mark again');
 
 // ---- Typing: the answer box, accent keys ----
 const a = d.getElementById('answer');
@@ -61,7 +59,7 @@ d.getElementById('change-btn').click();
 ok(c.dataset.view === 'setup' && c.dataset.round === undefined && !c.classList.contains('menu-open'), 'back at the setup: no ⋯, no open panel');
 ok(B.errors.length === 0, 'no errors along the way');
 // ---- The card's back: what you wrote; the right answer's dash set apart; a skip ----
-const B2 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const B2 = boot({ 'flipcards-subject': 'nouns' });
 const d2 = B2.d, ev2 = B2.ev;
 ev2("clearHand(); topicsIn(['tempo']); updateReadout();");
 d2.getElementById('start-btn').click();
@@ -77,7 +75,7 @@ d2.getElementById('submit').click();
 d2.getElementById('skip-btn').click();
 ok(d2.querySelector('#feedback.incorrect') && !d2.querySelector('#feedback .fb-wrote') && B2.errors.length === 0, 'a skip: no “you wrote”');
 // ---- Moving on: the answered card is swept off the table (a copy, over the real card) ----
-const B3 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const B3 = boot({ 'flipcards-subject': 'nouns' });
 const d3 = B3.d, ev3 = B3.ev;
 B3.w.Element.prototype.animate = () => ({ finished: new Promise(() => {}) });   // a stand-in that never ends, so the copy stays to be seen
 ev3("clearHand(); topicsIn(['tempo']); updateReadout();");
@@ -91,20 +89,20 @@ ok(ghost && ghost.getAttribute('aria-hidden') === 'true' && !ghost.querySelector
    'the next card: a copy of the answered one is swept off (hidden from screen readers, no doubled ids) over the real card, which already shows the next');
 ev3("setDirection('it-en')");
 ok(!d3.querySelector('.card-ghost'), 'the same card drawn again (a new direction): nothing swept');
-const B4 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'turn' });
+const B4 = boot({ 'flipcards-subject': 'nouns' });
 B4.w.Element.prototype.animate = () => ({ finished: new Promise(() => {}) });
 B4.w.matchMedia = q => ({ matches: /reduce/.test(q), addEventListener() {}, removeEventListener() {} });
 B4.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 B4.d.getElementById('start-btn').click();
-B4.d.getElementById('gira-turn').click();
-B4.d.getElementById('gira-yes').click();
+B4.d.getElementById('answer').value = B4.ev('deck[0].italian');
+B4.d.getElementById('submit').click(); B4.d.getElementById('submit').click();
 ok(!B4.d.querySelector('.card-ghost') && B4.ev('index') === 1, 'with “reduce motion” on, nothing sweeps — the next card is simply there');
 B4.w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-B4.d.getElementById('gira-turn').click();
-B4.d.getElementById('gira-yes').click();
-ok(B4.d.querySelector('.card-ghost') && B3.errors.length === 0 && B4.errors.length === 0, 'Gira’s Knew it sweeps the card off too');
+B4.d.getElementById('answer').value = B4.ev('deck[1].italian');
+B4.d.getElementById('submit').click(); B4.d.getElementById('submit').click();
+ok(B4.d.querySelector('.card-ghost') && B3.errors.length === 0 && B4.errors.length === 0, 'with it off, the sweep is back');
 // ---- The keyboard stays up: the answer box keeps its focus through the round ----
-const B5 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const B5 = boot({ 'flipcards-subject': 'nouns' });
 const d5 = B5.d, ev5 = B5.ev, box = () => d5.getElementById('answer'), enter = () => d5.dispatchEvent(new B5.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 ev5("clearHand(); topicsIn(['tempo']); updateReadout();");
 d5.getElementById('start-btn').click();
@@ -125,44 +123,30 @@ ev5('syncCardFoot()');   // the footer follows the hint a moment later (an obser
 ok(!box().dataset.locked && d5.activeElement === box() && /Type it below to go on/.test(d5.querySelector('#game-area > .card > .card-foot').textContent)
    && d5.querySelector('#game-area > .card > .card-stamp'), 'wrong: open for retyping, focused; the card’s footer and stamp are the card’s own, outside its scrolling note');
 d5.getElementById('round-menu-btn').click();
-d5.getElementById('round-menu-close').click();
-ok(d5.activeElement === box() && B5.errors.length === 0, 'closing ⋯: straight back to typing');
-// ---- The round menu: A spasso instead of Listen ----
-const B6 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const bandTap = new B5.w.Event('pointerdown', { bubbles: true, cancelable: true });
+d5.getElementById('reshuffle-btn').dispatchEvent(bandTap);
+ok(bandTap.defaultPrevented, 'a tap on the band\'s buttons leaves the answer box focused');
+d5.getElementById('round-menu-btn').focus();
+d5.getElementById('round-menu-btn').click();
+ok(d5.activeElement === box() && B5.errors.length === 0, 'folding the band away: straight back to typing');
+// ---- The band: two directions, no Listen ----
+const B6 = boot({ 'flipcards-subject': 'nouns' });
 B6.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 B6.d.getElementById('start-btn').click();
 B6.d.getElementById('round-menu-btn').click();
 const sheet = B6.d.getElementById('controls');
-ok(!sheet.querySelector('[data-dir="listen"]') && sheet.querySelectorAll('.direction-toggle [data-dir]').length === 2 && B6.d.getElementById('game-spasso-btn'),
-   'the round menu: EN → IT and IT → EN, no Listen — and A spasso');
-// your case: a saved deck, resumed with an empty hand — A spasso plays the saved deck's cards
-B6.d.getElementById('save-deck-btn').click();
-const savedN = B6.ev('deck.length');
-B6.ev("showSetup(); clearHand(); updateReadout();");
-B6.d.getElementById('saved-resume').click();
-B6.d.getElementById('round-menu-btn').click();
-B6.ev("window.__spasso = null; startPassive = c => { window.__spasso = Array.isArray(c) ? c.length : 'hand'; };");   // no voice in the test browser: check what it's given
-B6.d.getElementById('game-spasso-btn').click();
-ok(B6.ev('window.__spasso') === savedN && B6.ev('container.dataset.view') === 'setup' && B6.d.getElementById('round-menu-btn').getAttribute('aria-expanded') === 'false' && B6.errors.length === 0,
-   `A spasso from the round menu plays this round's cards — the saved deck's ${savedN}, with an empty hand — leaving the round as Change nouns does`);
-// ---- A phone's round: Scrivi / Gira in the menu, Salta up top ----
-const B7 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+ok(!sheet.querySelector('[data-dir="listen"]') && sheet.querySelectorAll('.direction-toggle [data-dir]').length === 2 && B6.errors.length === 0, 'the band: EN → IT and IT → EN, no Listen');
+// ---- A phone's round: Salta up top ----
+const B7 = boot({ 'flipcards-subject': 'nouns' });
 B7.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 B7.d.getElementById('start-btn').click();
-B7.d.getElementById('round-menu-btn').click();
-const menuModes = [...B7.d.querySelectorAll('#controls .menu-answer-mode [data-answer-mode-btn]')];
-ok(menuModes.length === 2 && menuModes[0].classList.contains('active'), 'the round menu holds Scrivi / Gira (shown on phones), Scrivi chosen');
-menuModes[1].click();
-ok(B7.ev('answerMode') === 'turn', 'Gira from the menu: the round turns cards');
-B7.d.querySelector('#controls .menu-answer-mode [data-answer-mode-btn="type"]').click();
-B7.d.getElementById('round-menu-close').click();
 B7.d.getElementById('skip-top').click();
 ok(!B7.d.getElementById('feedback').classList.contains('hidden') && /answer is/i.test(B7.d.getElementById('feedback').textContent), 'Salta up top: the card shows its answer, as the old Salta did');
 const at = B7.ev('index');
 B7.d.getElementById('skip-top').click();
 ok(B7.ev('index') === at && B7.errors.length === 0, 'and pressed again while the answer shows, it does nothing (no skipping ahead)');
 // ---- Il Mazzo's own keyboard on a phone ----
-const B8 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const B8 = boot({ 'flipcards-subject': 'nouns' });
 B8.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 B8.d.getElementById('start-btn').click();
 B8.ev('setOwnKeyboard(true)');
@@ -185,7 +169,7 @@ ok(B8.ev('index') === 1 && kbAns().value === '', 'the check key again: the next 
 B8.ev('setOwnKeyboard(false)');
 ok(!kbAns().hasAttribute('readonly') && !B8.d.querySelector('.container').classList.contains('own-kb') && B8.errors.length === 0, 'off a phone: the answer box types as before');
 // ---- A tap you can see and feel ----
-const B9 = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const B9 = boot({ 'flipcards-subject': 'nouns' });
 B9.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 B9.d.getElementById('start-btn').click();
 B9.ev('setOwnKeyboard(true)');

@@ -1,6 +1,6 @@
 // The end of a round (Nov 2026): the next round's size, beside Play again — the result stays as it was.
 const { boot, ok, done } = require('./harness');
-const B = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const B = boot({ 'flipcards-subject': 'nouns' });
 const d = B.d, ev = B.ev;
 const slide = (id, v) => { const el = d.getElementById(id); el.value = String(v); el.dispatchEvent(new B.w.Event('input', { bubbles: true })); el.dispatchEvent(new B.w.Event('change', { bubbles: true })); };
 ev("clearHand(); topicsIn(['tempo']); updateReadout();");

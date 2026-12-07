@@ -33,14 +33,6 @@ card = ev('({ it: deck[index].italian, ex: deck[index].example })');
 d.getElementById('answer').value = card.it; d.getElementById('submit').click();
 ok(!!exEl() && exEl().querySelector('.ex-it').textContent === card.ex[0] && JSON.stringify(after()) === JSON.stringify([card.it, card.ex[0]]),
    `a right answer too: ${card.it} → “${card.ex[0]}”`);
-// ---- Turning the card ----
-d.getElementById('submit').click();
-ev("setAnswerMode('turn')");
-card = ev('({ it: deck[index].italian, ex: deck[index].example })');
-ev('giraTurn()');
-ok(!!exEl() && exEl().querySelector('.ex-it').textContent === card.ex[0] && JSON.stringify(after()) === JSON.stringify([card.it, card.ex[0]]),
-   `turned over: the example shown and read after the word (${card.it})`);
-ev("setAnswerMode('type')");
 // ---- Other sections are as they were ----
 ok(ev("speakCard({ italian: 'il pane', example: null })") && JSON.stringify(after()) === JSON.stringify(['il pane']), 'a card with no example: just the word, as before');
 ok(B.errors.length === 0, 'no errors');

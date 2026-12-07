@@ -4,7 +4,7 @@
 // associazione, esempio, nota — the example and the note folding to a line each on a phone.
 const { boot, ok, done } = require('./harness');
 
-const B = boot({ 'flipcards-subject': 'nouns', 'mazzo-answer-mode': 'type' });
+const B = boot({ 'flipcards-subject': 'nouns' });
 const { d, ev, errors } = B;
 const q = s => d.querySelector(s);
 const before = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & B.w.Node.DOCUMENT_POSITION_FOLLOWING));
@@ -76,14 +76,6 @@ ok(!q('.fb-answer.marked') && q('.fb-wrote') && q('.fb-sub .override-btn'), 'Ita
 d.getElementById('override-btn').click();
 ok(q('.fb-verdict')?.textContent === '✓ Counted as correct' && q('.fb-answer')?.textContent === 'the window' && q('.fb-lines'), 'I was right: the back laid out again, counted as correct');
 ev("direction = 'en-it'");
-
-// Gira: no verdict, the answer and the rest as always
-ev("showSetup(); applySubject('nouns'); clearHand(); selectedNouns = new Set(['finestra']); updateReadout(); setAnswerMode('turn');");
-d.getElementById('start-btn').click();
-d.getElementById('gira-turn').click();
-ok(q('.feedback.gira .fb-head .gira-answer.fb-answer')?.textContent === 'la finestra' && q('.feedback.gira .fb-status')?.textContent === '' && q('.feedback.gira .origin.journey'),
-   'Gira: the answer in the head, an empty margin, the journey');
-ev("setAnswerMode('type')");
 
 // the marking itself
 const marks = (r, t) => ev(`letterMarksHTML(${JSON.stringify(r)}, ${JSON.stringify(t)})`);
