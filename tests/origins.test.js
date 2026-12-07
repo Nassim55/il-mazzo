@@ -50,6 +50,16 @@ ok(get('n', 'quadro')?.word === 'quadrus', 'il quadro began as Latin quadrus');
 ok(get('n', 'cestino')?.marks[0] === 'greek' && get('n', 'cestino')?.word === 'kistē', 'il cestino: the word under the first mark, Greek kistē (not Latin cista)');
 ok(!get('n', 'giardino')?.word, 'il giardino: no Frankish word on record, so none shown');
 
+// the verbs, adjectives and small words too (Dec 2026): the word each began as, named in its note
+const others = JSON.parse(ev(`JSON.stringify(['v', 'a', 'd'].flatMap(kind => [...ORIGINS[kind]].filter(([, o]) => o.word).map(([key, o]) => {
+  const item = ORIGIN_SECTIONS[kind].map(s => SUBJECTS[s].items.find(n => String(n.noun) === key)).find(Boolean);
+  return { kind, key, word: o.word, note: (item && item.note) || '' };
+})))`));
+const byKind = k => others.filter(o => o.kind === k).length;
+ok(byKind('v') > 150 && byKind('a') > 200 && byKind('d') > 150, `verbs, adjectives and small words show theirs too (${byKind('v')}, ${byKind('a')}, ${byKind('d')})`);
+ok(others.every(o => o.word.split(' + ').every(p => o.note.includes(`<em>${p}</em>`))), 'each named in its note');
+ok(get('v', 'lavorare')?.word === 'laborare' && get('a', 'grande')?.word === 'grandis' && get('d', 'sempre')?.word === 'semper', 'lavorare ← laborare, grande ← grandis, sempre ← semper');
+
 // ---- on the card ----
 ev("selectedNouns = new Set(['finestra']); updateReadout();");
 d.getElementById('start-btn').click();
@@ -87,6 +97,7 @@ ev(`showSetup(); applySubject('presente'); clearHand(); selectedNouns = new Set(
 d.getElementById('start-btn').click();
 d.getElementById('skip-btn').click();
 ok(origin()?.querySelector('.origin-seal'), `Presente: ${verb} shows its marks`);
+ok(!get('v', verb)?.word || origin().querySelector('.origin-word')?.textContent === get('v', verb).word, `and the word it began as (${get('v', verb)?.word || 'none'})`);
 const adj = firstWith('adjectives', 'a');
 ev(`showSetup(); applySubject('adjectives'); clearHand(); selectedNouns = new Set([${JSON.stringify(adj)}]); updateReadout();`);
 d.getElementById('start-btn').click();
