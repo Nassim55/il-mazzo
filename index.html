@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-soGmWSjxV1kgT1oMdT1lkcLVDVsmDywuSP0D73EPzmA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dp9Y2xM/ao//Qo/T+SAFb96tk6hdTRi7tpzu0ncUiss=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3651,6 +3651,9 @@
   .lock-pop .lp-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--terracotta); }
   .lock-pop .lp-ico { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
   .lock-pop .lp-sub { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+  .lock-pop .lp-row { display: flex; flex-direction: column; gap: 5px; }
+  .lock-pop .lp-row + .lp-row { margin-top: 4px; }
+  .lock-pop .lp-more { margin: 0; font: 11.5px 'JetBrains Mono', monospace; color: var(--ink-soft); }
   .lock-pop .lp-topic { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
   .lock-pop .lp-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; }
   .lock-pop .lp-n { font: 11.5px 'JetBrains Mono', monospace; color: var(--ink-soft); white-space: nowrap; }
@@ -18595,39 +18598,43 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // DqSE8gPacLHvn32nrzyhqJ): Italian → English can be chosen only when every word in play goes that way (openKeys: a
   // topic of its at 80%). Till then the button is locked — a padlock, and a bar filling as the topic furthest from 80%
   // nears it; a tap nudges it and the dock's line says how far. No more rounds half one way, half the other.
-  // lockWeakest: for each shut word the nearest of its topics (the hand's own first), then the furthest of those.
-  function lockWeakest(s, shut, prefer) {
+  // lockHolding: for each shut word the nearest of its topics (the hand's own first); each of those once, furthest from
+  // 80% first (Dec 2026, Nassim: the pop-out names every topic holding it, not just the weakest).
+  function lockHolding(s, shut, prefer) {
     const cfg = SUBJECTS[s], themes = cfg.themes || [], parents = new Set(themes.map(t => t.sub).filter(Boolean));
     const srs = loadSrs(s, 'en-it'), st = readStats(s, 'en-it'), known = new Set(), score = new Map();
     for (const n of cfg.items) if (knowState(srs[n.noun], st[n.noun]).known) known.add(n.noun);
     const of = t => {
-      if (!score.has(t.key)) { const k = t.nouns.filter(x => known.has(x)).length, need = unlockNeed(t.nouns.length); score.set(t.key, { label: t.label, known: k, n: t.nouns.length, need, fill: need ? Math.min(1, k / need) : 1 }); }
+      if (!score.has(t.key)) { const k = t.nouns.filter(x => known.has(x)).length, need = unlockNeed(t.nouns.length); score.set(t.key, { id: `${s}:${t.key}`, label: t.label, known: k, n: t.nouns.length, need, fill: need ? Math.min(1, k / need) : 1 }); }
       return score.get(t.key);
     };
-    const usable = themes.filter(t => !parents.has(t.key) && t.nouns && t.nouns.length);
-    let weak = null;
+    const usable = themes.filter(t => !parents.has(t.key) && t.nouns && t.nouns.length), held = new Map();
     for (const w of shut) {
       const mine = usable.filter(t => t.nouns.includes(w)), pref = mine.filter(t => prefer.has(t.key));
-      const best = (pref.length ? pref : mine).map(of).sort((a, b) => b.fill - a.fill)[0] || { label: cfg.title, known: 0, n: 1, need: 1, fill: 0 };
-      if (!weak || best.fill < weak.fill) weak = best;
+      const best = (pref.length ? pref : mine).map(of).sort((a, b) => b.fill - a.fill)[0] || { id: `${s}:`, label: cfg.title, known: 0, n: 1, need: 1, fill: 0 };
+      held.set(best.id, best);
     }
-    return weak;
+    return [...held.values()];
   }
-  const LOCK_OPEN = { locked: false, weak: null, fill: 1 };
-  function handLock() {   // { locked, weak: the topic holding it furthest from 80% (null for an empty hand), fill: 0–1 }
+  const lockOf = held => {   // { locked, weak: the furthest from 80%, held: every topic holding it, furthest first, fill }
+    if (!held.length) return LOCK_OPEN;
+    held.sort((a, b) => a.fill - b.fill);
+    return { locked: true, weak: held[0], held, fill: held[0].fill };
+  };
+  const LOCK_OPEN = { locked: false, weak: null, held: [], fill: 1 };
+  function handLock() {   // lockOf the hand's shut words (an empty hand: locked, weak null)
     if (window.MAZZO_IT_EN_OPEN) return LOCK_OPEN;   // the test harness: every topic open
     const parts = handSections();
-    if (!parts.length) return { locked: true, weak: null, fill: 0 };   // nothing in the hand: nothing at 80% yet
-    let weak = null;
+    if (!parts.length) return { locked: true, weak: null, held: [], fill: 0 };   // nothing in the hand: nothing at 80% yet
+    const held = [];
     for (const s of parts) if (bothWays(s)) inSection(s, () => {
       const keys = openKeys(s), play = playableKeys(), shut = nounData.filter(n => play.has(n.noun) && !keys.has(n.noun)).map(n => n.noun);
       if (!shut.length) return;
       const hand = new Set(syncDeckTopics());
       (THEMES || []).forEach(t => { if (t.sub && hand.has(t.sub)) hand.add(t.key); });   // a topic with rows inside: its rows
-      const w = lockWeakest(s, shut, hand);
-      if (!weak || w.fill < weak.fill) weak = w;
+      held.push(...lockHolding(s, shut, hand));
     });
-    return weak ? { locked: true, weak, fill: weak.fill } : LOCK_OPEN;
+    return lockOf(held);
   }
   function roundLock() {   // the round's own cards (the round menu's switch): locked if any of them isn't open
     if (window.MAZZO_IT_EN_OPEN) return LOCK_OPEN;
@@ -18639,18 +18646,16 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       const x = shut.get(s);
       if (!x.keys.has(c.noun)) x.words.add(c.noun);
     }
-    let weak = null;
-    for (const [s, x] of shut) if (x.words.size) {
-      const w = lockWeakest(s, [...x.words], s === subject && !reviewMode ? new Set(syncDeckTopics()) : new Set());
-      if (!weak || w.fill < weak.fill) weak = w;
-    }
-    return weak ? { locked: true, weak, fill: weak.fill } : LOCK_OPEN;
+    const held = [];
+    for (const [s, x] of shut) if (x.words.size) held.push(...lockHolding(s, [...x.words], s === subject && !reviewMode ? new Set(syncDeckTopics()) : new Set()));
+    return lockOf(held);
   }
   function lockWhy(L) {   // a locked button's why, in words (its aria-label; under the option in a phone's list)
     const w = L.weak;
     if (!w) return 'Opens when every topic in your hand is at 80%';
     const more = Math.max(1, w.need - w.known);
-    return `Opens at 80% · ${w.label}: ${more} more word${more === 1 ? '' : 's'}`;
+    const others = (L.held || []).length - 1;
+    return `Opens at 80% · ${w.label}: ${more} more word${more === 1 ? '' : 's'}` + (others > 0 ? ` · ${others} more topic${others === 1 ? '' : 's'} under 80%` : '');
   }
 
   const LOCK_INNER = label => '<svg class="lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path class="lock-shackle" d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
@@ -18687,13 +18692,18 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // few seconds (and nudges the button); a mouse over the button shows it while there; a click elsewhere, Escape, a
   // scroll or a new view hides it. In a phone's direction list the why is under the option itself (data-why).
   let handLockWas = null, lockPopTimer = 0, lockPopFor = null;
+  const LOCK_POP_MAX = 6;   // topics listed; the rest as a count
   function lockPopHTML(L) {
     const w = L && L.weak, head = '<div class="lp-head"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Italian → English opens at 80%</div>';
     if (!w) return `${head}<p class="lp-sub">Every topic in your hand needs to be 80% known English → Italian first.</p>`;
-    const more = Math.max(1, w.need - w.known), pct = Math.round(w.known / w.n * 100);
-    return `${head}<p class="lp-sub">Every topic in your hand needs 80% known English → Italian first.</p>`
-      + `<div class="lp-topic"><span class="lp-name">${escapeHTML(w.label)}</span><span class="lp-n">${pct}% · ${more} more word${more === 1 ? '' : 's'}</span></div>`
-      + `<div class="lp-bar" aria-hidden="true"><i style="width: ${Math.min(100, pct)}%"></i><b></b></div>`;
+    const held = L.held && L.held.length ? L.held : [w], rest = held.length - LOCK_POP_MAX;
+    const rows = held.slice(0, rest > 1 ? LOCK_POP_MAX : held.length).map(t => {
+      const more = Math.max(1, t.need - t.known), pct = Math.round(t.known / t.n * 100);
+      return `<div class="lp-row"><div class="lp-topic"><span class="lp-name">${escapeHTML(t.label)}</span><span class="lp-n">${pct}% · ${more} more word${more === 1 ? '' : 's'}</span></div>`
+        + `<div class="lp-bar" aria-hidden="true"><i style="width: ${Math.min(100, pct)}%"></i><b></b></div></div>`;
+    }).join('');
+    return `${head}<p class="lp-sub">Every topic in your hand needs 80% known English → Italian first.</p>${rows}`
+      + (rest > 1 ? `<p class="lp-more">+ ${rest} more topics under 80%</p>` : '');
   }
   function showLockPop(btn, how) {
     const L = btn && btn._lock;
@@ -22438,7 +22448,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T15:48Z';
+  const BUILD = '2026-12-07T15:56Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

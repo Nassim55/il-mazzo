@@ -124,6 +124,25 @@ ok(d.getElementById('table').innerHTML.replace(/ class="[^"]*"| style="[^"]*"/g,
 d.body.click();
 ok(pop.hidden, 'a click elsewhere hides it');
 
+// ---- every topic holding it, furthest from 80% first (Dec 2026, Nassim: not just the weakest) ----
+{
+  const other = ev(`NOUN_THEMES.find(t => !t.sub && !NOUN_THEMES.some(p => p.sub === t.key) && t.nouns.every(k => !${JSON.stringify([...tempo, ...personeAll])}.includes(k)))`);
+  ev(`selectedNouns = new Set(${JSON.stringify([...tempo, ...persone, ...other.nouns])}); deckTopics = null; updateReadout();`);
+  itBtn().click();
+  const names = [...pop.querySelectorAll('.lp-row .lp-name')].map(e => e.textContent);
+  ok(names.length === 2 && names[0] === other.label && names[1] === 'Persone' && /3 more words/.test(pop.querySelectorAll('.lp-row')[1].textContent),
+     `the pop-out lists both topics under 80%, the furthest first: ${names.join(', ')}`);
+  ok(/: \d+ more words · 1 more topic under 80%/.test(itBtn().getAttribute('aria-label')), `its label counts the other: “${itBtn().getAttribute('aria-label')}”`);
+  d.body.click();
+  ev('selectedNouns = new Set(nounData.map(n => n.noun)); deckTopics = null; updateReadout();');
+  const held = ev('handLock().held.length');
+  itBtn().click();
+  ok(held > 7 && pop.querySelectorAll('.lp-row').length === 6 && pop.querySelector('.lp-more').textContent === `+ ${held - 6} more topics under 80%`,
+     `a big hand: six listed, the rest counted (${held} in all)`);
+  d.body.click();
+  ev(`selectedNouns = new Set(${JSON.stringify([...tempo, ...persone])}); deckTopics = null; updateReadout();`);
+}
+
 // ---- Tempo alone: open ----
 ev(`selectedNouns = new Set(${JSON.stringify(tempo)}); deckTopics = null; updateReadout();`);
 ok(!itBtn().classList.contains('locked') && !itBtn().hasAttribute('aria-disabled') && itBtn().classList.contains('just-opened'), 'Persone out: IT → EN opens, the bar filling green as it does');
