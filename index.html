@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FQDLj7gid+jCp4gDmwysCY2PTaXliRkq0T82tosmF5Y=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZLdxCLFj2Yvm0LrZMIR1jGWuRlsS/lrKFHLpKdbuDqo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18500,6 +18500,52 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     syncChipsToDeck();
     updateReadout();
   }
+  // Your hand, kept on this device (Dec 2026, Nassim: it emptied on every reload): each section's words and the topics
+  // you added, the fan's order and Al contrario's taps. saveHand() runs from updateReadout, which every change to the
+  // hand goes through — mapPractise's and Racconti's one-round picks included, so their put-back is saved too — never
+  // while another section is swapped in (inSection) or in a mixed round, whose cards set the section card by card.
+  // loadHand() runs once at start-up and after a restore. Per device, not synced; in backups.
+  const HAND_KEY = 'mazzo-hand-v1';
+  let handWritten = null;   // the last thing written, so an unchanged hand isn't written again
+  function handSnapshot() {
+    const sections = {};
+    for (const s of Object.keys(SUBJECTS)) {
+      const st = subjectState[s], sel = s === subject ? selectedNouns : st && st.selected;
+      if (!sel || !sel.size) continue;
+      const top = s === subject ? deckTopics : st.topics;
+      sections[s] = { w: [...sel], t: Array.isArray(top) ? top : null };
+    }
+    const mp = Object.fromEntries(Object.entries(mpFacet).filter(([, v]) => v.size).map(([k, v]) => [k, [...v]]));
+    return Object.keys(sections).length ? { sections, seq: handSeq, mp } : null;
+  }
+  function saveHand() {
+    if (otherSection || reviewMode || !subject) return;
+    const snap = handSnapshot(), raw = snap ? JSON.stringify(snap) : null;
+    if (raw === handWritten) return;
+    handWritten = raw;
+    try { if (raw) localStorage.setItem(HAND_KEY, raw); else localStorage.removeItem(HAND_KEY); } catch (e) { /* storage unavailable */ }
+  }
+  function loadHand() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(HAND_KEY) || 'null'); } catch (e) { /* unreadable: the hand starts empty */ }
+    if (!v || typeof v !== 'object' || !v.sections || typeof v.sections !== 'object') { handWritten = null; return; }   // none saved (a backup without one): what's in hand is written at the next change
+    for (const [s, st] of Object.entries(subjectState)) {
+      const x = v.sections[s], cfg = SUBJECTS[s];
+      const own = cfg && x && Array.isArray(x.w) ? new Map(cfg.items.map(n => [String(n.noun), n.noun])) : new Map();   // words still in the deck
+      st.selected = new Set((x && Array.isArray(x.w) ? x.w : []).filter(k => own.has(String(k))).map(k => own.get(String(k))));
+      const themes = new Set((cfg && cfg.themes || []).map(th => th.key));
+      st.topics = x && Array.isArray(x.t) ? x.t.filter(k => themes.has(k)) : null;
+      st.hidden = [];
+    }
+    handSeq = (Array.isArray(v.seq) ? v.seq : []).filter(at => {
+      const i = typeof at === 'string' ? at.indexOf(':') : -1, s = i > 0 ? at.slice(0, i) : '';
+      return !!SUBJECTS[s] && (SUBJECTS[s].themes || []).some(th => th.key === at.slice(i + 1));
+    });
+    Object.entries(mpFacet).forEach(([k, set]) => { set.clear(); (v.mp && Array.isArray(v.mp[k]) ? v.mp[k] : []).forEach(x => set.add(String(x))); });
+    if (subject) { selectedNouns = subjectState[subject].selected; deckTopics = subjectState[subject].topics; }
+    if (mpAnyChosen()) inSection('mipiace', () => mpFacetFollow(null));   // taps that no longer match its words let go
+    handWritten = JSON.stringify(v);
+  }
   // The fan fits its room (Nov 2026): if the usual overlap would spill the cards past the fan's edge or under
   // + Add, they share the room evenly instead — on any screen, with any number of cards. The first card's tilt
   // sits in the fan's left padding; the last one's in + Add's margin.
@@ -20110,6 +20156,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   }
 
   function updateReadout() {
+    saveHand();   // kept on this device (Dec 2026)
     renderHand();
     updateThemeChips();
     scheduleMapRefresh();   // the map shows what's in the deck
@@ -21356,7 +21403,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   const BACKUP_APP = 'il-mazzo';
 
   function storageKeys() {
-    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY]);
+    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_KEY]);
     for (const s of Object.values(SUBJECTS)) {
       if (!s.statsKeys) continue;   // Presente: its parts' stores
       Object.values(s.statsKeys).forEach(k => { keys.add(k); keys.add(`${k}:srs`); if (s.map) keys.add(`${k}:hist`); });
@@ -21995,6 +22042,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     syncMarkReset([...syncedKeys().keys()]);
     let saved = null;
     try { saved = localStorage.getItem(SUBJECT_KEY); } catch (e) { /* ignore */ }
+    raccontiRebuild();
+    loadHand();   // the backup's hand, if it has one
     applySubject(SUBJECTS[saved] ? saved : subject);
     showSetup();
     return true;
@@ -22125,7 +22174,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T12:51Z';
+  const BUILD = '2026-12-07T12:57Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -24036,6 +24085,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   } catch (e) { /* storage unavailable */ }
   applySubject(initialSubject);
   raccontiRebuild();   // the stories' deck, from the marks saved on this device
+  loadHand();   // your hand as you left it (Dec 2026)
   showSetup();
   syncStart();
 </script>
