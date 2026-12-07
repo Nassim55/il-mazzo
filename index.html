@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4Bbjhe/wTN11GxzXnkTkZqnImV8qtGaBQnubTdWMnYk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LUcLLeINUQaernUKxHnJtTsZ2XROmixlWNPoucuC5lg=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1798,6 +1798,7 @@
   .passive-controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 22px 0 18px; }
   .passive-ctl { min-width: 56px; height: 56px; padding: 0 16px; background: transparent; border: 1px solid rgba(28, 22, 17, 0.25); border-radius: 28px; font-size: 18px; color: var(--ink); cursor: pointer; }
   .passive-ctl:hover { border-color: var(--ink); }
+  .passive-ctl:disabled { opacity: 0.6; cursor: default; }
   .passive-play { min-width: 150px; background: var(--ink); color: var(--cream); border-color: var(--ink); font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
   .passive-settings { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 24px; }
   .passive-reps-set { display: flex; align-items: center; gap: 10px; }
@@ -20193,7 +20194,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     if (footObserver) { footObserver.disconnect(); footWatched = null; }
     delete container.dataset.round;
     hideConjPop();
-    if (passive) { passiveStopTimers(); passive = null; passiveWake(false); }
+    if (passive) { passiveStopTimers(); spassoStop(); passive = null; passiveWake(false); }
     raccontoStopSpeaking();
     raccontoDetach();
     stopListening();
@@ -21459,8 +21460,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // Each card is read aloud, the Italian and then the English, five times over (the
   // number is a setting), then the next card; at the end of the deck it goes round
   // again, reshuffled, for as long as it's left on. Nothing to type or say, and nothing
-  // is counted. Phones stop the browser's voice when the screen locks, so this keeps
-  // the screen awake, with a pocket lock that ignores taps until you hold to unlock.
+  // is counted. Phones stop the browser's voice when the screen locks, so with the phone's
+  // voice this keeps the screen awake, with a pocket lock that ignores taps until you hold
+  // to unlock; signed in, it plays recordings instead (see *A spasso, recorded*, below).
   const PASSIVE_KEY = 'mazzo-passive-v1';   // { reps, slow } — this device only
   const passivePrefs = { reps: 5, slow: false };
   try { Object.assign(passivePrefs, JSON.parse(localStorage.getItem(PASSIVE_KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -21502,11 +21504,309 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     return inPlayOrder(takeCards(shuffleDeck(pool), cap));
   }
 
+  // ===== A spasso, recorded (Dec 2026) =====
+  // Phones stop the browser's voice when the screen locks, but play real audio on. So when
+  // you're signed in and the sync server can make recordings (Google Cloud Text-to-Speech),
+  // each line is fetched once as MP3 — kept on this device too (Cache Storage) — and the round
+  // is joined into one continuous track, pauses and all: a locked iPhone won't start a new
+  // track, so there's never a next one to start. The track holds whole rounds (reshuffled)
+  // until SPASSO.min seconds, never more than SPASSO.max, then loops. The lock screen shows the
+  // card, with play, pause, previous and next (Media Session). Without recordings — signed
+  // out, no key on the server, offline with lines never fetched — the phone's own voice, as
+  // before; the tap primes it, so it can take over without another.
+  const SPEECH_CACHE = 'mazzo-speech-v1';   // the lines, filed by language, speed and words (bump to fetch them afresh, say after a voice change)
+  const SPASSO = { min: 45 * 60, max: 60 * 60, atOnce: 6, look: 8, enRate: 0.95 };
+  const speechMem = new Map();   // this page's copies of the lines
+  let speechOff = false;   // the server has no recordings (or refused): this page uses the phone's voice
+  let speechBusy = 0, spassoAudio = null, spassoPrimeURL = null;
+  const speechQueue = [];
+  function speechReady() {
+    return !speechOff && !!syncMeta().session && typeof window.fetch === 'function' && typeof window.Blob === 'function'
+      && !!(window.URL && URL.createObjectURL) && typeof window.HTMLMediaElement === 'function';
+  }
+  const speechSlot = () => new Promise(r => { if (speechBusy < SPASSO.atOnce) { speechBusy++; r(); } else speechQueue.push(r); });
+  const speechFree = () => { const next = speechQueue.shift(); if (next) next(); else speechBusy--; };
+  // One line as MP3 bytes: this page's copy, the device's, or the server's (asked twice if
+  // it stumbles); null for a line the server won't say (the track goes on without it)
+  async function speechClip(lang, text, rate) {
+    const key = `${lang}|${rate}|${text}`;
+    if (speechMem.has(key)) return speechMem.get(key);
+    const url = `${SYNC_URL}/v1/speech/${lang}/${rate}/${encodeURIComponent(text)}`;   // the cache's own address for the line
+    let store = null;
+    try { store = window.caches ? await window.caches.open(SPEECH_CACHE) : null; } catch (e) { store = null; }
+    if (store) {
+      try {
+        const hit = await store.match(url);
+        if (hit) { const b = new Uint8Array(await hit.arrayBuffer()); if (mp3Frames(b).frames.length) { speechMem.set(key, b); return b; } }
+      } catch (e) { /* not kept */ }
+    }
+    if (speechOff) throw new Error('no-speech');
+    let res = null;
+    for (let tries = 0; tries < 2 && (!res || res.status >= 500); tries++) {
+      await speechSlot();
+      try {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+        try {
+          res = await window.fetch(`${SYNC_URL}/v1/speech`, {
+            method: 'POST', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined,
+            headers: { Authorization: `Bearer ${syncMeta().session}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ lang, text, rate })
+          });
+        } finally { if (timer) clearTimeout(timer); }
+      } catch (e) { if (tries) throw e; res = null; }
+      finally { speechFree(); }
+    }
+    if ([401, 403, 404, 503].includes(res.status)) { speechOff = true; throw new Error('no-speech'); }
+    if (res.status === 400) return null;
+    if (!res.ok) throw new Error(`speech ${res.status}`);
+    const b = new Uint8Array(await res.arrayBuffer());
+    if (!mp3Frames(b).frames.length) throw new Error('speech: not MP3');
+    speechMem.set(key, b);
+    if (store) { try { await store.put(url, new Response(b, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) { /* storage full: this page keeps it */ } }
+    return b;
+  }
+
+  // MP3, frame by frame (MPEG audio Layer III): enough to join lines into one track, time
+  // them, and make silence to match. A tag in front (ID3) and an encoder's info frame
+  // (Xing / Info / VBRI — it would tell a player the whole track is one line long) are left out.
+  const MP3_KBPS = { 1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], 2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160] };
+  const MP3_HZ = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  function mp3Header(b, i) {
+    if (i + 4 > b.length || b[i] !== 0xFF || (b[i + 1] & 0xE0) !== 0xE0) return null;
+    const ver = (b[i + 1] >> 3) & 3, layer = (b[i + 1] >> 1) & 3, kbi = b[i + 2] >> 4, hzi = (b[i + 2] >> 2) & 3;
+    if (ver === 1 || layer !== 1 || kbi === 0 || kbi === 15 || hzi === 3) return null;
+    const mpeg1 = ver === 3, kbps = MP3_KBPS[mpeg1 ? 1 : 2][kbi], hz = MP3_HZ[ver][hzi], mono = (b[i + 3] >> 6) === 3;
+    return { len: Math.floor((mpeg1 ? 144000 : 72000) * kbps / hz) + ((b[i + 2] >> 1) & 1), samples: mpeg1 ? 1152 : 576, hz,
+             side: mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17), crc: !(b[i + 1] & 1) };
+  }
+  function mp3Frames(b) {
+    let i = 0, seen = 0, hz = 0, samples = 0;
+    if (b.length > 10 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) i = 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127)) + (b[5] & 0x10 ? 10 : 0);   // ID3v2
+    const frames = [], tag = (at, n) => String.fromCharCode(...b.subarray(at, at + n));
+    while (i < b.length) {
+      const h = mp3Header(b, i);
+      if (!h || i + h.len > b.length) { if (frames.length) break; i++; continue; }   // junk before the first frame skipped; anything after the last (an ID3v1 tag) dropped
+      const info = seen++ === 0 && (['Xing', 'Info'].includes(tag(i + 4 + (h.crc ? 2 : 0) + h.side, 4)) || tag(i + 36, 4) === 'VBRI');
+      if (!info) { frames.push({ at: i, len: h.len }); samples += h.samples; hz = hz || h.hz; }
+      i += h.len;
+    }
+    return { frames, hz, secs: hz ? samples / hz : 0, head: frames.length ? b.slice(frames[0].at, frames[0].at + 4) : null };
+  }
+  // A line ready for the track: its frames in one piece, and how long they play
+  function mp3Line(b) {
+    if (!b) return null;
+    const m = mp3Frames(b), f = m.frames;
+    if (!f.length) return null;
+    const last = f[f.length - 1];
+    return { bytes: b.subarray(f[0].at, last.at + last.len), secs: m.secs, head: m.head };
+  }
+  // Silence as frames like the line's (no data: a decoder plays zeros), to the nearest frame
+  function mp3Silence(head, secs) {
+    const b = Uint8Array.from(head);
+    b[1] |= 1;   // no checksum
+    b[2] &= ~2;   // no padding
+    const h = mp3Header(b, 0), n = Math.max(0, Math.round(secs * h.hz / h.samples)), out = new Uint8Array(h.len * n);
+    for (let k = 0; k < n; k++) out.set(b, k * h.len);
+    return { bytes: out, secs: n * h.samples / h.hz };
+  }
+  const MP3_QUIET_HEAD = Uint8Array.of(0xFF, 0xF3, 0x44, 0xC4);   // MPEG-2 Layer III, 32 kbps, 24 kHz, mono
+
+  // The audio element (one, kept): the track, and the lock screen's controls through it
+  function spassoEl() {
+    if (spassoAudio) return spassoAudio;
+    const a = spassoAudio = document.createElement('audio');
+    a.preload = 'auto';
+    a.setAttribute('playsinline', '');
+    const mine = () => passive && passive.mode === 'rec' && passive.track && a.src === passive.track.url ? passive : null;
+    a.addEventListener('timeupdate', () => {
+      const p = mine();
+      if (!p) return;
+      const t = a.currentTime;
+      if (t + 1 < p.lastT) p.loops++;   // round to the start again
+      p.lastT = t;
+      spassoAt(t);
+    });
+    a.addEventListener('play', () => { const p = mine(); if (p && !p.playing) { p.playing = true; passiveShow(); } });
+    a.addEventListener('pause', () => { const p = mine(); if (p && p.playing && !p.swapping) { p.playing = false; passiveShow(); } });
+    a.addEventListener('error', () => { const p = mine(); if (p) { p.playing = false; passiveShow('The recording stopped — tap ▶ to carry on.'); } });
+    return a;
+  }
+  function spassoPlay() {
+    const p = passive, a = spassoEl(), src = a.src;
+    let r;
+    try { r = a.play(); } catch (e) { r = null; }
+    if (r && r.catch) r.catch(e => {
+      if (passive !== p || p.mode !== 'rec' || !p.track || src !== p.track.url || a.src !== src || (e && e.name === 'AbortError')) return;   // the prime's silence, or a track since replaced
+      p.playing = false;
+      passiveShow('Tap ▶ to start.');   // the browser wants a tap first
+    });
+  }
+  // From the tap itself: the audio element plays (a moment of silence), so it may play the
+  // track later; and the phone's voice says nothing, so it may take over without a tap
+  function spassoPrime() {
+    const a = spassoEl();
+    a.loop = false;
+    try {
+      if (!spassoPrimeURL) spassoPrimeURL = URL.createObjectURL(new Blob([mp3Silence(MP3_QUIET_HEAD, 0.1).bytes], { type: 'audio/mpeg' }));
+      a.src = spassoPrimeURL;
+    } catch (e) { /* no blob */ }
+    spassoPlay();
+    if (chosenVoice()) {
+      try { const u = new window.SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) { /* no speech */ }
+    }
+  }
+  // Lock screen: what's playing, and its buttons
+  function spassoMedia(on) {
+    const ms = navigator.mediaSession;
+    if (!ms) return;
+    const set = (action, fn) => { try { ms.setActionHandler(action, fn); } catch (e) { /* not this one */ } };
+    set('play', on ? () => passiveResume() : null);
+    set('pause', on ? () => passivePause() : null);
+    set('previoustrack', on ? () => passiveSkip(-1) : null);
+    set('nexttrack', on ? () => passiveSkip(1) : null);
+    set('seekbackward', null);
+    set('seekforward', null);
+    if (!on) { try { ms.metadata = null; } catch (e) { /* ignore */ } }
+  }
+  function spassoMeta(card) {
+    const ms = navigator.mediaSession;
+    if (!ms || typeof window.MediaMetadata !== 'function' || !passive || passive.metaOf === card) return;
+    passive.metaOf = card;
+    try {
+      ms.metadata = new window.MediaMetadata({ title: sayText(card), artist: card.english, album: 'A spasso · Il Mazzo',
+        artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+    } catch (e) { /* no lock-screen card */ }
+  }
+
+  // The track, from the card on screen: each card's lines and pauses as A spasso says them,
+  // round after round (each reshuffled) until SPASSO.min, never past SPASSO.max
+  async function spassoTrack(p, token) {
+    const live = () => passive === p && p.build === token;
+    const reps = passivePrefs.reps, itRate = passivePrefs.slow ? 0.7 : audioPrefs.rate;
+    const plan = [], pass0 = p.pass;
+    let deck = p.cards, pass = pass0;
+    const addPass = from => { deck.slice(from).forEach((card, k) => plan.push({ card, deck, i: from + k, pass })); };
+    addPass(p.index);
+    const lines = new Map(), clips = new Map(), first = p.cards[p.index];
+    const linesOf = card => {
+      if (!lines.has(card)) { if (card.subject) setCardContext(card.subject); lines.set(card, { it: sayText(card), en: spokenEnglish(card.english) }); }
+      return lines.get(card);
+    };
+    const clip = (lang, text, rate) => {
+      if (!text) return Promise.resolve(null);
+      const k = `${lang}|${rate}|${text}`;
+      if (!clips.has(k)) { const got = speechClip(lang, text, rate).then(mp3Line); got.catch(() => {}); clips.set(k, got); }
+      return clips.get(k);
+    };
+    const want = e => { const l = linesOf(e.card); return [clip('it', l.it, itRate), clip('en', l.en, SPASSO.enRate)]; };
+    const parts = [], marks = [], heard = new Set();
+    let t = 0, gaps = null, passStart = 0;
+    try {
+      for (let j = 0; ; j++) {
+        if (j >= plan.length) {   // the end of a round: another, reshuffled, until there's enough
+          if (t >= SPASSO.min || t === passStart || pass - pass0 > 200) break;
+          passStart = t; pass += 1; deck = inPlayOrder(shuffleDeck(deck)); addPass(0);
+        }
+        for (let k = j + 1; k < Math.min(plan.length, j + 1 + SPASSO.look); k++) want(plan[k]);   // the next few on their way
+        const e = plan[j], [it, en] = await Promise.all(want(e));
+        if (!live()) return null;
+        heard.add(e.card);
+        if (it) {
+          if (!gaps) gaps = { itEn: mp3Silence(it.head, PASSIVE_GAPS.itEn / 1000), again: mp3Silence(it.head, PASSIVE_GAPS.again / 1000), next: mp3Silence(it.head, PASSIVE_GAPS.next / 1000) };
+          for (let r = 0; r < reps; r++) {
+            const at = { card: e.card, deck: e.deck, i: e.i, pass: e.pass, rep: r };
+            marks.push({ ...at, t, phase: 'it' }); parts.push(it.bytes); t += it.secs;
+            if (en) { parts.push(gaps.itEn.bytes); t += gaps.itEn.secs; marks.push({ ...at, t, phase: 'en' }); parts.push(en.bytes); t += en.secs; }
+            const g = r < reps - 1 ? gaps.again : gaps.next;
+            parts.push(g.bytes); t += g.secs;
+          }
+        }
+        p.prepMsg = `Preparing the audio · ${Math.min(99, Math.floor(100 * Math.max(t / SPASSO.min, heard.size / p.cards.length)))}%`;
+        if (p.preparing) passiveShow();
+        if (t >= SPASSO.max) break;
+      }
+    } finally { if (first && first.subject) setCardContext(first.subject); }
+    if (!marks.length) return null;
+    return { url: URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' })), marks, secs: t, passes: pass - pass0 + 1 };
+  }
+  // Make the track (again, after a change of repeats or speed) and play it from its start
+  async function spassoBuild() {
+    const p = passive, token = ++p.build;
+    p.preparing = true;
+    p.prepMsg = 'Preparing the audio…';
+    passiveShow();
+    let track = null;
+    try { track = await spassoTrack(p, token); } catch (e) { track = null; }
+    if (passive !== p || p.build !== token) { if (track) URL.revokeObjectURL(track.url); return; }
+    p.preparing = false;
+    if (!track) { spassoFallback(); return; }
+    const a = spassoEl(), old = p.track, playing = p.playing;
+    p.swapping = true;
+    p.track = track; p.loops = 0; p.lastT = 0; p.metaOf = null;
+    a.loop = true;
+    a.src = track.url;
+    try { a.currentTime = 0; } catch (e) { /* not yet */ }
+    if (old) URL.revokeObjectURL(old.url);
+    p.playing = playing;
+    p.swapping = false;
+    spassoMedia(true);
+    spassoAt(0, true);
+    if (playing) spassoPlay();
+    passiveWake(false);   // a recording plays on with the screen off
+  }
+  // No recordings: the phone's own voice, from the same card
+  function spassoFallback() {
+    const p = passive;
+    spassoMedia(false);
+    if (spassoAudio) { try { spassoAudio.pause(); spassoAudio.removeAttribute('src'); } catch (e) { /* ignore */ } }
+    if (p.track) URL.revokeObjectURL(p.track.url);
+    p.mode = 'voice'; p.track = null; p.phase = 'it'; p.rep = 0;
+    if (!chosenVoice()) { p.playing = false; passiveShow('There’s no Italian voice on this device yet — see the note on voices below.'); return; }
+    passiveWake(true);
+    if (p.playing) passiveStep(); else passiveShow();
+  }
+  function spassoStop() {
+    const p = passive;
+    if (!p) return;
+    p.build++;
+    spassoMedia(false);
+    if (spassoAudio) { try { spassoAudio.pause(); spassoAudio.removeAttribute('src'); spassoAudio.load(); } catch (e) { /* ignore */ } }
+    if (p.track) { URL.revokeObjectURL(p.track.url); p.track = null; }
+  }
+  // Where the track is: the card, the repeat and the line on screen and on the lock screen
+  function spassoAt(t, force) {
+    const p = passive;
+    if (!p || !p.track) return;
+    const m = p.track.marks;
+    let lo = 0, hi = m.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (m[mid].t <= t + 1e-6) lo = mid; else hi = mid - 1; }
+    const x = m[lo], pass = x.pass + p.loops * p.track.passes;
+    const changed = force || p.cards !== x.deck || p.index !== x.i || p.rep !== x.rep || p.phase !== x.phase || p.pass !== pass;
+    p.at = lo;
+    p.cards = x.deck; p.index = x.i; p.rep = x.rep; p.phase = x.phase; p.pass = pass;
+    if (x.card.subject) setCardContext(x.card.subject);
+    if (changed) passiveShow();
+    spassoMeta(x.card);
+  }
+  // ⏮ / ⏭: the start of the card before or after (round to the other end of the track)
+  function spassoSkip(step) {
+    const p = passive, m = p.track.marks, start = k => m[k].rep === 0 && m[k].phase === 'it';
+    let k = p.at || 0;
+    while (k > 0 && !start(k)) k--;
+    if (step > 0) { k++; while (k < m.length && !start(k)) k++; if (k >= m.length) k = 0; }
+    else { k--; if (k < 0) k = m.length - 1; while (k > 0 && !start(k)) k--; }
+    const a = spassoEl();
+    try { a.currentTime = m[k].t; } catch (e) { /* not ready */ }
+    p.lastT = m[k].t;
+    spassoAt(m[k].t);
+  }
+
   async function passiveWake(on) {
     try {
       if (on && !passiveWakeLock && navigator.wakeLock && document.visibilityState === 'visible') {
         const lock = await navigator.wakeLock.request('screen');
-        if (!passive) { lock.release(); return; }
+        if (!passive || (passive.mode === 'rec' && !passive.preparing)) { lock.release(); return; }   // gone, or the recording already plays
         passiveWakeLock = lock;
         if (lock.addEventListener) lock.addEventListener('release', () => { if (passiveWakeLock === lock) passiveWakeLock = null; });
       } else if (!on && passiveWakeLock) {
@@ -21518,8 +21818,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   }
 
   function startPassive(mixed) {
-    const msg = document.getElementById('passive-msg');
-    if (!chosenVoice()) { if (msg) msg.textContent = 'There’s no Italian voice on this device yet — see the note on voices below.'; return; }
+    const msg = document.getElementById('passive-msg'), rec = speechReady();
+    if (!rec && !chosenVoice()) { if (msg) msg.textContent = 'There’s no Italian voice on this device yet — see the note on voices below.'; return; }
     const cards = Array.isArray(mixed) ? mixed : passiveDeck();
     if (!cards.length) return;
     if (Array.isArray(mixed)) {   // the whole hand: back to this section afterwards, as after a mixed round
@@ -21528,11 +21828,13 @@ d|accuratamente|latin||accurate,cure:French,curious:French
       reviewMode = true;
     }
     stopListening();
-    passive = { cards, index: 0, rep: 0, phase: 'it', playing: true, run: 0, pass: 1, timer: null, watchdog: null, current: null, hidden: false };
+    passive = { cards, index: 0, rep: 0, phase: 'it', playing: true, run: 0, pass: 1, timer: null, watchdog: null, current: null, hidden: false,
+                mode: rec ? 'rec' : 'voice', build: 0, track: null, loops: 0, lastT: 0, at: 0 };
     container.dataset.view = 'passive'; syncPinnedChart();
     renderPassive();
-    passiveWake(true);
+    passiveWake(true);   // while the recording is made (a page in the background may stall); let go once it plays
     try { window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+    if (rec) { spassoPrime(); spassoBuild(); return; }
     passiveStep();   // the first words start from the tap itself (iPhones insist)
   }
   function passiveStopTimers() {
@@ -21545,6 +21847,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   function stopPassive() {
     if (!passive) return;
     passiveStopTimers();
+    spassoStop();
     passive = null;
     passiveWake(false);
     showSetup();
@@ -21602,6 +21905,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   }
   function passivePause(msg) {
     if (!passive) return;
+    if (passive.mode === 'rec') { passive.playing = false; if (spassoAudio) spassoAudio.pause(); passiveShow(msg); return; }
     passiveStopTimers();
     passive.playing = false;
     passive.phase = 'it';   // carry on from this card's Italian, at the same repeat
@@ -21610,10 +21914,12 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   function passiveResume() {
     if (!passive) return;
     passive.playing = true;
+    if (passive.mode === 'rec') { if (passive.track) spassoPlay(); passiveShow(); return; }
     passiveStep();   // from the tap
   }
   function passiveSkip(step) {
     if (!passive) return;
+    if (passive.mode === 'rec') { if (passive.track) spassoSkip(step); return; }
     passiveStopTimers();
     passive.rep = 0;
     passive.phase = 'it';
@@ -21625,6 +21931,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // the card's Italian again when it's back
   document.addEventListener('visibilitychange', () => {
     if (!passive) return;
+    if (passive.mode === 'rec') {   // a recording plays on; only while it's being made is the screen kept on
+      if (document.visibilityState === 'hidden') passiveWakeLock = null;
+      else if (passive.preparing) passiveWake(true);
+      return;
+    }
     if (document.visibilityState === 'hidden') {
       passiveWakeLock = null;   // the browser lets go of it when the page is hidden; ask again when it's back
       if (passive.playing) { passiveStopTimers(); passive.phase = 'it'; passive.hidden = true; }
@@ -21668,7 +21979,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
           </div>
         </div>
         <button type="button" class="passive-lock-btn" id="passive-lock">🔒 Blocca lo schermo</button>
-        <p class="passive-note">Phones stop the voice when the screen locks, so A spasso keeps the screen on while it plays. Lock it here before it goes in your pocket: taps are ignored until you hold to unlock. Nothing you hear here changes your scores.</p>
+        <p class="passive-note" id="passive-note"></p>
         <div class="passive-cover" id="passive-cover" hidden>
           <div class="passive-cover-it" id="passive-cover-it"></div>
           <div class="passive-cover-en" id="passive-cover-en"></div>
@@ -21679,13 +21990,20 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     document.getElementById('passive-play').addEventListener('click', () => { if (passive.playing) passivePause(); else passiveResume(); });
     document.getElementById('passive-prev').addEventListener('click', () => passiveSkip(-1));
     document.getElementById('passive-next').addEventListener('click', () => passiveSkip(1));
-    const setReps = n => { passivePrefs.reps = Math.max(1, Math.min(10, n)); savePassivePrefs(); if (passive.rep >= passivePrefs.reps) passive.rep = passivePrefs.reps - 1; passiveShow(); };
+    const setReps = n => {
+      passivePrefs.reps = Math.max(1, Math.min(10, n)); savePassivePrefs();
+      if (passive.mode === 'rec') { spassoBuild(); return; }   // the track made again, from this card
+      if (passive.rep >= passivePrefs.reps) passive.rep = passivePrefs.reps - 1;
+      passiveShow();
+    };
     document.getElementById('passive-less').addEventListener('click', () => setReps(passivePrefs.reps - 1));
     document.getElementById('passive-more').addEventListener('click', () => setReps(passivePrefs.reps + 1));
     document.querySelectorAll('#passive-speed .mode-option').forEach(b => b.addEventListener('click', () => {
+      const was = passivePrefs.slow;
       passivePrefs.slow = b.dataset.slow === '1';
       savePassivePrefs();
       document.querySelectorAll('#passive-speed .mode-option').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
+      if (passive.mode === 'rec' && was !== passivePrefs.slow) spassoBuild();
     }));
     // The pocket lock: a cover over everything; only a long press on its button lifts it
     const cover = document.getElementById('passive-cover'), unlock = document.getElementById('passive-unlock');
@@ -21720,10 +22038,15 @@ d|accuratamente|latin||accurate,cure:French,curious:French
     el('passive-rep').textContent = `Ripetizione ${Math.min(passive.rep + 1, passivePrefs.reps)} di ${passivePrefs.reps}`;
     el('passive-reps').textContent = passivePrefs.reps;
     el('passive-where').textContent = `Carta ${passive.index + 1} di ${passive.cards.length} · giro ${passive.pass}`;
-    const play = el('passive-play');
-    play.textContent = passive.playing ? '⏸ Pausa' : '▶ Riprendi';
-    play.setAttribute('aria-label', passive.playing ? 'Pause' : 'Carry on');
-    el('passive-msg').textContent = msg || '';
+    const play = el('passive-play'), rec = passive.mode === 'rec';
+    play.textContent = passive.preparing && !passive.track ? '⏳ Un momento' : passive.playing ? '⏸ Pausa' : '▶ Riprendi';
+    play.setAttribute('aria-label', passive.preparing && !passive.track ? 'Preparing the audio' : passive.playing ? 'Pause' : 'Carry on');
+    play.disabled = !!passive.preparing && !passive.track;
+    el('passive-msg').textContent = msg || (passive.preparing ? passive.prepMsg || '' : '');
+    el('passive-lock').hidden = rec;   // a recording plays on with the screen locked: no pocket lock needed
+    el('passive-note').textContent = rec
+      ? 'Lock your phone and put it away: it carries on playing, with pause and skip on the lock screen. Nothing you hear here changes your scores.'
+      : 'Phones stop the voice when the screen locks, so A spasso keeps the screen on while it plays. Lock it here before it goes in your pocket: taps are ignored until you hold to unlock. Nothing you hear here changes your scores.';
   }
 
   function speakBtnHTML() {
@@ -22536,7 +22859,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T16:07Z';
+  const BUILD = '2026-12-07T16:54Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

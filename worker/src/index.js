@@ -21,6 +21,13 @@
 //   PUT    /v1/progress   ← { baseVersion, items: { key: { v, e } } } → { version }
 //   DELETE /v1/sessions   → sign out everywhere: every device's session for this account
 //   DELETE /v1/space      → delete everything stored for this account
+//   POST   /v1/speech     ← { lang: 'it' | 'en', text, rate } → the line spoken, as MP3
+//
+// Speech (Dec 2026): A spasso plays real recordings, which phones keep playing with the
+// screen locked (the browser's own voice stops). Each line is made once by Google Cloud
+// Text-to-Speech with the GOOGLE_TTS_KEY secret (an API key for that service alone; with
+// none set, 503 and the app uses the phone's voice) and kept in the speech table. The
+// voices are TTS_VOICE_IT / TTS_VOICE_EN; one Google doesn't know falls back to its default.
 
 const ALLOWED_ORIGINS = ['https://nassim55.github.io'];
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -32,6 +39,10 @@ const SESSION_DAYS = 90;   // and renewed while in use (Nov 2026): a device you 
 const DAY = 86400000;
 const GOOGLE_JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const GOOGLE_ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
+const TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize';
+const TTS_VOICES = { it: ['it-IT', 'it-IT-Neural2-A'], en: ['en-GB', 'en-GB-Neural2-B'] };   // [language, default voice]
+const TTS_MAX_TEXT = 400;   // characters: a card's line is far shorter
+const TTS_RATE = 24000;   // Hz, every line alike, so the app can join them into one track
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
@@ -166,17 +177,49 @@ async function signIn(request, env) {
   return json(request, 200, { token, email: claims.email, expiresAt });
 }
 
+// One spoken line: from the table if it was made before, else from Google (then kept)
+const b64Bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function speech(request, env) {
+  const { body, tooLarge } = await readBody(request);
+  if (tooLarge) return json(request, 413, { error: 'too-large' });
+  const lang = body && body.lang, text = body && typeof body.text === 'string' ? body.text.trim() : '';
+  const rate = body && Math.round(+body.rate * 100) / 100;
+  if (!TTS_VOICES[lang] || !text || text.length > TTS_MAX_TEXT || !(rate >= 0.5 && rate <= 2)) return json(request, 400, { error: 'bad-request' });
+  if (!env.GOOGLE_TTS_KEY) return json(request, 503, { error: 'no-speech' });
+  const [languageCode, fallback] = TTS_VOICES[lang];
+  const name = (lang === 'it' ? env.TTS_VOICE_IT : env.TTS_VOICE_EN) || fallback;
+  const id = await sha256(`${name}|${rate}|${text}`);
+  let audio = (await env.DB.prepare('SELECT audio FROM speech WHERE id = ?').bind(id).first() || {}).audio;
+  if (!audio) {
+    const ask = voice => fetch(TTS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_TTS_KEY },
+      body: JSON.stringify({ input: { text }, voice, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: TTS_RATE, speakingRate: rate } })
+    });
+    let res = await ask({ languageCode, name });
+    if (res.status === 400) res = await ask({ languageCode });   // a voice Google doesn't know: its default for the language
+    if (!res.ok) return json(request, 502, { error: 'speech-failed', status: res.status });
+    audio = (await res.json()).audioContent;
+    if (typeof audio !== 'string' || !audio) return json(request, 502, { error: 'speech-failed' });
+    await env.DB.prepare('INSERT OR IGNORE INTO speech (id, audio, created_at) VALUES (?, ?, ?)').bind(id, audio, Date.now()).run();
+  }
+  return new Response(b64Bytes(audio), {
+    status: 200, headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, max-age=31536000, immutable', ...corsHeaders(request) }
+  });
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request) });
   const route = `${request.method} ${url.pathname}`;
   if (route === 'GET /v1/config') return json(request, 200, { googleClientId: env.GOOGLE_CLIENT_ID || null });
   if (route === 'POST /v1/session') return signIn(request, env);
-  if (!['DELETE /v1/session', 'DELETE /v1/sessions', 'GET /v1/progress', 'PUT /v1/progress', 'DELETE /v1/space'].includes(route)) {
+  if (!['DELETE /v1/session', 'DELETE /v1/sessions', 'GET /v1/progress', 'PUT /v1/progress', 'DELETE /v1/space', 'POST /v1/speech'].includes(route)) {
     return json(request, 404, { error: 'not-found' });
   }
   const s = await session(request, env);
   if (!s) return json(request, 401, { error: 'signed-out' });
+  if (route === 'POST /v1/speech') return speech(request, env);
   const db = env.DB, id = s.spaceId, now = Date.now();
 
   if (route === 'DELETE /v1/session') {

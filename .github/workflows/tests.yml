@@ -162,3 +162,25 @@ jobs:
             ALLOWED_EMAILS
         env:
           ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
+      # A spasso's recordings (Dec 2026): the Google Cloud Text-to-Speech key, when the
+      # repository has the GOOGLE_TTS_KEY secret. Without it the app uses the phone's voice.
+      - name: Check the speech key
+        id: tts
+        if: steps.cf.outputs.ready == 'true'
+        env:
+          KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::A spasso uses the phone's voice: add the GOOGLE_TTS_KEY secret for recordings."; fi
+      - name: Give the sync API the speech key
+        if: steps.cf.outputs.ready == 'true' && steps.tts.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          wranglerVersion: '4.151.1'
+          command: secret list
+          secrets: |
+            GOOGLE_TTS_KEY
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}

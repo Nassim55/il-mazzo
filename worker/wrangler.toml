@@ -14,3 +14,8 @@ migrations_dir = "migrations"
 
 [vars]
 GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID_PLACEHOLDER"
+# A spasso's voices (Google Cloud Text-to-Speech names; see its voice list). The key is the
+# GOOGLE_TTS_KEY secret, set by the deploy step when the repository has it. Changing a voice
+# makes its lines afresh (each kept line is filed under its voice).
+TTS_VOICE_IT = "it-IT-Neural2-A"
+TTS_VOICE_EN = "en-GB-Neural2-B"
