@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zunGWr/W4tCpusmNIflOEkC5B6aFUCyJEj8e74DgiRA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jkjwKEqlipq5Nl9IMB27GbSXF8ztI6NfI8nGVK2U71U=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1905,7 +1905,7 @@
   .stamp-ink { fill: none; stroke: currentColor; stroke-opacity: 0.85; }
   .map-score.map-done .stamp { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; transform: rotate(-12deg); }
   .map-score.map-done .stamp-waves { position: absolute; right: 38px; top: 50%; width: 38px; height: 20px; margin-top: -10px; color: #7a5a20; opacity: 0.45; pointer-events: none; }
-  .map-ways-box { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 6px; }
+  .map-ways-box { margin: 12px 0 4px; padding: 8px 12px; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 6px; }
   .map-ways-box.open { border-color: rgba(90, 107, 58, 0.35); background: rgba(90, 107, 58, 0.07); }
   .map-ways-box.done { display: flex; align-items: center; gap: 14px; border-color: rgba(176, 133, 64, 0.45); background: rgba(176, 133, 64, 0.08); }
   .map-ways-box.done .map-score { flex: none; width: 58px; height: 48px; }
@@ -1914,7 +1914,6 @@
   .map-ways-box.open .mwb-head { color: #4f6233; }
   .map-ways-box.done .mwb-head { color: #7a5a20; }
   .map-ways-box p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
-  .map-ways-box p.mwb-sub { margin-top: 4px; font-size: 12px; color: var(--ink-soft); }
   .map-strip { display: flex; flex-wrap: wrap; gap: 2px; padding: 1px 0; }
   .map-cell { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
   .map-cell.new { background: transparent; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.2); }
@@ -1994,7 +1993,6 @@
   .map-inline { position: static; margin: 6px 0 14px; }
   .map-close { float: right; margin: -8px -6px 0 8px; background: none; border: 0; font-size: 24px; line-height: 1; cursor: pointer; color: var(--ink-faded); padding: 2px 4px; }
   .map-close:hover { color: var(--ink); }
-  .map-sum { margin: -8px 0 10px; font-size: 13px; color: var(--ink-soft); }
   .map-sum strong { color: var(--ink); }
   .map-actions { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 4px; }
   .map-actions button.submit { width: 100%; padding: 13px 14px; white-space: normal; line-height: 1.3; }
@@ -2248,7 +2246,6 @@
   .card .feedback .pp-eg-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; line-height: 1.35; color: var(--ink); }
   .card .feedback .pp-eg-it strong { margin: 0; font-family: inherit; font-size: inherit; font-style: inherit; font-weight: 700; color: var(--ink); }
   .card .feedback .pp-eg-en { font-size: 13.5px; color: var(--ink-faded); }
-  .map-intro + .map-sum { margin-top: 4px; }   /* a topic panel's intro (Participi's patterns): the summary below it, not pulled up */
   .pp-chart-pattern .mpv-it, .map-intro .mpv-it { font-weight: 400; }
   .pp-chart-pattern .mpv-it strong, .map-intro .mpv-it strong { font-weight: 700; }
   .card .feedback .sent-diff { max-width: 34em; margin: 0; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); text-align: center; }
@@ -21487,11 +21484,11 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   const mapNotKnown = x => x.cells.filter(c => !c.known);
   function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, Italian → English open, or how far to it
     if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${stampSVG(x.freshTill)}</span><div><div class="mwb-head">Completo, per ora</div>`
-      + `<p>All ${x.cells.length} known${mapBothWords(x)}, none fading.${x.freshTill !== null ? ` It stays so till about <strong>${mapDayLabel(x.freshTill)}</strong> — practise them${x.ways ? ', either way round,' : ''} and it lasts longer.` : ''}</p></div></div>`;
+      + `<p>All ${x.cells.length} known${mapBothWords(x)}${x.freshTill !== null ? ` · till about <strong>${mapDayLabel(x.freshTill)}</strong>` : ''}</p></div></div>`;
     if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
-    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ Italian → English is open</div><p>With every topic in your hand at 80%, choose <strong>IT → EN</strong> on its switch to practise these words that way round, whenever you like.</p><p class="mwb-sub">Those answers keep words from fading. The % stays English → Italian.</p>`
-      + (x.backKnown !== null ? `<p class="mwb-sub mwb-stamp">Completo: all ${x.cells.length} known both ways. Italian → English: <strong>${x.backKnown}</strong> of ${x.cells.length} known.</p>` : '') + '</div>';
-    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ Italian → English at 80% — ${x.toGo} more</div><p>Know ${x.need} of ${x.cells.length} English → Italian and IT → EN opens for this topic. Till then it locks IT → EN for any hand it's in.</p></div>` : '';
+    // one line each (Dec 2026, Nassim: the panel was wordy); How it's scored and the lock's pop-out explain the rest
+    if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ IT → EN open${x.backKnown !== null ? ` · ${x.backKnown} of ${x.cells.length} known that way` : ''}</div></div>`;
+    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ IT → EN opens with ${x.toGo} more known</div></div>` : '';
   }
   const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
   const mapHowHTML = s => `
@@ -21521,15 +21518,13 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     return `
       ${inPanel ? `<button type="button" class="map-close" data-map-close aria-label="Close ${escapeHTML(x.t.label)}">×</button>` : ''}
       <h3 class="endings-title">${x.t.label}</h3>
-      <div class="endings-sub">${x.t.en} · ${x.cells.length} ${SUBJECTS[subject].itemWords} · ${dirShort()}</div>
+      <div class="endings-sub">${x.t.en} · <span class="map-sum"><strong>${x.known}</strong> of ${x.cells.length} known</span></div>
       ${x.t.intro ? `<div class="endings-note map-intro">${x.t.intro}</div>` : ''}
-      <p class="map-sum"><strong>${x.known}</strong> of ${x.cells.length} known · ${x.tried.length} practised${x.often ? ` · ${x.often} often wrong` : ''} · <strong>${inDeck}</strong> in your deck</p>
       ${mapWaysBoxHTML(x)}
       <div class="map-actions">
-        <button type="button" class="submit map-addall${allIn ? ' in' : ''}" data-map-pick="${allIn ? 'none' : 'all'}">${allIn ? `✓ All ${x.cells.length} in your deck — take them out` : `＋ Add all ${x.cells.length} to your deck`}</button>
+        <button type="button" class="submit map-addall${allIn ? ' in' : ''}" data-map-pick="${allIn ? 'none' : 'all'}">${allIn ? '✓ In your deck — take out' : `＋ Add all ${x.cells.length}`}</button>
         <div class="map-actions-more">${unknown.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="unknown">▶ Practise the ${unknown.length} not yet known</button>` : ''}${more.join('')}</div>
       </div>
-      <p class="map-hint">Or tap ${SUBJECTS[subject].itemWords} one by one to put them in your deck — or take them out.</p>
       ${group('To work on', work)}${group('Known', good)}${group('Not tried yet', x.fresh)}`;
   }
   // ===== I progressi (Nov 2026): analytics in the map's panel, in place of I temi =====
@@ -23550,7 +23545,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-08T11:19Z';
+  const BUILD = '2026-12-08T11:23Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

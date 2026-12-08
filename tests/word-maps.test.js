@@ -43,7 +43,7 @@ ok(scores.every((x, i) => i === 0 || scores[i - 1] >= x), 'topics ranked by how 
 // ---- A topic opens in the panel; its actions work on verbs ----
 B.d.querySelector(`.map-row[data-topic="${topicOf('cantare')}"] .map-head`).click();
 const panel = B.d.getElementById('map-panel');
-ok(new RegExp(`\\d+ verbs · EN → IT`).test(panel.querySelector('.endings-sub').textContent) && /Or tap verbs one by one/.test(panel.textContent) && /To work on/.test(panel.textContent), 'the topic opens beside the map, in verbs');
+ok(/^.+ · \d+ of \d+ known$/.test(panel.querySelector('.endings-sub').textContent) && !/one by one/.test(panel.textContent) && /To work on/.test(panel.textContent), 'the topic opens beside the map: one line under its name (how many known), no hint');
 const verbsNotKnown = B.ev('mapNotKnown(mapTopic(SUBJECTS[subject].themes.find(t => t.key === mapOpen), new Map(SUBJECTS[subject].items.map(n => [n.noun, n])))).map(c => c.key)');
 panel.querySelector('[data-map-pick="unknown"]').click();
 ok(B.d.querySelector('.container').dataset.view === 'game' && verbsNotKnown.includes('cantare') && B.ev(`deck.length > 0 && deck.every(c => ${JSON.stringify(verbsNotKnown)}.includes(c.noun))`),

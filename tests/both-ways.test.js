@@ -62,13 +62,12 @@ ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 5
 // ---- the panel ----
 row('tempo').querySelector('.map-head').click();
 let panel = d.getElementById('map-panel');
-ok(!!panel.querySelector('.map-ways-box.done .stamp') && /Completo, per ora/.test(panel.textContent) && /stays so till about/.test(panel.textContent), 'Tempo\'s panel: completo, and till when');
-ok(/All \d+ known both ways, none fading/.test(panel.textContent), 'it says known both ways');
+ok(!!panel.querySelector('.map-ways-box.done .stamp') && /Completo, per ora/.test(panel.textContent) && /All \d+ known both ways · till about/.test(panel.textContent), 'Tempo\'s panel: completo, known both ways, and till when');
 ok(/▶ Practise the \d+ you know/.test(panel.textContent) && ![...panel.querySelectorAll('button')].some(b => /both ways/.test(b.textContent)), 'its known words, no “both ways” button: the switch decides');
 ok(!panel.querySelector('.map-ways-box.open'), 'completo says nothing else (the open box is for a topic not yet completo)');
 row('persone').querySelector('.map-head').click();
 panel = d.getElementById('map-panel');
-ok(/⇄ Italian → English at 80% — 3 more/.test(panel.textContent) && /Till then it locks IT → EN for any hand it's in/.test(panel.textContent), 'Persone\'s panel: three more to go');
+ok(panel.querySelector('.map-ways-box').textContent === '⇄ IT → EN opens with 3 more known', 'Persone\'s panel: three more to go, in one line');
 
 // ---- 100% English → Italian, one word short Italian → English: no postmark ----
 {
@@ -83,7 +82,7 @@ ok(/⇄ Italian → English at 80% — 3 more/.test(panel.textContent) && /Till 
   r.querySelector('.map-head').click();
   const pn = S.d.getElementById('map-panel');
   ok(!pn.querySelector('.map-ways-box.done') && !!pn.querySelector('.map-ways-box.open')
-     && new RegExp(`Completo: all ${tempo.length} known both ways\\. Italian → English: ${tempo.length - 1} of ${tempo.length} known`).test(pn.textContent),
+     && pn.querySelector('.map-ways-box.open').textContent === `⇄ IT → EN open · ${tempo.length - 1} of ${tempo.length} known that way`,
      'its panel: Italian → English open, and how far to completo');
   ok(S.errors.length === 0, 'no errors');
 }

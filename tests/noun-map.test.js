@@ -80,7 +80,7 @@ ok(firstChip.textContent.includes(B.ev("NOUN_ITEMS.find(n => n.noun === 'cane').
 
 // ---- The panel's actions are buttons (the panel is fixed and scrolls inside itself: hand-dock) ----
 const acts = panel().querySelector('.map-actions');
-ok(acts.querySelector('button.submit.map-addall[data-map-pick="all"]') && /＋ Add all \d+ to your deck/.test(acts.textContent)
+ok(acts.querySelector('button.submit.map-addall[data-map-pick="all"]') && /＋ Add all \d+/.test(acts.textContent)
      && acts.querySelector('button.submit.secondary.map-practise[data-map-pick="unknown"]') && /▶ Practise the \d+ not yet known/.test(acts.textContent),
      'the actions are the game\'s buttons: dark to add the whole topic, outlined to practise the ones not yet known');
 
@@ -95,7 +95,7 @@ ok(!B.ev('selectedNouns.has("cane")') && !/in your deck/.test(row(topicOf('cane'
 const topicSize = k => B.ev(`NOUN_THEMES.find(t => t.key === ${JSON.stringify(k)}).nouns.length`);
 panel().querySelector('[data-map-pick="all"]').click();
 const animaliN = topicSize(topicOf('cane'));
-ok(B.ev('selectedNouns.size') === animaliN && /take them out/.test(panel().textContent) && row(topicOf('cane')).querySelector('.map-add.in'), `Add all: the whole topic (${animaliN}) is in — its line says ✓ In deck`);
+ok(B.ev('selectedNouns.size') === animaliN && /✓ In your deck — take out/.test(panel().textContent) && row(topicOf('cane')).querySelector('.map-add.in'), `Add all: the whole topic (${animaliN}) is in — its line says ✓ In deck`);
 { // the row's button is a dock card in small (Dec 2026, C2 of the canvas "Il Mazzo — the map's buttons"): ＋ or ✓ and the topic's count drawn by CSS, the words kept for screen readers
   const inBtn = row(topicOf('cane')).querySelector('.map-add.in'), outBtn = row(topicOf('casa')).querySelector('.map-add:not(.in)');
   const card = b => b.querySelector('.map-card');
