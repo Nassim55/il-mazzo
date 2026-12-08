@@ -36,7 +36,7 @@ ok(d.getElementById('answer').placeholder === 'type the italian conjugation…',
 d.getElementById('answer').value = 'io capisco'; d.getElementById('submit').click();
 let fb = d.getElementById('feedback');
 ok(fb.className.includes('correct') && fb.querySelector('.pron')?.textContent === 'ca·pì·sco', `"io capisco" correct, pronunciation ${fb.querySelector('.pron')?.textContent}`);
-ok(/capere/.test(fb.querySelector('.feedback-note')?.textContent || '') && !!d.getElementById('assoc-edit'), 'history note and association control on a verb');
+ok(/capere/i.test(fb.querySelector('.feedback-note')?.textContent || '') && !!d.getElementById('assoc-edit'), 'history note and association control on a verb');
 d.getElementById('assoc-edit').click(); d.getElementById('assoc-input').value = 'capture → grasp'; key(d.getElementById('assoc-input'), 'Enter');
 ok(JSON.parse(w.localStorage.getItem('verbi-regolari-assoc-v1') || '{}').capire === 'capture → grasp' && !(JSON.parse(w.localStorage.getItem('sostantivi-assoc-v1') || '{}').capire), 'verb association saved separately from noun ones');
 let saved = JSON.parse(w.localStorage.getItem('verbi-regolari-stats'));

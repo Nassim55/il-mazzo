@@ -1,5 +1,5 @@
-// Notes for every noun, written in batches, most common first: where each comes from —
-// above all the English words that share its origin — and a tip where one helps.
+// Notes for every noun, written in batches, most common first. Since Dec 2026 (Nassim) they are plain and short — the
+// picture behind the word, a trap, a phrase — and leave where it comes from to the origin line above them (notes-style).
 const { boot, ok, done } = require('./harness');
 
 const B = boot({ 'flipcards-subject': 'nouns' });
@@ -13,18 +13,18 @@ const firstWithout = B.ev('NOUN_FREQUENCY_ORDER.findIndex(k => !NOUN_ITEMS.find(
 ok(firstWithout === -1, `the most common nouns are covered first: the first ${firstWithout === -1 ? 1526 : firstWithout} by frequency all have one`);
 const bad = keys.filter(k => {
   const v = notes[k];
-  return (v.match(/<em>/g) || []).length !== (v.match(/<\/em>/g) || []).length || /<(?!\/?em>)/.test(v) || v.length < 40 || v.length > 420 || /\s{2,}/.test(v);
+  return ['em', 'b'].some(t => (v.match(new RegExp(`<${t}>`, 'g')) || []).length !== (v.match(new RegExp(`</${t}>`, 'g')) || []).length)
+    || /<(?!\/?(em|b)>|br>)/.test(v) || v.length < 30 || v.length > 300 || /\s{2,}/.test(v);
 });
-ok(bad.length === 0, `every note is tidy: tags in pairs (only <em>), between 40 and 420 characters (${bad.join(', ') || 'all fine'})`);
-ok(keys.filter(k => /English/.test(notes[k])).length >= keys.length * 0.9, 'and nearly all give an English word that shares the origin');
+ok(bad.length === 0, `every note is tidy: tags in pairs (<em>, <b>, a <br>), between 30 and 300 characters (${bad.join(', ') || 'all fine'})`);
 
 // After answering, the card shows it
 B.ev("selectedNouns = new Set(['giorno']); updateReadout();");
 B.d.getElementById('start-btn').click();
 B.d.getElementById('answer').value = 'il giorno';
 B.d.getElementById('submit').click();
-ok(/English 'diurnal', 'journal' and 'journey'/.test(B.d.getElementById('feedback').textContent), 'after answering, the card shows the note: il giorno — diurnal, journal, journey');
-ok(/'curfew'/.test(B.ev("NOUN_ITEMS.find(n => n.noun === 'fuoco').note")) && /'zero' itself/.test(B.ev("NOUN_ITEMS.find(n => n.noun === 'cifra').note")), 'batch 2 too: il fuoco — focus, fuel, curfew; la cifra — cipher, zero');
+ok(/a journey was once a day's travel/.test(B.d.getElementById('feedback').textContent), 'after answering, the card shows the note: il giorno — a journey was once a day\'s travel');
+ok(/Curfew is <em>couvre-feu<\/em>/.test(B.ev("NOUN_ITEMS.find(n => n.noun === 'fuoco').note")) && /meant empty, so zero/.test(B.ev("NOUN_ITEMS.find(n => n.noun === 'cifra').note")), 'batch 2 too: il fuoco — curfew, couvre-feu; la cifra — empty, so zero');
 ok(B.errors.length === 0, 'no errors along the way');
 // The nouns of the new topics came with their notes
 const newOnes = ['patente', 'allarme', 'influenza', 'aggiornamento', 'lavagna', 'etto', 'mutuo', 'orto'];

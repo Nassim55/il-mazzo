@@ -35,29 +35,27 @@ ok(get('n', 'cravatta')?.marks[0] === 'named', 'la cravatta: named after');
 ok(get('n', 'computer')?.marks.join() === 'roundtrip', 'il computer: a round trip');
 ok(get('n', 'teiera')?.marks[0] === 'chinese', 'la teiera: Chinese');
 
-// every noun (Dec 2026, Nassim: none left out): a note, an origin line, its English relatives named in the note, and the
-// word it began as (when there is one) named there too
+// every noun (Dec 2026, Nassim: none left out): a note and an origin line. Since Dec 2026 (Nassim: drop the repeat) the
+// note no longer names the relatives and the word it began as: the origin line shows them right above it
 const nouns = JSON.parse(ev("JSON.stringify(NOUN_ITEMS.map(n => ({ k: String(n.noun), note: n.note || '', o: ORIGINS.n.get(String(n.noun)) || null })))"));
 ok(nouns.every(n => n.note), 'every noun has a note');
 const noLine = nouns.filter(n => !n.o || !n.o.marks.length).map(n => n.k);
 ok(noLine.length === 0, `every noun has an origin line${noLine.length ? ': missing ' + noLine.slice(0, 10).join(', ') : ''}`);
-const unnamed = nouns.filter(n => n.o && n.o.en.some(([w]) => !n.note.includes(`'${w}'`))).map(n => n.k);
-ok(unnamed.length === 0, `every English relative is one the note names${unnamed.length ? ': ' + unnamed.slice(0, 10).join(', ') : ''}`);
+const quoted = nouns.filter(n => n.o && n.o.en.some(([w]) => n.note.includes(`'${w}'`))).map(n => n.k);
+ok(quoted.length === 0, `no note lists the English relatives again${quoted.length ? ': ' + quoted.slice(0, 10).join(', ') : ''}`);
 const words = nouns.filter(n => n.o && n.o.word);
 ok(words.length > 1000, `most nouns show the word they began as (${words.length})`);
-ok(words.every(n => n.o.word.split(' + ').every(p => n.note.includes(`<em>${p}</em>`))), 'each of those words is named in the note');
 ok(get('n', 'quadro')?.word === 'quadrus', 'il quadro began as Latin quadrus');
 ok(get('n', 'cestino')?.marks[0] === 'greek' && get('n', 'cestino')?.word === 'kistē', 'il cestino: the word under the first mark, Greek kistē (not Latin cista)');
 ok(!get('n', 'giardino')?.word, 'il giardino: no Frankish word on record, so none shown');
 
-// the verbs, adjectives and small words too (Dec 2026): the word each began as, named in its note
+// the verbs, adjectives and small words too (Dec 2026): the word each began as
 const others = JSON.parse(ev(`JSON.stringify(['v', 'a', 'd'].flatMap(kind => [...ORIGINS[kind]].filter(([, o]) => o.word).map(([key, o]) => {
   const item = ORIGIN_SECTIONS[kind].map(s => SUBJECTS[s].items.find(n => String(n.noun) === key)).find(Boolean);
   return { kind, key, word: o.word, note: (item && item.note) || '' };
 })))`));
 const byKind = k => others.filter(o => o.kind === k).length;
 ok(byKind('v') > 150 && byKind('a') > 200 && byKind('d') > 150, `verbs, adjectives and small words show theirs too (${byKind('v')}, ${byKind('a')}, ${byKind('d')})`);
-ok(others.every(o => o.word.split(' + ').every(p => o.note.includes(`<em>${p}</em>`))), 'each named in its note');
 ok(get('v', 'lavorare')?.word === 'laborare' && get('a', 'grande')?.word === 'grandis' && get('d', 'sempre')?.word === 'semper', 'lavorare ← laborare, grande ← grandis, sempre ← semper');
 
 // ---- on the card ----

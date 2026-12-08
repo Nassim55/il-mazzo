@@ -9,7 +9,7 @@ ok(t && t.label === 'Parole composte' && t.en === 'Compound nouns' && t.nouns.le
 const items = ev("NOUN_THEMES.find(t => t.key === 'composte').nouns.map(k => NOUN_ITEMS.find(n => n.noun === k))");
 ok(items.every(n => n && n.note && /^(il |lo |la |l')/.test(n.it)), 'every one a real noun with its article and a note');
 ok(items.filter(n => n.g === 'f').map(n => n.noun).sort().join() === 'lavastoviglie,portaerei', 'masculine all but two: la lavastoviglie and la portaerei');
-ok(/<em>Apri<\/em> \+ <em>scatole<\/em>/.test(items.find(n => n.noun === 'apriscatole').note) && /gli apriscatole/.test(items.find(n => n.noun === 'apriscatole').note),
+ok(/<em>Apri<\/em> (\+|plus) <em>scatole<\/em>/.test(items.find(n => n.noun === 'apriscatole').note) && /gli apriscatole/.test(items.find(n => n.noun === 'apriscatole').note),
    'the notes split each one into its parts: apri + scatole — and say what the plural does');
 ok(['lavapiatti'].every(k => ev(`NOUN_THEMES.find(t => t.key === 'chi-ci-lavora').nouns.includes('${k}')`)) && t.nouns.includes('lavapiatti'), 'il lavapiatti is in both: a person who washes dishes, and a compound');
 const row = d.querySelector('.map-row[data-topic="composte"]');

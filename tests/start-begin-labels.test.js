@@ -10,7 +10,7 @@ ok(d.getElementById('prompt').textContent === 'I start' && d.getElementById('ver
 ev("index = deck.findIndex(c => c.noun === 'cominciare' && c.person === 'noi'); render();");
 ok(d.getElementById('prompt').textContent === 'we begin' && d.getElementById('verb-meta').textContent === 'to begin (commence)', 'conjugation card: "we begin" under "to begin (commence)"');
 d.getElementById('answer').value = 'cominciamo'; d.getElementById('submit').click();
-ok(d.getElementById('feedback').className.includes('correct') && /one m in cominciare, two in 'commence'/.test(d.querySelector('.feedback-note').textContent), 'answer accepted; note carries the spelling tip');
+ok(d.getElementById('feedback').className.includes('correct') && /one m here and two in English/.test(d.querySelector('.feedback-note').textContent), 'answer accepted; note carries the spelling tip');
 // Infinitive mode, both directions
 d.getElementById('change-btn').click();
 d.querySelector('#mode-toggle [data-mode="infinitives"]').click();

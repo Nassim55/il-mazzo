@@ -1,7 +1,8 @@
 // The card's back as an index card (Dec 2026, Nassim chose B3a·1 of the canvas "Il Mazzo — the card's back, redesigned",
 // KYD4LK6SF4o21FhKa54Pou): the verdict over the answer; a wrong typed answer marked inside the answer
 // (right letters in plain ink, wrong ones terracotta, what you typed above); the word's journey; then labelled lines —
-// associazione, esempio, nota — the example and the note folding to a line each on a phone. Centred since Dec 2026
+// associazione, nota — the note folding to a line on a phone (since Dec 2026, Nassim: the example sits in the nota, under
+// the note, not on an esempio line of its own). Centred since Dec 2026
 // (Nassim, from mock-ups of each kind of back): no box round the journey, a right answer in ink with its verdict only
 // read out, each line under a centred subtitle, a faint rule between every section, the association styled like the rest.
 const { boot, ok, done } = require('./harness');
@@ -42,7 +43,9 @@ ok(bad && bad.textContent === 'i' && bad.dataset.typed === 'a' && ans.querySelec
 ok(q('.fb-wrote.vh') && /you wrote fuora/.test(q('.fb-wrote').textContent), '“you wrote fuora” stays for screen readers, out of sight');
 ok(q('.fb-verdict').textContent === '✗ Not quite' && q('.fb-rest.vh') && /Not quite — the phrase is fuori/.test(fbText()), 'the verdict alone over the answer; “the phrase is” only read out');
 const exLine = q('.feedback-example')?.closest('.fb-line');
-ok(exLine && exLine.querySelector('.fb-lbl').textContent === 'esempio' && exLine.classList.contains('fold'), 'the example on a line of its own, labelled esempio');
+ok(exLine && exLine.querySelector('.fb-lbl').textContent === 'nota' && exLine.classList.contains('fold'), 'the example sits in the nota line');
+ok([...exLine.children].map(c => c.className.split(' ')[0]).join() === 'fb-lbl,feedback-note,feedback-example', 'under the note');
+ok(![...d.querySelectorAll('.card .fb-lbl')].some(l => l.textContent === 'esempio'), 'and there is no esempio line');
 exLine.click();
 ok(exLine.classList.contains('open'), 'a tap opens a folded line');
 exLine.click();

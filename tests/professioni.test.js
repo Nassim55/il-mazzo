@@ -33,6 +33,6 @@ ev("selectedNouns = new Set(['ingegnere']); updateReadout();");
 d.getElementById('start-btn').click();
 d.getElementById('answer').value = "l'ingegnere";
 d.getElementById('submit').click();
-ok(d.getElementById('feedback').className.includes('correct') && /'engine' and 'ingenious'/.test(d.getElementById('feedback').textContent), "a round: the engineer → l'ingegnere, and the note after");
+ok(d.getElementById('feedback').className.includes('correct') && /Ingenium meant talent/.test(d.getElementById('feedback').textContent), "a round: the engineer → l'ingegnere, and the note after");
 ok(B.errors.length === 0, 'no errors along the way');
 done();

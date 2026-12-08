@@ -51,7 +51,7 @@ const en = play(['lo-vedo', 'voglio-vederlo', 'le-telefono'], { 'lo-vedo': 'lo v
 ok(en['lo-vedo'].prompt === 'I see him.' && en['lo-vedo'].hint === '+ pronome' && en['lo-vedo'].right && !en['lo-vedo'].english,
    "Dall'inglese: 'I see him.' → lo vedo, right without capitals or full stop");
 ok(en['voglio-vederlo'].right, 'the pronoun before the modal is right too: Lo voglio vedere. for Voglio vederlo.');
-ok(!en['le-telefono'].right && /Telefonare a/.test(en['le-telefono'].fb), 'La telefono is marked wrong — and the note says why: telefonare a');
+ok(!en['le-telefono'].right && /telefonare a/i.test(en['le-telefono'].fb), 'La telefono is marked wrong — and the note says why: telefonare a');
 
 d.querySelector('#mode-toggle .mode-option[data-mode="it-en"]').click();
 ok(ev('direction') === 'it-en' && /Al posto del nome/.test(d.querySelector('#noun-map .map-dir').textContent), 'Al posto del nome: the switch moves, and the map says so');

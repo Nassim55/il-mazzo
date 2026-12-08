@@ -38,7 +38,7 @@ ok(ev("AVV_TWIN_OF.get('immediatamente') === AVV_TWIN_OF.get('subito') && AVV_TW
 const note = k => ev(`AVV_BY_KEY.get(${JSON.stringify(k)}).note`);
 ok(/false friend/i.test(note('attualmente')) && /false friend/i.test(note('eventualmente')) && /false friend/i.test(note('definitivamente')) && /false friend/i.test(note('possibilmente')),
    'the false friends say so: attualmente, eventualmente, definitivamente, possibilmente');
-ok(ev("AVV_DATA.slice(112).every(p => p.note && p.note.length > 60 && !/\"/.test(p.note))"), 'every new word has a note');
+ok(ev("AVV_DATA.slice(112).every(p => p.note && p.note.length > 20 && !/\"/.test(p.note))"), 'every new word has a note');
 ok(ev("AVV_ITEMS.find(n => n.noun === 'fa').example[0]") === 'È una foto di dieci anni fa.', 'and an example: È una foto di dieci anni fa');
 
 // Il mio italiano: each counts by its frequency; sia and fa stay with essere and fare

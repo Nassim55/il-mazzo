@@ -78,7 +78,7 @@ d.getElementById('answer').value = 'essere'; d.getElementById('submit').click();
 ok(d.querySelector('.feedback .pron')?.textContent === 'ès·se·re', 'infinitive pronunciation ès·se·re');
 // Every irregular note renders
 ev("capValue = ''; verbMode = 'infinitives'; selectedNouns = new Set(irregularVerbData.map(v => v.it)); sessionMaxDeck = null; sessionPool = null; startGame();");
-let notes = 0; for (let i = 0; i < ev('deck.length'); i++) { ev(`index = ${i}; render();`); d.getElementById('answer').value = 'x'; d.getElementById('submit').click(); if ((d.querySelector('.feedback-note')?.textContent || '').length > 100) notes++; }
+let notes = 0; for (let i = 0; i < ev('deck.length'); i++) { ev(`index = ${i}; render();`); d.getElementById('answer').value = 'x'; d.getElementById('submit').click(); if ((d.querySelector('.feedback-note')?.textContent || '').length > 20) notes++; }
 ok(notes === 50, `all 50 irregular notes render (${notes})`);
 // A trip to another section and back: Presente's selection survived
 d.getElementById('change-btn').click();

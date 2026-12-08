@@ -29,7 +29,7 @@ ok(chk('ancora', 'still', true) && chk('ancora', 'again', true) && chk('più', '
 ev("selectedNouns = new Set(['finché']); updateReadout();");
 d.getElementById('start-btn').click();
 d.getElementById('answer').value = 'finche'; d.getElementById('submit').click();
-ok(/aspetto finché non arrivi/.test(d.getElementById('feedback').textContent), 'after answering, its note: where it comes from, and an example');
+ok(/aspetto finché non arrivi/i.test(d.getElementById('feedback').textContent), 'after answering, its note: where it comes from, and an example');
 
 // ---- Ripasso: small words; the right twins ----
 B = boot({ 'flipcards-subject': 'avverbi', 'avverbi-stats-v1': JSON.stringify({ sempre: { seen: 4, wrong: 2 } }) });

@@ -46,7 +46,7 @@ const r = play(['ho-fame', 'oggi-fa-caldo', 'sto-bene-grazie', 'ho-trent-anni'],
   { 'ho-fame': 'sono affamato', 'oggi-fa-caldo': 'oggi fa caldo', 'sto-bene-grazie': 'Sono bene, grazie.', 'ho-trent-anni': 'Io ho trenta anni' });
 ok(r['ho-fame'].prompt === "I'm hungry." && !r['ho-fame'].right && /ho, not sono: what your body feels takes avere/.test(r['ho-fame'].fb) && /Word for word I have hunger/.test(r['ho-fame'].fb),
    "I'm hungry: sono affamato is marked wrong — Why says avere, and the word for word is I have hunger");
-ok(r['oggi-fa-caldo'].right && /the day does it, with fare/.test(r['oggi-fa-caldo'].fb), "It's hot today: oggi fa caldo, with the rule after");
+ok(r['oggi-fa-caldo'].right && /the day does it, with fare/i.test(r['oggi-fa-caldo'].fb), "It's hot today: oggi fa caldo, with the rule after");
 ok(!r['sto-bene-grazie'].right && /sto, not sono: how you are is stare/.test(r['sto-bene-grazie'].fb), "I'm well: sono bene is wrong — stare");
 ok(r['ho-trent-anni'].right, "I'm thirty: io ho trenta anni — the pronoun and trenta written out are both fine");
 

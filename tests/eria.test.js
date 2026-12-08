@@ -7,7 +7,7 @@ const t = ev("NOUN_THEMES.find(t => t.key === 'eria')");
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads with no errors or data warnings');
 ok(t && t.label === 'Pizzeria & co.' && t.en === 'Words in -eria' && t.nouns.length === 50 && t.nouns.every(k => k.endsWith('eria')), `the topic: ${t.label} / ${t.en}, ${t.nouns.length} nouns, all in -eria`);
 const items = ev("NOUN_THEMES.find(t => t.key === 'eria').nouns.map(k => NOUN_ITEMS.find(n => n.noun === k))");
-ok(items.every(n => n && n.g === 'f' && /^(la |l')/.test(n.it) && n.note && /English/.test(n.note)), 'every one a real noun: feminine, with its article and a note that names an English relative');
+ok(items.every(n => n && n.g === 'f' && /^(la |l')/.test(n.it) && n.note), 'every one a real noun: feminine, with its article and a note (its English relatives are on the origin line above it)');
 ok(ev("NOUN_THEMES.find(t => t.key === 'eria').nouns.filter(k => !NOUN_THEMES.some(o => o.key !== 'eria' && o.nouns.includes(k))).length") === 45, '45 of them in no other topic');
 ok(items.find(n => n.noun === 'libreria').en === 'the bookshop, the bookcase' && /false friend/.test(items.find(n => n.noun === 'libreria').note), 'la libreria: the bookshop — and the note warns it\'s a false friend (a library is la biblioteca)');
 ok(ev("['gelateria', 'libreria', 'stregoneria'].every(k => typeof IT_WEIGHTS[k] === 'number' && IT_WEIGHTS[k] > 0) && rankOf('libreria') < rankOf('stregoneria')"), 'each counts towards everyday Italian, and takes its place by frequency (libreria well ahead of stregoneria)');

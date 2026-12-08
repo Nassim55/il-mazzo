@@ -31,7 +31,7 @@ B.d.getElementById('saved-resume').click();
 ok(B.ev('subject') === 'nouns' && B.d.querySelector('.container').dataset.view === 'game' && JSON.stringify(B.ev('deck.map(c => c.key)')) === JSON.stringify(order)
    && B.ev('index') === 2 && B.ev('score') === 1 && B.ev('roundMissed.size') === 1 && B.d.getElementById('prompt').textContent.trim() === B.ev('deck[2].english'),
    'Riprendi: back in Sostantivi, the same deck in the same order, at card 3, score 1, the miss remembered');
-ok(/diurnal/.test(B.ev("deck.find(c => c.noun === 'giorno').note")), 'the notes are back on the cards');
+ok(/day's travel/.test(B.ev("deck.find(c => c.noun === 'giorno').note")), 'the notes are back on the cards');
 
 // ---- The saved round keeps its place; finishing; again ----
 play();
