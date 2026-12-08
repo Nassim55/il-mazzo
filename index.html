@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qp9NyV3D++otB/j5RGK83ygsJpfffuSH7H7gCml1erk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zunGWr/W4tCpusmNIflOEkC5B6aFUCyJEj8e74DgiRA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19321,8 +19321,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   }
   // A spasso, chosen (Dec 2026, Nassim: the headphones open a pop-out, like the lock's, to pick the words): #spasso-pop,
   // fixed on the body over the button. A row per word of the hand (a verb's forms are one word, costing its cards), up to
-  // PASSIVE_MAX cards in all; it opens with the last choice still in the hand, else as many as fit at random. ▶ plays them.
-  let spassoPick = null, spassoPop = null;   // the ids last chosen (this page only); the open pop-out's { words, sel }
+  // PASSIVE_MAX cards in all; it opens with nothing chosen (Dec 2026, Nassim: I always choose the words myself). ▶ plays them.
+  let spassoPop = null;   // the open pop-out's { words, sel }
   const ARTICLE_RE = /^(?:il|lo|la|i|gli|le|un|uno|una)\s+|^(?:l|un|dell|all|nell|sull)['’]\s*/i;
   function spassoWords() {   // the hand's words, a section at a time (in the hand's order), each A to Z (Numeri by value)
     const groups = new Map(), order = handSections();
@@ -19344,10 +19344,6 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     let n = spassoCount(words, sel);
     from.forEach(w => { if (!sel.has(w.id) && n + w.cards.length <= PASSIVE_MAX) { sel.add(w.id); n += w.cards.length; } });
     return sel;
-  }
-  function spassoFirstPick(words) {
-    const sel = spassoFill(words, new Set(), spassoPick ? words.filter(w => spassoPick.has(w.id)) : []);
-    return sel.size ? sel : spassoFill(words, sel, shuffle(words));
   }
   function spassoPopHTML() {
     const { words, sel } = spassoPop, n = spassoCount(words, sel), multi = new Set(words.map(w => w.s)).size > 1;
@@ -19380,7 +19376,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     const words = spassoWords();
     if (!words.length) return;
     hideLockPop();
-    spassoPop = { words, sel: spassoFirstPick(words) };
+    spassoPop = { words, sel: new Set() };
     let pop = document.getElementById('spasso-pop');
     if (!pop) {
       pop = document.createElement('div');
@@ -19393,8 +19389,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     drawSpassoPop();
     popOver(pop, btn);
     btn.setAttribute('aria-expanded', 'true');
-    const play = pop.querySelector('.sp-play');
-    if (play && !play.disabled) play.focus({ preventScroll: true });   // Enter plays the choice at once
+    const first = pop.querySelector('[data-sp-word]');
+    if (first) first.focus({ preventScroll: true });   // nothing chosen yet: start at the first word
   }
   function hideSpassoPop(focusBtn) {
     if (!spassoPop) return;
@@ -19413,19 +19409,16 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
       if (sel.has(w.id)) sel.delete(w.id);
       else if (spassoCount(words, sel) + w.cards.length <= PASSIVE_MAX) sel.add(w.id);
       else return;   // no room: take one out first
-      spassoPick = new Set(sel);
       drawSpassoPop(w.id);
       return;
     }
     if (t.dataset.sp === 'play') {
       const cards = words.filter(w => sel.has(w.id)).flatMap(w => w.cards);
-      spassoPick = new Set(sel);
       hideSpassoPop();
       if (cards.length) startPassive(inPlayOrder(shuffleDeck(cards)));
       return;
     }
     spassoPop.sel = t.dataset.sp === 'random' ? spassoFill(words, new Set(), shuffle(words)) : new Set();
-    spassoPick = new Set(spassoPop.sel);
     drawSpassoPop(t.dataset.sp);
   }
   document.addEventListener('click', e => { if (spassoPop && !(e.target.closest && e.target.closest('#spasso-pop, #spasso-btn'))) hideSpassoPop(); }, true);
@@ -23557,7 +23550,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-07T23:41Z';
+  const BUILD = '2026-12-08T11:19Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

@@ -1,6 +1,6 @@
 // A spasso, chosen (Dec 2026, Nassim: the headphones open a pop-out, like the lock's, to pick up to 10 of the hand's
-// words). A row per word — a verb's forms are one word, costing its cards — 10 cards at most; it opens with the last
-// choice still in the hand, else 10 at random; ▶ plays just those. A click elsewhere or Escape closes it.
+// words). A row per word — a verb's forms are one word, costing its cards — 10 cards at most; it opens with nothing
+// chosen (Nassim: I always choose the words myself); ▶ plays just those. A click elsewhere or Escape closes it.
 const { boot, ok, done } = require('./harness');
 
 const fakes = w => {
@@ -32,7 +32,9 @@ const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
      && rows().every(b => tempo.includes(b.dataset.spWord.replace('nouns:', '')) && b.querySelector('.sp-en').textContent),
      'a tap: the pop-out over the button, a row per word of the hand, Italian over English');
   ok(bare.join() === [...bare].sort((a, b) => a.localeCompare(b, 'it')).join(), 'A to Z, the article aside');
-  ok(on().length === 10 && n() === '10 of 10' && play().textContent === '▶ Play 10 cards' && d.activeElement === play(), '10 chosen at random to start, ▶ ready for Enter');
+  ok(on().length === 0 && n() === '0 of 10' && play().disabled && d.activeElement === rows()[0], 'nothing chosen to start, ▶ waits, the focus on the first word');
+  d.querySelector('#spasso-pop [data-sp="random"]').click();
+  ok(on().length === 10 && n() === '10 of 10' && play().textContent === '▶ Play 10 cards', 'Random: 10 chosen');
   ok(rows().filter(b => b.getAttribute('aria-pressed') === 'false').every(b => b.getAttribute('aria-disabled') === 'true'), 'with 10 chosen, the rest wait');
   const out = rows().find(b => b.getAttribute('aria-pressed') === 'false').dataset.spWord;
   row(out).click();
@@ -55,7 +57,7 @@ const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
      && B.ev("passive.cards.map(c => c.subject + ':' + c.noun).sort().join()") === [...three].sort().join(), '▶ plays just the three chosen');
   B.ev('stopPassive()'); await wait(B);
   d.getElementById('spasso-btn').click();
-  ok(on().sort().join() === [...three].sort().join(), 'next time it opens with the same choice');
+  ok(on().length === 0 && play().disabled, 'next time it opens with nothing chosen again');
 
   // ---- Closing ----
   d.body.dispatchEvent(new B.w.MouseEvent('click', { bubbles: true }));
@@ -70,10 +72,11 @@ const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
   // ---- A hand of a few, verbs and a second section ----
   B.ev("clearHand(); selectedNouns = new Set(['casa', 'pane']); deckTopics = null; updateReadout();");
   d.getElementById('spasso-btn').click();
-  ok(rows().length === 2 && on().length === 2 && n() === '2 of 10', 'a hand of two: both, chosen already');
+  ok(rows().length === 2 && on().length === 0 && n() === '0 of 10', 'a hand of two: both listed, neither chosen');
   d.body.dispatchEvent(new B.w.MouseEvent('click', { bubbles: true }));
   B.ev("clearHand(); applySubject('presente'); selectedNouns = new Set(['parlare', 'abitare', 'ascoltare']); deckTopics = null; updateReadout();");
   d.getElementById('spasso-btn').click();
+  row('presente:parlare').click();
   ok(rows().length === 3 && rows().every(b => / · 6 forms$/.test(b.querySelector('.sp-en').textContent)) && on().length === 1 && n() === '6 of 10'
      && rows().filter(b => b.getAttribute('aria-pressed') === 'false').every(b => b.getAttribute('aria-disabled') === 'true'),
      'verbs: one row a verb (its six forms), one verb fills 6 of 10, the others have no room');
