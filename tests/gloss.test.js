@@ -1,5 +1,5 @@
 // The app's own Italian, explained (Dec 2026, option A of the canvas "Il Mazzo — the Italian, explained"): the frame's
-// Italian labels keep their Italian, with a dotted line under them ([data-gloss]). Hovering one with a mouse, or holding
+// Italian labels keep their Italian, marked [data-gloss] (no line under them since Dec 2026). Hovering one with a mouse, or holding
 // it on a touch screen, brings up a slip (#gloss-slip): the word, its English, and what it does here. A long press never
 // presses the button underneath; a plain tap still does. The button's title is set aside while the slip shows (no
 // second tooltip) and put back after.
