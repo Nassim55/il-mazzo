@@ -67,6 +67,8 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Parla.** The microphone in the answer box takes a spoken answer, using the browser's speech recognition in Italian (on-device where Chrome offers it). Shift+Enter turns it on and off.
 
+**Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`. A link or bookmark opens there. Back leaves a round, A spasso or the reader, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
+
 Reading aloud uses the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
 
 ## Signing in and syncing

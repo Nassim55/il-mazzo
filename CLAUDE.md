@@ -87,6 +87,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `startPassive`, `spassoTrack` — A spasso.
 - `renderRaccontiHome`, `rcwCheckPara` — Racconti, read and written back.
 - `syncMergeAll`, `syncedKeys`, `storageKeys`, `buildBackup` — sync and backup.
+- `parseRoute`, `routeOfState`, `syncRoute`, `applyRoute`, `routeStart` — the address (`#/sostantivi/in-citta`) and the Back button. A new view or full-screen sheet calls `syncRoute()` when it opens and closes, and gets a route (`routing` suite).
 - `validateSubjects` — the start-up data check; the tests fail on any warning it prints.
 
 ## Tests and CI

@@ -1854,8 +1854,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ${isOpen && !wide ? `<div class="endings map-inline rc-panel">${raccontoPanelHTML(s, x)}</div>` : ''}
       </div>`;
   }
+  const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Continua picks up
   function raccontoPanelHTML(s, x) {
-    const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, reads = +read.reads || 0, at = read.p > 0 ? read.p : 0;
+    const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, reads = +read.reads || 0, at = raccontoPlace(s.id);
     const para = s.paragraphs.slice(0, at + 1).filter(p => p !== '---').length;
     const open = s.english ? rcwOpenProva(s.id) : null, cur = open ? rcwTodo(s, open, open.cur) : null;
     const write = !s.english ? ''
@@ -1905,6 +1906,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const id = b.dataset.rcRow, narrow = !raccontiWide();
       raccontiOpen = narrow && raccontiOpen === id ? '' : id;   // on a narrow screen a second tap folds it away
       renderRaccontiHome();
+      syncRoute();
       const row = gameArea.querySelector(`.rc-row[data-story="${id}"]`);
       if (narrow && row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
@@ -1943,6 +1945,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     raccontoScroll = () => raccontoTrack();
     window.addEventListener('scroll', raccontoScroll, { passive: true });
+    syncRoute();
   }
   function renderRaccontoReader() {
     const { s } = raccontoState, en = raccontoState.mode === 'en', marked = raccontoMarked(), strength = raccontoStrengths();
@@ -2677,6 +2680,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (mode === 'en') { raccontoState.mode = 'en'; rcwBegin(raccontoState.p); } else { raccontoState.mode = 'it'; rcwEnd(); }
     renderRaccontoReader();
     rcwScrollTo(mode === 'en' ? rcw.p : raccontoState.p);
+    syncRoute();
   }
   function rcwScrollTo(p) {   // the paragraph, in the room between the bar at the top and the strip (and keys) at the foot
     const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`), strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
@@ -6307,6 +6311,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sheet.setAttribute('aria-modal', 'true');
     ov.hidden = false;
     document.getElementById('chart-close').focus();
+    syncRoute();
   }
   function openChart() {
     const k = chartKey();
@@ -6355,6 +6360,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       ov.classList.remove('from-setup');
       const rb = document.getElementById('rules-btn');
       if (rb && !rb.hidden) rb.focus();
+      syncRoute();
       return;
     }
     ov.hidden = true;
@@ -6710,6 +6716,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const sheet = ov.querySelector('.it-sheet');
     if (sheet) sheet.scrollTop = 0;   // a phone's sheet scrolls itself
     ov.scrollTop = 0;
+    syncRoute();
   }
   function openItaliano(from) {
     closeItaliano();
@@ -6748,6 +6755,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ov.remove();
     const back = italianoFrom && document.querySelector(`#italiano-strip [data-it-tile="${italianoFrom}"]`);
     if (back) back.focus();
+    syncRoute();
   }
   // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Da fare is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
@@ -6770,6 +6778,150 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (setupRedrawWaiting && !setupMenuOpen()) { setupRedrawWaiting = false; redrawSetup(); }
     }, 0);
   }
+
+  // ===== The address (Dec 2026, Nassim: a link to something specific, and the browser's Back button) =====
+  // The hash says where you are, so a link opens there and Back goes back:
+  //   #/sostantivi                 a section's page          #/sostantivi/in-citta    with that topic open on the map
+  //   #/racconti/lista             Racconti, a story open    #/racconti/lista/leggi · /scrivi   reading it, writing it back
+  //   #/sostantivi/in-citta/regole Le regole over the page   #/italiano/week          Il mio italiano, at one tile's view
+  //   #/sostantivi/giro · /a-spasso   a round, A spasso: on top of the page they started from
+  // A hash, not a path: GitHub Pages serves static files (a path like /il-mazzo/sostantivi would be a 404). The app's state is the
+  // truth: syncRoute() writes it into the address after each change (showSetup, startGame, showComplete, startPassive,
+  // the reader, Le regole, Il mio italiano, a topic or story chosen); applyRoute() puts the app where an address says,
+  // through the app's own functions (Back, Forward, a link, a hash typed in). Opening a page over another, or going to
+  // another section, is a step in the history; choosing a topic, a story, a tab or the reader's language only rewrites
+  // the address. Closing a page goes back the step that opened it (history.back()), so Back never walks you in circles.
+  // A round or A spasso can't be rebuilt from an address: opened from a link, Forward or a reload, you get the page
+  // under it. Tests: tests/routing.test.js.
+  const ROUTE_SLUG = { nouns: 'sostantivi', adjectives: 'aggettivi', presente: 'presente', participi: 'participi', avverbi: 'avverbi', numeri: 'numeri',
+    possessives: 'possessivi', pronomi: 'pronomi', prepositions: 'preposizioni', mipiace: 'al-contrario', sidice: 'si-dice-cosi', phrases: 'frasi', racconti: 'racconti' };
+  const ROUTE_SECTION = Object.fromEntries(Object.entries(ROUTE_SLUG).map(([s, slug]) => [slug, s]));
+  const ROUTE_PAGES = ['giro', 'a-spasso', 'regole', 'leggi', 'scrivi'];   // never a topic's key or a story's id (the routing suite checks)
+  let routeReady = false, routeQuiet = 0, routeSeen = null, routeBack = null, routeBackTimer = null;
+  const routeKind = r => !r ? 'none' : r.page === 'leggi' || r.page === 'scrivi' ? 'read' : r.page || 'setup';
+  function routeHash(r) {
+    if (r.page === 'italiano') return `#/italiano${r.view ? `/${r.view}` : ''}`;
+    return '#/' + [ROUTE_SLUG[r.s] || r.s, r.item, r.page].filter(Boolean).map(encodeURIComponent).join('/');
+  }
+  function parseRoute(hash) {   // null: no address, or one that names nothing here
+    const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
+    if (!parts.length) return null;
+    if (parts[0] === 'italiano') return { page: 'italiano', view: IT_VIEW_HTML[parts[1]] ? parts[1] : null };
+    let s = ROUTE_SECTION[parts[0].toLowerCase()] || (SUBJECTS[parts[0]] ? parts[0] : null);
+    if (!s) return null;
+    if (RETIRED[s]) s = RETIRED[s];
+    const cfg = SUBJECTS[s];
+    let at = 1, item = null, page = null;
+    if (parts[at] && !ROUTE_PAGES.includes(parts[at])) item = parts[at++];
+    if (ROUTE_PAGES.includes(parts[at])) page = parts[at];
+    const reading = page === 'leggi' || page === 'scrivi';
+    if (item && !(cfg.racconti ? raccontoById(item) : cfg.map && cfg.themes.some(t => t.key === item))) item = null;   // only what this section has
+    if (reading && !(cfg.racconti && item && (page === 'leggi' || raccontoById(item).english))) page = null;
+    return { s, item, page };
+  }
+  function routeOfState() {   // where the app is now, as an address
+    if (document.getElementById('italiano-panel')) { const v = document.getElementById('it-view'); return { page: 'italiano', view: (v && v.dataset.view) || null }; }
+    const view = container.dataset.view;
+    if (view === 'racconto' && raccontoState) return { s: 'racconti', item: raccontoState.s.id, page: raccontoState.mode === 'en' ? 'scrivi' : 'leggi' };
+    const s = (reviewMode && reviewReturn) || subject, cfg = SUBJECTS[s];
+    if (!cfg) return null;
+    const item = cfg.racconti ? raccontiOpen || null : cfg.map ? mapOpen : null;
+    const rules = document.getElementById('chart-overlay');
+    const page = view === 'game' || view === 'complete' ? 'giro' : view === 'passive' ? 'a-spasso'
+      : view === 'setup' && rules && !rules.hidden && rules.classList.contains('from-setup') ? 'regole' : null;
+    return { s, item, page };
+  }
+  function routeWrite(how, hash, parent) {
+    try { history[how === 'push' ? 'pushState' : 'replaceState'](parent ? { mazzoParent: parent } : null, '', hash); }
+    catch (e) { /* not allowed here (a sandboxed frame): the address just stays as it was */ }
+    routeSeen = location.hash;
+  }
+  function syncRoute() {
+    if (!routeReady || routeQuiet || routeBack !== null) return;   // a step back on its way: its popstate syncs
+    const want = routeOfState();
+    if (!want) return;
+    const to = routeHash(want), from = location.hash;
+    if (to === from) return;
+    const was = parseRoute(from), kw = routeKind(want), kc = routeKind(was);
+    const parentHash = (history.state && history.state.mazzoParent) || null, parent = parseRoute(parentHash);
+    if (kw !== kc && parent && routeKind(parent) === kw && parent.s === want.s) {   // closing a page: back to the one that opened it
+      routeBack = parentHash;
+      clearTimeout(routeBackTimer);   // (if the step never arrives, the address is written instead)
+      routeBackTimer = setTimeout(() => { if (routeBack === null) return; routeBack = null; const r = routeOfState(); if (r) routeWrite('replace', routeHash(r)); }, 1000);
+      try { history.back(); } catch (e) { routeBack = null; routeWrite('replace', to); }
+      return;
+    }
+    if (kw !== kc && kw !== 'setup') routeWrite('push', to, from);   // a page over this one: a round, the reader, Le regole…
+    else if (kw === 'setup' && kc === 'setup' && want.s !== was.s) routeWrite('push', to);   // another section
+    else routeWrite('replace', to, kw === kc && kw !== 'setup' ? parentHash : null);   // a topic, a story, a tab; a round's end
+  }
+  function applyRoute(r) {   // Back, Forward, a link or a typed hash: the app goes there, by its own ways in
+    const view = container.dataset.view;
+    routeQuiet++;
+    try {
+      if (r.page === 'giro' && (view === 'game' || view === 'complete')) return;   // still in it
+      if (r.page === 'a-spasso' && view === 'passive') return;
+      if (r.page !== 'italiano') closeItaliano();
+      const reading = routeKind(r) === 'read';
+      if (reading && view === 'racconto' && raccontoState && raccontoState.s.id === r.item) { raccontoSetMode(r.page === 'scrivi' ? 'en' : 'it'); return; }
+      if (r.page !== 'regole') closeChart({ keepPin: true });   // Le regole, from the page (a round's chart goes with the round)
+      if (view !== 'setup') { closeFocusModal(); showSetup(); }   // out of a round, A spasso or the reader, as Esci does (a mixed round's own section comes back)
+      const s = r.s || subject;
+      let draw = false;
+      if (s !== subject) { applySubject(s); draw = true; }
+      const cfg = SUBJECTS[subject];
+      if (cfg.racconti) { if ((r.item || null) !== (raccontiOpen || null)) { raccontiOpen = r.item || null; draw = true; } }
+      else if (cfg.map && (r.item || null) !== mapOpen) { mapOpen = r.item || null; draw = true; }
+      if (draw) showSetup();
+      if (reading) openRacconto(r.item, r.page === 'leggi' ? raccontoPlace(r.item) : 0, null, r.page === 'scrivi' ? 'en' : 'it');
+      else if (r.page === 'regole') { const ov = document.getElementById('chart-overlay'); if (!ov || ov.hidden) openRules(); }
+      else if (r.page === 'italiano' && !document.getElementById('signin-gate')) {   // never over the landing page
+        const v = document.getElementById('it-view');
+        if (!v) openItaliano(r.view || 'understood');
+        else if (r.view && v.dataset.view !== r.view) showItalianoView(r.view);
+      }
+    } finally {
+      routeQuiet--;
+    }
+  }
+  function routeOnPop() {
+    if (!routeReady || location.hash === routeSeen) return;   // seen already (a popstate and its hashchange)
+    routeSeen = location.hash;
+    if (routeBack !== null) {   // our own step back (a page closed): the app is already where it should be
+      routeBack = null;
+      clearTimeout(routeBackTimer);
+      syncRoute();
+      return;
+    }
+    const r = parseRoute(location.hash);
+    if (r) { applyRoute(r); syncRoute(); return; }   // then the address as the app took it (a round can't be rebuilt: its page instead)
+    const now = routeOfState();   // an address that names nothing here: you stay where you are, and the address says so
+    if (now) routeWrite('replace', routeHash(now), history.state && history.state.mazzoParent);
+  }
+  // At start-up, after the hand is loaded: the page the address asks for (or the last section's), in place of showSetup().
+  // A link straight to a page over another (the reader, Le regole, Il mio italiano) gets the page under it as the step
+  // before, so Back stays in the app.
+  function routeStart(r) {
+    routeQuiet++;
+    try {
+      if (r && r.s) { const cfg = SUBJECTS[r.s]; if (cfg.racconti) raccontiOpen = r.item || null; else if (cfg.map) mapOpen = r.item || null; }
+      showSetup();
+    } finally { routeQuiet--; }
+    routeReady = true;
+    if (r && routeKind(r) !== 'setup' && r.page !== 'giro' && r.page !== 'a-spasso') {
+      const known = history.state && history.state.mazzoParent;   // a reload: its step back is still there
+      if (!known) routeWrite('replace', routeHash(routeOfState()));
+      routeQuiet++;
+      try { applyRoute(r); } finally { routeQuiet--; }
+      const now = routeOfState(), hash = now && routeHash(now);
+      if (hash) { if (known) routeWrite('replace', hash, known); else if (hash !== routeSeen) routeWrite('push', hash, routeSeen); }
+      return;
+    }
+    const now = routeOfState();
+    if (now) routeWrite('replace', routeHash(now));
+  }
+  window.addEventListener('popstate', routeOnPop);
+  window.addEventListener('hashchange', routeOnPop);   // where a typed hash brings no popstate
   // The section's heading (Dec 2026, Nassim chose D2 of the canvas "Il Mazzo — a quieter section heading",
   // Pke29ZFqrf31c5aUGgAaBA): in the setup view the header is the map's column heads — the name (and Le regole, a book
   // beside it), under it the Practise switch as words (or a short description where there's no switch), the key's
@@ -6895,6 +7047,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       wireTable();
       renderRipasso();
       renderRaccontiHome();
+      syncRoute();
       return;
     }
     const mapM = cfg.map ? nounMapParts() : null, mapHTML = mapM ? mapM.html : '';
@@ -7100,6 +7253,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     wireTable();
     renderSetupMeta();
     watchTable();
+    syncRoute();   // the address: this section's page (Dec 2026)
   }
 
   function updateReadout() {
@@ -7912,11 +8066,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (e.target.closest('#map-hide')) { saveMapPrefs({ hidden: true }); refresh(); renderHand(); return; }
       if (e.target.closest('#map-show')) { saveMapPrefs({ hidden: false }); refresh(); renderHand(); return; }
       if (sort) { saveMapPrefs({ sortBy: sort.dataset.mapSort }); refresh(); return; }
-      if (e.target.closest('[data-map-close]')) { mapOpen = null; refresh(); return; }
+      if (e.target.closest('[data-map-close]')) { mapOpen = null; refresh(); syncRoute(); return; }
       if (head || jump) {
         const key = jump ? jump.dataset.mapOpen : head.closest('.map-row').dataset.topic;
         mapOpen = mapOpen === key && head ? null : key;
         refresh();
+        syncRoute();
         const panel = document.getElementById('map-panel'), row = box.querySelector(`.map-row[data-topic="${mapOpen}"]`);
         const wide = panel && panel.offsetParent !== null && getComputedStyle(panel).display !== 'none';
         if (row && !wide && row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -8466,7 +8621,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     stopListening();
     passive = { cards, index: 0, rep: 0, phase: 'it', playing: true, run: 0, pass: 1, timer: null, watchdog: null, current: null, hidden: false,
                 mode: rec ? 'rec' : 'voice', build: 0, track: null, loops: 0, lastT: 0, at: 0 };
-    container.dataset.view = 'passive'; syncPinnedChart();
+    container.dataset.view = 'passive'; syncPinnedChart(); syncRoute();
     renderPassive();
     passiveWake(true);   // while the recording is made (a page in the background may stall); let go once it plays
     try { window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }
@@ -9306,6 +9461,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       gate.setAttribute('aria-modal', 'true');
       gate.setAttribute('aria-labelledby', 'landing-title');
       gate.innerHTML = landingHTML();
+      closeItaliano();   // opened from a link: the landing page goes on top (Il mio italiano would sit over it)
       document.body.appendChild(gate);
       document.documentElement.classList.add('landing-open');
       const app = document.getElementById('container');
@@ -9507,7 +9663,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-08T15:30Z';
+  const BUILD = '2026-12-08T15:40Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -10248,7 +10404,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     scoreEl.textContent = String(score);
     totalEl.textContent = deck.length;
-    container.dataset.view = 'game'; syncPinnedChart();
+    container.dataset.view = 'game'; syncPinnedChart(); syncRoute();
     gameArea.innerHTML = cardHTML;
     showGameControls();
 
@@ -11206,7 +11362,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>` : '';
     const practiseLabel = left.length === 1 ? 'the one I missed' : `the ${left.length} I missed`;
 
-    container.dataset.view = 'complete'; syncPinnedChart();
+    container.dataset.view = 'complete'; syncPinnedChart(); syncRoute();
     gameArea.innerHTML = `
       <div class="card complete">
         <div class="badge">${sessionIsReview || reviewMode ? 'FINE DEL RIPASSO' : 'FINE DELLA SESSIONE'}</div>
@@ -11518,8 +11674,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const saved = localStorage.getItem(SUBJECT_KEY);
     if (SUBJECTS[saved]) initialSubject = saved;
   } catch (e) { /* storage unavailable */ }
+  const startRoute = parseRoute(location.hash);   // a link to somewhere (Dec 2026): its section wins
+  if (startRoute && startRoute.s) initialSubject = startRoute.s;
   applySubject(initialSubject);
   raccontiRebuild();   // the stories' deck, from the marks saved on this device
   loadHand();   // your hand as you left it (Dec 2026)
-  showSetup();
+  routeStart(startRoute);   // showSetup(), then the page the address asks for
   syncStart();
