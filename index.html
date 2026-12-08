@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aw+ARstYnbH6p4IZ++O+LcBsUkrH9LNC7dPg3LgLLo8=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Zm98JBrAkRhPVk+W2bQAN1BsCloz3gU4sqv9Em++yRU=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18880,7 +18880,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // ===== Ripasso del giorno =====
   const RIPASSO_DIR_KEY = 'mazzo-ripasso-dir';
   const REVIEW_START = 30;   // cards in play at the start; Deck size reaches the rest
-  const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', presente: 'verb', participi: 'participle', adjectives: 'adjective', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', sidice: 'expression', phrases: 'phrase', sentences: 'sentence', story: 'story word' };
+  const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', presente: 'verb', participi: 'participle', adjectives: 'adjective', numeri: 'number', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', sidice: 'expression', phrases: 'phrase', racconti: 'story word' };   // every RIPASSO_SECTIONS entry needs one (tests/ripasso.test.js)
   let ripassoDir = 'en-it';
   try { const d = localStorage.getItem(RIPASSO_DIR_KEY); if (DIR_LABELS[d] && d !== 'it-en') ripassoDir = d; } catch (e) { /* default */ }   // both ways (Dec 2026): no Italian → English Ripasso
 
@@ -23754,7 +23754,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-08T15:01Z';
+  const BUILD = '2026-12-08T15:25Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

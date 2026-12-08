@@ -102,4 +102,10 @@ L.d.getElementById('ripasso-start').click();
 ok(L.ev('direction') === 'listen' && spoken.includes('il pane') && !!L.d.getElementById('listen-btn'), 'it speaks the Italian, as Listening does');
 L.d.getElementById('answer').value = 'il pane'; L.d.getElementById('submit').click();
 ok(JSON.parse(L.w.localStorage.getItem('sostantivi-stats-listen-v1:srs')).pane.b === 2 && L.errors.length === 0, 'and reschedules it in the listening schedule');
+// ---- Every Ripasso section names its count (Dec 2026: Numeri and Racconti read "4 undefineds") ----
+ok(ev('RIPASSO_SECTIONS.every(s => typeof REVIEW_LABEL[s] === "string" && REVIEW_LABEL[s].length > 0)'), 'every Ripasso section has a word for its count');
+clock = T0;
+const N = boot({ 'numeri-stats-v1': JSON.stringify({ n7: { seen: 2, wrong: 1 } }) }, timeHook);
+const nText = N.d.getElementById('todo-items').textContent.replace(/\s+/g, ' ');
+ok(/1 due today/.test(nText) && /\b1 number(?!s)/.test(nText) && !/undefined/.test(nText) && N.errors.length === 0, `a due number is counted as a number: "${nText.trim()}"`);
 done();
