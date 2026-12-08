@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may run and where data may go (Nov 2026): this page's own script (by its hash — tools/stamp.sh updates it), Google's sign-in, the fonts, the sync API. tests/csp.test.js checks the hash. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jkjwKEqlipq5Nl9IMB27GbSXF8ztI6NfI8nGVK2U71U=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LxOmwyClyJ8IBaD+Ofa7Vb49PJyRwx5l+D4p+zrllf0=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3ead8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1780,7 +1780,7 @@
   .speak-hint:empty { display: none; }
   .said-aloud { margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive); }
 
-  /* A spasso: out and about, listen only */
+  /* A spasso: out and about, listen only (its screen, the card's back, is at the end of the stylesheet) */
 
   .passive-msg { margin: 8px 0 0; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--terracotta); text-align: center; }
   .passive-msg:empty { display: none; }
@@ -1788,40 +1788,6 @@
   .container[data-view="passive"] .stats,
   .container[data-view="passive"] .progress-bar,
   .container[data-view="passive"] #controls { display: none; }
-  .passive-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-  .passive-card { padding: 44px 28px 30px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 4px; text-align: center;
-                  box-shadow: 0 1px 0 rgba(28, 22, 17, 0.04), 0 18px 40px -24px rgba(28, 22, 17, 0.35); }
-  .passive-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: clamp(34px, 7vw, 54px); line-height: 1.15; color: var(--ink); transition: color 0.2s; }
-  .passive-en { margin-top: 12px; font-family: 'DM Sans', sans-serif; font-size: 18px; line-height: 1.4; color: var(--ink-faded); transition: color 0.2s; }
-  .passive-it.speaking { color: var(--ink); }
-  .passive-it:not(.speaking) { color: var(--ink-soft); }
-  .passive-en.speaking { color: var(--ink); }
-  .passive-rep { margin-top: 22px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-  .passive-where { margin-top: 12px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--ink-faded); }
-  .passive-controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 22px 0 18px; }
-  .passive-ctl { min-width: 56px; height: 56px; padding: 0 16px; background: transparent; border: 1px solid rgba(28, 22, 17, 0.25); border-radius: 28px; font-size: 18px; color: var(--ink); cursor: pointer; }
-  .passive-ctl:hover { border-color: var(--ink); }
-  .passive-ctl:disabled { opacity: 0.6; cursor: default; }
-  .passive-play { min-width: 150px; background: var(--ink); color: var(--cream); border-color: var(--ink); font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
-  .passive-settings { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 24px; }
-  .passive-reps-set { display: flex; align-items: center; gap: 10px; }
-  .passive-set-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faded); }
-  .passive-step { width: 34px; height: 34px; background: transparent; border: 1px solid rgba(28, 22, 17, 0.25); border-radius: 50%; font-size: 17px; color: var(--ink); cursor: pointer; }
-  .passive-reps-n { min-width: 22px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--ink); }
-  .passive-lock-btn { display: block; width: 100%; margin: 26px 0 0; padding: 14px; background: transparent; border: 1px dashed rgba(28, 22, 17, 0.35); border-radius: 3px;
-                      font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink-soft); cursor: pointer; }
-  .passive-note { margin: 10px 0 0; font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.5; color: var(--ink-faded); text-align: center; }
-  /* The pocket lock: dark (easier on the battery), the card still showing, one long press to leave */
-  .passive-cover { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px;
-                   background: #14100c; color: var(--cream); text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .passive-cover[hidden] { display: none; }
-  .passive-cover-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(32px, 8vw, 52px); line-height: 1.15; color: rgba(243, 234, 216, 0.85); }
-  .passive-cover-en { font-family: 'DM Sans', sans-serif; font-size: 17px; color: rgba(243, 234, 216, 0.5); }
-  .passive-unlock { position: relative; overflow: hidden; margin-top: 40px; padding: 16px 26px; background: transparent; border: 1px solid rgba(243, 234, 216, 0.35); border-radius: 30px;
-                    color: rgba(243, 234, 216, 0.75); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; -webkit-touch-callout: none; }
-  .passive-unlock-fill { position: absolute; inset: 0; width: 0; background: rgba(176, 133, 64, 0.35); }
-  .passive-unlock.holding .passive-unlock-fill { width: 100%; transition: width 1.2s linear; }
-  .passive-unlock-text { position: relative; }
 
   /* An irregular verb's present, in a popout over its tile */
   .conj-pop { position: absolute; z-index: 150; min-width: 220px; max-width: 300px; padding: 14px 18px 12px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.18);
@@ -3772,6 +3738,64 @@
   .gloss-does { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(28, 22, 17, 0.12); font: 400 13px/1.45 'DM Sans', sans-serif; color: #3b3127; }
   @keyframes gloss-in { from { opacity: 0; transform: translateY(3px); } }
   @media (prefers-reduced-motion: reduce) { .gloss-slip { animation: none; } }
+
+  /* A spasso's screen, the card's back (Dec 2026, Nassim chose B2 of the canvas "Il Mazzo — A spasso as the card's back",
+     TvC3ayGQdnA2VNbjkpMG12): the round's own back (`.card .feedback`) in gold; the dots of the repeats between two quiet skip
+     marks over the Italian; play / pause a seal on the rule; the loop in the corner counts the repeats. Nothing under the card */
+  .passive-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .passive-top .setup-eyebrow { margin: 0; }
+  .passive-end { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 34px; padding: 0 14px 0 12px; border: 0; border-radius: 17px;
+    background: var(--ink); color: var(--cream); font: 600 13px/1 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+  .passive-end:hover { background: #3b3027; }
+  .passive-end svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .passive-progress { height: 3px; margin: 0 0 14px; background: rgba(28, 22, 17, 0.1); }
+  .passive-progress > span { display: block; width: 0; height: 100%; background: var(--gold); transition: width 0.3s; }
+  .container[data-view="passive"] .card.passive-card { --fb-accent: var(--gold); min-height: clamp(370px, calc(100dvh - 300px), 560px); margin-bottom: 0; padding: 58px 40px 40px; }
+  #passive-en { color: var(--ink-faded); transition: color 0.2s; }
+  #passive-en.speaking { color: var(--ink); }
+  #passive-it { color: var(--ink-soft); transition: color 0.2s; }
+  #passive-it.speaking { color: var(--ink); }
+  /* the loop: how many times each card is said; a tap, one more */
+  .passive-loop { position: absolute; top: 12px; right: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px;
+    border: 0; border-radius: 10px; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .passive-loop-ring { position: relative; display: grid; place-items: center; width: 56px; height: 56px; transition: transform 0.12s; }
+  .passive-loop:active .passive-loop-ring { transform: scale(0.92); }
+  .passive-loop-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .passive-loop-n { position: relative; font: italic 600 21px/1 'Cormorant Garamond', serif; color: var(--ink); }
+  .passive-loop-n > [aria-hidden] { margin-right: 1px; font: 500 12px/1 'DM Sans', sans-serif; color: #8a6526; }
+  .passive-loop-lbl { font: italic 500 13px/1 'Cormorant Garamond', serif; color: #8a6526; }
+  /* the head: the dots between ⏮ and ⏭, the Italian, the play seal on the rule */
+  .card.passive-card .feedback .fb-head { padding-bottom: 30px; margin-bottom: 36px; }
+  .passive-dots-row { display: flex; align-items: center; justify-content: center; gap: 6px; padding-bottom: 8px; }
+  .passive-skip { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #a8987f;
+    cursor: pointer; touch-action: manipulation; }
+  .passive-skip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .passive-skip:hover { background: rgba(28, 22, 17, 0.05); color: var(--ink-soft); } }
+  .passive-dots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px; }
+  .passive-dot { width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid #c9b48a; border-radius: 50%; transition: background-color 0.15s, border-color 0.15s; }
+  .passive-dot.done { background: var(--gold); border-color: var(--gold); }
+  .passive-dot.now { width: 10px; height: 10px; background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176, 133, 64, 0.25); }
+  .passive-play { position: absolute; left: 50%; bottom: 0; z-index: 1; transform: translate(-50%, calc(50% + 1px)); display: grid; place-items: center;
+    box-sizing: border-box; width: 48px; height: 48px; padding: 0; border: 2px solid var(--paper); border-radius: 50%; background: var(--ink); color: var(--cream);
+    box-shadow: 0 0 0 1.5px var(--gold); cursor: pointer; touch-action: manipulation; }
+  .passive-play:hover { background: #3b3027; }
+  .passive-play:disabled { background: #8a7a68; cursor: default; }
+  .passive-play svg { width: 16px; height: 16px; fill: currentColor; }
+  .passive-play[data-state="play"] svg { transform: translateX(1px); }
+  .passive-play[data-state="wait"] svg { animation: passive-wait 1.2s ease-in-out infinite; }
+  @keyframes passive-wait { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .passive-play[data-state="wait"] svg { animation: none; } }
+  @media (max-width: 600px) {
+    .container[data-view="passive"] .card.passive-card { min-height: calc(100dvh - 190px); padding: 86px 14px 30px; }
+    .passive-loop { top: 8px; right: 8px; }
+    .passive-loop-ring { width: 50px; height: 50px; }
+    .passive-loop-n { font-size: 19px; }
+    .passive-loop-lbl { font-size: 12px; }
+    .card.passive-card .feedback .fb-head { padding-bottom: 26px; margin-bottom: 32px; }
+    .passive-dots-row { gap: 4px; padding-bottom: 6px; }
+    .passive-dots { gap: 6px; }
+    .passive-play { width: 46px; height: 46px; }
+  }
 </style>
 </head>
 <body>
@@ -18494,6 +18518,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     'la tua mano': ['your hand', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
     'a spasso': ['out for a walk', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.'],
     esci: ['go out, leave', 'Back to your cards.'],
+    ripetizioni: ['repeats', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
     salta: ['skip it'],
     'questo giro': ['this round', 'How many cards, which way; shuffle, pick or save this deck.'],
     mescola: ['shuffle', 'Deal this deck again, in a new order.'],
@@ -22138,8 +22163,8 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // number is a setting), then the next card; at the end of the deck it goes round
   // again, reshuffled, for as long as it's left on. Nothing to type or say, and nothing
   // is counted. Phones stop the browser's voice when the screen locks, so with the phone's
-  // voice this keeps the screen awake, with a pocket lock that ignores taps until you hold
-  // to unlock; signed in, it plays recordings instead (see *A spasso, recorded*, below).
+  // voice this keeps the screen awake; signed in, it plays recordings instead (see *A spasso,
+  // recorded*, below). The screen is the card's back (see renderPassive).
   const PASSIVE_KEY = 'mazzo-passive-v1';   // { reps, slow } — this device only
   const passivePrefs = { reps: 5 };
   try { Object.assign(passivePrefs, JSON.parse(localStorage.getItem(PASSIVE_KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -22148,8 +22173,9 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     try { localStorage.setItem(PASSIVE_KEY, JSON.stringify(passivePrefs)); } catch (e) { /* ignore */ }
   }
   // The pauses (ms): Italian → English, before the next repeat, before the next card;
-  // how long a line may take before we stop waiting for it; how long to hold to unlock
-  const PASSIVE_GAPS = { itEn: 700, again: 1100, next: 1900, watchdogBase: 3500, watchdogPerChar: 160, unlock: 1200 };
+  // how long a line may take before we stop waiting for it
+  const PASSIVE_GAPS = { itEn: 700, again: 1100, next: 1900, watchdogBase: 3500, watchdogPerChar: 160 };
+  const PASSIVE_REPS_MAX = 10;   // the loop counts 1, 2 … 10, then back to 1
   let passive = null, passiveWakeLock = null;
 
   // An English voice for the English: British first, then the better-quality voices
@@ -22205,7 +22231,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // out, no key on the server, offline with lines never fetched — the phone's own voice, as
   // before; the tap primes it, so it can take over without another.
   const SPEECH_CACHE = 'mazzo-speech-v1';   // the lines, filed by language, speed and words (bump to fetch them afresh, say after a voice change)
-  const SPASSO = { min: 45 * 60, max: 60 * 60, atOnce: 6, look: 8, enRate: 0.95, waits: 30, waitMs: 5000 };   // waits: how often to wait out Google's per-minute limit (429) for one line, waitMs apart — 2½ minutes, past a whole minute's window even at a low limit
+  const SPASSO = { min: 45 * 60, max: 60 * 60, atOnce: 6, look: 8, enRate: 0.95, waits: 30, waitMs: 5000, repsWait: 900 };   // repsWait: after the last tap on the loop, the wait before the track is made again (taps from 4 to 7 make it once)   // waits: how often to wait out Google's per-minute limit (429) for one line, waitMs apart — 2½ minutes, past a whole minute's window even at a low limit
   const speechMem = new Map();   // this page's copies of the lines
   let speechOff = false;   // the server has no recordings (or refused): this page uses the phone's voice
   let speechBusy = 0, spassoAudio = null, spassoPrimeURL = null;
@@ -22466,6 +22492,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     const p = passive;
     if (!p) return;
     p.build++;
+    clearTimeout(p.repsTimer);
     spassoMedia(false);
     if (spassoAudio) { try { spassoAudio.pause(); spassoAudio.removeAttribute('src'); spassoAudio.load(); } catch (e) { /* ignore */ } }
     if (p.track) { URL.revokeObjectURL(p.track.url); p.track = null; }
@@ -22641,97 +22668,119 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
     }
   });
 
+  // The screen (Dec 2026, Nassim chose B2 of the canvas "Il Mazzo — A spasso as the card's back", TvC3ayGQdnA2VNbjkpMG12): the
+  // card's back and nothing else — the English in its corner, the Italian large, the word's journey and its note, all with the
+  // round's own styles (`.card .feedback`), in gold. Above the Italian, a dot for each repeat (filled as they're said) between
+  // ⏮ and ⏭, quiet marks; play / pause a seal on the rule; the loop in the corner the number of repeats: each tap one more,
+  // after 10 back to 1. No pocket lock and no note under it. The card number is a thin bar above (and read out, `.vh`).
+  const PASSIVE_ICO = {
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5v14"/><path d="M18 6l-8 6 8 6z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 5v14"/><path d="M6 6l8 6-8 6z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z"/></svg>',
+    wait: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>',
+    loop: '<svg viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path d="M35.9 6.4A23 23 0 1 1 20.1 6.4"/><path d="M17.8 11.6L22 5.7L15 4"/></svg>',
+    exit: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg>'
+  };
   function renderPassive() {
     if (passive && passive.cards[passive.index] && passive.cards[passive.index].subject) setCardContext(passive.cards[passive.index].subject);
     const cfg = SUBJECTS[subject];
     gameArea.innerHTML = `
       <div class="passive">
         <div class="passive-top">
-          <div class="setup-eyebrow">A spasso · ${escapeHTML(cfg.title)}</div>
-          <button type="button" class="ghost" id="passive-end">✕ Fine</button>
+          <div class="setup-eyebrow" data-gloss="a spasso">A spasso · ${escapeHTML(cfg.title)}</div>
+          <button type="button" class="passive-end" id="passive-end" data-gloss="esci" title="Back to your cards">${PASSIVE_ICO.exit}<span>Esci</span></button>
         </div>
-        <div class="passive-card">
-          <div class="passive-it" id="passive-it"></div>
-          <div class="passive-en" id="passive-en"></div>
-          <div class="passive-rep" id="passive-rep"></div>
-        </div>
-        <div class="passive-where" id="passive-where"></div>
-        <p class="passive-msg" id="passive-msg" aria-live="polite"></p>
-        <div class="passive-controls">
-          <button type="button" class="passive-ctl" id="passive-prev" aria-label="Previous card" title="Previous card">⏮</button>
-          <button type="button" class="passive-ctl passive-play" id="passive-play"></button>
-          <button type="button" class="passive-ctl" id="passive-next" aria-label="Next card" title="Next card">⏭</button>
-        </div>
-        <div class="passive-settings">
-          <div class="passive-reps-set" role="group" aria-label="Repeats">
-            <span class="passive-set-label">Ripetizioni</span>
-            <button type="button" class="passive-step" id="passive-less" aria-label="Fewer repeats">−</button>
-            <span class="passive-reps-n" id="passive-reps">${passivePrefs.reps}</span>
-            <button type="button" class="passive-step" id="passive-more" aria-label="More repeats">+</button>
+        <div class="passive-progress" aria-hidden="true"><span id="passive-progress"></span></div>
+        <div class="card passive-card" id="passive-card">
+          <div class="prompt passive-en" id="passive-en" lang="en"></div>
+          <button type="button" class="passive-loop" id="passive-loop">
+            <span class="passive-loop-ring">${PASSIVE_ICO.loop}<span class="passive-loop-n"><span aria-hidden="true">×</span><span id="passive-reps"></span></span></span>
+            <span class="passive-loop-lbl" data-gloss="ripetizioni">ripetizioni</span>
+          </button>
+          <div class="feedback passive-back">
+            <div class="feedback-body" id="passive-body">
+              <div class="fb-head">
+                <div class="passive-dots-row">
+                  <button type="button" class="passive-skip" id="passive-prev" aria-label="Previous card" title="Previous card">${PASSIVE_ICO.prev}</button>
+                  <span class="passive-dots" id="passive-dots" aria-hidden="true"></span>
+                  <span class="vh" id="passive-rep"></span>
+                  <button type="button" class="passive-skip" id="passive-next" aria-label="Next card" title="Next card">${PASSIVE_ICO.next}</button>
+                </div>
+                <div class="fb-word"><strong class="fb-answer passive-it" id="passive-it" lang="it"></strong></div>
+                <button type="button" class="passive-play" id="passive-play"></button>
+              </div>
+            </div>
           </div>
         </div>
-        <button type="button" class="passive-lock-btn" id="passive-lock">🔒 Blocca lo schermo</button>
-        <p class="passive-note" id="passive-note"></p>
-        <div class="passive-cover" id="passive-cover" hidden>
-          <div class="passive-cover-it" id="passive-cover-it"></div>
-          <div class="passive-cover-en" id="passive-cover-en"></div>
-          <button type="button" class="passive-unlock" id="passive-unlock"><span class="passive-unlock-fill"></span><span class="passive-unlock-text">Tieni premuto per sbloccare</span></button>
-        </div>
+        <p class="vh" id="passive-where"></p>
+        <p class="passive-msg" id="passive-msg" aria-live="polite"></p>
       </div>`;
     document.getElementById('passive-end').addEventListener('click', stopPassive);
     document.getElementById('passive-play').addEventListener('click', () => { if (passive.playing) passivePause(); else passiveResume(); });
     document.getElementById('passive-prev').addEventListener('click', () => passiveSkip(-1));
     document.getElementById('passive-next').addEventListener('click', () => passiveSkip(1));
-    const setReps = n => {
-      passivePrefs.reps = Math.max(1, Math.min(10, n)); savePassivePrefs();
-      if (passive.mode === 'rec') { spassoBuild(); return; }   // the track made again, from this card
-      if (passive.rep >= passivePrefs.reps) passive.rep = passivePrefs.reps - 1;
-      passiveShow();
-    };
-    document.getElementById('passive-less').addEventListener('click', () => setReps(passivePrefs.reps - 1));
-    document.getElementById('passive-more').addEventListener('click', () => setReps(passivePrefs.reps + 1));
-    // The pocket lock: a cover over everything; only a long press on its button lifts it
-    const cover = document.getElementById('passive-cover'), unlock = document.getElementById('passive-unlock');
-    document.getElementById('passive-lock').addEventListener('click', () => { cover.hidden = false; passiveShow(); });
-    let hold = null;
-    const startHold = e => {
-      if (e && e.preventDefault) e.preventDefault();
-      clearTimeout(hold);
-      unlock.classList.add('holding');
-      hold = setTimeout(() => { cover.hidden = true; unlock.classList.remove('holding'); }, PASSIVE_GAPS.unlock);
-    };
-    const endHold = () => { clearTimeout(hold); unlock.classList.remove('holding'); };
-    unlock.addEventListener('pointerdown', startHold);
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => unlock.addEventListener(t, endHold));
-    unlock.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) startHold(e); });
-    unlock.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') endHold(); });
-    unlock.addEventListener('contextmenu', e => e.preventDefault());   // a long press isn't a right-click
+    document.getElementById('passive-loop').addEventListener('click', passiveCycleReps);
+    passive.shown = null;
     passiveShow();
+  }
+  // The loop: one more repeat a tap, and after the most, back to one. A recording is made again once the taps stop
+  function passiveCycleReps() {
+    const p = passive;
+    if (!p) return;
+    passivePrefs.reps = passivePrefs.reps >= PASSIVE_REPS_MAX ? 1 : Math.max(1, passivePrefs.reps + 1);
+    savePassivePrefs();
+    if (p.mode === 'rec') {
+      clearTimeout(p.repsTimer);
+      p.repsTimer = setTimeout(() => { if (passive === p && p.mode === 'rec') spassoBuild(); }, SPASSO.repsWait);   // the track made again, from this card
+    } else if (p.rep >= passivePrefs.reps) p.rep = passivePrefs.reps - 1;
+    passiveShow();
+  }
+  // Under the head: the word's journey, then its example and note, as on a typed card's back (none folded: nothing to type)
+  function passiveNotesHTML(card) {
+    const line = (label, html) => html ? `<div class="fb-line ruled"><span class="fb-lbl" data-gloss="${label}">${label}</span>${html}</div>` : '';
+    const lines = line('esempio', exampleHTML(card)) + line('nota', card.note ? `<div class="feedback-note">${card.note}</div>` : '');
+    return originHTML(card) + (lines ? `<div class="fb-lines">${lines}</div>` : '');
   }
   // What's playing: the card, the repeat, where in the deck, and the play button
   function passiveShow(msg) {
     if (!passive) return;
     const card = passive.cards[passive.index], el = id => document.getElementById(id);
     if (!el('passive-it')) return;
-    const it = sayText(card), en = card.english;
-    el('passive-it').textContent = it;
+    const it = sayText(card), en = card.english, itEl = el('passive-it');
+    itEl.textContent = it;
+    itEl.classList.toggle('fb-long', it.length > 16 && it.length <= 34);
+    itEl.classList.toggle('fb-longer', it.length > 34);
     el('passive-en').textContent = en;
-    el('passive-it').classList.toggle('speaking', passive.playing && passive.phase === 'it');
+    itEl.classList.toggle('speaking', passive.playing && passive.phase === 'it');
     el('passive-en').classList.toggle('speaking', passive.playing && passive.phase === 'en');
-    el('passive-cover-it').textContent = it;
-    el('passive-cover-en').textContent = en;
-    el('passive-rep').textContent = `Ripetizione ${Math.min(passive.rep + 1, passivePrefs.reps)} di ${passivePrefs.reps}`;
-    el('passive-reps').textContent = passivePrefs.reps;
+    if (passive.shown !== card) {   // a new card: its journey and note
+      passive.shown = card;
+      const body = el('passive-body');
+      [...body.children].slice(1).forEach(n => n.remove());
+      body.insertAdjacentHTML('beforeend', passiveNotesHTML(card));
+      el('passive-card').scrollTop = 0;
+    }
+    const reps = passivePrefs.reps, at = Math.min(passive.rep + 1, reps);
+    el('passive-reps').textContent = reps;
+    const loopLbl = `Repeats: ${reps}. Tap for ${reps >= PASSIVE_REPS_MAX ? 1 : reps + 1}`;
+    el('passive-loop').setAttribute('aria-label', loopLbl);
+    el('passive-loop').title = `Each card is said ${reps === 1 ? 'once' : `${reps} times`} — tap for one more (after ${PASSIVE_REPS_MAX}, back to 1)`;
+    el('passive-dots').innerHTML = Array.from({ length: reps }, (_, i) => `<span class="passive-dot${i + 1 < at ? ' done' : i + 1 === at ? ' now' : ''}"></span>`).join('');
+    el('passive-rep').textContent = `Ripetizione ${at} di ${reps}`;
     el('passive-where').textContent = `Carta ${passive.index + 1} di ${passive.cards.length} · giro ${passive.pass}`;
-    const play = el('passive-play'), rec = passive.mode === 'rec';
-    play.textContent = passive.preparing && !passive.track ? '⏳ Un momento' : passive.playing ? '⏸ Pausa' : '▶ Riprendi';
-    play.setAttribute('aria-label', passive.preparing && !passive.track ? 'Preparing the audio' : passive.playing ? 'Pause' : 'Carry on');
-    play.disabled = !!passive.preparing && !passive.track;
+    el('passive-progress').style.width = `${(100 * (passive.index + 1)) / passive.cards.length}%`;
+    const play = el('passive-play'), waiting = !!passive.preparing && !passive.track;
+    const state = waiting ? 'wait' : passive.playing ? 'pause' : 'play';
+    if (play.dataset.state !== state) {
+      play.dataset.state = state;
+      play.innerHTML = PASSIVE_ICO[state];
+      const label = { wait: 'Preparing the audio', pause: 'Pause', play: 'Carry on' }[state];
+      play.setAttribute('aria-label', label);
+      play.title = label;
+    }
+    play.disabled = waiting;
     el('passive-msg').textContent = msg || (passive.preparing ? passive.prepMsg || '' : '');
-    el('passive-lock').hidden = rec;   // a recording plays on with the screen locked: no pocket lock needed
-    el('passive-note').textContent = rec
-      ? 'Lock your phone and put it away: it carries on playing, with pause and skip on the lock screen. Nothing you hear here changes your scores.'
-      : 'Phones stop the voice when the screen locks, so A spasso keeps the screen on while it plays. Lock it here before it goes in your pocket: taps are ignored until you hold to unlock. Nothing you hear here changes your scores.';
   }
 
   const SPEAK_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
@@ -23545,7 +23594,7 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-08T11:23Z';
+  const BUILD = '2026-12-08T12:17Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

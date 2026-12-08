@@ -21,10 +21,12 @@ function fakes(voices = VOICES) {
 const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
 const last = B => B.w.__said[B.w.__said.length - 1];
 const finish = async B => { const u = last(B); if (u.onstart) u.onstart(); if (u.onend) u.onend(); await wait(B); };
-const fast = B => B.ev('Object.assign(PASSIVE_GAPS, { itEn: 1, again: 1, next: 1, watchdogBase: 100000, watchdogPerChar: 0, unlock: 40 })');
+const fast = B => B.ev('Object.assign(PASSIVE_GAPS, { itEn: 1, again: 1, next: 1, watchdogBase: 100000, watchdogPerChar: 0 })');
 const start = (B, keys) => { B.ev(`selectedNouns = new Set(${JSON.stringify(keys)}); updateReadout();`); fast(B); B.ev("startPassiveHand()"); };
 const view = B => B.d.querySelector('.container').dataset.view;
 const txt = (B, id) => B.d.getElementById(id).textContent.trim();
+const playLbl = B => B.d.getElementById('passive-play').getAttribute('aria-label');
+const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps') !== n; k++) B.d.getElementById('passive-loop').click(); };
 
 (async () => {
   // ---- On the setup screen ----
@@ -77,7 +79,7 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
   // ---- Pause, carry on, skip ----
   const before = B.w.__said.length, playing = last(B), cancels = B.w.__cancels, at = B.ev('passive.index');
   B.d.getElementById('passive-play').click();
-  ok(B.w.__cancels > cancels && txt(B, 'passive-play') === '▶ Riprendi', 'Pausa stops the voice');
+  ok(B.w.__cancels > cancels && playLbl(B) === 'Carry on' && B.d.getElementById('passive-play').dataset.state === 'play', 'pause stops the voice (the seal now says carry on)');
   if (playing.onend) playing.onend(); await wait(B);
   ok(B.w.__said.length === before, '…and nothing more is said, even as the stopped line ends');
   B.d.getElementById('passive-play').click();
@@ -87,25 +89,38 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
   B.d.getElementById('passive-prev').click(); await wait(B, 120);
   ok(B.ev('passive.index') === at, '⏮ back one');
 
-  // ---- Settings: how many times, and how fast ----
-  B.d.getElementById('passive-less').click(); B.d.getElementById('passive-less').click();
-  ok(txt(B, 'passive-reps') === '3' && JSON.parse(B.w.localStorage.getItem('mazzo-passive-v1')).reps === 3 && txt(B, 'passive-rep') === 'Ripetizione 1 di 3', 'Ripetizioni: fewer (or more), remembered on this device');
+  // ---- Settings: how many times (the loop: a tap, one more; after 10, back to 1), and how fast ----
+  const loop = B.d.getElementById('passive-loop');
+  ok(txt(B, 'passive-reps') === '5' && loop.getAttribute('aria-label') === 'Repeats: 5. Tap for 6' && B.d.querySelectorAll('#passive-dots .passive-dot').length === 5, 'the loop says 5, and there are five dots');
+  loop.click();
+  ok(txt(B, 'passive-reps') === '6' && B.d.querySelectorAll('#passive-dots .passive-dot').length === 6, 'a tap: one more repeat, one more dot');
+  tapLoopTo(B, 10); loop.click();
+  ok(txt(B, 'passive-reps') === '1' && loop.getAttribute('aria-label') === 'Repeats: 1. Tap for 2', '…and after 10, back to 1');
+  loop.click(); loop.click();
+  ok(txt(B, 'passive-reps') === '3' && JSON.parse(B.w.localStorage.getItem('mazzo-passive-v1')).reps === 3 && txt(B, 'passive-rep') === 'Ripetizione 1 di 3'
+     && B.d.querySelectorAll('#passive-dots .passive-dot').length === 3 && B.d.querySelectorAll('#passive-dots .now').length === 1, 'Ripetizioni: remembered on this device, the dots following');
   const n0 = B.w.__said.length;
   for (let k = 0; k < 6; k++) await finish(B);
   ok(B.w.__said.length === n0 + 6 && B.ev('passive.index') !== at, 'three times each now');
-  ok(!B.d.getElementById('passive-speed') && !/Lento/.test(B.d.querySelector('.passive-settings').textContent) && B.w.__said.filter(u => u.voice.name === 'Alice').every(u => u.rate === 0.9),
+  ok(!B.d.getElementById('passive-speed') && !/Lento/.test(B.d.querySelector('.passive').textContent) && B.w.__said.filter(u => u.voice.name === 'Alice').every(u => u.rate === 0.9),
      'no Lento (Dec 2026): the Italian always at the one speed');
 
-  // ---- The pocket lock ----
-  const cover = B.d.getElementById('passive-cover'), unlock = B.d.getElementById('passive-unlock');
-  B.d.getElementById('passive-lock').click();
-  ok(!cover.hidden && txt(B, 'passive-cover-it') === txt(B, 'passive-it'), 'Blocca lo schermo: a dark cover over everything, the card still on it');
-  const pd = new B.w.Event('pointerdown', { bubbles: true, cancelable: true });
-  unlock.dispatchEvent(pd); await wait(B, 10); unlock.dispatchEvent(new B.w.Event('pointerup', { bubbles: true }));
-  await wait(B, 60);
-  ok(!cover.hidden, 'a tap in a pocket does nothing');
-  unlock.dispatchEvent(new B.w.Event('pointerdown', { bubbles: true, cancelable: true })); await wait(B, 70);
-  ok(cover.hidden, 'only holding the button lifts it');
+  // ---- The screen: the card's back, nothing under it (Dec 2026) ----
+  const pc = B.ev('passive.cards[passive.index]'), cardEl = B.d.getElementById('passive-card');
+  ok(cardEl.classList.contains('card') && cardEl.querySelector(':scope > .feedback > .feedback-body > .fb-head #passive-it') && txt(B, 'passive-it') === B.ev('sayText(passive.cards[passive.index])')
+     && txt(B, 'passive-en') === pc.english && B.d.getElementById('passive-en').classList.contains('prompt'),
+     'the card\'s back: the Italian large in its head, the English in the corner');
+  ok(cardEl.querySelector('.fb-head > .passive-dots-row > #passive-prev + #passive-dots') && cardEl.querySelector('.fb-head > .passive-play') && cardEl.querySelector('#passive-loop .passive-loop-lbl').dataset.gloss === 'ripetizioni',
+     '⏮ and ⏭ either side of the dots, play on the rule, the loop in the corner');
+  ok(cardEl.querySelector('.fb-lines .feedback-note') && cardEl.querySelector('.fb-lines .fb-lbl').textContent === 'nota' && cardEl.querySelector('.feedback-note').innerHTML === pc.note
+     && !!cardEl.querySelector('.origin') === !!B.ev('originHTML(passive.cards[passive.index])'), 'its journey and note, as after a typed answer');
+  B.d.getElementById('passive-next').click(); await wait(B, 120);
+  ok(cardEl.querySelector('.feedback-note').innerHTML === B.ev('passive.cards[passive.index].note') && B.d.querySelectorAll('#passive-body > .fb-head').length === 1 && B.d.querySelectorAll('#passive-body .fb-lines').length === 1,
+     '…changing with the card');
+  ok(!B.d.getElementById('passive-lock') && !B.d.getElementById('passive-cover') && !B.d.getElementById('passive-note') && !B.d.querySelector('.passive-controls, .passive-settings'),
+     'no pocket lock, no note, no controls under the card');
+  ok(B.d.getElementById('passive-progress').style.width === `${100 * (B.ev('passive.index') + 1) / 2}%` && B.d.getElementById('passive-where').classList.contains('vh'),
+     'how far through: a bar over the card (the words for screen readers only)');
 
   // ---- The screen going off and back on ----
   const n1 = B.w.__said.length, stalled = last(B);
@@ -121,7 +136,7 @@ const txt = (B, id) => B.d.getElementById(id).textContent.trim();
   await finish(B); const u2 = last(B); if (u2.onstart) u2.onstart(); await wait(B, 80);
   ok(B.w.__said.length > n1 + 2 && last(B) !== u2, 'a line that starts but never says it ended: carried on regardless');
   await wait(B, 80);
-  ok(txt(B, 'passive-play') === '▶ Riprendi' && /didn’t start/.test(txt(B, 'passive-msg')), 'a line that never starts at all: it pauses, and says how to carry on');
+  ok(playLbl(B) === 'Carry on' && /didn’t start/.test(txt(B, 'passive-msg')), 'a line that never starts at all: it pauses, and says how to carry on');
 
   // ---- Fine ----
   B.ev('Object.assign(PASSIVE_GAPS, { watchdogBase: 100000 })');

@@ -80,6 +80,8 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   const wait = (B, ms = 10) => new Promise(r => B.w.setTimeout(r, ms));
   const until = async (B, expr, tries = 300) => { for (let i = 0; i < tries && !B.ev(expr); i++) await wait(B, 5); return B.ev(expr); };
   const txt = (B, id) => B.d.getElementById(id).textContent.trim();
+  const playLbl = B => B.d.getElementById('passive-play').getAttribute('aria-label');
+  const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps') !== n; k++) B.d.getElementById('passive-loop').click(); };
   const audio = B => B.w.__audio;
   const at = async (B, t) => { audio(B).currentTime = t; audio(B).dispatchEvent(new B.w.Event('timeupdate')); await wait(B, 1); };
   const bytesOf = (B, url) => new Promise(r => { const fr = new B.w.FileReader(); fr.onload = () => r(Buffer.from(fr.result)); fr.readAsArrayBuffer(B.w.__blobs.get(url)); });
@@ -89,7 +91,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
     return out;
   };
   const start = (B, keys) => B.ev(`selectedNouns = new Set(${JSON.stringify(keys)}); updateReadout(); startPassiveHand();`);
-  const tune = B => B.ev(`Object.assign(PASSIVE_GAPS, { itEn: ${2 * MS}, again: ${3 * MS}, next: ${5 * MS} }); SPASSO.min = 0; passivePrefs.reps = 2;`);
+  const tune = B => B.ev(`Object.assign(PASSIVE_GAPS, { itEn: ${2 * MS}, again: ${3 * MS}, next: ${5 * MS} }); SPASSO.min = 0; SPASSO.repsWait = 20; passivePrefs.reps = 2;`);
 
   // ---- The pieces: MP3 frames and silence ----
   let B = device(false);
@@ -107,7 +109,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   await wait(B, 30);
   tune(B);
   start(B, ['casa', 'pane']);
-  ok(B.d.querySelector('.container').dataset.view === 'passive' && txt(B, 'passive-play') === '⏳ Un momento' && B.d.getElementById('passive-play').disabled,
+  ok(B.d.querySelector('.container').dataset.view === 'passive' && playLbl(B) === 'Preparing the audio' && B.d.getElementById('passive-play').disabled,
      'A spasso opens at once, its button waiting while the audio is made');
   const primed = B.w.__plays[0];
   ok(primed && B.w.__blobs.get(primed).size === 4 * FRAME && B.w.__said.length === 1 && B.w.__said[0].volume === 0,
@@ -117,10 +119,10 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(net.speech.length === 4 && net.speech.every(s => s.auth === `Bearer ${T.token}`) && cards.every(c => net.speech.some(s => s.lang === 'it' && s.text === c.it && s.rate === 0.9) && net.speech.some(s => s.lang === 'en' && s.text === c.en && s.rate === 0.95)),
      'each line asked for once, signed in: the Italian at the usual speed, the English at 0.95');
   const track = B.ev('passive.track.url');
-  ok(audio(B).src === track && audio(B).loop === true && B.w.__plays[B.w.__plays.length - 1] === track && txt(B, 'passive-play') === '⏸ Pausa',
+  ok(audio(B).src === track && audio(B).loop === true && B.w.__plays[B.w.__plays.length - 1] === track && playLbl(B) === 'Pause',
      'then the track plays, on a loop');
   ok(B.w.__wakes.length >= 1 && B.w.__wakes.every(l => l.released), 'the screen was kept on while the audio was made, and is let go once it plays');
-  ok(B.d.getElementById('passive-lock').hidden && /Lock your phone and put it away/.test(txt(B, 'passive-note')), 'no pocket lock: the note says to lock the phone and put it away');
+  ok(!B.d.getElementById('passive-lock') && !B.d.getElementById('passive-note'), 'no pocket lock and no note: the card alone');
   const want = [];
   for (const c of cards) for (let r = 0; r < 2; r++) {
     want.push([lineId('it', 0.9, c.it), framesFor(c.it)], [0, 2], [lineId('en', 0.95, c.en), framesFor(c.en)], [0, r === 0 ? 3 : 5]);
@@ -152,12 +154,12 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
 
   // ---- Pause, play, and the screen going off ----
   B.d.getElementById('passive-play').click(); await wait(B, 1);
-  ok(B.w.__pauses >= 1 && audio(B).paused && txt(B, 'passive-play') === '▶ Riprendi', 'Pausa pauses the track');
+  ok(B.w.__pauses >= 1 && audio(B).paused && playLbl(B) === 'Carry on', 'pause pauses the track');
   const plays = B.w.__plays.length;
   ms.handlers.play(); await wait(B, 1);
-  ok(B.w.__plays.length === plays + 1 && txt(B, 'passive-play') === '⏸ Pausa', 'play on the lock screen carries on');
+  ok(B.w.__plays.length === plays + 1 && playLbl(B) === 'Pause', 'play on the lock screen carries on');
   audio(B).pause(); await wait(B, 1);
-  ok(txt(B, 'passive-play') === '▶ Riprendi', 'paused from outside (the lock screen, a phone call): the screen says so');
+  ok(playLbl(B) === 'Carry on', 'paused from outside (the lock screen, a phone call): the screen says so');
   ms.handlers.play(); await wait(B, 1);
   const pauses = B.w.__pauses, said = B.w.__said.length;
   B.w.__vis = 'hidden'; B.d.dispatchEvent(new B.w.Event('visibilitychange')); await wait(B);
@@ -166,9 +168,11 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(!audio(B).paused && B.w.__wakes.every(l => l.released), '…and back on, it doesn\'t keep the screen on again');
 
   // ---- Repeats and speed: the track made again ----
-  const asked = net.speech.length, old = track;
-  B.d.getElementById('passive-less').click();
+  const asked = net.speech.length, old = track, builds = B.ev('passive.build');
+  tapLoopTo(B, 1);   // 2 → 3 … 10 → 1: nine taps
+  ok(txt(B, 'passive-reps') === '1' && B.ev('passive.build') === builds && B.ev('passive.track.url') === old, 'the loop tapped round to 1: the count follows at once, the track waits for the taps to stop');
   await until(B, `passive.track && passive.track.url !== ${JSON.stringify(old)}`);
+  ok(B.ev('passive.build') === builds + 1, '…then is made again once, not once a tap');
   ok(B.ev('passive.track.marks.length') === 4 && net.speech.length === asked && B.w.__revoked.includes(old) && audio(B).src === B.ev('passive.track.url') && !audio(B).paused,
      'fewer repeats: the track made again at once from the lines it has, the old one let go, still playing');
   ok(!B.d.getElementById('passive-speed') && net.speech.length && net.speech.every(s => s.rate === (s.lang === 'it' ? 0.9 : 0.95)), 'no Lento: each line at its one speed, so a deck\'s lines are made once');
@@ -185,12 +189,12 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   // ---- Long enough: whole rounds, reshuffled, then the loop ----
   const one = B.ev('passive.track.secs');
   B.ev(`SPASSO.min = ${one * 4.5}`);   // one: the track at one repeat; the next has two
-  B.d.getElementById('passive-more').click();
+  B.d.getElementById('passive-loop').click();
   await until(B, '!passive.preparing && passive.track.passes > 1');
   const passes = B.ev('[...new Set(passive.track.marks.map(m => m.pass))]'), each = B.ev('passive.track.marks.filter(m => m.rep === 0 && m.phase === "it").map(m => m.pass + ":" + sayText(m.card))');
   ok(passes.length >= 3 && passes.every(p => each.filter(x => x.startsWith(`${p}:`)).length === 2), 'a short hand plays whole rounds, each card once a round, until the track is long enough');
   B.ev(`SPASSO.max = ${one * 0.3}; SPASSO.min = 0`);
-  B.d.getElementById('passive-less').click();
+  tapLoopTo(B, 1);
   await until(B, '!passive.preparing && passive.track.passes === 1');
   ok(B.ev('passive.track.marks.filter(m => m.rep === 0 && m.phase === "it").length') === 1, 'and a track never runs past its longest: here, one card');
   B.ev('SPASSO.max = 5400');
@@ -219,8 +223,8 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   start(B, ['sole']);
   await until(B, 'passive && passive.mode === "voice"');
   const sole = B.ev('sayText(passive.cards[0])');
-  ok(B.w.__said.length >= 2 && B.w.__said[B.w.__said.length - 1].text === sole && B.w.__said[B.w.__said.length - 1].voice.name === 'Alice' && !B.d.getElementById('passive-lock').hidden,
-     'a line never fetched and no connection: the phone\'s voice carries on from the same card, the pocket lock back');
+  ok(B.w.__said.length >= 2 && B.w.__said[B.w.__said.length - 1].text === sole && B.w.__said[B.w.__said.length - 1].voice.name === 'Alice',
+     'a line never fetched and no connection: the phone\'s voice carries on from the same card');
   net.online = true;
   B.ev('stopPassive()');
   net.env = { ...env, GOOGLE_TTS_KEY: '' };
