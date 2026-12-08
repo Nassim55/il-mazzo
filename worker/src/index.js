@@ -1,6 +1,6 @@
 // Il Mazzo sync API — a Cloudflare Worker with a D1 database.
 //
-// The app does all the merging (see "Sync, part 1" in index.html); this server keeps
+// The app does all the merging (see "Sync, part 1" in app.js); this server keeps
 // the latest agreed copy of each progress store and a version number for the whole
 // set. A save names the version it was based on, and is refused (409) if another
 // device saved in between — that device then fetches, merges again and retries, so

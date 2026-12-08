@@ -12,8 +12,8 @@ const clean = p => p.replace(/^\.\//, '').split(/[?#]/)[0];
 const covered = p => { const c = clean(p); return c === '' || list.some(f => c === f || c.startsWith(`${f.replace(/\/$/, '')}/`)); };
 const isLocal = s => !!s && !/^(https?:|data:|blob:|mailto:|tel:|javascript:|#|\/\/)/.test(s) && !s.includes('${');
 const html = read('index.html');
-const markup = html.replace(/<script>[\s\S]*?<\/script>/, '');
-const script = (/<script>([\s\S]*?)<\/script>/.exec(html) || [])[1] || '';
+const markup = html;   // the stylesheet and scripts are files of their own since Dec 2026
+const script = read('app.js');
 const asked = {
   'the page': [...markup.matchAll(/\s(?:href|src)="([^"]+)"/g)].map(m => m[1]).filter(isLocal)
     .concat([...script.matchAll(/serviceWorker\.register\('([^']+)'/g)].map(m => m[1]))

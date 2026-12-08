@@ -73,7 +73,7 @@ ok(ev("PREP_ITEMS.filter(n => n.mech).every(n => !/\\+/.test(n.en))") && new Set
 r = play('parlo-del-libro', "Parlo del'libro");
 ok(!r.right && /del, not del': no apostrophe here — it stands for a dropped vowel, and only before another vowel/.test(r.why) && play('parlo-dell-amico', 'parlo dell amico').right,
    "an apostrophe Italian doesn't have is wrong (del'libro), with the reason; a missing one is forgiven (dell amico)");
-ok(!/\.prompt\.mech\s*\{[^}]*font/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8')), "fusion drills use the cards' usual face, like every other prompt");
+ok(!/\.prompt\.mech\s*\{[^}]*font/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8')), "fusion drills use the cards' usual face, like every other prompt");
 ok(play('parlo-dell-amico', 'parlo dell amico').right && play('parlo-dell-amico', "parlo dell'amico").right && play('parlo-della-citta', 'parlo della citta').right, "apostrophes and accents are forgiven (dell amico, della citta)");
 ok(/del = di \+ il: these prepositions join the article into one word/.test(play('parlo-del-libro', 'parlo di il libro').why), 'why: di il libro — they join into one word');
 ok(/dello, not del: dello = di \+ lo — studente is masculine and starts with s \+ consonant\./.test(play('parlo-dello-studente', 'parlo del studente').why), 'why: dello, because studente starts with s + consonant');

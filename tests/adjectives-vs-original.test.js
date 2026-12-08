@@ -1,8 +1,8 @@
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
-const { quietConsole, FILE } = require('./harness');
-const load = f => new JSDOM(fs.readFileSync(f, 'utf8'), { runScripts: 'dangerously', url: 'http://localhost/' + path.basename(f), virtualConsole: quietConsole() }).window;
+const { quietConsole, FILE, pageInline } = require('./harness');
+const load = (f, html = fs.readFileSync(f, 'utf8')) => new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/' + path.basename(f), virtualConsole: quietConsole() }).window;
 const OLD = load(path.join(__dirname, 'fixtures', 'original-aggettivi.html'));
-const NEW = load(FILE);
+const NEW = load(FILE, pageInline());   // the page with its stylesheet and scripts written in (they're files of their own since Dec 2026)
 const o = s => OLD.eval(s), n = s => NEW.eval(s);
 n("applySubject('adjectives'); adjMode = 'dictionary'");
 let checks = 0; const diffs = [];

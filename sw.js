@@ -1,9 +1,10 @@
-// Il Mazzo's service worker (Nov 2026): once opened, the app works offline. The page comes from
-// the network when there is one — so a new version arrives at once — and from the cache when there
-// isn't; fonts and icons come from the cache first. Progress syncing (the workers.dev server) and
-// Google sign-in always go to the network and are never cached.
-const CACHE = 'il-mazzo-v2';   // v2: version.json is left to the network
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+// Il Mazzo's service worker (Nov 2026): once opened, the app works offline. The page and its own files
+// (app.css, data.js, app.js — Dec 2026) come from the network when there is one — so a new version
+// arrives at once — and from the cache when there isn't; fonts and icons come from the cache first.
+// Progress syncing (the workers.dev server) and Google sign-in always go to the network and are never cached.
+const CACHE = 'il-mazzo-v3';   // v2: version.json is left to the network; v3: the page's stylesheet and scripts are files of their own
+const SHELL = ['./', './index.html', './app.css', './data.js', './app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const OWN = /\/(app\.css|data\.js|app\.js)$/;   // asked for as app.js?v=<build>; kept once each, under ./app.js
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,11 +25,13 @@ self.addEventListener('fetch', event => {
   if (url.hostname.endsWith('workers.dev') || url.hostname === 'accounts.google.com') return;   // never cached
   if (url.origin === self.location.origin && url.pathname.endsWith('/version.json')) return;   // the release stamp: always the network's
   const page = req.mode === 'navigate' || (url.origin === self.location.origin && /\/(index\.html)?$/.test(url.pathname));
-  if (page) {   // the network first, so updates arrive; the cache when offline
+  const own = url.origin === self.location.origin && OWN.exec(url.pathname);
+  if (page || own) {   // the network first, so updates arrive; the cache when offline
+    const key = page ? './index.html' : `./${own[1]}`;
     event.respondWith(
       fetch(req)
-        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put('./index.html', copy)); } return res; })
-        .catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
+        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(key, copy)); } return res; })
+        .catch(() => caches.match(key).then(hit => hit || (page ? caches.match('./') : undefined)))
     );
     return;
   }
