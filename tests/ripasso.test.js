@@ -55,7 +55,9 @@ for (let i = 0; i < 4; i++) {
 }
 ok(rightAll, 'each card is checked by its own section\'s rules (nouns with articles, verbs with pronouns, adjectives)');
 ok(sections.includes('Sostantivi') && sections.includes('Presente') && sections.includes('Aggettivi'), `each card shows its section (${[...new Set(sections)].join(', ')})`);
-ok(JSON.parse(w.localStorage.getItem('sostantivi-stats-v1')).pane.seen === 7 && JSON.parse(w.localStorage.getItem('verbi-regolari-stats')).capire.attempts === 5 && JSON.parse(w.localStorage.getItem('aggettivi-stats-v1')).piccolo.seen === 3, 'answers are saved to each section\'s own progress');
+ok(JSON.parse(w.localStorage.getItem('sostantivi-stats-v1')).pane.seen === 7 && JSON.parse(w.localStorage.getItem('aggettivi-stats-v1')).piccolo.seen === 3
+   && JSON.parse(w.localStorage.getItem('presente-forme-stats-v1'))[`capire|${verbCard.person}`].seen === 1 && JSON.parse(w.localStorage.getItem('verbi-regolari-stats')).capire.attempts === 4,
+   'answers are saved to each section\'s own progress — a verb\'s conjugation to its form (Dec 2026), not to the verb');
 ok(rec('nouns', 'pane').b === 2 && rec('nouns', 'pane').d === t0 + 2 && rec('verbs', 'capire').d === t0 + 2, 'and each is rescheduled: box 2, two days out');
 ev('index = deck.length; render();');
 ok(/FINE DEL RIPASSO/.test(d.querySelector('.badge').textContent) && /Fatto!/.test(d.querySelector('.msg').textContent) && d.getElementById('back-to-setup').textContent === '← Back to setup', 'completion: "Fatto!"');

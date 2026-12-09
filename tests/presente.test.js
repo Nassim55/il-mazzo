@@ -41,7 +41,8 @@ ok(ev("JSON.stringify({ p: stats.parlare, e: stats.essere })") === JSON.stringif
    "Presente reads both stores — each verb from its own (the stray essere doesn't win)");
 ok(ev("associations.essere") === 'to be or not', "and the irregular verbs' associations");
 ok(ev("activePersons('presente').join()") === 'io,tu', "the persons start from the regular verbs' choice");
-ok(ev("!SUBJECTS.presente.statsKeys && !storageKeys().some(k => /presente/.test(k)) && ![...syncedKeys().keys()].some(k => /presente/.test(k))"), 'no stores of its own to back up or sync');
+ok(ev("!SUBJECTS.presente.statsKeys && !storageKeys().some(k => /presente/.test(k) && !/presente-forme/.test(k)) && ![...syncedKeys().keys()].some(k => /presente/.test(k) && !/presente-forme/.test(k))"),
+   'no stores of its own to back up or sync — only its forms\' (Dec 2026: each conjugation scored on its own)');
 d.getElementById('rules-btn').click();
 const chart = d.getElementById('chart-overlay').textContent;
 ok(/Le desinenze/.test(chart) && /Gli irregolari/.test(chart), "Le regole: both charts");
@@ -51,7 +52,7 @@ const handEn = [...d.querySelectorAll('#hand-fan .hand-card[data-topic]')].map(c
 ok(handEn.some(t => /regular · the 50 most common/.test(t)) && handEn.some(t => /irregular · the 25 most common/.test(t)), 'a hand card says regular or irregular');
 ev('clearHand(); selectedNouns.clear(); updateReadout();');
 
-// ---- Playing: each answer goes to the verb's own store ----
+// ---- Playing: a conjugation counts for its form; the verb's own answers go to the verb's own store ----
 ev("selectedNouns = new Set(['parlare', 'essere']); saveVerbPersons('presente', ['io']); capValue = ''; updateReadout();");
 d.getElementById('start-btn').click();
 const charts = [];
@@ -62,11 +63,24 @@ for (let i = 0; i < 2; i++) {
 }
 ok(charts.includes('parlare:▦ Le desinenze') && charts.includes('essere:▦ Gli irregolari'), "in a round, the chart is the card's own");
 ev('showSetup()');
+const fm = store('presente-forme-stats-v1');   // the deck is shuffled: either verb may come first
+ok(Object.keys(fm).sort().join() === 'essere|io,parlare|io' && ['essere|io', 'parlare|io'].every(k => fm[k].seen === 1 && fm[k].wrong === 0)
+   && store('verbi-regolari-stats').parlare.attempts === 6 && store('verbi-irregolari-stats').essere.attempts === 3,
+   'Conjugations: parlo and sono each counted as a form of their own — the verbs\' counts left as they were');
+ok(store('verbi-regolari-stats:srs').parlare && store('verbi-irregolari-stats:srs').essere && !store('verbi-regolari-stats:srs').parlare.h && !store('verbi-irregolari-stats:srs').essere.h,
+   "each verb's review moved on in its own schedule, with no answer logged towards knowing it");
+d.querySelector('#mode-toggle [data-mode="infinitives"]').click();
+d.getElementById('start-btn').click();
+for (let i = 0; i < 2; i++) {
+  d.getElementById('answer').value = ev('deck[index].italian');
+  d.getElementById('submit').click(); d.getElementById('submit').click();
+}
+ev('showSetup()');
 ok(store('verbi-regolari-stats').parlare.attempts === 7 && store('verbi-irregolari-stats').essere.attempts === 4, 'parlare counted in the regular store, essere in the irregular one');
 ok(store('verbi-regolari-stats').essere.attempts === 9 && !store('verbi-irregolari-stats').parlare, "what a store holds for another verb is left as it was");
 ok(store('verbi-regolari-stats:srs').parlare && !store('verbi-regolari-stats:srs').essere && store('verbi-irregolari-stats:srs').essere, 'the schedules too');
 const t = ev('today()'), hr = store('verbi-regolari-stats:hist')[t], hi = store('verbi-irregolari-stats:hist')[t];
-ok(hr.n === 1 && hi.n === 1 && ev(`loadHist('presente', 'en-it')[${t}].n`) === 2, 'the day’s answers: one in each part’s history, two in Presente’s');
+ok(hr.n === 1 && hi.n === 1 && ev(`loadHist('presente', 'en-it')[${t}].n`) === 2 && store('presente-forme-stats-v1:hist')[t].n === 2, 'the day’s answers: in Infinitives one in each part’s history, two in Presente’s; the two conjugations in the forms’');
 ok(ev("JSON.stringify(sumHist([{ 1: { n: 2, r: 1, k: 5, p: 9 }, 3: { n: 1, r: 1, k: 6, p: 9 } }, { 2: { n: 4, r: 4, k: 2, p: 3 } }]))")
    === JSON.stringify({ 1: { n: 2, r: 1, k: 5, p: 9 }, 2: { n: 4, r: 4, k: 7, p: 12 }, 3: { n: 1, r: 1, k: 8, p: 12 } }), "Presente's history: each part's known and practised as it last stood");
 

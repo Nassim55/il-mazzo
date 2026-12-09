@@ -44,7 +44,8 @@ ok(/Wrong pronoun — should be noi veniamo/.test(d.getElementById('feedback').t
 const before = JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).venire;
 ev("index = deck.findIndex(c => c.noun === 'venire' && c.person === 'tu'); render();"); d.getElementById('submit').click();
 ok(JSON.stringify(JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).venire) === JSON.stringify(before), 'an empty answer leaves progress untouched — it is asked for again');
-ok(JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).essere.attempts === 31 && Object.keys(JSON.parse(w.localStorage.getItem('verbi-regolari-stats') || '{}')).length === 0, 'progress saved in the irregular key, original format; the regular store holds nothing');
+ok(JSON.parse(w.localStorage.getItem('presente-forme-stats-v1'))['essere|io'].seen === 1 && JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).essere.attempts === 30 && Object.keys(JSON.parse(w.localStorage.getItem('verbi-regolari-stats') || '{}')).length === 0,
+   'a conjugation counts for its form, sono (Dec 2026) — the verb\'s own record left as it was; the regular store holds nothing');
 // Focus, Deck size, direction
 d.getElementById('game-focus-btn').click();
 ok(d.getElementById('focus-total').textContent === '3', 'Focus lists the 3 verbs');
@@ -76,6 +77,7 @@ ok(JSON.stringify(ev('deck.map(c => c.noun).sort()')) === JSON.stringify(['avere
 ev("index = deck.findIndex(c => c.noun === 'essere'); render();");
 d.getElementById('answer').value = 'essere'; d.getElementById('submit').click();
 ok(d.querySelector('.feedback .pron')?.textContent === 'ès·se·re', 'infinitive pronunciation ès·se·re');
+ok(JSON.stringify(JSON.parse(w.localStorage.getItem('verbi-irregolari-stats')).essere) === JSON.stringify({ attempts: 31, wrongs: 0 }), 'the infinitive counts for the verb: the irregular key, original format');
 // Every irregular note renders
 ev("capValue = ''; verbMode = 'infinitives'; selectedNouns = new Set(irregularVerbData.map(v => v.it)); sessionMaxDeck = null; sessionPool = null; startGame();");
 let notes = 0; for (let i = 0; i < ev('deck.length'); i++) { ev(`index = ${i}; render();`); d.getElementById('answer').value = 'x'; d.getElementById('submit').click(); if ((d.querySelector('.feedback-note')?.textContent || '').length > 20) notes++; }

@@ -65,9 +65,10 @@ ok(ev('index') === 1 && !skipBtn().hidden, 'typed out: on to the next card, whic
 d.getElementById('answer').value = ev('deck[1].italian'); d.getElementById('submit').click();
 ok(d.getElementById('feedback').classList.contains('correct'), 'Controlla is never taken for a skip (it gets a click event, not true)');
 ({ d, ev } = round('presente', ['parlare']));
-const v0 = ev("JSON.stringify(stats.parlare || null)");
+const formOf = "JSON.stringify(readStats('forme', direction)[formKey(deck[index].noun, deck[index].person)] || null)";   // a conjugation counts for its form (Dec 2026)
+const v0 = ev(formOf);
 d.getElementById('skip-btn').click();
-ok(ev("JSON.stringify(stats.parlare || null)") !== v0 && /Skipped — the answer is/.test(d.getElementById('feedback').textContent), 'Presente: a skip counts too now');
+ok(ev(formOf) !== v0 && /Skipped — the answer is/.test(d.getElementById('feedback').textContent), 'Presente: a skip counts too now (for the form skipped)');
 ({ d, ev } = round('mipiace', ['mi-manca-l-italia']));
 d.getElementById('skip-btn').click();
 ok(/Skipped — the sentence is Mi manca l'Italia\./.test(d.getElementById('feedback').textContent.replace(/’/g, "'")) && d.getElementById('submit').textContent === 'Riscrivi →', 'Al contrario (sentence cards): Skipped — the sentence is …, then typed out');

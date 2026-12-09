@@ -11,9 +11,9 @@ ok(A.d.title === 'Il Mazzo · Presente' && A.d.getElementById('app-subtitle').te
 const meta = A.d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ').trim();
 ok(/back up · restore ·\s?reset progress/.test(meta), `strip shows back up · restore · reset ("${meta}")`);
 const backup = A.ev('buildBackup()');
-ok(backup.app === 'il-mazzo' && ['flipcards-subject', 'sostantivi-stats-v1', 'sostantivi-assoc-v1', 'verbi-regolari-stats', 'verbi-regolari-assoc-v1', 'sostantivi-stats-v1:srs', 'verbi-regolari-stats:srs', 'verbi-regolari-stats:hist', 'verbi-irregolari-stats:hist'].every(k => k in backup.data) && Object.keys(backup.data).length === 9
-   && backup.data['verbi-regolari-assoc-v1'].includes('grasp') && backup.data['flipcards-subject'] === 'presente' && !Object.keys(backup.data).some(k => k.startsWith('presente')),
-   `backup holds the 5 saved keys plus the review schedules seeded from them and the day's history for both verb stores Presente reads — none of its own (${Object.keys(backup.data).join(', ')})`);
+ok(backup.app === 'il-mazzo' && ['flipcards-subject', 'sostantivi-stats-v1', 'sostantivi-assoc-v1', 'verbi-regolari-stats', 'verbi-regolari-assoc-v1', 'sostantivi-stats-v1:srs', 'verbi-regolari-stats:srs', 'presente-forme-stats-v1:hist'].every(k => k in backup.data) && Object.keys(backup.data).length === 8
+   && backup.data['verbi-regolari-assoc-v1'].includes('grasp') && backup.data['flipcards-subject'] === 'presente' && !Object.keys(backup.data).some(k => k.startsWith('presente') && k !== 'presente-forme-stats-v1:hist'),
+   `backup holds the 5 saved keys plus the review schedules seeded from them and the day's history I progressi starts — in Conjugations (the harness's mode) the forms' (Dec 2026) (${Object.keys(backup.data).join(', ')})`);
 // The download itself (jsdom has no object URLs, so stub them and catch the click)
 let downloaded = null;
 A.w.URL.createObjectURL = () => 'blob:test'; A.w.URL.revokeObjectURL = () => {};

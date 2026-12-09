@@ -74,7 +74,8 @@ const k = w.__spoken.length; d.getElementById('listen-btn').click();
 ok(w.__spoken.length === k + 1, '"ascolta di nuovo" plays it again');
 d.getElementById('answer').value = c0.italian; d.getElementById('submit').click();
 ok(d.getElementById('feedback').className.includes('correct') && d.querySelector('.fb-meaning').textContent === c0.english, `typing what you heard is marked right, and the meaning is shown (${c0.english})`);
-ok(JSON.parse(w.localStorage.getItem('verbi-regolari-stats-listen')).capire.attempts === 1, 'listening keeps its own progress (a regular verb in Presente, in the regular verbs\' own store)');
+ok(JSON.parse(w.localStorage.getItem('presente-forme-stats-listen-v1'))[`capire|${c0.person}`].seen === 1 && !w.localStorage.getItem('verbi-regolari-stats-listen'),
+   'listening keeps its own progress (a conjugation, for its form: the forms\' own listening store, Dec 2026)');
 key(d.body, 'Enter');
 ok(w.__spoken.length >= k + 3, 'moving on speaks the next card');
 d.getElementById('change-btn').click();

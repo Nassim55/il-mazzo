@@ -454,7 +454,7 @@
       return [{ key: `${v.it}|inf`, noun: v.it, english: v.en, italian: v.it, person: null,
                 pronounLabel: '', verbMeaning: v.en, pron, note: n.note || null }];
     }
-    return activePersons().map(p => ({
+    return (formPick ? personOrder.filter(p => formPick.has(formKey(v.it, p))) : activePersons()).map(p => ({
       key: `${v.it}|${p}`, noun: v.it, english: v.prompts[p], italian: v.conj[p], person: p,
       pronounLabel: personLabel[p], verbMeaning: v.en,
       pron: (v.pronMap && v.pronMap[p]) || pronounceForm(v.conj[p], p),
@@ -506,6 +506,7 @@
   // Presente opens on Infinitives only (Dec 2026, Nassim); the page default window.MAZZO_VERB_MODE is for the tests' harness,
   // which sets 'conjugations' so the suites that drill forms start there (tests/presente.test.js checks the real default)
   let verbMode = window.MAZZO_VERB_MODE === 'conjugations' ? 'conjugations' : 'infinitives';
+  let formPick = null;   // a round of just these forms (form keys, `<verb>|<person>`: the map's and I progressi's buttons) — cardsForItem deals only them while startGame builds the deck
   let ppMode = 'participio';   // Participi (Dec 2026): 'participio' (ho preso, one card a verb) | 'coniugazioni' (every person)
   let adjMode = 'dictionary';     // adjectives: 'dictionary' (1 card) | 'forms' (every gender and number)  // verbs: 'conjugations' (6 cards per verb) | 'infinitives' (1)
 
@@ -882,8 +883,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     lastTwinChange = null;
   }
 
-  function recordAnswer(nounKey, isCorrect) {
+  function recordAnswer(nounKey, isCorrect, card = null) {
     if (!isCorrect && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') { try { navigator.vibrate(35); } catch (e) { /* not allowed */ } }
+    if (isFormCard(card)) { recordForm(card, isCorrect); return; }   // a conjugation: its form's record, not the verb's
     srsAnswer(subject, direction, nounKey, isCorrect);
     srsAnswerTwins(subject, direction, nounKey, isCorrect);
     const s = stats[nounKey] || { seen: 0, wrong: 0 };
@@ -892,6 +894,41 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     stats[nounKey] = s;
     saveStats();
     histRecord(partOf(subject, nounKey), direction, isCorrect);
+  }
+  // A conjugation's answer (Dec 2026): the form's stats, schedule and history (forme). The verb's review moves on too, as
+  // practising a word anywhere counts for Ripasso (which schedules the verb and asks one of its forms) — logIt false: it
+  // doesn't count towards knowing the verb, and the Racconti twins are left to the verb's own answers.
+  let lastFormChange = null;   // so "I was right" can put both back
+  function recordForm(card, correct) {
+    const fk = formKey(card.noun, card.person), dir = direction;
+    srsAnswer('forme', dir, fk, correct);
+    const change = { fk, dir, form: lastSrsChange, verb: null };
+    const st = readStats('forme', dir), s = st[fk] || { seen: 0, wrong: 0 };
+    s.seen += 1;
+    if (!correct) s.wrong += 1;
+    st[fk] = s;
+    writeStats('forme', dir, st);
+    histRecord('forme', dir, correct);
+    srsAnswer(subject, dir, card.noun, correct, false);
+    change.verb = lastSrsChange;
+    lastFormChange = change;
+  }
+  function formRight(card) {   // "I was right" on a form: the wrong answer becomes a right one
+    const ch = lastFormChange, fk = formKey(card.noun, card.person);
+    if (!ch || ch.fk !== fk || ch.dir !== direction) return;
+    const redo = (c, again) => {
+      if (!c) return;
+      const srs = loadSrs(c.subj, c.dir);
+      if (c.prev) srs[c.key] = c.prev; else delete srs[c.key];
+      saveSrs(c.subj, c.dir, srs);
+      again(c);
+    };
+    redo(ch.form, c => srsAnswer('forme', c.dir, c.key, true));
+    redo(ch.verb, c => srsAnswer(c.subj, c.dir, c.key, true, false));
+    histRight('forme', ch.dir);
+    const st = readStats('forme', ch.dir);
+    if (st[fk] && st[fk].wrong > 0) { st[fk].wrong -= 1; writeStats('forme', ch.dir, st); }
+    lastFormChange = null;
   }
 
   // ===== Personal word associations, persisted to localStorage =====
@@ -4347,6 +4384,31 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       assocKey: 'racconti-assoc-v1'
     }
   };
+  // Each conjugation, a word of its own (Dec 2026, Nassim chose A of the canvas "Il Mazzo — scoring each conjugation",
+  // GvBibVpGv4YqP65f7cKTqF): in Conjugations every form (parlo, parli…) has its own record — stats, schedule, history —
+  // under the key `<verb>|<person>`, and the map, I progressi and the hand read those; the verb's own record is its
+  // meaning, and only the infinitive card counts for it from now on (its history from before keeps the old mix). The
+  // forms' stores are a section of their own that no menu shows (`forme`), so the stores, backups and syncing need
+  // nothing new; the forms began fresh. Ripasso still schedules the verb (and asks one form): a form's answer, in any
+  // round, counts for that form and moves the verb's review on without counting towards knowing the verb.
+  const FORM_ITEMS = PRESENTE_ITEMS.flatMap(n => personOrder.map(p => ({ noun: `${n.noun}|${p}`, of: n.noun, fp: p })));
+  SUBJECTS.forme = {
+    kind: 'forms', map: true, hidden: true, title: 'Presente', itemWord: 'form', itemWords: 'forms', items: FORM_ITEMS,
+    statsKeys: { 'en-it': 'presente-forme-stats-v1', 'it-en': 'presente-forme-stats-iten-v1', listen: 'presente-forme-stats-listen-v1' }, statsFormat: 'noun'
+  };
+  const formsOn = (s = subject) => !!SUBJECTS[s] && SUBJECTS[s].kind === 'verb' && verbMode === 'conjugations';   // a verb section's map, in Conjugations
+  const formKey = (verb, p) => `${verb}|${p}`;
+  const formVerb = k => String(k).split('|')[0];
+  const formPerson = k => String(k).split('|')[1];
+  const isFormCard = c => !!(c && c.person && !c.gate && SUBJECTS[c.subject || subject] && SUBJECTS[c.subject || subject].kind === 'verb');
+  let formWords = null;   // form key → { it, en }: the map's tooltips
+  function formByKey() {
+    if (!formWords) {
+      formWords = new Map();
+      for (const n of PRESENTE_ITEMS) for (const p of personOrder) formWords.set(formKey(n.noun, p), { it: n.verb.conj[p], en: n.verb.prompts[p] });
+    }
+    return formWords;
+  }
 
   // Both verb sections share every verb behaviour (conjugation cards, pronouns,
   // pronunciation, modes); this is the one place that decides it
@@ -4683,6 +4745,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const base = flipBase || direction;
     if (!card || base !== 'it-en') return base;
     const sj = card.subject || subject;
+    if (isFormCard(card)) return openForms(sj).has(formKey(card.noun, card.person)) ? 'it-en' : 'en-it';
     return openKeys(sj).has(card.noun) ? 'it-en' : 'en-it';
   }
   function setCardDir(card) {
@@ -5469,12 +5532,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!fan) return;
     const cfg = SUBJECTS[subject], items = [];
     for (const s of handSections()) inSection(s, () => {
-      const scfg = SUBJECTS[s], inHand = syncDeckTopics().map(themeByKey).filter(Boolean);
+      const inHand = syncDeckTopics().map(themeByKey).filter(Boolean);
       const shown = inHand.filter(th => !inHand.some(o => o.nouns.length > th.nouns.length && topicWithin(th, o)));   // -iare is part of -are's card
       const covered = new Set(inHand.flatMap(th => th.nouns));
       const loose = nounData.filter(n => selectedNouns.has(n.noun) && !covered.has(n.noun)).length;
-      const byKey = new Map(scfg.items.map(n => [n.noun, n])), srs = loadSrs(s, mapDir(s)), st = readStats(s, mapDir(s)), back = mapBack(s);
-      for (const th of shown) { const x = mapTopic(th, byKey, srs, st, back, s); items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: x.pct, ways: x.ways, done: x.done, till: x.freshTill, at: handSeq.indexOf(`${s}:${th.key}`) }); }
+      const sc = mapScope(s);   // Presente in Conjugations: its forms
+      for (const th of shown) { const x = scopeTopic(sc, th); items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: x.pct, ways: x.ways, done: x.done, till: x.freshTill, at: handSeq.indexOf(`${s}:${th.key}`) }); }
       if (loose) items.push({ s, loose, at: 1e9 });
     });
     items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
@@ -7523,15 +7586,54 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return out;
   }
+  // What a section's map reads (Dec 2026): its words — or, a verb section in Conjugations, each form of the persons you
+  // practise (forme's records); scopeTopic is mapTopic over either. x.t stays the topic itself, its nouns the verbs.
+  function mapScope(s = subject) {
+    const dir = mapDir(s);
+    if (formsOn(s)) {
+      const pick = activePersons(s);
+      return { forms: true, s, byKey: formByKey(), srs: loadSrs('forme', dir), st: readStats('forme', dir), back: mapBack('forme'), s0: 'forme',
+               keys: t => t.nouns.flatMap(v => pick.map(p => formKey(v, p))) };
+    }
+    return { forms: false, s, byKey: new Map(SUBJECTS[s].items.map(n => [n.noun, n])), srs: loadSrs(s, dir), st: readStats(s, dir), back: mapBack(s), s0: s, keys: t => t.nouns };
+  }
+  const scopeTopic = (sc, t) => mapTopic(t, sc.byKey, sc.srs, sc.st, sc.back, sc.s0, sc.keys(t));
+  function formVerbGroups(x) {   // a band's form squares, verb by verb: each verb's forms in person order; most forms known first
+    const by = new Map(x.t.nouns.map(v => [v, []])), at = Object.fromEntries(personOrder.map((p, i) => [p, i]));
+    for (const c of x.cells) { const g = by.get(formVerb(c.key)); if (g) g.push(c); }
+    return [...by].map(([v, cells]) => {
+      cells.sort((a, b) => at[formPerson(a.key)] - at[formPerson(b.key)]);
+      const kn = cells.filter(c => c.known).length, learning = cells.filter(c => c.seen && !c.known);
+      const avg = learning.length ? learning.reduce((a, c) => a + c.rate, 0) / learning.length : cells.some(c => c.seen) ? 0 : 9;
+      return { v, cells, kn, avg };
+    }).sort((a, b) => (b.kn - a.kn) || (a.avg - b.avg) || a.v.localeCompare(b.v));
+  }
+  function formVerbCells(x) {   // the band's verbs, for its panel's tiles (a verb is what goes in your deck): known once every form you practise is
+    const items = new Map(PRESENTE_ITEMS.map(n => [n.noun, n]));
+    return formVerbGroups(x).map(({ v, cells, kn }) => {
+      const seen = cells.reduce((a, c) => a + c.seen, 0), wrong = cells.reduce((a, c) => a + c.wrong, 0), n = items.get(v);
+      return { key: v, it: n ? n.it : v, en: n ? n.en : '', seen, wrong, rate: seen ? wrong / seen : null, known: cells.length > 0 && kn === cells.length,
+               why: `${kn} of ${cells.length} form${cells.length === 1 ? '' : 's'} known` };
+    });
+  }
+  function openForms(s) {   // Conjugations: every form of a band 80% known English → Italian (the persons you practise)
+    if (window.MAZZO_IT_EN_OPEN) return ALL_KEYS;
+    const pick = activePersons(s), srs = loadSrs('forme', 'en-it'), st = readStats('forme', 'en-it'), out = new Set();
+    for (const t of SUBJECTS[s].themes || []) {
+      const keys = t.nouns.flatMap(v => pick.map(p => formKey(v, p)));
+      if (keys.filter(k => knowState(srs[k], st[k]).known).length >= unlockNeed(keys.length)) keys.forEach(k => out.add(k));
+    }
+    return out;
+  }
   // A topic's nouns, strongest first (then the most tried), the untried at the end
   // A topic's percentage is how much of it you know (knowState: your track record on each noun,
   // in this direction — English → Italian wherever both ways apply). Untried nouns count as not known.
   // ways: 'open' (80% known: half the known words come Italian → English), 'locked', or null (Numeri, Pronomi);
   // done: every word known — both ways where both apply (backKnown: how many Italian → English) — and none fading:
   // completo, per ora, till freshTill (the day the first would start to fade).
-  function mapTopic(t, byKey, srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject), s0 = subject) {
+  function mapTopic(t, byKey, srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject), s0 = subject, keys = t.nouns) {
     const now = today();
-    const cells = t.nouns.map(k => {
+    const cells = keys.map(k => {
       const n = byKey.get(k), s = st[k], seen = s && s.seen > 0 ? s.seen : 0, wrong = seen ? Math.min(s.wrong || 0, seen) : 0;
       const ks = knowState(srs[k], s), last = lastRightOf(srs, back, k), age = last === null ? 0 : Math.max(0, now - last);
       return { key: k, it: n ? n.it : k, en: n ? n.en : '', seen, wrong, rate: seen ? wrong / seen : null, kpct: ks.pct, known: ks.known, why: ks.why,
@@ -7606,6 +7708,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
   const mapHowHTML = s => `
           <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often. Once a word is known its square is plain olive.</p>
+          ${SUBJECTS[s] && SUBJECTS[s].kind === 'verb' ? `<p>Verbs: Infinitives only scores the verb, a square each. Conjugations scores every form on its own (<em>parlo</em>, <em>parli</em>…), a square for each person you practise, each verb's side by side — they don't count for the verb.</p>` : ''}
           <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · if it stops being known, its colour shows your whole history again · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
           ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. IT → EN on your hand's switch unlocks once every topic in your hand is open — till then it's locked, its bar filling as the topic furthest from 80% nears it. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
           <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
@@ -7613,10 +7716,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // A topic's nouns, in the site's own pieces: the side panel's title and labels, the grid's
   // tiles (shaded by your record; dashed and faded when not in the deck, the gold mark when
   // they are), and the setup's text links for whole-topic picks
-  function mapDetailHTML(x, inPanel) {
-    const inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, allIn = inDeck === x.cells.length && topicInHand(x.t);
-    const work = x.tried.filter(c => !c.known).sort((a, b) => b.rate - a.rate || b.seen - a.seen), good = x.tried.filter(c => c.known);
-    const unknown = mapNotKnown(x);
+  function mapDetailHTML(x, inPanel, forms = false) {   // forms: a band in Conjugations — its tiles are verbs, its counts and rounds forms
+    const words = forms ? formVerbCells(x) : x.cells, unit = forms ? ' forms' : '';
+    const inDeck = words.filter(c => selectedNouns.has(c.key)).length, allIn = inDeck === words.length && topicInHand(x.t);
+    const work = words.filter(c => c.seen && !c.known).sort((a, b) => b.rate - a.rate || b.seen - a.seen), good = words.filter(c => c.known), fresh = words.filter(c => !c.seen && !c.known);
+    const unknown = mapNotKnown(x), knownN = x.cells.filter(c => c.known).length;
     const tile = c => {
       const on = selectedNouns.has(c.key), sh = c.seen ? errorShade(c) : null;
       return `<button type="button" class="map-tile${on ? '' : ' unselected'}${sh ? ' shaded' : ''}" data-map-noun="${c.key}" aria-pressed="${on}"${sh ? ` style="--shade: ${sh.color}"` : ''}`
@@ -7625,20 +7729,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     };
     // The actions, as the game's buttons: the dark one starts a round, the outlined ones fill the deck
     const more = [   // Nov 2026: the words you know, to keep them fresh — in place of adding the untried ones
-      good.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="known">▶ Practise the ${good.length} you know</button>` : ''
+      knownN ? `<button type="button" class="submit secondary map-practise" data-map-pick="known">▶ Practise the ${knownN}${unit} you know</button>` : ''
     ].filter(Boolean);
     const group = (label, list) => list.length ? `<div class="endings-note"><div class="en-label">${label}</div><div class="map-tiles">${list.map(tile).join('')}</div></div>` : '';
     return `
       ${inPanel ? `<button type="button" class="map-close" data-map-close aria-label="Close ${escapeHTML(x.t.label)}">×</button>` : ''}
       <h3 class="endings-title">${x.t.label}</h3>
-      <div class="endings-sub">${x.t.en} · <span class="map-sum"><strong>${x.known}</strong> of ${x.cells.length} known</span></div>
+      <div class="endings-sub">${x.t.en} · <span class="map-sum"><strong>${x.known}</strong> of ${x.cells.length}${unit} known</span></div>
       ${x.t.intro ? `<div class="endings-note map-intro">${x.t.intro}</div>` : ''}
       ${mapWaysBoxHTML(x)}
       <div class="map-actions">
-        <button type="button" class="submit map-addall${allIn ? ' in' : ''}" data-map-pick="${allIn ? 'none' : 'all'}">${allIn ? '✓ In your deck — take out' : `＋ Add all ${x.cells.length}`}</button>
-        <div class="map-actions-more">${unknown.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="unknown">▶ Practise the ${unknown.length} not yet known</button>` : ''}${more.join('')}</div>
+        <button type="button" class="submit map-addall${allIn ? ' in' : ''}" data-map-pick="${allIn ? 'none' : 'all'}">${allIn ? '✓ In your deck — take out' : `＋ Add all ${words.length}${forms ? ' verbs' : ''}`}</button>
+        <div class="map-actions-more">${unknown.length ? `<button type="button" class="submit secondary map-practise" data-map-pick="unknown">▶ Practise the ${unknown.length}${unit} not yet known</button>` : ''}${more.join('')}</div>
       </div>
-      ${group('To work on', work)}${group('Known', good)}${group('Not tried yet', x.fresh)}`;
+      ${group('To work on', work)}${group('Known', good)}${group('Not tried yet', fresh)}`;
   }
   // ===== I progressi (Nov 2026): analytics in the map's panel, in place of I temi =====
   // A day-by-day record for each word section and direction — answers (n), right (r), and, at the
@@ -7804,7 +7908,53 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The words behind a tile: 'known', 'learning' (practised, not yet known) or 'gained' — the most recently known,
   // as many as Gained says: by the day each turned known (r.kd, noted from Dec 2026), then words known before
   // that, those nearest their third day right first
+  // Conjugations (Dec 2026): I progressi counts the forms of the persons you practise — known, learning, gained (by the
+  // day each turned known: the forms began fresh) — with each person's share and the verbs whose every form is known
+  function formProgress() {
+    const dir = mapDir(subject), srs = seedSrs('forme', dir), st = readStats('forme', dir), pick = activePersons(), verbs = SUBJECTS[subject].items;
+    const known = [], learning = [], per = Object.fromEntries(pick.map(p => [p, { known: 0, learning: 0 }]));
+    let firm = 0, full = 0, part = 0;
+    for (const n of verbs) {
+      let kn = 0;
+      for (const p of pick) {
+        const k = formKey(n.noun, p), s = st[k];
+        if (knowState(srs[k], s).known) { known.push(k); kn++; per[p].known++; if (srs[k] && srs[k].b >= 4) firm++; }
+        else if (s && s.seen > 0) { learning.push(k); per[p].learning++; }
+      }
+      if (kn === pick.length) full++; else if (kn) part++;
+    }
+    return { dir, srs, pick, known, learning, per, firm, full, part, verbs: verbs.length, total: verbs.length * pick.length };
+  }
+  function formGain(fp, hist, t) {
+    const range = progRange(), days = Object.keys(hist).length;
+    if (range !== 'all') {
+      const from = t - Number(range), keys = fp.known.filter(k => fp.srs[k] && typeof fp.srs[k].kd === 'number' && fp.srs[k].kd > from);
+      return { gained: keys.length, keys, sub: `since ${progShort(from + 1)}` };
+    }
+    const gained = fp.known.length, start = Math.min(t, ...Object.keys(hist).map(Number)), perWeek = gained / Math.max(1, (t - start) / 7);
+    return { gained, keys: fp.known, sub: days < 3 ? 'since today — it grows as you go' : `since you started${gained > 0 ? ` · ${perWeek >= 1 ? Math.round(perWeek) : perWeek.toFixed(1)} a week` : ''}` };
+  }
+  function formPersonsHTML(fp) {
+    const counts = fp.pick.map(p => fp.per[p].known), low = Math.min(...counts), high = Math.max(...counts);
+    const rows = fp.pick.map(p => {
+      const x = fp.per[p], label = personLabel[p], pct = Math.round(x.known / fp.verbs * 100);
+      const cls = `prog-person${low < high && x.known === low ? ' weakest' : ''}`;
+      const inner = `<span class="pp-name">${label}</span><span class="pp-bar" aria-hidden="true"><i class="k" style="flex: ${x.known}"></i><i class="l" style="flex: ${x.learning}"></i><i class="n" style="flex: ${fp.verbs - x.known - x.learning}"></i></span><span class="pp-n">${x.known} · ${pct}%</span>`;
+      return `<li>${x.learning
+        ? `<button type="button" class="${cls}" data-prog-person="${p}" title="${progTip(`Play the ${x.learning} ${label} forms you’re learning`)}" aria-label="${progTip(`${label}: ${x.known} of ${fp.verbs} known — play the ${x.learning} you’re learning`)}">${inner}</button>`
+        : `<div class="${cls}">${inner}</div>`}</li>`;
+    }).join('');
+    const all = fp.pick.length === personOrder.length;
+    return `
+      <div class="prog-head"><span class="en-label">By person</span><span class="prog-key">known, of ${fp.verbs} verbs</span></div>
+      <ul class="prog-persons">${rows}</ul>
+      <div class="prog-full"><span class="prog-big">${fp.full}</span><span class="prog-full-text"><span class="prog-what">verbs fully conjugated</span><span class="prog-sub">${all ? 'all six forms known' : 'every form you practise known'} · ${fp.part} partly</span></span></div>`;
+  }
   function progWords(kind) {
+    if (formsOn()) {   // Conjugations: the forms
+      const fp = formProgress();
+      return kind === 'known' ? fp.known : kind === 'learning' ? fp.learning : formGain(fp, loadHist('forme', fp.dir), today()).keys;
+    }
     const dir = mapDir(subject), srs = seedSrs(subject, dir), st = readStats(subject, dir), known = [], learning = [];
     for (const n of SUBJECTS[subject].items) {
       const s = st[n.noun];
@@ -7818,24 +7968,31 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return known.map(k => [k, rank(srs[k])]).sort(([, a], [, b]) => (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2])).slice(0, Math.max(0, n)).map(([k]) => k);
   }
   function mapProgressHTML() {
-    const cfg = SUBJECTS[subject], t = today(), word = cfg.itemWords, dir = mapDir(subject);   // English → Italian where Italian → English is earned
-    const srs = seedSrs(subject, dir), st = readStats(subject, dir);
-    let known = 0, learning = 0, firm = 0;
-    for (const n of cfg.items) {   // as progWords counts them, so a tile's number is the round it plays
-      const s = st[n.noun];
-      if (knowState(srs[n.noun], s).known) { known++; if (srs[n.noun] && srs[n.noun].b >= 4) firm++; }
-      else if (s && s.seen > 0) learning++;
+    const cfg = SUBJECTS[subject], t = today(), dir = mapDir(subject);   // English → Italian where Italian → English is earned
+    const fp = formsOn() ? formProgress() : null, store = fp ? 'forme' : subject, word = fp ? 'forms' : cfg.itemWords;   // Conjugations: the forms
+    let known = 0, learning = 0, firm = 0, total = cfg.items.length;
+    if (fp) { known = fp.known.length; learning = fp.learning.length; firm = fp.firm; total = fp.total; }
+    else {
+      const srs = seedSrs(subject, dir), st = readStats(subject, dir);
+      for (const n of cfg.items) {   // as progWords counts them, so a tile's number is the round it plays
+        const s = st[n.noun];
+        if (knowState(srs[n.noun], s).known) { known++; if (srs[n.noun] && srs[n.noun].b >= 4) firm++; }
+        else if (s && s.seen > 0) learning++;
+      }
     }
-    const total = cfg.items.length, tried = known + learning, pctOf = v => (total ? Math.round(v / total * 100) : 0);
-    // Today's counts; a first visit starts the history
-    for (const sp of storeParts(subject)) {   // Presente: each part keeps its own record
-      const h = loadHist(sp, dir), c = cfg.parts ? knowCounts(sp, dir) : { k: known, p: tried };
+    const tried = known + learning, pctOf = v => (total ? Math.round(v / total * 100) : 0);
+    // Today's counts; a first visit starts the history. The forms' record counts every person (the chart's key too): with only some chosen, the chart says so
+    let now = { k: known, p: tried };
+    for (const sp of storeParts(store)) {   // Presente: each part keeps its own record
+      const h = loadHist(sp, dir), c = cfg.parts || fp ? knowCounts(sp, dir) : now;
+      if (fp) now = c;
       if (!Object.keys(h).length || (h[t] && (h[t].k !== c.k || h[t].p !== c.p))) {
         h[t] = { n: 0, r: 0, ...(h[t] || {}), ...c };
         saveHist(sp, dir, h);
       }
     }
-    const hist = loadHist(subject, dir);
+    const someForms = fp && fp.pick.length < personOrder.length;
+    const hist = loadHist(store, dir);
     const dayKeys = Object.keys(hist).map(Number).sort((a, b) => a - b), start = dayKeys[0];
     const range = progRange();
     const span = range === 'all' ? Math.max(14, t - start + 1) : +range;
@@ -7847,7 +8004,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       kAt.push(d < start ? null : lastK);
       pAt.push(d < start ? null : lastP);
     }
-    const gain = progGain(hist, known, t);
+    const gain = fp ? formGain(fp, hist, t) : progGain(hist, known, t);
     // Getting it right: % right per day over a week or a month, per week over all of it
     const bucket = range === 'all' ? 7 : 1, nb = Math.ceil(span / bucket), acc = [];
     for (let b = 0; b < nb; b++) {
@@ -7871,16 +8028,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <span class="person-quick prog-range" role="group" aria-label="Period">${ranges}</span>
       </div>
       <div class="prog-tiles">
-        ${progTileHTML('known', known, 'known', `of ${total} · ${pctOf(known)}%`, `Play all ${known} known`)}
+        ${progTileHTML('known', known, 'known', `of ${total}${fp ? ' forms' : ''} · ${pctOf(known)}%`, `Play all ${known} known`)}
         ${progTileHTML('learning', learning, 'learning', 'practised, not yet known', `Play all ${learning} you’re learning`)}
         ${progTileHTML('gained', gain.gained, 'gained', gain.sub, `Play the ${gain.gained} you learnt most recently`, gain.gained > 0 ? `+${gain.gained}` : gain.gained)}
       </div>
       <div class="prog-split" role="img" aria-label="${progTip(`${firm} well known, ${known - firm} newly known, ${learning} learning, ${total - tried} not tried`)}">${seg('k', firm, `Well known: ${PROG_WELL}`)}${seg('k2', known - firm, `Newly known: ${PROG_NEWLY}`)}${seg('l', learning, 'Still learning')}${seg('n', total - tried, 'Not tried yet')}</div>
       ${keyHTML([['s-k', 'well known', firm, PROG_WELL], ['s-k2', 'newly known', known - firm, PROG_NEWLY], ['s-l', 'learning', learning, ''], ['s-n', 'not tried', total - tried, '']])}
-      <div class="prog-head"><span class="en-label">${Word} over time</span></div>
+      ${fp && fp.pick.length > 1 ? formPersonsHTML(fp) : ''}
+      <div class="prog-head"><span class="en-label">${Word} over time</span>${someForms ? '<span class="prog-key">all six persons</span>' : ''}</div>
       ${progChartHTML('lines', days.map((d, i) => ({ label: progShort(d), tip: kAt[i] === null ? `${progDate(d)} · before your history began` : `${progDate(d)} · ${kAt[i]} known${pAt[i] !== null ? ` · ${pAt[i]} practised` : ''}` })),
-          { h: 112, min: 10, bridge: true, ticks: progTicks, series: [{ cls: 'prog-line2', vals: pAt }, { cls: 'prog-line', area: true, vals: kAt }], aria: `${word} known over time: ${known} known, ${tried} practised` })}
-      ${keyHTML([['s-k', 'known', known, ''], ['s-p', 'practised', tried, '']])}
+          { h: 112, min: 10, bridge: true, ticks: progTicks, series: [{ cls: 'prog-line2', vals: pAt }, { cls: 'prog-line', area: true, vals: kAt }], aria: `${word} known over time: ${now.k} known, ${now.p} practised` })}
+      ${keyHTML([['s-k', 'known', now.k, ''], ['s-p', 'practised', now.p, '']])}
       ${early ? `<p class="prog-cap">Your daily history starts ${progDate(start, { day: 'numeric', month: 'long' })} — the lines grow as you practise.</p>` : ''}
       <div class="prog-head"><span class="en-label">Getting it right</span><span class="prog-key">${bucket === 1 ? 'by day' : 'by week'}</span></div>
       ${progChartHTML('acc', acc, { h: 86, ticks: progTicks, aria: `share of answers right${nowAcc ? `: ${nowAcc.pct}% lately` : ''}` })}
@@ -7936,26 +8094,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     { const mp = mapPrefs(); if (mp.hidden || mp.sortBy !== 'known') saveMapPrefs(Object.assign({}, mp, { hidden: false, sortBy: 'known' })); }   // most known first, always shown (Nov 2026)
     const p = mapPrefs(), dir = DIR_LABELS[mapDir(subject)].long;
     if (p.hidden) { const html = `<div class="theme-eyebrow map-eyebrow">↳ La mappa · every topic at a glance <button type="button" class="ghost" id="map-show">show</button></div>`; return { html, frame: html, parts: [] }; }
-    const cfg = SUBJECTS[subject], byKey = new Map(cfg.items.map(n => [n.noun, n])), srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject);
-    const inOrder = cfg.themes.map(t => mapTopic(t, byKey, srs, st, back));
+    const cfg = SUBJECTS[subject], sc = mapScope(subject), unit = sc.forms ? ' forms' : '';   // Conjugations: a square a form
+    const inOrder = cfg.themes.map(t => scopeTopic(sc, t));
     const topics = p.sortBy === 'order' ? inOrder   // the most known at the top, unless you ask for the topics' own order
       : inOrder.map((x, i) => [x, i]).sort(([a, i], [b, j]) => b.pct - a.pct || i - j).map(([x]) => x);
     const open = topics.find(x => x.t.key === mapOpen) || null;
-    const sq = c => `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${selectedNouns.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
+    const sq = c => `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${selectedNouns.has(sc.forms ? formVerb(c.key) : c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
+    const grouped = sc.forms && activePersons().length > 1;   // each verb's forms side by side (one person: a square a verb, as ever)
+    const strip = x => grouped ? formVerbGroups(x).map(g => `<span class="map-verb">${g.cells.map(sq).join('')}</span>`).join('') : x.cells.map(sq).join('');
     const row = x => {
-      const isOpen = open === x, inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, added = inDeck === x.cells.length && topicInHand(x.t);
+      const isOpen = open === x, inDeck = x.t.nouns.filter(k => selectedNouns.has(k)).length, added = inDeck === x.t.nouns.length && topicInHand(x.t);
       const subs = cfg.themes.filter(o => o.sub === x.t.key).length;   // a topic with rows inside it (da + persona): they show the squares, it adds them all
       return `
         <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}${x.done ? ' done' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
-          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', Italian → English open' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
-            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en}<span class="map-n"> · ${x.cells.length}</span></span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
-            ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip" aria-hidden="true">${x.cells.map(sq).join('')}</span>`}
+          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length}${unit} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', Italian → English open' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
+            <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en}<span class="map-n"> · ${x.cells.length}${unit}</span></span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
+            ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip${grouped ? ' map-forms' : ''}" aria-hidden="true">${strip(x)}</span>`}
             ${mapScoreHTML(x)}
           </button>
-          ${x.ripassa ? mapRipassaHTML(x, x.t.label) : ''}<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.cells.length} of ${escapeHTML(x.t.label)} in your deck`}"><span class="map-card" data-n="${x.cells.length}" aria-hidden="true"></span><span class="vh">${added ? '✓ In deck' : subs ? '＋ Add all' : '＋ Add'}</span></button>
+          ${x.ripassa ? mapRipassaHTML(x, x.t.label) : ''}<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.t.nouns.length} of ${escapeHTML(x.t.label)} in your deck`}"><span class="map-card" data-n="${x.t.nouns.length}" aria-hidden="true"></span><span class="vh">${added ? '✓ In deck' : subs ? '＋ Add all' : '＋ Add'}</span></button>
           </div>
-          ${isOpen ? `<div class="endings map-inline">${mapDetailHTML(x, false)}</div>` : ''}
+          ${isOpen ? `<div class="endings map-inline">${mapDetailHTML(x, false, sc.forms)}</div>` : ''}
         </div>`;
     };
     const parts = [], part = (id, html) => { parts.push([id, html.trim()]); return `<!--part:${id}-->`; }, rowPart = x => part(`row:${x.t.key}`, row(x));
@@ -7966,7 +8126,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           ? cfg.themeGroups.map(([g, label, en]) => `<div class="map-group" data-group="${g}" data-label="${escapeHTML(label)}"><span class="map-group-name">${label}</span><span class="map-group-en">${en}</span></div>`
               + inOrder.filter(x => x.t.group === g).map(rowPart).join('')).join('')
           : topics.map(rowPart).join('')}${cfg.pronomi ? `<div class="map-group map-later"><span class="map-group-name">Più avanti</span><span class="map-group-en">later</span></div><p class="map-later-note"><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p>` : ''}</div>
-        ${part('panel', `<aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true) : mapProgressHTML()}</aside>`)}
+        ${part('panel', `<aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true, sc.forms) : mapProgressHTML()}</aside>`)}
       </div>`;
     const byId = new Map(parts);
     return { html: frame.replace(/<!--part:([^>]*?)-->/g, (m, id) => byId.get(id)), frame, parts };
@@ -8017,8 +8177,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function mapFocusKey(el) {   // the button the focus was on, found again in the redrawn row
     const q = (attr, v) => `[${attr}="${String(v).replace(/["\\]/g, m => `\\${m}`)}"]`;
-    const b = el.closest('[data-map-toggle], [data-map-ripassa], [data-map-noun], [data-map-pick], [data-prog-play], [data-prog-range], [data-map-close]');
-    if (b) for (const a of ['data-map-toggle', 'data-map-ripassa', 'data-map-noun', 'data-map-pick', 'data-prog-play', 'data-prog-range']) if (b.hasAttribute(a)) return q(a, b.getAttribute(a));
+    const b = el.closest('[data-map-toggle], [data-map-ripassa], [data-map-noun], [data-map-pick], [data-prog-play], [data-prog-person], [data-prog-range], [data-map-close]');
+    if (b) for (const a of ['data-map-toggle', 'data-map-ripassa', 'data-map-noun', 'data-map-pick', 'data-prog-play', 'data-prog-person', 'data-prog-range']) if (b.hasAttribute(a)) return q(a, b.getAttribute(a));
     if (b) return '[data-map-close]';
     const row = el.closest('.map-head') && el.closest('.map-row');
     return row ? `.map-row${q('data-topic', row.dataset.topic)} .map-head` : null;
@@ -8044,8 +8204,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const topicEdit = change => { change(); syncChipsToDeck(); updateReadout(); refresh(); };
     const mapPractise = keys => {   // a round of these words, and off you go — your deck stays as it was for afterwards
       const keepWords = [...selectedNouns], keepTopics = syncDeckTopics().slice();
-      applyPick(keys);
-      startGame();   // just these words — not the rest of the hand from other sections (Dec 2026)
+      const forms = formsOn() && keys.some(k => String(k).includes('|'));   // Conjugations: these forms, of their verbs
+      if (forms) formPick = new Set(keys);
+      try {
+        applyPick(forms ? [...new Set(keys.map(formVerb))] : keys);
+        startGame();   // just these words — not the rest of the hand from other sections (Dec 2026)
+      } finally { formPick = null; }
       selectedNouns.clear();
       keepWords.forEach(k => selectedNouns.add(k));
       deckTopics = keepTopics;
@@ -8064,7 +8228,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const rip = e.target.closest('[data-map-ripassa]');
       if (rip) {   // a topic's fading words (Nov 25)
         const th = themeByKey(rip.dataset.mapRipassa);
-        if (th) mapPractise(mapTopic(th, new Map(SUBJECTS[subject].items.map(n => [n.noun, n]))).fading.map(c => c.key));
+        if (th) mapPractise(scopeTopic(mapScope(), th).fading.map(c => c.key));
         return;
       }
       const tog = e.target.closest('[data-map-toggle]');
@@ -8079,6 +8243,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const play = e.target.closest('[data-prog-play]');
       if (play) {   // I progressi's numbers: a round of those words
         const keys = progWords(play.dataset.progPlay);
+        if (keys.length) mapPractise(keys);
+        return;
+      }
+      const person = e.target.closest('[data-prog-person]');
+      if (person) {   // Conjugations: a person's forms you're learning
+        const keys = progWords('learning').filter(k => formPerson(k) === person.dataset.progPerson);
         if (keys.length) mapPractise(keys);
         return;
       }
@@ -8107,7 +8277,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (pick) {
         const t = SUBJECTS[subject].themes.find(x => x.key === mapOpen);
         if (!t) return;
-        const x = mapTopic(t, new Map(SUBJECTS[subject].items.map(n => [n.noun, n])));
+        const x = scopeTopic(mapScope(), t);
         const what = pick.dataset.mapPick;
         if (what === 'unknown' || what === 'known') {   // the ones not yet known, or the ones you know, and off you go — your deck stays as it was for afterwards
           mapPractise((what === 'known' ? x.cells.filter(c => c.known) : mapNotKnown(x)).map(c => c.key));
@@ -8931,7 +9101,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const s of Object.values(SUBJECTS)) {
       if (!s.statsKeys) continue;   // Presente: its parts' stores
       Object.values(s.statsKeys).forEach(k => { keys.add(k); keys.add(`${k}:srs`); if (s.map) keys.add(`${k}:hist`); });
-      keys.add(s.assocKey);
+      if (s.assocKey) keys.add(s.assocKey);   // the forms (forme) have none
     }
     return [...keys];
   }
@@ -8996,7 +9166,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const cfg of Object.values(SUBJECTS)) {
       if (!cfg.statsKeys) continue;
       for (const k of Object.values(cfg.statsKeys)) { keys.set(k, 'counters'); keys.set(`${k}:srs`, 'schedule'); if (cfg.map) keys.set(`${k}:hist`, 'history'); }
-      keys.set(cfg.assocKey, 'assoc');
+      if (cfg.assocKey) keys.set(cfg.assocKey, 'assoc');
     }
     keys.set(RACCONTI_WORDS_KEY, 'latest');   // the words you marked in the stories: each mark or unmark, the newer wins
     keys.set(RACCONTI_READ_KEY, 'latest');    // where you were in each story
@@ -9701,7 +9871,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-09T12:22Z';
+  const BUILD = '2026-12-09T12:37Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -10867,7 +11037,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!card || card.gate || !newWordsOn()) return false;
     const s = card.subject || subject;
     if (!SUBJECTS[s] || freeLooks()[freeLookId(s, card.noun)]) return false;
-    return ['en-it', 'it-en', 'listen'].every(dir => !((readStats(s, dir)[card.noun] || {}).seen > 0));
+    const verb = SUBJECTS[s].kind === 'verb';   // a verb is new until it, or any of its forms, has an answer: one free look a verb
+    return ['en-it', 'it-en', 'listen'].every(dir => {
+      if ((readStats(s, dir)[card.noun] || {}).seen > 0) return false;
+      const fst = verb ? readStats('forme', dir) : null;
+      return !fst || !personOrder.some(p => (fst[formKey(card.noun, p)] || {}).seen > 0);
+    });
   }
   function takeFreeLook(card) {
     const all = freeLooks();
@@ -10914,7 +11089,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // A typed answer or a skip (Salta) — both count; an empty Enter never gets here. A new word's free look counts for nothing.
     if (freeLook) { takeFreeLook(card); cardFresh = false; }
     else {
-      recordAnswer(card.noun, result.correct);
+      recordAnswer(card.noun, result.correct, card);
       if (result.correct) roundMissed.delete(card.key); else roundMissed.set(card.key, card);
     }
 
@@ -11220,11 +11395,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // streak and score as if the answer had been accepted
   function acceptOverride(card, prevStreak) {
     roundMissed.delete(card.key);
-    if (srsUndoLast(subject, direction, card.noun)) srsAnswer(subject, direction, card.noun, true);
-    srsTwinsRight(subject, direction, card.noun);
-    histRight(partOf(subject, card.noun), direction);
-    const s = stats[card.noun];
-    if (s && s.wrong > 0) { s.wrong -= 1; saveStats(); }
+    if (isFormCard(card)) formRight(card);
+    else {
+      if (srsUndoLast(subject, direction, card.noun)) srsAnswer(subject, direction, card.noun, true);
+      srsTwinsRight(subject, direction, card.noun);
+      histRight(partOf(subject, card.noun), direction);
+      const s = stats[card.noun];
+      if (s && s.wrong > 0) { s.wrong -= 1; saveStats(); }
+    }
     score++;
     streak = prevStreak + 1;
     bestStreak = Math.max(bestStreak, streak);

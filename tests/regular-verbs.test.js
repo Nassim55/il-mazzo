@@ -40,7 +40,8 @@ ok(/capere/i.test(fb.querySelector('.feedback-note')?.textContent || '') && !!d.
 d.getElementById('assoc-edit').click(); d.getElementById('assoc-input').value = 'capture → grasp'; key(d.getElementById('assoc-input'), 'Enter');
 ok(JSON.parse(w.localStorage.getItem('verbi-regolari-assoc-v1') || '{}').capire === 'capture → grasp' && !(JSON.parse(w.localStorage.getItem('sostantivi-assoc-v1') || '{}').capire), 'verb association saved separately from noun ones');
 let saved = JSON.parse(w.localStorage.getItem('verbi-regolari-stats'));
-ok(saved.capire.attempts === 21 && saved.capire.wrongs === 15 && !('seen' in saved.capire), `progress saved in the original format (${JSON.stringify(saved.capire)})`);
+ok(JSON.parse(w.localStorage.getItem('presente-forme-stats-v1'))['capire|io'].seen === 1 && saved.capire.attempts === 20 && saved.capire.wrongs === 15 && !('seen' in saved.capire),
+   `a conjugation counts for its form, capisco (Dec 2026) — the verb's own record, in the original format, left as it was (${JSON.stringify(saved.capire)})`);
 ev("index = deck.findIndex(c => c.noun === 'finire' && c.person === 'io'); render();");
 d.getElementById('answer').value = 'tu finisco'; d.getElementById('submit').click();
 ok(/Wrong pronoun — should be io finisco/.test(d.getElementById('feedback').textContent), 'wrong pronoun detected');
@@ -66,7 +67,7 @@ d.getElementById('answer').value = 'you guys understand'; d.getElementById('subm
 ok(!!d.getElementById('override-btn'), 'near-miss English offers "I was right"');
 d.getElementById('override-btn').click();
 ok(d.getElementById('feedback').className.includes('correct') && !!d.querySelector('.feedback .pron'), 'override keeps the pronunciation');
-ok(!!w.localStorage.getItem('verbi-regolari-stats-iten') && JSON.parse(w.localStorage.getItem('verbi-regolari-stats')).capire.attempts === 21, 'IT→EN progress kept separately');
+ok(JSON.parse(w.localStorage.getItem('presente-forme-stats-iten-v1') || '{}')['capire|voi'] && JSON.parse(w.localStorage.getItem('presente-forme-stats-v1'))['capire|voi'] === undefined, 'IT→EN progress kept separately (the forms\' own IT→EN store)');
 // Completion screen wording
 ev('index = deck.length; render();');
 ok(/← Change verbs/.test(d.querySelector('.complete-actions').textContent), 'completion screen says "Change verbs"');
@@ -86,6 +87,8 @@ ev("index = deck.findIndex(c => c.noun === 'pensare'); render();");
 ok(d.getElementById('prompt').textContent === 'to think' && d.getElementById('answer').placeholder === 'type the italian infinitive…', 'infinitive card');
 d.getElementById('answer').value = 'pensare'; d.getElementById('submit').click();
 ok(d.querySelector('.feedback .pron')?.textContent === 'pen·sà·re' && /weigh/.test(d.querySelector('.feedback-note')?.textContent || ''), 'infinitive pronunciation and the pensare note');
+saved = JSON.parse(w.localStorage.getItem('verbi-regolari-stats'));
+ok(JSON.stringify(saved.pensare) === JSON.stringify({ attempts: 1, wrongs: 0 }), `the infinitive counts for the verb, saved in the original format (${JSON.stringify(saved.pensare)})`);
 // Back to nouns: everything as it was
 d.getElementById('change-btn').click();
 putBack('nouns');

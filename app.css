@@ -3809,3 +3809,24 @@
     .passive-dots { gap: 6px; }
     .passive-play { width: 46px; height: 46px; }
   }
+
+  /* Each conjugation scored on its own (Dec 2026, Nassim chose A of the canvas "Il Mazzo — scoring each conjugation"):
+     in Conjugations a verb's forms sit side by side on the map, a small gap between verbs; I progressi adds each person's share */
+  .map-strip.map-forms { gap: 4px 6px; }
+  .map-verb { display: inline-flex; flex: none; gap: 1px; }
+  .prog-persons { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; }
+  .prog-person { display: grid; grid-template-columns: 62px minmax(0, 1fr) max-content; align-items: center; column-gap: 10px; box-sizing: border-box; width: 100%; padding: 3px 4px; border-radius: 3px; font: inherit; color: inherit; text-align: left; background: none; border: none; }
+  button.prog-person { cursor: pointer; transition: background 0.15s; }
+  button.prog-person:hover, button.prog-person:focus-visible { background: var(--cream); }
+  button.prog-person:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .pp-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; line-height: 1.2; }
+  .pp-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--cream); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.08); }
+  .pp-bar i { display: block; }
+  .pp-bar .k { background: var(--olive); }
+  .pp-bar .l { background: var(--gold); opacity: 0.85; }
+  .pp-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink); text-align: right; }
+  .prog-person.weakest .pp-n { color: var(--terracotta); }
+  .prog-full { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(28, 22, 17, 0.12); }
+  .prog-full-text { display: flex; flex-direction: column; min-width: 0; }
+  .prog-full-text .prog-what { margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { button.prog-person { transition: none; } }
