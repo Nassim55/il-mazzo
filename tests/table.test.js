@@ -62,6 +62,11 @@ ok(ev('subject') === 'participi' && bar().hidden && pill().textContent.trim() ==
 pill().click();
 ok(fold().getAttribute('aria-expanded') === 'true' && !foldList().hidden && !!foldList().querySelector('[data-subject="participi"].active .pill-dot')
    && d.activeElement === foldList().querySelector('[data-subject="participi"]'), 'from Participi the menu opens with Verbi unfolded, the dot and the focus on Participi');
+// Dec 9 2026, B of the canvas "Il Mazzo — the Verbi fold, without the grey": branches, not a grey inset
+const cssRule = (sel, list = [...d.styleSheets]) => { for (const s of list) for (const r of s.cssRules || []) { if (r.selectorText === sel) return r; const inner = r.cssRules && cssRule(sel, [r]); if (inner) return inner; } return null; };
+const foldBg = d.defaultView.getComputedStyle(foldList()).backgroundColor;
+ok(['', 'transparent', 'rgba(0, 0, 0, 0)'].includes(foldBg) && cssRule('.fold-list .mode-option::before')?.style.getPropertyValue('border-bottom-left-radius') === '8px'
+   && !!cssRule('.fold-list .mode-option:not(:last-child)::after'), `the tenses hang off Verbi on curved branches, with no grey behind them (${foldBg})`);
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 
 // ---- Nov 23: nothing moves under the mouse ----
