@@ -1,5 +1,6 @@
 // The map fades with time (Nov 25): a known word's square stays fresh for a week after you last get it right, then
-// fades — washed into the paper, its dot in the square's own colour — and is faint (never gone) by three weeks.
+// fades — washed into the paper — and is faint (never gone) by three weeks. Since Dec 9 a known word is one green
+// whatever its record, its cream dot never changes, and a row runs fresh known → fading (least faded first) → the rest.
 // Learning words don't fade. A row says how many are fading; when a quarter of a topic's known words (at least 5)
 // are, ↻ Ripassa appears beside the row's ＋ Add (Dec 2026: it used to take its place, and the topic couldn't be added):
 // a round of just those, your deck kept as it was.
@@ -23,11 +24,26 @@ const cssVar = (el, v) => (el.getAttribute('style').match(new RegExp(v + ':\\s*(
 
 ok(B.errors.length === 0, 'loads with no errors');
 const fresh = sqOf(tempo[40]), half = sqOf(tempo[25]), faint = sqOf(tempo[5]);
-ok(!fresh.classList.contains('fading') && cssVar(fresh, '--c') === ev('mapColor(0, 10)') && !cssVar(fresh, '--dot'), 'right 2 days ago: fresh — its colour as always');
-ok(half.classList.contains('fading') && cssVar(half, '--c') === ev('mapFadeColors(0, 10, 0.5).c') && cssVar(half, '--dot') === ev('mapFadeColors(0, 10, 0.5).dot'),
-   `14 days: half-way — washed towards the paper (${cssVar(half, '--c')}), its dot taking the colour`);
-ok(faint.classList.contains('fading') && cssVar(faint, '--c') === ev('mapFadeColors(0, 10, 1).c') && ev("mapFade(21)") === 1 && ev('mapFade(7)') === 0 && ev('mapFade(30)') === 1,
+ok(!fresh.classList.contains('fading') && cssVar(fresh, '--c') === ev('MAP_KNOWN') && ev('MAP_KNOWN') === ev('mapColor(0)'), 'right 2 days ago: fresh — the known olive');
+ok(half.classList.contains('fading') && cssVar(half, '--c') === ev('mapFadeColor(0.5)') && !cssVar(half, '--dot'),
+   `14 days: half-way — washed towards the paper (${cssVar(half, '--c')}), its dot left cream`);
+ok(faint.classList.contains('fading') && cssVar(faint, '--c') === ev('mapFadeColor(1)') && ev("mapFade(21)") === 1 && ev('mapFade(7)') === 0 && ev('mapFade(30)') === 1,
    `30 days: faint (${cssVar(faint, '--c')}) — the fade starts after a week and is complete by three`);
+{ const rgb = x => x.match(/\d+/g).map(Number), f = rgb(ev('mapFadeColor(1)')), p = ev('SHADE_PAPER'), k = rgb(ev('MAP_KNOWN'));
+  ok(f.every((v, i) => Math.abs(v - (k[i] + (p[i] - k[i]) * 0.9)) <= 1), `at three weeks a tenth of the green is left (${f})`); }
+{ const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8'), rule = (css.match(/\.map-cell\.known::after\s*\{[^}]*\}/) || [''])[0];
+  ok(/background: rgba\(250, 246, 236, 0\.9\)/.test(rule) && !/--dot/.test(css), 'the known dot is cream, fading or not'); }
+{ const redKnown = persone[5]; st[redKnown] = { seen: 10, wrong: 4 }; srs[redKnown] = { b: 4, d: T + 8, l: T - 2, rl: T - 2, rd: 3, h: '1111111111' };
+  const B2 = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs) });
+  const it = k => B2.ev(`SUBJECTS.nouns.items.find(n => n.noun === ${JSON.stringify(k)}).it`);
+  const sq = k => [...B2.d.querySelectorAll('.map-row[data-topic="persone"] .map-cell')].find(c => c.title.startsWith(it(k) + ' —'));
+  ok(sq(redKnown).classList.contains('known') && cssVar(sq(redKnown), '--c') === B2.ev('MAP_KNOWN'), 'a known word wrong 4 times in 10 is still the plain known olive');
+  ok(cssVar(sq(learning), '--c') === B2.ev('mapColor(0.5)') && !sq(learning).classList.contains('known'), 'a word still being learnt keeps its record\'s colour');
+  const cs = B2.ev(`mapTopic(NOUN_THEMES.find(t => t.key === 'tempo'), new Map(NOUN_ITEMS.map(n => [n.noun, n]))).cells.map(c => ({ known: c.known, d: c.known && c.fade ? c.age : 0 }))`);
+  const k = cs.filter(c => c.known).length;
+  ok(cs.slice(0, k).every(c => c.known) && cs.slice(0, k).every((c, i) => i === 0 || cs[i - 1].d <= c.d) && cs[0].d === 0 && cs[k - 1].d === 30
+     && cs.slice(0, k).some(c => c.d === 14), 'Tempo runs fresh first, then fading, the least faded first');
+  ok(B2.errors.length === 0, 'second boot: no errors'); }
 ok(!row('persone').querySelector(`.map-cell.fading[title^="${ev(`SUBJECTS.nouns.items.find(n => n.noun === ${JSON.stringify(learning)}).it`)} —"]`),
    'a word still being learnt never fades, however long ago it was practised');
 ok(/known — fading: last right 30 days ago/.test(faint.title), `its title says why: “${faint.title}”`);

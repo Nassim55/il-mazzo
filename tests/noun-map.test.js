@@ -49,7 +49,7 @@ const order = titles.slice(0, firstNew).map(x => x.split(' — ')[0]);
 const rateOf = it => { const k = B.ev(`NOUN_ITEMS.find(n => n.it === ${JSON.stringify(it)}).noun`); return stats[k].wrong / stats[k].seen; };
 const knownIts = ['casa', 'libro'].map(k => B.ev(`NOUN_ITEMS.find(n => n.noun === ${JSON.stringify(k)}).it`));
 const rest = order.filter(it => !knownIts.includes(it));
-ok(order.slice(0, order.length - rest.length).every(it => knownIts.includes(it)) && rest.every((it, i) => i === 0 || rateOf(rest[i - 1]) <= rateOf(it)), `the known first along the line, then the rest strongest first (${order.join(', ')})`);
+ok(order.slice(0, order.length - rest.length).every(it => knownIts.includes(it)) && rest.every((it, i) => i === 0 || rateOf(rest[i - 1]) <= rateOf(it)), `the known first along the line, then the rest green to red (${order.join(', ')})`);
 ok([...row(topicOf('casa')).querySelectorAll('.map-cell.known')].length === B.ev(`NOUN_THEMES.find(t => t.key === ${JSON.stringify(topicOf('casa'))}).nouns.filter(k => ['casa', 'libro'].includes(k)).length`) && !row(topicOf('cane')).querySelector('.map-cell.known') === !B.ev(`NOUN_THEMES.find(t => t.key === ${JSON.stringify(topicOf('cane'))}).nouns.some(k => ['casa', 'libro'].includes(k))`), 'the known squares are dotted — what the % counts');
 // ---- The percentage: how much of the topic you know ----
 const pctOf = key => B.ev(`(() => { const t = NOUN_THEMES.find(t => t.key === ${JSON.stringify(key)}); return Math.round(t.nouns.filter(k => ['casa', 'libro'].includes(k)).length / t.nouns.length * 100); })()`);
@@ -168,9 +168,22 @@ const row0 = B.ev(`(() => { const x = mapTopic(NOUN_THEMES[0], new Map(NOUN_ITEM
 const iRed = row0.findIndex(c => c.key === redKnown), iGreen = row0.findIndex(c => c.key === greenNot);
 ok(row0[iRed].known && !row0[iGreen].known && iRed < iGreen, 'a known word, even with a red history, comes before a greener one not yet known');
 ok(B.ev(`(() => { const byKey = new Map(NOUN_ITEMS.map(n => [n.noun, n])); return NOUN_THEMES.every(t => { const x = mapTopic(t, byKey); const r = x.tried.map(c => c.rate || 0);
-  const k = x.tried.filter(c => c.known).length, run = a => a.every((v, i) => i === 0 || a[i - 1] <= v);
-  return x.tried.slice(0, k).every(c => c.known) && run(r.slice(0, k)) && run(r.slice(k)) && x.cells.slice(x.tried.length).every(c => !c.seen && !c.known); }); })()`),
-   "every topic: the known squares first, then the rest, each running green to red — and the ones not tried yet last");
+  const k = x.tried.filter(c => c.known).length, run = a => a.every((v, i) => i === 0 || a[i - 1] <= v), days = c => (c.fade ? c.age : 0);
+  const kn = x.tried.slice(0, k), knownRun = kn.every((c, i) => i === 0 || days(kn[i - 1]) < days(c) || (days(kn[i - 1]) === days(c) && (kn[i - 1].rate || 0) <= (c.rate || 0)));
+  return kn.every(c => c.known) && knownRun && run(r.slice(k)) && x.cells.slice(x.tried.length).every(c => !c.seen && !c.known); }); })()`),
+   "every topic: the known squares first (fresh, then fading by days — Dec 2026), then the rest green to red — and the ones not tried yet last");
+{ // Dec 2026 (Nassim): green to red, and no paler shading for few tries — two words wrong half the time look the same
+  const ks = B.ev('NOUN_THEMES[1].nouns.slice(0, 6)');
+  const recs = [[2, 1], [10, 5], [2, 0], [4, 0], [8, 2], [4, 2]];   // [seen, wrong]: pale red, dark red, pale olive, dark olive, half-way brown, mid red
+  B.ev(`(() => { const st = readStats('nouns', 'en-it'), s = loadSrs('nouns', 'en-it'); ${JSON.stringify(ks)}.forEach((k, i) => { st[k] = { seen: ${JSON.stringify(recs)}[i][0], wrong: ${JSON.stringify(recs)}[i][1] }; delete s[k]; });
+    localStorage.setItem(SUBJECTS.nouns.statsKeys['en-it'], JSON.stringify(st)); saveSrs('nouns', 'en-it', s); stats = loadStats(); })()`);
+  const order = B.ev(`mapTopic(NOUN_THEMES[1], new Map(NOUN_ITEMS.map(n => [n.noun, n])), loadSrs('nouns', 'en-it'), readStats('nouns', 'en-it')).tried.filter(c => !c.known).map(c => c.key)`)
+    .filter(k => ks.includes(k)).map(k => ks.indexOf(k));
+  ok(order.join() === '3,2,4,1,5,0', `learning squares green to red, the most tried first among equals (${order})`);
+  const cs = B.ev(`mapTopic(NOUN_THEMES[1], new Map(NOUN_ITEMS.map(n => [n.noun, n])), loadSrs('nouns', 'en-it'), readStats('nouns', 'en-it')).cells.filter(c => ${JSON.stringify(ks)}.includes(c.key)).map(c => [c.key, mapCellStyle(c)])`);
+  const styleOf = i => cs.find(c => c[0] === ks[i])[1];
+  ok(styleOf(0) === styleOf(1) && styleOf(1) === styleOf(5) && styleOf(2) === styleOf(3) && styleOf(0) !== styleOf(2),
+     'wrong 1 of 2 and 5 of 10 are the same terracotta; right 2 of 2 and 4 of 4 the same olive — no paler squares for few tries'); }
 // ---- In panetteria (Nov 21, 2026): at the bakery ----
 {
   const P = boot({ 'flipcards-subject': 'nouns' });

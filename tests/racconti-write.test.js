@@ -190,7 +190,7 @@ type(para(2)); go();
 ok(prova().paras[2].ok === 0 && prova().paras[2].goes.map(g => g[1]).join() === '0,1' && /Clean first time in 1 of 2 goes/.test(d.querySelector('.rc-para[data-p="2"] .rc-p').title),
    'right this time: one more go on its record (1 of 2 clean) — the prova\'s score keeps its first go, a slip');
 const sh = n => ev(`rcwShade({ n: ${n}, clean: 1 })`);
-ok(sh(10).rate === 0.9 && /1 of 10 goes/.test(sh(10).title) && sh(10).edge === ev('mapColor(0.9, 10)') && sh(10).edge !== ev('mapColor(0, 10)'),
+ok(sh(10).rate === 0.9 && /1 of 10 goes/.test(sh(10).title) && sh(10).edge === ev('mapColor(0.9)') && sh(10).edge !== ev('mapColor(0)'),
    'nine wrong and one right: 1 of 10, shaded towards terracotta as the grids shade a word — never “clean”');
 go();
 ok(ev('rcw.p') === 5, 'Avanti: back to the next paragraph still to write');

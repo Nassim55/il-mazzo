@@ -2603,11 +2603,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return out;
   }
-  // Its colour, as the grids shade a word: olive rarely wrong → gold → terracotta wrong half the time or more; fainter after few goes
+  // Its colour: the edge as the map's squares (olive rarely wrong straight into terracotta wrong half the time or more), the tint as the grids
   function rcwShade(rec) {
     if (!rec || !rec.n) return null;
     const rate = (rec.n - rec.clean) / rec.n;
-    return { edge: mapColor(rate, rec.n), tint: shadeColor(Math.min(1, rate / 0.5), 0.4 + 0.6 * Math.min(1, (rec.n - 1) / 4)), rate,
+    return { edge: mapColor(rate), tint: shadeColor(Math.min(1, rate / 0.5), 0.4 + 0.6 * Math.min(1, (rec.n - 1) / 4)), rate,
              title: `Clean first time in ${rec.clean} of ${rec.n} go${rec.n === 1 ? '' : 'es'}` };
   }
   // The ones to redo: wrong in a third or more of their goes
@@ -6955,10 +6955,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function headKeyHTML(s) {
     return `<span class="hk-samples">`
-      + `<span class="hk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>`
+      + `<span class="hk"><i class="mk-cell mk-known" style="--c: ${mapColor(0)}"></i>known</span>`
       + `<span class="hk"><i class="mk-cell mk-new"></i>not tried</span>`
-      + `<span class="hk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in deck</span>`
-      + `<span class="hk">few <span class="hk-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span> many mistakes</span>`
+      + `<span class="hk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25)}"></i>in deck</span>`
+      + `<span class="hk">few <span class="hk-bar" style="background: linear-gradient(90deg, ${mapColor(0)}, ${mapColor(0.25)}, ${mapColor(0.5)})"></span> many mistakes</span>`
       + `</span><details class="head-more"><summary title="The whole key, and how it's scored" aria-label="The whole key, and how it's scored">`
       + `<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="hk-word">key</span></summary>`
       + `<div class="head-more-panel">${mapFullKeyHTML(s)}</div></details>`;
@@ -7460,24 +7460,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== La mappa (Nov 2026): every noun topic at a glance =====
   // One line per topic: a square per noun, strongest first, in the grid's own colours —
   // olive rarely wrong, gold, terracotta often wrong — blended more strongly so a small
-  // square still shows them; fainter after only a few tries, plain if not tried yet. On
+  // square still shows them; plain if not tried yet. On
   // the right, how often you're right in the topic. Tap a topic for its nouns by name,
   // weakest first, with buttons that put them in the deck. Follows the setup's direction.
   const MAP_KEY = 'mazzo-noun-map-v1';
   const mapPrefs = () => { try { return JSON.parse(localStorage.getItem(MAP_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const saveMapPrefs = p => { try { localStorage.setItem(MAP_KEY, JSON.stringify({ ...mapPrefs(), ...p })); } catch (e) { /* private mode */ } };
   let mapOpen = null;   // the topic opened, this visit
-  function mapColor(rate, seen) {
-    const t = Math.min(1, rate / 0.5), sure = 0.4 + 0.6 * Math.min(1, (seen - 1) / 4);
-    const [a, b, u] = t < 0.5 ? [SHADE_STOPS[0], SHADE_STOPS[1], t * 2] : [SHADE_STOPS[1], SHADE_STOPS[2], (t - 0.5) * 2];
-    const mix = 0.3 + 0.62 * sure;   // bolder than the grid's: a small square has to carry it alone
-    return `rgb(${a.map((x, i) => Math.round(SHADE_PAPER[i] + (x + (b[i] - x) * u - SHADE_PAPER[i]) * mix)).join(', ')})`;
+  // Straight across (Dec 9 2026, Nassim chose B of "Red to green, simpler" on the canvas "Il Mazzo — the fading, redrawn"):
+  // olive blends straight into terracotta, with no gold in the middle (Nassim: not a fan of the orangey middle).
+  const MAP_STOPS = [SHADE_STOPS[0], SHADE_STOPS[2]];
+  // Full strength however few the tries (same day, Nassim: the paler few-tries shading made it too hard to read).
+  function mapColor(rate) {
+    const t = Math.min(1, rate / 0.5), [a, b] = MAP_STOPS, mix = 0.92;   // bolder than the grid's: a small square has to carry it alone
+    return `rgb(${a.map((x, i) => Math.round(SHADE_PAPER[i] + (x + (b[i] - x) * t - SHADE_PAPER[i]) * mix)).join(', ')})`;
   }
   // Fading (Nov 25, Nassim): a known word's square fades when you haven't got it right for a while — fresh for a
-  // week, faint (never gone) by three weeks — so a finished topic shows when it wants a visit. Its dot takes the
-  // square's colour as it fades, so it still reads as known. Learning words don't fade: a pale square there already
-  // means few answers. Answering a word anywhere (any deck, Ripasso, its twin) refreshes it. Per direction, as known is.
-  const MAP_FRESH = 7, MAP_FADED = 21, MAP_FLOOR = 0.22, MAP_DOT = [250, 246, 236];
+  // week, faint (never gone) by three weeks — so a finished topic shows when it wants a visit. Learning words don't
+  // fade: a pale square there already means few answers. Answering a word anywhere (any deck, Ripasso, its twin)
+  // refreshes it. Per direction, as known is. Redrawn Dec 9 (Nassim chose A of the canvas "Il Mazzo — the fading,
+  // redrawn", 4y59frVnujvpkuGgCkht1r, with a stronger fade): a known word is one green whatever its record — its
+  // accuracy colour comes back only if it stops being known — and that green washes into the paper, its cream dot
+  // unchanged (it used to take the square's colour).
+  const MAP_FRESH = 7, MAP_FADED = 21, MAP_FLOOR = 0.1;
   const mapFade = age => Math.max(0, Math.min(1, (age - MAP_FRESH) / (MAP_FADED - MAP_FRESH)));
   function mapLastRight(r) {   // the last day it was answered right (r.rl); older records: its last answer, or the day its review was set from
     if (!r) return null;
@@ -7486,11 +7491,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (typeof r.d === 'number' && typeof r.b === 'number') return r.d - (SRS_INTERVALS[Math.min(r.b, SRS_MAX_BOX)] || 0);
     return null;
   }
-  function mapFadeColors(rate, seen, f) {   // washed into the paper, its dot in the square's own colour
-    const base = mapColor(rate, seen).match(/\d+/g).map(Number), m = (a, b, u) => a.map((x, i) => Math.round(x + (b[i] - x) * u));
-    return { c: `rgb(${m(base, SHADE_PAPER, (1 - MAP_FLOOR) * f).join(', ')})`, dot: `rgb(${m(MAP_DOT, base, f).join(', ')})` };
+  const MAP_KNOWN = mapColor(0);   // every known word's square
+  function mapFadeColor(f) {   // the known green washed into the paper: f 0 fresh, 1 three weeks
+    return `rgb(${MAP_KNOWN.match(/\d+/g).map((x, i) => Math.round(+x + (SHADE_PAPER[i] - x) * (1 - MAP_FLOOR) * f)).join(', ')})`;
   }
-  const mapCellStyle = c => { if (!c.fade) return `--c: ${mapColor(c.rate, c.seen)}`; const x = mapFadeColors(c.rate, c.seen, c.fade); return `--c: ${x.c}; --dot: ${x.dot}`; };
+  const mapCellStyle = c => `--c: ${c.known ? mapFadeColor(c.fade || 0) : mapColor(c.rate)}`;
   // Italian → English, earned (Dec 2026, from the canvas "Il Mazzo — Italian to English, earned"): a
   // section's % is English → Italian only. Italian → English is a choice on the hand's switch, never the default and never
   // dealt by itself (Nassim, Dec 6): chosen, it plays the words of the topics 80% known English → Italian that way and
@@ -7532,8 +7537,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       return { key: k, it: n ? n.it : k, en: n ? n.en : '', seen, wrong, rate: seen ? wrong / seen : null, kpct: ks.pct, known: ks.known, why: ks.why,
                knownBack: back ? knowState(back.srs[k], back.st[k]).known : null, last, age, fade: ks.known && seen ? mapFade(age) : 0 };
     });
-    const tried = cells.filter(c => c.seen || c.known)   // the known first, then the rest — each green to red, by colour (Nov 2026)
-      .sort((a, b) => (b.known - a.known) || ((a.rate || 0) - (b.rate || 0)) || b.seen - a.seen || a.key.localeCompare(b.key));
+    // The known first — fresh, then fading, the least faded first (Dec 2026) — then the rest green to red (Nov 2026).
+    const fadeDays = c => (c.known && c.fade ? c.age : 0);
+    const tried = cells.filter(c => c.seen || c.known)
+      .sort((a, b) => (b.known - a.known) || fadeDays(a) - fadeDays(b) || ((a.rate || 0) - (b.rate || 0)) || b.seen - a.seen || a.key.localeCompare(b.key));
     const fresh = cells.filter(c => !c.seen && !c.known);
     const seen = tried.reduce((x, c) => x + c.seen, 0), wrong = tried.reduce((x, c) => x + c.wrong, 0);
     const known = cells.filter(c => c.known).length, fading = cells.filter(c => c.fade > 0);
@@ -7550,7 +7557,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const mapCellTitle = c => `${c.it} — ${c.en}: ${c.seen ? `right ${c.seen - c.wrong} of ${c.seen} · ${c.known ? (c.fade ? `known — fading: last right ${c.age} days ago` : 'known') : c.why}` : 'not tried yet'}`;
   const mapTopicPct = x => `${x.pct}%`;
-  const mapPctColor = x => mapColor((100 - x.pct) / 200, 5);   // 100% known: olive · none: terracotta
+  const mapPctColor = x => mapColor((100 - x.pct) / 200);   // 100% known: olive · none: terracotta
   const mapPctShade = x => {   // the row's % underline fades with its known words (Nov 25)
     if (!x.fadeAvg) return mapPctColor(x);
     const base = mapPctColor(x).match(/\d+/g).map(Number), u = (1 - MAP_FLOOR) * x.fadeAvg;
@@ -7598,8 +7605,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
   const mapHowHTML = s => `
-          <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often; fainter after only a few tries.</p>
-          <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · the colour is your whole history · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
+          <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often. Once a word is known its square is plain olive.</p>
+          <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · if it stops being known, its colour shows your whole history again · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
           ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. IT → EN on your hand's switch unlocks once every topic in your hand is open — till then it's locked, its bar filling as the topic furthest from 80% nears it. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
           <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
           <p>the postmark: completo, per ora — every word known${bothWays(s) ? ' both ways, English → Italian and Italian → English,' : ''} and none fading. It's dated till the first word would start to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
@@ -7902,19 +7909,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function mapFullKeyHTML(s) {
     if (s === 'racconti') return `
       <div class="shade-key map-key">
-        <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span><span class="shade-key-end">often wrong</span></span>
-        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
+        <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0)}, ${mapColor(0.25)}, ${mapColor(0.5)})"></span><span class="shade-key-end">often wrong</span></span>
+        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0)}"></i>known</span>
         <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
-        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
+        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25)}"></i>in your deck</span>
         ${mapKeyMoreHTML('racconti')}
       </div>`;
     return `
       <div class="shade-key map-key">
-        <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0, 5)}, ${mapColor(0.25, 5)}, ${mapColor(0.5, 5)})"></span><span class="shade-key-end">often wrong</span></span>
-        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i>known</span>
+        <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0)}, ${mapColor(0.25)}, ${mapColor(0.5)})"></span><span class="shade-key-end">often wrong</span></span>
+        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0)}"></i>known</span>
         <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
-        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25, 5)}"></i>in your deck</span>
-        <span class="mk"><span class="mk-fade"><i class="mk-cell mk-known" style="--c: ${mapColor(0, 5)}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 0.5).c}; --dot: ${mapFadeColors(0, 5, 0.5).dot}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColors(0, 5, 1).c}; --dot: ${mapFadeColors(0, 5, 1).dot}"></i></span>fresh → 3 weeks unpractised</span>
+        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25)}"></i>in your deck</span>
+        <span class="mk"><span class="mk-fade"><i class="mk-cell mk-known" style="--c: ${mapColor(0)}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColor(0.5)}"></i><i class="mk-cell mk-known" style="--c: ${mapFadeColor(1)}"></i></span>fresh → 3 weeks unpractised</span>
         ${mapKeyMoreHTML(s)}
         <details class="map-how"><summary>How it's scored</summary>
           ${mapHowHTML(s)}
@@ -9694,7 +9701,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-09T12:01Z';
+  const BUILD = '2026-12-09T12:22Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
