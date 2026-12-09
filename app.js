@@ -4400,11 +4400,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== The sections, in three families (Nov 2026): the banner picks a family, then one of its sections =====
   const FAMILIES = [   // Nov 2026: words, grammar, and putting them to use — as Il mio italiano counts them
     { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'presente', 'participi', 'avverbi', 'numeri'],
-      folds: [{ key: 'verbi', name: 'Verbi', desc: 'Present and past tenses', sections: ['presente', 'participi'] }] },   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbi row
+      folds: [{ key: 'verbi', name: 'Verbi', sections: ['presente', 'participi'] }] },   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbi row
     { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
     { key: 'racconti', name: 'Racconti', en: 'stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
   ];
-  const SECTION_DESC = {   // the header's menus (Nov 2026): a line under each section's name
+  const SECTION_DESC = {   // a line on each section (Nov 2026): in the menus until Dec 9 2026 (names only now, Nassim); still the gloss slips' and the landing page's
     nouns: 'Nouns, with their articles', adjectives: 'Gender and number', numeri: 'Counting, from zero to a million', avverbi: 'The little words: adverbs, linking words',
     possessives: 'Mio, tuo, suo — with their articles', pronomi: 'Me, him, there, some — lo, gli, ci, ne', prepositions: 'Di, a, da, in — and with the article',
     verbs: 'Regular verbs: -are, -ere, -ire', irregular: 'Essere, avere, fare, andare…',
@@ -4597,15 +4597,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // open when you're in one of them. Not a .mode-option: it chooses nothing, and the menus' section lists skip it.
   function foldHTML(g, item) {
     const open = g.sections.includes(subject);
-    return `<button type="button" class="family-fold" data-fold="${g.key}" aria-expanded="${open}" aria-controls="fold-${g.key}"><span class="fold-text"><span class="fold-name">${g.name}</span><span class="fold-desc">${g.desc}</span></span>`
+    return `<button type="button" class="family-fold" data-fold="${g.key}" aria-expanded="${open}" aria-controls="fold-${g.key}"><span class="fold-name">${g.name}</span>`
       + `<svg class="fold-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
       + `<div class="fold-list" id="fold-${g.key}" role="group" aria-label="${g.name}"${open ? '' : ' hidden'}>${g.sections.map(item).join('')}</div>`;
   }
-  // A family's menu (Nov 2026): its sections in order, a fold in place of the sections it holds (no headings since
-  // Dec 2026) — the one you're on with the green dot
+  // A family's menu (Nov 2026): its sections in order, by name only, a fold in place of the sections it holds (no
+  // headings or descriptions since Dec 2026) — the one you're on with the green dot
   function familyMenuHTML(f, fam) {
     const item = key => `<button type="button" class="mode-option${key === subject ? ' active' : ''}" data-subject="${key}" aria-pressed="${key === subject}"${key === subject ? ' aria-current="true"' : ''}>`
-      + `<span class="section-name">${key === subject ? '<span class="pill-dot" aria-hidden="true"></span>' : ''}${navLabel(key)}</span><span class="section-desc">${SECTION_DESC[key] || ''}</span></button>`;
+      + `<span class="section-name">${key === subject ? '<span class="pill-dot" aria-hidden="true"></span>' : ''}${navLabel(key)}</span></button>`;
     const nameHTML = f.short ? `${f.short}<span class="family-more">${f.name.slice(f.short.length)}</span>` : f.name;
     if (f.sections.length === 1) return `<div class="family-menu family-solo" data-family-menu="${f.key}"><button type="button" class="family family-go${f === fam ? ' active' : ''}" data-family="${f.key}" data-go="${f.sections[0]}"><span class="family-name">${nameHTML}</span></button></div>`;
     return `<div class="family-menu" data-family-menu="${f.key}">`
@@ -9677,7 +9677,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-09T11:30Z';
+  const BUILD = '2026-12-09T11:33Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

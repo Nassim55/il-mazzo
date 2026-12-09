@@ -2527,8 +2527,6 @@
   .family-list .mode-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; margin: 0; padding: 9px 14px; text-align: left; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.25; text-transform: none; white-space: normal; }
   .family-list .mode-option:hover, .family-list .mode-option:focus-visible { background: rgba(28, 22, 17, 0.06); }
   .family-list .mode-option.active { background: var(--ink); color: var(--paper); }
-  .family-list .section-desc { font-size: 12.5px; font-weight: 400; color: #6f6152; }
-  .family-list .mode-option.active .section-desc { color: rgba(251, 246, 234, 0.78); }
   .bell-wrap { position: relative; flex: none; }
   .bell { position: relative; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; }
   .bell[aria-expanded="true"] { border-color: var(--ink); }
@@ -2969,24 +2967,22 @@
   .masthead .section-bar .family-menu:not(.open) .family:hover { background: rgba(28, 22, 17, 0.07); color: var(--ink); }   /* a hint that a click opens it — the hover itself changes nothing */
   .bar-close { flex: none; width: 40px; height: 40px; margin-left: 2px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .bar-close:hover { background: rgba(28, 22, 17, 0.06); }
-  .section-bar .family-list { top: calc(100% + 12px); left: -10px; width: 400px; }
+  .section-bar .family-list { top: calc(100% + 12px); left: -10px; width: 280px; }   /* names only since Dec 9 2026: no description lines to make room for */
   .section-bar .family-list::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }   /* the gap above a list is part of it: a click there doesn't close the bar */
   .section-bar .family-menu:last-child .family-list { left: auto; right: -10px; }
   .family-list .section-name { display: inline-flex; align-items: center; gap: 8px; }
   .family-list .mode-option.active { background: #f3ead8; color: var(--ink); }
-  .family-list .mode-option.active .section-desc { color: #6f6152; }
   .family-list .pill-dot { width: 8px; height: 8px; }
   /* A fold in a family's list (Dec 2026, H of the canvas "Il Mazzo — a clearer menu"): Verbi, a row like a
      section's with a chevron, opening in place onto its tenses, set in a tinted inset */
   .family-fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin: 0; padding: 9px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
   .family-fold:hover, .family-fold:focus-visible { background: rgba(28, 22, 17, 0.06); }
-  .fold-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .fold-desc { font-size: 12.5px; font-weight: 400; color: #6f6152; }
   .fold-chev { flex: none; color: #6f6152; transition: transform 0.15s ease; }
   .family-fold[aria-expanded="true"] .fold-chev { transform: rotate(180deg); }
   .fold-list { display: flex; flex-direction: column; gap: 2px; margin: 0 0 4px 14px; padding: 4px; border-radius: 8px; background: rgba(28, 22, 17, 0.045); }
   .fold-list[hidden] { display: none; }
-  .fold-list .mode-option.active { background: var(--cream-deep); }   /* the list's own cream would vanish on the inset's tint */
+  .fold-list .mode-option.active { background: var(--cream-deep); }
+  .family-list .mode-option { justify-content: center; }   /* one line in a 44px row: centred, not hung from the top */   /* the list's own cream would vanish on the inset's tint */
   @media (max-width: 600px) {
     #setup-top .masthead { position: relative; flex-wrap: nowrap; gap: 10px; width: 100%; min-width: 0; box-sizing: border-box; }   /* the screen's width, whatever the section's name */
     #setup-top .masthead .mast-title { font-size: clamp(25px, 7.2vw, 28px); white-space: nowrap; }

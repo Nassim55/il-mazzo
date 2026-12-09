@@ -50,8 +50,8 @@ const rows = () => [...d.getElementById('family-list-parole').children].map(e =>
   : e.classList.contains('fold-list') ? `[${[...e.querySelectorAll('.section-name')].map(x => x.textContent).join(',')}]` : e.querySelector('.section-name').textContent);
 pill().click();
 ok(rows().join('|') === 'Sostantivi|Aggettivi|Verbi>|[Presente,Participi]|Avverbi e congiunzioni|Numeri' && fold().getAttribute('aria-expanded') === 'false' && foldList().hidden
-   && fold().querySelector('.fold-desc').textContent === 'Present and past tenses' && !fold().classList.contains('mode-option') && !fold().querySelector('.section-name'),
-   `Parole: no headings — one Verbi row, folded while you're in Sostantivi, Presente and Participi tucked under it (${rows().join(' | ')})`);
+   && fold().textContent.trim() === 'Verbi' && !d.querySelector('#subject-toggle .section-desc, #subject-toggle .fold-desc') && !fold().classList.contains('mode-option') && !fold().querySelector('.section-name'),
+   `Parole: names only, no headings — one Verbi row, folded while you're in Sostantivi, Presente and Participi tucked under it (${rows().join(' | ')})`);
 fold().click();
 ok(!bar().hidden && fold().getAttribute('aria-expanded') === 'true' && !foldList().hidden && ev('subject') === 'nouns', 'tap Verbi: its tenses open in place; the bar stays open and nothing switches');
 fold().click();
