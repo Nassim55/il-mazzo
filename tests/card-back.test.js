@@ -97,6 +97,8 @@ const prop = (sel, p) => rule(sel)?.style.getPropertyValue(p) || '';
 ok(prop('.card .feedback .fb-head', 'display') === 'flex' && prop('.card .feedback .fb-head', 'flex-direction') === 'column'
    && prop('.card .feedback .fb-head', 'align-items') === 'center' && prop('.card .feedback .fb-word', 'justify-content') === 'center',
    'the head is centred: the verdict over the answer, the answer in the middle');
+ok(prop('.card .feedback .fb-word .pron', 'flex-basis') === '100%' && prop('.card .feedback .fb-word .pron', 'text-align') === 'center'
+   && !prop('.card .feedback .fb-word .pron', 'padding-bottom'), 'a verb\'s pronunciation on its own line, centred under the word (Dec 2026), not beside it');
 ok(!prop('.card .feedback.correct .fb-answer', 'color') && prop('.card .feedback.correct .fb-verdict', 'clip-path') === 'inset(50%)',
    'a right answer stays in ink (no olive), and ✓ Corretto is kept only for screen readers');
 ok(!prop('.card .feedback .origin', 'background') && !prop('.card .feedback .origin', 'background-color') && !prop('.card .feedback .origin', 'border')

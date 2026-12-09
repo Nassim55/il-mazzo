@@ -2098,7 +2098,7 @@
   /* a right answer: in ink like any other, and its verdict (✓ Corretto, ✓ Bravo, Counted as correct) only for screen readers and the tests */
   .card .feedback.correct .fb-status { padding: 0; }
   .card .feedback.correct .fb-verdict { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .card .feedback .fb-word .pron { padding-bottom: 9px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+  .card .feedback .fb-word .pron { flex-basis: 100%; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink-soft); }
   /* the speaker, a seal on the head's rule (Dec 2026, Nassim chose C of the mock-ups): out of the answer's line, so the word
      sits on the card's true centre. Absolute against the head's padding box, so 50% + 1px puts its middle on the 2px rule */
   .card .feedback .fb-head { position: relative; }
