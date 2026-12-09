@@ -7530,13 +7530,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const mapPrefs = () => { try { return JSON.parse(localStorage.getItem(MAP_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const saveMapPrefs = p => { try { localStorage.setItem(MAP_KEY, JSON.stringify({ ...mapPrefs(), ...p })); } catch (e) { /* private mode */ } };
   let mapOpen = null;   // the topic opened, this visit
-  // Straight across (Dec 9 2026, Nassim chose B of "Red to green, simpler" on the canvas "Il Mazzo — the fading, redrawn"):
-  // olive blends straight into terracotta, with no gold in the middle (Nassim: not a fan of the orangey middle).
-  const MAP_STOPS = [SHADE_STOPS[0], SHADE_STOPS[2]];
-  // Full strength however few the tries (same day, Nassim: the paler few-tries shading made it too hard to read).
+  // Through rose (Dec 9 2026, Nassim chose E of "Olive to terracotta, better middles" on the canvas "Il Mazzo — the
+  // fading, redrawn"): olive lightens into a dusty rose by wrong a quarter of the time, then deepens into terracotta.
+  // No gold (Nassim: not a fan of the orangey middle), and not a straight blend, which went dark and muddy halfway.
+  // Full strength however few the tries (Nassim: the paler few-tries shading made it too hard to read).
+  const MAP_ROSE = [196, 128, 108];
   function mapColor(rate) {
-    const t = Math.min(1, rate / 0.5), [a, b] = MAP_STOPS, mix = 0.92;   // bolder than the grid's: a small square has to carry it alone
-    return `rgb(${a.map((x, i) => Math.round(SHADE_PAPER[i] + (x + (b[i] - x) * t - SHADE_PAPER[i]) * mix)).join(', ')})`;
+    const t = Math.min(1, rate / 0.5), m = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u);
+    const olive = m(SHADE_PAPER, SHADE_STOPS[0], 0.92), terra = m(SHADE_PAPER, SHADE_STOPS[2], 0.92);   // bolder than the grid's: a small square has to carry it alone
+    const c = t < 0.5 ? m(m(olive, SHADE_PAPER, 0.24 * t), MAP_ROSE, t * 2) : m(MAP_ROSE, terra, (t - 0.5) * 2);
+    return `rgb(${c.map(Math.round).join(', ')})`;
   }
   // Fading (Nov 25, Nassim): a known word's square fades when you haven't got it right for a while — fresh for a
   // week, faint (never gone) by three weeks — so a finished topic shows when it wants a visit. Learning words don't
@@ -9871,7 +9874,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-09T12:37Z';
+  const BUILD = '2026-12-09T12:32Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
