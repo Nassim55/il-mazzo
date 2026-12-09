@@ -9627,8 +9627,21 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     scrollWatched = card;
     if (card) scrollObserver.observe(card, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   }
-  function openRoundMenu() {   // the band under the header: it covers nothing, so typing carries on with it open
+  // The band lies over the round (Dec 2026): it hangs from the header's rule and the veil dims everything below, so the card
+  // never moves. Both read the header's place; each property is set on its own element, and only when it changes.
+  const roundVeil = document.getElementById('round-veil');
+  function placeRoundMenu() {
+    const head = container.querySelector(':scope > header');
+    if (!head) return;
+    const set = (el, name, v) => { if (el.style.getPropertyValue(name) !== v) el.style.setProperty(name, v); };
+    set(controlsEl, '--band-top', `${head.offsetTop + head.offsetHeight}px`);
+    set(roundVeil, '--veil-top', `${Math.max(0, Math.round(head.getBoundingClientRect().bottom))}px`);
+    const kb = container.classList.contains('own-kb') ? document.getElementById('mz-kb') : null;   // a phone's sheet covers the whole keyboard
+    set(controlsEl, '--sheet-h', `${kb ? kb.offsetHeight : 0}px`);
+  }
+  function openRoundMenu() {   // typing carries on with it open: its buttons leave the answer box focused
     if (container.dataset.round !== '1' || container.dataset.view !== 'game') return;
+    placeRoundMenu();
     container.classList.add('menu-open');
     document.getElementById('round-menu-btn').setAttribute('aria-expanded', 'true');
   }
@@ -9642,6 +9655,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   document.getElementById('round-menu-btn').addEventListener('click', () => (container.classList.contains('menu-open') ? closeRoundMenu() : openRoundMenu()));
   document.getElementById('change-btn').addEventListener('click', showSetup);   // Esci: back to your cards
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && container.classList.contains('menu-open')) { e.preventDefault(); closeRoundMenu(); } });
+  roundVeil.addEventListener('click', closeRoundMenu);   // a tap on the dimmed round folds the band away
+  const keepRoundMenuPlaced = () => { if (container.classList.contains('menu-open')) placeRoundMenu(); };
+  window.addEventListener('resize', keepRoundMenuPlaced);
+  window.addEventListener('scroll', keepRoundMenuPlaced, { passive: true });
   controlsEl.addEventListener('pointerdown', e => {   // a tap on the band's buttons leaves the answer box focused (the slider still takes it, to drag)
     if (document.activeElement && document.activeElement.id === 'answer' && e.target.closest('button')) e.preventDefault();
   });
@@ -9677,7 +9694,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-09T11:53Z';
+  const BUILD = '2026-12-09T12:01Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

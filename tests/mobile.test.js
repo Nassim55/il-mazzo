@@ -23,13 +23,22 @@ const menuBtn = d.getElementById('round-menu-btn'), controls = d.getElementById(
 ok(menuBtn && exit && /Esci/.test(exit.textContent) && exit.closest('header') && !controls.contains(exit), 'Esci, the way out, sits in the header beside the sliders mark — not in the band');
 ok(['reshuffle-btn', 'save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('.direction-toggle') && controls.querySelector('#game-trim'),
    'the band holds the deck size, the direction, Mescola, Scegli, Salva and the chart');
-ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or backdrop');
+ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or the old drawer\'s backdrop');
 menuBtn.click();
 ok(c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'true', 'the sliders mark opens the band');
 d.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(!c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'false', 'Esc folds it away');
 menuBtn.click(); menuBtn.click();
 ok(!c.classList.contains('menu-open'), '…and so does the mark again');
+// Over the round, not in it (Dec 2026): the band lies over the card, the round under it dims, a tap there closes it
+const veil = d.getElementById('round-veil');
+ok(veil && veil.parentElement === c && veil.getAttribute('aria-hidden') === 'true', 'the veil sits in the round, out of a screen reader\'s way');
+ok(B.w.getComputedStyle(controls).position === 'absolute', 'the band is out of the round\'s flow, so opening it never moves the card');
+menuBtn.click();
+ok(controls.style.getPropertyValue('--band-top') && veil.style.getPropertyValue('--veil-top'), 'opening it hangs the band from the header, and the veil starts there too');
+veil.click();
+ok(!c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'false' && d.activeElement === d.getElementById('answer'),
+   'a tap on the dimmed round folds it away, straight back to typing');
 
 // ---- Typing: the answer box, accent keys ----
 const a = d.getElementById('answer');

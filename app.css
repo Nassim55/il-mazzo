@@ -2029,7 +2029,8 @@
   body { padding: calc(32px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }   /* the page's own padding, clear of a notch and the home bar */
   button, a, input, select, label, summary, .verb-chip, .map-row { touch-action: manipulation; }
   /* the round's band (Dec 2026, A·3·2 of the canvas "Il Mazzo — a simpler round menu", Yaf2dwGCmWqhnr8sycj6Xk): the sliders mark
-     folds a slim band down under the header — how many cards, which way, Mescola · Scegli · Salva · the chart — and Esci leaves */
+     folds a slim band down under the header — how many cards, which way, Mescola · Scegli · Salva · the chart — and Esci leaves
+     (since Dec 2026 it lies over the card: see below) */
   .round-menu-btn, .exit-btn { display: none; }
   .container[data-round="1"][data-view="game"] .round-menu-btn { display: inline-grid; place-items: center; flex: none; align-self: center; width: 40px; height: 40px; margin-left: 12px;
     padding: 0; border: 0; border-radius: 50%; background: rgba(28, 22, 17, 0.07); color: var(--ink); cursor: pointer; }
@@ -2038,9 +2039,20 @@
   .container[data-round="1"][data-view="game"] .exit-btn { display: inline-flex; align-items: center; gap: 8px; flex: none; align-self: center; height: 38px; margin-left: 8px;
     padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 14px/1 'DM Sans', sans-serif; cursor: pointer; }
   .container[data-round="1"][data-view="game"] .exit-btn:hover { background: #3b3027; }
+  /* Over the round, not in it (Dec 2026, C + D of the canvas "Il Mazzo — the round menu over the card", AC4qXhPSeu2D3PaKks2ppm):
+     the band hangs from the header's rule (--band-top, set by placeRoundMenu) over the card, which never moves, and everything
+     under the header dims (.round-veil, from --veil-top down; a tap on it folds the band away). On a phone: a sheet from the bottom. */
   #controls { display: none; }
-  .container.menu-open[data-round="1"][data-view="game"] #controls { display: flex; flex-direction: column; gap: 10px; margin: -14px 0 16px; padding: 0 0 4px;
-    font-size: 13px; color: var(--ink-soft); }
+  .container[data-round="1"][data-view="game"] #controls { display: flex; flex-direction: column; gap: 10px; position: absolute; z-index: 41;
+    top: var(--band-top, 0px); left: -20px; right: -20px; margin: 0; padding: 16px 20px 18px; background: var(--paper);
+    border: 1px solid rgba(28, 22, 17, 0.16); border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 24px 30px -18px rgba(28, 22, 17, 0.45);
+    font-size: 13px; color: var(--ink-soft);
+    visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity 0.16s ease, transform 0.2s ease, visibility 0s 0.2s; }
+  .container.menu-open[data-round="1"][data-view="game"] #controls { visibility: visible; opacity: 1; transform: none; transition: opacity 0.16s ease, transform 0.2s ease; }
+  .round-veil { display: none; }
+  .container[data-round="1"][data-view="game"] .round-veil { display: block; position: fixed; z-index: 40; top: var(--veil-top, 0px); left: 0; right: 0; bottom: 0;
+    background: rgba(28, 22, 17, 0.34); visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0s 0.2s; cursor: pointer; }
+  .container.menu-open[data-round="1"][data-view="game"] .round-veil { visibility: visible; opacity: 1; transition: opacity 0.2s ease; }
   #controls .band-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
   #controls .game-trim { display: flex; flex: 1 1 260px; flex-direction: column; align-items: stretch; gap: 6px; }
   #controls .trim-slider { display: flex; align-items: center; gap: 10px; }
@@ -2059,12 +2071,19 @@
   @media (max-width: 600px) {
     .container[data-round="1"][data-view="game"] .round-menu-btn { width: 38px; height: 38px; margin-left: 2px; }
     .container[data-round="1"][data-view="game"] .exit-btn { height: 34px; margin-left: 4px; padding: 0 12px 0 10px; gap: 5px; font-size: 13px; }
-    .container.menu-open[data-round="1"][data-view="game"] #controls { margin: 4px 0 10px; padding-bottom: 2px; }
+    /* the sheet: up from the bottom, over Il Mazzo's keyboard (D of the same canvas); the handle is only a mark */
+    .container[data-round="1"][data-view="game"] #controls { position: fixed; top: auto; left: 0; right: 0; bottom: 0; gap: 12px;
+      padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -16px 30px -14px rgba(28, 22, 17, 0.45);
+      opacity: 1; transform: translateY(105%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.3s; }
+    .container.menu-open[data-round="1"][data-view="game"] #controls { transform: none; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .container.own-kb[data-round="1"][data-view="game"] #controls { box-sizing: border-box; min-height: var(--sheet-h, 0px); gap: 16px; }
+    .container[data-round="1"][data-view="game"] #controls::before { content: ''; align-self: center; flex: none; width: 36px; height: 4px; border-radius: 2px; background: rgba(28, 22, 17, 0.22); }
     #controls .direction-toggle { flex: 1 1 100%; }
     #controls .band-acts { flex-wrap: nowrap; }
     #controls .band-btn { flex: 1 1 0; min-width: 0; height: auto; min-height: 46px; flex-direction: column; justify-content: center; gap: 3px; padding: 4px; font-size: 14.5px;
       white-space: normal; text-align: center; line-height: 1.05; }
   }
+  @media (prefers-reduced-motion: reduce) { .container[data-round="1"][data-view="game"] #controls, .container[data-round="1"][data-view="game"] .round-veil { transition: none; } }
   /* the card turns over to show its feedback */
   /* the card's back (Nov 2026; laid out Dec 2026 as B3a·1 of the canvas "Il Mazzo — the card's back, redesigned", KYD4LK6SF4o21FhKa54Pou):
      a coloured edge along the top — olive right, terracotta not — and the question small in its corner; then an index card.
