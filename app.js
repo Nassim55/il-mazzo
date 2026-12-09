@@ -7534,11 +7534,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // fading, redrawn"): olive lightens into a dusty rose by wrong a quarter of the time, then deepens into terracotta.
   // No gold (Nassim: not a fan of the orangey middle), and not a straight blend, which went dark and muddy halfway.
   // Full strength however few the tries (Nassim: the paler few-tries shading made it too hard to read).
-  const MAP_ROSE = [196, 128, 108];
+  // The green (same day, Nassim chose C of "Which olive?": the deep olive was too dark): a lighter, yellower olive,
+  // for known words and the never-wrong end.
+  const MAP_OLIVE = [128, 130, 70], MAP_ROSE = [196, 128, 108];
   function mapColor(rate) {
     const t = Math.min(1, rate / 0.5), m = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u);
-    const olive = m(SHADE_PAPER, SHADE_STOPS[0], 0.92), terra = m(SHADE_PAPER, SHADE_STOPS[2], 0.92);   // bolder than the grid's: a small square has to carry it alone
-    const c = t < 0.5 ? m(m(olive, SHADE_PAPER, 0.24 * t), MAP_ROSE, t * 2) : m(MAP_ROSE, terra, (t - 0.5) * 2);
+    const terra = m(SHADE_PAPER, SHADE_STOPS[2], 0.92);   // bolder than the grid's: a small square has to carry it alone
+    const c = t < 0.5 ? m(m(MAP_OLIVE, SHADE_PAPER, 0.24 * t), MAP_ROSE, t * 2) : m(MAP_ROSE, terra, (t - 0.5) * 2);
     return `rgb(${c.map(Math.round).join(', ')})`;
   }
   // Fading (Nov 25, Nassim): a known word's square fades when you haven't got it right for a while — fresh for a
@@ -9874,7 +9876,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-09T12:32Z';
+  const BUILD = '2026-12-09T12:44Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
