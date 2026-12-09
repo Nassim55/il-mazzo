@@ -17,11 +17,11 @@ const pill = () => d.getElementById('section-pill'), bar = () => d.getElementByI
 ok(pill().textContent.trim() === 'Sostantivi' && pill().querySelector('.pill-dot') && bar().hidden && pill().getAttribute('aria-expanded') === 'false' && open().length === 0 && !d.querySelector('.family-name i'),
    'at rest, one pill: Sostantivi with its green dot — the families tucked away, and no coloured dots');
 ok(fams.join('|') === 'Parole|Grammatica|Racconti' && names('parole').join('|') === 'Sostantivi|Aggettivi|Presente|Participi|Avverbi e congiunzioni|Numeri'
-   && [...d.querySelectorAll('#family-list-parole .family-group-name')].map(x => x.textContent).join('|') === 'Nomi e aggettivi|Verbi|Altre parole'
+   && !d.querySelector('#subject-toggle .family-group-name') && d.querySelectorAll('#family-list-parole .family-fold').length === 1
    && names('grammatica').join('|') === 'Possessivi|Pronomi|Preposizioni|Al contrario|Si dice così|Frasi' && !d.getElementById('family-list-frasi')
    && !d.querySelector('#subject-toggle [data-subject="verbs"], #subject-toggle [data-subject="irregular"], #subject-toggle [data-subject="sentences"], #subject-toggle [data-subject="dialoghi"]')
    && !!d.querySelector('.family-go[data-go="racconti"]') && !d.getElementById('family-list-racconti'),
-   'three families: Parole (in three groups, the verbs by tense — Presente, Participi), Grammatica (Frasi at its end) — and Racconti, a family of one with no menu; Scrittura and Dialoghi are gone');
+   'three families: Parole (no group headings since Dec 2026; the verbs by tense, Presente and Participi, folded under one Verbi row), Grammatica (Frasi at its end) — and Racconti, a family of one with no menu; Scrittura and Dialoghi are gone');
 pill().click();
 ok(!bar().hidden && pill().getAttribute('aria-expanded') === 'true' && open().join() === 'parole' && !d.getElementById('family-list-parole').hidden
    && d.querySelectorAll('.family-list .pill-dot').length === 1 && !!d.querySelector('#family-list-parole [data-subject="nouns"] .pill-dot') && d.querySelector('#family-list-parole [data-subject="nouns"]').getAttribute('aria-current') === 'true',
@@ -42,6 +42,26 @@ ok(bar().hidden && open().length === 0, 'and so does a click anywhere else');
 pill().click();
 d.getElementById('section-bar-close').click();
 ok(bar().hidden && d.activeElement === pill(), 'and its ×');
+d.querySelector('#subject-toggle [data-subject="nouns"]').click();
+
+// ---- Verbi folds its tenses (Dec 2026, H of the canvas "Il Mazzo — a clearer menu") ----
+const fold = () => d.querySelector('#family-list-parole .family-fold'), foldList = () => d.getElementById('fold-verbi');
+const rows = () => [...d.getElementById('family-list-parole').children].map(e => e.classList.contains('family-fold') ? 'Verbi>'
+  : e.classList.contains('fold-list') ? `[${[...e.querySelectorAll('.section-name')].map(x => x.textContent).join(',')}]` : e.querySelector('.section-name').textContent);
+pill().click();
+ok(rows().join('|') === 'Sostantivi|Aggettivi|Verbi>|[Presente,Participi]|Avverbi e congiunzioni|Numeri' && fold().getAttribute('aria-expanded') === 'false' && foldList().hidden
+   && fold().querySelector('.fold-desc').textContent === 'Present and past tenses' && !fold().classList.contains('mode-option') && !fold().querySelector('.section-name'),
+   `Parole: no headings — one Verbi row, folded while you're in Sostantivi, Presente and Participi tucked under it (${rows().join(' | ')})`);
+fold().click();
+ok(!bar().hidden && fold().getAttribute('aria-expanded') === 'true' && !foldList().hidden && ev('subject') === 'nouns', 'tap Verbi: its tenses open in place; the bar stays open and nothing switches');
+fold().click();
+ok(foldList().hidden && fold().getAttribute('aria-expanded') === 'false' && !bar().hidden, 'tap it again: folded away');
+fold().click();
+foldList().querySelector('[data-subject="participi"]').click();
+ok(ev('subject') === 'participi' && bar().hidden && pill().textContent.trim() === 'Participi', 'choose Participi in the fold: switched, and the bar closes back to the pill');
+pill().click();
+ok(fold().getAttribute('aria-expanded') === 'true' && !foldList().hidden && !!foldList().querySelector('[data-subject="participi"].active .pill-dot')
+   && d.activeElement === foldList().querySelector('[data-subject="participi"]'), 'from Participi the menu opens with Verbi unfolded, the dot and the focus on Participi');
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 
 // ---- Nov 23: nothing moves under the mouse ----

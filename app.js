@@ -4400,7 +4400,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== The sections, in three families (Nov 2026): the banner picks a family, then one of its sections =====
   const FAMILIES = [   // Nov 2026: words, grammar, and putting them to use — as Il mio italiano counts them
     { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'presente', 'participi', 'avverbi', 'numeri'],
-      groups: [{ name: 'Nomi e aggettivi', sections: ['nouns', 'adjectives'] }, { name: 'Verbi', sections: ['presente', 'participi'] }, { name: 'Altre parole', sections: ['avverbi', 'numeri'] }] },
+      folds: [{ key: 'verbi', name: 'Verbi', desc: 'Present and past tenses', sections: ['presente', 'participi'] }] },   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbi row
     { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
     { key: 'racconti', name: 'Racconti', en: 'stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
   ];
@@ -4593,7 +4593,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   document.addEventListener('contextmenu', e => { if (glossSwallow || glossPress) e.preventDefault(); }, true);
   document.addEventListener('keydown', () => { if (glossTimer || (glossSlip && !glossSlip.hidden)) hideGloss(); }, true);
   window.addEventListener('scroll', () => { if (glossSlip && !glossSlip.hidden) hideGloss(); }, { capture: true, passive: true });
-  // A family's menu (Nov 2026): its sections, under small headings where it has them — the one you're on with the green dot
+  // A fold (Dec 2026, H of the canvas "Il Mazzo — a clearer menu"): one row that opens in place onto its sections —
+  // open when you're in one of them. Not a .mode-option: it chooses nothing, and the menus' section lists skip it.
+  function foldHTML(g, item) {
+    const open = g.sections.includes(subject);
+    return `<button type="button" class="family-fold" data-fold="${g.key}" aria-expanded="${open}" aria-controls="fold-${g.key}"><span class="fold-text"><span class="fold-name">${g.name}</span><span class="fold-desc">${g.desc}</span></span>`
+      + `<svg class="fold-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
+      + `<div class="fold-list" id="fold-${g.key}" role="group" aria-label="${g.name}"${open ? '' : ' hidden'}>${g.sections.map(item).join('')}</div>`;
+  }
+  // A family's menu (Nov 2026): its sections in order, a fold in place of the sections it holds (no headings since
+  // Dec 2026) — the one you're on with the green dot
   function familyMenuHTML(f, fam) {
     const item = key => `<button type="button" class="mode-option${key === subject ? ' active' : ''}" data-subject="${key}" aria-pressed="${key === subject}"${key === subject ? ' aria-current="true"' : ''}>`
       + `<span class="section-name">${key === subject ? '<span class="pill-dot" aria-hidden="true"></span>' : ''}${navLabel(key)}</span><span class="section-desc">${SECTION_DESC[key] || ''}</span></button>`;
@@ -4602,7 +4611,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<div class="family-menu" data-family-menu="${f.key}">`
       + `<button type="button" class="family${f === fam ? ' active' : ''}" data-family="${f.key}" aria-haspopup="true" aria-expanded="false" aria-controls="family-list-${f.key}"><span class="family-name">${nameHTML}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
       + `<div class="family-list" id="family-list-${f.key}" role="group" aria-label="${f.name}" hidden>`
-      + (f.groups ? f.groups.map(g => `<div class="family-group" role="group" aria-label="${g.name}"><span class="family-group-name" aria-hidden="true">${g.name}</span>${g.sections.map(item).join('')}</div>`).join('') : f.sections.map(item).join(''))
+      + f.sections.map(s => { const g = (f.folds || []).find(x => x.sections.includes(s)); return !g ? item(s) : s === g.sections[0] ? foldHTML(g, item) : ''; }).join('')
       + `</div></div>`;
   }
   const FAMILY_LAST_KEY = 'mazzo-family-last', TABLE_TAB_KEY = 'mazzo-table-tab';
@@ -6470,6 +6479,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (first) first.focus();
       });
     });
+    document.querySelectorAll('#subject-toggle .family-fold').forEach(btn => btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-expanded') !== 'true', list = document.getElementById(btn.getAttribute('aria-controls'));
+      btn.setAttribute('aria-expanded', String(on));
+      if (list) list.hidden = !on;
+    }));
     document.querySelectorAll('#subject-toggle .mode-option').forEach(btn => {
       btn.addEventListener('click', () => {
         closeSectionBar();
@@ -9663,7 +9677,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-08T15:40Z';
+  const BUILD = '2026-12-09T11:30Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

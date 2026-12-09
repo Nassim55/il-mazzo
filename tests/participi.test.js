@@ -7,8 +7,8 @@ const B = boot({ 'flipcards-subject': 'participi' });
 const { d, ev } = B;
 let saveP;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES[0].groups.find(g => g.name === 'Verbi').sections.join()") === 'presente,participi' && d.getElementById('app-title').textContent === 'Participi',
-   'a section of its own under Verbi, after Presente');
+ok(ev("FAMILIES[0].folds.find(g => g.name === 'Verbi').sections.join()") === 'presente,participi' && d.getElementById('app-title').textContent === 'Participi',
+   'a section of its own, folded under Verbi after Presente');
 
 // ---- The cards ----
 ok(ev('PP_ITEMS.length') === 250 && ev('[...verbData, ...irregularVerbData].every(v => PP_ITEMS.some(n => n.inf === v.it))'), 'every verb in the deck, once');
