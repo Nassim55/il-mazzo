@@ -87,6 +87,24 @@ d.getElementById('answer').value = 'wrong'; d.getElementById('submit').click();
 ok(origin()?.querySelectorAll('.origin-seal').length === 2 && origin().querySelector('.origin-via')?.textContent === '→', 'a wrong answer too: two marks, source → route');
 ok(/via Arabic/i.test(origin().textContent), 'the journey names the route (on the Italian road, now that arancia has English relatives)');
 
+// two marks and the route's word too (Dec 2026, design 2): each word under its own seal, the label under both
+ok(get('n', 'sentiero')?.routeWord === 'sentier' && get('a', 'giallo')?.routeWord === 'jalne', 'the line\'s seventh field is the word the route\'s language had');
+const withRoute = all.filter(o => o.routeWord);
+ok(withRoute.length >= 22 && withRoute.every(o => o.marks.length === 2 && !o.en.length), 'every route word sits on a line of two marks with no English relatives');
+const pair = backOf('sentiero');
+const pairWords = [...(pair?.querySelectorAll('.origin-pair > .origin-word') || [])];
+ok(pair?.classList.contains('pair') && pair.querySelectorAll('.origin-pair > .origin-seal').length === 2 && pair.querySelector('.origin-pair > .origin-via')?.textContent === '→',
+  'il sentiero: both seals in a row, the arrow between');
+ok(pairWords.map(w => w.textContent).join(' / ') === 'semita / sentier' && pairWords[1].classList.contains('is-route'), 'semita under the Latin seal, sentier under the French');
+ok(pair?.lastElementChild?.classList.contains('origin-lbl') && pair.lastElementChild.textContent === 'Latin · via French', 'the label comes last, under both');
+const onlyRoute = backOf('bugia');
+ok(onlyRoute?.classList.contains('pair') && onlyRoute.querySelectorAll('.origin-pair > .origin-word').length === 1 && onlyRoute.querySelector('.origin-word.is-route')?.textContent === 'bauzia',
+  'la bugia: no word for the Frankish, bauzia under the Provençal seal');
+ev("ORIGINS.n.get('sentiero').routeWord = ''");
+const plain = backOf('sentiero');
+ok(plain?.classList.contains('compact') && !plain.classList.contains('pair') && plain.lastElementChild?.textContent === 'semita', 'without a route word, the short band is as before');
+ev("ORIGINS.n.get('sentiero').routeWord = 'sentier'");
+
 
 // a verb in Presente, an adjective, a small word
 const firstWith = (s, kind) => ev(`(SUBJECTS.${s}.items.find(n => ORIGINS.${kind}.has(String(n.noun))) || {}).noun`);

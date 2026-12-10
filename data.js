@@ -1025,7 +1025,7 @@
     { en: "the salmon", it: "il salmone", noun: "salmone", g: "m" },
     { en: "the prawn", it: "il gambero", noun: "gambero", g: "m", note: "It came through Latin <em>cammarus</em>, a kind of crayfish. Prawns and shrimps are all <em>gamberi</em>, a small one a <em>gamberetto</em>.<br><em>Rosso come un gambero</em> means as red as a lobster." },
     { en: "the mussel", it: "la cozza", noun: "cozza", g: "f", note: "Perhaps from Latin <em>cochlea</em>, a snail or shell, but nobody is sure. Mostly plural, <em>le cozze</em>.<br><em>L'impepata di cozze</em> is mussels steamed with pepper." },
-    { en: "the cod", it: "il merluzzo", noun: "merluzzo", g: "m", note: "It came through Provençal <em>merlus</em>, hake. <em>Merula</em> was a blackbird and a sea fish.<br>Salted, cod becomes <em>baccalà</em>. Dried in the air, it's <em>stoccafisso</em>, stockfish." },
+    { en: "the cod", it: "il merluzzo", noun: "merluzzo", g: "m", note: "<em>Merlus</em> meant hake. <em>Merula</em> was a blackbird and a sea fish.<br>Salted, cod becomes <em>baccalà</em>. Dried in the air, it's <em>stoccafisso</em>, stockfish." },
     { en: "the steak", it: "la bistecca", noun: "bistecca", g: "f", note: "From English <b>beefsteak</b>, borrowed in the 1800s and made Italian.<br>The famous one is the <em>bistecca alla fiorentina</em>." },
     { en: "the bean", it: "il fagiolo", noun: "fagiolo", g: "m", note: "It came through Latin <em>phaseolus</em>, a small bean. Botanists still call the genus <em>Phaseolus</em>.<br>Mostly plural, as in <em>pasta e fagioli</em>, a bean and pasta soup." },
     { en: "the chickpea", it: "il cece", noun: "cece", g: "m", note: "By tradition, Cicero's name comes from it too.<br>Mostly plural, <em>i ceci</em>." },
@@ -1418,7 +1418,7 @@
     { en: "the board/dinner table", it: "la tavola", noun: "tavola", g: "f", note: "<em>Tabula</em> was a plank.<br><em>A tavola!</em> means dinner's ready. <em>La tavola calda</em> is a snack bar." },
     { en: "the pension/guesthouse", it: "la pensione", noun: "pensione", g: "f", note: "<em>Pensio</em> was a payment, from <em>pendere</em>, to weigh out. Pensive means weighing things up.<br><em>Andare in pensione</em> means to retire. <em>Una pensione</em> is a small hotel." },
     { en: "the copy", it: "la copia", noun: "copia", g: "f", note: "<em>Copia</em> meant plenty, as copying multiplied things.<br><em>In duplice copia</em> means in duplicate." },
-    { en: "the lie", it: "la bugia", noun: "bugia", g: "f", note: "Old Provençal <em>bauzia</em> meant deceit, probably from a Frankish word for wicked.<br><em>Le bugie hanno le gambe corte</em> means lies have short legs." },
+    { en: "the lie", it: "la bugia", noun: "bugia", g: "f", note: "<em>Bauzia</em> meant deceit, probably from a Frankish word for wicked.<br><em>Le bugie hanno le gambe corte</em> means lies have short legs." },
     { en: "the rent", it: "l'affitto", noun: "affitto", g: "m", note: "From <em>affittare</em>, to let, built on <em>fitto</em>, an old word for rent. Perhaps it was a fixed payment, from <em>figere</em>, to fix.<br><em>In affitto</em> means for rent. On signs, <em>affittasi</em> means to let." },
     { en: "the castle", it: "il castello", noun: "castello", g: "m", note: "<em>Castellum</em> was a little fort.<br><em>Castelli in aria</em> means castles in the air." },
     { en: "the note", it: "la nota", noun: "nota", g: "f", note: "<em>Nota</em> meant a mark. It's a musical note, a footnote or a remark.<br><em>Prendere nota</em> means to note down." },
@@ -2366,7 +2366,7 @@
     "vagone": "Italian took it from French <em>wagon</em>, which took it from English.<br>A passenger carriage is also <em>la carrozza</em>. <em>Il vagone ristorante</em> is the dining car.",
     "locomotiva": "First an English railway word of the 1810s, built from Latin <em>loco</em>, from a place, and <em>motivus</em>, moving.<br><em>Una locomotiva a vapore</em> is a steam engine.",
     "rotaia": "<em>Rota</em> was a wheel, so a <em>rotaia</em> was first a rut worn by wheels.<br><em>Le rotaie</em> are the rails. The track and platform are <em>il binario</em>.",
-    "tunnel": "Borrowed from English <b>tunnel</b>. Old French <em>tonel</em> was a little cask.<br>Said the English way, it doesn't change, as in <em>i tunnel</em>. The Italian word is <em>la galleria</em>.",
+    "tunnel": "Old French <em>tonel</em> was a little cask.<br>Said the English way, it doesn't change, as in <em>i tunnel</em>. The Italian word is <em>la galleria</em>.",
     "marciapiede": "From French <em>marchepied</em>, a step or footboard, from <em>marcher</em>, to walk, and <em>pied</em>, foot.<br>It's the pavement, and also the platform at a station.",
     "tornello": "From <em>tornare</em> in its old sense, to turn. <em>Tornos</em> was a lathe.<br>Tap your ticket at <em>i tornelli</em>.",
     "ascensore": "<em>Ascendere</em> meant to climb.<br><em>Prendere l'ascensore</em> means to take the lift.",
@@ -2398,7 +2398,7 @@
     "cartellino": "A little <em>cartello</em>, a sign, from <em>carta</em>, paper. It's also a price tag, or the card you clock in with.<br>In football it's <em>il cartellino giallo</em> or <em>rosso</em>.",
     "salto": "<em>Saltus</em> was a leap.<br><em>Il salto in alto</em> is the high jump.",
     "traguardo": "From <em>traguardare</em>, to sight or aim at, from <em>guardare</em>, to look. It's the line you keep your eyes on.<br><em>Tagliare il traguardo</em> means to cross the finishing line.",
-    "tennis": "From English <b>tennis</b>, probably from French <em>tenez!</em>, take this, called out when serving.<br><em>Il tennis da tavolo</em> is table tennis.",
+    "tennis": "<em>Tenez!</em> means take this, called out when serving.<br><em>Il tennis da tavolo</em> is table tennis.",
     "racchetta": "<em>Rāḥa</em> is the palm of the hand.<br>A ski pole is also <em>una racchetta</em>.",
     "nuoto": "From <em>nuotare</em>, to swim.<br><em>A nuoto</em> means by swimming. <em>Il nuoto a farfalla</em> is butterfly stroke.",
     "sci": "Norwegian <em>ski</em> was a stick of wood.<br>It doesn't change. <em>Lo sci</em> is skiing and one ski, <em>gli sci</em> the pair.",
@@ -4156,7 +4156,7 @@
     coprire: "French <em>couvre-feu</em>, cover the fire, gave curfew. <em>Couvre-chef</em>, cover the head, gave kerchief.",
     soffrire: "<em>Sufferre</em> meant to carry from below, to bear. Suffering is bearing a weight.<br>It's a sibling of <em>offrire</em> and <em>preferire</em>.",
     vestire: "From <em>vestis</em>, clothing. Invest first meant to clothe someone in the robes of office.<br><b>Travesty</b> comes from <em>travestire</em>, to disguise, literally to dress across.",
-    garantire: "From French <em>garant</em>. Germanic <em>w</em> often became <em>g</em> in French and Italian, so English has the same word twice, <b>guarantee</b> and <b>warrant</b>.<br>Compare <em>guardare</em> and English <b>ward</b>.",
+    garantire: "Germanic <em>w</em> often became <em>g</em> in French and Italian, so English has the same word twice, <b>guarantee</b> and <b>warrant</b>.<br>Compare <em>guardare</em> and English <b>ward</b>.",
     suggerire: "<em>Suggerere</em> meant to bring up from below. The theatre prompter, <em>il suggeritore</em>, whispers lines from a box at the foot of the stage.",
     sostituire: "<em>Substituere</em> meant to put in place of. A substitute is set up in someone's place.<br>Mind the stress and the separate vowels, <em>so·sti·tu·ì·sco</em>.",
     vedere: "In Latin, video meant I see. <b>Provide</b> is to see ahead.<br><em>Ci vediamo!</em> means see you!",
@@ -4234,7 +4234,7 @@
     insegnare: "<em>Insignare</em> meant to put a mark on. Teaching marks the mind.<br><em>L'insegnante</em> is the teacher.",
     discutere: "<em>Discutere</em> meant to shake apart. An idea was shaken apart to examine it.<br>It also means to argue, as in <em>discutono sempre</em>.",
     organizzare: "<em>Organon</em> was a tool or instrument, which gave English <b>organ</b> and <b>organism</b>. To organise is to make the parts work together like a body's.",
-    buttare: "From Old French <em>bouter</em>, to push or strike. English <b>butt</b>, to ram with the head, and <b>button</b>, a knob pushed through, share it.<br><em>Buttare via</em> is to throw away.",
+    buttare: "<em>Bouter</em> meant to push or strike. English <b>butt</b>, to ram with the head, and <b>button</b>, a knob pushed through, share it.<br><em>Buttare via</em> is to throw away.",
     scherzare: "<em>Skerzōn</em> meant to leap about, to make merry. <em>Lo scherzo</em> is a joke, and in music a playful piece.<br><em>Scherzi?</em> means are you kidding?",
     comprendere: "Built on <em>prehendere</em>, to seize, so to grasp together. It means to understand, like <em>capire</em>, and to include.<br><em>Il prezzo comprende la colazione</em> means the price includes breakfast.",
     promettere: "<em>Promittere</em> meant to send forward. A promise sends your word ahead of the deed.<br><em>Te lo prometto</em> means I promise you.",
@@ -5553,7 +5553,7 @@
     nero: "French turned it into <em>noir</em>, as in film noir.<br><em>In nero</em> means off the books, as in <em>lavoro in nero</em>, undeclared work.",
     rosso: "In football the <em>rossoneri</em>, the red-and-blacks, are AC Milan.<br>Don't confuse it with <em>russo</em>, Russian.",
     verde: "The US state of Vermont is French <em>vert mont</em>, green mountain.<br>Two forms, <em>verde</em> and <em>verdi</em>.",
-    giallo: "<em>Galbinus</em> meant greenish-yellow, and came through Old French <em>jalne</em>.<br>In Italy <em>un giallo</em> is also a crime story, after the yellow covers of the mystery series Mondadori launched in 1929.",
+    giallo: "<em>Galbinus</em> meant greenish-yellow.<br>In Italy <em>un giallo</em> is also a crime story, after the yellow covers of the mystery series Mondadori launched in 1929.",
     grigio: "It also gave English <b>grizzled</b>.<br>The plural drops an i, <em>grigi</em>. For the feminine, both <em>grigie</em> and <em>grige</em> are accepted.",
     gentile: "<em>Gentilis</em> meant of the same clan, a <em>gens</em>, and so well-born, courteous. English <b>gentleman</b> comes from it too.<br>In Italian it simply means kind or polite, as in <em>molto gentile!</em>",
     simpatico: "A false friend. <em>Simpatico</em> means likeable, nice to be around, not <b>sympathetic</b>, which is <em>comprensivo</em>.<br>Stressed <em>sim·pà·ti·co</em>, so the plural softens, <em>simpatici</em>.",
@@ -5680,7 +5680,7 @@
     "adatto": "<em>Adaptus</em> meant fitted, from <em>aptus</em>, as in English <b>apt</b>.<br><em>Non è adatto ai bambini</em> means it's not suitable for children.",
     "sacro": "<em>Il Sacro Romano Impero</em> is the Holy Roman Empire.",
     "magnifico": "<em>Magnificus</em> meant doing great things, from <em>magnus</em> and <em>facere</em>. Lorenzo de' Medici was <em>il Magnifico</em>.<br>Plural <em>magnifici</em>, but <em>magnifiche</em>.",
-    "finanziario": "Old French <em>finance</em> was the settling of a debt, from <em>finis</em>, end.<br><em>La Guardia di Finanza</em> is Italy's financial police. The plural <em>finanziari</em> has one i.",
+    "finanziario": "<em>Finance</em> was the settling of a debt, from <em>finis</em>, end.<br><em>La Guardia di Finanza</em> is Italy's financial police. The plural <em>finanziari</em> has one i.",
     "ubriaco": "<em>Ebriacus</em> was a late form of <em>ebrius</em>, drunk.<br>The stress is on the a, <em>ubriàco</em>, so the plurals keep the hard sound, <em>ubriachi</em>, <em>ubriache</em>.",
     "magico": "It comes from <em>mágos</em>, a Persian priest, as in English <b>magic</b>.<br><em>Il flauto magico</em> is Mozart's Magic Flute. Plural <em>magici</em>, but <em>magiche</em>.",
     "convinto": "It's the past participle of <em>convincere</em>, which in Latin meant to overcome, to prove wrong.<br><em>Ne sono convinto</em> means I'm sure of it.",
@@ -5689,7 +5689,7 @@
     "totale": "It comes from <em>totus</em>, whole.<br><em>In totale</em> means in all, altogether.",
     "valido": "<em>Validus</em> meant strong, from <em>valere</em>, to be strong, to be worth.<br><em>Il biglietto non è valido</em> means the ticket isn't valid.",
     "professionale": "It comes from <em>professione</em>. <em>Professio</em> was a public declaration.<br><em>Una scuola professionale</em> is a vocational school.",
-    "orgoglioso": "It comes from <em>orgoglio</em>, pride, from Old French <em>orgueil</em>.<br><em>Sono orgoglioso di te</em> means I'm proud of you.",
+    "orgoglioso": "It comes from <em>orgoglio</em>, pride.<br><em>Sono orgoglioso di te</em> means I'm proud of you.",
     "ulteriore": "<em>Ulterior</em> meant further, beyond.<br><em>Per ulteriori informazioni</em> means for further information.",
     "popolare": "It comes from <em>populus</em>, the people.<br><em>Le case popolari</em> are council housing, and <em>la musica popolare</em> folk music.",
     "assoluto": "<em>Absolutus</em> meant set free, complete.<br><em>Assolutamente sì!</em> means absolutely!",
@@ -5707,7 +5707,7 @@
     "stupendo": "<em>Stupendus</em> meant to be wondered at, from <em>stupere</em>, to be amazed.<br><em>Una vista stupenda</em> is a stunning view.",
     "pratico": "It comes from <em>prássein</em>, to do. <em>Essere pratico di qualcosa</em> means to know your way around it.<br>Plural <em>pratici</em>, but <em>pratiche</em>.",
     "cristiano": "<em>Christós</em> meant the anointed.<br><em>Un povero cristiano</em> is simply a poor soul, anyone at all.",
-    "sportivo": "It comes from <em>sport</em>, borrowed from English. <em>Desport</em> meant amusement.<br><em>Una macchina sportiva</em> is a sports car, and <em>è molto sportivo</em> means he's very sporty.",
+    "sportivo": "<em>Desport</em> meant amusement.<br><em>Una macchina sportiva</em> is a sports car, and <em>è molto sportivo</em> means he's very sporty.",
     "interessato": "It's the past participle of <em>interessare</em>. <em>Interesse</em> meant to be between, to matter.<br><em>Sono interessato</em> means I'm interested. Careful, it can also mean self-interested.",
     "complesso": "<em>Complexus</em> meant embraced, woven together, as in English <b>complex</b>.<br><em>In complesso</em> means on the whole. As a noun, <em>un complesso</em> is a band of musicians, or a complex.",
     "curioso": "It comes from <em>cura</em>, care, as does English <b>curator</b>.<br>It also means odd, as in <em>che cosa curiosa</em>, how strange.",
@@ -8120,7 +8120,9 @@
 
   // One line per word: kind | key | marks (the source, then the route) | label ('' = the marks' names) |
   // English relatives, comma-separated, each `word` (straight from Latin) or `word:Route` (via French…) | the word it
-  // began as. Since Dec 2026 (Nassim) a note doesn't repeat what this line shows above it: the line stands on its own
+  // began as | the word the route's language had (Dec 2026: two marks and no relatives only; shown under the second
+  // seal, as on the canvas "Il Mazzo and Bộ Bài — a caption under each seal", design 2). Since Dec 2026 (Nassim) a note
+  // doesn't repeat what this line shows above it: the line stands on its own
   const ORIGINS_TEXT = `
 n|anno|latin||annual:French,anniversary:French,annals|annus
 n|parte|latin||part:French,partial:French,particle|pars, partis
@@ -8232,14 +8234,14 @@ n|campione|latin||champion:French,campus|campio
 n|maratona|named|Named after Marathon|marathon
 n|rete|latin||retina,reticulated|rete
 n|palestra|greek|||palaistra
-n|jeans|named english|Named after Genoa · via English|
+n|jeans|named english|Named after Genoa · via English|||jeans
 n|slip|english||
 n|braccialetto|latin||bracelet:French,embrace:French|bracchium
 n|seta|latin|||saeta
 n|televisione|greek|Greek + Latin|vision:French|tēle + visio
 n|spugna|greek||sponge|spongos
 n|maniglia|latin||manual:French|manicula
-n|shampoo|far english|Hindi · via English||chāmpo
+n|shampoo|far english|Hindi · via English||chāmpo|shampoo
 n|deodorante|latin||deodorant,odour:French|odor
 n|bibita|latin||beverage:French,imbibe|bibere
 n|pannolino|latin||pane:French,panel:French,linen
@@ -8332,7 +8334,7 @@ n|disturbo|latin||disturb:French,trouble:French,turbulent|turba
 n|crisi|greek||crisis,critical|krisis
 n|ospite|latin||host:French,hospital:French|hospes
 n|proposta|latin||propose:French|proponere
-n|bugia|germanic french|probably Frankish · via Provençal|
+n|bugia|germanic french|probably Frankish · via Provençal|||bauzia
 n|anticipo|latin||anticipate|anticipare
 n|incubo|latin||incubus,incubate|incubus
 n|vendita|latin||vendor:French,vend:French|venum dare
@@ -8771,7 +8773,7 @@ n|deserto|latin||desert:French,deserter:French|desertus
 n|temporale|latin||temporal:French,temporary|tempus
 n|orizzonte|greek||horizon:French,horizontal:French|horizōn
 n|ghiaccio|latin||glacier:French,glacial:French,glacé:French|glacies
-n|sentiero|latin french|||semita
+n|sentiero|latin french|||semita|sentier
 n|golfo|greek||gulf:French|kolpos
 n|ruscello|latin||rival,rivulet:Italian|rivuscellus
 n|pino|latin||pine,pineapple|pinus
@@ -8999,14 +9001,14 @@ n|pugno|latin||pugnacious,pugilist|pugnus
 n|lacrima|latin||lachrymose|lacrima
 n|zero|arabic||zero:French,cipher:French|ṣifr
 n|zafferano|arabic||saffron:French|zaʿfarān
-n|pigiama|persian english|Persian · via Hindi and English||pāy-jāma
+n|pigiama|persian english|Persian · via Hindi and English||pāy-jāma|pyjamas
 n|bottone|germanic french|Frankish · via French|button:French,buttress:French
 n|cerchio|latin||circle:French,circuit:French,circus|circulus
 n|sfera|greek||sphere:French,atmosphere|sphaira
 n|angolo|latin||angle:French,triangle:French|angulus
 n|verde|latin||verdure:French|viridis
 n|binario|latin||binary,binoculars|binarius
-n|tunnel|french english|||tonel
+n|tunnel|french english|||tonel|tunnel
 n|ascensore|latin||ascend,ascent|ascendere
 n|cartello|greek||card:French,chart:French,cartel:French|chartēs
 n|coincidenza|latin||coincidence:French|incidere
@@ -9015,7 +9017,7 @@ n|squadra|latin||square:French,squad:French,squadron:Italian|quadrare
 n|gol|english||
 n|coppa|latin||cup,cupboard|cuppa
 n|calcio|latin||chalk,calcium,recalcitrant:French|calx
-n|tennis|french english|probably French · via English||tenez!
+n|tennis|french english|probably French · via English||tenez!|tennis
 n|ciclismo|greek||cycle:French,cyclone,encyclopedia|kyklos
 n|forza|latin||force:French,fortify:French,comfort:French|fortia
 n|laccio|latin||lace:French,lasso:Spanish|laqueus
@@ -9237,7 +9239,7 @@ n|bar|english||
 n|piscina|latin||Pisces,piscine|piscina
 n|pianta|latin||plant,plantar|planta
 n|sabbia|latin|||sabulum
-n|cioccolato|americas spanish|Nahuatl · via Spanish|
+n|cioccolato|americas spanish|Nahuatl · via Spanish|||chocolate
 n|colazione|latin||collation:French|collatio
 n|ape|latin||apiary|apis
 n|delfino|greek||dolphin:French,dauphin:French|delphis
@@ -9627,7 +9629,7 @@ n|broccolo|latin||broccoli:Italian,brooch:French,broach:French|broccus
 n|caparra|latin||capital:French
 n|anguria|greek|Byzantine Greek|gherkin:Dutch|angourion
 n|concime|unknown||
-n|merluzzo|latin french|probably Latin · via Provençal||merula
+n|merluzzo|latin french|probably Latin · via Provençal||merula|merlus
 n|vialetto|latin||via,viaduct,deviate|via
 n|accappatoio|latin||cape:French,cap,chapel:French|cappa
 n|portafortuna|latin||fortune:French,portable:French,porter:French
@@ -9679,8 +9681,8 @@ n|asilo|greek||asylum|asylon
 n|caserma|latin french|Latin · via Provençal and French|quaternary|quaterna
 n|officina|latin|||officina
 n|metropolitana|greek||metropolis,metropolitan,police:French|mētropolis
-n|tram|germanic english|Low German · via English||
-n|pullman|named english|Named after George Pullman · via English||
+n|tram|germanic english|Low German · via English|||tram
+n|pullman|named english|Named after George Pullman · via English|||Pullman
 n|motorino|latin||motor,motion:French|motor
 n|ciclista|greek french||cycle:French,cyclone,encyclopedia|kyklos
 n|passante|latin||pass:French,passenger:French,passage:French|passus
@@ -9696,7 +9698,7 @@ n|buca|unknown|Nobody knows · perhaps Latin||
 n|campana|named|probably named after Campania|campanology,campanula|
 n|sirena|greek|||seirēn
 n|bancarella|germanic||bench,bank:French,bankrupt:French|
-n|chiosco|persian turkish|Persian · via Turkish and French||kūshk
+n|chiosco|persian turkish|Persian · via Turkish and French||kūshk|köşk
 n|fiera|latin|||feria
 n|tavolino|latin||table:French,tablet:French,tabulate|tabula
 v|parlare|latin||parliament:French,parley:French|parabolare
@@ -9716,7 +9718,7 @@ v|ricordare|latin||record:French|recordari
 v|comprare|latin|||comparare
 v|usare|latin||use:French,usual:French,abuse:French|usus
 v|ascoltare|latin||auscultation|auscultare
-v|mangiare|latin french|||manducare
+v|mangiare|latin french|||manducare|mangier
 v|cambiare|celtic|Gaulish|change:French,exchange:French
 v|studiare|latin||study:French,student:French,studio:Italian|studium
 v|tornare|greek||return:French,tour:French,tournament:French
@@ -9761,7 +9763,7 @@ v|tirare|unknown|Nobody knows · perhaps Germanic|
 v|mancare|latin|||mancus
 v|giocare|latin||joke,jocular,juggler:French|iocari
 v|accompagnare|latin||accompany:French|panis
-v|guidare|germanic french|Germanic · via Provençal|
+v|guidare|germanic french|Germanic · via Provençal|||guidar
 v|immaginare|latin||imagine:French,image:French|imaginari
 v|indicare|latin||indicate|indicare
 v|saltare|latin||assault:French,insult:French,salient|saltare
@@ -9795,7 +9797,7 @@ v|aprire|latin||aperture,aperitif:French|aperire
 v|coprire|latin||cover:French,curfew:French,kerchief:French|cooperire
 v|soffrire|latin||suffer:French|sufferre
 v|vestire|latin||vest:French,vestment:French,invest:French|vestire
-v|garantire|germanic french||
+v|garantire|germanic french||||garant
 v|suggerire|latin||suggest|suggerere
 v|sostituire|latin||statute:French,institute,constitute|substituere
 v|vedere|latin||video,vision:French,view:French|videre
@@ -9865,8 +9867,8 @@ v|superare|latin||superior:French,supreme:French|superare
 v|richiedere|latin||request:French,require:French|quaerere
 v|insegnare|latin||sign:French,signal:French,insignia|insignare
 v|discutere|latin||discuss,concussion|discutere
-v|organizzare|greek french|Greek · probably via French||organon
-v|buttare|germanic french||
+v|organizzare|greek french|Greek · probably via French||organon|organiser
+v|buttare|germanic french||||bouter
 v|scherzare|germanic|Lombardic||skerzōn
 v|comprendere|latin||comprehend:French|comprehendere
 v|promettere|latin||compromise:French|promittere
@@ -10012,8 +10014,8 @@ a|bianco|germanic|||blank
 a|nero|latin|||niger
 a|rosso|latin||russet:French|russus
 a|verde|latin||verdant:French,verdure:French|viridis
-a|giallo|latin french|||galbinus
-a|blu|germanic french||
+a|giallo|latin french|||galbinus|jalne
+a|blu|germanic french||||bleu
 a|grigio|germanic|||grīs
 a|gentile|latin||gentle:French,genteel:French|gentilis
 a|simpatico|greek|||sympatheia
@@ -10182,7 +10184,7 @@ a|prezioso|latin||price:French,precious:French|pretiosus
 a|adatto|latin||adapt:French|adaptus
 a|sacro|latin||sacred:French,sacrifice:French|sacer
 a|magnifico|latin|||magnificus
-a|finanziario|latin french|||finis
+a|finanziario|latin french|||finis|finance
 a|ubriaco|latin||inebriated|ebriacus
 a|magico|greek|||magikós
 a|convinto|latin||convince,convict|convincere
@@ -10191,7 +10193,7 @@ a|raro|latin||rare:French,rarefied:French|rarus
 a|totale|latin||total:French|totalis
 a|valido|latin||value:French,valid:French|validus
 a|professionale|latin||profession:French|professio
-a|orgoglioso|germanic french|Frankish · via French|
+a|orgoglioso|germanic french|Frankish · via French|||orgueil
 a|ulteriore|latin||ulterior|ulterior
 a|popolare|latin||popular:French|popularis
 a|assoluto|latin||absolute:French,absolve|absolutus
@@ -10209,7 +10211,7 @@ a|improvviso|latin||improvise:French|improvisus
 a|stupendo|latin||stupendous,stupor|stupendus
 a|pratico|greek|||praktikós
 a|cristiano|greek|||Christós
-a|sportivo|french english|||desport
+a|sportivo|french english|||desport|sport
 a|interessato|latin|||interesse
 a|complesso|latin|||complexus
 a|curioso|latin||curious:French|curiosus

@@ -1440,7 +1440,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const ADJ_NOTE_ADDITIONS = {
     buono: "English <b>bonbon</b> came from it too, through French.",
     bello: "<em>Bellus</em> meant pretty, a fond diminutive of <em>bonus</em>.",
-    blu: "It's borrowed from French <em>bleu</em>. The older Italian <em>azzurro</em> is sky blue, the colour of the national teams, <em>gli Azzurri</em>.",
+    blu: "The older Italian <em>azzurro</em> is sky blue, the colour of the national teams, <em>gli Azzurri</em>.",
     marrone: "<em>Il marrone</em> is a large sweet chestnut, and the colour is named after it. English <b>maroon</b> comes from French <em>marron</em>.",
     italiano: "Nationality adjectives take a small letter in Italian, as in <em>la cucina italiana</em>."
   };
@@ -4031,8 +4031,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const o = { n: new Map(), v: new Map(), a: new Map(), d: new Map() };
     for (const line of ORIGINS_TEXT.split('\n')) {
       if (!line.trim()) continue;
-      const [kind, key, marks = '', label = '', en = '', word = ''] = line.split('|');
-      o[kind].set(key, { marks: marks ? marks.split(' ') : [], label, word,
+      const [kind, key, marks = '', label = '', en = '', word = '', routeWord = ''] = line.split('|');
+      o[kind].set(key, { marks: marks ? marks.split(' ') : [], label, word, routeWord,
                          en: en ? en.split(',').map(x => { const [w, r = ''] = x.split(':'); return [w, r]; }) : [] });
     }
     return o;
@@ -4063,6 +4063,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!o || !o.marks.length) return '';
     const [src, route] = o.marks;
     if (!o.en.length) {
+      // Two seals with the route's word too (Dec 2026, Nassim chose 2 of the canvas "Il Mazzo and Bộ Bài — a caption under
+      // each seal"): each word straight under its own seal, the label under both. Without a route word, as before.
+      if (route && o.routeWord) {
+        return `<div class="origin journey compact pair"><div class="origin-pair">${originSealHTML(src)}<span class="origin-via" aria-hidden="true">→</span>${originSealHTML(route)}${
+          originWordHTML(o)}<span class="origin-word is-route">${escapeHTML(o.routeWord)}</span></div><span class="origin-lbl">${escapeHTML(originLabel(o))}</span></div>`;
+      }
       const seals = o.marks.map(m => originSealHTML(m)).join('<span class="origin-via" aria-hidden="true">→</span>');
       return `<div class="origin journey compact">${seals}<span class="origin-lbl">${escapeHTML(originLabel(o))}</span>${originWordHTML(o)}</div>`;
     }
@@ -4450,6 +4456,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (o.marks.length === 2 && ['unknown', 'sound', 'roundtrip'].includes(o.marks[0])) problems.push(`${kind}|${key}: ${o.marks[0]} stands alone`);
         if (o.en.length > 3 || o.en.some(([w, r]) => !w || (r && !/^[A-Z][a-zç]+$/.test(r)))) problems.push(`${kind}|${key}: English relatives malformed`);
         if (o.word && (o.word !== o.word.trim() || o.word.split(' + ').some(p => !p))) problems.push(`${kind}|${key}: the word ${o.word} is malformed`);
+        if (o.routeWord && (o.marks.length !== 2 || o.en.length || o.routeWord !== o.routeWord.trim())) problems.push(`${kind}|${key}: a route word needs two marks and no English relatives`);
       }
     }
     if (problems.length) console.warn('[origins]', problems);
@@ -10237,7 +10244,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-10T21:05Z';
+  const BUILD = '2026-12-10T21:23Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
