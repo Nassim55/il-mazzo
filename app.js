@@ -4500,6 +4500,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'il mazzo salvato': ['the saved deck', 'A deck you kept with Salva, waiting where you left it.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
+    'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian.'],
+    'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. Every stage stays open.'],
+    'la lezione': ['the lesson', 'A few short steps that explain the stage before its cards. Hide it, and open it again any time.'],
+    'i primi nomi': ['the first hundred nouns', 'The hundred nouns used most in everyday Italian, with their articles.'],
+    'il presente regolare': ['the regular present', 'The present tense of the 50 commonest regular verbs: -are, -ere and -ire.'],
+    'il presente irregolare': ['the irregular present', 'The present tense of the 25 commonest irregular verbs: essere, avere, fare and the rest.'],
     'il mio italiano': ['my Italian', 'How much you know so far: the words you understand and can say, how much of everyday Italian they cover, and this week. Each tile opens the details.'],
     'le regole': ['the rules', 'How this section’s words work, in tables and short notes.'],
     'la tua mano': ['your hand', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
@@ -6695,7 +6701,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const tile = (cls, door, cap, val, title = '') => `<button type="button" class="it-tile it-door ${cls}" data-it-tile="${door}" aria-haspopup="dialog"${title ? ` title="${title}"` : ''}><span class="it-cap">${cap}</span><span class="it-val">${val}</span></button>`;
     const states = ['solid', 'learning', 'new'], count = st => s.patterns.filter(x => x.state === st).length;
     const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
-    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="il mio italiano">Il mio italiano</span></div>` + (fresh
+    // Il percorso's door on a phone (Dec 2026): the heading's capsule has no room for it there, so it leads the strip
+    const now = pcStates().find(x => !x.passed);
+    const door = `<button type="button" class="pc-door" id="path-door" aria-haspopup="dialog" aria-label="Il percorso"><span class="it-cap" data-gloss="il percorso">Il percorso</span>`
+      + `<span class="it-val">${now ? `<span class="it-num">${now.known}<span class="it-of">/${now.total}</span></span> Tappa ${now.n}` : 'Every stage passed'}</span></button>`;
+    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="il mio italiano">Il mio italiano</span></div>` + door + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
       : tile('it-words', 'understood', 'Understood', `<span class="it-num">${itFmt(s.understood)}</span> words`)
         + tile('it-words', 'say', 'You can say', `<span class="it-num">${itFmt(s.say)}</span> words`)
@@ -6705,6 +6715,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         + tile('it-gram', 'gram', 'Grammar patterns', `<span class="it-num">${s.solid}<span class="it-of">/${s.patterns.length}</span></span><span class="it-dots" aria-hidden="true">${dots}</span>`,
           `${count('solid')} solid · ${count('learning')} learning · ${count('new')} not yet`));
     el.querySelectorAll('[data-it-tile]').forEach(b => b.addEventListener('click', () => openItaliano(b.dataset.itTile)));
+    document.getElementById('path-door').addEventListener('click', () => openPercorso());
   }
   // Each tile opens its own view (Dec 2026, Nassim: every tile opened the same page): the sheet's tabs carry the
   // tiles' captions, it opens on the tile you tapped, and each view tells that one figure in full.
@@ -6834,6 +6845,344 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (back) back.focus();
     syncRoute();
   }
+  // ===== Il percorso (Dec 2026, Nassim chose 1a, A tappe, of the canvas "Il Mazzo — a learning path that never locks",
+  // 6GLQ8HuzX2gj9AgybExnEz, then set its first three stages himself) =====
+  // A line of stages, each passed only when every card in it is known English → Italian (knowState, as the map counts
+  // it): Tappa 1 the 100 commonest nouns; Tappa 2 the 50 commonest regular verbs, each infinitive and all six present
+  // forms, after a lesson; Tappa 3 the same for the 25 commonest irregulars. Nothing is stored of its own: every figure
+  // is read from the sections' own records, so practice anywhere counts and there is nothing new to back up or sync. A
+  // later stage can still be opened and practised (nothing is locked); the line moves on only when a stage is passed.
+  // The page sits over the section like Il mio italiano (#/percorso, #/percorso/<stage>); a round started from it
+  // comes back to it (percorsoReturn, in showSetup). Each stage's page has its own layout. Tests: tests/percorso.test.js.
+  const PC_DIR = 'en-it';
+  const PC_NOUNS = NOUN_FREQUENCY_ORDER.slice(0, 100);
+  const pcVerbGroup = n => n.verb.conj.io.endsWith('isco') ? 'isc' : n.noun.slice(-3);   // are, ere, ire, isc (capire)
+  const PC_VERB = new Map([...VERB_ITEMS, ...IRREG_ITEMS].map(n => [n.noun, n]));
+  const PC_REG = (() => {   // the 50 commonest regular verbs, every pattern among them: -are, -ere, -ire, and -ire with -isc-
+    const ranked = VERB_FREQUENCY_ORDER.filter(k => VERB_ITEMS.some(n => n.noun === k)), list = ranked.slice(0, 50);
+    for (const g of ['are', 'ere', 'ire', 'isc']) {
+      if (list.some(k => pcVerbGroup(PC_VERB.get(k)) === g)) continue;
+      const add = ranked.find(k => pcVerbGroup(PC_VERB.get(k)) === g), out = [...list].reverse().find(k => pcVerbGroup(PC_VERB.get(k)) === 'are');
+      if (add && out) list[list.indexOf(out)] = add;   // the least common -are verb makes room
+    }
+    return list;
+  })();
+  const PC_IRR = IRREG_FREQUENCY_ORDER.slice(0, 25);
+  const PC_GROUPS = [['are', '-are', 'parlare'], ['ere', '-ere', 'prendere'], ['ire', '-ire', 'sentire'], ['isc', '-ire with -isc-', 'capire']];
+  const PC_STAGES = [
+    { key: 'nomi', name: 'I primi 100 nomi', en: 'The hundred nouns Italians use most, with their articles' },
+    { key: 'regolari', name: 'Il presente regolare', en: 'The 50 commonest regular verbs: what each means, and all six forms' },
+    { key: 'irregolari', name: 'Il presente irregolare', en: 'The 25 commonest irregular verbs: what each means, and all six forms' },
+  ];
+  const pcChunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+  const pcVerbs = stage => stage === 'regolari' ? PC_REG : PC_IRR;
+  const pcPart = stage => stage === 'regolari' ? 'verbs' : 'irregular';   // where a verb's meaning is kept (Presente reads both)
+  const pcForms = v => personOrder.map(p => formKey(v, p));
+  function pcCards(stage) {   // what a stage asks you to know, as [section, key]
+    if (stage === 'nomi') return PC_NOUNS.map(k => ['nouns', k]);
+    const verbs = pcVerbs(stage);
+    return [...verbs.map(v => [pcPart(stage), v]), ...verbs.flatMap(v => pcForms(v).map(f => ['forme', f]))];
+  }
+  function pcReader() {   // each card's state, the records read once per draw
+    const read = italianoReader();
+    return (subj, key) => read(subj, PC_DIR).known(key) ? 'known' : read(subj, PC_DIR).seen(key) ? 'learning' : 'new';
+  }
+  function pcStates(mark = pcReader()) {
+    return PC_STAGES.map((s, i) => {
+      const marks = pcCards(s.key).map(([subj, k]) => mark(subj, k));
+      const known = marks.filter(m => m === 'known').length;
+      return { ...s, n: i + 1, total: marks.length, known, passed: known === marks.length, started: marks.some(m => m !== 'new') };
+    });
+  }
+  let percorsoView = null, percorsoReturn = null;
+  const pcLessonAt = {}, pcLessonOpen = {};
+  const PC_OLIVE = '#5a6b3a', PC_TERRA = '#a23e2c', PC_TRACK = '#d9ccb2';
+  const pcPct = s => Math.round(100 * s.known / s.total);
+  const pcBar = (part, cls = '') => `<span class="pc-bar${cls}" aria-hidden="true"><span style="width: ${(100 * part).toFixed(1)}%"></span></span>`;
+  function pcRing(part, size = 36) {
+    const r = size / 2 - 4, c = 2 * Math.PI * r, h = size / 2;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="#fffaf0" stroke="${PC_TRACK}" stroke-width="4.5"/>`
+      + `<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${PC_TERRA}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${(c * part).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 ${h} ${h})"/></svg>`;
+  }
+  function pcHeadHTML(sub) {
+    return `<div class="pc-head"><h2 id="pc-title" data-gloss="il percorso">Il percorso</h2><span class="pc-sub">${sub}</span>
+      <button type="button" class="pc-close" id="pc-close" aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>`;
+  }
+  const PC_KEY = `<div class="pc-key" aria-hidden="true"><span><i class="pc-sq pc-known"></i>known</span><span><i class="pc-sq pc-learning"></i>learning</span><span><i class="pc-sq pc-new"></i>not yet</span></div>`;
+  // The line (1a): a node a stage, olive up to the first stage not yet passed, terracotta as far into it as you know
+  function pcHomeHTML(states) {
+    const cur = states.findIndex(s => !s.passed), passed = states.filter(s => s.passed).length;
+    const rows = states.map((s, i) => {
+      const state = s.passed ? 'done' : i === cur ? 'now' : 'later', p = s.known / s.total;
+      const top = i === 0 ? '' : `<span class="pc-seg pc-seg-t" style="background: ${states[i - 1].passed ? PC_OLIVE : PC_TRACK}"></span>`;
+      const bot = `<span class="pc-seg pc-seg-b" style="background: ${s.passed ? PC_OLIVE : state === 'now' ? `linear-gradient(${PC_TERRA} 0 ${(100 * p).toFixed(1)}%, ${PC_TRACK} ${(100 * p).toFixed(1)}% 100%)` : PC_TRACK}"></span>`;
+      const node = s.passed ? '<span class="pc-node pc-node-done">✓</span>' : state === 'now' ? `<span class="pc-node pc-node-now">${pcRing(p)}<b>${s.n}</b></span>` : `<span class="pc-node pc-node-later">${s.n}</span>`;
+      const label = s.passed ? 'Review' : state === 'now' ? (s.started ? 'Continue' : 'Start') : 'Open';
+      return `
+        <li class="pc-stage pc-${state}">${top}${bot}${node}
+          <div class="pc-stage-body">
+            <div class="pc-eyebrow"><span data-gloss="tappa">Tappa</span> ${s.n}${s.passed ? ' · passed' : state === 'now' ? ' · where you are' : ''}</div>
+            <div class="pc-stage-name" data-gloss="${glossKey(s.name)}">${s.name}</div>
+            <div class="pc-stage-en">${s.en}</div>
+            <div class="pc-stage-progress">${pcBar(s.known / s.total)}<span class="pc-count">${s.known} of ${s.total} known</span></div>
+          </div>
+          <button type="button" class="pc-open${state === 'now' ? ' pc-go' : ''}" data-pc-stage="${s.key}">${label}</button>
+        </li>`;
+    }).join('');
+    return `${pcHeadHTML(`${passed} of ${states.length} stages passed`)}
+      <p class="pc-lede">A stage is passed when you know every card in it, English → Italian: right on 8 of your last 10 answers, on 3 different days, as the map counts it. Practice anywhere in the app counts, and every stage stays open.</p>
+      <ol class="pc-line">${rows}
+        <li class="pc-stage pc-end"><span class="pc-seg pc-seg-t" style="background: ${states.every(s => s.passed) ? PC_OLIVE : PC_TRACK}"></span><span class="pc-node pc-node-later">⚑</span>
+          <div class="pc-stage-body"><div class="pc-stage-name">More stages to come</div><div class="pc-stage-en">The line goes on from here</div></div></li>
+      </ol>`;
+  }
+  function pcStageTopHTML(s, intro, passWhat) {
+    return `${pcHeadHTML(`Tappa ${s.n} of ${PC_STAGES.length}`)}
+      <button type="button" class="pc-back" data-pc-home>← The whole path</button>
+      <div class="pc-top">
+        <div class="pc-top-text">
+          <div class="pc-eyebrow"><span data-gloss="tappa">Tappa</span> ${s.n}${s.passed ? ' · passed' : ''}</div>
+          <h3 class="pc-stage-title" data-gloss="${glossKey(s.name)}">${s.name}</h3>
+          <p class="pc-intro">${intro}</p>
+        </div>
+        <div class="pc-score"><div class="pc-big">${s.known}<span>/${s.total}</span></div>${pcBar(s.known / s.total)}<div class="pc-pass">${s.passed ? 'Passed: every card known' : passWhat}</div></div>
+      </div>`;
+  }
+  const pcItem = k => SUBJECTS.nouns.items.find(n => n.noun === k);
+  function pcNomiHTML(s, mark) {
+    const bands = pcChunks(PC_NOUNS, 20), next = bands.findIndex(b => b.some(k => mark('nouns', k) !== 'known'));
+    const left = next < 0 ? 0 : bands[next].filter(k => mark('nouns', k) !== 'known').length;
+    return `${pcStageTopHTML(s, 'The hundred nouns that come up most in everyday Italian, each with its article. Every one is a card in Sostantivi; here they come in fives of twenty, commonest first.', 'Know all 100 to pass')}
+      <div class="pc-actions"><button type="button" class="pc-go" data-pc-play="nomi">${next < 0 ? 'Practise 20 of them' : `Practise the next ${left}`}</button>${PC_KEY}</div>
+      <div class="pc-bands">${bands.map((b, i) => {
+        const known = b.filter(k => mark('nouns', k) === 'known').length;
+        return `
+        <section class="pc-band${i === next ? ' pc-band-now' : ''}" aria-label="Nouns ${i * 20 + 1} to ${i * 20 + b.length}">
+          <div class="pc-band-head"><span class="pc-band-n">${i * 20 + 1}–${i * 20 + b.length}</span><span class="pc-band-count">${known} of ${b.length} known</span>
+            <button type="button" class="pc-mini" data-pc-play="nomi:b:${i}">Practise</button></div>
+          <div class="pc-tiles">${b.map(k => { const n = pcItem(k); return `<span class="pc-tile pc-${mark('nouns', k)}"><span class="pc-tile-it" lang="it">${escapeHTML(n.it)}</span><span class="pc-tile-en">${escapeHTML(n.en)}</span></span>`; }).join('')}</div>
+        </section>`;
+      }).join('')}</div>`;
+  }
+  // A verb's six forms, the ending picked out where the stem stays whole (the lesson's models)
+  function pcConjHTML(inf, opts = {}) {
+    const n = PC_VERB.get(inf), v = n.verb, stem = opts.irregular ? '' : inf.slice(0, -3);
+    const form = f => stem && f.startsWith(stem) && f.length > stem.length ? `${stem}<b>${f.slice(stem.length)}</b>` : f;
+    return `<div class="pc-conj"><div class="pc-conj-head"><span class="pc-conj-inf" lang="it">${inf}</span><span class="pc-conj-en">${escapeHTML(v.en)}</span></div>
+      ${personOrder.map(p => `<div class="pc-conj-row"><span class="pc-conj-p">${personLabel[p]}</span>${opts.reveal
+        ? `<button type="button" class="pc-reveal" data-pc-reveal aria-label="${personLabel[p]}: show the form"><span class="pc-reveal-q">?</span><span class="pc-reveal-a" lang="it">${v.conj[p]}</span></button>`
+        : `<span class="pc-conj-f" lang="it">${form(v.conj[p])}</span>`}</div>`).join('')}</div>`;
+  }
+  const pcInf = (inf, end) => `<div class="pc-inf-eg"><span lang="it">${inf.slice(0, -end.length)}<b>${end}</b></span><span>${escapeHTML(PC_VERB.get(inf).verb.en)}</span></div>`;
+  const PC_LESSONS = {
+    regolari: [
+      { t: 'The infinitive', h: () => `
+        <p>Every Italian verb is listed by its infinitive, the form that means <b>to</b> do something. It ends in <em>-are</em>, <em>-ere</em> or <em>-ire</em>, and that ending says how the verb changes.</p>
+        <div class="pc-infs">${pcInf('parlare', 'are')}${pcInf('prendere', 'ere')}${pcInf('sentire', 'ire')}${pcInf('capire', 'ire')}</div>
+        <p>Take the ending off and you have the stem: <em>parl-</em>, <em>prend-</em>, <em>sent-</em>, <em>cap-</em>. In the present tense the stem stays, and a new ending says who is doing it.</p>` },
+      { t: 'Who is doing it', h: () => `
+        <div class="pc-persons">${[['io', 'I'], ['tu', 'you, to one person you know well'], ['lui / lei', 'he / she, and <em>Lei</em>, the polite you'], ['noi', 'we'], ['voi', 'you, to more than one person'], ['loro', 'they']].map(([it, en]) => `<div class="pc-person"><span lang="it">${it}</span><span>${en}</span></div>`).join('')}</div>
+        <p>Italian usually leaves the pronoun out, because the ending already says who. <em>Parlo</em> is <b>I speak</b>, <em>parliamo</em> is <b>we speak</b>.</p>` },
+      { t: 'The endings', h: () => `
+        <p>Each pattern has its own six endings, but they share a lot: <em>io</em> always ends in <em>-o</em>, <em>tu</em> in <em>-i</em>, and <em>noi</em> in <em>-iamo</em>.</p>
+        <div class="pc-chart">${SECTION_CHARTS.endings()}</div>` },
+      { t: 'Four models', h: () => `
+        <div class="pc-conjs">${['parlare', 'prendere', 'sentire', 'capire'].map(v => pcConjHTML(v)).join('')}</div>
+        <p><em>Capire</em> adds <em>-isc-</em> for io, tu, lui and loro, and so does <em>finire</em>. <em>Sentire</em> doesn't, and nor do <em>partire</em>, <em>servire</em> and <em>seguire</em>. Nothing in the infinitive tells them apart, so learn it with the verb.</p>` },
+      { t: 'Your turn', h: () => `
+        <p>Two verbs you haven't seen conjugated. Say each form to yourself, then tap it to check.</p>
+        <div class="pc-conjs">${pcConjHTML('lavorare', { reveal: true })}${pcConjHTML('scrivere', { reveal: true })}</div>
+        <p>That's the whole pattern. The cards start with the infinitives, what each verb means, then every form of each.</p>` },
+    ],
+    irregolari: [
+      { t: 'Why irregular', h: () => `
+        <p>The verbs used most have been worn down by use, so their forms don't follow the patterns of Tappa 2. These 25 are the commonest.</p>
+        <p>Some things still hold. <em>Tu</em> always ends in <em>-i</em>: <em>sei, hai, fai, vai</em>. <em>Noi</em> always ends in <em>-iamo</em>: <em>siamo, abbiamo, facciamo, andiamo</em>. And <em>voi</em> is usually built from the infinitive: <em>avete, potete, volete</em>.</p>` },
+      { t: 'Four essentials', h: () => `<div class="pc-chart">${SECTION_CHARTS.irregular()}</div>` },
+      { t: 'Can, want, must', h: () => `
+        <div class="pc-conjs">${['potere', 'volere', 'dovere'].map(v => pcConjHTML(v, { irregular: true })).join('')}</div>
+        <p>All three are followed by an infinitive: <em>posso venire</em>, <b>I can come</b>; <em>voglio mangiare</em>, <b>I want to eat</b>; <em>devo andare</em>, <b>I have to go</b>.</p>` },
+      { t: 'Your turn', h: () => `
+        <p>Say each form to yourself, then tap it to check.</p>
+        <div class="pc-conjs">${pcConjHTML('stare', { reveal: true, irregular: true })}${pcConjHTML('dare', { reveal: true, irregular: true })}</div>
+        <p>The cards start with the infinitives, what each verb means, then every form of each.</p>` },
+    ],
+  };
+  function pcLessonHTML(stage) {
+    const steps = PC_LESSONS[stage], at = Math.min(pcLessonAt[stage] || 0, steps.length - 1), step = steps[at], last = at === steps.length - 1;
+    return `
+      <section class="pc-lesson" aria-labelledby="pc-lesson-title">
+        <div class="pc-lesson-head"><span class="pc-eyebrow" data-gloss="la lezione">La lezione</span><span class="pc-steps">${steps.map((x, i) => `<i class="${i === at ? 'on' : i < at ? 'past' : ''}"></i>`).join('')}</span>
+          <span class="pc-step-n">${at + 1} of ${steps.length}</span><button type="button" class="pc-link" data-pc-lesson="close">Hide the lesson</button></div>
+        <h4 id="pc-lesson-title">${step.t}</h4>
+        <div class="pc-lesson-body">${step.h()}</div>
+        <div class="pc-lesson-nav">
+          <button type="button" class="pc-mini" data-pc-step="${at - 1}"${at === 0 ? ' disabled' : ''}>← Back</button>
+          ${last ? `<button type="button" class="pc-go" data-pc-play="${stage}:inf">Start with the infinitives</button>` : `<button type="button" class="pc-go" data-pc-step="${at + 1}">Next →</button>`}
+        </div>
+      </section>`;
+  }
+  function pcPartsHTML(stage, mark) {
+    const verbs = pcVerbs(stage), part = pcPart(stage);
+    const inf = verbs.filter(v => mark(part, v) === 'known').length, forms = verbs.flatMap(pcForms), fk = forms.filter(f => mark('forme', f) === 'known').length;
+    const card = (n, title, en, k, total, play, label) => `
+      <div class="pc-part"><div class="pc-part-k">${n} · ${title}</div><div class="pc-part-en">${en}</div>
+        <div class="pc-part-n"><b>${k}</b>/${total}</div>${pcBar(k / total)}
+        <button type="button" class="${k < total ? 'pc-go' : 'pc-mini'}" data-pc-play="${stage}:${play}">${k < total ? label : 'Practise again'}</button></div>`;
+    return `<div class="pc-parts">${card(1, 'The infinitives', 'What each verb means', inf, verbs.length, 'inf', `Practise ${Math.min(10, verbs.length - inf)}`)}${card(2, 'The forms', 'All six persons of each verb', fk, forms.length, 'forms', 'Practise the next 5 verbs')}</div>`;
+  }
+  const pcSquares = (v, mark) => `<span class="pc-sqs">${personOrder.map(p => `<i class="pc-sq pc-${mark('forme', formKey(v, p))}" title="${escapeHTML(`${PC_VERB.get(v).verb.conj[p]} · ${PC_VERB.get(v).verb.prompts[p]}`)}"></i>`).join('')}</span>`;
+  function pcLessonSlot(stage, s) {
+    const open = pcLessonOpen[stage] !== undefined ? pcLessonOpen[stage] : !s.started;
+    return open ? pcLessonHTML(stage)
+      : `<div class="pc-lesson-shut"><span class="pc-eyebrow" data-gloss="la lezione">La lezione</span><span>${PC_LESSONS[stage].length} short steps before the cards</span><button type="button" class="pc-mini" data-pc-lesson="open">Read it again</button></div>`;
+  }
+  function pcRegolariHTML(s, mark) {
+    return `${pcStageTopHTML(s, 'The present tense of regular verbs: the 50 Italians use most, with every pattern among them. First what each means, then all six forms.', 'Know all 50 infinitives and all 300 forms to pass')}
+      ${pcLessonSlot('regolari', s)}
+      ${pcPartsHTML('regolari', mark)}
+      <div class="pc-groups-head">${PC_KEY}</div>
+      <div class="pc-groups">${PC_GROUPS.map(([g, label, model]) => {
+        const verbs = PC_REG.filter(v => pcVerbGroup(PC_VERB.get(v)) === g);
+        if (!verbs.length) return '';
+        const ends = personOrder.map(p => PC_VERB.get(model).verb.conj[p].slice(model.length - 3));
+        return `
+        <section class="pc-group" aria-label="${label} verbs">
+          <div class="pc-group-head"><span class="pc-group-name">${label}</span><span class="pc-group-ends" lang="it">${ends.map(e => `-${e}`).join(' ')}</span>
+            <span class="pc-group-n">${verbs.length} verb${verbs.length === 1 ? '' : 's'}</span><button type="button" class="pc-mini" data-pc-play="regolari:g:${g}">Practise</button></div>
+          <ul class="pc-verbs">${verbs.map(v => `<li class="pc-verb"><span class="pc-verb-it pc-${mark('verbs', v)}" lang="it">${v}</span><span class="pc-verb-en">${escapeHTML(PC_VERB.get(v).verb.en)}</span>${pcSquares(v, mark)}</li>`).join('')}</ul>
+        </section>`;
+      }).join('')}</div>`;
+  }
+  function pcIrregolariHTML(s, mark) {
+    return `${pcStageTopHTML(s, 'The 25 irregular verbs Italians use most, in fives, commonest first. Each one has to be learnt whole, so every form is shown here.', 'Know all 25 infinitives and all 150 forms to pass')}
+      ${pcLessonSlot('irregolari', s)}
+      ${pcPartsHTML('irregolari', mark)}
+      <div class="pc-groups-head">${PC_KEY}</div>
+      <div class="pc-irr">${pcChunks(PC_IRR, 5).map((b, i) => `
+        <section class="pc-band" aria-label="Irregular verbs ${i * 5 + 1} to ${i * 5 + b.length}">
+          <div class="pc-band-head"><span class="pc-band-n">${i * 5 + 1}–${i * 5 + b.length}</span><span class="pc-band-count">${b.filter(v => pcForms(v).every(f => mark('forme', f) === 'known')).length} of ${b.length} fully known</span>
+            <button type="button" class="pc-mini" data-pc-play="irregolari:b:${i}">Practise</button></div>
+          ${b.map(v => { const verb = PC_VERB.get(v).verb; return `
+          <div class="pc-irr-row"><div class="pc-irr-inf"><span class="pc-verb-it pc-${mark('irregular', v)}" lang="it">${v}</span><span class="pc-verb-en">${escapeHTML(verb.en)}</span></div>
+            <div class="pc-irr-forms">${personOrder.map(p => `<span class="pc-chip pc-${mark('forme', formKey(v, p))}" lang="it" title="${escapeHTML(verb.prompts[p])}">${verb.conj[p]}</span>`).join('')}</div></div>`; }).join('')}
+        </section>`).join('')}</div>`;
+  }
+  // What a button plays: the stage's cards not yet known, a batch at a time (all of a batch once it's known)
+  function pcPick(what) {
+    const mark = pcReader(), [stage, kind, arg] = String(what).split(':');
+    const unknown = (subj, keys) => keys.filter(k => mark(subj, k) !== 'known');
+    if (stage === 'nomi') {
+      const bands = pcChunks(PC_NOUNS, 20);
+      const band = kind === 'b' ? bands[+arg] : bands.find(b => unknown('nouns', b).length);
+      if (!band) return { subj: 'nouns', keys: shuffle(PC_NOUNS).slice(0, 20) };
+      const left = unknown('nouns', band);
+      return { subj: 'nouns', keys: left.length ? left : band };
+    }
+    if (!PC_LESSONS[stage]) return null;
+    const verbs = pcVerbs(stage);
+    if (kind === 'inf') { const left = unknown(pcPart(stage), verbs); return { subj: 'presente', mode: 'infinitives', keys: left.length ? left.slice(0, 10) : shuffle(verbs).slice(0, 10) }; }
+    const pool = kind === 'g' ? verbs.filter(v => pcVerbGroup(PC_VERB.get(v)) === arg) : kind === 'b' ? pcChunks(verbs, 5)[+arg] || [] : verbs;
+    const todo = pool.filter(v => unknown('forme', pcForms(v)).length);
+    const take = kind === 'b' ? pool : (todo.length ? todo : shuffle(pool)).slice(0, 5);
+    const forms = take.flatMap(v => { const left = unknown('forme', pcForms(v)); return left.length ? left : pcForms(v); });
+    return { subj: 'presente', mode: 'conjugations', keys: take, forms };
+  }
+  // A round of exactly those cards, in their own section, English → Italian; your hand stays as it was for afterwards
+  function percorsoPlay(what) {
+    const pick = pcPick(what);
+    if (!pick || !pick.keys.length) return;
+    const back = percorsoView || 'home';
+    pcRemove();
+    routeQuiet++;   // the section's page is only a step on the way: the round is the next address
+    try {
+      direction = PC_DIR;
+      if (pick.mode) verbMode = pick.mode;
+      if (subject !== pick.subj) applySubject(pick.subj); else stats = loadStats();
+      showSetup();
+    } finally { routeQuiet--; }
+    const keepWords = [...selectedNouns], keepTopics = (syncDeckTopics() || []).slice(), keepCap = capValue;   // as Racconti's practise does
+    deckTopics = null;
+    selectedNouns.clear();
+    pick.keys.forEach(k => selectedNouns.add(k));
+    capValue = '';   // every card picked is in play
+    if (pick.forms) formPick = new Set(pick.forms);
+    try { startGame(); } finally { formPick = null; }
+    selectedNouns.clear();
+    keepWords.forEach(k => selectedNouns.add(k));
+    deckTopics = keepTopics;
+    capValue = keepCap;
+    syncChipsToDeck();
+    updateReadout();
+    percorsoReturn = back;
+  }
+  function showPercorso(view, keep) {
+    const ov = document.getElementById('percorso-panel');
+    if (!ov) return;
+    percorsoView = PC_STAGES.some(s => s.key === view) ? view : null;
+    const sheet = ov.querySelector('.pc-sheet'), at = keep ? [sheet.scrollTop, ov.scrollTop] : [0, 0];
+    const mark = pcReader(), states = pcStates(mark), s = states.find(x => x.key === percorsoView);
+    const body = ov.querySelector('#pc-body');
+    body.dataset.view = percorsoView || 'home';
+    body.innerHTML = !s ? pcHomeHTML(states) : s.key === 'nomi' ? pcNomiHTML(s, mark) : s.key === 'regolari' ? pcRegolariHTML(s, mark) : pcIrregolariHTML(s, mark);
+    [sheet.scrollTop, ov.scrollTop] = at;
+    syncRoute();
+  }
+  function openPercorso(view) {
+    pcRemove();
+    const ov = document.createElement('div');
+    ov.className = 'pc-overlay';
+    ov.id = 'percorso-panel';
+    ov.innerHTML = '<div class="pc-sheet" role="dialog" aria-modal="true" aria-labelledby="pc-title"><div class="pc-body" id="pc-body"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', pcClick);
+    document.addEventListener('keydown', percorsoEsc, true);
+    showPercorso(view);
+    const close = ov.querySelector('#pc-close');
+    if (close) close.focus({ preventScroll: true });
+  }
+  function pcClick(e) {
+    const ov = document.getElementById('percorso-panel');
+    if (e.target === ov) { closePercorso(); return; }
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const refocus = sel => { const el = ov.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
+    if (b.id === 'pc-close') closePercorso();
+    else if (b.hasAttribute('data-pc-reveal')) b.classList.add('shown');
+    else if (b.dataset.pcStage) { showPercorso(b.dataset.pcStage); refocus('.pc-back'); }
+    else if (b.hasAttribute('data-pc-home')) { const from = percorsoView; showPercorso(null); refocus(`[data-pc-stage="${from}"]`); }
+    else if (b.dataset.pcPlay) percorsoPlay(b.dataset.pcPlay);
+    else if (b.dataset.pcStep !== undefined) {
+      pcLessonAt[percorsoView] = Math.max(0, +b.dataset.pcStep);
+      showPercorso(percorsoView, true);
+      const lesson = ov.querySelector('.pc-lesson');
+      if (lesson && lesson.scrollIntoView && lesson.getBoundingClientRect().top < 0) lesson.scrollIntoView({ block: 'start' });
+      refocus('.pc-lesson-nav .pc-go');
+    } else if (b.dataset.pcLesson) {
+      pcLessonOpen[percorsoView] = b.dataset.pcLesson === 'open';
+      showPercorso(percorsoView, true);
+      refocus(b.dataset.pcLesson === 'open' ? '.pc-lesson-nav .pc-go' : '[data-pc-lesson="open"]');
+    }
+  }
+  function percorsoEsc(e) {
+    if (e.key !== 'Escape' || !document.getElementById('percorso-panel')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    closePercorso();
+  }
+  function pcRemove() {   // the page goes, the address left to whoever comes next
+    document.removeEventListener('keydown', percorsoEsc, true);
+    const ov = document.getElementById('percorso-panel');
+    if (ov) ov.remove();
+    percorsoView = null;
+  }
+  function closePercorso() {
+    if (!document.getElementById('percorso-panel')) return;
+    pcRemove();
+    const btn = [document.getElementById('path-btn'), document.getElementById('path-door')].find(b => b && b.offsetParent);
+    if (btn) btn.focus({ preventScroll: true });
+    syncRoute();
+  }
   // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Da fare is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
   let setupDraws = 0, setupRedrawWaiting = false;
@@ -6844,6 +7193,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pillFocused = !!(document.activeElement && document.activeElement.id === 'section-pill');
     applySubject(subject);
     showSetup();
+    if (document.getElementById('percorso-panel')) showPercorso(percorsoView, true);
     const pill = document.getElementById('section-pill');
     if (pillFocused && pill) pill.focus();
   }
@@ -6878,12 +7228,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const routeKind = r => !r ? 'none' : r.page === 'leggi' || r.page === 'scrivi' ? 'read' : r.page || 'setup';
   function routeHash(r) {
     if (r.page === 'italiano') return `#/italiano${r.view ? `/${r.view}` : ''}`;
+    if (r.page === 'percorso') return `#/percorso${r.view ? `/${r.view}` : ''}`;
     return '#/' + [ROUTE_SLUG[r.s] || r.s, r.item, r.page].filter(Boolean).map(encodeURIComponent).join('/');
   }
   function parseRoute(hash) {   // null: no address, or one that names nothing here
     const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
     if (!parts.length) return null;
     if (parts[0] === 'italiano') return { page: 'italiano', view: IT_VIEW_HTML[parts[1]] ? parts[1] : null };
+    if (parts[0] === 'percorso') return { page: 'percorso', view: PC_STAGES.some(s => s.key === parts[1]) ? parts[1] : null };
     let s = ROUTE_SECTION[parts[0].toLowerCase()] || (SUBJECTS[parts[0]] ? parts[0] : null);
     if (!s) return null;
     if (RETIRED[s]) s = RETIRED[s];
@@ -6898,6 +7250,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function routeOfState() {   // where the app is now, as an address
     if (document.getElementById('italiano-panel')) { const v = document.getElementById('it-view'); return { page: 'italiano', view: (v && v.dataset.view) || null }; }
+    if (document.getElementById('percorso-panel')) return { page: 'percorso', view: percorsoView };
     const view = container.dataset.view;
     if (view === 'racconto' && raccontoState) return { s: 'racconti', item: raccontoState.s.id, page: raccontoState.mode === 'en' ? 'scrivi' : 'leggi' };
     const s = (reviewMode && reviewReturn) || subject, cfg = SUBJECTS[s];
@@ -6939,6 +7292,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (r.page === 'giro' && (view === 'game' || view === 'complete')) return;   // still in it
       if (r.page === 'a-spasso' && view === 'passive') return;
       if (r.page !== 'italiano') closeItaliano();
+      if (r.page !== 'percorso') closePercorso();
       const reading = routeKind(r) === 'read';
       if (reading && view === 'racconto' && raccontoState && raccontoState.s.id === r.item) { raccontoSetMode(r.page === 'scrivi' ? 'en' : 'it'); return; }
       if (r.page !== 'regole') closeChart({ keepPin: true });   // Le regole, from the page (a round's chart goes with the round)
@@ -6952,6 +7306,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (draw) showSetup();
       if (reading) openRacconto(r.item, r.page === 'leggi' ? raccontoPlace(r.item) : 0, null, r.page === 'scrivi' ? 'en' : 'it');
       else if (r.page === 'regole') { const ov = document.getElementById('chart-overlay'); if (!ov || ov.hidden) openRules(); }
+      else if (r.page === 'percorso' && !document.getElementById('signin-gate')) {   // never over the landing page
+        if (!document.getElementById('percorso-panel')) openPercorso(r.view);
+        else if ((r.view || null) !== percorsoView) showPercorso(r.view);
+      }
       else if (r.page === 'italiano' && !document.getElementById('signin-gate')) {   // never over the landing page
         const v = document.getElementById('it-view');
         if (!v) openItaliano(r.view || 'understood');
@@ -7029,6 +7387,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function showSetup() {
     if (lastDeckLive()) saveLastDeck();   // leaving a round: L'ultimo mazzo, an answered card counted as done
     setupDraws++;
+    const pathBack = percorsoReturn;   // a round started from Il percorso: back to it (not when Back brought you here)
+    percorsoReturn = null;
     closeRoundMenu();
     hideLockPop();
     hideSpassoPop();
@@ -7074,6 +7434,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <header class="masthead">
           <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">italiano, una carta alla volta</div></div>
           <div class="mast-tools">
+            <button type="button" class="path-btn" id="path-btn" aria-label="Il percorso" data-gloss="il percorso"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/><path d="M16 3v8"/><path d="M16 3l4 1.5L16 6"/></svg><span class="path-label">Il percorso</span></button>
             <nav class="sections" aria-label="Sections">
               <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
               <div class="section-bar" id="section-bar" hidden>
@@ -7113,6 +7474,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </div>
     `;
     renderItalianoStrip();   // Il mio italiano, just under the masthead (Dec 2026)
+    document.getElementById('path-btn').addEventListener('click', () => openPercorso());   // Il percorso (Dec 2026)
     if (direction === 'listen' && !cfg.racconti && !cfg.numeri) {   // the old typed Listen has left the setup: back to EN → IT
       direction = 'en-it';
       Object.values(subjectState).forEach(st => { if (st.direction === 'listen') st.direction = 'en-it'; });
@@ -7125,6 +7487,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       renderRipasso();
       renderRaccontiHome();
       syncRoute();
+      if (pathBack && !routeQuiet) openPercorso(pathBack);
       return;
     }
     const mapM = cfg.map ? nounMapParts() : null, mapHTML = mapM ? mapM.html : '';
@@ -7331,6 +7694,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     renderSetupMeta();
     watchTable();
     syncRoute();   // the address: this section's page (Dec 2026)
+    if (pathBack && !routeQuiet) openPercorso(pathBack);
   }
 
   function updateReadout() {
@@ -9658,6 +10022,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       gate.setAttribute('aria-labelledby', 'landing-title');
       gate.innerHTML = landingHTML();
       closeItaliano();   // opened from a link: the landing page goes on top (Il mio italiano would sit over it)
+      closePercorso();   // and Il percorso
       document.body.appendChild(gate);
       document.documentElement.classList.add('landing-open');
       const app = document.getElementById('container');
@@ -9876,7 +10241,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-09T12:44Z';
+  const BUILD = '2026-12-10T16:30Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11598,7 +11963,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="complete-actions">
           <button type="button" class="submit" id="play-again">↻ Play ${missed.length ? `all ${deck.length} ` : ''}again</button>
           ${left.length ? `<button type="button" class="submit secondary missed-deck" id="practise-missed"><span class="btn-main">⇄ Make ${practiseLabel} my deck</span><span class="btn-sub">replaces your ${deck.length}</span></button>` : ''}
-          <button type="button" class="ghost" id="back-to-setup">${reviewMode ? '← Back to setup' : `← Change ${SUBJECTS[subject].itemWords}`}</button>
+          <button type="button" class="ghost" id="back-to-setup">${percorsoReturn ? '← Back to Il percorso' : reviewMode ? '← Back to setup' : `← Change ${SUBJECTS[subject].itemWords}`}</button>
         </div>
       </div>
     `;

@@ -228,3 +228,26 @@ CLAUDE.md; it moved here so CLAUDE.md can stay short. Search it before changing 
 - Start-up: `routeStart(parseRoute(location.hash))` replaces the boot's `showSetup()`. A link's section wins over the last one (and becomes the last one, as the menu does). A link to a page over another (the reader, Le regole, Il mio italiano) gets the page under it as the step before, so Back stays in the app; a reload keeps its `mazzoParent`.
 - In Chrome, Back (or Esci) from a round returns to where the map was scrolled: the browser restores the entry's scroll (`scrollRestoration` left on auto, so a reload still restores too).
 - Tests: `tests/routing.test.js`. jsdom's history steps arrive a task or two later, and a `pushState` cancels a pending one: wait for the popstate, never a fixed time.
+
+## Il percorso, the learning path (Dec 2026)
+
+- Nassim, for a public release: a path that doesn't overwhelm a newcomer, never locks anything from a confident learner, and holds nothing personal. He chose 1a, *A tappe*, of the canvas *Il Mazzo — a learning path that never locks* (6GLQ8HuzX2gj9AgybExnEz): stages on a line that fills, each stage large enough to feel like an achievement. Content (Dec 10, "start simple, we can iterate"): three stages.
+  1. *I primi 100 nomi*: `PC_NOUNS`, the first 100 of `NOUN_FREQUENCY_ORDER`.
+  2. *Il presente regolare*: `PC_REG`, the 50 commonest regular verbs of `VERB_FREQUENCY_ORDER`, with every pattern among them (-are, -ere, -ire, -ire with -isc-; if one were missing it would replace the least common -are verb). Today 33 / 11 / 4 / 2.
+  3. *Il presente irregolare*: `PC_IRR`, the first 25 of `IRREG_FREQUENCY_ORDER`.
+- **Passing**: every card of the stage known (`knowState`) English → Italian. A verb stage's cards are its infinitives (the `verbs` / `irregular` stores) and all six forms of each (`forme`, `formKey`): 350 and 175. Every stage stays open; the line only shows how far you've passed. Practice anywhere in the app counts.
+- **Nothing saved of its own**: progress is read from the sections' records each time it's drawn (`pcStates`, through `italianoReader`), so no new keys, no backup or sync rule. Only a lesson's step and whether it's open live in memory.
+- **A page over the app**, like Il mio italiano (`#percorso-panel`, `.pc-*`), not a section: a section would bring stores, a menu entry and their tests for nothing. Addresses `#/percorso` and `#/percorso/<stage>` (`parseRoute`, `routeOfState`, `applyRoute`).
+- **The door**: the first segment of the heading's capsule (`#path-btn`, the path and its name; the icon alone under 760px). On a phone (≤600px) the capsule has no room (the section's name shrank to one letter at 320px), so the door leads Il mio italiano's strip instead (`#path-door`, the stage you're on and its count) and the capsule's is hidden.
+- **Each stage its own layout**, a few things shared: the back link, title, the intro, the big count with the pass rule, the known / learning / not yet key.
+  - Nouns: five bands of twenty as tiles, each band with its own Practise.
+  - Verbs: a lesson first, open until the stage is started, then folded to *Read it again*.
+    - Regular, five steps: the infinitive; who is doing it; the endings (Le regole's own `SECTION_CHARTS.endings`); four models (parlare, prendere, sentire, capire); your turn (lavorare, scrivere, tap to reveal).
+    - Irregular, four steps: why irregular (what still holds); the four essentials (`SECTION_CHARTS.irregular`); can, want, must; your turn (stare, dare).
+    - Then two parts, the infinitives and the forms. Regular verbs are grouped by pattern with a square per form; irregular ones in bands of five with their forms as chips.
+- **Practise** (`pcPick`, `percorsoPlay`, as `raccontoPractise` does): a round of exactly what's left, in the cards' own section, always English → Italian, with your hand and topics put back afterwards.
+  - Nouns: the next band's unknown nouns.
+  - Infinitives: up to ten unknown, in Presente's *Infinitives only*.
+  - Forms: the next five verbs with forms left, their unknown forms only, in *Conjugations* (`formPick`).
+  - Esci, the end screen's back button (*Back to Il percorso*) and Back all return to the stage you left (`percorsoReturn`).
+- Tests: `tests/percorso.test.js`.
