@@ -57,7 +57,7 @@ const { boot, ok, done } = require('./harness');
      'stage 1 unfolded into its five goals; stages 2 and 3 folded, ahead');
   ok(stageRow('regolari').querySelectorAll('.pc-minis .pc-ring').length === 5 && stageRow('irregolari').querySelectorAll('.pc-minis .pc-ring').length === 6, 'a later stage: a small ring a goal');
   ok(/Tappa 1 of 3/.test(text(d.querySelector('.pc-where'))) && !!d.querySelector('.pc-end'), 'where you are, and more stages to come');
-  ok(goals()[0].classList.contains('on') && /I nomi 1–20/.test(text(goals()[0])) && /anno, parte, cosa, giorno/.test(text(goals()[0])), 'the first goal picked: I nomi 1–20');
+  ok(goals()[0].classList.contains('on') && /I nomi 1–20/.test(text(goals()[0])) && /anno, cosa, parte, giorno/.test(text(goals()[0])), 'the first goal picked: I nomi 1–20');
   ok(/Tappa 1 of 3 · 100 cards/.test(text(d.querySelector('.pc-card-main'))) && d.querySelectorAll('.pc-card-main .pc-cg').length === 5 && /^Start · I nomi 1–20$/.test(cta().textContent),
      'the card: the stage, its goals, and Start');
   ok(d.querySelectorAll('.pc-words .pc-tile').length === 20 && /l'anno/.test(text(d.querySelector('.pc-words'))), 'under it, the goal\'s twenty nouns');
