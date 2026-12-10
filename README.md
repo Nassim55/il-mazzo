@@ -11,7 +11,7 @@ The menu has three families.
 | Section | Size | What you practise |
 |---|---|---|
 | **Parole** | | |
-| Sostantivi | 1,575 nouns · 40 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
+| Sostantivi | 1,577 nouns · 40 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
 | Aggettivi | 300 · six bands of 50 | the dictionary form, or every gender and number |
 | Presente | 250 verbs (200 regular, 50 irregular) | infinitives only, or the present-tense conjugations |
 | Participi | 250 verbs | the past participle with its helper (*I've gone* → *sono andato*); *Coniugazioni* for every person; patterns such as the verbs that take *essere* |
