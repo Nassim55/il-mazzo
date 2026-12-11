@@ -313,7 +313,7 @@
     { en: "the lamp",        it: "la lampada",    noun: "lampada",     g: "f" },
     { en: "the candle",      it: "la candela",    noun: "candela",     g: "f", note: "It comes from <em>candere</em>, to glow or be white. A Roman seeking office wore a toga whitened with chalk, so he was a <em>candidatus</em>." },
     { en: "the bottle",      it: "la bottiglia",  noun: "bottiglia",   g: "f" },
-    { en: "the cup",         it: "la tazza",      noun: "tazza",       g: "f", note: "Arabic <em>ṭassa</em> meant a cup or bowl. It came with Arab trade in the Middle Ages, like <em>zucchero</em>, <em>magazzino</em> and <em>arancia</em>." },
+    { en: "the cup",         it: "la tazza",      noun: "tazza",       g: "f", note: "<em>Ṭāsa</em> was a cup or bowl. It came with Arab trade in the Middle Ages, like <em>zucchero</em>, <em>magazzino</em> and <em>arancia</em>." },
     { en: "the oven",        it: "il forno",      noun: "forno",       g: "m" },
 
     // Abstract & emotions
@@ -1053,7 +1053,7 @@
     { en: "the watermelon", it: "l'anguria", noun: "anguria", g: "f", note: "It meant a cucumber or watermelon.<br>This is the northern word. In central and southern Italy it's <em>il cocomero</em>." },
     { en: "the pineapple", it: "l'ananas", noun: "ananas", g: "m", note: "It came through Portuguese, and most of Europe uses the name. English <b>pineapple</b> first meant a pine cone.<br>It's the same in the plural, <em>gli ananas</em>." },
     { en: "the cherry", it: "la ciliegia", noun: "ciliegia", g: "f", note: "English cherry came from French <em>cherise</em>, whose s was taken for a plural.<br>The plural is <em>le ciliegie</em>, also written <em>ciliege</em>." },
-    { en: "the apricot", it: "l'albicocca", noun: "albicocca", g: "f", note: "<em>Praecoquum</em> meant early-ripening. It travelled through Greek, Arabic <em>al-barqūq</em> and Spanish.<br>Precocious means ripened early." },
+    { en: "the apricot", it: "l'albicocca", noun: "albicocca", g: "f", note: "<em>Praecoquum</em> meant early-ripening.<br>Precocious means ripened early." },
     { en: "the raspberry", it: "il lampone", noun: "lampone", g: "m" },
     { en: "the walnut", it: "la noce", noun: "noce", g: "f", note: "<em>La noce</em> is the walnut. <em>Il noce</em>, masculine, is the tree and its wood.<br><em>Noce moscata</em> is nutmeg." },
     { en: "the almond", it: "la mandorla", noun: "mandorla", g: "f", note: "It came through Late Latin <em>amandula</em>. The amygdala is the almond-shaped part of the brain.<br>In art, a <em>mandorla</em> is an almond-shaped halo." },
@@ -1210,7 +1210,7 @@
     { en: "the Epiphany", it: "l'Epifania", noun: "epifania", g: "f", note: "<em>Epiphaneia</em> meant an appearance. On the 6th of January <em>la Befana</em>, her name a worn-down <em>Epifania</em>, brings sweets.<br><em>L'Epifania tutte le feste porta via</em> says it ends the holidays." },
     { en: "the carnival", it: "il carnevale", noun: "carnevale", g: "m", note: "Old Italian <em>carnelevare</em> meant taking meat away before Lent. It doesn't mean farewell to meat.<br><em>A carnevale ogni scherzo vale</em> means at carnival any prank goes." },
     { en: "the toast (drink)", it: "il brindisi", noun: "brindisi", g: "m", note: "Probably soldiers' slang for I bring it to you. It never changes in the plural.<br><em>Fare un brindisi</em> means to make a toast." },
-    { en: "the passport", it: "il passaporto", noun: "passaporto", g: "m", note: "French <em>passeport</em> was leave to pass through a port.<br><em>Il passaporto è scaduto</em> means the passport has expired." },
+    { en: "the passport", it: "il passaporto", noun: "passaporto", g: "m", note: "It was leave to pass through a port.<br><em>Il passaporto è scaduto</em> means the passport has expired." },
     { en: "the residence (registered address)", it: "la residenza", noun: "residenza", g: "f", note: "<em>Residere</em> meant to stay behind.<br><em>Prendere la residenza</em> means to register as resident with the <em>Comune</em>." },
     { en: "the form (to fill in)", it: "il modulo", noun: "modulo", g: "m", note: "<em>Modulus</em> was a small measure. Stress the first syllable, <em>mò-du-lo</em>.<br>To fill in a form is <em>compilare un modulo</em>." },
     { en: "the receipt", it: "la ricevuta", noun: "ricevuta", g: "f", note: "It comes from <em>ricevere</em>, to receive.<br>A shop's till receipt is <em>lo scontrino</em>." },
@@ -1340,7 +1340,7 @@
     { en: "the signal", it: "il segnale", noun: "segnale", g: "m", note: "From <em>signum</em>, a sign.<br><em>Non c'è segnale</em> means no signal. <em>Segnale stradale</em> is a road sign." },
     { en: "the career", it: "la carriera", noun: "carriera", g: "f", note: "A <em>carraria</em> was a road for carts, so a career was once a racecourse.<br><em>Fare carriera</em> means to get on." },
     { en: "the opposite", it: "il contrario", noun: "contrario", g: "m", note: "From <em>contra</em>, against.<br><em>Al contrario</em> means on the contrary. <em>Non ho niente in contrario</em> means I don't mind." },
-    { en: "the turn/shift", it: "il turno", noun: "turno", g: "m", note: "French <em>tour</em> meant a turn.<br><em>È il tuo turno</em> means it's your turn. <em>Il turno di notte</em> is the night shift. <em>La farmacia di turno</em> is the duty chemist." },
+    { en: "the turn/shift", it: "il turno", noun: "turno", g: "m", note: "<em>Tourner</em> meant to turn, then to take turns.<br><em>È il tuo turno</em> means it's your turn. <em>Il turno di notte</em> is the night shift. <em>La farmacia di turno</em> is the duty chemist." },
     { en: "the van", it: "il furgone", noun: "furgone", g: "m", note: "<em>Fourgon</em> was a long covered wagon.<br>A small one is a <em>furgoncino</em>." },
     { en: "the couple", it: "la coppia", noun: "coppia", g: "f", note: "<em>Copula</em> meant a link.<br><em>In coppia</em> means in pairs. <em>Una bella coppia</em> is a lovely couple." },
     { en: "the memory (mind)", it: "la memoria", noun: "memoria", g: "f", note: "From <em>memor</em>, mindful. It's the faculty, or a phone's storage. A single memory is <em>un ricordo</em>.<br><em>A memoria</em> means by heart." },
@@ -1350,7 +1350,7 @@
     { en: "the girlfriend/fianc\u00e9e", it: "la fidanzata", noun: "fidanzata", g: "f", note: "From <em>fidanzare</em>, to promise oneself.<br><em>La mia fidanzata</em> is my girlfriend, engaged or not. He is <em>il fidanzato</em>." },
     { en: "the sensation/hunch", it: "la sensazione", noun: "sensazione", g: "f", note: "<em>Sensus</em> meant feeling.<br><em>Ho la sensazione che…</em> means I have a feeling that…" },
     { en: "the kiss", it: "il bacio", noun: "bacio", g: "m", note: "<em>Basium</em> is first found in the poet Catullus.<br><em>Baci</em> sign off letters and texts. <em>Baci Perugina</em> are chocolates with love notes inside." },
-    { en: "the edge/board", it: "il bordo", noun: "bordo", g: "m", note: "French <em>bord</em> was a ship's side, from a Frankish word for a plank.<br><em>A bordo</em> means on board. <em>Il bordo del tavolo</em> is the table's edge." },
+    { en: "the edge/board", it: "il bordo", noun: "bordo", g: "m", note: "<em>Bord</em> was a plank, then a ship's side.<br><em>A bordo</em> means on board. <em>Il bordo del tavolo</em> is the table's edge." },
     { en: "the slip/mistake", it: "lo sbaglio", noun: "sbaglio", g: "m", note: "From <em>sbagliare</em>, to get wrong, perhaps from <em>abbagliare</em>, to dazzle. It's gentler than <em>errore</em>.<br><em>Per sbaglio</em> means by mistake." },
     { en: "the hip/flank", it: "il fianco", noun: "fianco", g: "m", note: "It goes back to a Frankish word for the hip.<br><em>Al mio fianco</em> means by my side. <em>Fianco a fianco</em> means side by side." },
     { en: "the style", it: "lo stile", noun: "stile", g: "m", note: "<em>Stilus</em> was the writing stick.<br><em>Con stile</em> means in style." },
@@ -1444,7 +1444,7 @@
     { en: "the cigarette", it: "la sigaretta", noun: "sigaretta", g: "f", note: "French <em>cigarette</em> was a little cigar. <em>Cigarro</em> is perhaps from a Mayan word.<br>It's sold at the <em>tabaccheria</em>, the shop with the T sign." },
     { en: "the iron", it: "il ferro", noun: "ferro", g: "m", note: "A farrier shoes horses. It's also the clothes iron, <em>il ferro da stiro</em>.<br><em>Ai ferri</em> means grilled." },
     { en: "the channel/canal", it: "il canale", noun: "canale", g: "m", note: "<em>Canalis</em> was a pipe.<br><em>Cambiare canale</em> means to change channels. Venice has the <em>Canal Grande</em>." },
-    { en: "the envelope/bag", it: "la busta", noun: "busta", g: "f", note: "<em>Bostia</em> was a box, and <em>pyxis</em> a boxwood box.<br>At the till, <em>vuole una busta?</em> means do you want a bag? <em>La busta paga</em> is the pay slip." },
+    { en: "the envelope/bag", it: "la busta", noun: "busta", g: "f", note: "<em>Boiste</em> was a box, and <em>pyxis</em> a boxwood box.<br>At the till, <em>vuole una busta?</em> means do you want a bag? <em>La busta paga</em> is the pay slip." },
     { en: "the groom", it: "lo sposo", noun: "sposo", g: "m", note: "<em>Sponsus</em> meant the promised one.<br><em>Gli sposi</em> are the bride and groom, as in <em>viva gli sposi!</em>" },
     { en: "the short story/tale", it: "il racconto", noun: "racconto", g: "m", note: "From <em>raccontare</em>, to tell, and <em>contare</em>, to count.<br><em>Un racconto</em> is a short story or a tale. A novel is <em>un romanzo</em>." },
     { en: "the alley", it: "il vicolo", noun: "vicolo", g: "m", note: "A little <em>vicus</em>, a quarter or street. It's also the <b>-wich</b> and <b>-wick</b> of Norwich and Warwick.<br><em>Vicolo cieco</em> is a dead end, also figuratively." },
@@ -1468,7 +1468,7 @@
     { en: "the traveller", it: "il viaggiatore", noun: "viaggiatore", g: "m", note: "From <em>viaggio</em>, a journey. <em>Viaticum</em> meant provisions for the road.<br>Train announcements begin <em>signori viaggiatori</em>." },
     { en: "the father-in-law", it: "il suocero", noun: "suocero", g: "m", note: "Old English had a cousin, <em>swēor</em>, but no English word survives.<br><em>La suocera</em> is the mother-in-law, and <em>i suoceri</em> are the in-laws." },
     { en: "the light bulb", it: "la lampadina", noun: "lampadina", g: "f", note: "A little <em>lampada</em>, lamp. Greek <em>lampas</em> was a torch.<br><em>Cambiare la lampadina</em> means to change the bulb." },
-    { en: "the tourist", it: "il turista", noun: "turista", g: "m", note: "From English <b>tourist</b>, one who makes a tour. <em>Tornos</em> was a lathe.<br>A woman is <em>la turista</em>. The plurals are <em>i turisti</em> and <em>le turiste</em>." },
+    { en: "the tourist", it: "il turista", noun: "turista", g: "m", note: "A <b>tourist</b> makes a tour, and <em>tornos</em> was a lathe.<br>A woman is <em>la turista</em>. The plurals are <em>i turisti</em> and <em>le turiste</em>." },
     { en: "the aperitif", it: "l'aperitivo", noun: "aperitivo", g: "m", note: "<em>Aperire</em> meant to open, and an aperitivo opens the appetite.<br><em>Fare l'aperitivo</em> is the early-evening ritual, with nibbles." },
     { en: "the bed sheet", it: "il lenzuolo", noun: "lenzuolo", g: "m", note: "<em>Linteolum</em> was a little linen cloth.<br>The pair on a bed are <em>le lenzuola</em>, feminine in the plural." },
     { en: "the afternoon snack", it: "la merenda", noun: "merenda", g: "f", note: "<em>Merenda</em> meant what one deserves. It's the mid-afternoon snack, a fixture of Italian childhood." },
@@ -2341,14 +2341,14 @@
     "carciofo": "English took its word from the northern Italian form <em>articiocco</em>.<br><em>Carciofi alla romana</em> are braised Roman artichokes.",
     "zafferano": "It gives <em>il risotto alla milanese</em> its gold.",
     "tariffa": "<em>Taʿrīfa</em> was a notification, and English took the word from Italian.<br><em>La tariffa</em> is any set price or rate.",
-    "stivale": "It was first a summer boot, from <em>aestas</em>, summer.<br><em>Lo Stivale</em>, the Boot, is Italy itself.",
+    "stivale": "Perhaps first a summer boot, from <em>aestas</em>, summer.<br><em>Lo Stivale</em>, the Boot, is Italy itself.",
     "tacco": "<em>I tacchi a spillo</em> are stilettos.<br><em>Il tacco d'Italia</em> is Puglia, the heel of the boot.",
     "manica": "From <em>manus</em>, hand.<br><em>La Manica</em>, the sleeve, is the English Channel. <em>Un altro paio di maniche</em> is a different kettle of fish.",
     "tasca": "It may be related to German <em>Tasche</em>, a bag.<br><em>Averne le tasche piene</em> means to be fed up. <em>Conoscere come le proprie tasche</em> means to know inside out.",
     "bottone": "French <em>bouton</em> was a bud, from <em>bouter</em>, to push out.<br><em>Attaccare bottone</em> means to strike up a chat.",
     "cerniera": "<em>Cardo</em> was a hinge, and a cardinal is a hinge of the Church.<br><em>La cerniera lampo</em>, a lightning hinge, is the zip.",
     "orecchino": "It's a little <em>orecchio</em>, ear.<br>They come in pairs, as in <em>un paio di orecchini</em>.",
-    "smoking": "It comes from <b>smoking jacket</b>, but it means a dinner jacket.<br>The plural doesn't change.",
+    "smoking": "French shortened the English, and it means a dinner jacket.<br>The plural doesn't change.",
     "quadrato": "From <em>quattuor</em>, four.<br><em>Al quadrato</em> means squared.",
     "triangolo": "It's <em>tri-</em> plus <em>angulus</em>, a corner.<br>In a car it's the warning triangle.",
     "rettangolo": "<em>Rectus</em> meant right and <em>angulus</em> angle, so a right-angled figure.",
@@ -2408,7 +2408,7 @@
     "gilet": "Italian took it from French, which got it through Spanish and Arabic.<br>Said the French way, it doesn't change, as in <em>due gilet</em>.",
     "tuta": "Coined in 1919 by the Florentine artist Thayaht for his all-in-one suit. Perhaps from <em>tutta</em>, whole, with a nod to its T shape.<br><em>La tuta da ginnastica</em> is a tracksuit.",
     "mutande": "<em>Mutandae</em> meant things to be changed.<br>Always plural, as in <em>un paio di mutande</em>.",
-    "slip": "Borrowed from English, but in Italian <em>lo slip</em> means briefs, men's or women's.<br>The plural doesn't change.",
+    "slip": "French gave the English word a new meaning, and <em>lo slip</em> means briefs, men's or women's.<br>The plural doesn't change.",
     "sandalo": "Another <em>sandalo</em>, from Sanskrit, means sandalwood.",
     "laccio": "<em>Laqueus</em> was a noose.<br><em>I lacci delle scarpe</em> are shoelaces.",
     "occhiali": "From <em>occhio</em>, eye.<br>Always plural, as in <em>gli occhiali da sole</em>, sunglasses.",
@@ -2449,7 +2449,7 @@
     "bibita": "<em>Bibere</em> meant to drink.<br><em>Una bibita fresca</em> is something cold to drink.",
     "pacco": "<em>Il pacco</em> is also a parcel in the post.",
     "cerotto": "It came through Latin <em>cerotum</em>, a wax salve, and <em>cera</em> is wax.<br><em>Mettere un cerotto</em> means to put on a plaster.",
-    "pannolino": "<em>Panno</em>, cloth, plus <em>lino</em>, linen. A pane and a panel were first pieces of cloth.<br><em>Cambiare il pannolino</em> means to change a nappy.",
+    "pannolino": "A little <em>panno</em>, a cloth. A pane and a panel were first pieces of cloth.<br><em>Cambiare il pannolino</em> means to change a nappy.",
     "deserto": "<em>Desertus</em> meant abandoned.<br>As an adjective, <em>una strada deserta</em> is an empty street.",
     "prato": "<em>Vietato calpestare il prato</em> means keep off the grass.",
     "cascata": "From <em>cascare</em>, to tumble, from <em>cadere</em>, to fall.<br><em>Le cascate del Niagara</em> are Niagara Falls.",
@@ -2517,7 +2517,7 @@
     "fornaio": "From <em>forno</em>, the oven.<br>Many Italians call the bakery itself <em>il forno</em>.",
     "panettiere": "From <em>pane</em>, bread. A companion is one you share bread with.<br><em>Dal panettiere</em> means at the baker's.",
     "pasticciere": "From <em>pasticcio</em>, a pie, from <em>pasta</em>, dough. <em>Un pasticcio</em> is also a mess.<br><em>La crema pasticciera</em> is the custard in his pastries.",
-    "pagnotta": "Probably from Provençal, a little bread. A round, crusty loaf.<br><em>Portare a casa la pagnotta</em> means to bring home the bacon.",
+    "pagnotta": "A little bread, round and crusty.<br><em>Portare a casa la pagnotta</em> means to bring home the bacon.",
     "filone": "From <em>filo</em>, a thread. A long loaf, but also a vein of ore or a strand.<br><em>Sullo stesso filone</em> means along the same lines.",
     "rosetta": "A little rose, as the roll is scored like a flower.<br>In Milan the same roll is <em>la michetta</em>.",
     "michetta": "A little <em>mica</em>, a small loaf. The Latin meant a crumb.<br>Milan's name for the roll Rome calls <em>la rosetta</em>.",
@@ -2693,7 +2693,7 @@
     "segnalibro": "<em>Segna</em> plus <em>libro</em>, it marks the book.<br>The plural is <em>i segnalibri</em>.",
     "parabrezza": "<em>Para</em> plus <em>brezza</em>, it shields from the breeze. <em>Parare</em> means to ward off.<br>The plural is unchanged, <em>i parabrezza</em>.",
     "tergicristallo": "<em>Tergi</em> plus <em>cristallo</em>, it wipes the glass. <em>Tergere</em> meant to wipe.<br>The plural is <em>i tergicristalli</em>.",
-    "paraurti": "<em>Para</em> plus <em>urti</em>, it wards off knocks. <em>Urtare</em>, to knock, comes from the Old French verb that gave English hurt.<br>The plural is unchanged, <em>i paraurti</em>.",
+    "paraurti": "<em>Para</em> plus <em>urti</em>, it wards off knocks. <em>Urtare</em>, to knock, is kin to the Old French verb that gave English <b>hurt</b>.<br>The plural is unchanged, <em>i paraurti</em>.",
     "poggiatesta": "<em>Poggia</em> plus <em>testa</em>, it rests the head. Latin <em>testa</em> was an earthen pot, and a test was once a pot for assaying metals.<br>Also <em>appoggiatesta</em>.",
     "portabagagli": "<em>Porta</em> plus <em>bagagli</em>, it carries the luggage. A roof rack or a train's rack.<br>Loosely, also the car boot.",
     "spazzaneve": "<em>Spazza</em> plus <em>neve</em>, it sweeps snow. English <b>snow</b> is a distant cousin.<br>On skis it's the snowplough turn too. The plural is unchanged.",
@@ -8201,7 +8201,7 @@ n|valigia|unknown||valise:French
 n|guanto|germanic|Frankish|gauntlet:French|want
 n|collana|latin||collar:French|collum
 n|muro|latin||mural:French,intramural|murus
-n|chitarra|greek spanish|Greek · via Arabic, perhaps Spanish|guitar:Spanish,zither:German|kithara|guitarra
+n|chitarra|greek arabic|Greek · perhaps via Arabic|guitar:Spanish,zither:German|kithara|qīthāra
 n|passione|latin||passion:French,passive:French,patient:French|passio
 n|cucina|latin||kitchen,cuisine:French,concoct|coquina
 n|balcone|germanic|Lombardic|balcony:Italian,balk|balko
@@ -8238,7 +8238,7 @@ n|maratona|named||marathon|Marathon
 n|rete|latin||retina,reticulated|rete
 n|palestra|greek|||palaistra
 n|jeans|named english|||Genoa|jeans
-n|slip|english|||slip
+n|slip|english french|English · via French||slip|slip
 n|braccialetto|latin||bracelet:French,embrace:French,brace:French|bracchium
 n|seta|latin|||saeta
 n|televisione|greek|Greek + Latin|television,vision:French|tēle + visio
@@ -8247,7 +8247,7 @@ n|maniglia|latin spanish||manual:French,manacle:French|manicula|manilla
 n|shampoo|far english|Hindi · via English||chāmpo|shampoo
 n|deodorante|latin||deodorant,odour:French|odor
 n|bibita|latin||beverage:French,imbibe|bibere
-n|pannolino|latin||pane:French,panel:French,linen|pannus
+n|pannolino|latin||pane:French,panel:French|pannus
 n|roccia|latin||rock:French|rocca
 n|fulmine|latin||fulminate|fulmen
 n|tronco|latin||trunk:French,truncate,truncheon:French|truncus
@@ -8282,7 +8282,7 @@ n|cece|latin||chickpea:French|cicer
 n|spinaci|persian arabic||spinach:French|aspanākh|isbānākh
 n|cavolo|latin||cauliflower:Italian,kale,coleslaw:Dutch|caulis
 n|pesca|named||peach:French|Persia
-n|albicocca|latin spanish|Latin · via Arabic and Spanish|apricot:French,precocious|praecoquum|albaricoque
+n|albicocca|latin arabic|Latin · via Greek and Arabic|apricot:French,precocious|praecoquum|al-barqūq
 n|solaio|latin||solar,solarium|solarium
 n|camino|greek||chimney:French|kaminos
 n|giunto|latin||joint:French,junction,join:French|iungere
@@ -8298,7 +8298,7 @@ n|dozzina|latin french||dozen:French,duodenum|duodecim|douzaine
 n|allergia|greek germanic|Greek · via German|allergy:German,energy:French|allos + ergon|Allergie
 n|termometro|greek||thermometer:French,thermos|thermos + metron
 n|schermo|germanic||screen:French,skirmish:French|skirmjan
-n|caricabatterie|celtic|Gaulish|charge:French,cargo:Spanish,car:French|karros
+n|caricabatterie|celtic|Gaulish + Latin|charge:French,cargo:Spanish,car:French|karros + battuere
 n|account|english|||account
 n|ferragosto|latin||August,fair:French|Feriae Augusti
 n|battesimo|greek||baptism:French|baptisma
@@ -8345,10 +8345,10 @@ n|filo|latin||file:French,filament:French,profile:Italian|filum
 n|canale|latin||channel:French,canal:French|canalis
 n|conseguenza|latin||consequence:French,sequel:French,consecutive:French|consequi
 n|foglio|latin||foliage:French,folio,portfolio:Italian|folium
-n|turista|greek english|Greek · via French and English|tour:French,turn,detour:French|tornos|tourist
+n|turista|greek french|Greek · via English and French|tour:French,turn,detour:French|tornos|touriste
 n|sentimento|latin||sentiment:French,sense:French,sentence:French|sentire
 n|panetteria|latin||pantry:French,companion:French|panis
-n|pagnotta|latin french|Latin · probably via Provençal|companion:French,pantry:French,company:French|panis|panhota
+n|pagnotta|latin french|Latin · via Provençal|companion:French,pantry:French,company:French|panis|panhota
 n|focaccia|latin||focaccia:Italian,focus,fuel:French|focacia
 n|fetta|unknown|Nobody knows · perhaps Latin|feta:Greek
 n|cornetto|latin||cornet:French,cornucopia,corner:French|cornu
@@ -8377,7 +8377,7 @@ n|parrucchiere|unknown||wig:French,periwig:French
 n|corriere|latin||courier:French,current:French,course:French|currere
 n|ferroviere|latin||ferrous,via|ferrum + via
 n|bidello|germanic||beadle|bidal
-n|apriscatole|latin||aperture,aperitif:French|aperire
+n|apriscatole|latin|Latin + uncertain|aperture,aperitif:French|aperire
 n|tostapane|latin||toast:French,torrid,pantry:French|tostare + panis
 n|spazzaneve|latin||niveous|spatiari + nix
 n|salvagente|latin||save:French,gentle:French,genteel:French|salvare + gens
@@ -8442,7 +8442,7 @@ n|nave|latin||navy:French,navigate,nave|navis
 n|cintura|latin||precinct,cincture,cinch:Spanish|cinctura
 n|lampada|greek||lamp:French|lampas
 n|gioia|latin french||joy:French,enjoy:French,rejoice:French|gaudium|joie
-n|coraggio|latin french||courage:French,cordial|cor|corage
+n|coraggio|latin french|Latin · via Provençal|courage:French,cordial|cor|coratge
 n|pensiero|latin french|Latin · via Provençal|pension:French,pensive:French,compensate|pensare|pensier
 n|bosco|germanic|probably Germanic|bush,bouquet:French,ambush:French|busk
 n|classe|latin||class:French,classic:French|classis
@@ -8485,7 +8485,7 @@ n|sciroppo|arabic||syrup:French,sherbet:Turkish|sharāb
 n|alcol|arabic||alcohol,kohl|al-kuḥl
 n|algebra|arabic||algebra|al-jabr
 n|manica|latin||manual,manacle:French,manicure:French|manica
-n|smoking|english|||smoking jacket
+n|smoking|english french|English · via French||smoking jacket|smoking
 n|rettangolo|latin||rectangle:French,rectify:French,angle:French|rectangulum
 n|rombo|greek||rhombus|rhombos
 n|rosso|latin||russet:French|russus
@@ -8562,7 +8562,7 @@ n|semaforo|greek french||semaphore:French,semantic:French|sēma + -phoros|sémap
 n|incidente|latin||accident:French,incident:French|incidens
 n|meccanico|greek||mechanic,machine:French|mēchanikos
 n|grammo|greek french||gram:French,grammar:French,telegram|gramma|gramme
-n|pezzo|celtic|Gaulish|piece:French|pettia
+n|pezzo|celtic|probably Gaulish|piece:French|pettia
 n|lunghezza|latin||longitude,elongate,longevity|longus
 n|ricetta|latin||recipe,receipt:French,receive:French|recepta
 n|dentista|latin||dentist:French,dental|dens
@@ -8643,7 +8643,7 @@ n|magazziniere|arabic||magazine:French|makhāzin
 n|spazzino|latin|probably Latin|space:French|spatium
 n|cavatappi|latin|Latin + Germanic|cave:French,excavate,tap|cavare + tappo
 n|asciugacapelli|latin||capillary|exsucare + capillus
-n|stuzzicadenti|latin||dentist:French,dental,dandelion:French|dens
+n|stuzzicadenti|latin|uncertain + Latin|dentist:French,dental,dandelion:French|dens
 n|salvadanaio|latin||save:French,salvage:French|salvare + denarius
 n|tergicristallo|latin|Latin + Greek|detergent:French,crystal:French|tergere + krystallos
 n|grattacielo|english|Calque of English||skyscraper
@@ -8679,7 +8679,7 @@ n|dottore|latin||doctor:French,doctrine:French|doctor
 n|soldato|latin||soldier:French,solid:French|solidus
 n|naso|latin||nasal,nasturtium|nasus
 n|dente|latin||dentist:French,dental,dandelion:French|dens, dentis
-n|parco|germanic|probably Germanic|park:French,paddock|parrik
+n|parco|germanic french|probably Germanic · via French|park:French,paddock|parrik|parc
 n|negozio|latin||negotiate|negotium
 n|università|latin||university:French,universe:French|universitas
 n|isola|latin||isle:French,peninsula,insulate|insula
@@ -8744,7 +8744,7 @@ n|gomito|latin||cubit|cubitus
 n|fegato|latin||fig:French|iecur ficatum
 n|magazzino|arabic||magazine:French|makhzan
 n|carciofo|arabic||artichoke:Italian|al-kharshūf
-n|stivale|latin french||aestivate|aestivale|estival
+n|stivale|latin french|perhaps Latin · via French|aestivate|aestivale|estival
 n|forma|latin||form:French,format:French,formula|forma
 n|ovale|latin||oval:French,ovum,ovary|ovum
 n|piramide|greek|Greek · perhaps from Egyptian|pyramid:French|pyramis
@@ -8855,7 +8855,7 @@ n|operazione|latin||operation:French,opera:Italian,opus|operatio
 n|laboratorio|latin||laboratory,labour:French,elaborate|laborare
 n|turno|greek french||turn,tour:French,tournament:French|tornos|tourner
 n|natura|latin||nature:French,native:French,nation:French|natura
-n|bordo|germanic french|Frankish · via French|board,border:French|bord|bord
+n|bordo|germanic|Frankish|board,border:French|bord
 n|scopo|greek||scope:Italian,microscope,telescope:Italian|skopos
 n|paga|latin||pay:French,peace:French,pacify:French|pacare
 n|compagno|latin||companion:French,company:French,accompany:French|companio
@@ -8886,10 +8886,10 @@ n|spina|latin||spine:French,spinal,porcupine:French|spina
 n|lombrico|latin|||lumbricus
 n|pescheria|latin||Pisces,piscine,porpoise:French|piscis
 n|osteria|latin||host:French,hospital:French,hotel:French|hospes
-n|tabaccheria|americas spanish|probably Caribbean · via Spanish|tobacco:Spanish|tabago|tabaco
+n|tabaccheria|americas spanish|perhaps Caribbean · via Spanish|tobacco:Spanish|tabago|tabaco
 n|orologeria|greek||hour:French,horology,horoscope:French|hōrologion
 n|carrozzeria|celtic|Gaulish|car:French,carriage:French,carry:French|karros
-n|raffineria|latin french||refine,fine:French,finish:French|finis|fin
+n|raffineria|latin||refine,fine:French,finish:French|finis
 n|infermeria|latin||infirmary,infirm,firm:French|infirmus
 n|argenteria|latin||argent:French|argentum
 n|porcheria|latin||pork:French,porcine:French,porcupine:French|porcus
@@ -8902,11 +8902,11 @@ n|estetista|greek||aesthetic:German,anaesthetic|aisthētikos
 n|tassista|latin french||taxi:French,tax:French|taxare|taxi
 n|facchino|arabic|perhaps Arabic||faqīh
 n|vigile|latin||vigil:French,vigilant:French,vigilante:Spanish|vigil
-n|schiaccianoci|latin||nucleus,nougat:French|nux
+n|schiaccianoci|latin|uncertain + Latin|nucleus,nougat:French|nux
 n|scaldabagno|latin||scald:French,cauldron:French|excaldare + balneum
 n|contagocce|latin||count:French,compute:French,gutter:French|computare + gutta
 n|reggiseno|latin||regent:French,sinus|regere + sinus
-n|paraurti|french|French + Latin|hurt:French,parasol:French|urtar + parare
+n|paraurti|french|Provençal + Latin|hurt:French,parasol:French|urtar + parare
 n|parafulmine|latin||fulminate|parare + fulmen
 n|portavoce|latin||voice:French,vocal,portable:French|portare + vox
 n|toccasana|latin||touch:French,sane,sanatorium|toccare + sanare
@@ -8965,7 +8965,7 @@ n|coniglio|latin||coney:French|cuniculus
 n|bicicletta|greek french||bicycle:French,cycle,cyclone|kyklos|bicyclette
 n|maglione|latin||mail:French,immaculate|macula
 n|asciugamano|latin||succulent,manual|exsucare + manus
-n|bottiglia|latin french||bottle:French,butler:French|buticula|bouteille
+n|bottiglia|latin french|Latin · probably via French|bottle:French,butler:French|buticula|bouteille
 n|rabbia|latin||rage:French,rabies,rabid|rabies
 n|salute|latin||salute,salutary:French|salus
 n|decisione|latin||decision:French,decide:French,precise:French|decidere
@@ -9034,7 +9034,7 @@ n|profumo|latin||perfume:French,fume:French,fumigate|fumus
 n|cerotto|greek|||kērōtón
 n|prato|latin||prairie:French|pratum
 n|nebbia|latin||nebula,nebulous:French|nebula
-n|rugiada|latin french|Latin · via Provençal|rosemary|ros, roris|rosada
+n|rugiada|latin||rosemary|ros, roris
 n|seme|latin||seminal:French,disseminate,seminar:German|semen
 n|onda|latin||abound:French,redundant,inundate|unda
 n|riva|latin||river:French,arrive:French|ripa
@@ -9227,7 +9227,7 @@ n|topo|latin||taupe:French|talpa
 n|treno|latin french||train:French,tractor,attract|trahere|train
 n|cappotto|latin||cape:French,cap,chapel:French|cappa
 n|sapone|germanic||soap,saponify:French|saipōn
-n|tazza|persian arabic||demitasse:French|tasht|ṭassa
+n|tazza|persian arabic||demitasse:French|tasht|ṭāsa
 n|malattia|latin||malady:French|male habitus
 n|scelta|latin||elect,select,elite:French|exeligere
 n|compito|latin||complete:French,comply:Italian,complement|complere
@@ -9338,7 +9338,7 @@ n|architrave|greek|Greek + Latin|architrave:French,architect:French|archi- + tra
 n|ghiaia|latin|||glarea
 n|caldaia|latin||cauldron:French,chowder:French,scald:French|caldaria
 n|idraulico|greek||hydraulic,hydrant|hydōr + aulos
-n|parcheggio|germanic|probably Germanic|park:French|parruk
+n|parcheggio|germanic french|probably Germanic · via French|park:French|parrik|parc
 n|incrocio|latin||crucial:French,crux,crucifix:French|crux
 n|freno|latin||refrain:French|frenum
 n|metro|greek||metre:French,symmetry|metron
@@ -9350,7 +9350,7 @@ n|ferita|latin||interfere:French|ferire
 n|sintomo|greek||symptom|symptōma
 n|file|roundtrip|Round trip · via English|file:French,filament:French|filum
 n|matrimonio|latin||matrimony:French,maternal:French|matrimonium
-n|passaporto|latin french||passport:French,pass:French,port|passare + portus|passeport
+n|passaporto|latin||passport:French,pass:French,port|passare + portus
 n|anagrafe|greek||graph,autograph|anagraphē
 n|mutuo|latin||mutual:French|mutuum
 n|assegno|latin||assign:French,sign:French|assignare
@@ -9416,21 +9416,21 @@ n|masseria|greek||mass:French,massive:French|māza
 n|pirateria|greek||piracy,pirate|peiratēs
 n|stregoneria|greek|||strix
 n|salumiere|latin||salary:French,salami:Italian,sausage:French|sal
-n|tabaccaio|americas spanish|probably Caribbean · via Spanish|tobacco:Spanish|tabago|tabaco
+n|tabaccaio|americas spanish|perhaps Caribbean · via Spanish|tobacco:Spanish|tabago|tabaco
 n|giornalaio|latin||journal:French,diurnal,journey:French|diurnus
 n|benzinaio|arabic||benzene:German,benzoin:French|lubān jāwī
 n|sarto|latin||sartorial|sartor
 n|postino|latin||post:French,postal:French,position:French|posita
 n|camionista|unknown|Nobody knows · via French|
 n|custode|latin||custodian,custody|custos, custodis
-n|lavapiatti|latin||lavatory,laundry:French|lavare + plattus
+n|lavapiatti|latin|Latin + Greek|lavatory,laundry:French|lavare + platys
 n|tritacarne|latin||carnivore:French,trite,attrition|tritare + caro
-n|attaccapanni|latin||pane:French,panel:French|pannus
+n|attaccapanni|germanic|probably Germanic + Latin|pane:French,panel:French|stakka + pannus
 n|giradischi|greek||disc,gyrate,gyroscope:French|gyros + diskos
 n|segnalibro|latin||sign:French,signal:French,library:French|signare + liber
 n|portabagagli|latin|Latin + French|porter:French,baggage:French|portare + bagage
 n|paracadute|latin||parachute:French,accident:French,cadence:French|parare + cadere
-n|rompiscatole|latin||rupture:French,abrupt,bankrupt:Italian|rumpere + castula
+n|rompiscatole|latin|Latin + uncertain|rupture:French,abrupt,bankrupt:Italian|rumpere
 n|rompicapo|latin||capital:French,chief:French,rupture:French|rumpere + caput
 n|coprifuoco|latin||curfew:French,focus,cover:French|cooperire + focus
 n|operaio|latin||opera:Italian,operate,opus|opera
@@ -9523,12 +9523,12 @@ n|moto|latin||motor,motion:French|motor
 n|terremoto|latin||motion:French,terrain:French,terrestrial|terrae motus
 n|classifica|latin||class:French,classic:French,classify|classis
 n|cantante|latin||chant:French,enchant:French,cantata:Italian|cantare
-n|compleanno|latin||complete,annual:French|complere + annus
+n|compleanno|latin spanish|Latin · via Spanish|complete,annual:French|complere + annus|cumpleaños
 n|poeta|greek||poet:French,poem:French,poetry:French|poiētēs
 n|folla|latin||fuller|fullo
 n|appunto|latin||point:French,punctuation,appoint:French|punctum
-n|foresta|latin french|probably Latin · via French|forest:French,foreign:French|forestis|forest
-n|busta|greek french|probably Greek · via Provençal|box|pyxis|bostia
+n|foresta|latin|probably Latin|forest:French,foreign:French|forestis
+n|busta|greek french|probably Greek · via French|box|pyxis|boiste
 n|permesso|latin||permit,permission|permittere
 n|buio|latin|probably Latin||burius
 n|sconto|latin||discount:French,count:French,compute:French|computare
@@ -9587,7 +9587,7 @@ n|stanchezza|unknown||
 n|bonifico|latin||bonus,bounty:French|bonus + facere
 n|sorpasso|latin||surpass:French,pass:French,pace:French|passus
 n|valanga|unknown|Nobody knows · an Alpine word|
-n|arcobaleno|latin||arc:French,arch:French,archer:French|arcus
+n|arcobaleno|latin|Latin + uncertain|arc:French,arch:French,archer:French|arcus
 n|muratore|latin||mural:French,immure|murus
 n|attraversamento|latin||traverse:French,transverse|transversus
 n|mozzarella|latin|probably Latin|mozzarella:Italian,mutilate|mutilus
@@ -9652,7 +9652,7 @@ n|strofinaccio|unknown|Nobody knows · perhaps Germanic|
 n|massetto|latin||mass:French,massive:French|massa
 n|grissino|unknown|Piedmontese, origin unknown|
 n|stilatura|unknown||
-n|parchimetro|greek|Greek + Germanic|park:French,metre:French,metric:French|metron + parruk
+n|parchimetro|greek|Greek + Germanic|park:French,metre:French,metric:French|metron + parrik
 n|bombolone|sound||bomb:French
 n|tornante|greek||turn,tour:French,return:French|tornos
 n|torre|latin||tower:French,turret:French|turris
@@ -9692,7 +9692,7 @@ n|passante|latin||pass:French,passenger:French,passage:French|passus
 n|insegna|latin||sign:French,insignia,ensign:French|insignia
 n|manifesto|latin||manifest:French,manifesto:Italian|manifestus
 n|cartellone|greek||card:French,chart:French,cartel:French|chartēs
-n|bandiera|germanic french|Gothic · via Provençal|banner:French|bandwa|bandiera
+n|bandiera|germanic|Gothic|banner:French|bandwa
 n|freccia|germanic french|Frankish · via French|fletcher:French|fliukka|fleche
 n|mappa|latin||map,napkin:French,apron:French|mappa
 n|lampione|greek||lamp:French,lantern:French|lampas
@@ -9701,7 +9701,7 @@ n|buca|unknown|Nobody knows · perhaps Latin||
 n|campana|named|Probably named after|campanology,campanula,campanile:Italian|Campania
 n|sirena|greek||siren:French|seirēn
 n|bancarella|germanic||bench,bank:French,bankrupt:French|bank
-n|chiosco|persian turkish|Persian · via Turkish and French|kiosk:French|kūshk|köşk
+n|chiosco|persian turkish|Persian · via Turkish|kiosk:French|kūshk|köşk
 n|fiera|latin||fair:French|feria
 n|tavolino|latin||table:French,tablet:French,tabulate|tabula
 v|parlare|latin||parliament:French,parley:French,parlour:French|parabolare
@@ -9776,7 +9776,7 @@ v|suonare|latin||sound:French,resonate,sonnet:Italian|sonare
 v|lavare|latin||lavatory,laundry:French,lotion:French|lavare
 v|toccare|latin||touch:French,toccata:Italian|toccare
 v|controllare|french||control,role|contrôler
-v|utilizzare|latin french||utilize:French,utility:French|utilis|utiliser
+v|utilizzare|latin||utilize:French,utility:French|utilis
 v|baciare|latin|||basiare
 v|viaggiare|latin french|Latin · via Provençal|voyage:French|viaticum|viatge
 v|contare|latin||count:French,account:French,compute:French|computare
@@ -9877,7 +9877,7 @@ v|superare|latin||superior:French,supreme:French|superare
 v|richiedere|latin||request:French,require:French,quest:French|quaerere
 v|insegnare|latin||sign:French,signal:French,insignia|insignare
 v|discutere|latin||discuss,concussion|discutere
-v|organizzare|greek french|Greek · probably via French|organise:French,organ,organism|organon|organiser
+v|organizzare|greek||organise:French,organ,organism|organon
 v|buttare|germanic french||butt:French,button:French,buttress:French|bōtan|bouter
 v|scherzare|germanic|Lombardic|scherzo:Italian|skerzōn
 v|comprendere|latin||comprehend:French,comprise:French,comprehensive:French|comprehendere
@@ -10045,7 +10045,7 @@ a|allegro|latin||alacrity|alacer
 a|timido|latin||timid:French,intimidate|timidus
 a|onesto|latin||honest:French,honour:French|honestus
 a|generoso|latin||generous:French|generosus
-a|coraggioso|latin french||courage:French,cordial|cor|corage
+a|coraggioso|latin french|Latin · via Provençal|courage:French,cordial|cor|coratge
 a|italiano|named||Italian|Italy
 a|francese|named||French|the Franks
 a|inglese|named||English|the Angles
@@ -10217,7 +10217,7 @@ a|raro|latin||rare:French,rarefied:French|rarus
 a|totale|latin||total:French,totalitarian:Italian|totalis
 a|valido|latin||valid:French,value:French,valiant:French|validus
 a|professionale|latin||professional:French,profession:French|professio
-a|orgoglioso|germanic french|Frankish · via French||urgōli|orgueil
+a|orgoglioso|germanic|Frankish||urgōli
 a|ulteriore|latin||ulterior|ulterior
 a|popolare|latin||popular:French,people:French,population|popularis
 a|assoluto|latin||absolute:French,absolve|absolutus
@@ -10297,7 +10297,7 @@ d|altrove|latin||alter:French,alternative:French,ubiquitous|alter + ubi
 d|intorno|greek||return:French,tour:French,tournament:French|tornos
 d|molto-avv|latin||multi-,multitude:French,multiply:French|multum
 d|poco-avv|latin||paucity:French|paucus
-d|troppo-avv|germanic|Frankish||throp
+d|troppo-avv|germanic french|Frankish · perhaps via French||throp|trop
 d|abbastanza|greek|perhaps Greek||bastázō
 d|più|latin||plus,plural:French,surplus:French|plus
 d|meno|latin||minus,minor|minus

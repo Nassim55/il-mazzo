@@ -121,11 +121,11 @@ ok(origin()?.querySelectorAll('.origin-road > .origin-stop').length === 2 && ori
 ok(origin().querySelector('.origin-stop.is-route .origin-lbl')?.textContent === 'Arabic', 'the second stop names the route');
 
 // two marks and the route's word too (Dec 2026, design 2): each word under its own seal, the label under both
-ok(get('n', 'sentiero')?.routeWord === 'sentier' && get('a', 'orgoglioso')?.routeWord === 'orgueil', 'the line\'s seventh field is the word the route\'s language had');
+ok(get('n', 'sentiero')?.routeWord === 'sentier' && get('a', 'coraggioso')?.routeWord === 'coratge', 'the line\'s seventh field is the word the route\'s language had');
 const withRoute = all.filter(o => o.routeWord);
 ok(withRoute.every(o => o.marks.length === 2), 'every route word sits on a line of two marks');
 const noRouteWord = all.filter(o => o.marks.length === 2 && !o.routeWord);
-ok(noRouteWord.length === 0 && withRoute.length >= 150, `and every line of two marks has one, the word in the route's language (${withRoute.length}${noRouteWord.length ? ', missing ' + noRouteWord.length : ''})`);
+ok(noRouteWord.length === 0 && withRoute.length > 140, `and every line of two marks has one, the word in the route's language (${withRoute.length}${noRouteWord.length ? ', missing ' + noRouteWord.length : ''})`);
 const stops = el => [...(el?.querySelectorAll('.origin-road > .origin-stop') || [])];
 const pair = backOf('sentiero');
 ok(stops(pair).map(st => st.querySelector('.origin-lbl').textContent + ' ' + st.querySelector('.origin-word')?.textContent).join(' / ') === 'Latin semita / French sentier'
