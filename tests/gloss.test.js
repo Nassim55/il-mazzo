@@ -2,7 +2,8 @@
 // Italian labels keep their Italian, marked [data-gloss] (no line under them since Dec 2026). Hovering one with a mouse, or holding
 // it on a touch screen, brings up a slip (#gloss-slip): the word, its English, and what it does here. A long press never
 // presses the button underneath; a plain tap still does. The button's title is set aside while the slip shows (no
-// second tooltip) and put back after.
+// second tooltip) and put back after. The round's own working parts carry none (Dec 11 2026, Nassim): the card's hint,
+// Controlla / Avanti / Riscrivi and Salta.
 const { boot, ok, done } = require('./harness');
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -57,70 +58,101 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   ok(!shown(d), 'leaving before the moment is up: no slip');
   ok(B.errors.length === 0, 'no errors');
 
-  // ---- A round: Salta, the hint, the verdict, the back's labels ----
+  // ---- With no `does`, the slip reads the element's own title ----
+  const own = d.createElement('button');
+  own.dataset.gloss = 'ripassa';   // ['review it'], no `does`
+  own.title = 'Practise the words you marked';
+  d.body.append(own);
+  pointer(B, own, 'pointerover', 'mouse');
+  await wait(470);
+  ok(shown(d) && slip(d).querySelector('.gloss-does').textContent === 'Practise the words you marked', 'an entry with no `does`: the slip reads the title');
+  pointer(B, own, 'pointerdown', 'mouse');
+  ok(!shown(d) && own.getAttribute('title') === 'Practise the words you marked', 'a press puts the slip away, and the title back');
+  own.remove();
+
+  // ---- A round: Esci and Questo giro explained; the round's own working parts not (Dec 11 2026, Nassim: the pointer
+  // rests on the card's hint, Controlla or Salta after a click — restarting a round, answering — and the slip came up) ----
   ev(`direction = 'en-it'; selectedNouns = new Set(['casa', 'pane']); updateReadout();`);
   d.getElementById('start-btn').click();
-  ok(d.getElementById('skip-btn').dataset.gloss === 'salta' && d.getElementById('skip-top').dataset.gloss === 'salta' && d.getElementById('change-btn').dataset.gloss === 'esci'
-     && d.getElementById('submit').dataset.gloss === 'auto', 'in a round: Salta (both), Esci and the submit button are marked');
-  ok(d.getElementById('pronoun-hint').dataset.gloss === 'articolo', 'the hint + articolo is marked');
-  ev(`showGloss(document.getElementById('submit'))`);
-  ok(slip(d).querySelector('.gloss-it').textContent === 'controlla', 'the submit button reads its words when asked: controlla');
-  ev('hideGloss()');
-  const skip = d.getElementById('skip-btn');
-  pointer(B, skip, 'pointerover', 'mouse');
+  ok(d.getElementById('change-btn').dataset.gloss === 'esci' && d.getElementById('round-menu-btn').dataset.gloss === 'questo giro', 'in a round: Esci and Questo giro are marked');
+  const quiet = ['pronoun-hint', 'submit', 'skip-btn', 'skip-top'];
+  ok(quiet.every(id => !d.getElementById(id).hasAttribute('data-gloss')), 'the hint (+ articolo), Controlla and Salta (both) are not');
+  ok(!ev(`'articolo' in GLOSS || 'controlla' in GLOSS || 'salta' in GLOSS`), 'and their entries are gone');
+  const noSlip = async (id, what) => {
+    pointer(B, d.getElementById(id), 'pointerover', 'mouse');
+    await wait(470);
+    ok(!shown(d), `a mouse resting on ${what}: no slip`);
+  };
+  await noSlip('pronoun-hint', '+ articolo');
+  await noSlip('submit', 'Controlla');
+  await noSlip('skip-btn', 'Salta');
+  await noSlip('skip-top', 'the header’s Salta');
+  const esci = d.getElementById('change-btn'), esciTitle = esci.getAttribute('title');
+  pointer(B, esci, 'pointerover', 'mouse');
   await wait(470);
-  ok(shown(d) && /counts as wrong/.test(slip(d).querySelector('.gloss-does').textContent), "Salta's slip says what it does from its own title");
-  pointer(B, skip, 'pointerdown', 'mouse');
-  ok(!shown(d) && skip.hasAttribute('title'), 'a press puts the slip away');
+  ok(shown(d) && slip(d).querySelector('.gloss-it').textContent === 'esci' && !esci.hasAttribute('title'), 'a mouse resting on Esci: its slip, its title set aside');
+  pointer(B, esci, 'pointerdown', 'mouse');
+  ok(!shown(d) && esci.getAttribute('title') === esciTitle, 'a press puts it away, and the title back');
   d.getElementById('answer').value = ev('deck[0].italian');
   d.getElementById('submit').click();
   const fb = d.getElementById('feedback');
   ok(fb.querySelector('.fb-verdict').dataset.gloss === 'corretto', 'the back: ✓ Corretto is marked');
   ok([...fb.querySelectorAll('.fb-lbl')].length > 0 && [...fb.querySelectorAll('.fb-lbl')].every(l => l.dataset.gloss === l.textContent && ev(`!!GLOSS[${JSON.stringify(l.textContent)}]`)),
      'the back: each line label (nota, associazione…) is marked, with an entry');
-  ev(`showGloss(document.getElementById('submit'))`);
-  ok(slip(d).querySelector('.gloss-it').textContent === 'avanti', 'the same button, after the answer: avanti');
-  ev('hideGloss()');
+  ok(/Avanti/.test(d.getElementById('submit').textContent) && !d.getElementById('submit').hasAttribute('data-gloss'), 'the same button, after the answer: Avanti, not marked');
+  await noSlip('submit', 'Avanti');
   d.getElementById('submit').click();
   const missed = d.getElementById('answer');
   missed.value = 'la gatta'; d.getElementById('submit').click();
   ok(!fb.querySelector('.fb-verdict').hasAttribute('data-gloss'), 'a wrong answer: "Not quite" is English, not marked');
+  ok(/Riscrivi/.test(d.getElementById('submit').textContent) && !d.getElementById('submit').hasAttribute('data-gloss'), 'after a miss: Riscrivi, not marked');
+  ok(!d.getElementById('pronoun-hint').hasAttribute('data-gloss'), 'the next card’s hint is not marked either');
   ok(missing().length === 0, `every mark in the round has an entry${missing().length ? `: ${missing().join(', ')}` : ''}`);
 
-  // ---- A finger: a long press shows the slip and never presses Salta; a tap still does ----
+  // ---- A finger: a long press shows the slip and never presses the button; a tap still does ----
   B = boot({ 'flipcards-subject': 'nouns' });
   ({ d, ev } = B);
   ev(`direction = 'en-it'; selectedNouns = new Set(['casa', 'pane']); updateReadout();`);
   d.getElementById('start-btn').click();
+  const out = d.getElementById('change-btn');
+  pointer(B, out, 'pointerdown', 'touch');
+  await wait(560);
+  ok(shown(d) && slip(d).querySelector('.gloss-it').textContent === 'esci', 'Esci held: the slip shows');
+  pointer(B, out, 'pointerup', 'touch');
+  out.click();
+  ok(ev('container.dataset.view') === 'game' && shown(d), 'letting go: the click is let go, still in the round, the slip stays');
+  pointer(B, d.body, 'pointerdown', 'touch');
+  ok(!shown(d) && out.hasAttribute('title'), 'the next touch anywhere puts it away');
+  pointer(B, d.body, 'pointerup', 'touch');
+
+  // Salta held: no slip, and letting go is a press like any other
   const top = d.getElementById('skip-top');
   pointer(B, top, 'pointerdown', 'touch');
   await wait(560);
-  ok(shown(d) && slip(d).querySelector('.gloss-it').textContent === 'salta', 'held: the slip shows');
+  ok(!shown(d), 'Salta held: no slip');
   pointer(B, top, 'pointerup', 'touch');
   top.click();
-  ok(d.getElementById('feedback').classList.contains('hidden') && ev('index') === 0 && shown(d), 'letting go: the click is let go, nothing skipped, the slip stays');
-  pointer(B, d.body, 'pointerdown', 'touch');
-  ok(!shown(d) && top.hasAttribute('title'), 'the next touch anywhere puts it away');
-  pointer(B, d.body, 'pointerup', 'touch');
-  pointer(B, top, 'pointerdown', 'touch');
-  await wait(60);
-  pointer(B, top, 'pointerup', 'touch');
-  top.click();
-  await wait(560);
-  ok(!d.getElementById('feedback').classList.contains('hidden') && !shown(d), 'a quick tap is a tap: Salta skips, no slip');
+  ok(!d.getElementById('feedback').classList.contains('hidden'), 'letting go presses it: the card is skipped');
 
   // a press that moves (a scroll) is not a hold
   ev('hideGloss()');
-  const esci = d.getElementById('change-btn');
-  pointer(B, esci, 'pointerdown', 'touch');
-  pointer(B, esci, 'pointermove', 'touch', { clientX: 40, clientY: 50 });
+  pointer(B, out, 'pointerdown', 'touch');
+  pointer(B, out, 'pointermove', 'touch', { clientX: 40, clientY: 50 });
   await wait(560);
   ok(!shown(d), 'a press that moves is a scroll, not a hold');
 
   // the tests' own plain events (no pointerType) never start a hold
-  pointer(B, esci, 'pointerdown', undefined);
+  pointer(B, out, 'pointerdown', undefined);
   await wait(560);
   ok(!shown(d), 'a pointer event with no type starts nothing');
+
+  // a quick tap on Esci is a tap: back to the cards, no slip
+  pointer(B, out, 'pointerdown', 'touch');
+  await wait(60);
+  pointer(B, out, 'pointerup', 'touch');
+  out.click();
+  await wait(560);
+  ok(ev('container.dataset.view') !== 'game' && !shown(d), 'a quick tap is a tap: Esci leaves the round, no slip');
   ok(B.errors.length === 0, 'no errors');
 
   done();

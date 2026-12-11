@@ -2811,7 +2811,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (phase === 'type') {
       return `${bar}<div class="rcw-in">
         <div class="rcw-head">${lab}</div>
-        <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go" data-gloss="auto">Controlla</button></div>
+        <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
       </div>`;
     }
     const res = rcw.res, all = res.right === res.of;
@@ -2819,7 +2819,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `${bar}<div class="rcw-in">
       <div class="rcw-head">${lab}<span class="rcw-lab ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
       <div class="rcw-marked">${rcwFeedbackHTML(res)}</div>
-      <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go" data-gloss="auto">Avanti →</button></div>
+      <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>
     </div>`;
   }
   function rcwEndHTML(pr) {
@@ -4493,14 +4493,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // ===== The app's own Italian, explained (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the Italian, explained",
   // Q165Da5tywscZsKCM7ENAe) =====
-  // The frame's Italian (Salta, Esci, La tua mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
+  // The frame's Italian (Esci, La tua mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
   // under it). Hover it with a mouse, or press and hold it on a touch screen, and a paper slip (#gloss-slip) gives
-  // the word, its meaning and what it does here. Keys are the label's own words as glossKey() reads them (lower case, no
+  // the word, its meaning and what it does here. Not on the round's own working parts (Dec 11 2026, Nassim): the card's
+  // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Salta carry none — the pointer rests on
+  // them after a click, and the slip came up. Keys are the label's own words as glossKey() reads them (lower case, no
   // symbols, up to a ' · ' or ' — '): glossAttr(text) writes the attribute into a template only when there's an entry,
   // glossMark(el) does the same for an element whose words were just set, and data-gloss="auto" (buttons whose words
-  // change: Controlla / Avanti / Riscrivi) looks its words up when asked. An entry is [English, what it does, the word
-  // shown]; with no `does` the slip reads the element's title (Salta's says when the skip is free). While the slip is
-  // up, the title is set aside (data-gloss-title) so the browser's own tooltip doesn't show as well.
+  // change: Racconti's Leggi / Continua / Rileggi) looks its words up when asked. An entry is [English, what it does,
+  // the word shown]; with no `does` the slip reads the element's title, if it has one. While the slip is up, the title
+  // is set aside (data-gloss-title) so the browser's own tooltip doesn't show as well.
   const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
     .replace(/[^a-zàèéìíòóù' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const GLOSS = {
@@ -4526,24 +4528,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'a spasso': ['out for a walk', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.'],
     esci: ['go out, leave', 'Back to your cards.'],
     ripetizioni: ['repeats', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
-    salta: ['skip it'],
     'questo giro': ['this round', 'How many cards, which way; shuffle, pick or save this deck.'],
     mescola: ['shuffle', 'Deal this deck again, in a new order.'],
     scegli: ['choose', 'Pick which of this deck’s cards to practise.'],
     salva: ['save it', 'Keep this exact deck, to pick up from Da fare next time. Once kept it says ✓ Salvato: saved.'],
     parla: ['speak', 'Say the answer in Italian instead of typing it (⇧ Enter).'],
-    controlla: ['check it', 'Check your answer.'],
-    avanti: ['forward, go on', 'On to the next one.'],
-    riscrivi: ['write it again', 'Type the right answer out once, then on to the next card.'],
     corretto: ['correct', 'Your answer was right.'],
-    articolo: ['the article', 'Write the noun with its article: il, lo, la, l’, i, gli or le.', '+ articolo'],
-    aggettivo: ['the adjective', 'Write the adjective in Italian.', '+ aggettivo'],
-    pronome: ['the pronoun', 'Write the Italian pronoun.', '+ pronome'],
-    possessivo: ['the possessive', 'Write it in Italian, with its possessive: la mia casa.', '+ possessivo'],
-    'preposizione articolata': ['a joined preposition', 'The preposition and the article joined in one word: di + il → del.', '+ preposizione articolata'],
-    frase: ['the phrase', 'Write the whole phrase in Italian.', '+ frase'],
-    'in inglese': ['in English', 'Answer in English.'],
-    "l'infinito": ['the infinitive', 'The verb’s dictionary form, before its forms. Not scored.'],
     infinito: ['the infinitive', 'Each verb’s infinitive first, not scored, then kept above its forms.'],
     'ascolta di nuovo': ['listen again', 'Hear the Italian again.'],
     'in lettere': ['in letters', 'Write the number out in words: ventitré, not 23.'],
@@ -4596,7 +4586,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function glossSetTitlesAside(el) {
     for (const x of glossTitled(el)) if (x.hasAttribute('title')) { x.dataset.glossTitle = x.getAttribute('title'); x.removeAttribute('title'); }
   }
-  function glossPutTitlesBack() {   // a title the page set meanwhile (Salta's, on a new card) is the newer one: it stays
+  function glossPutTitlesBack() {   // a title the page set meanwhile is the newer one: it stays
     document.querySelectorAll('[data-gloss-title]').forEach(x => {
       if (!x.hasAttribute('title')) x.setAttribute('title', x.dataset.glossTitle);
       x.removeAttribute('data-gloss-title');
@@ -4633,7 +4623,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const glossTarget = e => (e.target && e.target.closest ? e.target.closest('[data-gloss]') : null);
   // A mouse: the slip after a short rest on the word; leaving it, a press or a key puts it away. A finger or a pen: a
   // press held still for GLOSS_HOLD_MS shows it until the next touch, and the click that ends that press is let go
-  // (a long press never presses Salta). Other pointer events (the tests' plain ones) are left alone.
+  // (a long press never presses the button). Other pointer events (the tests' plain ones) are left alone.
   document.addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
     const t = glossTarget(e);
@@ -10140,11 +10130,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <input type="text" class="answer" id="answer" placeholder="type the italian with article…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" lang="it">
         <button type="button" class="mic-btn" id="mic-btn" data-gloss="parla" aria-pressed="false" aria-label="Parla — say the answer in Italian" title="Parla — say it in Italian (⇧ Enter)" hidden><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-label">Parla</span></button>
       </div>
-      <button type="button" class="submit" id="submit" data-gloss="auto">Controlla</button>
+      <button type="button" class="submit" id="submit">Controlla</button>
     </div>
     <div class="answer-extras">
       <div class="accent-keys" role="group" aria-label="Accented letters"><button type="button" class="accent-key" data-ch="à" aria-label="Type à">à</button><button type="button" class="accent-key" data-ch="è" aria-label="Type è">è</button><button type="button" class="accent-key" data-ch="é" aria-label="Type é">é</button><button type="button" class="accent-key" data-ch="ì" aria-label="Type ì">ì</button><button type="button" class="accent-key" data-ch="ò" aria-label="Type ò">ò</button><button type="button" class="accent-key" data-ch="ù" aria-label="Type ù">ù</button><button type="button" class="accent-key" data-ch="'" aria-label="Type an apostrophe">’</button></div>
-      <button type="button" class="ghost skip-btn" id="skip-btn" data-gloss="salta" title="Show the answer — it counts as wrong, then type it out">Salta</button>
+      <button type="button" class="ghost skip-btn" id="skip-btn" title="Show the answer — it counts as wrong, then type it out">Salta</button>
     </div>
     <div class="speak-hint" id="speak-hint" aria-live="polite"></div>
   `;
@@ -10246,7 +10236,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T02:39Z';
+  const BUILD = '2026-12-11T14:20Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11282,7 +11272,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (!speak(sayText(card))) hintEl.textContent = 'no Italian voice found on this device';
     }
 
-    glossMark(hintEl);   // + articolo, in cifre… explained; io, tu or an English hint isn't
     const sub = document.getElementById('submit');
     const fb = document.getElementById('feedback');
     ans.value = '';
