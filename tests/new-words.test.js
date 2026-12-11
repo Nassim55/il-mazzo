@@ -20,8 +20,9 @@ let B = round('nouns', ['casa']);
 let { d, ev } = B;
 const card = ev('deck[0]');
 ok(!tag(d).hidden && tag(d).textContent === 'new noun', 'a never-answered noun says so above its prompt: new noun');
-ok(skip(d).textContent === 'Salta · free' && skip(d).classList.contains('free') && /won't count against you/.test(skip(d).title)
+ok(skip(d).textContent === 'Salta · free' && skip(d).classList.contains('free')
    && d.getElementById('skip-top').textContent === 'Salta · free', 'its Salta reads Salta · free (the phone\'s Salta up top too)');
+ok(!skip(d).hasAttribute('title') && !d.getElementById('skip-top').hasAttribute('title'), 'no tooltip on either Salta (Dec 11 2026, Nassim)');
 ev('streak = 4; score = 2;');
 skip(d).click();
 const fb = d.getElementById('feedback');

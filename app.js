@@ -10134,7 +10134,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     </div>
     <div class="answer-extras">
       <div class="accent-keys" role="group" aria-label="Accented letters"><button type="button" class="accent-key" data-ch="à" aria-label="Type à">à</button><button type="button" class="accent-key" data-ch="è" aria-label="Type è">è</button><button type="button" class="accent-key" data-ch="é" aria-label="Type é">é</button><button type="button" class="accent-key" data-ch="ì" aria-label="Type ì">ì</button><button type="button" class="accent-key" data-ch="ò" aria-label="Type ò">ò</button><button type="button" class="accent-key" data-ch="ù" aria-label="Type ù">ù</button><button type="button" class="accent-key" data-ch="'" aria-label="Type an apostrophe">’</button></div>
-      <button type="button" class="ghost skip-btn" id="skip-btn" title="Show the answer — it counts as wrong, then type it out">Salta</button>
+      <button type="button" class="ghost skip-btn" id="skip-btn">Salta</button>
     </div>
     <div class="speak-hint" id="speak-hint" aria-live="polite"></div>
   `;
@@ -10236,7 +10236,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T14:28Z';
+  const BUILD = '2026-12-11T15:20Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11582,14 +11582,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     all[freeLookId(card.subject || subject, card.noun)] = { at: Date.now() };
     try { localStorage.setItem(FREE_LOOK_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
   }
-  const SKIP_TITLE = 'Show the answer — it counts as wrong, then type it out';
-  const FREE_SKIP_TITLE = "A new word: see the answer — it won't count against you — then type it out";
-  function setSkipLabels(free) {
+  function setSkipLabels(free) {   // no tooltip on Salta (Dec 11 2026, Nassim): its words say it
     for (const id of ['skip-btn', 'skip-top']) {
       const b = document.getElementById(id);
       if (!b) continue;
       b.textContent = free ? 'Salta · free' : 'Salta';
-      b.title = free ? FREE_SKIP_TITLE : SKIP_TITLE;
       b.classList.toggle('free', free);
     }
   }
