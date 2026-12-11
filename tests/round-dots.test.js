@@ -1,6 +1,6 @@
 // The round's progress as dots (Dec 2026, canvas "Il Mazzo — the progress line as dots"): a dot a card, olive
 // right, red missed, the card you're on a ring; a done dot opens that card's back again, read-only; a long round
-// shows the stretch that fits, with arrows and the whole round as a rail you click to move along (option C);
+// shows the stretch that fits, with arrows and the whole round as a rail you click to move along (option C, no box);
 // a phone draws every dot in a row you swipe, with the rail under it.
 const { boot, ok, done } = require('./harness');
 const { w, d, ev, errors, warns, key } = boot();
@@ -79,8 +79,7 @@ ok(rail.includes('rgb(128, 130, 70)') && rail.includes('var(--ink)'), 'the rail 
 const from0 = ev('dotsFrom'), fit = dots().length;
 next.click();
 ok(ev('dotsFrom') > from0 && ev('index') === 6 && !prev.disabled, `the right arrow moves a page on (${from0} → ${ev('dotsFrom')}) and leaves you where you are`);
-const box = d.querySelector('#rd-rail .rd-box');
-ok(Math.abs(parseFloat(box.style.left) - ev('dotsFrom') / n * 100) < 0.01, `the box follows (${box.style.left})`);
+ok(!d.querySelector('#rd-rail .rd-box'), 'the rail has no box for the stretch shown (Nassim dropped it)');
 prev.click();
 ok(ev('dotsFrom') === 0 && prev.disabled, 'the left arrow goes back');
 
@@ -118,10 +117,5 @@ Object.defineProperty(pDots, 'scrollWidth', { value: pn * 30, configurable: true
 Object.defineProperty(pDots, 'clientWidth', { value: 330, configurable: true });
 P.ev('drawDots()');
 ok(pBar.classList.contains('over') && P.w.getComputedStyle(P.d.getElementById('rd-rail')).display === 'block', 'a row longer than the screen gets the rail');
-pDots.scrollLeft = 600;
-P.ev('railBox()');
-const pBox = P.d.querySelector('#rd-rail .rd-box');
-ok(Math.abs(parseFloat(pBox.style.left) - 600 / (pn * 30) * 100) < 0.01 && Math.abs(parseFloat(pBox.style.width) - 330 / (pn * 30) * 100) < 0.01,
-   `the box is the part of the row on screen (${pBox.style.left}, ${pBox.style.width} wide)`);
 ok(P.warns.length === 0 && P.errors.length === 0 && warns.length === 0 && errors.length === 0, 'no warnings or errors');
 done();

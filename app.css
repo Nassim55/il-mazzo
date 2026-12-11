@@ -135,8 +135,8 @@
   button.rd:focus-visible { outline: none; }
   button.rd:focus-visible::before { box-shadow: 0 0 0 2px var(--cream), 0 0 0 3.5px var(--gold); }
 
-  /* A round past the edge (Dec 2026, C of the canvas): the whole round as a rail under the dots, the stretch shown
-     boxed (click or drag along it), and on a computer an arrow at each end. drawDots sets .over and .slide. */
+  /* A round past the edge (Dec 2026, C of the canvas): the whole round as a rail under the dots (click or drag
+     along it; no box for the stretch shown), and on a computer an arrow at each end. drawDots sets .over and .slide. */
   .rd-arrow { display: none; grid-row: 1; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid rgba(28, 22, 17, 0.22); background: var(--paper); color: var(--ink); align-items: center; justify-content: center; cursor: pointer; }
   .rd-prev { grid-column: 1; margin-right: 8px; }
   .rd-next { grid-column: 3; margin-left: 8px; }
@@ -146,7 +146,6 @@
   .rd-rail { display: none; grid-column: 2; grid-row: 2; position: relative; height: 14px; cursor: pointer; touch-action: none; }
   .progress-bar.over .rd-rail { display: block; }
   .rd-rail-bar { position: absolute; left: 0; right: 0; top: 5px; height: 4px; }
-  .rd-box { position: absolute; top: 1px; bottom: 1px; min-width: 6px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 3px; pointer-events: none; }
   .progress-bar.slide .rd-rail { height: 20px; }   /* a finger's height to tap or drag */
   .progress-bar.slide .rd-rail-bar { top: 7px; height: 6px; }
 

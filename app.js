@@ -10250,7 +10250,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T01:40Z';
+  const BUILD = '2026-12-11T01:46Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -10382,8 +10382,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // you swipe; it follows the card you're on. A computer shows the stretch that fits.
   // When the round runs past the edge (Dec 2026, Nassim chose C of the canvas "Il Mazzo — the progress line as
   // dots", 83vvM3zSj5ar9ppWEi5fZs, over arrows alone, counts on the arrows and shrinking ends): a thin rail under
-  // the dots holds the whole round, a sliver a card in the dots' colours (the card you're on in ink), with the
-  // stretch you can see boxed; click or drag along it to move there. A computer adds an arrow at each end
+  // the dots holds the whole round, a sliver a card in the dots' colours (the card you're on in ink); click or
+  // drag along it to move there (no box for the stretch shown: he dropped it). A computer adds an arrow at each end
   // (a page at a time). Browsing never moves you: the row goes back to your card with the next one, or Torna.
   const dotsSlideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 600px)') : null;
   const dotsBar = document.getElementById('dots-bar'), dotsRail = document.getElementById('rd-rail');
@@ -10429,7 +10429,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     drawRail(n, slide ? dotsEl.scrollWidth > dotsEl.clientWidth + 1 : !!L.over);
   }
   const RAIL_COLOUR = { ok: DOT_OK, miss: DOT_MISS, free: 'var(--gold)', now: 'var(--ink)', '': 'rgba(28, 22, 17, 0.14)' };
-  function drawRail(n, over) {   // the whole round, a sliver a card, and the box for what the dots show
+  function drawRail(n, over) {   // the whole round, a sliver a card
     if (!dotsBar || !dotsRail) return;
     dotsBar.classList.toggle('over', over);
     if (!over || !n) return;
@@ -10442,18 +10442,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const gaps = seg >= 3 ? `repeating-linear-gradient(to right, transparent 0 ${(seg - 1).toFixed(2)}px, var(--cream) ${(seg - 1).toFixed(2)}px ${seg.toFixed(2)}px), ` : '';
     const bg = `${gaps}linear-gradient(to right, ${stops.join(', ')})`;
     if (bg !== dotsRailBg) { dotsRail.firstElementChild.style.backgroundImage = bg; dotsRailBg = bg; }
-    railBox(n);
-  }
-  function railBox(n = deck.length) {
-    if (!dotsRail || !n) return;
-    let a, b;
-    if (dotsEl.classList.contains('slide')) {
-      const W = dotsEl.scrollWidth || 1;
-      a = dotsEl.scrollLeft / W; b = (dotsEl.scrollLeft + dotsEl.clientWidth) / W;
-    } else { a = dotsFrom / n; b = (dotsFrom + dotsLast.length) / n; }
-    const box = dotsRail.lastElementChild;
-    box.style.left = `${(a * 100).toFixed(3)}%`;
-    box.style.width = `${(Math.min(1, b) - a) * 100}%`;
   }
   function dotsGoTo(i, smooth) {   // the rail: the stretch around card i
     const n = deck.length;
@@ -10490,12 +10478,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const railEnd = () => { railDrag = false; };
     dotsRail.addEventListener('pointerup', railEnd);
     dotsRail.addEventListener('pointercancel', railEnd);
-    let boxQueued = false;
-    dotsEl.addEventListener('scroll', () => {   // the phone's row, swiped: the box follows
-      if (boxQueued) return;
-      boxQueued = true;
-      (window.requestAnimationFrame || (f => setTimeout(f, 16)))(() => { boxQueued = false; railBox(); });
-    }, { passive: true });
   }
   function keepBack(i, cardEl) {   // the card as it was left: its back, for its dot
     const e = roundLog[i];
