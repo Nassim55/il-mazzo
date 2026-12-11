@@ -27,8 +27,8 @@ ok(/✓ Corretto — la finestra/.test(fbText()) && q('#feedback.correct .fb-das
 ok((q('.fb-head > .speak-btn') && !q('.fb-word .speak-btn')) || !ev('chosenVoice()'), 'the speaker is a seal on the head\'s rule, not beside the answer (Dec 2026), so the word sits on the true centre');
 const journey = q('#feedback .origin.journey');
 ok(journey && before(q('.fb-head'), journey) && before(journey, q('.fb-lines')), 'the journey comes under the head, before the lines');
-ok(journey.querySelector('.origin-src .origin-seal') && journey.querySelector('.origin-fork') && journey.querySelector('.origin-road i')?.textContent === 'la finestra',
-   'the journey: the seal where the word began, the fork, and the road to the Italian word');
+ok(journey.querySelector('.origin-road > .origin-stop .origin-seal') && journey.querySelector('.origin-road > .origin-arrow') && journey.querySelector('.origin-road > .origin-it i')?.textContent === 'la finestra',
+   'the journey (Dec 11 2026, G1): the seal where the word began, an arrow, and the Italian word, on one road');
 const lines = [...d.querySelectorAll('#feedback .fb-line')].map(l => l.querySelector('.fb-lbl').textContent);
 ok(lines.includes('nota') && lines.includes('associazione'), `labelled lines: ${lines.join(', ')}`);
 ok(q('.fb-line.fold .feedback-note') && !q('.fb-line.fold #assoc'), 'the note folds on a phone; the association never does');
@@ -102,9 +102,9 @@ ok(prop('.card .feedback .fb-word .pron', 'flex-basis') === '100%' && prop('.car
 ok(!prop('.card .feedback.correct .fb-answer', 'color') && prop('.card .feedback.correct .fb-verdict', 'clip-path') === 'inset(50%)',
    'a right answer stays in ink (no olive), and ✓ Corretto is kept only for screen readers');
 ok(!prop('.card .feedback .origin', 'background') && !prop('.card .feedback .origin', 'background-color') && !prop('.card .feedback .origin', 'border')
-   && prop('.card .feedback .origin', 'justify-content') === 'center', 'the journey: centred, no tinted box');
-ok(prop('.card .feedback .origin.compact', 'flex-wrap') === 'wrap' && /100%/.test(prop('.card .feedback .origin.compact .origin-lbl', 'flex'))
-   && prop('.card .feedback .origin.compact .origin-lbl', 'text-align') === 'center', 'a compact journey: the label centred under its seal(s)');
+   && prop('.card .feedback .origin', 'align-items') === 'center', 'the journey: centred, no tinted box');
+ok(/var\(--seal\) \/ 2/.test(prop('.card .feedback .origin-arrow', 'margin-top')) && prop('.card .feedback .origin-it', 'align-items') === 'center'
+   && /dashed/.test(prop('.card .feedback .origin-en', 'border-top')), 'the arrows on the seals\' centre line, ITALIAN centred over its word, the English under a dashed rule');
 ok(/1px solid/.test(prop('.card .feedback .fb-line', 'border-top')) && prop('.card .feedback .fb-line', 'align-items') === 'center'
    && rules.some(r => /:not\(:has\(> \.origin\)\) > \.fb-lines > \.fb-line:first-child/.test(r.selectorText) && /^0(px)?$/.test(r.style.getPropertyValue('border-top'))),
    'a faint rule over every line, none straight under the head when there is no journey');

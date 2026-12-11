@@ -2186,25 +2186,25 @@
   .card .feedback .fb-answer.marked .lt.miss::before { content: '‸'; content: '‸' / ''; }
   .card .feedback .fb-answer.marked .lt.extra { display: inline-block; vertical-align: top; margin: 0 1px; }
   .card .feedback .fb-answer.marked .lt.extra::before { content: attr(data-typed); content: attr(data-typed) / ''; font: 500 15px/1 'JetBrains Mono', monospace; letter-spacing: 0; color: var(--terracotta); text-decoration: line-through; }
-  /* the word's journey: where it began (a large seal), then two roads — to Italian, and to the English words from the same source */
-  .card .feedback .origin { display: flex; justify-content: center; align-items: center; margin: 14px 0 4px; padding: 6px 0; }   /* centred, no box (Dec 2026) */
-  .card .feedback .origin-seal { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d6c7a8; background: var(--paper); }
-  .card .feedback .origin-seal svg { display: block; width: 25px; height: 25px; }
-  .card .feedback .origin-src { flex: none; width: 102px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .card .feedback .origin-src .origin-seal { width: 60px; height: 60px; border-width: 2px; box-shadow: 0 3px 8px -4px rgba(28, 22, 17, 0.25); }
-  .card .feedback .origin-src .origin-seal svg { width: 40px; height: 40px; }
+  /* the word's journey (Dec 11 2026, Nassim chose G1): one road — where it began, the language it came through, the Italian — each
+     stop a seal of one size with its name and word, the arrows on the seals' centre line; then, under a dashed rule, the English
+     words from the same source, each with the seal of its way in. The sizes are custom properties on .origin, so the phone layout
+     only resets them; the Italian sits as far from its arrow as each seal does from its own. */
+  .card .feedback .origin { --stop-w: 112px; --seal: 60px; --arrow: 34px; display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 14px 0 4px; padding: 6px 0; }   /* centred, no box */
+  .card .feedback .origin-road { display: flex; align-items: flex-start; justify-content: center; gap: 8px; max-width: 100%; }
+  .card .feedback .origin-stop { flex: 0 4 auto; width: var(--stop-w); min-width: calc(var(--seal) + 8px); display: flex; flex-direction: column; align-items: center; gap: 4px; }   /* narrows first when a long road needs room; the Italian wraps only after */
+  .card .feedback .origin-seal { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: var(--seal); height: var(--seal); border-radius: 50%; border: 2px solid #d6c7a8; background: var(--paper); box-shadow: 0 3px 8px -4px rgba(28, 22, 17, 0.25); }
+  .card .feedback .origin-seal svg { display: block; width: calc(var(--seal) * 2 / 3); height: calc(var(--seal) * 2 / 3); }
+  .card .feedback .origin-arrow { flex: none; width: var(--arrow); height: 12px; margin-top: calc(var(--seal) / 2 - 6px); stroke: var(--gold); stroke-width: 1.4; }
   .card .feedback .origin-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.35; letter-spacing: 0.16em; text-transform: uppercase; color: #6e604f; text-align: center; }
+  .card .feedback .origin-stop > .origin-lbl { margin-top: 2px; }
+  .card .feedback .origin-sub { font-family: 'DM Sans', sans-serif; font-size: 11.5px; line-height: 1.3; color: #6e604f; text-align: center; }   /* perhaps Arabic, baby talk */
   .card .feedback .origin-word { margin-top: -2px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 20px; line-height: 1.15; color: var(--ink); text-align: center; overflow-wrap: anywhere; }   /* the word it began as (Dec 2026) */
-  .card .feedback .origin-fork { flex: none; width: 44px; height: 76px; stroke: var(--gold); stroke-width: 1.4; }
-  .card .feedback .origin-roads { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-left: 6px; }
-  .card .feedback .origin-road { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; column-gap: 10px; }
-  .card .feedback .origin-road-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
-  .card .feedback .origin-road-lbl { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6e604f; }
-  .card .feedback .origin-road-body > i { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 21px; line-height: 1.2; color: var(--ink); }
-  .card .feedback .origin-road .origin-seal.is-route { width: 26px; height: 26px; border-width: 1px; }
-  .card .feedback .origin-road .origin-seal.is-route svg { width: 17px; height: 17px; }
-  .card .feedback .origin-via { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8a6526; }
-  .card .feedback .origin-road-via, .card .feedback .origin-via-lbl { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #7a5618; }
+  .card .feedback .origin-it { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; margin-top: calc(var(--seal) / 2 - 22px); margin-left: calc((var(--stop-w) - var(--seal)) / 2); }
+  .card .feedback .origin-it > i { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 21px; line-height: 1.1; color: var(--ink); text-align: center; }   /* a long one wraps after its article */
+  .card .feedback .origin-en { display: flex; align-items: center; justify-content: center; gap: 12px; box-sizing: border-box; width: min(460px, 100%); padding-top: 14px; border-top: 1px dashed #dccdb0; }
+  .card .feedback .origin-en-lbl { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6e604f; }
+  .card .feedback .origin-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; }
   .card .feedback .origin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 7px; background: #fffaf0; white-space: nowrap; }
   .card .feedback .origin-chip:has(.origin-chip-seal) { padding-right: 4px; }
   .card .feedback .origin-chip em { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; line-height: 1.3; color: var(--ink); }
@@ -2212,17 +2212,6 @@
   .card .feedback .origin-chip-seal { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #d6c7a8; background: var(--paper); }
   .card .feedback .origin-chip-seal svg { display: block; width: 16px; height: 16px; }
   .card .feedback .origin-route-txt { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #7a5618; }
-  .card .feedback .origin.compact { flex-wrap: wrap; gap: 6px 8px; }   /* no English relatives: the seal(s), the label centred under them */
-  .card .feedback .origin.compact .origin-seal { width: 54px; height: 54px; border-width: 2px; }   /* a little bigger (Dec 2026, Nassim) */
-  .card .feedback .origin.compact .origin-seal svg { width: 36px; height: 36px; }
-  .card .feedback .origin.compact .origin-lbl { flex: 0 0 100%; text-align: center; font-size: 10.5px; }
-  .card .feedback .origin.compact .origin-word { flex: 0 0 100%; margin-top: -6px; }
-  /* Two seals with both words (Dec 2026, Nassim chose 2 of the canvas "… a caption under each seal"): each word under its seal, the label under both */
-  .card .feedback .origin.compact.pair { flex-direction: column; gap: 6px; }
-  .card .feedback .origin-pair { display: grid; grid-template-columns: auto auto auto; column-gap: 14px; row-gap: 4px; justify-items: center; align-items: center; }
-  .card .feedback .origin-pair > .origin-word { grid-row: 2; grid-column: 1; margin-top: 0; max-width: 150px; }
-  .card .feedback .origin-pair > .origin-word.is-route { grid-column: 3; }
-  .card .feedback .origin.compact.pair > .origin-lbl { flex: none; }
   /* the lines: each under a centred subtitle a little larger than its text, a faint rule between every section (the journey
      included; none straight under the head's own rule); the association styled like the rest (Dec 2026: the gold band was too loud) */
   .card .feedback .fb-lines { display: flex; flex-direction: column; margin-top: 12px; }
@@ -2279,28 +2268,19 @@
     .card .feedback .fb-answer.fb-longer { font-size: 22px; }
     .card .feedback .fb-answer.marked .lt.bad::before, .card .feedback .fb-answer.marked .lt.miss::before, .card .feedback .fb-answer.marked .lt.extra::before { font-size: 11px; }
     .card .feedback .fb-sub { margin-top: 4px; }
-    .card .feedback .origin { margin-top: 8px; padding: 4px 0; }
-    .card .feedback .origin-src { width: auto; }
-    .card .feedback .origin-src .origin-seal { width: 46px; height: 46px; }
-    .card .feedback .origin-src .origin-seal svg { width: 31px; height: 31px; }
-    .card .feedback .origin-src .origin-lbl { font-size: 8.5px; letter-spacing: 0.1em; }
+    .card .feedback .origin { --stop-w: 72px; --seal: 44px; --arrow: 20px; gap: 10px; margin-top: 8px; padding: 4px 0; }
+    .card .feedback .origin-road { gap: 3px; }
+    .card .feedback .origin-lbl { font-size: 8.5px; letter-spacing: 0.1em; }
+    .card .feedback .origin-sub { font-size: 10px; }
     .card .feedback .origin-word { font-size: 16px; }
-    .card .feedback .origin-fork { width: 26px; height: 50px; }
-    .card .feedback .origin-roads { gap: 5px; padding-left: 4px; }
-    .card .feedback .origin-road { grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; }
-    .card .feedback .origin-road-body { gap: 4px; }
-    .card .feedback .origin-road-lbl { font-size: 8.5px; letter-spacing: 0.1em; }
-    .card .feedback .origin-road-body > i { font-size: 17px; }
+    .card .feedback .origin-it > i { font-size: 16px; }
+    .card .feedback .origin-en { gap: 8px; padding-top: 10px; }
+    .card .feedback .origin-en-lbl { font-size: 8.5px; letter-spacing: 0.1em; }
     .card .feedback .origin-chip { padding: 0 6px; gap: 4px; }
     .card .feedback .origin-chip:has(.origin-chip-seal) { padding-right: 3px; }
     .card .feedback .origin-chip em { font-size: 15px; }
     .card .feedback .origin-chip-seal { width: 20px; height: 20px; }
     .card .feedback .origin-chip-seal svg { width: 13px; height: 13px; }
-    .card .feedback .origin-via-lbl, .card .feedback .origin-road-via { font-size: 8px; }
-    .card .feedback .origin.compact .origin-seal { width: 44px; height: 44px; }
-    .card .feedback .origin.compact .origin-seal svg { width: 29px; height: 29px; }
-    .card .feedback .origin-pair { column-gap: 10px; }
-    .card .feedback .origin-pair > .origin-word { max-width: 110px; }
     .card .feedback .fb-lines { margin-top: 8px; }
     .card .feedback .fb-line { padding: 9px 0 10px; }
     .card .feedback .fb-line.fold { position: relative; padding-left: 18px; padding-right: 18px; cursor: pointer; }

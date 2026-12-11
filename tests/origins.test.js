@@ -13,7 +13,9 @@ ok(!warns.some(w => /\[origins\]/.test(w)), 'the origin data passes its start-up
 
 // ---- the data ----
 const codes = JSON.parse(ev('JSON.stringify(Object.keys(ORIGIN_NAMES))'));
-ok(codes.length === 17 && codes.every(c => ev(`typeof ORIGIN_ICONS[${JSON.stringify(c)}]`) === 'string'), 'seventeen marks, each with its drawing');
+ok(codes.length === 18 && codes.every(c => ev(`typeof ORIGIN_ICONS[${JSON.stringify(c)}]`) === 'string'), 'eighteen marks, each with its drawing (Dutch the eighteenth, Dec 11 2026)');
+ok(ev('typeof ORIGIN_ICONS.italian') === 'string' && !codes.includes('italian'), 'Italian has a seal for the relatives that came through it, but is never a source');
+ok(!/\bid=/.test(ev('Object.values(ORIGIN_ICONS).join("")')), 'no drawing carries an id, so two seals on one card never clash');
 ok(codes.every(c => !/<script|on\w+=/i.test(ev(`ORIGIN_ICONS[${JSON.stringify(c)}]`))), 'the drawings are plain SVG: no scripts, no handlers');
 const counts = JSON.parse(ev("JSON.stringify(Object.fromEntries(Object.entries(ORIGINS).map(([k, m]) => [k, m.size])))"));
 ok(counts.n > 1200 && counts.v > 200 && counts.a > 250 && counts.d > 200, `most words have their origin (nouns ${counts.n}, verbs ${counts.v}, adjectives ${counts.a}, small words ${counts.d})`);
@@ -51,7 +53,11 @@ const words = nouns.filter(n => n.o && n.o.word);
 ok(words.length > 1000, `most nouns show the word they began as (${words.length})`);
 ok(get('n', 'quadro')?.word === 'quadrus', 'il quadro began as Latin quadrus');
 ok(get('n', 'cestino')?.marks[0] === 'greek' && get('n', 'cestino')?.word === 'kistē', 'il cestino: the word under the first mark, Greek kistē (not Latin cista)');
-ok(!get('n', 'giardino')?.word, 'il giardino: no Frankish word on record, so none shown');
+ok(get('n', 'giardino')?.word === 'gardō', 'il giardino: the Frankish word too (Dec 11 2026, Nassim: "we should be consistent and have it")');
+// every source its word (Dec 11 2026): only Nobody knows and A sound go without one
+const noWord = all.filter(o => !o.word && !['unknown', 'sound'].includes(o.marks[0]));
+ok(noWord.length === 0, `every line names the word it began as, unless nobody knows or it's a sound${noWord.length ? ': ' + noWord.slice(0, 8).map(o => o.marks.join(' ')).join(', ') : ''}`);
+ok(all.every(o => !/^\*|\s\*/.test(o.word || '') && !/^\*/.test(o.routeWord || '')), 'reconstructed words carry no asterisk');
 
 // the verbs, adjectives and small words too (Dec 11 2026, Nassim: condividere had none): every word a line, every word a note
 const rest = JSON.parse(ev(`JSON.stringify(['v', 'a', 'd'].flatMap(kind => ORIGIN_SECTIONS[kind].flatMap(s => SUBJECTS[s].items.map(n =>
@@ -82,39 +88,54 @@ ok(d.querySelector('.feedback-note').classList.contains('after-origin'), 'the no
 const pos = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & B.w.Node.DOCUMENT_POSITION_FOLLOWING));
 ok(pos(origin(), d.querySelector('.feedback-note')), 'the marks come before the note');
 ok(d.querySelector('.fb-answer')?.textContent === 'la finestra', 'the answer is still the big word on the back (the seals add nothing to it)');
-const srcWord = () => origin()?.querySelector('.origin-src .origin-word');
+const srcWord = () => origin()?.querySelector('.origin-road > .origin-stop:first-child .origin-word');
 ok(srcWord()?.textContent === 'fenestra' && pos(origin().querySelector('.origin-lbl'), srcWord()), 'under the seal: the language, then the word it began as');
 
 // the word under the seal, in the full journey and the short band; none where the note names none
 const backOf = key => { ev(`showSetup(); selectedNouns = new Set([${JSON.stringify(key)}]); updateReadout();`); d.getElementById('start-btn').click(); d.getElementById('skip-btn').click(); return origin(); };
-ok(backOf('quadro')?.querySelector('.origin-src .origin-word')?.textContent === 'quadrus', 'il quadro: Latin, quadrus');
+ok(backOf('quadro') && srcWord()?.textContent === 'quadrus', 'il quadro: Latin, quadrus');
+// Dec 11 2026 (Nassim chose G1): every card has the same road; the English line only when there are relatives
 const shortBand = backOf('bacio');
-ok(shortBand?.classList.contains('compact') && shortBand.querySelector('.origin-word')?.textContent === 'basium', 'il bacio, no English relatives: the short band ends with basium');
-ok(backOf('giardino') && !origin().querySelector('.origin-word'), 'il giardino: just the language');
+ok(srcWord()?.textContent === 'basium' && shortBand.querySelector('.origin-it i')?.textContent && !shortBand.querySelector('.origin-en'), 'il bacio, no English relatives: the road alone, basium under the seal');
+const its = backOf('caffè');
+ok(its?.querySelector('.origin-it > .origin-lbl')?.textContent === 'Italian' && its.querySelector('.origin-it > i')?.textContent === 'il caffè', 'the road ends at ITALIAN over the word');
+const sealOf = chip => chip?.querySelector('.origin-chip-seal')?.getAttribute('title');
+const chipOf = w => [...origin().querySelectorAll('.origin-en .origin-chip')].find(c => c.querySelector('em')?.textContent === w);
+ok(sealOf(chipOf('coffee')) === 'via Dutch' && chipOf('coffee').querySelector('.origin-chip-seal svg')?.innerHTML === ev('ORIGIN_ICONS.dutch'), 'coffee came through Dutch: the windmill');
+ok(backOf('finestra') && sealOf(chipOf('fenestration')) === 'from Latin' && chipOf('fenestration').querySelector('.origin-tag.direct svg')?.innerHTML === ev('ORIGIN_ICONS.latin'),
+  'a relative straight from the source wears the source\'s seal (fenestration, from Latin)');
+ok(backOf('vulcano') && sealOf(chipOf('volcano')) === 'via Italian' && chipOf('volcano').querySelector('.origin-chip-seal svg')?.innerHTML === ev('ORIGIN_ICONS.italian'), 'volcano came through Italian: the tricolour');
+const named = backOf('maratona');
+ok(named.querySelector('.origin-stop .origin-lbl')?.textContent === 'Named after' && srcWord()?.textContent === 'Marathon', 'la maratona: named after, Marathon under the seal');
+ev("showSetup(); applySubject('presente'); clearHand(); selectedNouns = new Set(['rischiare']); updateReadout();"); d.getElementById('start-btn').click(); d.getElementById('skip-btn').click();
+ok(origin()?.querySelector('.origin-stop .origin-lbl')?.textContent === 'Nobody knows' && origin().querySelector('.origin-stop .origin-sub')?.textContent === 'perhaps Arabic or Greek',
+  'rischiare: nobody knows, and the guess on its own line under it');
+ev("showSetup(); applySubject('nouns'); clearHand();");
+ok(backOf('tacco') && origin().querySelector('.origin-lbl')?.textContent === 'Nobody knows' && !origin().querySelector('.origin-word'), 'il tacco: nobody knows, so no word');
 
 // two marks, with the arrow between them
 ev("showSetup(); selectedNouns = new Set(['arancia']); updateReadout();");
 d.getElementById('start-btn').click();
 d.getElementById('answer').value = 'wrong'; d.getElementById('submit').click();
-ok(origin()?.querySelectorAll('.origin-seal').length === 2 && origin().querySelector('.origin-via')?.textContent === '→', 'a wrong answer too: two marks, source → route');
-ok(/via Arabic/i.test(origin().textContent), 'the journey names the route (on the Italian road, now that arancia has English relatives)');
+ok(origin()?.querySelectorAll('.origin-road > .origin-stop').length === 2 && origin().querySelectorAll('.origin-road > .origin-arrow').length === 2, 'a wrong answer too: source → route → Italian');
+ok(origin().querySelector('.origin-stop.is-route .origin-lbl')?.textContent === 'Arabic', 'the second stop names the route');
 
 // two marks and the route's word too (Dec 2026, design 2): each word under its own seal, the label under both
 ok(get('n', 'sentiero')?.routeWord === 'sentier' && get('a', 'orgoglioso')?.routeWord === 'orgueil', 'the line\'s seventh field is the word the route\'s language had');
 const withRoute = all.filter(o => o.routeWord);
-ok(withRoute.length >= 12 && withRoute.every(o => o.marks.length === 2 && !o.en.length), 'every route word sits on a line of two marks with no English relatives');
+ok(withRoute.every(o => o.marks.length === 2), 'every route word sits on a line of two marks');
+const noRouteWord = all.filter(o => o.marks.length === 2 && !o.routeWord);
+ok(noRouteWord.length === 0 && withRoute.length >= 150, `and every line of two marks has one, the word in the route's language (${withRoute.length}${noRouteWord.length ? ', missing ' + noRouteWord.length : ''})`);
+const stops = el => [...(el?.querySelectorAll('.origin-road > .origin-stop') || [])];
 const pair = backOf('sentiero');
-const pairWords = [...(pair?.querySelectorAll('.origin-pair > .origin-word') || [])];
-ok(pair?.classList.contains('pair') && pair.querySelectorAll('.origin-pair > .origin-seal').length === 2 && pair.querySelector('.origin-pair > .origin-via')?.textContent === '→',
-  'il sentiero: both seals in a row, the arrow between');
-ok(pairWords.map(w => w.textContent).join(' / ') === 'semita / sentier' && pairWords[1].classList.contains('is-route'), 'semita under the Latin seal, sentier under the French');
-ok(pair?.lastElementChild?.classList.contains('origin-lbl') && pair.lastElementChild.textContent === 'Latin · via French', 'the label comes last, under both');
+ok(stops(pair).map(st => st.querySelector('.origin-lbl').textContent + ' ' + st.querySelector('.origin-word')?.textContent).join(' / ') === 'Latin semita / French sentier'
+  && stops(pair)[1].classList.contains('is-route') && stops(pair)[1].querySelector('.origin-word.is-route'), 'il sentiero: Latin semita → French sentier → Italian, each word under its own seal');
 const onlyRoute = backOf('bugia');
-ok(onlyRoute?.classList.contains('pair') && onlyRoute.querySelectorAll('.origin-pair > .origin-word').length === 1 && onlyRoute.querySelector('.origin-word.is-route')?.textContent === 'bauzia',
-  'la bugia: no word for the Frankish, bauzia under the Provençal seal');
+ok(stops(onlyRoute)[1]?.querySelector('.origin-lbl')?.textContent === 'Provençal' && stops(onlyRoute)[1].querySelector('.origin-word')?.textContent === 'bauzia',
+  'la bugia: the stop takes the label\'s name for the route (Provençal), bauzia under it');
 ev("ORIGINS.n.get('sentiero').routeWord = ''");
 const plain = backOf('sentiero');
-ok(plain?.classList.contains('compact') && !plain.classList.contains('pair') && plain.lastElementChild?.textContent === 'semita', 'without a route word, the short band is as before');
+ok(stops(plain).length === 2 && !stops(plain)[1].querySelector('.origin-word'), 'without a route word, the stop stands with just its name');
 ev("ORIGINS.n.get('sentiero').routeWord = 'sentier'");
 
 

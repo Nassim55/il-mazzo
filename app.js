@@ -4027,7 +4027,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // whose note names no language has no line here and shows no marks.
   const ORIGIN_NAMES = { latin: 'Latin', greek: 'Greek', french: 'French', germanic: 'Germanic', arabic: 'Arabic', english: 'English',
     spanish: 'Spanish', persian: 'Persian', celtic: 'Celtic', americas: 'The Americas', turkish: 'Turkish', chinese: 'Chinese',
-    far: 'Farther afield', unknown: 'Nobody knows', named: 'Named after', sound: 'A sound', roundtrip: 'Round trip' };
+    far: 'Farther afield', unknown: 'Nobody knows', named: 'Named after', sound: 'A sound', roundtrip: 'Round trip', dutch: 'Dutch' };
   // → data.js: ORIGIN_ICONS
   const ORIGIN_KIND = { nouns: 'n', verbs: 'v', irregular: 'v', presente: 'v', adjectives: 'a', avverbi: 'd' };
   const ORIGIN_SECTIONS = { n: ['nouns'], v: ['verbs', 'irregular'], a: ['adjectives'], d: ['avverbi'] };
@@ -4050,46 +4050,43 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function originSealHTML(m, extra = '') {
     return `<span class="origin-seal${extra}" title="${ORIGIN_NAMES[m]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[m]}</svg></span>`;
   }
-  // A road's way in: the route's own seal, small (French, Spanish…), or its name where it has none (Italian)
+  const ROUTE_SEAL = { german: 'germanic', norse: 'germanic' };   // routes with no seal of their own wear their family's
+  // A relative's way in: the route's own seal, small (French, Italian, Dutch…), or its name where it has none (Portuguese)
   function originRouteHTML(route) {
-    const code = String(route).toLowerCase();
+    const code = ROUTE_SEAL[String(route).toLowerCase()] || String(route).toLowerCase();
     return ORIGIN_ICONS[code] ? `<span class="origin-chip-seal" title="via ${escapeHTML(route)}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[code]}</svg></span>`
       : `<span class="origin-route-txt">via ${escapeHTML(route)}</span>`;
   }
-  // The word it began as, under the language (Dec 2026, Nassim: icon, language, then the word — no meaning; il quadro → Latin
-  // quadrus): the line's sixth field, named in the word's note; none where the note names no word in that language
-  function originWordHTML(o) { return o.word ? `<span class="origin-word">${escapeHTML(o.word)}</span>` : ''; }
-  // The word's journey (Dec 2026, Nassim chose B3 of the canvas "Il Mazzo — the card's back, redesigned", KYD4LK6SF4o21FhKa54Pou):
-  // where the word began, as a large seal, then two roads — one to Italian (through its route's seal, if it took one), one to
-  // the English words from the same source, each marked with its own route. A word with no English relatives keeps one line:
-  // its seal(s) and the label. The Italian road names the dictionary word (the infinitive, the adjective's own form).
+  // The word's journey (Dec 11 2026, Nassim chose G1 of the canvas "Il Mazzo — the route's word on the fork",
+  // U4L1BL3AJcQguak3UKkmFd, after B3's fork and F's stop on both roads): one road, left to right — where the word began (a large
+  // seal, its language, the word), the language it came through when it took one (the same seal size, its name, its word),
+  // then ITALIAN over the word. Under a dashed rule, the English words from the same source, each with the seal of the way it
+  // came: the route's (French, Italian, Dutch…), or the source's own when it came straight from it. Every card has the road;
+  // the English line only when there are relatives. The Italian names the dictionary word (the infinitive, the adjective's own form).
+  const ORIGIN_ARROW = '<svg class="origin-arrow" viewBox="0 0 34 12" fill="none" aria-hidden="true" focusable="false"><path d="M2 6H31M26 2l5 4-5 4"></path></svg>';
+  function originStopHTML(mark, lbl, sub, word, route) {
+    return `<div class="origin-stop${route ? ' is-route' : ''}">${originSealHTML(mark)}<span class="origin-lbl">${escapeHTML(lbl)}</span>${
+      sub ? `<span class="origin-sub">${escapeHTML(sub)}</span>` : ''}${word ? `<span class="origin-word${route ? ' is-route' : ''}">${escapeHTML(word)}</span>` : ''}</div>`;
+  }
   function originHTML(card) {
     const o = originOf(card);
     if (!o || !o.marks.length) return '';
     const [src, route] = o.marks;
-    if (!o.en.length) {
-      // Two seals with the route's word too (Dec 2026, Nassim chose 2 of the canvas "Il Mazzo and Bộ Bài — a caption under
-      // each seal"): each word straight under its own seal, the label under both. Without a route word, as before.
-      if (route && o.routeWord) {
-        return `<div class="origin journey compact pair"><div class="origin-pair">${originSealHTML(src)}<span class="origin-via" aria-hidden="true">→</span>${originSealHTML(route)}${
-          originWordHTML(o)}<span class="origin-word is-route">${escapeHTML(o.routeWord)}</span></div><span class="origin-lbl">${escapeHTML(originLabel(o))}</span></div>`;
-      }
-      const seals = o.marks.map(m => originSealHTML(m)).join('<span class="origin-via" aria-hidden="true">→</span>');
-      return `<div class="origin journey compact">${seals}<span class="origin-lbl">${escapeHTML(originLabel(o))}</span>${originWordHTML(o)}</div>`;
-    }
-    const full = originLabel(o), cut = route ? full.indexOf(' · ') : -1;
-    const srcLbl = cut > 0 ? full.slice(0, cut) : full, routeLbl = cut > 0 ? full.slice(cut + 3) : '';
+    // the label's first part names the source; the rest names the route (via Provençal, via Hindi and English) or, alone, adds a word on it (perhaps Arabic)
+    const full = originLabel(o), cut = full.indexOf(' · ');
+    const srcLbl = cut > 0 ? full.slice(0, cut) : full, rest = cut > 0 ? full.slice(cut + 3) : '';
     const kind = ORIGIN_KIND[card.subject || subject];
     const word = kind === 'v' || kind === 'a' ? String(card.noun) : String(card.italian || card.noun);
-    const italian = `<div class="origin-road"><span class="origin-road-lbl">Italian</span><span class="origin-road-body"><i lang="it">${escapeHTML(word)}</i>${
-      route ? `<span class="origin-via" aria-hidden="true">→</span>${originSealHTML(route, ' is-route')}<span class="origin-road-via">${escapeHTML(routeLbl || `via ${ORIGIN_NAMES[route]}`)}</span>` : ''}</span></div>`;
-    const routes = [...new Set(o.en.map(([, r]) => r).filter(r => r && ORIGIN_ICONS[r.toLowerCase()]))];
-    const chips = o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em>${
-      r ? `<span class="origin-tag via">${originRouteHTML(r)}<span class="vh"> via ${escapeHTML(r)}</span></span>` : '<span class="origin-tag direct vh">direct</span>'}</span>`).join('');
-    const english = `<div class="origin-road origin-en"><span class="origin-road-lbl">English</span><span class="origin-road-body origin-chips">${chips}${
-      routes.length ? `<span class="origin-via-lbl" aria-hidden="true">via ${routes.map(escapeHTML).join(' · ')}</span>` : ''}</span></div>`;
-    const fork = '<svg class="origin-fork" viewBox="0 0 44 76" fill="none" aria-hidden="true" focusable="false"><path d="M0 38C18 38 18 14 40 14"></path><path d="M0 38C18 38 18 62 40 62"></path><path d="M35 10l5 4-5 4M35 58l5 4-5 4"></path></svg>';
-    return `<div class="origin journey"><div class="origin-src">${originSealHTML(src)}<span class="origin-lbl">${escapeHTML(srcLbl)}</span>${originWordHTML(o)}</div>${fork}<div class="origin-roads">${italian}${english}</div></div>`;
+    const road = originStopHTML(src, srcLbl, route ? '' : rest, o.word) + ORIGIN_ARROW
+      + (route ? originStopHTML(route, rest ? rest.replace('via ', '') : ORIGIN_NAMES[route], '', o.routeWord, true) + ORIGIN_ARROW : '')
+      + `<div class="origin-it"><span class="origin-lbl">Italian</span><i lang="it">${escapeHTML(word).replace(/^([^\s&]+(?:&#39;|'))/, '$1<wbr>')}</i></div>`;   // l'albicocca may break after l'
+    // a relative straight from the source wears the source's seal: from Latin, from Greek…
+    const from = ['unknown', 'sound', 'roundtrip', 'named'].includes(src) ? 'direct' : `from ${srcLbl.replace(/^(probably|perhaps) /i, '')}`;
+    const chips = o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em>${r
+      ? `<span class="origin-tag via">${originRouteHTML(r)}<span class="vh"> via ${escapeHTML(r)}</span></span>`
+      : `<span class="origin-tag direct"><span class="origin-chip-seal" title="${escapeHTML(from)}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[src]}</svg></span><span class="vh"> ${escapeHTML(from)}</span></span>`}</span>`).join('');
+    const english = o.en.length ? `<div class="origin-en"><span class="origin-en-lbl">English</span><span class="origin-chips">${chips}</span></div>` : '';
+    return `<div class="origin journey"><div class="origin-road">${road}</div>${english}</div>`;
   }
   // The note with its origin above it: used by every reveal (typed, I was right)
   function noteBlockHTML(card) {
@@ -4461,7 +4458,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (o.marks.length === 2 && ['unknown', 'sound', 'roundtrip'].includes(o.marks[0])) problems.push(`${kind}|${key}: ${o.marks[0]} stands alone`);
         if (o.en.length > 3 || o.en.some(([w, r]) => !w || (r && !/^[A-Z][a-zç]+$/.test(r)))) problems.push(`${kind}|${key}: English relatives malformed`);
         if (o.word && (o.word !== o.word.trim() || o.word.split(' + ').some(p => !p))) problems.push(`${kind}|${key}: the word ${o.word} is malformed`);
-        if (o.routeWord && (o.marks.length !== 2 || o.en.length || o.routeWord !== o.routeWord.trim())) problems.push(`${kind}|${key}: a route word needs two marks and no English relatives`);
+        if (o.routeWord && (o.marks.length !== 2 || o.routeWord !== o.routeWord.trim())) problems.push(`${kind}|${key}: a route word needs two marks`);
       }
     }
     if (problems.length) console.warn('[origins]', problems);
@@ -10249,7 +10246,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T01:54Z';
+  const BUILD = '2026-12-11T02:29Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
