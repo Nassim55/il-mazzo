@@ -4511,7 +4511,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'ripasso del giorno': ['the day’s review', 'Up to 30 words a day, from every section, each brought back just before you’d forget it.'],
     'il mazzo salvato': ['the saved deck', 'A deck you kept with Salva, waiting where you left it.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
-    torna: ['go back', 'Back to the card you’re on.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
     'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian. Every stage stays open.'],
     'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. Every stage stays open.'],
@@ -10250,7 +10249,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T01:46Z';
+  const BUILD = '2026-12-11T01:54Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -10369,7 +10368,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // One dot a card in place of the progress line: done ones olive (right) or red (missed), the map squares'
   // colours, gold for a new word's free look; the card you're on a ring. A long round shows the stretch that
   // fits around where you are. A done dot whose card was left this round is a button: it shows that card's back
-  // again, read-only, in the card's place, until Torna, Esc, the dot again, typing, or the next card.
+  // again, read-only, in the card's place, until the dot again, your card's ring, Esc, typing, or the next card.
   const DOT_OK = 'rgb(128, 130, 70)', DOT_MISS = 'rgb(169, 77, 59)';   // MAP_OLIVE and mapColor(0.5)
   function dotState(i) {
     if (i > index) return '';
@@ -10384,7 +10383,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // dots", 83vvM3zSj5ar9ppWEi5fZs, over arrows alone, counts on the arrows and shrinking ends): a thin rail under
   // the dots holds the whole round, a sliver a card in the dots' colours (the card you're on in ink); click or
   // drag along it to move there (no box for the stretch shown: he dropped it). A computer adds an arrow at each end
-  // (a page at a time). Browsing never moves you: the row goes back to your card with the next one, or Torna.
+  // (a page at a time). Browsing never moves you: the row goes back to your card with the next one, or when a look back closes.
   const dotsSlideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 600px)') : null;
   const dotsBar = document.getElementById('dots-bar'), dotsRail = document.getElementById('rd-rail');
   const dotsPrev = document.getElementById('rd-prev'), dotsNext = document.getElementById('rd-next');
@@ -10504,12 +10503,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     peek.classList.add('card-peek');
     peek.setAttribute('role', 'region');
     peek.setAttribute('aria-label', `Card ${i + 1}, as you answered it`);
-    peek.insertAdjacentHTML('afterbegin', `<button type="button" class="peek-back" data-gloss="torna" aria-label="Back to card ${index + 1}">← Torna</button>`);
     live.after(peek);   // after it, so the round's own card is still the first .card
     container.classList.add('peeking');
     peekAt = i;
     drawDots();
-    peek.querySelector('.peek-back').focus({ preventScroll: true });
   }
   function closePeek(refocus) {
     const peek = gameArea.querySelector('.card-peek');
@@ -10528,7 +10525,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const i = Number(dot.dataset.dot);
     if (i === peekAt || i === index) closePeek(true); else openPeek(i);
   });
-  gameArea.addEventListener('click', e => { if (e.target.closest && e.target.closest('.peek-back')) closePeek(true); });
   gameArea.addEventListener('input', e => { if (peekAt >= 0 && e.target.id === 'answer') closePeek(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && peekAt >= 0) { e.preventDefault(); closePeek(true); } });
   window.addEventListener('resize', () => { if (container.dataset.view === 'game' || container.dataset.view === 'complete') drawDots(); });

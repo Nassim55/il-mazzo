@@ -37,7 +37,7 @@ press('#round-dots [data-dot="1"]');
 const peek = () => d.querySelector('.card.card-peek');
 ok(peek() && ev('peekAt') === 1 && d.querySelector('.container').classList.contains('peeking'), "a red dot shows that card's back in the card's place");
 ok(d.querySelectorAll('#feedback').length === 1 && !peek().querySelector('[id]'), 'the copy carries no ids: the live card keeps its own');
-ok(peek().querySelector('.peek-back') && d.activeElement === peek().querySelector('.peek-back'), 'Torna is there and has the focus');
+ok(!peek().querySelector('.peek-back') && !/Torna/.test(peek().textContent), 'no Torna button: the dots, Esc and typing close it');
 ok(dots()[1].classList.contains('rd-peek') && dots()[1].getAttribute('aria-pressed') === 'true', 'its dot is ringed and pressed');
 const home = dots()[2];
 ok(home.tagName === 'BUTTON' && /the one you're on/.test(home.getAttribute('aria-label')), "meanwhile your card's ring is a button home");
@@ -51,11 +51,8 @@ ok(peek() && ev('peekAt') === 1, 'another dot swaps to that card');
 press('#round-dots [data-dot="1"]');
 ok(!peek(), 'the same dot again closes it');
 press('#round-dots [data-dot="0"]');
-press('.card-peek .peek-back');
-ok(!peek() && d.activeElement === d.getElementById('answer'), 'Torna closes it');
-press('#round-dots [data-dot="0"]');
 key(d, 'Escape');
-ok(!peek(), 'Esc closes it');
+ok(!peek() && d.activeElement === d.getElementById('answer'), 'Esc closes it and puts you back in the answer');
 press('#round-dots [data-dot="0"]');
 typeIn('l');
 ok(!peek() && d.getElementById('answer').value === 'l', 'typing an answer closes it and keeps the letter');
@@ -103,7 +100,7 @@ railEl.dispatchEvent(new w.MouseEvent('pointerup', { bubbles: true, clientX: 1 }
 ok(ev('dotsFrom') === 0, 'the rail takes you back to the start');
 press('#round-dots [data-dot="0"]');
 ok(peek() && ev('peekAt') === 0, 'a done dot opens from a browsed stretch');
-press('.card-peek .peek-back');
+key(d, 'Escape');
 ok(!peek() && ev('dotsFrom') === homeFrom, 'and closing it brings the row back to your card');
 
 // ---- A phone: every dot, in a row you swipe, with the rail under it ----
