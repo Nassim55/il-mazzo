@@ -4051,12 +4051,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<span class="origin-seal${extra}" title="${ORIGIN_NAMES[m]}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[m]}</svg></span>`;
   }
   const ROUTE_SEAL = { german: 'germanic', norse: 'germanic' };   // routes with no seal of their own wear their family's
-  // A relative's way in: the route's own seal, small (French, Italian, Dutch…), or its name where it has none (Portuguese)
-  function originRouteHTML(route) {
-    const code = ROUTE_SEAL[String(route).toLowerCase()] || String(route).toLowerCase();
-    return ORIGIN_ICONS[code] ? `<span class="origin-chip-seal" title="via ${escapeHTML(route)}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[code]}</svg></span>`
-      : `<span class="origin-route-txt">via ${escapeHTML(route)}</span>`;
+  // A relative's way in (Dec 11 2026, Nassim chose B3 of the canvas "Il Mazzo — naming the language on the English chips",
+  // 16oPg5ZxP4qHhFfBybED8t: the seal alone was too small to tell, and German shares the Germanic helmet): the seal, then a
+  // small VIA stacked over the language's name, the two lines no taller than the seal; "via" on every chip, the source's
+  // own included (Nassim: "just say via for all of them"). A route with no seal of its own (Portuguese) has the words alone.
+  function originWayHTML(code, name) {
+    const seal = ORIGIN_ICONS[code] ? `<span class="origin-chip-seal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[code]}</svg></span>` : '';
+    return `${seal}<span class="origin-way"><span class="origin-way-via"> via</span> <span class="origin-way-lang">${escapeHTML(name)}</span></span>`;
   }
+  function originRouteHTML(route) { return originWayHTML(ROUTE_SEAL[String(route).toLowerCase()] || String(route).toLowerCase(), route); }
   // The word's journey (Dec 11 2026, Nassim chose G1 of the canvas "Il Mazzo — the route's word on the fork",
   // U4L1BL3AJcQguak3UKkmFd, after B3's fork and F's stop on both roads): one road, left to right — where the word began (a large
   // seal, its language, the word), the language it came through when it took one (the same seal size, its name, its word),
@@ -4080,11 +4083,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const road = originStopHTML(src, srcLbl, route ? '' : rest, o.word) + ORIGIN_ARROW
       + (route ? originStopHTML(route, rest ? rest.replace('via ', '') : ORIGIN_NAMES[route], '', o.routeWord, true) + ORIGIN_ARROW : '')
       + `<div class="origin-it"><span class="origin-lbl">Italian</span><i lang="it">${escapeHTML(word).replace(/^([^\s&]+(?:&#39;|'))/, '$1<wbr>')}</i></div>`;   // l'albicocca may break after l'
-    // a relative straight from the source wears the source's seal: from Latin, from Greek…
-    const from = ['unknown', 'sound', 'roundtrip', 'named'].includes(src) ? 'direct' : `from ${srcLbl.replace(/^(probably|perhaps) /i, '')}`;
-    const chips = o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em>${r
-      ? `<span class="origin-tag via">${originRouteHTML(r)}<span class="vh"> via ${escapeHTML(r)}</span></span>`
-      : `<span class="origin-tag direct"><span class="origin-chip-seal" title="${escapeHTML(from)}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${ORIGIN_ICONS[src]}</svg></span><span class="vh"> ${escapeHTML(from)}</span></span>`}</span>`).join('');
+    // a relative straight from the source wears the source's seal and its name as the road gives it (via Latin, via Frankish,
+    // via Greek + Latin); one named after someone or somewhere names them (via Italy, via the Angles). A source that is no
+    // language (unknown, sound, roundtrip) routes every relative: validateOrigins checks.
+    const srcName = src === 'named' ? o.word || 'the name' : srcLbl.replace(/^(probably|perhaps) /i, '').split(',')[0];
+    const chips = o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em><span class="origin-tag ${r ? 'via' : 'direct'}">${
+      r ? originRouteHTML(r) : originWayHTML(src, srcName)}</span></span>`).join('');
     const english = o.en.length ? `<div class="origin-en"><span class="origin-en-lbl">English</span><span class="origin-chips">${chips}</span></div>` : '';
     return `<div class="origin journey"><div class="origin-road">${road}</div>${english}</div>`;
   }
@@ -4457,6 +4461,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (o.marks[1] === 'latin') problems.push(`${kind}|${key}: Latin is never a route`);
         if (o.marks.length === 2 && ['unknown', 'sound', 'roundtrip'].includes(o.marks[0])) problems.push(`${kind}|${key}: ${o.marks[0]} stands alone`);
         if (o.en.length > 3 || o.en.some(([w, r]) => !w || (r && !/^[A-Z][a-zç]+$/.test(r)))) problems.push(`${kind}|${key}: English relatives malformed`);
+        // a relative straight from the source says "via" the source: it needs a language's name (or, named after, the name)
+        if (o.en.some(([, r]) => !r) && (['unknown', 'sound', 'roundtrip'].includes(o.marks[0]) || (o.marks[0] === 'named' && !o.word) || (o.marks[0] === 'far' && !o.label)))
+          problems.push(`${kind}|${key}: a relative straight from ${o.marks[0]} needs its route`);
         if (o.word && (o.word !== o.word.trim() || o.word.split(' + ').some(p => !p))) problems.push(`${kind}|${key}: the word ${o.word} is malformed`);
         if (o.routeWord && (o.marks.length !== 2 || o.routeWord !== o.routeWord.trim())) problems.push(`${kind}|${key}: a route word needs two marks`);
       }
@@ -10236,7 +10243,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T15:20Z';
+  const BUILD = '2026-12-11T20:35Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

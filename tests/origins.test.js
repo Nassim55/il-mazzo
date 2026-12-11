@@ -99,12 +99,23 @@ const shortBand = backOf('bacio');
 ok(srcWord()?.textContent === 'basium' && shortBand.querySelector('.origin-it i')?.textContent && !shortBand.querySelector('.origin-en'), 'il bacio, no English relatives: the road alone, basium under the seal');
 const its = backOf('caffè');
 ok(its?.querySelector('.origin-it > .origin-lbl')?.textContent === 'Italian' && its.querySelector('.origin-it > i')?.textContent === 'il caffè', 'the road ends at ITALIAN over the word');
-const sealOf = chip => chip?.querySelector('.origin-chip-seal')?.getAttribute('title');
+// Dec 11 2026 (Nassim chose B3): beside each seal, a small VIA over the language's name — "via" on every chip
+const wayOf = chip => chip && [chip.querySelector('.origin-way-via')?.textContent.trim(), chip.querySelector('.origin-way-lang')?.textContent].join(' ');
 const chipOf = w => [...origin().querySelectorAll('.origin-en .origin-chip')].find(c => c.querySelector('em')?.textContent === w);
-ok(sealOf(chipOf('coffee')) === 'via Dutch' && chipOf('coffee').querySelector('.origin-chip-seal svg')?.innerHTML === ev('ORIGIN_ICONS.dutch'), 'coffee came through Dutch: the windmill');
-ok(backOf('finestra') && sealOf(chipOf('fenestration')) === 'from Latin' && chipOf('fenestration').querySelector('.origin-tag.direct svg')?.innerHTML === ev('ORIGIN_ICONS.latin'),
-  'a relative straight from the source wears the source\'s seal (fenestration, from Latin)');
-ok(backOf('vulcano') && sealOf(chipOf('volcano')) === 'via Italian' && chipOf('volcano').querySelector('.origin-chip-seal svg')?.innerHTML === ev('ORIGIN_ICONS.italian'), 'volcano came through Italian: the tricolour');
+const sealIs = (w, code) => chipOf(w)?.querySelector('.origin-chip-seal svg')?.innerHTML === ev(`ORIGIN_ICONS.${code}`);
+ok(wayOf(chipOf('coffee')) === 'via Dutch' && sealIs('coffee', 'dutch'), 'coffee came through Dutch: the windmill, and VIA DUTCH beside it');
+ok(chipOf('coffee')?.textContent === 'coffee via Dutch', 'read out as one phrase: coffee via Dutch');
+ok(backOf('finestra') && wayOf(chipOf('fenestration')) === 'via Latin' && sealIs('fenestration', 'latin') && chipOf('fenestration').querySelector('.origin-tag.direct'),
+  'a relative straight from the source wears the source\'s seal, and says via too (fenestration, via Latin)');
+ok(backOf('vulcano') && wayOf(chipOf('volcano')) === 'via Italian' && sealIs('volcano', 'italian'), 'volcano came through Italian: the tricolour');
+ok(wayOf(chipOf('vulcanise')) === 'via Vulcanus' && sealIs('vulcanise', 'named'), 'named after someone: the chip names them (vulcanise, via Vulcanus)');
+ok(backOf('video') && wayOf(chipOf('video')) === 'via Latin' && sealIs('video', 'latin'), 'a round trip routes its relatives: video, via Latin');
+ok(backOf('banana') && wayOf(chipOf('banana')) === 'via Portuguese' && !chipOf('banana').querySelector('.origin-chip-seal'), 'a route with no seal of its own: the words alone (via Portuguese)');
+ok(backOf('mese') && wayOf(chipOf('semester')) === 'via German' && sealIs('semester', 'germanic'), 'German wears the Germanic helmet, and now says so');
+ok([...origin().querySelectorAll('.origin-chip')].every(c => /^via \S/.test(wayOf(c))) && !origin().querySelector('.origin-en [title], .origin-en .vh, .origin-route-txt'),
+  'every chip says via and its language, in sight: no tooltip, nothing hidden');
+ok(ev(`[...ORIGINS.n.values(), ...ORIGINS.v.values(), ...ORIGINS.a.values(), ...ORIGINS.d.values()]
+  .every(o => o.en.every(([, r]) => r || !['unknown', 'sound', 'roundtrip'].includes(o.marks[0])))`), 'no relative comes straight from a source that is no language');
 const named = backOf('maratona');
 ok(named.querySelector('.origin-stop .origin-lbl')?.textContent === 'Named after' && srcWord()?.textContent === 'Marathon', 'la maratona: named after, Marathon under the seal');
 ev("showSetup(); applySubject('presente'); clearHand(); selectedNouns = new Set(['rischiare']); updateReadout();"); d.getElementById('start-btn').click(); d.getElementById('skip-btn').click();

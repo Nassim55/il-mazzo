@@ -8491,7 +8491,7 @@ n|rombo|greek||rhombus|rhombos
 n|rosso|latin||russet:French|russus
 n|bianco|germanic||blank:French,blanket:French,blanch:French|blank
 n|arancione|persian arabic||orange:French|nārang|nāranj
-n|locomotiva|roundtrip|Round trip · via English|locomotive,motive:French,local|locus + motivus
+n|locomotiva|roundtrip|Round trip · via English|locomotive:Latin,motive:French,local:Latin|locus + motivus
 n|ingresso|latin||progress:French,ingress,ingredient:French|ingressus
 n|prenotazione|latin||note:French,annotate|notare
 n|annuncio|latin||announcement:French,Annunciation:French,nuncio:Italian|nuntius
@@ -8620,7 +8620,7 @@ n|sfogliatella|latin||sfogliatella:Italian,foliage:French,folio|folium
 n|bancone|germanic||bench,bank:Italian,banquet:French|bank
 n|carriola|celtic|Gaulish|car:French,carry:French,career:French|karros
 n|capanno|latin||cabin:French|capanna
-n|compost|roundtrip|Round trip · via English|compote:French,composite,component|compositum
+n|compost|roundtrip|Round trip · via English|compote:French,composite:Latin,component:Latin|compositum
 n|menta|greek||mint,menthol:German|minthē
 n|lumaca|latin|||limax
 n|macelleria|latin|||macellum
@@ -8784,7 +8784,7 @@ n|uragano|americas spanish|Taíno · via Spanish|hurricane:Spanish|hurakán|hura
 n|giovedì|latin||jovial:French|Iovis dies
 n|decennio|latin||decennial,decimal,annual:French|decennium
 n|tipo|greek||type,typical,prototype:French|typos
-n|video|roundtrip|Round trip · via English|video,vision:French,evident:French|video
+n|video|roundtrip|Round trip · via English|video:Latin,vision:French,evident:French|video
 n|livello|latin||level:French,equilibrium,deliberate|libella
 n|termine|latin||term:French,terminal,determine:French|terminus
 n|via|latin||via,voyage:French,trivial|via
