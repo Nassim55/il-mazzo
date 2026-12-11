@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=2026-12-11T01:04Z">
+<link rel="stylesheet" href="app.css?v=2026-12-11T01:40Z">
 </head>
 <body>
   <div class="container" id="container" data-view="setup">
@@ -49,8 +49,11 @@
     <div id="controls" role="region" aria-label="This round"></div>
     <div class="round-veil" id="round-veil" aria-hidden="true"></div>
 
-    <div class="progress-bar">
-      <div class="progress-fill" id="progress" style="width: 0%"></div>
+    <div class="progress-bar" id="dots-bar">
+      <button type="button" class="rd-arrow rd-prev" id="rd-prev" aria-label="Earlier cards"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="round-dots" id="round-dots" role="group" aria-label="The cards of this round"></div>
+      <button type="button" class="rd-arrow rd-next" id="rd-next" aria-label="Later cards"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="rd-rail" id="rd-rail" aria-hidden="true"><div class="rd-rail-bar"></div><div class="rd-box"></div></div>
     </div>
 
     <div id="game-area"></div>
@@ -70,7 +73,7 @@
   </div>
 
 <div class="update-banner" id="update-banner" role="status" hidden><span>A newer Il Mazzo is ready</span><button type="button" id="update-reload">Reload</button><button type="button" class="update-close" id="update-close" aria-label="Not now">✕</button></div>
-<script src="data.js?v=2026-12-11T01:04Z"></script>
-<script src="app.js?v=2026-12-11T01:04Z"></script>
+<script src="data.js?v=2026-12-11T01:40Z"></script>
+<script src="app.js?v=2026-12-11T01:40Z"></script>
 </body>
 </html>

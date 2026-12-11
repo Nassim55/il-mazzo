@@ -49,7 +49,7 @@ Known words fade when they go unanswered: fresh for a week, faint by three weeks
 - your own word association, if you've added one;
 - a short note: a false friend, a gender trap, a stress tip.
 
-After a miss you retype the right answer before moving on. A word you've never met can be skipped once for free (*Salta · free*). At the end of a round you can replay the missed cards in a quick round. The deck you're playing saves itself (*L'ultimo mazzo*), and *Salva* keeps one deck to come back to. Both wait behind the bell (*Da fare*).
+After a miss you retype the right answer before moving on. A word you've never met can be skipped once for free (*Salta · free*). A row of dots under the header tracks the round: olive for right, red for missed, a ring for the card you're on. Tap a done dot to see that card's back again. A long round adds a thin bar showing the whole round; click or drag along it to move the dots there. At the end of a round you can replay the missed cards in a quick round. The deck you're playing saves itself (*L'ultimo mazzo*), and *Salva* keeps one deck to come back to. Both wait behind the bell (*Da fare*).
 
 **Ripasso del giorno.** Spaced repetition over nouns, Presente, Participi, adjectives, numbers, small words and the words you've marked in the stories; an answer anywhere counts. You get 30 a day: struggling words first, then the most overdue, then the most common. Any backlog is spread over the next few days, and *30 more* appears once today's are done. The bell shows how many are due.
 

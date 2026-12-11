@@ -104,18 +104,61 @@
   }
 
   .progress-bar {
-    height: 2px;
-    background: rgba(28, 22, 17, 0.08);
-    margin-bottom: 28px;
-    overflow: hidden;
+    margin-bottom: 18px;
     position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
   }
 
-  .progress-fill {
-    height: 100%;
-    background: var(--gold);
-    transition: width 0.4s ease;
-  }
+  /* The round's dots (Dec 2026): one a card, in place of the gold line. Each slot shares the width, so a few
+     cards spread across it and a long round packs as many as fit (drawDots picks the stretch). */
+  .round-dots { grid-column: 2; grid-row: 1; display: flex; align-items: center; height: 22px; }
+  .rd { flex: 1 1 0; min-width: 0; height: 22px; display: grid; place-items: center; padding: 0; margin: 0; border: 0; background: none; border-radius: 0; }
+  .rd::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: rgba(28, 22, 17, 0.12); transition: transform 0.15s ease, background-color 0.2s ease; }
+  .rd.rd-ok::before { background: rgb(128, 130, 70); }     /* the map's olive */
+  .rd.rd-miss::before { background: rgb(169, 77, 59); }   /* the map's red */
+  .rd.rd-free::before { background: var(--gold); }        /* a new word's free look */
+  .rd.rd-now::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .rd.rd-here::before, .rd.rd-peek::before { box-shadow: 0 0 0 2px var(--cream), 0 0 0 3.5px var(--ink); }
+  /* On a phone: every dot, bigger to tap, in a row that slides sideways (drawDots keeps the current one in view) */
+  .round-dots.slide { position: relative; height: 32px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+  .round-dots.slide::-webkit-scrollbar { display: none; }
+  .round-dots.slide .rd { flex: 1 0 30px; height: 32px; }
+  .round-dots.slide .rd::before { width: 14px; height: 14px; }
+  .round-dots.slide .rd.rd-here::before, .round-dots.slide .rd.rd-peek::before { box-shadow: 0 0 0 2.5px var(--cream), 0 0 0 4px var(--ink); }
+  .round-dots.slide .rd:first-child { margin-left: 4px; }
+  .round-dots.slide .rd:last-child { margin-right: 4px; }
+  button.rd { cursor: pointer; }
+  button.rd:hover::before { transform: scale(1.3); }
+  button.rd:focus-visible { outline: none; }
+  button.rd:focus-visible::before { box-shadow: 0 0 0 2px var(--cream), 0 0 0 3.5px var(--gold); }
+
+  /* A round past the edge (Dec 2026, C of the canvas): the whole round as a rail under the dots, the stretch shown
+     boxed (click or drag along it), and on a computer an arrow at each end. drawDots sets .over and .slide. */
+  .rd-arrow { display: none; grid-row: 1; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid rgba(28, 22, 17, 0.22); background: var(--paper); color: var(--ink); align-items: center; justify-content: center; cursor: pointer; }
+  .rd-prev { grid-column: 1; margin-right: 8px; }
+  .rd-next { grid-column: 3; margin-left: 8px; }
+  .rd-arrow:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .rd-arrow:disabled { color: rgba(28, 22, 17, 0.25); border-color: rgba(28, 22, 17, 0.08); cursor: default; }
+  .progress-bar.over:not(.slide) .rd-arrow { display: flex; }
+  .rd-rail { display: none; grid-column: 2; grid-row: 2; position: relative; height: 14px; cursor: pointer; touch-action: none; }
+  .progress-bar.over .rd-rail { display: block; }
+  .rd-rail-bar { position: absolute; left: 0; right: 0; top: 5px; height: 4px; }
+  .rd-box { position: absolute; top: 1px; bottom: 1px; min-width: 6px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 3px; pointer-events: none; }
+  .progress-bar.slide .rd-rail { height: 20px; }   /* a finger's height to tap or drag */
+  .progress-bar.slide .rd-rail-bar { top: 7px; height: 6px; }
+
+  /* A done card's back, again: in the card's place until Torna (at the foot, where a back's streak goes: its top corner holds the question) */
+  .container.peeking[data-view="game"] #game-area > .card:not(.card-peek):not(.card-ghost) { display: none; }
+  .card.card-peek { animation: peek-in 0.18s ease-out; }
+  .card-peek .peek-back { position: absolute; bottom: 12px; left: 16px; z-index: 2; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.18); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .card.card-peek .streak-flag, .card.card-peek .feedback .fb-line.fb-line-add, .card.card-peek .override-btn { display: none; }   /* that card's streak, long gone; adding or overruling is for the card you're on */
+  .card-peek button:not(.peek-back):not(.speak-btn), .card-peek a, .card-peek input { pointer-events: none; }   /* that card's streak, long gone */
+  .card-peek .peek-back:hover { color: var(--ink); border-color: var(--ink-soft); }
+  @keyframes peek-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .card.card-peek { animation: none; } .rd::before { transition: none; } }
 
   /* ===== Setup view ===== */
 

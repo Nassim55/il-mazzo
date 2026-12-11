@@ -494,6 +494,11 @@
   // quick one plays; its end brings that round's summary back, the cards now right ticked (`missedFixed`).
   let detour = null;
   let missedFixed = new Set();
+  // The round's dots (Dec 2026, Nassim: the progress line as circles, one a card — olive if right, red if missed,
+  // the map squares' colours — and a done one tapped shows that card's back again). By deck position:
+  // { key, miss, free (a new word's free look), back (the card as it was left, ids stripped) }.
+  let roundLog = [];
+  let peekAt = -1;   // the position whose back is showing over the round, or -1
   // Ripasso del giorno: a mixed review of everything due today, across sections
   let reviewMode = false;
   let reviewReturn = null;      // the section to go back to afterwards
@@ -4506,6 +4511,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'ripasso del giorno': ['the day’s review', 'Up to 30 words a day, from every section, each brought back just before you’d forget it.'],
     'il mazzo salvato': ['the saved deck', 'A deck you kept with Salva, waiting where you left it.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
+    torna: ['go back', 'Back to the card you’re on.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
     'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian. Every stage stays open.'],
     'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. Every stage stays open.'],
@@ -4949,7 +4955,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const scoreEl = document.getElementById('score');
   const currentEl = document.getElementById('current');
   const totalEl = document.getElementById('total');
-  const progressEl = document.getElementById('progress');
+  const dotsEl = document.getElementById('round-dots');
 
   // ===== Setup view =====
   // ===== Verbs: which persons to practise =====
@@ -10244,7 +10250,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T01:04Z';
+  const BUILD = '2026-12-11T01:40Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -10359,6 +10365,192 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // Moving on from an answered card, a copy of it — over the real card, which already holds the next
   // one — is swept off the table to the left. Not with "reduce motion" on, nor where there's no animate().
   let renderedIndex = -1;
+  // ===== The round's dots =====
+  // One dot a card in place of the progress line: done ones olive (right) or red (missed), the map squares'
+  // colours, gold for a new word's free look; the card you're on a ring. A long round shows the stretch that
+  // fits around where you are. A done dot whose card was left this round is a button: it shows that card's back
+  // again, read-only, in the card's place, until Torna, Esc, the dot again, typing, or the next card.
+  const DOT_OK = 'rgb(128, 130, 70)', DOT_MISS = 'rgb(169, 77, 59)';   // MAP_OLIVE and mapColor(0.5)
+  function dotState(i) {
+    if (i > index) return '';
+    const e = roundLog[i], c = deck[i], logged = e && c && e.key === c.key;
+    if (i === index && !(answered && logged)) return 'now';   // not answered yet (or only its infinitive)
+    if (logged) return e.free ? 'free' : e.miss ? 'miss' : 'ok';
+    return c && roundMissed.has(c.key) ? 'miss' : 'ok';   // a resumed round: only the missed are known
+  }
+  // On a phone (Dec 2026, Nassim: big enough to tap, and slide sideways): every card's dot, larger, in a row
+  // you swipe; it follows the card you're on. A computer shows the stretch that fits.
+  // When the round runs past the edge (Dec 2026, Nassim chose C of the canvas "Il Mazzo — the progress line as
+  // dots", 83vvM3zSj5ar9ppWEi5fZs, over arrows alone, counts on the arrows and shrinking ends): a thin rail under
+  // the dots holds the whole round, a sliver a card in the dots' colours (the card you're on in ink), with the
+  // stretch you can see boxed; click or drag along it to move there. A computer adds an arrow at each end
+  // (a page at a time). Browsing never moves you: the row goes back to your card with the next one, or Torna.
+  const dotsSlideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 600px)') : null;
+  const dotsBar = document.getElementById('dots-bar'), dotsRail = document.getElementById('rd-rail');
+  const dotsPrev = document.getElementById('rd-prev'), dotsNext = document.getElementById('rd-next');
+  const DOT_SLOT = 18, DOT_ARROWS = 80;   // a computer's dot slot; both arrows with their gaps
+  let dotsFrom = -1, dotsLast = [], dotsAt = '', dotsView = null, dotsSeen = -1, dotsFit = 0, dotsRailBg = '';
+  function dotsLayout(n, slide) {   // which dots to draw: [from, to), and whether the round runs past the edge
+    if (slide) return { from: 0, to: n };
+    const full = dotsBar ? dotsBar.clientWidth : 0;
+    if (n <= (full ? Math.floor((full + 6) / DOT_SLOT) : 40)) return { from: 0, to: n, over: false };
+    const fit = full ? Math.max(8, Math.floor((full - DOT_ARROWS + 6) / DOT_SLOT)) : 40;
+    const from = Math.max(0, Math.min(dotsView === null ? index - Math.floor(fit * 0.6) : dotsView, n - fit));
+    return { from, to: from + fit, over: true, fit };
+  }
+  function dotHTML(i, canPeek) {
+    const words = { ok: 'right', miss: 'missed', free: 'seen' };
+    const st = dotState(i), e = roundLog[i];
+    const cls = `rd${st ? ` rd-${st}` : ''}${i === index && answered ? ' rd-here' : ''}${i === peekAt ? ' rd-peek' : ''}`;
+    if (canPeek && i !== index && e && e.back && e.key === (deck[i] && deck[i].key)) {
+      return `<button type="button" class="${cls}" data-dot="${i}" aria-pressed="${i === peekAt}" aria-label="Card ${i + 1}, ${words[st]}: see its answer again"></button>`;
+    }
+    if (canPeek && i === index && peekAt >= 0) return `<button type="button" class="${cls}" data-dot="${i}" aria-label="Back to card ${i + 1}, the one you're on"></button>`;   // looking back: your card's ring takes you home
+    return `<span class="${cls}" aria-hidden="true"></span>`;
+  }
+  function drawDots() {
+    if (!dotsEl) return;
+    const n = deck.length, slide = !!(dotsSlideQuery && dotsSlideQuery.matches), canPeek = container.dataset.view === 'game';
+    if (index !== dotsSeen) { dotsView = null; dotsSeen = index; }   // a new card: back to following it
+    const L = dotsLayout(n, slide);
+    dotsEl.classList.toggle('slide', slide);
+    if (dotsBar) dotsBar.classList.toggle('slide', slide);
+    const next = [];
+    for (let i = L.from; i < L.to; i++) next.push(dotHTML(i, canPeek));
+    if (L.from !== dotsFrom || next.length !== dotsLast.length || dotsEl.children.length !== next.length) dotsEl.innerHTML = next.join('');
+    else next.forEach((h, k) => { if (h !== dotsLast[k]) dotsEl.children[k].outerHTML = h; });   // a long round: only the dots that changed
+    dotsFrom = L.from;
+    dotsLast = next;
+    dotsFit = L.fit || 0;
+    if (dotsPrev) { dotsPrev.disabled = !L.over || L.from <= 0; dotsNext.disabled = !L.over || L.to >= n; }
+    const at = `${index}/${n}/${slide}`;
+    if (slide && at !== dotsAt) dotsToCurrent(dotsAt.startsWith(`${index - 1}/${n}/`));   // a new card: bring its dot into view (gliding from the last)
+    dotsAt = at;
+    drawRail(n, slide ? dotsEl.scrollWidth > dotsEl.clientWidth + 1 : !!L.over);
+  }
+  const RAIL_COLOUR = { ok: DOT_OK, miss: DOT_MISS, free: 'var(--gold)', now: 'var(--ink)', '': 'rgba(28, 22, 17, 0.14)' };
+  function drawRail(n, over) {   // the whole round, a sliver a card, and the box for what the dots show
+    if (!dotsBar || !dotsRail) return;
+    dotsBar.classList.toggle('over', over);
+    if (!over || !n) return;
+    const stops = [];
+    for (let i = 0, a = 0; i <= n; i++) {
+      const c = i < n ? RAIL_COLOUR[dotState(i)] : null;
+      if (i > a && (i === n || c !== RAIL_COLOUR[dotState(a)])) { stops.push(`${RAIL_COLOUR[dotState(a)]} ${(a / n * 100).toFixed(3)}% ${(i / n * 100).toFixed(3)}%`); a = i; }
+    }
+    const seg = dotsRail.clientWidth / n;   // a hairline between slivers while they're wide enough to tell apart
+    const gaps = seg >= 3 ? `repeating-linear-gradient(to right, transparent 0 ${(seg - 1).toFixed(2)}px, var(--cream) ${(seg - 1).toFixed(2)}px ${seg.toFixed(2)}px), ` : '';
+    const bg = `${gaps}linear-gradient(to right, ${stops.join(', ')})`;
+    if (bg !== dotsRailBg) { dotsRail.firstElementChild.style.backgroundImage = bg; dotsRailBg = bg; }
+    railBox(n);
+  }
+  function railBox(n = deck.length) {
+    if (!dotsRail || !n) return;
+    let a, b;
+    if (dotsEl.classList.contains('slide')) {
+      const W = dotsEl.scrollWidth || 1;
+      a = dotsEl.scrollLeft / W; b = (dotsEl.scrollLeft + dotsEl.clientWidth) / W;
+    } else { a = dotsFrom / n; b = (dotsFrom + dotsLast.length) / n; }
+    const box = dotsRail.lastElementChild;
+    box.style.left = `${(a * 100).toFixed(3)}%`;
+    box.style.width = `${(Math.min(1, b) - a) * 100}%`;
+  }
+  function dotsGoTo(i, smooth) {   // the rail: the stretch around card i
+    const n = deck.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    if (dotsEl.classList.contains('slide')) {
+      const d = dotsEl.children[i];
+      if (!d) return;
+      const left = Math.max(0, d.offsetLeft + d.offsetWidth / 2 - dotsEl.clientWidth / 2);
+      if (typeof dotsEl.scrollTo === 'function') dotsEl.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' }); else dotsEl.scrollLeft = left;
+      return;
+    }
+    if (!dotsFit) return;
+    dotsView = Math.max(0, Math.min(n - dotsFit, i - Math.floor(dotsFit / 2)));
+    drawDots();
+  }
+  function dotsToCurrent(smooth) {   // a sliding row: the card you're on, a little right of the middle
+    if (!dotsEl.classList.contains('slide') || !dotsEl.clientWidth) return;
+    const cur = dotsEl.children[Math.min(index, deck.length - 1)];
+    if (!cur) return;
+    const left = Math.max(0, cur.offsetLeft + cur.offsetWidth / 2 - dotsEl.clientWidth * 0.6);
+    const still = !smooth || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (typeof dotsEl.scrollTo === 'function') dotsEl.scrollTo({ left, behavior: still ? 'auto' : 'smooth' }); else dotsEl.scrollLeft = left;
+  }
+  if (dotsBar) {
+    const page = dir => { if (dotsFit) { dotsView = Math.max(0, Math.min(deck.length - dotsFit, dotsFrom + dir * Math.max(1, dotsFit - 4))); drawDots(); } };
+    dotsPrev.addEventListener('click', () => page(-1));
+    dotsNext.addEventListener('click', () => page(1));
+    // A mouse or a finger on the arrows or the rail leaves the focus in the answer (and a phone's keyboard up)
+    dotsBar.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.rd-arrow, .rd-rail') && document.activeElement && document.activeElement.id === 'answer') e.preventDefault(); });
+    let railDrag = false;
+    const railAt = (e, smooth) => { const r = dotsRail.getBoundingClientRect(); if (r.width) dotsGoTo(Math.floor((e.clientX - r.left) / r.width * deck.length), smooth); };
+    dotsRail.addEventListener('pointerdown', e => { railDrag = true; if (dotsRail.setPointerCapture && e.pointerId !== undefined) dotsRail.setPointerCapture(e.pointerId); railAt(e, true); });
+    dotsRail.addEventListener('pointermove', e => { if (railDrag) railAt(e, false); });
+    const railEnd = () => { railDrag = false; };
+    dotsRail.addEventListener('pointerup', railEnd);
+    dotsRail.addEventListener('pointercancel', railEnd);
+    let boxQueued = false;
+    dotsEl.addEventListener('scroll', () => {   // the phone's row, swiped: the box follows
+      if (boxQueued) return;
+      boxQueued = true;
+      (window.requestAnimationFrame || (f => setTimeout(f, 16)))(() => { boxQueued = false; railBox(); });
+    }, { passive: true });
+  }
+  function keepBack(i, cardEl) {   // the card as it was left: its back, for its dot
+    const e = roundLog[i];
+    if (!e || !deck[i] || e.key !== deck[i].key) return;
+    const back = cardEl.cloneNode(true);
+    back.removeAttribute('id');
+    back.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    back.querySelectorAll('.fold').forEach(el => el.classList.add('open'));   // the note shown whole
+    back.removeAttribute('style');
+    e.back = back;
+  }
+  function openPeek(i) {
+    const e = roundLog[i], live = gameArea.querySelector('.card:not(.card-ghost):not(.card-peek)');
+    if (!e || !e.back || !live || container.dataset.view !== 'game') return;
+    closePeek(false);
+    const peek = e.back.cloneNode(true);
+    peek.querySelectorAll('button, a, input, [tabindex]').forEach(el => {   // read-only, but still scrolls (inert wouldn't)
+      if (el.classList.contains('speak-btn')) return;   // hearing it again still works
+      el.tabIndex = -1;
+      el.setAttribute('aria-hidden', 'true');
+    });
+    const say = peek.querySelector('.speak-btn'), card = deck[i];
+    if (say && card) say.addEventListener('click', () => speakCard(card));
+    peek.classList.add('card-peek');
+    peek.setAttribute('role', 'region');
+    peek.setAttribute('aria-label', `Card ${i + 1}, as you answered it`);
+    peek.insertAdjacentHTML('afterbegin', `<button type="button" class="peek-back" data-gloss="torna" aria-label="Back to card ${index + 1}">← Torna</button>`);
+    live.after(peek);   // after it, so the round's own card is still the first .card
+    container.classList.add('peeking');
+    peekAt = i;
+    drawDots();
+    peek.querySelector('.peek-back').focus({ preventScroll: true });
+  }
+  function closePeek(refocus) {
+    const peek = gameArea.querySelector('.card-peek');
+    container.classList.remove('peeking');
+    if (!peek && peekAt < 0) return;
+    if (peek) peek.remove();
+    peekAt = -1;
+    dotsView = null;   // browsed along the row: back to your card
+    drawDots();
+    dotsToCurrent(true);   // swiped far back: the row comes home with you
+    if (refocus) { const ans = document.getElementById('answer'); if (ans) ans.focus({ preventScroll: true }); }
+  }
+  if (dotsEl) dotsEl.addEventListener('click', e => {
+    const dot = e.target.closest && e.target.closest('[data-dot]');
+    if (!dot) return;
+    const i = Number(dot.dataset.dot);
+    if (i === peekAt || i === index) closePeek(true); else openPeek(i);
+  });
+  gameArea.addEventListener('click', e => { if (e.target.closest && e.target.closest('.peek-back')) closePeek(true); });
+  gameArea.addEventListener('input', e => { if (peekAt >= 0 && e.target.id === 'answer') closePeek(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && peekAt >= 0) { e.preventDefault(); closePeek(true); } });
+  window.addEventListener('resize', () => { if (container.dataset.view === 'game' || container.dataset.view === 'complete') drawDots(); });
+
   function dealAway(cardEl, dir = -1) {
     if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ghost = cardEl.cloneNode(true);
@@ -10617,7 +10809,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       return;
     }
     totalEl.textContent = deck.length;
-    progressEl.style.width = `${Math.min(index / deck.length, 1) * 100}%`;
+    drawDots();
     refreshDeckSliders();
     if (index >= deck.length) showComplete();
     else if (deck[index].key !== currentKey) render();   // the card on screen left the deck
@@ -10972,6 +11164,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       deck = [...sessionMaxDeck];
     }
     roundMissed = new Map();
+    roundLog = [];
+    closePeek(false);
     index = 0;
     score = 0;
     streak = 0;
@@ -10997,7 +11191,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   function render() {
-    const leaving = gameArea.querySelector('.card:not(.card-ghost)'), fbNow = leaving && leaving.querySelector('#feedback');
+    closePeek();
+    const leaving = gameArea.querySelector('.card:not(.card-ghost):not(.card-peek)'), fbNow = leaving && leaving.querySelector('#feedback');
+    if (leaving && fbNow && !fbNow.classList.contains('hidden') && renderedIndex === index - 1) keepBack(renderedIndex, leaving);
     if (leaving && fbNow && !fbNow.classList.contains('hidden') && renderedIndex === index - 1 && index < deck.length && container.dataset.view === 'game') dealAway(leaving);
     renderedIndex = index;
     if (index < deck.length) setCardDir(deck[index]); else unflip();   // this card's way round (both ways: some come Italian → English)
@@ -11122,7 +11318,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     answered = false;
 
     currentEl.textContent = index + 1;
-    progressEl.style.width = `${(index / deck.length) * 100}%`;
+    drawDots();
 
     document.getElementById('streak-display').textContent = streak >= 3 ? `🔥 streak ${streak}` : '';
 
@@ -11465,6 +11661,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       recordAnswer(card.noun, result.correct, card);
       if (result.correct) roundMissed.delete(card.key); else roundMissed.set(card.key, card);
     }
+    roundLog[index] = { key: card.key, miss: !result.correct && !freeLook, free: freeLook, back: null };
+    drawDots();
 
     // Teaching notes now show on every answer, right or wrong, so the history
     // behind a word isn't missed when it keeps being answered correctly
@@ -11768,6 +11966,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // streak and score as if the answer had been accepted
   function acceptOverride(card, prevStreak) {
     roundMissed.delete(card.key);
+    if (roundLog[index] && roundLog[index].key === card.key) { roundLog[index].miss = false; drawDots(); }
     if (isFormCard(card)) formRight(card);
     else {
       if (srsUndoLast(subject, direction, card.noun)) srsAnswer(subject, direction, card.noun, true);
@@ -11811,7 +12010,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The finished round is set aside whole (its deck, score and session layers) and put back by showComplete.
   function quickRound(cards) {
     if (!cards || !cards.length) return;
-    const back = { deck: deck.slice(), score, streak, bestStreak, missed: roundMissed, fixed: missedFixed,
+    const back = { deck: deck.slice(), score, streak, bestStreak, missed: roundMissed, fixed: missedFixed, log: roundLog,
       maxDeck: sessionMaxDeck, focused: sessionFocused, isReview: sessionIsReview, live: savedLive };
     savedLive = false;   // the saved deck stays as it was
     if (!sessionMaxDeck || !sessionMaxDeck.length) sessionMaxDeck = cards.slice();   // so startGame replays these, not the setup
@@ -11823,7 +12022,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const d = detour;
     detour = null;
     deck.forEach(c => { if (!d.missed.has(c.key) || roundMissed.has(c.key)) return; d.fixed.add(c.key); });   // right this time
-    ({ deck, score, streak, bestStreak, missed: roundMissed, fixed: missedFixed, maxDeck: sessionMaxDeck, focused: sessionFocused, isReview: sessionIsReview, live: savedLive } = d);
+    ({ deck, score, streak, bestStreak, missed: roundMissed, fixed: missedFixed, log: roundLog, maxDeck: sessionMaxDeck, focused: sessionFocused, isReview: sessionIsReview, live: savedLive } = d);
     index = deck.length;
     scoreEl.textContent = String(score);
     totalEl.textContent = deck.length;
@@ -11889,7 +12088,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function showComplete() {
     unflip();
     if (detour) endDetour();   // a quick round's end: back to the round it left
-    progressEl.style.width = '100%';
+    drawDots();
     const pct = Math.round((score / deck.length) * 100);
     let msg;
     if (direction === 'listen') {
@@ -12171,6 +12370,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       sessionIsReview = false;   // your own pick, no longer just the missed cards
       unflip();
       deck = inPlayOrder(shuffleDeck(pickedCards));
+      roundLog = [];
+      closePeek();
       index = 0;
       score = 0;
       streak = 0;
