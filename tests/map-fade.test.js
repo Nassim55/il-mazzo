@@ -58,6 +58,22 @@ ok(fadingN('tempo') === 30 && !row('tempo').querySelector('.map-notes') && !!row
 { const rip = row('tempo').querySelector('[data-map-ripassa]'), card = rip.querySelector('.map-card');
   ok(card && card.dataset.n === '30' && card.querySelector('svg') && card.getAttribute('aria-hidden') === 'true' && rip.textContent === 'Ripassa · 30',
      'Ripassa is a gold-edged card: ↻ over its 30, the words Ripassa · 30 for screen readers'); }
+// Pointing at ↻ rings the squares it would practise (Dec 2026, Nassim chose A of the canvas "Il Mazzo — Ripassa lights its
+// fading words"). jsdom has no pointer, so each rule's selector is tried with a class on Tempo's card standing in for it.
+{ const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8'), ring = /^\{ outline: 1\.5px solid var\(--gold\); outline-offset: 1px; \}$/;
+  const hov = css.match(/@media \(hover: hover\) \{ (\.map-line:has\(\.map-ripassa:hover\) \.map-cell\.fading) (\{[^}]*\}) \}/);
+  const foc = css.match(/^\s*(\.map-line:has\(\.map-ripassa:focus-visible\) \.map-cell\.fading) (\{[^}]*\})/m);
+  ok(hov && foc && ring.test(hov[2]) && ring.test(foc[2]),
+     'pointing at ↻ (only where there is a pointer) or tabbing onto it rings the fading squares in the card\'s gold, their fade left as it is');
+  const rip = row('tempo').querySelector('[data-map-ripassa]');
+  for (const [m, state] of [[hov, ':hover'], [foc, ':focus-visible']]) {
+    if (!m) continue;
+    rip.classList.add('pointed');
+    const got = [...d.querySelectorAll(m[1].replace(state, '.pointed'))];
+    rip.classList.remove('pointed');
+    ok(got.length === 30 && got.every(c => row('tempo').contains(c) && c.classList.contains('fading')),
+       `${state}: exactly Tempo's 30 fading squares light up — not its fresh ones, not another row's (${got.length})`);
+  } }
 ok(fadingN('persone') === 4 && !row('persone').querySelector('[data-map-ripassa]') && !!row('persone').querySelector('[data-map-toggle]'),
    'Persone: 4 fading — under five, so its ＋ Add stays');
 ok(cssVar(row('tempo').querySelector('.map-score'), '--c') !== ev(`mapPctColor({ pct: 100 })`), 'the 100% underline fades with them');
