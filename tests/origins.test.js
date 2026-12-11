@@ -49,6 +49,14 @@ ok(get('n', 'quadro')?.word === 'quadrus', 'il quadro began as Latin quadrus');
 ok(get('n', 'cestino')?.marks[0] === 'greek' && get('n', 'cestino')?.word === 'kistē', 'il cestino: the word under the first mark, Greek kistē (not Latin cista)');
 ok(!get('n', 'giardino')?.word, 'il giardino: no Frankish word on record, so none shown');
 
+// the verbs, adjectives and small words too (Dec 11 2026, Nassim: condividere had none): every word a line, every word a note
+const rest = JSON.parse(ev(`JSON.stringify(['v', 'a', 'd'].flatMap(kind => ORIGIN_SECTIONS[kind].flatMap(s => SUBJECTS[s].items.map(n =>
+  ({ k: kind + '|' + n.noun, note: n.note || '', o: ORIGINS[kind].get(String(n.noun)) || null })))))`));
+const restNoLine = rest.filter(n => !n.o || !n.o.marks.length).map(n => n.k);
+ok(rest.length > 750 && restNoLine.length === 0, `every verb, adjective and small word has an origin line${restNoLine.length ? ': missing ' + restNoLine.slice(0, 10).join(', ') : ''}`);
+ok(rest.every(n => n.note), 'and a note');
+ok(get('v', 'condividere')?.word === 'dividere', 'condividere: con + dividere');
+
 // the verbs, adjectives and small words too (Dec 2026): the word each began as
 const others = JSON.parse(ev(`JSON.stringify(['v', 'a', 'd'].flatMap(kind => [...ORIGINS[kind]].filter(([, o]) => o.word).map(([key, o]) => {
   const item = ORIGIN_SECTIONS[kind].map(s => SUBJECTS[s].items.find(n => String(n.noun) === key)).find(Boolean);
