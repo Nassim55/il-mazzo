@@ -28,7 +28,11 @@ ok(fin && fin.marks.join() === 'latin' && fin.en.some(([w, r]) => w === 'fenestr
 const ar = get('n', 'arancia');
 ok(ar && ar.marks.join() === 'persian,arabic', "l'arancia: Persian → Arabic");
 const ci = get('n', 'cioccolato');
-ok(ci && ci.marks.join() === 'americas,spanish' && ci.en.length === 0, 'il cioccolato: the Americas → Spanish, and no English line (not from Latin)');
+// Dec 11 2026 (Nassim): the card's own English goes on the chips, first, whenever it descends from the same word
+ok(ci && ci.marks.join() === 'americas,spanish' && ci.en[0]?.[0] === 'chocolate', 'il cioccolato: the Americas → Spanish, and chocolate first among the relatives');
+ok(get('v', 'studiare')?.en[0]?.[0] === 'study' && get('v', 'preparare')?.en[0]?.[0] === 'prepare', 'the translation leads the chips (study, prepare)');
+ok(get('v', 'rubare')?.en.some(([w]) => w === 'rob') && get('v', 'salutare')?.en.some(([w]) => w === 'salute') && get('v', 'temere')?.en.some(([w]) => w === 'intimidate'), 'true relatives filled in (rob, salute, intimidate)');
+ok(!get('v', 'temere')?.en.some(([w]) => w === 'tremor'), 'but no look-alikes (tremor is tremere\'s)');
 ok(get('n', 'bar')?.marks.join() === 'english', 'il bar: English');
 ok(get('n', 'pizza')?.marks.join() === 'unknown', 'la pizza: nobody knows');
 ok(get('n', 'cravatta')?.marks[0] === 'named', 'la cravatta: named after');
@@ -96,9 +100,9 @@ ok(origin()?.querySelectorAll('.origin-seal').length === 2 && origin().querySele
 ok(/via Arabic/i.test(origin().textContent), 'the journey names the route (on the Italian road, now that arancia has English relatives)');
 
 // two marks and the route's word too (Dec 2026, design 2): each word under its own seal, the label under both
-ok(get('n', 'sentiero')?.routeWord === 'sentier' && get('a', 'giallo')?.routeWord === 'jalne', 'the line\'s seventh field is the word the route\'s language had');
+ok(get('n', 'sentiero')?.routeWord === 'sentier' && get('a', 'orgoglioso')?.routeWord === 'orgueil', 'the line\'s seventh field is the word the route\'s language had');
 const withRoute = all.filter(o => o.routeWord);
-ok(withRoute.length >= 22 && withRoute.every(o => o.marks.length === 2 && !o.en.length), 'every route word sits on a line of two marks with no English relatives');
+ok(withRoute.length >= 12 && withRoute.every(o => o.marks.length === 2 && !o.en.length), 'every route word sits on a line of two marks with no English relatives');
 const pair = backOf('sentiero');
 const pairWords = [...(pair?.querySelectorAll('.origin-pair > .origin-word') || [])];
 ok(pair?.classList.contains('pair') && pair.querySelectorAll('.origin-pair > .origin-seal').length === 2 && pair.querySelector('.origin-pair > .origin-via')?.textContent === '→',
