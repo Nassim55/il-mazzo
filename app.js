@@ -10120,7 +10120,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="verb-meta" id="verb-meta" style="display: none"></div>
       <div class="prompt" id="prompt"></div>
       <div class="natural-en" id="natural-en" hidden></div>
-      <div class="pronoun-hint" id="pronoun-hint" data-gloss="articolo">+ articolo</div>
+      <div class="pronoun-hint" id="pronoun-hint">+ articolo</div>
       <button type="button" class="card-speak" id="card-speak" aria-label="Hear the Italian" title="Hear the Italian" hidden>🔊</button>
       <span class="card-stamp" aria-hidden="true"></span>
       <div class="feedback hidden" id="feedback"></div>
@@ -10236,7 +10236,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T14:20Z';
+  const BUILD = '2026-12-11T14:28Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
