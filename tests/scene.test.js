@@ -25,6 +25,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(drawn.length === 0, `every thing is drawn, as a group of its own${drawn.length ? ` — not: ${drawn.join(', ')}` : ''}`);
   ok(things.every(t => t.at[0] >= 0 && t.at[0] <= 1600 && t.at[1] >= 0 && t.at[1] <= 1000 && t.tag[0] - t.tag[2] / 2 >= 0 && t.tag[0] + t.tag[2] / 2 <= 1600 && t.tag[1] >= 8 && t.tag[1] <= 992),
      'every pin and every tag inside the picture');
+  const bottle = ev("SCENES[0].art.find(a => a.startsWith('<g data-thing=\"bottiglia\">'))");
+  ok(/url\(#sc-gGlass\)/.test(bottle) && !/gWine|#f2ead8|#7a1f1a/.test(bottle) && !ev("/sc-gWine/.test(SCENES[0].defs)"),
+     'la bottiglia is a plain bottle, empty clear glass with no label (Dec 12: dark green and labelled, it read as il vino)');
   ok(ev("SCENES[0].art.every(a => !/<script|\\son\\w+=|javascript:/i.test(a)) && !/<script|\\son\\w+=/i.test(SCENES[0].defs)"), 'the drawing is pictures only: no script, no on… handler');
 
   // ---- The 28 nouns the kitchen needed ----

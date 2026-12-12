@@ -33,7 +33,6 @@ const defs = `
 <linearGradient id="gFridge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3d8c0"/><stop offset="0.25" stop-color="#f6efe0"/><stop offset="0.6" stop-color="#f1e8d5"/><stop offset="1" stop-color="#d9ccb0"/></linearGradient>
 <linearGradient id="gOvenWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e221b"/><stop offset="0.6" stop-color="#6b3a22"/><stop offset="1" stop-color="#c2652f"/></linearGradient>
 <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe9e6" stop-opacity="0.75"/><stop offset="0.3" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#c7d6d3" stop-opacity="0.65"/></linearGradient>
-<linearGradient id="gWine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f3324"/><stop offset="0.35" stop-color="#3f6347"/><stop offset="0.5" stop-color="#5d8466"/><stop offset="1" stop-color="#1d2f22"/></linearGradient>
 <linearGradient id="gOil" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a7a2a"/><stop offset="0.4" stop-color="#c9c25a"/><stop offset="1" stop-color="#6f6b25"/></linearGradient>
 <linearGradient id="gSink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf9f4"/><stop offset="1" stop-color="#e2ddd1"/></linearGradient>
 <linearGradient id="gHood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2cfab"/><stop offset="0.4" stop-color="#f1e3c7"/><stop offset="1" stop-color="#dcc7a0"/></linearGradient>
@@ -878,14 +877,16 @@ const shadow = (cx, cy, rx) => W(`M${cx - rx},${cy}C${cx - rx},${cy - 5} ${cx + 
   add('fiore', 'il fiore', 'the flower', 668, 570, s, { alts: ['il girasole', 'il papavero', 'la margherita'], pl: ['i fiori', 'i girasoli', 'i papaveri', 'le margherite'] });
 }
 {
-  // a bottle of red wine, and its cork
-  let s = shadow(748, 772, 18) + P('M736,770L760,770L760,694C760,684 754,680 752,672L752,642L744,642L744,672C742,680 736,684 736,694Z', 'url(#gWine)', { sw: 1.4 });
-  s += R(743, 636, 10, 8, '#7a1f1a', { sw: 1 }) + R(737, 712, 22, 30, '#f2ead8', { sw: 1 }) + R(737, 718, 22, 5, '#8f2f22', { s: 'none' }) + C(748, 732, 3.5, 'none', { s: '#b08540', sw: 0.9 });
-  s += W('M740,698L744,698L744,766L740,766Z', '#ffffff', 0.35);
+  // an empty bottle of clear glass, no label, its cork beside it: a plain bottle (Dec 12: dark green with a label, it read
+  // as the wine, and Nassim named it il vino)
+  let s = shadow(748, 772, 18) + P('M736,770L760,770L760,694C760,684 754,680 752,672L752,642L744,642L744,672C742,680 736,684 736,694Z', 'url(#gGlass)', { s: '#6f8a8a', sw: 1.4 });
+  s += R(742.5, 637, 11, 6, '#e6efed', { s: '#6f8a8a', sw: 1, rx: 1.5 }) + E(748, 767, 10.5, 2.2, 'none', { s: '#8fb3c0', sw: 0.8 });
+  s += P('M737,694C741,686 755,686 759,694', 'none', { s: '#9bb5b5', sw: 0.8 });
+  s += W('M739.5,698L742.5,698L742.5,764L739.5,764Z', '#ffffff', 0.75) + W('M745.5,646L747,646L747,672L745.5,672Z', '#ffffff', 0.6) + W('M755,700L756.5,700L756.5,760L755,760Z', '#ffffff', 0.35);
   add('bottiglia', 'la bottiglia', 'the bottle', 748, 630, s);
 }
 {
-  let s = R(770, 762, 16, 9, '#c9a46a', { sw: 1.1, rx: 2 }) + E(786, 766.5, 2, 4.5, '#9b2e26', { sw: 0.8 });
+  let s = R(770, 762, 16, 9, '#c9a46a', { sw: 1.1, rx: 2 }) + E(786, 766.5, 2, 4.5, '#b08a56', { sw: 0.8 });   // plain cork, no wine on it
   add('tappo', 'il tappo', 'the cork', 778, 756, s + HIT(766, 756, 26, 20));
 }
 {
