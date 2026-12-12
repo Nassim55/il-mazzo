@@ -6714,6 +6714,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const s = italianoStats();
     const fresh = !s.understood && !s.patterns.some(x => x.state !== 'new');
     const spark = s.trend.slice(4).map(x => x.u);
+    // The two totals carry their own line too (Dec 2026, Nassim: like This week's): each total over the twelve weeks
+    // of the panel's chart, in that chart's colours. Its width gives way to the number (no room, no line).
+    const total = (n, key, color) => `<span class="it-fig"><span class="it-num">${itFmt(n)}</span> words</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true"><path d="${itSpark(s.trend.map(x => x[key]), 64, 24)}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
     // Tiles (Dec 2026, B of the canvas "Il Mazzo — polishing the heading"): a caption over one number each, the
     // figure's own small picture beside it; the grammar dots run solid, learning, not yet.
     // Each tile is a door to its own part of the full view (Dec 2026, A of the canvas "Il Mazzo — where Details goes").
@@ -6722,8 +6725,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
     el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="il mio italiano">Il mio italiano</span></div>` + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
-      : tile('it-words', 'understood', 'Understood', `<span class="it-num">${itFmt(s.understood)}</span> words`)
-        + tile('it-words', 'say', 'You can say', `<span class="it-num">${itFmt(s.say)}</span> words`)
+      : tile(`it-words${s.understood >= 1000 ? ' it-long' : ''}`, 'understood', 'Understood', total(s.understood, 'u', 'var(--olive)'))
+        + tile(`it-words${s.say >= 1000 ? ' it-long' : ''}`, 'say', 'You can say', total(s.say, 's', 'var(--terracotta)'))
         + tile('it-cover', 'cover', 'Everyday Italian', `<span class="it-num">${itPct(s.cover)}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>`,
           `Every word in Il Mazzo would take you to ${itPct(s.ceiling)}`)
         + tile('it-week', 'week', 'This week', `<span class="it-num it-up">${s.week >= 0 ? '+' : ''}${s.week}</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="${itSpark(spark, 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`)
@@ -6735,8 +6738,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // tiles' captions, it opens on the tile you tapped, and each view tells that one figure in full.
   const IT_VIEWS = [['understood', 'Understood'], ['say', 'You can say'], ['cover', 'Everyday Italian'], ['week', 'This week'], ['gram', 'Grammar patterns']];
   let italianoFrom = null;   // the tile that opened the full view: focus goes back to it
-  // A row: its name, a bar (frac of it filled, in color), the count
-  const itRow = (label, frac, count, { cls = '', color = '', title = '' } = {}) => `<div class="it-row${cls ? ` ${cls}` : ''}"${title ? ` title="${title}"` : ''}><span class="it-row-name">${label}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(Math.max(0, Math.min(1, frac)) * 100).toFixed(1)}%${color ? `; background: ${color}` : ''}"></span></span><span class="it-count">${count}</span></div>`;
+  // A row: its name, a bar (frac of it filled, in color), the count; track < 1 draws the bar that much of the column's width
+  const itRow = (label, frac, count, { cls = '', color = '', title = '', track = 1 } = {}) => `<div class="it-row${cls ? ` ${cls}` : ''}"${title ? ` title="${title}"` : ''}><span class="it-row-name">${label}</span><span class="it-bar" aria-hidden="true"${track < 1 ? ` style="width: ${(Math.max(0, track) * 100).toFixed(1)}%"` : ''}><span style="width: ${(Math.max(0, Math.min(1, frac)) * 100).toFixed(1)}%${color ? `; background: ${color}` : ''}"></span></span><span class="it-count">${count}</span></div>`;
+  // By kind, to one scale (Dec 2026, Nassim: a share each made 434 nouns look smaller than 155 verbs): each bar is
+  // as long as its kind is big in Il Mazzo, filled by the words known, so lengths compare across the rows.
+  const itKindRows = (kinds, key) => {
+    const most = Math.max(1, ...kinds.map(k => k.total));
+    return kinds.map(k => itRow(k.k, k[key] / k.total, `${itFmt(k[key])} of ${itFmt(k.total)}`, { color: k.color, track: k.total / most })).join('');
+  };
   const itSigned = n => `${n >= 0 ? '+' : ''}${itFmt(n)}`;
   const itShare = x => `${(x * 100).toFixed(x >= 0.01 ? 1 : 2)}%`;
   const IT_VIEW_HTML = {
@@ -6744,7 +6753,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="it-big"><span class="it-num">${itFmt(s.understood)}</span><span>words you understand, of ${itFmt(s.total)} in Il Mazzo</span></div>
       <p class="it-line">Known in any direction — English → Italian, Italian → English or by ear. A word counts once, however many sections teach it.</p>
       <h3>By kind</h3>
-      <div class="it-rows">${s.kinds.map(k => itRow(k.k, k.n / k.total, `${itFmt(k.n)} of ${itFmt(k.total)}`, { color: k.color })).join('')}</div>
+      <div class="it-rows">${itKindRows(s.kinds, 'n')}</div>
       <p class="it-line"><span class="it-strong">${itFmt(s.used)}</span> used in a sentence you got right.</p>`,
     say: s => {
       const gap = s.understood - s.say;
@@ -6752,7 +6761,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="it-big"><span class="it-num">${itFmt(s.say)}</span><span>words you can say, of ${itFmt(s.total)} in Il Mazzo</span></div>
       <p class="it-line">Known English → Italian: given the English, you bring the Italian yourself — harder than recognising it.</p>
       <h3>By kind</h3>
-      <div class="it-rows">${s.kinds.map(k => itRow(k.k, k.say / k.total, `${itFmt(k.say)} of ${itFmt(k.total)}`, { color: k.color })).join('')}</div>
+      <div class="it-rows">${itKindRows(s.kinds, 'say')}</div>
       <p class="it-line">${gap ? `<span class="it-strong">${itFmt(gap)}</span> more you understand but can't say yet — practise them English → Italian.` : 'Every word you understand, you can say.'}</p>`;
     },
     cover: s => `
@@ -10243,7 +10252,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-12T15:37Z';
+  const BUILD = '2026-12-12T15:44Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

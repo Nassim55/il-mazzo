@@ -42,6 +42,16 @@ ok(d.querySelectorAll('#italiano-strip button.it-door[data-it-tile][aria-haspopu
 ok(/^Understood4 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[0].textContent")) && /^You can say3 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[1].textContent"))
    && /^Everyday Italian\d+%$/.test(tileText('it-cover')) && /^This week[+-]?\d+$/.test(tileText('it-week')) && tileText('it-gram') === 'Grammar patterns1/50',
    `each tile: ${strip().slice(0, 140)}…`);
+// The two totals carry a line like This week's (Dec 2026, Nassim): twelve weeks each, in the panel chart's colours
+const totalSpark = i => d.querySelectorAll('#italiano-strip .it-words')[i].querySelector('svg.it-spark path');
+ok([0, 1].every(i => totalSpark(i) && (totalSpark(i).getAttribute('d').match(/[ML]/g) || []).length === 12)
+   && totalSpark(0).getAttribute('stroke') === 'var(--olive)' && totalSpark(1).getAttribute('stroke') === 'var(--terracotta)'
+   && d.querySelectorAll('#italiano-strip .it-words svg[aria-hidden="true"]').length === 2 && d.querySelectorAll('#italiano-strip .it-words.it-long').length === 0
+   && (d.querySelector('#italiano-strip .it-week svg.it-spark path').getAttribute('d').match(/[ML]/g) || []).length === 8,
+   'Understood and You can say: a line each over twelve weeks (understood in olive, can say in terracotta); This week keeps its eight');
+ok(ev("(() => { const s = italianoStats(); italianoKept = () => ({ ...s, understood: 1234 }); renderItalianoStrip(); const long = document.querySelectorAll('#italiano-strip .it-words.it-long').length; italianoKept = null; renderItalianoStrip(); return long; })()") === 1
+   && /^Understood4 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[0].textContent")),
+   'a four-figure total is marked long (its line gives way sooner)');
 ok(d.querySelectorAll('#italiano-strip .it-dots i').length === 50 && d.querySelectorAll('#italiano-strip .it-dots i.solid').length === 1
    && d.querySelector('#italiano-strip .it-gram').title === `1 solid · ${s.patterns.filter(x => x.state === 'learning').length} learning · ${s.patterns.filter(x => x.state === 'new').length} not yet`,
    'grammar: a dot per pattern, the solid first — and the counts on hover');
@@ -62,6 +72,12 @@ ok(shown() === 'understood' && view().getAttribute('aria-labelledby') === 'it-ta
 ok(/^4\s*words you understand, of [\d,]+ in Il Mazzo/.test(viewText()) && view().querySelectorAll('.it-row').length === 5
    && /nouns\s*2 of [\d,]+/.test(viewText()) && /adjectives\s*1 of/.test(viewText()) && /number words\s*1 of \d+/.test(viewText()) && /used in a sentence you got right/.test(viewText()),
    `Understood in full: of every word, by kind, and the words used in sentences — ${viewText().slice(0, 120)}…`);
+// By kind to one scale (Dec 2026, Nassim): each bar as long as its kind is big, filled by the words known
+const kindBars = () => [...view().querySelectorAll('.it-row')].map(r => { const b = r.querySelector('.it-bar'); return { name: r.querySelector('.it-row-name').textContent, track: b.style.width, fill: b.firstElementChild.style.width }; });
+const most = Math.max(...s.kinds.map(k => k.total)), pc = x => `${parseFloat((x * 100).toFixed(1))}%`;   // as the style reads it back (19.0% → 19%)
+ok(kindBars().every((b, i) => { const k = s.kinds[i]; return b.name === k.k && b.track === (k.total === most ? '' : pc(k.total / most)) && b.fill === pc(k.n / k.total); })
+   && kindBars().filter(b => b.track === '').length === 1 && kindBars().find(b => b.name === 'nouns').track === '',
+   `Understood by kind: one scale — the biggest kind (nouns) spans the column, the others ${kindBars().slice(1).map(b => `${b.name} ${b.track}`).join(', ')}`);
 ok(d.activeElement && d.activeElement.id === 'it-close', 'focus starts on its close button');
 panel.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(!d.getElementById('italiano-panel') && d.activeElement === door('understood'), 'Escape closes it, back to the tile that opened it');
@@ -69,6 +85,8 @@ ok(!d.getElementById('italiano-panel') && d.activeElement === door('understood')
 door('say').click();
 ok(shown() === 'say' && /^3\s*words you can say/.test(viewText()) && /1 more you understand but can't say yet/.test(viewText()) && view().querySelectorAll('.it-row').length === 5,
    'You can say: its own number, by kind, and the one word understood but not yet said');
+ok(kindBars().every((b, i) => { const k = s.kinds[i]; return b.track === (k.total === most ? '' : pc(k.total / most)) && b.fill === pc(k.say / k.total); }),
+   'You can say by kind: the same scale, filled by the words you can say');
 d.getElementById('it-close').click();
 
 door('cover').click();
