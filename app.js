@@ -1924,7 +1924,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </div>
       ${s.english ? rcwHomeHTML(s) : ''}
       <div class="endings-note rc-words">
-        <div class="rc-words-head"><span class="en-label" data-gloss="le tue parole">Le tue parole${x.cells.length ? ` · ${x.cells.length}` : ''}</span>${learning ? `<button type="button" class="ghost" data-practise="${s.id}" data-gloss="ripassa">▶ Ripassa · ${learning}</button>` : ''}</div>
+        <div class="rc-words-head"><span class="en-label" data-gloss="le mie parole">Le mie parole${x.cells.length ? ` · ${x.cells.length}` : ''}</span>${learning ? `<button type="button" class="ghost" data-practise="${s.id}" data-gloss="ripassa">▶ Ripassa · ${learning}</button>` : ''}</div>
         ${x.cells.length ? tiles : `<p class="map-hint rc-empty">None yet: tap a word you don’t know as you read, and press <em>Segna</em>.</p>`}
       </div>`;
   }
@@ -4566,7 +4566,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     rileggi: ['read it again', 'The story again, from the start.'],
     "scrivi dall'inglese": ['write it from the English', 'The story in English, a paragraph at a time: you write the Italian back.'],
     'nuova prova': ['a new go', 'Write the story back again from the start, with a fresh score.'],
-    'le tue parole': ['your words', 'The words you’ve marked in this story.'],
+    'le mie parole': ['my words', 'The words you’ve marked in this story.'],
   };
   {   // the sections, by the names their heading shows (not the menu: Nassim, no slips there)
     const SECTION_EN = { nouns: 'nouns', adjectives: 'adjectives', presente: 'the present tense', participi: 'past participles',
@@ -10243,7 +10243,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-12T14:57Z';
+  const BUILD = '2026-12-12T15:37Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
