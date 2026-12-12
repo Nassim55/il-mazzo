@@ -30,6 +30,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   ok(sections.every(s => B.ev(`parseRoute(routeHash({ s: ${JSON.stringify(s)} })).s`) === s), 'each address reads back as its section');
   const clash = B.ev(`Object.values(SUBJECTS).flatMap(c => (c.themes || []).map(t => t.key)).concat(RACCONTI.map(s => s.id)).filter(k => ROUTE_PAGES.includes(k) || k === 'italiano')`);
   ok(clash.length === 0, 'no topic or story is called like a page (giro, regole, leggi…)');
+  ok(!slugs.includes('scene') && !slugs.includes('percorso') && !slugs.includes('italiano'), 'no section is called like a page of its own (scene, percorso, italiano)');
   ok(B.ev("parseRoute('#/nouns').s") === 'nouns' && B.ev("parseRoute('#/verbs').s") === 'presente' && B.ev("parseRoute('#/Sostantivi').s") === 'nouns'
      && B.ev("parseRoute('#/nowhere')") === null && B.ev("parseRoute('#/sostantivi/no-such-topic').item") === null && B.ev("parseRoute('#/numeri/in-citta').item") === null,
      'section keys work too, retired ones lead to Presente; an unknown section or a topic the section lacks names nothing');
@@ -106,6 +107,22 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   B.ev("openItaliano('cover')");
   await after(B, () => B.d.getElementById('it-close').click());
   ok(!B.d.getElementById('italiano-panel') && hash(B) === '#/sostantivi' && B.w.history.state === null, '× too, back the step it took');
+
+  // ---- Le scene (Dec 12 2026): a page in a section's place (#/scene), a picture over it (#/scene/cucina) ----
+  chooseSection(B, 'nouns');
+  B.d.getElementById('section-pill').click();
+  B.d.getElementById('scene-go').click();
+  ok(hash(B) === '#/scene' && B.d.title === 'Il Mazzo · Le scene', 'Le scene: #/scene');
+  B.d.querySelector('[data-scene-open="cucina"]').click();
+  ok(view(B) === 'scena' && hash(B) === '#/scene/cucina' && parent(B) === '#/scene', 'a picture: a step over it (#/scene/cucina)');
+  await back(B);
+  ok(view(B) === 'setup' && hash(B) === '#/scene' && B.ev('sceneOn') && !B.ev('scenePlay'), 'Back: Le scene again');
+  await forward(B);
+  ok(view(B) === 'scena' && hash(B) === '#/scene/cucina', 'Forward: the picture again');
+  await after(B, () => B.d.getElementById('sc-exit').click());
+  ok(view(B) === 'setup' && hash(B) === '#/scene', 'Esci: back the step it took');
+  await after(B, () => chooseSection(B, 'nouns'));
+  ok(!B.ev('sceneOn') && hash(B) === '#/sostantivi' && B.w.history.state === null, 'back to the section that opened it, from the menu: the step back it took');
 
   // ---- Racconti ----
   chooseSection(B, 'racconti');

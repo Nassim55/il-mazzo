@@ -8,22 +8,23 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 
 | File | What's in it |
 |---|---|
-| `index.html` | The markup only (~9 KB): the CSP, the static shell, then `app.css`, `data.js`, `app.js`, each as `?v=<BUILD>` |
+| `index.html` | The markup only (~9 KB): the CSP, the static shell, then `app.css`, `data.js`, `scenes.js`, `app.js`, each as `?v=<BUILD>` |
 | `app.css` | Every style. Later rules override earlier ones; many "CSS at the end of the stylesheet" blocks are a design's own layer |
 | `data.js` | Self-contained data: word lists, notes, `ORIGINS_TEXT`, stories, frequency orders, `IT_WEIGHTS`. Runs first |
+| `scenes.js` | Le scene's pictures (`SCENES`): plain data, built by `node tools/scenes/build.js` from the drawings in `tools/scenes/` — edit those, never this file |
 | `app.js` | All the code. A `→ data.js: NAME` line marks where each data block sat |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The installable app, offline |
 | `version.json`, `tools/stamp.sh` | The release stamp |
 | `worker/` | The sync server (Cloudflare Worker + D1) |
 | `tests/` | jsdom suites; `tests/harness.js` boots the page |
 
-`data.js` and `app.js` are classic scripts sharing one global scope. **`data.js` may hold only plain data** — arrays, objects, strings; no functions, no name from `app.js` (it runs first). Data that needs a helper to build stays in `app.js`. `tests/split.test.js` checks this. A new file the page, `sw.js` or the manifest needs goes in `site-files.txt` (the deploy publishes exactly that list) and, if it should work offline, in `sw.js`'s `SHELL` with `CACHE` bumped.
+`data.js`, `scenes.js` and `app.js` are classic scripts sharing one global scope. **`data.js` and `scenes.js` may hold only plain data** — arrays, objects, strings; no functions, no name from `app.js` (it runs first). Data that needs a helper to build stays in `app.js`. `tests/split.test.js` checks this. A new file the page, `sw.js` or the manifest needs goes in `site-files.txt` (the deploy publishes exactly that list) and, if it should work offline, in `sw.js`'s `SHELL` with `CACHE` bumped.
 
 ## Workflow for every change
 
 1. Make the change (markup in `index.html`, styles in `app.css`, data in `data.js`, code in `app.js`).
 2. Add or update tests in `tests/` for any new behaviour.
-3. Run `tools/stamp.sh` (writes the same UTC mark into `app.js`'s `BUILD`, the three `?v=` in `index.html` and `version.json`).
+3. Run `tools/stamp.sh` (writes the same UTC mark into `app.js`'s `BUILD`, the four `?v=` in `index.html` and `version.json`).
 4. Run `npm test` — **every suite must pass**. One suite: `node tests/<name>.test.js`; a subset: `npm test -- hand`.
 5. Commit with a descriptive message and push:
    - **On a laptop**: push to `main`. GitHub Actions re-tests it and publishes the site.
@@ -33,7 +34,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 
 ## Rules that protect the user's data
 
-- **Never rename saved-data keys.** Progress lives in each browser's localStorage under keys such as `sostantivi-stats-v1`, `verbi-regolari-stats` (old `{attempts, wrongs}` format — keep it), `aggettivi-stats-v1`, `frasi-stats-v1`, their `-iten` / `-listen` variants, the `:srs` review schedules, the `:hist` histories, the `*-assoc-v1` association keys, the Racconti's `racconti-stats-*` and `mazzo-racconti-*` keys, Participi's `participi-*`, `flipcards-subject`, `mazzo-audio-v1` and `mazzo-ripasso-dir`. Renaming any of them silently wipes the user's history. Presente has no stores of its own: it routes to `verbs`' and `irregular`'s (`partOf`); its conjugations' own records are `presente-forme-*` (the hidden `forme` section).
+- **Never rename saved-data keys.** Progress lives in each browser's localStorage under keys such as `sostantivi-stats-v1`, `mazzo-scene-v1` (Le scene), `verbi-regolari-stats` (old `{attempts, wrongs}` format — keep it), `aggettivi-stats-v1`, `frasi-stats-v1`, their `-iten` / `-listen` variants, the `:srs` review schedules, the `:hist` histories, the `*-assoc-v1` association keys, the Racconti's `racconti-stats-*` and `mazzo-racconti-*` keys, Participi's `participi-*`, `flipcards-subject`, `mazzo-audio-v1` and `mazzo-ripasso-dir`. Renaming any of them silently wipes the user's history. Presente has no stores of its own: it routes to `verbs`' and `irregular`'s (`partOf`); its conjugations' own records are `presente-forme-*` (the hidden `forme` section).
 - Keys are slugs of the Italian for sentence cards (`sentenceKey`): editing a sentence's Italian starts its history afresh.
 - New saved data goes in new keys, and must be added to `storageKeys()` so backups include it. New *progress* data must also be added to `syncedKeys()` with a merge rule (and a test in `sync-merge`). Any code that saves progress calls `syncTouched()` after writing.
 - `mazzo-sync-meta-v1` and `mazzo-sync-base-v1` are per-device sync bookkeeping: never in backups, never synced.
@@ -89,6 +90,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `syncMergeAll`, `syncedKeys`, `storageKeys`, `buildBackup` — sync and backup.
 - `parseRoute`, `routeOfState`, `syncRoute`, `applyRoute`, `routeStart` — the address (`#/sostantivi/in-citta`) and the Back button. A new view or full-screen sheet calls `syncRoute()` when it opens and closes, and gets a route (`routing` suite).
 - `validateSubjects` — the start-up data check; the tests fail on any warning it prints.
+- `openScene`, `sceneCheck`, `sceneReview`, `syncMergeScenes` — Le scene: a picture played, an answer checked, the noun's review, two devices merged. A scene's thing must be a deck noun (`build.js` refuses otherwise).
 
 ## Tests and CI
 

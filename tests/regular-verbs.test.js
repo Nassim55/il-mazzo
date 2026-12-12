@@ -95,7 +95,7 @@ putBack('nouns');
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 ok(ev('subject') === 'nouns' && ev('selectedNouns.size') === ev("NOUN_THEMES.find(t => t.key === 'casa').nouns.length") && ev('capValue') === '7' && d.getElementById('app-title').textContent === 'Sostantivi', 'nouns: Casa selection and subset "7" kept, title restored');
 ev('fillGrid()');   // the folded grid's tiles are made when it opens
-ok(!d.querySelector('.container aside.endings:not(.map-panel)') && d.querySelectorAll('.verb-chip').length === 1577, 'noun setup restored (1577 chips, no endings panel on the page)');
+ok(!d.querySelector('.container aside.endings:not(.map-panel)') && d.querySelectorAll('.verb-chip').length === 1605, 'noun setup restored (1605 chips, no endings panel on the page)');
 const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
 // Reload remembers the last subject
 d.querySelector('#subject-toggle [data-subject="presente"]').click();

@@ -1,17 +1,18 @@
 // The page in four files (Dec 2026): index.html (the markup), app.css, data.js (the word data, notes,
 // origins and stories) and app.js (the code). data.js runs first, so it must stand alone: plain data,
 // no functions, no name from app.js. The service worker treats the three like the page: the network
-// first, so a release arrives at once, and the last copy when offline.
+// first, so a release arrives at once, and the last copy when offline. Since Dec 12 2026 a fifth, scenes.js:
+// Le scene's pictures, built by tools/scenes/build.js — plain data too, after data.js and before app.js.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { boot, ok, done } = require('./harness');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const html = read('index.html'), data = read('data.js'), app = read('app.js');
+const html = read('index.html'), data = read('data.js'), app = read('app.js'), scenes = read('scenes.js');
 
 // ---- index.html is the markup ----
 ok(!/<style[\s>]/.test(html) && !/<script>/.test(html) && html.length < 20000, `index.html is the markup only (${html.length >> 10} KB): no <style>, no inline <script>`);
-const order = [...html.matchAll(/(?:href|src)="(app\.css|data\.js|app\.js)\?v=/g)].map(m => m[1]).join(' → ');
-ok(order === 'app.css → data.js → app.js', `it loads the stylesheet, then data.js, then app.js (${order})`);
+const order = [...html.matchAll(/(?:href|src)="(app\.css|data\.js|scenes\.js|app\.js)\?v=/g)].map(m => m[1]).join(' → ');
+ok(order === 'app.css → data.js → scenes.js → app.js', `it loads the stylesheet, then data.js, scenes.js, then app.js (${order})`);
 
 // ---- data.js: data only ----
 const names = [...data.matchAll(/^  const ([A-Za-z_$][\w$]*) = /gm)].map(m => m[1]);
@@ -28,6 +29,13 @@ const unused = names.filter(n => !new RegExp(`\\b${n.replace(/\$/g, '\\$')}\\b`)
 ok(unused.length === 0, `app.js uses every block of data${unused.length ? ` — not: ${unused.join(', ')}` : ''}`);
 const redeclared = names.filter(n => new RegExp(`^  (?:const|let|var|function) ${n.replace(/\$/g, '\\$')}\\b`, 'm').test(app));
 ok(redeclared.length === 0, 'and declares none of them again');
+// ---- scenes.js: data only, and only Le scene's ----
+const sNames = [...scenes.matchAll(/^  const ([A-Za-z_$][\w$]*) = /gm)].map(m => m[1]);
+const sCtx = {};
+let sValues = null;
+try { sValues = vm.runInNewContext(`${scenes}\n;({ ${sNames.join(', ')} })`, sCtx); } catch (e) { ok(false, `scenes.js runs on its own: ${e.message}`); }
+ok(sNames.join() === 'SCENES' && sValues && Object.keys(sCtx).length === 0 && !hasFn(sValues.SCENES) && !names.includes('SCENES') && !new RegExp('^  (?:const|let|var|function) SCENES\\b', 'm').test(app),
+   'scenes.js is one block of plain data, SCENES, that runs on its own and is declared nowhere else');
 const B = boot({ 'flipcards-subject': 'nouns' });
 ok(B.errors.length === 0 && B.warns.length === 0 && B.ev('NOUN_ITEMS.length') > 1000 && B.ev('typeof showSetup') === 'function', 'the page runs with both: the data and the code share one scope');
 
@@ -57,7 +65,7 @@ const run = () => {
 (async () => {
   const S = run();
   await new Promise(r => S.on.install({ waitUntil: p => p.then(r) }));
-  ok(['app.css', 'data.js', 'app.js', 'index.html'].every(f => S.store.has(S.key(f))), 'installing caches the page with its stylesheet and both scripts');
+  ok(['app.css', 'data.js', 'scenes.js', 'app.js', 'index.html'].every(f => S.store.has(S.key(f))), 'installing caches the page with its stylesheet and its scripts');
   const res = await S.get('app.js?v=2026-12-08T10:00Z');
   ok(res && res.body === `net ${BASE}app.js?v=2026-12-08T10:00Z` && S.store.get(S.key('app.js')).body === res.body,
      'online, a script comes from the network and replaces the cached copy, kept once under its own name (not one per release)');

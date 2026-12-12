@@ -8,8 +8,8 @@ const meta = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exe
 ok(!!meta, 'the page carries a Content-Security-Policy');
 const policy = Object.fromEntries((meta ? meta[1] : '').split(';').map(d => d.trim().split(/\s+/)).filter(d => d[0]).map(([k, ...v]) => [k, v]));
 const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-ok(scripts.length === 2 && scripts.every(([, attrs, body]) => /^ src="(data|app)\.js\?v=[^"]+"$/.test(attrs) && !body.trim()),
-   'two scripts, both this site\'s own files (data.js, then app.js) — nothing written into the page');
+ok(scripts.length === 3 && scripts.every(([, attrs, body]) => /^ src="(data|scenes|app)\.js\?v=[^"]+"$/.test(attrs) && !body.trim()),
+   'three scripts, all this site\'s own files (data.js, scenes.js since Dec 12 2026, then app.js) — nothing written into the page');
 ok((policy['script-src'] || []).join(' ') === "'self' https://accounts.google.com/gsi/client",
    "scripts: this site's files and Google's sign-in — no hash, nothing inline");
 ok((policy['connect-src'] || []).join(' ') === "'self' https://il-mazzo-sync.il-mazzo.workers.dev https://accounts.google.com/gsi/", 'data goes only to this site, the sync API and Google\'s sign-in');

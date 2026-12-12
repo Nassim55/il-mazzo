@@ -1770,6 +1770,35 @@
     { en: "the kiosk",                             it: "il chiosco",        noun: "chiosco",        g: "m" },
     { en: "the fair/trade fair",                   it: "la fiera",          noun: "fiera",          g: "f" },
     { en: "the small table (café)",                it: "il tavolino",       noun: "tavolino",       g: "m" },
+    // Le scene, La cucina (Dec 12, 2026): the kitchen's things the deck lacked
+    { en: "the skirting board",                      it: "il battiscopa",     noun: "battiscopa",     g: "m" },
+    { en: "the vineyard",                            it: "la vigna",          noun: "vigna",          g: "f" },
+    { en: "the curtain",                             it: "la tenda",          noun: "tenda",          g: "f" },
+    { en: "the geranium",                            it: "il geranio",        noun: "geranio",        g: "m" },
+    { en: "the doormat",                             it: "lo zerbino",        noun: "zerbino",        g: "m" },
+    { en: "the tile",                                it: "la piastrella",     noun: "piastrella",     g: "f" },
+    { en: "the cooker hood",                         it: "la cappa",          noun: "cappa",          g: "f" },
+    { en: "the chilli",                              it: "il peperoncino",    noun: "peperoncino",    g: "m" },
+    { en: "the wall shelf",                          it: "la mensola",        noun: "mensola",        g: "f" },
+    { en: "the mortar (for grinding)",               it: "il mortaio",        noun: "mortaio",        g: "m" },
+    { en: "the ladle",                               it: "il mestolo",        noun: "mestolo",        g: "m" },
+    { en: "the whisk",                               it: "la frusta",         noun: "frusta",         g: "f" },
+    { en: "the grater",                              it: "la grattugia",      noun: "grattugia",      g: "f" },
+    { en: "the knob",                                it: "la manopola",       noun: "manopola",       g: "f" },
+    { en: "the dish rack",                           it: "lo scolapiatti",    noun: "scolapiatti",    g: "m" },
+    { en: "the chopping board",                      it: "il tagliere",       noun: "tagliere",       g: "m" },
+    { en: "the lid",                                 it: "il coperchio",      noun: "coperchio",      g: "m" },
+    { en: "the steam",                               it: "il vapore",         noun: "vapore",         g: "m" },
+    { en: "the scales",                              it: "la bilancia",       noun: "bilancia",       g: "f" },
+    { en: "the rolling pin",                         it: "il mattarello",     noun: "mattarello",     g: "m", alts: ["il matterello"] },
+    { en: "the drawing",                             it: "il disegno",        noun: "disegno",        g: "m" },
+    { en: "the magnet",                              it: "la calamita",       noun: "calamita",       g: "f" },
+    { en: "the carafe/jug",                          it: "la caraffa",        noun: "caraffa",        g: "f", alts: ["la brocca"] },
+    { en: "the cork/stopper",                        it: "il tappo",          noun: "tappo",          g: "m" },
+    { en: "the fruit bowl",                          it: "la fruttiera",      noun: "fruttiera",      g: "f" },
+    { en: "the saucer",                              it: "il piattino",       noun: "piattino",       g: "m" },
+    { en: "the bowl (small)",                        it: "la ciotola",        noun: "ciotola",        g: "f" },
+    { en: "the crate",                               it: "la cassetta",       noun: "cassetta",       g: "f" },
   ];
 
   // Where a noun comes from — above all the English words that share its origin, so the
@@ -2798,6 +2827,34 @@
     "chiosco": "A small stand selling drinks, flowers or snacks, in a park or on the beach.<br>Newspapers come from <em>l'edicola</em>.",
     "fiera": "It began as a holiday, and holidays are still <em>le ferie</em>.<br>Also a trade fair, like <em>la Fiera di Milano</em>.",
     "tavolino": "A little <em>tavolo</em>, like the ones outside a café, and the low one by the sofa too.<br><em>Prendiamo un tavolino fuori?</em> means shall we sit outside?",
+    "battiscopa": "<em>Batti</em> plus <em>scopa</em>, where the broom knocks against the wall.<br>The plural is unchanged, <em>i battiscopa</em>.",
+    "vigna": "A plot of vines, often a family's own. A large planted one is <em>il vigneto</em>.<br>The grape harvest is <em>la vendemmia</em>.",
+    "tenda": "Also a tent, cloth stretched out either way.<br><em>Tirare le tende</em> is to draw the curtains.",
+    "geranio": "Its seed pod looks like a crane's long bill.<br>Red geraniums fill Italian windowsills and balconies.",
+    "zerbino": "It takes <em>lo</em>, like every word in <em>z</em>.<br>As in English, <em>fare da zerbino</em> is to let others walk all over you.",
+    "piastrella": "A little <em>piastra</em>, a flat slab.<br>Kitchens and bathrooms are tiled in <em>piastrelle</em>, and so are many Italian floors.",
+    "cappa": "A hooded cloak, then the hood over the hob that draws off the smoke.<br><em>Una cappa di smog</em> is a blanket of smog.",
+    "peperoncino": "A little <em>peperone</em>, the hot kind. Calabria is famous for it.<br><em>Aglio, olio e peperoncino</em> is the quickest spaghetti there is.",
+    "mensola": "One shelf fixed to a wall. A set of shelves is <em>lo scaffale</em>.<br><em>La mensola del camino</em> is the mantelpiece.",
+    "mortaio": "The stone bowl for pounding basil into pesto. The pestle is <em>il pestello</em>.<br>It's also the short cannon, as in English.",
+    "mestolo": "For serving soup or stirring the sauce.<br><em>Avere il mestolo in mano</em> is to be the one in charge.",
+    "frusta": "Also a whip, and it whips cream and egg whites.<br>An electric whisk is <em>la frusta elettrica</em>.",
+    "grattugia": "From <em>grattare</em>, to scratch.<br>Grated cheese is <em>formaggio grattugiato</em>, and Parmesan goes on at the table.",
+    "manopola": "Probably from <em>mano</em>, the hand. It's also a mitten and a handlebar grip.<br>A gas hob has one for each burner.",
+    "scolapiatti": "<em>Scola</em> plus <em>piatti</em>, it drains the plates.<br>The plural is unchanged. In many Italian kitchens it hides in the cupboard over the sink.",
+    "tagliere": "From <em>tagliare</em>, to cut.<br>In a restaurant, <em>un tagliere</em> is a wooden board of cold meats and cheeses to share.",
+    "coperchio": "It covers the pot.<br><em>Il diavolo fa le pentole ma non i coperchi</em>, the devil makes the pots but not the lids, means misdeeds come out in the end.",
+    "vapore": "Steam, and the steamship it once drove.<br>Steamed vegetables are <em>verdure al vapore</em>.",
+    "bilancia": "Kitchen scales, bathroom scales, and the sign Libra.<br><em>Salire sulla bilancia</em> is to step on the scales.",
+    "mattarello": "For rolling pasta dough out into <em>la sfoglia</em>, the thin sheet.<br>Also spelt <em>matterello</em>.",
+    "disegno": "Also a design, or a plan. <em>Un disegno di legge</em> is a bill in parliament.<br>A child's drawing on the fridge is <em>un disegnino</em>.",
+    "calamita": "Say it <em>calamìta</em>. With the stress on the end, <em>la calamità</em> is a disaster.<br>A fridge magnet is <em>una calamita da frigo</em>.",
+    "caraffa": "Water or wine comes to the table in one.<br><em>Una caraffa di vino della casa</em> is a carafe of house wine.",
+    "tappo": "Any stopper, cork or cap. A cork is <em>un tappo di sughero</em>.<br>A short person is jokingly <em>un tappo</em>.",
+    "fruttiera": "<em>Frutta</em> plus <em>-iera</em>, the ending for a holder, as in <em>zuccheriera</em> and <em>teiera</em>.<br>It sits in the middle of the table.",
+    "piattino": "A little <em>piatto</em>, under the cup. Also any small plate.<br>At the bar, <em>la tazzina</em> comes on its <em>piattino</em>.",
+    "ciotola": "A bowl for the cat's food, or for olives with the aperitivo.<br><em>La scodella</em> is a deeper one, for soup.",
+    "cassetta": "A little <em>cassa</em>, a case. Fruit and vegetables come in <em>cassette</em>.<br>It's also a cassette tape, and the letterbox is <em>la cassetta delle lettere</em>.",
   };
 
   // The first 100 re-ranked Dec 10, 2026 (Nassim asked whether they were really Italian's 100 commonest; wordfreq's web
@@ -2836,7 +2893,7 @@
     "serie", "giovane", "corso", "livello", "gioco", "centro", "traduzione", "pezzo", "festa", "metà",
     "misura", "roba", "matrimonio", "metro", "visita", "lezione", "sacco", "peso", "paio", "natale",
     "debito", "quantità", "maestro", "incidente", "traffico", "motore", "tassa", "insegnante", "file", "app",
-    "tasso", "aggiornamento", "account", "emergenza", "ricetta", "batteria", "influenza", "soccorso", "chilometro", "altezza",
+    "tasso", "aggiornamento", "account", "emergenza", "ricetta", "batteria", "influenza", "soccorso", "disegno", "chilometro", "altezza",
     "laurea", "fortuna", "ferita", "percentuale", "denuncia", "farmaco", "lunghezza", "schermo", "risparmio", "residenza",
     "ladro", "email", "incendio", "cavo", "furto", "certificato", "allarme", "parcheggio", "sintomo", "gomma",
     "multa", "modulo", "profondità", "prigione", "benzina", "auguri", "vaso", "ricevuta", "tastiera", "febbre",
@@ -2879,7 +2936,7 @@
     "promessa", "rivista", "curva", "villaggio", "verde", "bar", "gamba", "prestito", "medicina", "coraggio",
     "fame", "onda", "caffè", "galleria", "proposta", "segretario", "fiore", "pietra", "pomeriggio", "quadro",
     "stella", "venerdì", "computer", "pranzo", "regalo", "appuntamento", "bilancio", "piatto", "palazzo", "ponte",
-    "finestra", "litro", "spazzatura", "divorzio", "patente", "agenzia", "intervento", "mucchio", "assegno", "password",
+    "finestra", "litro", "spazzatura", "divorzio", "patente", "agenzia", "intervento", "mucchio", "assegno", "tenda", "password",
     "torre", "freno", "modello", "targa", "carnevale", "tavola", "pensione", "copia", "pillola", "passaporto",
     "pasqua", "bugia", "affitto", "centimetro", "brindisi", "larghezza", "capodanno", "dozzina", "rotonda", "colonna",
     "infermiere", "castello", "grammo", "orto", "nota", "battesimo", "divertimento", "anticipo", "argomento", "incrocio",
@@ -2920,13 +2977,13 @@
     "crema", "fetta", "taxi", "collana", "fungo", "pancia", "insegna", "coppa", "corridoio", "mancia",
     "sorgente", "farina", "abbonamento", "fattura", "verdura", "ditta", "commerciante", "scarico", "sosta", "fegato",
     "vasca", "scimmia", "manica", "burro", "succo", "cognato", "autista", "cestino", "penisola", "coincidenza",
-    "barattolo", "pallone", "cemento", "ape", "camion", "cintura", "pino", "arbitro", "nuvola", "secchio",
+    "barattolo", "pallone", "cemento", "ape", "camion", "vapore", "cintura", "pino", "arbitro", "nuvola", "secchio",
     "portiere", "miele", "tennis", "marrone", "psicologo", "traduttore", "balcone", "oliva", "valigia", "pecora",
     "condominio", "giunto", "candela", "grotta", "coniglio", "binario", "tunnel", "topo", "panchina", "fango",
     "pescatore", "malta", "giocattolo", "alcol", "pianura", "noia", "chirurgo", "profumo", "unghia", "banana",
     "bagaglio", "cantina", "serpente", "limone", "nebbia", "farmacia", "vigilia", "tappeto", "frana", "straccio",
     "orizzonte", "municipio", "sete", "sci", "polso", "custode", "tazza", "jeans", "zaino", "baia",
-    "officina", "polmone", "soffitto", "maratona", "portavoce", "pullman", "pareggio", "lampada", "buca", "cipolla",
+    "officina", "polmone", "soffitto", "maratona", "portavoce", "pullman", "pareggio", "lampada", "buca", "cassetta", "cipolla",
     "vetta", "colla", "cameriere", "umidità", "garage", "sacchetto", "pendenza", "arancione", "salotto", "pepe",
     "millennio", "mattone", "cuoco", "oceano", "uva", "bolletta", "marea", "preventivo", "nuoto", "ciclista",
     "passante", "salita", "noce", "caserma", "scrivania", "zucca", "ascensore", "gonna", "volpe", "quaderno",
@@ -2940,46 +2997,46 @@
     "masso", "coscia", "guancia", "arancia", "fagiolo", "barista", "viaggiatore", "aglio", "panna", "tonno",
     "piramide", "veterinario", "stufa", "bivio", "suocero", "stanchezza", "ciclismo", "camino", "farmacista", "cravatta",
     "quercia", "lampadina", "stagno", "legna", "scaffale", "lavatrice", "turista", "cucchiaio", "pera", "caviglia",
-    "cubo", "edicola", "asino", "cappotto", "pisello", "caldaia", "palude", "padella", "fragola", "salsiccia",
+    "cubo", "edicola", "bilancia", "asino", "cappotto", "pisello", "caldaia", "palude", "padella", "fragola", "salsiccia",
     "bonifico", "gomito", "sorpasso", "bancone", "finestrino", "parrucchiere", "crosta", "carota", "mosca", "frigorifero",
     "ripieno", "valanga", "portone", "arcobaleno", "fazzoletto", "commercialista", "materasso", "lievito", "grattacielo", "trave",
     "campanello", "reggiseno", "rubinetto", "biancheria", "muratore", "cono", "yogurt", "attraversamento", "spugna", "ombrello",
     "mandorla", "felpa", "mozzarella", "ghiacciaio", "marmellata", "pigiama", "maglione", "portico", "braccialetto", "manzo",
-    "controllore", "serratura", "ovale", "pedaggio", "aperitivo", "cartellino", "uragano", "lenzuolo", "asciugamano", "vitello",
-    "lotteria", "orecchino", "microonde", "telecomando", "aceto", "vagone", "parmigiano", "zero", "pendolare", "pirateria",
+    "controllore", "serratura", "ovale", "pedaggio", "aperitivo", "cartellino", "uragano", "lenzuolo", "tappo", "asciugamano", "vitello",
+    "lotteria", "orecchino", "microonde", "telecomando", "aceto", "vagone", "parmigiano", "zero", "vigna", "pendolare", "pirateria",
     "scontrino", "zucchina", "superstrada", "focaccia", "tuono", "crepa", "peperone", "corteccia", "sarto", "vassoio",
     "shampoo", "cassonetto", "macellaio", "cespuglio", "merenda", "scuderia", "osteria", "casello", "pizzeria", "lavanderia",
     "interruttore", "sciarpa", "tangenziale", "salame", "bibita", "carrozzeria", "schiacciata", "salmone", "contatore", "sciroppo",
     "passatempo", "traversa", "berretto", "oasi", "rasoio", "maniglia", "forchetta", "pancetta", "salvia", "cozza",
-    "sandalo", "gambero", "guardaroba", "tifoseria", "bancarella", "camionista", "melanzana", "laccio", "motorino", "muffa",
+    "sandalo", "gambero", "guardaroba", "ciotola", "tifoseria", "bancarella", "camionista", "melanzana", "laccio", "motorino", "muffa",
     "lungomare", "geometra", "cece", "conoscente", "pannolino", "lavandino", "bistecca", "letame", "lavanda", "aspirapolvere",
     "ananas", "brioche", "varco", "cancelleria", "zappa", "giardiniere", "rosetta", "postino", "siepe", "tacchino",
     "basilico", "svincolo", "cornetto", "ferragosto", "locomotiva", "ciambella", "altoparlante", "ciliegia", "falegname", "elettricista",
     "algebra", "abitante", "tabellone", "persiana", "soffitta", "pagnotta", "termometro", "rotaia", "stelo", "paracadute",
-    "lumaca", "campanile", "rosmarino", "parabrezza", "crostata", "spazzolino", "catasto", "fonderia", "ciabatta", "passaparola",
-    "girasole", "coprifuoco", "prezzemolo", "gelateria", "cassiere", "aiuola", "pendio", "stregoneria", "cetriolo", "brezza",
+    "lumaca", "campanile", "rosmarino", "parabrezza", "crostata", "spazzolino", "catasto", "fonderia", "cappa", "ciabatta", "passaparola",
+    "girasole", "coprifuoco", "prezzemolo", "gelateria", "cassiere", "aiuola", "pendio", "stregoneria", "cetriolo", "coperchio", "brezza",
     "ruscello", "rombo", "rettangolo", "panettone", "faggio", "lavastoviglie", "biglietteria", "carciofo", "maionese", "detersivo",
-    "castagno", "cerotto", "bulbo", "tallone", "macchinista", "sopralluogo", "muschio", "pizzaiolo", "grandine", "lampione",
+    "castagno", "cerotto", "bulbo", "tallone", "macchinista", "sopralluogo", "muschio", "peperoncino", "pizzaiolo", "grandine", "lampione",
     "tegola", "trattoria", "panettiere", "teglia", "dentifricio", "raffineria", "intonaco", "spinaci", "masseria", "gioielleria",
     "chiosco", "libraio", "broccolo", "cerniera", "slip", "caparra", "porcheria", "crepuscolo", "fattorino", "caffetteria",
-    "ghiaia", "zafferano", "deodorante", "portaerei", "anguria", "macelleria", "papavero", "lampone", "rugiada", "bidello",
+    "frusta", "ghiaia", "zafferano", "deodorante", "portaerei", "piastrella", "anguria", "macelleria", "papavero", "lampone", "rugiada", "bidello",
     "fesseria", "tovaglia", "gilet", "bruco", "fornaio", "planimetria", "senape", "anagrafe", "piadina", "concime",
     "etto", "terriccio", "edera", "sopracciglio", "lenticchia", "caricabatterie", "paraurti", "epifania", "portachiavi", "merluzzo",
     "infisso", "cacciavite", "grembiule", "termosifone", "orologeria", "panetteria", "vialetto", "citofono", "facchino", "pagella",
-    "cipresso", "paletto", "magazziniere", "coppo", "mollica", "accappatoio", "birreria", "oste", "calzolaio", "fienile",
+    "cipresso", "paletto", "magazziniere", "coppo", "mollica", "mensola", "mortaio", "accappatoio", "birreria", "oste", "calzolaio", "fienile",
     "solaio", "racchetta", "infermeria", "tovagliolo", "capanno", "benzinaio", "estetista", "caffettiera", "portafortuna", "smoking",
-    "profumeria", "sedano", "olivo", "lattuga", "coccinella", "vanga", "giradischi", "tulipano", "spazzino", "scodella",
-    "davanzale", "ferroviere", "albicocca", "battibecco", "rompicapo", "distilleria", "tornello", "petalo", "carriola", "pasticciere",
+    "profumeria", "sedano", "olivo", "lattuga", "coccinella", "vanga", "giradischi", "calamita", "tulipano", "spazzino", "scodella",
+    "davanzale", "ferroviere", "albicocca", "battibecco", "zerbino", "rompicapo", "distilleria", "tornello", "petalo", "carriola", "pasticciere",
     "appendino", "gioielliere", "tappezzeria", "bignè", "segnalibro", "tostapane", "fruttivendolo", "germoglio", "pescheria", "pasticcino",
-    "salvagente", "architrave", "salvadanaio", "tarlo", "tabaccheria", "talea", "portabagagli", "toccasana", "falegnameria", "imbianchino",
+    "salvagente", "architrave", "salvadanaio", "tarlo", "tabaccheria", "talea", "portabagagli", "toccasana", "geranio", "manopola", "caraffa", "piattino", "falegnameria", "imbianchino",
     "tergicristallo", "cannolo", "teiera", "stuzzicadenti", "segheria", "oreficeria", "salvavita", "carrozziere", "passamontagna", "fioraio",
     "lavapiatti", "rastrello", "bocciolo", "giornalaio", "tabaccaio", "grondaia", "pangrattato", "ponteggio", "cartoleria", "portineria",
     "argenteria", "orefice", "subentro", "scaldabagno", "orologiaio", "bagnoschiuma", "parafulmine", "parasole", "schiaccianoci", "portinaio",
     "vespaio", "portabandiera", "capotreno", "compost", "contagocce", "dormiveglia", "latteria", "tritacarne", "tosaerba", "strofinaccio",
-    "bigiotteria", "erboristeria", "rosticceria", "sfogliatella", "rompiscatole", "pescivendolo", "vetraio", "droghiere", "drogheria", "massetto",
+    "bigiotteria", "erboristeria", "rosticceria", "mestolo", "sfogliatella", "rompiscatole", "pescivendolo", "vetraio", "droghiere", "drogheria", "massetto",
     "grissino", "gelataio", "salumiere", "copriletto", "spazzaneve", "salumeria", "guastafeste", "asciugacapelli", "cavatappi", "poggiatesta",
-    "pelletteria", "merceria", "annaffiatoio", "stilatura", "scolapasta", "lombrico", "parchimetro", "bombolone", "ficcanaso", "attaccapanni",
-    "autovelox", "apriscatole", "irrigatore", "tornante", "dosso", "michetta", "strettoia",
+    "pelletteria", "tagliere", "merceria", "annaffiatoio", "stilatura", "scolapasta", "lombrico", "parchimetro", "bombolone", "ficcanaso", "attaccapanni",
+    "autovelox", "apriscatole", "irrigatore", "tornante", "dosso", "michetta", "strettoia", "grattugia", "mattarello", "fruttiera", "battiscopa", "scolapiatti"
   ];
 
   // Every noun in nounData should appear in exactly one theme. Validated
@@ -3097,7 +3154,7 @@
       // Natural events & climate
       'terremoto', 'valanga', 'uragano', 'clima',
       // Everyday nouns (Nov 2026)
-      'specie', 'energia', 'natura', 'campagna', 'fattoria', 'passeggiata', 'canale'
+      'specie', 'energia', 'natura', 'campagna', 'fattoria', 'passeggiata', 'canale', 'vigna', 'vapore'
     ]},
     { key: 'cibo', label: 'Cibo', en: 'Food & Drink', nouns: [
       'cibo', 'pane', 'vino', 'caffè', 'latte', 'zucchero',
@@ -3112,7 +3169,7 @@
       // From the shop (Oct 2026)
       'manzo', 'agnello', 'vitello', 'salsiccia', 'salame', 'pancetta', 'tacchino', 'bistecca', 'tonno', 'salmone', 'gambero', 'cozza', 'merluzzo', 'verdura', 'carota', 'lattuga', 'spinaci', 'peperone', 'zucchina', 'melanzana', 'cetriolo', 'cavolo', 'broccolo', 'sedano', 'mais', 'fagiolo', 'cece', 'lenticchia', 'pisello', 'oliva', 'basilico', 'prezzemolo', 'melone', 'fragola', 'pesca', 'pera', 'anguria', 'ananas', 'ciliegia', 'albicocca', 'lampone', 'noce', 'mandorla', 'yogurt', 'panna', 'mozzarella', 'parmigiano', 'farina', 'pepe', 'marmellata', 'maionese', 'senape',
       // Everyday nouns (Nov 2026)
-      'spuntino', 'lattina', 'aperitivo', 'merenda', 'pizzeria', 'trattoria', 'mancia'
+      'spuntino', 'lattina', 'aperitivo', 'merenda', 'pizzeria', 'trattoria', 'mancia', 'peperoncino'
     ]},
     { key: 'animali', label: 'Animali', en: 'Animals', nouns: [
       'cane', 'gatto', 'animale',
@@ -3197,7 +3254,7 @@
       // From the renovation (Oct 2026)
       'parete', 'camino', 'soffitta', 'gradino', 'persiana', 'davanzale', 'caldaia', 'stufa', 'presa',
       // Everyday nouns (Nov 2026)
-      'sala', 'appartamento', 'energia', 'indirizzo', 'entrata', 'faccenda', 'vicina', 'puzza', 'fumo', 'polvere', 'proprietario', 'ospite', 'spazzatura', 'affitto', 'ferro', 'cestino', 'secchio', 'straccio', 'lampadina', 'lenzuolo', 'odore'
+      'sala', 'appartamento', 'energia', 'indirizzo', 'entrata', 'faccenda', 'vicina', 'puzza', 'fumo', 'polvere', 'proprietario', 'ospite', 'spazzatura', 'affitto', 'ferro', 'cestino', 'secchio', 'straccio', 'lampadina', 'lenzuolo', 'odore', 'battiscopa', 'tenda', 'zerbino', 'piastrella', 'mensola'
     ]},
     { key: 'ristrutturazione', label: 'Ristrutturazione', en: 'Renovation', nouns: [
       // Renovating the house (Oct 2026): the new nouns, with the ones already in the deck
@@ -3214,7 +3271,7 @@
       // Le carte e il cantiere — the paperwork and the site
       'preventivo', 'fattura', 'caparra', 'bonifico', 'permesso', 'pratica', 'dichiarazione', 'comune', 'imposta', 'catasto', 'planimetria', 'sopralluogo', 'cantiere', 'ponteggio',
       // Everyday nouns (Nov 2026)
-      'edificio', 'buco', 'polvere', 'intervento', 'materiale', 'filo', 'ferro', 'secchio', 'colla', 'lampadina'
+      'edificio', 'buco', 'polvere', 'intervento', 'materiale', 'filo', 'ferro', 'secchio', 'colla', 'lampadina', 'battiscopa', 'piastrella'
     ] },
     { key: 'oggetti', label: 'Oggetti', en: 'Objects', nouns: [
       'libro', 'telefono', 'lettera', 'penna', 'carta',
@@ -3222,7 +3279,7 @@
       'quaderno', 'matita', 'computer', 'quadro',
       'palla', 'giocattolo', 'chitarra',
       // Everyday nouns (Nov 2026)
-      'roba', 'sacco', 'materiale', 'filo', 'busta', 'foglio', 'cestino', 'colla', 'accendino'
+      'roba', 'sacco', 'materiale', 'filo', 'busta', 'foglio', 'cestino', 'colla', 'accendino', 'disegno', 'calamita', 'tappo', 'cassetta'
     ]},
     { key: 'forme', label: 'Forme', en: 'Shapes', nouns: [
       'forma', 'cerchio', 'quadrato', 'triangolo', 'rettangolo',
@@ -3388,7 +3445,7 @@
     ]},
     // ===== New topics, Nov 2026 =====
     { key: 'strada-auto', label: 'Strada e auto', en: 'Driving', nouns: ["strada", "macchina", "patente", "benzina", "distributore", "parcheggio", "multa", "semaforo", "casello", "autostrada", "incrocio", "rotonda", "incidente", "targa", "volante", "freno", "motore", "meccanico", "traffico", "gomma", "uscita", "coda", "cantiere", "pericolo", "nebbia", "ghiaccio", "dogana", "direzione", "velocità", "limite", "confine", "accesso", "tratto", "curva", "galleria", "divieto", "catena", "transito", "corsia", "residente", "pedone", "deviazione", "precedenza", "sosta", "frana", "pendenza", "rimozione", "masso", "bivio", "sorpasso", "attraversamento", "pedaggio", "superstrada", "tangenziale", "varco", "svincolo", "parchimetro", "autovelox", "tornante", "dosso", "strettoia", "sinistra", "destra", "cambio", "guida", "passaggio", "segnale", "furgone", "distanza"] },
-    { key: 'misure', label: 'Misure', en: 'Measures & amounts', nouns: ["chilo", "metro", "litro", "grammo", "centimetro", "etto", "metà", "paio", "pezzo", "peso", "misura", "altezza", "larghezza", "lunghezza", "profondità", "chilometro", "quantità", "dozzina", "percentuale", "numero", "cifra", "sacco", "pressione", "milione", "distanza", "mucchio"] },
+    { key: 'misure', label: 'Misure', en: 'Measures & amounts', nouns: ["chilo", "metro", "litro", "grammo", "centimetro", "etto", "metà", "paio", "pezzo", "peso", "misura", "altezza", "larghezza", "lunghezza", "profondità", "chilometro", "quantità", "dozzina", "percentuale", "numero", "cifra", "sacco", "pressione", "milione", "distanza", "mucchio", "bilancia"] },
     { key: 'salute', label: 'Salute', en: 'Health', nouns: ["salute", "malattia", "medico", "dottore", "medicina", "farmacia", "ospedale", "dolore", "febbre", "raffreddore", "tosse", "influenza", "ricetta", "farmaco", "pillola", "ferita", "allergia", "dentista", "infermiere", "visita", "sintomo", "termometro", "cerotto", "paziente", "operazione", "pressione", "attesa", "infermiera", "protezione", "disturbo", "terapia", "fumo", "analisi", "intervento", "riposo", "clinica"] },
     { key: 'emergenze', label: 'Emergenze', en: 'Emergencies', nouns: ["emergenza", "incendio", "ambulanza", "soccorso", "pompiere", "polizia", "poliziotto", "furto", "ladro", "denuncia", "allarme", "incidente", "pericolo", "aiuto", "colpo", "rischio", "fuga", "caduta", "protezione", "fumo", "guaio"] },
     { key: 'tecnologia', label: 'Tecnologia', en: 'Technology', nouns: ["computer", "telefono", "schermo", "tastiera", "password", "app", "batteria", "caricabatterie", "email", "stampante", "cavo", "file", "account", "aggiornamento", "rete", "sito", "messaggio", "dato", "video", "chiamata", "contatto", "cellulare", "segnale", "memoria", "telefonata", "telecamera"] },
@@ -3396,9 +3453,9 @@
     { key: 'burocrazia', label: 'Burocrazia', en: 'Paperwork', nouns: ["documento", "passaporto", "residenza", "modulo", "ricevuta", "tassa", "anagrafe", "timbro", "certificato", "scadenza", "pratica", "firma", "permesso", "ufficio", "comune", "contratto", "codice", "bolletta", "fattura", "domanda", "appuntamento", "indirizzo", "tribunale", "sindaco", "richiesta", "proprietario", "divorzio", "copia", "nascita", "municipio", "sportello"] },
     { key: 'soldi', label: 'Banca e soldi', en: 'Money & banking', nouns: ["soldi", "banca", "conto", "carta", "bancomat", "prelievo", "mutuo", "banconota", "moneta", "dollaro", "risparmio", "debito", "tasso", "assegno", "prezzo", "sconto", "spesa", "stipendio", "interesse", "cassa", "cambio", "affare", "paga", "milione", "crisi", "credito", "prestito", "pensione", "affitto", "anticipo", "vendita", "sportello", "mancia"] },
     { key: 'istruzione', label: 'Scuola', en: 'School & study', nouns: ["scuola", "lezione", "lavagna", "insegnante", "maestro", "professore", "studente", "classe", "compito", "esame", "voto", "pagella", "diploma", "laurea", "università", "corso", "studio", "libro", "quaderno", "penna", "matita", "gomma", "traduzione", "errore", "laboratorio", "conversazione", "conoscenza", "compagno", "liceo", "nota", "argomento", "scienza", "frase", "racconto", "foglio", "materia", "appunto"] },
-    { key: 'cucina-tavola', label: 'In cucina', en: 'Kitchen & table', nouns: ["pentola", "padella", "fornello", "forno", "frigorifero", "lavandino", "coltello", "forchetta", "cucchiaio", "piatto", "bicchiere", "tazza", "scodella", "bottiglia", "tovaglia", "grembiule", "teiera", "caffettiera", "ricetta", "tavola", "barattolo"] },
+    { key: 'cucina-tavola', label: 'In cucina', en: 'Kitchen & table', nouns: ["pentola", "padella", "fornello", "forno", "frigorifero", "lavandino", "coltello", "forchetta", "cucchiaio", "piatto", "bicchiere", "tazza", "scodella", "bottiglia", "tovaglia", "grembiule", "teiera", "caffettiera", "ricetta", "tavola", "barattolo", "cappa", "peperoncino", "mortaio", "mestolo", "frusta", "grattugia", "manopola", "scolapiatti", "tagliere", "coperchio", "bilancia", "mattarello", "caraffa", "tappo", "fruttiera", "piattino", "ciotola"] },
     { key: 'panetteria', label: 'In panetteria', en: 'At the bakery', nouns: ["panetteria", "pasticceria", "forno", "fornaio", "panettiere", "pasticciere", "pane", "pagnotta", "filone", "rosetta", "michetta", "panino", "ciabatta", "grissino", "focaccia", "schiacciata", "piadina", "pizza", "teglia", "crosta", "mollica", "fetta", "pangrattato", "farina", "lievito", "impasto", "burro", "zucchero", "cornetto", "brioche", "torta", "crostata", "biscotto", "pasticcino", "bignè", "cannolo", "sfogliatella", "bombolone", "ciambella", "panettone", "crema", "panna", "cioccolato", "marmellata", "ripieno", "vetrina", "bancone", "vassoio", "turno", "etto", "pezzo", "sacchetto", "scontrino", "resto"] },   // Nov 21, 2026: the bread, the pastries, the counter
-    { key: 'giardino-orto', label: 'Giardino e orto', en: 'Garden & vegetable plot', nouns: ["giardino", "orto", "prato", "aiuola", "siepe", "seme", "pianta", "fiore", "albero", "foglia", "radice", "ramo", "erba", "terra", "vaso", "zappa", "rastrello", "annaffiatoio", "secchio", "vanga", "pala", "carriola", "tosaerba", "irrigatore", "paletto", "serra", "capanno", "vialetto", "terriccio", "concime", "letame", "compost", "germoglio", "bulbo", "stelo", "petalo", "bocciolo", "spina", "talea", "rosmarino", "salvia", "menta", "lavanda", "tulipano", "edera", "zucca", "lumaca", "lombrico", "coccinella", "bruco"] },
+    { key: 'giardino-orto', label: 'Giardino e orto', en: 'Garden & vegetable plot', nouns: ["giardino", "orto", "prato", "aiuola", "siepe", "seme", "pianta", "fiore", "albero", "foglia", "radice", "ramo", "erba", "terra", "vaso", "zappa", "rastrello", "annaffiatoio", "secchio", "vanga", "pala", "carriola", "tosaerba", "irrigatore", "paletto", "serra", "capanno", "vialetto", "terriccio", "concime", "letame", "compost", "germoglio", "bulbo", "stelo", "petalo", "bocciolo", "spina", "talea", "rosmarino", "salvia", "menta", "lavanda", "tulipano", "edera", "zucca", "lumaca", "lombrico", "coccinella", "bruco", "geranio"] },
     { key: 'eria', label: 'Pizzeria & co.', en: 'Words in -eria', nouns: ["pizzeria", "gelateria", "pasticceria", "panetteria", "macelleria", "pescheria", "salumeria", "latteria", "drogheria", "rosticceria", "osteria", "birreria", "caffetteria", "libreria", "cartoleria", "tabaccheria", "gioielleria", "oreficeria", "profumeria", "erboristeria", "orologeria", "bigiotteria", "pelletteria", "merceria", "lavanderia", "carrozzeria", "falegnameria", "tappezzeria", "segheria", "fonderia", "raffineria", "distilleria", "galleria", "segreteria", "portineria", "cancelleria", "infermeria", "scuderia", "masseria", "batteria", "lotteria", "biancheria", "argenteria", "ingegneria", "pirateria", "tifoseria", "cavalleria", "porcheria", "fesseria", "stregoneria"] },   // Nov 25, 2026: the commonest nouns in -erìa
     { key: 'chi-ci-lavora', label: 'Chi ci lavora', en: 'Shopkeepers & trades', nouns: ["pizzaiolo", "gelataio", "pasticciere", "panettiere", "fornaio", "macellaio", "pescivendolo", "salumiere", "droghiere", "oste", "barista", "cameriere", "cuoco", "libraio", "tabaccaio", "gioielliere", "orefice", "orologiaio", "fioraio", "giornalaio", "fruttivendolo", "commesso", "cassiere", "carrozziere", "meccanico", "benzinaio", "falegname", "muratore", "idraulico", "elettricista", "imbianchino", "vetraio", "fabbro", "calzolaio", "sarto", "parrucchiere", "barbiere", "estetista", "giardiniere", "postino", "corriere", "fattorino", "tassista", "autista", "camionista", "ferroviere", "magazziniere", "facchino", "portinaio", "custode", "bidello", "spazzino", "vigile", "carabiniere", "lavapiatti"] },   // Nov 25, 2026: who works there
     { key: 'composte', label: 'Parole composte', en: 'Compound nouns', nouns: ["apriscatole", "cavatappi", "schiaccianoci", "scolapasta", "tritacarne", "tostapane", "lavastoviglie", "lavapiatti", "aspirapolvere", "asciugacapelli", "asciugamano", "scaldabagno", "copriletto", "attaccapanni", "guardaroba", "stuzzicadenti", "contagocce", "cacciavite", "giradischi", "portafoglio", "portachiavi", "portafortuna", "salvadanaio", "reggiseno", "passamontagna", "segnalibro", "passaporto", "parabrezza", "tergicristallo", "paraurti", "poggiatesta", "portabagagli", "spazzaneve", "grattacielo", "parafulmine", "parasole", "girasole", "paracadute", "salvagente", "portaerei", "portavoce", "portabandiera", "rompiscatole", "ficcanaso", "guastafeste", "passatempo", "passaparola", "rompicapo", "battibecco", "dormiveglia", "toccasana", "salvavita", "coprifuoco"] },   // Nov 25, 2026: verb + noun
@@ -9704,6 +9761,34 @@ n|bancarella|germanic||bench,bank:French,bankrupt:French|bank
 n|chiosco|persian turkish|Persian · via Turkish|kiosk:French|kūshk|köşk
 n|fiera|latin||fair:French|feria
 n|tavolino|latin||table:French,tablet:French,tabulate|tabula
+n|battiscopa|latin||battle:French,battery:French|battuere + scopa
+n|vigna|latin||vine:French,vintage:French|vinea
+n|tenda|latin||tent:French,tension,extend|tendere
+n|geranio|greek||geranium|geranion
+n|zerbino|unknown|Nobody knows · perhaps the island of Djerba|
+n|piastrella|greek|probably Greek|plaster,piastre:Italian|emplastron
+n|cappa|latin||cape:French,cap,chapel:French|cappa
+n|peperoncino|far|probably Sanskrit|pepper,pepperoni:Italian|pippali
+n|mensola|latin||commensal|mensula
+n|mortaio|latin||mortar|mortarium
+n|mestolo|latin|probably Latin|miscellaneous,mixture:French|miscere
+n|frusta|unknown|Nobody knows · perhaps Latin|
+n|grattugia|germanic|Frankish|grate:French|krattōn
+n|manopola|latin|probably Latin|manual:French,manipulate|manus
+n|scolapiatti|latin|Latin + Greek|colander,percolate,plate:French|colare + platys
+n|tagliere|latin||tailor:French,detail:French,retail:French|taliare
+n|coperchio|latin||cover:French,discover:French,kerchief:French|cooperculum
+n|vapore|latin||vapour:French,evaporate|vapor
+n|bilancia|latin||balance:French|bilanx
+n|mattarello|unknown|Nobody knows · perhaps an old word for a stick|
+n|disegno|latin||design:French,designate,sign:French|designare
+n|calamita|greek|probably Greek||kalamitēs
+n|caraffa|arabic spanish|probably Arabic · via Spanish|carafe:French|gharrāfa|garrafa
+n|tappo|germanic|probably Germanic|tap|tappa
+n|fruttiera|latin||fruit:French,fructose|fructus
+n|piattino|greek||plate:French,plateau:French,platypus|platys
+n|ciotola|unknown||
+n|cassetta|latin||case:French,capsule,cassette:French|capsa
 v|parlare|latin||parliament:French,parley:French,parlour:French|parabolare
 v|trovare|unknown|Nobody knows · perhaps Latin|retrieve:French,trove:French,troubadour:French
 v|lavorare|latin||labour:French,laboratory,elaborate|laborare

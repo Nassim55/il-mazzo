@@ -2,14 +2,14 @@
 const { boot, ok, done } = require('./harness');
 let { w, d, ev, key, warns, errors } = boot();
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
-ok(ev('subject') === 'nouns' && ev('nounData.length') === 1577, 'opens on nouns with 1577 nouns');
+ok(ev('subject') === 'nouns' && ev('nounData.length') === 1605, 'opens on nouns with 1605 nouns');
 const keys = ev('nounData.map(n => n.noun)');
-ok(new Set(keys).size === 1577 && new Set(ev('nounData.map(n => n.en)')).size === 1577 && new Set(ev('nounData.map(n => n.it)')).size === 1577, 'no duplicate keys, English prompts or Italian forms');
+ok(new Set(keys).size === 1605 && new Set(ev('nounData.map(n => n.en)')).size === 1605 && new Set(ev('nounData.map(n => n.it)')).size === 1605, 'no duplicate keys, English prompts or Italian forms');
 const themed = new Set(ev('THEMES.flatMap(t => t.nouns)'));
 ok(keys.every(k => themed.has(k)) && [...themed].every(k => keys.includes(k)), 'every noun themed, no unknown theme keys');
-ok(ev('FREQUENCY_ORDER.length') === 1577 && keys.every(k => ev(`Number.isFinite(rankOf(${JSON.stringify(k)}))`)), 'every noun ranked');
+ok(ev('FREQUENCY_ORDER.length') === 1605 && keys.every(k => ev(`Number.isFinite(rankOf(${JSON.stringify(k)}))`)), 'every noun ranked');
 const fails = ev('nounData.filter(n => !checkEnglish(n.en, { english: n.en }).correct || !checkEnglish(n.en.replace(/\\([^)]*\\)/g, "").replace(/^the /i, "").trim(), { english: n.en }).correct).map(n => n.en)');
-ok(fails.length === 0, `English checker accepts all 1577 prompts (${fails.slice(0, 3).join(', ')})`);
+ok(fails.length === 0, `English checker accepts all 1605 prompts (${fails.slice(0, 3).join(', ')})`);
 ok(ev("checkAnswer('l amico', { italian: \"l'amico\", noun: 'amico' }).correct") && ev("checkAnswer('la pane', { italian: 'il pane', noun: 'pane' }).reason") === 'wrong-article'
    && ev("checkAnswer('pane', { italian: 'il pane', noun: 'pane' }).reason") === 'missing-article', 'article checking: apostrophes, wrong article, missing article');
 
@@ -78,9 +78,9 @@ const RENO_NEW = ['trave', 'architrave', 'solaio', 'parete', 'tegola', 'coppo', 
   'caldaia', 'stufa', 'scarico', 'bolletta', 'subentro', 'umidità', 'muffa', 'crepa', 'perdita', 'muratore', 'idraulico', 'elettricista', 'falegname', 'geometra', 'impresa',
   'preventivo', 'permesso', 'pratica', 'catasto', 'planimetria', 'caparra', 'bonifico', 'sopralluogo', 'cantiere', 'ponteggio', 'imposta', 'dichiarazione'];
 const RENO_OLD = ['tetto', 'muro', 'finestra', 'porta', 'pietra', 'scala', 'pavimento', 'soffitto', 'cantina', 'sabbia', 'castagno', 'interruttore', 'rubinetto', 'fattura', 'comune'];
-ok(reno.label === 'Ristrutturazione' && reno.en === 'Renovation' && reno.nouns.length === 83 && RENO_NEW.length === 58
-   && [...RENO_NEW, ...RENO_OLD].every(k => reno.nouns.includes(k)) && new Set(reno.nouns).size === 83,
-   'Ristrutturazione (Renovation): 83 nouns — 58 new, the 15 house words already in the deck (il tetto, la sabbia, il castagno…), and 10 everyday ones added since (il buco, la colla…)');
+ok(reno.label === 'Ristrutturazione' && reno.en === 'Renovation' && reno.nouns.length === 85 && RENO_NEW.length === 58
+   && [...RENO_NEW, ...RENO_OLD, 'battiscopa', 'piastrella'].every(k => reno.nouns.includes(k)) && new Set(reno.nouns).size === 85,
+   'Ristrutturazione (Renovation): 85 nouns — 58 new, the 15 house words already in the deck (il tetto, la sabbia, il castagno…), 10 everyday ones added since (il buco, la colla…), and Le scene’s il battiscopa and la piastrella (Dec 2026)');
 const renoWrongArticle = ev(`${JSON.stringify(RENO_NEW)}.map(k => NOUN_ITEMS.find(n => n.noun === k)).filter(n => {
   const [art, word] = n.it.startsWith("l'") ? ["l'", n.it.slice(2)] : n.it.split(' ');
   const vowel = /^[aeiouàèéìòù]/.test(word), special = /^(s[^aeiou]|z|gn|ps|x|y)/.test(word);

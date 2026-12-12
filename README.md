@@ -11,7 +11,8 @@ The menu has three families.
 | Section | Size | What you practise |
 |---|---|---|
 | **Parole** | | |
-| Sostantivi | 1,577 nouns · 40 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
+| Sostantivi | 1,605 nouns · 40 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
+| Le scene | 1 picture · 133 things | *La cucina*, a country kitchen: click anything in it and name it, with its article |
 | Aggettivi | 300 · six bands of 50 | the dictionary form, or every gender and number |
 | Presente | 250 verbs (200 regular, 50 irregular) | infinitives only, or the present-tense conjugations |
 | Participi | 250 verbs | the past participle with its helper (*I've gone* → *sono andato*); *Coniugazioni* for every person; patterns such as the verbs that take *essere* |
@@ -63,11 +64,13 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Racconti.** Read a story in Italian and tap a word to see what it means; *Segna* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. Each attempt is a *Prova* with a score, and the patterns you keep slipping on are tracked.
 
+**Le scene.** A detailed picture to name, thing by thing: click the clock, type *l'orologio*. Each thing is a noun of the deck, and naming it counts as a review of its card (right first time, or back in tomorrow's Ripasso after a miss or *Salta*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; *Nomi* hides the tags, *Ricomincia* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture scrolls sideways and the card is a sheet over Il Mazzo's keyboard.
+
 **On a phone.** A round fills the screen exactly: a slim header, the card, then Il Mazzo's own keyboard (accents, letters and a check key; a number pad for digits). The phone's keyboard never opens and nothing scrolls.
 
 **Parla.** The microphone in the answer box takes a spoken answer, using the browser's speech recognition in Italian (on-device where Chrome offers it). Shift+Enter turns it on and off.
 
-**Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`. A link or bookmark opens there. Back leaves a round, A spasso or the reader, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
+**Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`, `#/scene/cucina` (a picture of Le scene). A link or bookmark opens there. Back leaves a round, A spasso, the reader or a picture, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
 
 Reading aloud uses the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
 

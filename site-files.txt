@@ -4,6 +4,7 @@
 index.html
 app.css
 data.js
+scenes.js
 app.js
 sw.js
 version.json

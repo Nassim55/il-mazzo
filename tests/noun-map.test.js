@@ -20,14 +20,14 @@ ok(B.d.getElementById('hand').compareDocumentPosition(B.d.getElementById('noun-m
    && B.d.querySelector('#hand #start-btn') && B.d.querySelector('#hand #start-btn + #spasso-btn') && B.d.querySelector('.setup-foot #setup-meta') && B.d.querySelector('.setup-foot #audio-row') && !B.d.querySelector('#setup-more'),
     `the hand — Start, with A spasso beside it — comes above the map; your progress and the voice at the foot (${parts.filter(x => x !== 'theme-row').join(' → ')})`);
 ok(B.d.getElementById('theme-row').hidden && B.d.getElementById('verb-grid').closest('details.grid-fold') && !B.d.getElementById('grid-fold').open
-   && /Every noun, one by one \(1577\)/.test(B.d.querySelector('.grid-fold summary').textContent), 'the theme chips give way to the map; the 1577 nouns fold away underneath');
+   && /Every noun, one by one \(1605\)/.test(B.d.querySelector('.grid-fold summary').textContent), 'the theme chips give way to the map; the 1605 nouns fold away underneath');
 // Its tiles are made when the fold opens, not on every redraw of the page (Dec 2026: two-thirds of its elements)
 { const was = B.ev('[...selectedNouns]'), wasTopics = B.ev('deckTopics'), fold = B.d.getElementById('grid-fold');
   B.ev("selectedNouns = new Set(['casa', 'cane']); updateReadout();");
   const empty = !B.d.querySelector('#verb-grid .verb-chip');
   fold.open = true; fold.dispatchEvent(new B.w.Event('toggle'));
-  ok(empty && B.d.querySelectorAll('#verb-grid .verb-chip').length === 1577 && [...B.d.querySelectorAll('#verb-grid .verb-chip:not(.unselected)')].map(c => c.dataset.noun).sort().join() === 'cane,casa',
-     'folded, the grid has no tiles; opened, all 1577, lit for the words in your deck');
+  ok(empty && B.d.querySelectorAll('#verb-grid .verb-chip').length === 1605 && [...B.d.querySelectorAll('#verb-grid .verb-chip:not(.unselected)')].map(c => c.dataset.noun).sort().join() === 'cane,casa',
+     'folded, the grid has no tiles; opened, all 1605, lit for the words in your deck');
   fold.open = false;
   B.ev(`selectedNouns = new Set(${JSON.stringify(was)}); deckTopics = ${JSON.stringify(wasTopics)}; updateReadout();`); }
 ok(B.d.querySelector('.container').dataset.map === '1' && ['presente', 'participi', 'adjectives'].every(s => boot({ 'flipcards-subject': s }).d.querySelector('.container').dataset.map === '1') && ['phrases'].every(s => boot({ 'flipcards-subject': s }).d.querySelector('.container').dataset.map === '0'), 'a wide page for the map — the word sections');
@@ -201,7 +201,7 @@ ok(B.ev(`(() => { const byKey = new Map(NOUN_ITEMS.map(n => [n.noun, n])); retur
 {
   const G = boot({ 'flipcards-subject': 'nouns' });
   const g = G.ev("(() => { const th = SUBJECTS.nouns.themes, t = th.find(t => t.key === 'giardino-orto'); return { n: t.nouns.length, only: t.nouns.filter(n => !th.some(x => x.key !== t.key && x.nouns.includes(n))).length, has: ['vanga', 'carriola', 'serra', 'terriccio', 'rosmarino', 'lombrico', 'coccinella'].every(k => t.nouns.includes(k)) }; })()");
-  ok(g.n === 50 && g.only >= 38 && g.has, `Giardino e orto: 50 nouns, ${g.only} of them found in no other topic — la vanga, la carriola, la serra, il terriccio, il rosmarino, il lombrico…`);
+  ok(g.n === 51 && g.only >= 38 && g.has, `Giardino e orto: 51 nouns (il geranio joined with Le scene, Dec 2026), ${g.only} of them found in no other topic — la vanga, la carriola, la serra, il terriccio, il rosmarino, il lombrico…`);
   ok(G.errors.length === 0 && G.warns.length === 0, 'no errors or warnings');
 }
 done();
