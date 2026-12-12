@@ -106,7 +106,7 @@ ok(d.getElementById('selected-count').textContent === String(words) && d.getElem
 const total = +d.getElementById('card-count').textContent;
 d.getElementById('start-btn').click();
 ok(ev('reviewMode') && ev('[...new Set(deck.map(c => c.subject))].sort().join()') === 'nouns,presente' && ev('deck.length') === total && ev("deck.every(c => c.key.startsWith(c.subject + ':'))")
-   && d.getElementById('app-title').textContent === 'La tua mano', `Start: one round of ${total} cards from both sections, each card in its own section`);
+   && d.getElementById('app-title').textContent === 'La mia mano', `Start: one round of ${total} cards from both sections, each card in its own section`);
 d.getElementById('change-btn').click();
 ok(ev('subject') === 'presente' && !ev('reviewMode') && cards().join() === 'nouns:tempo,presente:freq1', 'afterwards, back on the Presente page, the hand as it was');
 d.querySelector('#hand-fan [data-hand-remove="tempo"][data-section="nouns"]').click();

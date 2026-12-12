@@ -27,7 +27,7 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   // ---- The setup page: the labels are marked, and every mark has an entry ----
   const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss);
   const missing = () => marks().filter(k => k !== 'auto' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));
-  ok(['la tua mano', 'a spasso', 'da fare', 'le regole', 'sostantivi'].every(k => marks().includes(k)), 'the setup page: La tua mano, A spasso, Da fare, Le regole and the section are marked');
+  ok(['la mia mano', 'a spasso', 'da fare', 'le regole', 'sostantivi'].every(k => marks().includes(k)), 'the setup page: La mia mano, A spasso, Da fare, Le regole and the section are marked');
   ok(missing().length === 0, `every mark on the setup page has an entry${missing().length ? `: ${missing().join(', ')}` : ''}`);
   ok(d.getElementById('app-title').dataset.gloss === 'sostantivi', 'the section heading is marked with the section');
   ok(!d.querySelector('.sections [data-gloss]'), 'the menu is not: the pill, the families and their sections carry no slip (Nassim)');

@@ -110,7 +110,7 @@ ok(d.activeElement === door('gram'), 'redrawn meanwhile: focus still finds the G
 ok(!/\b(sync|synced|syncing|offline)\b/i.test(strip()), 'and nothing in it speaks of syncing');
 
 // ---- The slimmer heading ----
-ok(d.querySelector('#hand .hand-count .hand-title').textContent === 'La tua mano' && !d.querySelector('#hand .hand-sub'), 'La tua mano: a label on the count\'s row, no subtitle');
+ok(d.querySelector('#hand .hand-count .hand-title').textContent === 'La mia mano' && !d.querySelector('#hand .hand-sub'), 'La mia mano: a label on the count\'s row, no subtitle');
 ev("clearHand(); topicsIn([SUBJECTS.nouns.themes[0].key]); updateReadout();");
 ok(/^▶ Start · \d+ cards?$/.test(d.getElementById('start-btn').textContent), `Start, shorter: ${d.getElementById('start-btn').textContent}`);
 ok(B.errors.length === 0, 'no errors');

@@ -4500,7 +4500,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // ===== The app's own Italian, explained (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the Italian, explained",
   // Q165Da5tywscZsKCM7ENAe) =====
-  // The frame's Italian (Esci, La tua mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
+  // The frame's Italian (Esci, La mia mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
   // under it). Hover it with a mouse, or press and hold it on a touch screen, and a paper slip (#gloss-slip) gives
   // the word, its meaning and what it does here. Not on the round's own working parts (Dec 11 2026, Nassim): the card's
   // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Salta carry none — the pointer rests on
@@ -4531,7 +4531,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'il presente irregolare': ['the irregular present', 'The present tense of the 25 commonest irregular verbs: essere, avere, fare and the rest.'],
     'il mio italiano': ['my Italian', 'How much you know so far: the words you understand and can say, how much of everyday Italian they cover, and this week. Each tile opens the details.'],
     'le regole': ['the rules', 'How this section’s words work, in tables and short notes.'],
-    'la tua mano': ['your hand', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
+    'la mia mano': ['my hand', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
     'a spasso': ['out for a walk', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.'],
     esci: ['go out, leave', 'Back to your cards.'],
     ripetizioni: ['repeats', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
@@ -5121,7 +5121,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function syncChipsToDeck() {
     gameArea.querySelectorAll('.verb-chip').forEach(c => c.classList.toggle('unselected', !selectedNouns.has(c.dataset.noun)));
   }
-  // ===== La tua mano across sections (Nov 2026) =====
+  // ===== La mia mano across sections (Nov 2026) =====
   // The hand gathers every section's deck (each keeps its own, in subjectState); inSection reads or
   // changes another section's without opening it. Start and A spasso play one section as before, and
   // several as one mixed round — each section's cards built as its own Start would build them.
@@ -5338,7 +5338,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return handSections().flatMap(s => inSection(s, () => passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s }))));
   }
   function handLabels(parts) {
-    return { title: 'La tua mano', subtitle: `Il Mazzo · ${parts.map(s => SECTION_SHORT[s] || SUBJECTS[s].title).join(' · ')}`, doc: 'Il Mazzo · La tua mano' };
+    return { title: 'La mia mano', subtitle: `Il Mazzo · ${parts.map(s => SECTION_SHORT[s] || SUBJECTS[s].title).join(' · ')}`, doc: 'Il Mazzo · La mia mano' };
   }
   function startHand() {
     const parts = handSections();
@@ -5568,7 +5568,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
           foot: it.done ? ' · completo' : ` · ${it.pct}% known${it.ways === 'open' ? ' · ⇄' : ''}`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
   }
-  // ===== The table's fans (Nov 2026): La tua mano, Ripasso del giorno and Il mazzo salvato, all as cards =====
+  // ===== The table's fans (Nov 2026): La mia mano, Ripasso del giorno and Il mazzo salvato, all as cards =====
   // items: { s (section), label, en, n (the number on the card), foot, pct (a known bar), stamp (completo's postmark) | loose | remove (✕) | attrs }
   // Past seven the oldest fold into a +N card; single-word cards go last; a slot card, if given, after them.
   function fanTag(s) {
@@ -7449,12 +7449,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           </div>
         </header>
         <div class="it-strip" id="italiano-strip" role="region" aria-label="Il mio italiano"></div>
-        <section class="table" id="table" aria-label="La tua mano — your hand">
+        <section class="table" id="table" aria-label="La mia mano — my hand">
           <div class="table-panel" id="table-hand">
-            <section class="hand" id="hand" aria-label="La tua mano — your hand">
+            <section class="hand" id="hand" aria-label="La mia mano — my hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title" data-gloss="la tua mano">La tua mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="count-room" id="count-room" aria-hidden="true"><strong class="hand-big" data-room=""></strong><span class="hand-unit" data-room=""><span class="hand-cards" data-room=""></span></span></span></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title" data-gloss="la mia mano">La mia mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="count-room" id="count-room" aria-hidden="true"><strong class="hand-big" data-room=""></strong><span class="hand-unit" data-room=""><span class="hand-cards" data-room=""></span></span></span></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
@@ -10243,7 +10243,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-11T22:01Z';
+  const BUILD = '2026-12-12T14:57Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -10576,7 +10576,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const cards = (document.getElementById('card-count') || {}).textContent || '0';
     const unit = (document.getElementById('hand-words') || {}).textContent || 'words', scope = (document.getElementById('readout-scope') || {}).textContent || '';
     bar.innerHTML = `<span class="hand-bar-fan" aria-hidden="true"><i></i><i></i><i></i></span>`
-      + `<div class="hand-bar-text"><span class="hand-bar-title">La tua mano${label ? ` · ${escapeHTML(label)}` : ''}</span><span class="hand-bar-sub">${words} ${escapeHTML(unit)} · ${escapeHTML(cards)} cards${escapeHTML(scope)}</span></div>`
+      + `<div class="hand-bar-text"><span class="hand-bar-title">La mia mano${label ? ` · ${escapeHTML(label)}` : ''}</span><span class="hand-bar-sub">${words} ${escapeHTML(unit)} · ${escapeHTML(cards)} cards${escapeHTML(scope)}</span></div>`
       + `<button type="button" class="submit hand-bar-start" data-bar="start">▶ Start<span class="hand-bar-n"> · ${escapeHTML(cards)} cards</span></button>`;
     bar.hidden = !handBarWanted;
   }

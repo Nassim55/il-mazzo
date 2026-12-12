@@ -31,7 +31,7 @@ Answers are lenient where it doesn't matter (accents, capitals, punctuation) and
 
 ## How it works
 
-**Your hand (La tua mano).** Add topics from any section with ＋ Add on its map; Start deals them all as one deck. The hand sits in a dock at the foot of the page, its cards fanned, and stays on the device between visits.
+**Your hand (La mia mano).** Add topics from any section with ＋ Add on its map; Start deals them all as one deck. The hand sits in a dock at the foot of the page, its cards fanned, and stays on the device between visits.
 
 **La mappa.** Each section's page is a map: a row per topic, a square per word. A square's colour is its error rate (olive → gold → terracotta) and its strength the number of tries; untried words stay plain. Each row shows the % of its words that are **known**, which means:
 

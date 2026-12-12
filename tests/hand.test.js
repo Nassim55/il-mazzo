@@ -7,7 +7,7 @@ const { boot, ok, done } = require('./harness');
 for (const s of ['nouns', 'presente', 'participi', 'mipiace', 'adjectives', 'avverbi', 'possessives', 'prepositions', 'phrases']) {   // Dec 2026: Presente and Participi; Scrittura deleted
   const B = boot({ 'flipcards-subject': s });
   const d = B.d, hand = d.getElementById('hand'), foot = d.querySelector('.setup-foot');
-  ok(hand && d.getElementById('hand-fan') && hand.querySelector('.hand-title').textContent === 'La tua mano' && hand.contains(d.getElementById('start-btn')) && hand.contains(d.getElementById('direction-toggle'))
+  ok(hand && d.getElementById('hand-fan') && hand.querySelector('.hand-title').textContent === 'La mia mano' && hand.contains(d.getElementById('start-btn')) && hand.contains(d.getElementById('direction-toggle'))
      && foot && !d.getElementById('setup-more') && d.getElementById('table').contains(hand) && ['audio-row', 'setup-meta'].every(id => foot.contains(d.getElementById(id)))
      && !/Step 01/.test(d.getElementById('game-area').textContent) && B.errors.length === 0,
      `${s}: the hand — Il mazzo, the count, the direction, Start; Settings & more closed with the rest`);
