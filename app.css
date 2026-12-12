@@ -2951,10 +2951,12 @@
   .it-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(28, 22, 17, 0.13); }
   .it-dots i.solid { background: var(--olive); }
   .it-dots i.learning { background: #d6bd8a; }
-  @container (max-width: 144px) { .it-dots { display: none; } }
-  @container (max-width: 127px) { .it-spark { display: none; } }
-  @container (max-width: 130px) { .it-words .it-spark { display: none; } }   /* the widest figures: 888 words 88px, */
-  @container (max-width: 150px) { .it-words.it-long .it-spark { display: none; } }   /* 2,088 words 108px */
+  @media (min-width: 601px) {   /* a phone has its own (the strip as two rows, at the end of the phone's block) */
+    @container (max-width: 144px) { .it-dots { display: none; } }
+    @container (max-width: 127px) { .it-spark { display: none; } }
+    @container (max-width: 130px) { .it-words .it-spark { display: none; } }   /* the widest figures: 888 words 88px, */
+    @container (max-width: 150px) { .it-words.it-long .it-spark { display: none; } }   /* 2,088 words 108px */
+  }
   .it-empty { grid-column: 2 / -1; display: flex; align-items: center; padding: 14px 18px; background: #f6eedc; font-size: 13.5px; color: var(--ink-soft); }
   @media (max-width: 1000px) {   /* two rows of three */
     .it-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3396,21 +3398,27 @@
     .container[data-view="setup"] #table .hand-side > .submit { grid-column: 2; grid-row: 1 / span 2; max-width: 104px; min-height: 50px; padding: 0 12px; font-size: 11.5px; letter-spacing: 0.1em; }
     #table .hand-count .deck-clear { display: none; }   /* ✕ on each card does it */
     #table .dir-chip { min-height: 40px; padding: 0 11px; font-size: 10.5px; letter-spacing: 0.05em; }
-    /* the tiles in one row you swipe, smaller; no label cell (each tile opens its part); the last clears the fade */
-    #setup-top .it-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
-      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
-    #setup-top .it-strip::-webkit-scrollbar { display: none; }
-    #setup-top .it-strip > * { flex: none; container-type: normal; }
-    #setup-top .it-tile { gap: 3px; padding: 8px 14px 9px; }
+    /* Il mio italiano in two rows (Dec 2026, Nassim chose A of the canvas "Il Mazzo and Bộ Bài — the figures on a
+       phone", SA8Wo6hZwQM6vbRLNJLzS3; it was one row you swiped, two of five in sight, flush on the card's foot): the
+       totals side by side with their lines, then Everyday, This week and Grammar, numbers only under short captions.
+       Every figure in sight, nothing to swipe, no label cell (each tile opens its part); the card keeps 14px under it. */
+    .container[data-view="setup"] .setup-top { padding-bottom: 14px; }
+    #setup-top .it-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     #setup-top .it-lead { display: none; }
-    #setup-top .it-strip > .it-tile:last-child { padding-right: 34px; }
-    #setup-top .it-strip > .it-empty { flex: 1 0 240px; padding: 10px 14px; font-size: 12.5px; }
+    #setup-top .it-tile { gap: 4px; padding: 9px 12px 10px; }
+    #setup-top .it-words { grid-column: span 3; }
+    #setup-top .it-cover, #setup-top .it-week, #setup-top .it-gram { grid-column: span 2; padding: 8px 10px 9px; }
+    #setup-top .it-cover .it-cap, #setup-top .it-week .it-cap, #setup-top .it-gram .it-cap { font-size: 9px; letter-spacing: 0.1em; }
+    #setup-top .it-cap-more { display: none; }
+    #setup-top .it-strip > .it-empty { grid-column: 1 / -1; padding: 10px 14px; font-size: 12.5px; }
     #setup-top .it-strip .it-num { font-size: 23px; }
-    #setup-top .it-of { font-size: 15px; }
-    #setup-top .it-cover .it-bar { flex: none; width: 48px; }
-    #setup-top .it-spark { width: 44px; height: 17px; }
-    #setup-top .it-words .it-spark { flex: none; min-width: 0; }
-    #setup-top .it-dots { display: none; }
+    #setup-top .it-cover .it-num, #setup-top .it-week .it-num, #setup-top .it-gram .it-num { font-size: 21px; }
+    #setup-top .it-of { font-size: 14px; }
+    #setup-top .it-cover .it-bar, #setup-top .it-week .it-spark, #setup-top .it-dots { display: none; }
+    #setup-top .it-words .it-val { justify-content: space-between; }
+    #setup-top .it-words .it-spark { flex: 0 1 44px; min-width: 32px; height: 17px; }
+    @container (max-width: 116px) { #setup-top .it-words .it-spark { display: none; } }   /* the widest figures: 888 words 75px, */
+    @container (max-width: 132px) { #setup-top .it-words.it-long .it-spark { display: none; } }   /* 2,088 words 89px */
   }
   /* ===== The panel stays put, and a slimmer dock (Dec 2026, Nassim) =====
      From 900px a map section's panel (I progressi, or the topic you open; the open story in Racconti) is fixed at the
