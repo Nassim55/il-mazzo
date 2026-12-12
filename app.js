@@ -6768,7 +6768,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     cover: s => `
       <div class="it-big"><span class="it-num">${itPct(s.cover)}</span><span>of everyday Italian</span></div>
       <span class="it-bar it-cover-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>
-      <p class="it-line">The words you understand, weighted by how often Italians use them — <em>essere</em> counts for far more than <em>pangrattato</em>. Little words like <em>il</em>, <em>di</em> and <em>che</em> belong to grammar, so they're left out. Every word in Il Mazzo would take you to ${itPct(s.ceiling)} (the tick).</p>
+      <p class="it-line">The words you understand, weighted by how often Italians use them — <em>essere</em> counts for far more than <em>pangrattato</em>. Little words like <em>il</em>, <em>di</em> and <em>che</em> belong to grammar, so they're left out, and so are phrases like <em>anche se</em>, as word counts can't say how often a phrase is used. Every word in Il Mazzo would take you to ${itPct(s.ceiling)} (the tick).</p>
       <h3>The most common words</h3>
       <div class="it-rows">${s.milestones.map(m => itRow(`The ${itFmt(m.n)} most common`, m.known / m.n, `${itFmt(m.known)} of ${itFmt(m.n)}`)).join('')}</div>
       ${s.next.length ? `<h3>Worth learning next</h3>
@@ -10253,7 +10253,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-12T15:59Z';
+  const BUILD = '2026-12-12T16:27Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

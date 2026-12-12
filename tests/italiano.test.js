@@ -29,7 +29,11 @@ knowIt('mipiace', 'en-it', ['non-ti-piace-il-caffe']);
 ev('renderItalianoStrip()');
 const s = ev('italianoStats()');
 ok(s.understood === 4 && s.say === 3, `understood ${s.understood} (casa, rosso once — a noun one way, an adjective the other — bello, venti) — can say ${s.say} (casa, rosso, venti: the ones known English → Italian)`);
-ok(s.cover > 0 && s.cover < s.ceiling && Math.abs(s.ceiling - 0.568) < 0.01, `everyday Italian: ${(s.cover * 100).toFixed(2)}% so far, of a possible ${(s.ceiling * 100).toFixed(1)}% with every word in Il Mazzo`);
+ok(s.cover > 0 && s.cover < s.ceiling && Math.abs(s.ceiling - 0.567) < 0.01, `everyday Italian: ${(s.cover * 100).toFixed(2)}% so far, of a possible ${(s.ceiling * 100).toFixed(1)}% with every word in Il Mazzo`);
+// Phrases weigh nothing (Dec 2026, as Bộ Bài): wordfreq can only guess a phrase from its words, far too high (anche se came out at 1,830 per million)
+ok(ev(`Object.keys(IT_WEIGHTS).filter(k => /\\s/.test(k))`).length === 0 && ['anche-se', 'qualche-volta', 'di-solito', 'fare male', 'stare bene'].every(k => !ev(`IT_WEIGHTS[${JSON.stringify(k)}]`))
+   && ev(`IT_WEIGHTS.weekend > 0 && IT_WEIGHTS.essere > IT_WEIGHTS.avere`),
+   'phrases (anche se, qualche volta, fare male…) weigh nothing; single words keep their weight (weekend, essere over avere)');
 ok(s.solid === 1 && s.patterns.length === 50 && s.patterns.find(x => x.state === 'solid').label === ev('SUBJECTS.possessives.themes[0].label'),
    `grammar: ${s.solid} of ${s.patterns.length} patterns solid — the Possessivi topic known in full`);
 ok(s.used >= 2 && s.kinds.find(k => k.k === 'number words').n === 1, `"Non ti piace il caffè?" got right: its words count as used (${s.used}) — and venti counts as a number word`);
