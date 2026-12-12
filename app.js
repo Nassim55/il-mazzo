@@ -6714,9 +6714,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const s = italianoStats();
     const fresh = !s.understood && !s.patterns.some(x => x.state !== 'new');
     const spark = s.trend.slice(4).map(x => x.u);
-    // The two totals carry their own line too (Dec 2026, Nassim: like This week's): each total over the twelve weeks
-    // of the panel's chart, in that chart's colours. Its width gives way to the number (no room, no line).
-    const total = (n, key, color) => `<span class="it-fig"><span class="it-num">${itFmt(n)}</span> words</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true"><path d="${itSpark(s.trend.map(x => x[key]), 64, 24)}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+    // The two totals carry their own line too (Dec 2026, Nassim: like This week's, in its olive): each total over the
+    // twelve weeks of the panel's chart. Its width gives way to the number (no room, no line).
+    const total = (n, key) => `<span class="it-fig"><span class="it-num">${itFmt(n)}</span> words</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true"><path d="${itSpark(s.trend.map(x => x[key]), 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
     // Tiles (Dec 2026, B of the canvas "Il Mazzo — polishing the heading"): a caption over one number each, the
     // figure's own small picture beside it; the grammar dots run solid, learning, not yet.
     // Each tile is a door to its own part of the full view (Dec 2026, A of the canvas "Il Mazzo — where Details goes").
@@ -6725,8 +6725,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
     el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="il mio italiano">Il mio italiano</span></div>` + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
-      : tile(`it-words${s.understood >= 1000 ? ' it-long' : ''}`, 'understood', 'Understood', total(s.understood, 'u', 'var(--olive)'))
-        + tile(`it-words${s.say >= 1000 ? ' it-long' : ''}`, 'say', 'You can say', total(s.say, 's', 'var(--terracotta)'))
+      : tile(`it-words${s.understood >= 1000 ? ' it-long' : ''}`, 'understood', 'Understood', total(s.understood, 'u'))
+        + tile(`it-words${s.say >= 1000 ? ' it-long' : ''}`, 'say', 'You can say', total(s.say, 's'))
         + tile('it-cover', 'cover', 'Everyday Italian', `<span class="it-num">${itPct(s.cover)}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>`,
           `Every word in Il Mazzo would take you to ${itPct(s.ceiling)}`)
         + tile('it-week', 'week', 'This week', `<span class="it-num it-up">${s.week >= 0 ? '+' : ''}${s.week}</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="${itSpark(spark, 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`)
@@ -10252,7 +10252,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-12T15:44Z';
+  const BUILD = '2026-12-12T15:46Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

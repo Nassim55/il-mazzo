@@ -45,10 +45,10 @@ ok(/^Understood4 words$/.test(ev("document.querySelectorAll('#italiano-strip .it
 // The two totals carry a line like This week's (Dec 2026, Nassim): twelve weeks each, in the panel chart's colours
 const totalSpark = i => d.querySelectorAll('#italiano-strip .it-words')[i].querySelector('svg.it-spark path');
 ok([0, 1].every(i => totalSpark(i) && (totalSpark(i).getAttribute('d').match(/[ML]/g) || []).length === 12)
-   && totalSpark(0).getAttribute('stroke') === 'var(--olive)' && totalSpark(1).getAttribute('stroke') === 'var(--terracotta)'
+   && [0, 1].every(i => totalSpark(i).getAttribute('stroke') === 'var(--olive)')
    && d.querySelectorAll('#italiano-strip .it-words svg[aria-hidden="true"]').length === 2 && d.querySelectorAll('#italiano-strip .it-words.it-long').length === 0
    && (d.querySelector('#italiano-strip .it-week svg.it-spark path').getAttribute('d').match(/[ML]/g) || []).length === 8,
-   'Understood and You can say: a line each over twelve weeks (understood in olive, can say in terracotta); This week keeps its eight');
+   'Understood and You can say: a line each over twelve weeks, olive like This week\'s; This week keeps its eight');
 ok(ev("(() => { const s = italianoStats(); italianoKept = () => ({ ...s, understood: 1234 }); renderItalianoStrip(); const long = document.querySelectorAll('#italiano-strip .it-words.it-long').length; italianoKept = null; renderItalianoStrip(); return long; })()") === 1
    && /^Understood4 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[0].textContent")),
    'a four-figure total is marked long (its line gives way sooner)');
