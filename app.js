@@ -10750,7 +10750,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-13T00:26Z';
+  const BUILD = '2026-12-13T13:17Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11251,19 +11251,33 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const min = +input.min, max = +input.max, v = +input.value;
     input.style.setProperty('--fill', `${max > min ? ((v - min) / (max - min)) * 100 : 100}%`);
   }
-  function trimSliderHTML(id, name, value, min, max, cls = '') {
+  function trimSliderHTML(id, name, value, min, max, cls = '', step = 1) {
     return `<label class="trim-slider${cls}">
       <span class="trim-name">${name}</span>
-      <input type="range" id="${id}" min="${min}" max="${max}" step="1" value="${value}" aria-valuetext="${value} of ${max}">
+      <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${value} of ${max}">
       <output class="trim-value" id="${id}-value" for="${id}">${value} / ${max}</output>
     </label>`;
+  }
+  // Whole verbs (Dec 2026, Nassim): in a conjugation round where every verb brings the same forms — io and tu,
+  // two a verb; all six, six — the deck size moves that many at a time. The infinitive card isn't one of the
+  // deck's cards, so it doesn't count. Anything else (other cards, verbs cut short, a pick of single forms): 1.
+  function verbStep(cards) {
+    const per = new Map();
+    for (const c of cards) {
+      if (!conjPerson(c)) return 1;
+      const k = `${c.subject || subject}|${c.noun}`;
+      per.set(k, (per.get(k) || 0) + 1);
+    }
+    const sizes = new Set(per.values());
+    return sizes.size === 1 ? [...sizes][0] : 1;
   }
   function refreshDeckSliders() {
     const box = document.getElementById('game-trim');
     if (!box || !sessionPool) return;
     const P = sessionPool.length;
     if (!sessionFocused) {
-      box.innerHTML = trimSliderHTML('game-trim-input', 'Deck size', deck.length, 1, P);
+      const k = verbStep(sessionPool), step = k > 1 && verbStep(deck) === k ? k : 1;
+      box.innerHTML = trimSliderHTML('game-trim-input', 'Deck size', deck.length, step, P, '', step);
     } else {
       const focusKeys = new Set(sessionMaxDeck.map(c => c.key));
       const F = sessionMaxDeck.length, R = P - F;
@@ -11302,7 +11316,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const input = document.getElementById('game-trim-input');
     if (!input || !sessionPool) return;
     if (container.dataset.view === 'complete') index = 0;   // the end of a round: sizing the next one, none of it played yet
-    const newSize = parseInt(input.value, 10);
+    const step = +input.step || 1, newSize = Math.max(step, Math.round(parseInt(input.value, 10) / step) * step);   // whole verbs, whatever the browser sends
     if (!Number.isFinite(newSize) || newSize <= 0 || newSize === deck.length) return;
     const currentKey = deck[index] && deck[index].key;
     if (newSize < deck.length) {

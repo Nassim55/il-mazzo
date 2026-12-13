@@ -51,4 +51,30 @@ const before = ev('index');
 el('game-trim-rest').focus();
 el('game-trim-rest').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 ok(ev('index') === before, "keys pressed on a slider don't move the game on");
+
+// ---- Conjugations: whole verbs (Dec 2026) ----
+const VERBS = ['parlare', 'mangiare', 'vedere', 'essere'];
+const verbRound = (persons, extra = '') => {
+  const V = boot({ 'flipcards-subject': 'presente' });
+  V.ev(`saveVerbPersons('presente', ${JSON.stringify(persons)}); ${extra} selectedNouns = new Set(${JSON.stringify(VERBS)}); updateReadout();`);
+  V.d.getElementById('start-btn').click();
+  return V;
+};
+const whole = V => V.ev("Object.values(deck.reduce((m, c) => (m[c.noun] = (m[c.noun] || 0) + 1, m), {}))");
+let V = verbRound(['io', 'tu']);
+let s = V.d.getElementById('game-trim-input');
+ok(V.ev('subject') === 'presente' && V.ev('deck.length') === 8 && +s.step === 2 && +s.min === 2 && +s.max === 8,
+   'io and tu: the deck size moves two forms at a time, one verb, from 2 to 8');
+s.value = '4'; s.dispatchEvent(new V.w.Event('change'));
+ok(V.ev('deck.length') === 4 && whole(V).every(n => n === 2), 'down to 4: two whole verbs');
+s = V.d.getElementById('game-trim-input');   // redrawn after each change
+s.value = '5'; s.dispatchEvent(new V.w.Event('change'));   // a browser snaps to the step itself; jsdom doesn't
+ok(V.ev('deck.length') === 6 && whole(V).every(n => n === 2), 'a number between verbs (5) goes to whole verbs (6)');
+V = verbRound(['io', 'tu', 'lui', 'noi', 'voi', 'loro'], 'saveInfinitiveFirst(true);');
+s = V.d.getElementById('game-trim-input');
+ok(V.ev('deck.length') === 24 && +s.step === 6 && +s.min === 6 && +s.max === 24, 'all six persons: six at a time; the infinitive card is not one of them');
+V = verbRound(['io', 'tu'], "verbMode = 'infinitives';");
+s = V.d.getElementById('game-trim-input');
+ok(+s.step === 1 && +s.min === 1, 'infinitives only: one at a time, as before');
+ok(V.errors.length === 0 && V.warns.length === 0, 'no errors along the way');
 done();
