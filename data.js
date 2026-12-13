@@ -10641,6 +10641,20 @@ d|palesemente|latin|||palam
 d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
 `;
 
+  // Exact synonyms (Dec 2026): words that mean the same in every sense the deck teaches and swap freely in any
+  // sentence, only the tone or the region differing (parere and divenire sound more formal, panettiere and fornaio
+  // are the same trade named in different places). Each card's back shows the others under its journey, as SAME AS.
+  // Keyed as ORIGINS_TEXT is: the kind (n, v, a, d), then each group's keys. Every word in the deck was read for
+  // these (2,455 of them); near-synonyms stay out (Nassim: exact ones only), among them restare and rimanere,
+  // il denaro and i soldi, l'errore and lo sbaglio, la faccia and il viso, la cima and la vetta, il medico and il
+  // dottore, veloce and rapido, siccome and poiché, ultimamente and recentemente, quasi and pressoché.
+  const SYNONYMS = {
+    n: [['fornaio', 'panettiere'], ['ingresso', 'entrata']],
+    v: [['sembrare', 'parere'], ['tornare', 'ritornare'], ['iniziare', 'cominciare'], ['diventare', 'divenire']],
+    a: [],
+    d: [['di-solito', 'solitamente'], ['nonostante', 'malgrado'], ['subito', 'immediatamente'], ['spesso', 'frequentemente'], ['dapprima', 'inizialmente']]
+  };
+
   // A word counts once, however many sections teach it, as soon as it's known (knowState, the rule every map
   // uses) in any direction — "understood" — or English → Italian — "can say". Verbs count once (their forms are
   // grammar); Al contrario's 133 sentences count as their 20 verbs, each once half its cards are known; Numeri

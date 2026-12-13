@@ -4090,7 +4090,33 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const chips = o.en.map(([w, r]) => `<span class="origin-chip" lang="en"><em>${escapeHTML(w)}</em><span class="origin-tag ${r ? 'via' : 'direct'}">${
       r ? originRouteHTML(r) : originWayHTML(src, srcName)}</span></span>`).join('');
     const english = o.en.length ? `<div class="origin-en"><span class="origin-en-lbl">English</span><span class="origin-chips">${chips}</span></div>` : '';
-    return `<div class="origin journey"><div class="origin-road">${road}</div>${english}</div>`;
+    return `<div class="origin journey"><div class="origin-road">${road}</div>${english}${synonymsHTML(card)}</div>`;
+  }
+  // Exact synonyms (Dec 2026, Nassim chose B of the canvas "Il Mazzo — exact synonyms on the card's back",
+  // DYefixMUGoaw16XRxqmtCz, without its speaker): under the journey, after a dashed rule as the English has, SAME AS
+  // and a chip for each word that means exactly the same. A chip names the word as the Italian stop does (a noun
+  // with its article, the infinitive, the adjective's own form). Only exact synonyms: see SYNONYMS.
+  // → data.js: SYNONYMS
+  const SYNONYM_OF = (() => {
+    const m = { n: new Map(), v: new Map(), a: new Map(), d: new Map() };
+    for (const [kind, groups] of Object.entries(SYNONYMS)) for (const g of groups) for (const k of g) m[kind].set(k, g.filter(x => x !== k));
+    return m;
+  })();
+  function synonymsOf(card) {
+    const kind = card && ORIGIN_KIND[card.subject || subject];
+    return kind && card.noun != null ? SYNONYM_OF[kind].get(String(card.noun)) || [] : [];
+  }
+  function synonymWord(kind, key) {
+    if (kind === 'n') { const n = NOUN_ITEMS.find(x => x.noun === key); return n ? n.it : key; }
+    if (kind === 'd') { const p = AVV_BY_KEY.get(key); return p ? p.it : key; }
+    return key;
+  }
+  function synonymsHTML(card) {
+    const keys = synonymsOf(card);
+    if (!keys.length) return '';
+    const kind = ORIGIN_KIND[card.subject || subject];
+    const chips = keys.map(k => `<span class="origin-chip origin-same-chip" lang="it"><em>${escapeHTML(synonymWord(kind, k))}</em></span>`).join('');
+    return `<div class="origin-same"><span class="origin-same-lbl">Same as</span><span class="origin-chips">${chips}</span></div>`;
   }
   // The note with its origin above it: used by every reveal (typed, I was right)
   function noteBlockHTML(card) {
@@ -10724,7 +10750,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-12T22:41Z';
+  const BUILD = '2026-12-13T00:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
