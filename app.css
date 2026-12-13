@@ -4241,41 +4241,32 @@
   }
 
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====
-     A linen-finish face, a printed double gold frame (--frame in from the edge) and, in a round, the next two cards of the
-     deck lying askew beneath it. The corner marks sit inside the frame. */
+     A plain face with no frame (Nassim dropped C1's linen, whose crossed lines read as little squares, then both of its
+     printed frame lines) and, in a round, the next two cards of the deck lying askew beneath it. The corner marks stay
+     where they were. */
   .card {
-    --frame: 10px;
     background-color: #fcf8ef;
-    background-image: repeating-linear-gradient(0deg, rgba(90, 77, 63, 0.03) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(90deg, rgba(90, 77, 63, 0.022) 0 1px, transparent 1px 3px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(28, 22, 17, 0.08), 0 18px 30px -18px rgba(28, 22, 17, 0.30);
   }
-  .card::after { inset: var(--frame); border: 1px solid rgba(176, 133, 64, 0.6); border-radius: 1px; outline: 1px solid rgba(176, 133, 64, 0.32); outline-offset: -6px; }
-  .card-corner { top: calc(var(--frame) + 12px); left: calc(var(--frame) + 16px); }
-  .card-corner.right { left: auto; right: calc(var(--frame) + 16px); }
-  .card-section, .card:has(> .feedback:not(.hidden)) .streak-flag { top: auto; bottom: calc(var(--frame) + 12px); }
-  @media (min-width: 601px) {
-    .card:has(> .feedback:not(.hidden)) .prompt { top: calc(var(--frame) + 14px); left: calc(var(--frame) + 20px); }
-    .card:has(> .feedback.correct:not(.hidden)) > .card-stamp, .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp,
-    .card:has(> .feedback.fresh:not(.hidden)) > .card-stamp { top: calc(var(--frame) + 30px); right: calc(var(--frame) + 14px); }   /* clear of the № above it */
-  }
-  @media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
-    .card { --frame: 6px; }
-    .card::after { outline-offset: -5px; }
-  }
+  .card::after { content: none; }   /* no frame: the old faint inner line goes too */
   /* The deck beneath: the game area's ::before and ::after, pinned to the round's card (or the one you're peeking at).
-     A browser without anchor positioning shows the card alone. */
+     A browser without anchor positioning shows the card alone. The card keeps more room under it, so the deck stays
+     clear of the answer row (it touched Controlla). */
   @supports (anchor-name: --a) {
     .container[data-view="game"] #game-area > .card:not(.card-ghost) { anchor-name: --mazzo-card; }
+    .container[data-view="game"] #game-area > .card { margin-bottom: 34px; }
     .container[data-view="game"] #game-area::before, .container[data-view="game"] #game-area::after {
       content: ''; position: absolute; z-index: -1; pointer-events: none; box-sizing: border-box;
       top: anchor(--mazzo-card top); bottom: anchor(--mazzo-card bottom); left: anchor(--mazzo-card left); right: anchor(--mazzo-card right);
       border: 1px solid rgba(28, 22, 17, 0.10); border-radius: 3px;
     }
-    .container[data-view="game"] #game-area::before { background: #ece1ca; transform: translate(12px, 12px) rotate(1.4deg); box-shadow: 0 14px 24px -12px rgba(28, 22, 17, 0.28); }
-    .container[data-view="game"] #game-area::after { background: #f3ead7; transform: translate(5px, 6px) rotate(-1deg); box-shadow: 0 6px 12px -8px rgba(28, 22, 17, 0.22); }
+    .container[data-view="game"] #game-area::before { background: #ece1ca; transform: translate(12px, 7px) rotate(1.2deg); box-shadow: 0 10px 16px -10px rgba(28, 22, 17, 0.26); }
+    .container[data-view="game"] #game-area::after { background: #f3ead7; transform: translate(5px, 4px) rotate(-0.9deg); box-shadow: 0 6px 12px -8px rgba(28, 22, 17, 0.22); }
+    @media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+      .container[data-view="game"] #game-area::before { transform: translate(6px, 5px) rotate(0.9deg); }
+      .container[data-view="game"] #game-area::after { transform: translate(3px, 3px) rotate(-0.6deg); }
+    }
     @media (max-width: 600px) {
-      .container[data-view="game"] #game-area::before { transform: translate(6px, 7px) rotate(1deg); }
-      .container[data-view="game"] #game-area::after { transform: translate(3px, 3px) rotate(-0.7deg); }
+      .container[data-view="game"] #game-area > .card { margin-bottom: 22px; }
     }
   }
