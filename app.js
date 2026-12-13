@@ -4715,7 +4715,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // A family's menu (Nov 2026): its sections in order, by name only, a fold in place of the sections it holds (no
   // headings or descriptions since Dec 2026) — the one you're on with the green dot
   function familyMenuHTML(f, fam) {
-    const item = key => { const on = key === subject && !percorsoOn && !sceneOn; return `<button type="button" class="mode-option${on ? ' active' : ''}" data-subject="${key}" aria-pressed="${on}"${on ? ' aria-current="true"' : ''}>`
+    const item = key => { const on = key === subject && !sceneOn; return `<button type="button" class="mode-option${on ? ' active' : ''}" data-subject="${key}" aria-pressed="${on}"${on ? ' aria-current="true"' : ''}>`
       + `<span class="section-name">${on ? '<span class="pill-dot" aria-hidden="true"></span>' : ''}${navLabel(key)}</span></button>`; };
     const nameHTML = f.short ? `${f.short}<span class="family-more">${f.name.slice(f.short.length)}</span>` : f.name;
     if (f.sections.length === 1) return `<div class="family-menu family-solo" data-family-menu="${f.key}"><button type="button" class="family family-go${f === fam ? ' active' : ''}" data-family="${f.key}" data-go="${f.sections[0]}"><span class="family-name">${nameHTML}</span></button></div>`;
@@ -6570,7 +6570,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (btn.dataset.go) {   // a family of one section (Racconti): its name opens it
         btn.addEventListener('click', () => {
           closeSectionBar();
-          if (btn.dataset.go !== subject || percorsoOn || sceneOn) { raccontoStopSpeaking(); leavePercorso(); leaveScenes(); applySubject(btn.dataset.go); showSetup(); }
+          if (btn.dataset.go !== subject || percorsoLesson || sceneOn) { raccontoStopSpeaking(); leavePercorso(); leaveScenes(); applySubject(btn.dataset.go); showSetup(); }
           const p = document.getElementById('section-pill');
           if (p) p.focus();
         });
@@ -6599,7 +6599,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.querySelectorAll('#subject-toggle .mode-option').forEach(btn => {
       btn.addEventListener('click', () => {
         closeSectionBar();
-        if (btn.dataset.subject !== subject || percorsoOn || sceneOn) {
+        if (btn.dataset.subject !== subject || percorsoLesson || sceneOn) {
           raccontoStopSpeaking();
           leavePercorso();
           leaveScenes();
@@ -6614,13 +6614,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (sceneGo) sceneGo.addEventListener('click', () => {
       closeSectionBar();
       if (!sceneOn || container.dataset.view !== 'setup') openScenes();
-      const p = document.getElementById('section-pill');
-      if (p) p.focus();
-    });
-    const pathGo = document.getElementById('path-go');   // Il percorso, first in the menu
-    if (pathGo) pathGo.addEventListener('click', () => {
-      closeSectionBar();
-      if (!percorsoOn) openPercorso();
       const p = document.getElementById('section-pill');
       if (p) p.focus();
     });
@@ -6978,22 +6971,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       return { ...s, n: i + 1, goals, known, total, passed: known === total, started: goals.some(g => g.started) };
     });
   }
-  let percorsoOn = false, percorsoView = null, percorsoLesson = false, percorsoShown = null;   // the page; the stage asked for (null: where you are); its lesson
+  let percorsoLesson = null, percorsoView = null, percorsoShown = null;   // the stage whose lesson is in the section's place; the stage open in the deck (null: where you are), and the one shown
+  let pcSheet = false, pcTucked = false, pcWords = false, pcAltre = false, pcBack = null;   // the sheet open; the deck tucked away; the picked goal's words open; Altre tappe's note; where a round started here goes back to
   const pcGoalAt = {}, pcLessonAt = {}, pcLessonSeen = {};   // in memory only: the path stores nothing
-  const PC_OLIVE = '#5a6b3a', PC_TERRA = '#a23e2c', PC_TRACK = '#ddd0b6';
   const pcPct = (k, t) => (k > 0 && k < t ? Math.max(1, Math.min(99, Math.round(100 * k / t))) : Math.round(100 * k / t));   // never 0% with one known, nor 100% with one to go
-  function pcRing(part, size = 30, w = 4) {
-    const h = size / 2, r = h - w / 2 - 0.5, c = 2 * Math.PI * r;
-    const svg = inner => `<svg class="pc-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${inner}</svg>`;
-    if (part >= 1) return svg(`<circle cx="${h}" cy="${h}" r="${r}" fill="#fffaf0" stroke="${PC_OLIVE}" stroke-width="${w}"/>`
-      + (size >= 20 ? `<path d="M${h - size * 0.17} ${h + size * 0.01}l${size * 0.12} ${size * 0.12} ${size * 0.22}-${size * 0.24}" fill="none" stroke="${PC_OLIVE}" stroke-width="${Math.max(1.6, w * 0.55)}" stroke-linecap="round" stroke-linejoin="round"/>` : ''));
-    return svg(`<circle cx="${h}" cy="${h}" r="${r}" fill="#fffaf0" stroke="${PC_TRACK}" stroke-width="${w}"/>`
-      + (part > 0 ? `<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${PC_TERRA}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c * part).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 ${h} ${h})"/>` : ''));
-  }
-  const PC_ICON = {
-    book: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/></svg>',
-    flag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6z"/></svg>',
-  };
   const PC_KEY = `<div class="pc-key" aria-hidden="true"><span><i class="pc-sq pc-known"></i>known</span><span><i class="pc-sq pc-learning"></i>learning</span><span><i class="pc-sq pc-new"></i>not yet</span></div>`;
   const pcTappa = s => `<span data-gloss="tappa">Tappa</span> ${s.n} · <span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
   const pcGoalName = g => `<span data-gloss="${g.gloss}">${g.label}</span>${g.range ? ` ${g.range}` : ''}`;
@@ -7002,76 +6983,196 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return s.goals.find(g => g.key === pcGoalAt[s.key]) || s.goals.find(g => !g.done) || s.goals[0];
   }
   function pcCta(s, g) {   // the dark button: a verb stage begins with its lesson; then a round of the goal's gaps
-    if (PC_LESSONS[s.key] && !s.started && !pcLessonSeen[s.key]) return `<button type="button" class="pc-cta" data-pc-lesson="open">Begin with the lesson</button>`;
-    return `<button type="button" class="pc-cta" data-pc-play="${g.play}">${g.done ? 'Practise again' : g.started ? 'Fill the gaps' : 'Start'} · ${pcGoalText(g)}</button>`;
+    if (PC_LESSONS[s.key] && !s.started && !pcLessonSeen[s.key]) return `<button type="button" class="pc-cta" data-pc-lesson="${s.key}">Begin with the lesson</button>`;
+    return `<button type="button" class="pc-cta" data-pc-play="${g.play}">${g.done ? 'Practise again' : g.started ? `Fill the gaps · ${g.total - g.known} left` : `Start · ${pcGoalText(g)}`}</button>`;
   }
-  // The line (1a): a row a stop, the rail olive down through every stage passed
-  function pcLineHTML(states, open) {
+  // ===== Il percorso down the side: Il mazzo (Dec 2026, Nassim chose 2, Il mazzo, of the canvas "Il Mazzo — the path
+  // down the side", YPXBEqv19LZMEWYwUsDiQs) =====
+  // No longer a page: the path is a stack of cards beside every section's page (#pc-root, drawn by renderPathDeck on
+  // every showSetup). The stage open lies face up: its ring, its goals (a verb stage's lesson first) and the dark
+  // button. A passed stage, or the one you're on when another is open, folds to a slim card; a later one lies face down.
+  // A goal tapped opens its words in a card beside the deck (tapped again, they close). The lesson takes the section's
+  // place, with the deck still beside it. From 1360px (PC_WIDE) the deck is a column at the window's left and ‹ tucks
+  // it into a spine; narrower, a ring in the corner opens it as a sheet from the foot, where a goal opens its words under
+  // it. Never in a round: only the setup view shows it. Addresses: #/percorso while the sheet is open (#/percorso/<stage>
+  // for a stage other than yours), #/percorso/<stage>/lezione for a lesson. A round started here comes back to the page
+  // it was started from (pcBack).
+  const PC_WIDE = '(min-width: 1360px)';
+  const pcWide = () => typeof window.matchMedia === 'function' && window.matchMedia(PC_WIDE).matches;
+  const pcDial = (p, cls, inner = '') => `<span class="pc-dial ${cls}" style="--p:${p}%" aria-hidden="true"><span>${inner}</span></span>`;
+  function pcWordsBody(s, g, mark) {   // the goal's own words, coloured by how well you know them
+    if (g.nouns) return `<div class="pc-chips">${g.nouns.map(k => { const n = sceneNoun(k); return `<span class="pc-wchip pc-${mark('nouns', k)}" lang="it" title="${escapeHTML(n.en)}">${escapeHTML(n.it)}</span>`; }).join('')}</div>`;
+    if (g.infs) return `<div class="pc-chips">${g.verbs.map(v => `<span class="pc-wchip pc-${mark(pcPart(s.key), v)}" lang="it" title="${escapeHTML(PC_VERB.get(v).verb.en)}">${v}</span>`).join('')}</div>`;
+    return `<ul class="pc-vrows">${g.verbs.map(v => { const verb = PC_VERB.get(v).verb; return `<li class="pc-vrow"><span class="pc-vrow-it" lang="it" title="${escapeHTML(verb.en)}">${v}</span>`
+      + `<span class="pc-sqs">${personOrder.map(p => `<i class="pc-sq pc-${mark('forme', formKey(v, p))}" title="${escapeHTML(`${personLabel[p]} ${verb.conj[p]}`)}"></i>`).join('')}</span></li>`; }).join('')}</ul>`;
+  }
+  function pcTopHTML(s, cur, where, mark) {   // the stage open, face up
+    const pct = pcPct(s.known, s.total), g = pcGoalOf(s), lesson = PC_LESSONS[s.key], read = !!lesson && !!pcLessonSeen[s.key];   // opened since the page loaded
+    const note = s.passed ? (s.key === 'nomi' ? 'Passed: all 100 known English → Italian. Practise any twenty again.' : 'Passed: every card known English → Italian. Practise any goal again.')
+      : cur && s !== cur ? `Every stage stays open. You can start here, though you're on Tappa ${cur.n}.` : '';
     const rows = [];
-    const row = (cls, olive, node, title, sub, right, attrs = '', stage = '') => rows.push({ cls, olive, attrs, stage, label: title.replace(/<[^>]+>/g, ''),
-      html: `<span class="pc-node">${node}</span><span class="pc-text"><span class="pc-row-title">${title}</span><span class="pc-row-sub">${sub}</span></span><span class="pc-right">${right}</span>` });
-    states.forEach(s => {
-      const isOpen = s === open, goalsDone = s.goals.filter(g => g.done).length;
-      if (!isOpen) {
-        if (s.passed) row('pc-stage pc-done', true, '<span class="pc-tick">✓</span>', pcTappa(s), `${s.total} ${s.what} · all known`, '<span class="pc-tag">Done</span>', `data-pc-stage="${s.key}"`, s.key);
-        else row('pc-stage pc-later', false, `<b>${s.n}</b>`, pcTappa(s), `${s.goals.length} goals · ${s.total} ${s.what}${s.known ? ` · ${pcPct(s.known, s.total)}% known` : ''}`,
-          `<span class="pc-minis">${s.goals.map(g => pcRing(g.known / g.total, 14, 2.6)).join('')}</span>`, `data-pc-stage="${s.key}"`, s.key);
-        return;
-      }
-      row(`pc-stage pc-open${s.passed ? ' pc-done' : ''}`, s.passed, s.passed ? '<span class="pc-tick">✓</span>' : `<b>${s.n}</b>`, pcTappa(s),
-        s.passed ? `${s.total} ${s.what} · all known` : s.started ? `Under way · ${goalsDone} of ${s.goals.length} goals, ${pcPct(s.known, s.total)}% of the ${s.what}` : `${s.goals.length} goals · ${s.total} ${s.what}`,
-        s.passed ? '<span class="pc-tag">Done</span>' : `<span class="pc-pct">${pcPct(s.known, s.total)}%</span>`, '', s.key);
-      if (PC_LESSONS[s.key]) row('pc-lesson-row', s.passed, PC_ICON.book, `<span data-gloss="la lezione">La lezione</span> · ${PC_LESSONS[s.key].topic}`,
-        `${PC_LESSONS[s.key].steps.length} short steps before the cards`, `<button type="button" class="pc-link" data-pc-lesson="open">${s.started ? 'read again' : 'read'}</button>`);
-      const on = pcGoalOf(s);
-      s.goals.forEach(g => row(`pc-goal${g === on ? ' on' : ''}${g.done ? ' pc-goal-done' : ''}`, s.passed, pcRing(g.known / g.total), pcGoalName(g), escapeHTML(g.en),
-        `<span class="pc-pct">${g.done ? '✓' : `${pcPct(g.known, g.total)}%`}</span>`, `data-pc-goal="${g.key}"${g === on ? ' aria-current="true"' : ''}`));
+    if (lesson) {
+      const on = percorsoLesson === s.key;
+      rows.push(`<button type="button" class="pc-g pc-g-lesson${on ? ' on' : ''}${read ? ' done' : ''}" data-pc-lesson="${s.key}"${on ? ' aria-current="page"' : ''}>${pcDial(read ? 100 : 0, 'pc-dial-g')}`
+        + `<span class="pc-g-name" data-gloss="la lezione">La lezione</span><span class="pc-g-r">${read ? 'read' : `${lesson.steps.length} steps`}</span></button>`);
+    }
+    s.goals.forEach(x => {
+      const on = x === g && percorsoLesson !== s.key, open = on && pcWords, gp = pcPct(x.known, x.total);
+      rows.push(`<button type="button" class="pc-g${on ? ' on' : ''}${x.done ? ' done' : ''}" data-pc-goal="${x.key}" aria-expanded="${open}">${pcDial(x.done ? 100 : gp, 'pc-dial-g')}`
+        + `<span class="pc-g-name">${pcGoalName(x)}</span><span class="pc-g-r">${x.done ? '✓' : on ? `${x.total - x.known} left` : `${gp}%`}</span></button>`
+        + (open && where === 'sheet' ? `<div class="pc-inwords">${pcWordsBody(s, x, mark)}</div>` : ''));
     });
-    row('pc-end', false, PC_ICON.flag, '<span data-gloss="altre tappe">Altre tappe</span>', 'More stages are on the way', '');
-    return `<ol class="pc-line">${rows.map((r, i) => {
-      const top = i > 0 && rows[i - 1].olive, bot = r.olive && i < rows.length - 1;
-      const on = /\bon\b/.test(r.cls), go = on ? `<div class="pc-goal-go">${pcCta(open, pcGoalOf(open))}</div>` : '';
-      const pick = r.attrs ? `<button type="button" class="pc-pick" ${r.attrs} aria-label="${escapeHTML(r.label)}"></button>` : '';   // the whole row is the button
-      return `<li class="pc-row ${r.cls}${top ? ' pc-t-olive' : ''}${bot ? ' pc-b-olive' : ''}"${r.stage ? ` data-stage="${r.stage}"` : ''}>${pick}${r.html}${go}</li>`;
-    }).join('')}</ol>`;
+    return `<section class="pc-top ${s.passed ? 'pc-passed' : s === cur ? 'pc-here' : 'pc-ahead'}" aria-label="Tappa ${s.n}, ${s.name}">
+      <div class="pc-top-head">${s.passed ? '<span class="pc-dial pc-dial-big pc-dial-solid" aria-hidden="true">✓</span>' : pcDial(pct, 'pc-dial-big', `${pct}%`)}`
+      + `<span class="pc-top-txt"><span class="pc-top-k"><span data-gloss="tappa">Tappa</span> ${s.n} · ${s.known}/${s.total}</span><span class="pc-top-t" data-gloss="${glossKey(s.name)}">${s.name}</span></span></div>
+      ${note ? `<p class="pc-note">${note}</p>` : ''}
+      <div class="pc-goals">${rows.join('')}</div>
+      ${pcCta(s, g)}
+    </section>`;
   }
-  // The goal's own words, coloured by how well you know them
-  function pcWordsHTML(s, g, mark) {
-    let body;
-    if (g.nouns) body = `<div class="pc-tiles">${g.nouns.map(k => { const n = SUBJECTS.nouns.items.find(x => x.noun === k); return `<span class="pc-tile pc-${mark('nouns', k)}"><span class="pc-tile-it" lang="it">${escapeHTML(n.it)}</span><span class="pc-tile-en">${escapeHTML(n.en)}</span></span>`; }).join('')}</div>`;
-    else if (g.infs) body = `<div class="pc-tiles">${g.verbs.map(v => `<span class="pc-tile pc-${mark(pcPart(s.key), v)}"><span class="pc-tile-it" lang="it">${v}</span><span class="pc-tile-en">${escapeHTML(PC_VERB.get(v).verb.en)}</span></span>`).join('')}</div>`;
-    else body = `<ul class="pc-verbs">${g.verbs.map(v => { const verb = PC_VERB.get(v).verb; return `<li class="pc-verb"><span class="pc-verb-it" lang="it">${v}</span><span class="pc-verb-en">${escapeHTML(verb.en)}</span>`
-      + `<span class="pc-forms">${personOrder.map(p => `<span class="pc-chip pc-${mark('forme', formKey(v, p))}" lang="it" title="${escapeHTML(verb.prompts[p])}">${verb.conj[p]}</span>`).join('')}</span></li>`; }).join('')}</ul>`;
-    return `<section class="pc-card pc-words" aria-label="${escapeHTML(pcGoalText(g))}"><div class="pc-words-head"><span class="pc-words-title">${pcGoalName(g)}</span><span class="pc-count">${g.known} of ${g.total} known</span></div>${PC_KEY}${body}</section>`;
+  function pcStackHTML(states, open, cur, where, mark) {   // the deck: every stage a card, then the ones to come
+    return states.map(s => {
+      if (s === open) return pcTopHTML(s, cur, where, mark);
+      const pct = pcPct(s.known, s.total), name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
+      if (s.passed || s === cur) return `<button type="button" class="pc-slim${s.passed ? ' pc-passed' : ''}" data-pc-stage="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: ${s.passed ? 'passed' : `${pct}%, where you are`}">`
+        + `${s.passed ? '<span class="pc-dial pc-dial-mini pc-dial-solid" aria-hidden="true">✓</span>' : pcDial(pct, 'pc-dial-mini')}<span class="pc-slim-name">${name}</span><span class="pc-slim-r">${s.passed ? s.n : `${pct}% · here`}</span></button>`;
+      return `<button type="button" class="pc-facedown" data-pc-stage="${s.key}" aria-label="Turn over Tappa ${s.n}, ${s.name}"><span class="pc-facedown-tag"><span class="pc-facedown-n">${s.n}</span>`
+        + `<span class="pc-facedown-name">${name}</span><span class="pc-facedown-pct">${pct}%</span></span></button>`;
+    }).join('')
+      + `<button type="button" class="pc-altre" data-pc-altre aria-expanded="${pcAltre}"><span data-gloss="altre tappe">Altre tappe</span></button>`
+      + (pcAltre ? '<p class="pc-altre-note">More stages will be dealt here when they’re written.</p>' : '');
   }
-  function pcSideHTML(s, mark) {
-    const g = pcGoalOf(s), lesson = PC_LESSONS[s.key];
-    const box = lesson
-      ? `<div class="pc-box"><div class="pc-box-k">At the start of the stage</div><div class="pc-box-t"><span data-gloss="la lezione">La lezione</span> · ${lesson.topic}</div>`
-        + `<div class="pc-box-en">${lesson.steps.map(x => x.t).join(', ')}.</div><button type="button" class="pc-link" data-pc-lesson="open">${s.started ? 'Read it again' : 'Read it'}</button></div>`
-      : `<div class="pc-box"><div class="pc-box-k">To pass</div><div class="pc-box-en">Know every noun English → Italian: right on 8 of your last 10 answers, on 3 different days, as the map counts it. Practice anywhere in the app counts.</div></div>`;
-    return `<aside class="pc-side">
-      <section class="pc-card pc-card-main" aria-label="Tappa ${s.n}">
-        <div class="pc-eyebrow"><span data-gloss="tappa">Tappa</span> ${s.n} of ${PC_STAGES.length} · ${s.total} cards</div>
-        <div class="pc-card-head">${pcRing(s.known / s.total, 66, 8)}<div><h3 class="pc-card-name" data-gloss="${glossKey(s.name)}">${s.name}</h3><div class="pc-card-en">${s.passed ? 'Passed: every card known' : `${s.known} of ${s.total} known · all ${s.total} to pass`}</div></div></div>
-        <ul class="pc-card-goals">${s.goals.map(x => `<li><button type="button" class="pc-cg${x === g ? ' on' : ''}" data-pc-goal="${x.key}"${x === g ? ' aria-current="true"' : ''}>${pcRing(x.known / x.total, 22, 3.4)}<span class="pc-cg-name">${pcGoalName(x)}</span><span class="pc-pct">${x.done ? '✓' : `${pcPct(x.known, x.total)}%`}</span></button></li>`).join('')}</ul>
-        ${box}
-        ${pcCta(s, g)}
-      </section>
-      ${pcWordsHTML(s, g, mark)}
-    </aside>`;
-  }
-  function pcPageHTML(states, open, mark) {
-    const cur = states.findIndex(s => !s.passed);
-    return `<div class="pc-page" id="percorso-page">
-      <div class="pc-main">
-        <div class="pc-titlebar"><h2 class="pc-title" data-gloss="il percorso">Il percorso</h2><span class="pc-where">${cur < 0 ? 'Every stage passed' : `<span data-gloss="tappa">Tappa</span> ${cur + 1} of ${states.length}`}</span></div>
-        <div class="pc-sub">A stage passes when you know every card in it · every stage stays open</div>
-        ${pcLineHTML(states, open)}
-      </div>
-      ${pcSideHTML(open, mark)}
+  function pcFlyHTML(s, g, mark) {   // beside the deck: the goal's words
+    const verbs = !g.nouns && !g.infs;
+    return `<div class="pc-fly${pcAnim === 'fly' ? ' pc-rise' : ''}" id="pc-fly" role="dialog" aria-label="${escapeHTML(pcGoalText(g))}">
+      <span class="pc-fly-arrow" aria-hidden="true"></span>
+      <div class="pc-fly-head"><span class="pc-fly-k"><span data-gloss="tappa">Tappa</span> ${s.n} · the goal’s words</span><button type="button" class="pc-x" data-pc-words-close aria-label="Close the words">×</button></div>
+      <div class="pc-fly-title"><span class="pc-fly-t">${pcGoalName(g)}</span><span class="pc-fly-n">${g.known} / ${g.total}</span></div>
+      ${PC_KEY}
+      ${pcWordsBody(s, g, mark)}
+      <p class="pc-fly-foot">${verbs ? 'Six squares a verb: io, tu, lui/lei, noi, voi, loro.' : 'Known means right English → Italian, recently and more than once.'}</p>
+      ${pcCta(s, g)}
     </div>`;
   }
+  function pcHead(close) {
+    return `<div class="pc-deck-head"><span class="pc-deck-k" data-gloss="il percorso">Il percorso</span>${close}</div>`;
+  }
+  let pcAnim = null;   // what rises as it's drawn: the sheet or the words, only when they open
+  function renderPathDeck() {
+    const root = document.getElementById('pc-root');
+    if (!root) return;
+    const mark = pcReader(), states = pcStates(mark), cur = states.find(s => !s.passed);
+    if (!PC_STAGES.some(s => s.key === percorsoView) || (cur && percorsoView === cur.key)) percorsoView = null;   // the stage you're on needs no asking: it moves on when passed
+    const open = states.find(s => s.key === percorsoView) || cur || states[states.length - 1], ring = cur || states[states.length - 1], rp = pcPct(ring.known, ring.total);
+    percorsoShown = open.key;
+    const keep = [...root.querySelectorAll('.pc-deck, .pc-sheet')].map(el => [el.className.split(' ')[0], el.scrollTop]);
+    root.innerHTML = (pcTucked
+      ? `<button type="button" class="pc-spine" data-pc-tuck="out" aria-label="Show Il percorso: Tappa ${ring.n}, ${rp}%"><span class="pc-spine-chev" aria-hidden="true">›</span>${pcDial(rp, 'pc-dial-spine', ring.n)}`
+        + `<span class="pc-spine-t" aria-hidden="true">Il percorso · ${rp}%</span><span class="pc-spine-bars" aria-hidden="true">${states.map(s => `<i class="${s.passed ? 'pc-passed' : s === cur ? 'pc-here' : ''}"></i>`).join('')}</span></button>`
+      : `<aside class="pc-deck" id="pc-deck" aria-label="Il percorso">${pcHead('<button type="button" class="pc-tuck" data-pc-tuck="in" aria-label="Hide Il percorso">‹</button>')}${pcStackHTML(states, open, cur, 'side', mark)}</aside>`)
+      + (pcWords && !pcTucked && !pcSheet ? pcFlyHTML(open, pcGoalOf(open), mark) : '')
+      + `<button type="button" class="pc-ring-btn" data-pc-sheet="open" aria-haspopup="dialog" aria-expanded="${pcSheet}" aria-label="Il percorso: Tappa ${ring.n}, ${rp}%">${pcDial(rp, 'pc-dial-ring', `<b>${ring.n}</b><small>${rp}%</small>`)}</button>`
+      + (pcSheet ? `<div class="pc-scrim" data-pc-sheet="close" aria-hidden="true"></div><div class="pc-sheet${pcAnim === 'sheet' ? ' pc-rise' : ''}" id="pc-sheet" role="dialog" aria-modal="true" aria-label="Il percorso">`
+        + `<span class="pc-handle" aria-hidden="true"></span>${pcHead('<button type="button" class="pc-x" data-pc-sheet="close" aria-label="Close Il percorso">×</button>')}${pcStackHTML(states, open, cur, 'sheet', mark)}</div>` : '');
+    pcAnim = null;
+    keep.forEach(([cls, y]) => { const el = root.querySelector(`.${cls}`); if (el && y) el.scrollTop = y; });
+    const d = pcTucked ? 'spine' : 'side';
+    if (container.dataset.deck !== d) container.dataset.deck = d;   // the page makes room for it (CSS, from 1360px)
+    pcPlaceFly();
+  }
+  function pcPlaceFly() {   // the words' card level with the goal tapped, its arrow at the row
+    const fly = document.getElementById('pc-fly'), row = document.querySelector('#pc-deck .pc-g[aria-expanded="true"]');
+    if (!fly || !row || !fly.offsetHeight) return;   // not shown (jsdom, or a narrow window)
+    const r = row.getBoundingClientRect(), mid = r.top + r.height / 2;
+    const top = Math.max(12, Math.min(mid - 34, window.innerHeight - fly.offsetHeight - 12));
+    fly.style.top = `${Math.round(top)}px`;
+    fly.style.setProperty('--arrow', `${Math.round(mid - top - 7)}px`);
+  }
+  // A draw after a tap: the same deck, the focus back where it was (in the sheet while it's open: nothing else can be tapped)
+  function pcRedraw(sel) {
+    renderPathDeck();
+    syncRoute();
+    const root = document.getElementById('pc-root'), el = sel && root && root.querySelector(pcSheet ? `#pc-sheet ${sel}` : sel);
+    if (el) el.focus({ preventScroll: true });
+  }
+  function openPathSheet(view) {   // the ring: the deck as a sheet from the foot
+    if (view !== undefined) percorsoView = view;
+    pcSheet = true;
+    pcWords = false;
+    pcAnim = 'sheet';
+    renderPathDeck();
+    syncRoute();
+    const t = document.querySelector('#pc-sheet .pc-top .pc-g.on, #pc-sheet .pc-top .pc-cta');
+    if (t) t.focus({ preventScroll: true });
+  }
+  function closePathSheet(sync = true) {
+    if (!pcSheet) return;
+    pcSheet = false;
+    pcWords = false;
+    renderPathDeck();
+    if (sync) syncRoute();
+    const ring = document.querySelector('#pc-root .pc-ring-btn');
+    if (ring && sync) ring.focus({ preventScroll: true });
+  }
+  function openPathLesson(stage) {   // a stage's lesson, in the section's place
+    if (!PC_LESSONS[stage]) return;
+    percorsoLesson = stage;
+    percorsoView = stage;
+    pcLessonSeen[stage] = true;
+    pcSheet = false;
+    pcWords = false;
+    showSetup();
+    window.scrollTo(0, 0);
+    const n = gameArea.querySelector('.pc-lesson-nav .pc-cta');
+    if (n) n.focus({ preventScroll: true });
+  }
+  function closePathLesson() {
+    const was = percorsoLesson;
+    percorsoLesson = null;
+    showSetup();
+    window.scrollTo(0, 0);
+    const r = document.querySelector(`#pc-deck [data-pc-lesson="${was}"]`);
+    if (r && r.offsetParent !== null) r.focus({ preventScroll: true });
+  }
+  function leavePercorso() { percorsoLesson = null; pcSheet = false; pcWords = false; }   // a section or a page chosen, the landing page: the lesson and the sheet close
+  function pcDeckClick(e) {
+    const b = e.target.closest('button, [data-pc-sheet]');
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.pcPlay) percorsoPlay(d.pcPlay);
+    else if (d.pcLesson) openPathLesson(d.pcLesson);
+    else if (d.pcGoal) {
+      const closing = b.classList.contains('on') && pcWords;   // the goal whose words are open: tapped again, they close
+      pcGoalAt[percorsoShown] = d.pcGoal;
+      pcWords = !closing;
+      if (pcWords) pcAnim = 'fly';
+      pcRedraw(`.pc-g[data-pc-goal="${d.pcGoal}"]`);
+    }
+    else if (d.pcStage) { percorsoView = d.pcStage; pcWords = false; pcRedraw('.pc-top .pc-g.on, .pc-top .pc-cta'); }
+    else if (d.pcSheet === 'open') openPathSheet();
+    else if (d.pcSheet === 'close') closePathSheet();
+    else if (d.pcTuck === 'in') { pcTucked = true; pcWords = false; pcRedraw('.pc-spine'); }
+    else if (d.pcTuck === 'out') { pcTucked = false; pcRedraw('.pc-tuck'); }
+    else if (b.hasAttribute('data-pc-words-close')) { pcWords = false; pcRedraw('.pc-top .pc-g.on'); }
+    else if (b.hasAttribute('data-pc-altre')) { pcAltre = !pcAltre; pcRedraw('.pc-altre'); }
+  }
+  (function wirePathDeck() {
+    const root = document.getElementById('pc-root');
+    if (!root) return;
+    root.addEventListener('click', pcDeckClick);
+    root.addEventListener('scroll', () => { if (pcWords) pcPlaceFly(); }, true);   // the deck scrolled: the words' card follows its row
+    window.addEventListener('resize', pcPlaceFly);
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || container.dataset.view !== 'setup') return;
+      if (pcSheet) closePathSheet();
+      else if (pcWords && document.getElementById('pc-fly')) { pcWords = false; pcRedraw('.pc-top .pc-g.on'); }
+    });
+    document.addEventListener('click', e => {   // a click anywhere else puts the words away
+      if (!pcWords || pcSheet || !document.getElementById('pc-fly') || !e.target.closest || e.target.closest('#pc-fly, #pc-deck')) return;
+      pcWords = false;
+      renderPathDeck();
+    });
+  })();
   // A verb's six forms, the ending picked out where the stem stays whole (the lesson's models)
   function pcConjHTML(inf, opts = {}) {
     const n = PC_VERB.get(inf), v = n.verb, stem = opts.irregular ? '' : inf.slice(0, -3);
@@ -7119,7 +7220,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function pcLessonPageHTML(s) {
     const lesson = PC_LESSONS[s.key], steps = lesson.steps, at = Math.min(pcLessonAt[s.key] || 0, steps.length - 1), step = steps[at], last = at === steps.length - 1;
     return `<div class="pc-page pc-lesson-page" id="percorso-page">
-      <button type="button" class="pc-back" data-pc-lesson="close">← <span data-gloss="il percorso">Il percorso</span></button>
+      <button type="button" class="pc-back" data-pc-lesson-close>← Back to ${escapeHTML(sceneOn ? 'Le scene' : navLabel(subject))}</button>
       <section class="pc-lesson" aria-labelledby="pc-lesson-title">
         <div class="pc-eyebrow">${pcTappa(s)} · <span data-gloss="la lezione">La lezione</span></div>
         <div class="pc-lesson-steps"><span class="pc-steps" aria-hidden="true">${steps.map((x, i) => `<i class="${i === at ? 'on' : i < at ? 'past' : ''}"></i>`).join('')}</span><span class="pc-step-n">${at + 1} of ${steps.length}</span></div>
@@ -7132,36 +7233,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </section>
     </div>`;
   }
-  // Draw the page into the section's place (showSetup calls it while percorsoOn); keep: stay where you were scrolled
-  function renderPercorso(keep) {
-    const y = window.scrollY || 0;
-    const mark = pcReader(), states = pcStates(mark);
-    const cur = states.findIndex(s => !s.passed);
-    if (!PC_STAGES.some(s => s.key === percorsoView) || (cur >= 0 && percorsoView === states[cur].key)) percorsoView = null;   // the stage you're on needs no asking: it moves on when passed
-    const open = states.find(s => s.key === percorsoView) || states[cur < 0 ? states.length - 1 : cur];
-    if (!PC_LESSONS[open.key]) percorsoLesson = false;
-    if (percorsoLesson) pcLessonSeen[open.key] = true;
-    percorsoShown = open.key;
-    gameArea.innerHTML = percorsoLesson ? pcLessonPageHTML(open) : pcPageHTML(states, open, mark);
-    gameArea.querySelector('#percorso-page').addEventListener('click', pcClick);
-    document.title = 'Il Mazzo · Il percorso';
+  // The lesson, drawn into the section's place (showSetup calls it while percorsoLesson); keep: stay where you were scrolled
+  function renderPathLesson(keep) {
+    const y = window.scrollY || 0, i = PC_STAGES.findIndex(s => s.key === percorsoLesson);
+    gameArea.innerHTML = pcLessonPageHTML({ ...PC_STAGES[i], n: i + 1 });
+    gameArea.querySelector('#percorso-page').addEventListener('click', pcLessonClick);
+    document.title = 'Il Mazzo · La lezione';
     if (keep) window.scrollTo(0, y);
   }
-  function percorsoRedraw(refocus) {   // a pick on the page: the same page, drawn again where it was
-    renderPercorso(true);
-    syncRoute();
-    if (refocus) { const el = gameArea.querySelector(refocus); if (el) el.focus({ preventScroll: true }); }
-  }
-  function openPercorso(view = null) {   // from the menu: the page in place of the section's
-    raccontoStopSpeaking();
-    leaveScenes();
-    percorsoOn = true;
-    percorsoView = view;
-    percorsoLesson = false;
-    showSetup();
-    window.scrollTo(0, 0);
-  }
-  function leavePercorso() { percorsoOn = false; percorsoLesson = false; }
   // What a button plays: the stage's cards not yet known, a batch at a time (all of a batch once it's known)
   function pcPick(what) {
     const mark = pcReader(), [stage, kind, arg] = String(what).split(':');
@@ -7183,11 +7262,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return { subj: 'presente', mode: 'conjugations', keys: take, forms };
   }
   // A round of exactly those cards, in their own section, English → Italian; your hand stays as it was for afterwards,
-  // and leaving the round (Esci, the end screen, Back) comes back to the path
+  // and leaving the round (Esci, the end screen, Back) comes back to the page it was started from, as it was (pcBack)
+  function pcRestore(b) {
+    direction = b.direction;
+    verbMode = b.verbMode;
+    if (subject !== b.subject) applySubject(b.subject); else stats = loadStats();
+  }
   function percorsoPlay(what) {
     const pick = pcPick(what);
     if (!pick || !pick.keys.length) return;
-    leavePercorso();   // the section's own page for a moment, under the round
+    const back = { subject, direction, verbMode }, over = pcSheet || !!percorsoLesson;
+    pcSheet = false;
+    pcWords = false;
+    percorsoLesson = null;
+    if (over) syncRoute();   // the sheet or the lesson steps back first, so the round's address follows the page's
     routeQuiet++;   // the section's page is only a step on the way: the round is the next address
     try {
       direction = PC_DIR;
@@ -7209,22 +7297,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       capValue = keepCap;
       syncChipsToDeck();
       updateReadout();
-      percorsoOn = true;
-      if (container.dataset.view === 'setup') showSetup();   // no round after all: the path again
+      if (container.dataset.view === 'setup') { pcRestore(back); showSetup(); }   // no round after all: where you were
+      else pcBack = back;
     }
   }
-  function pcClick(e) {
+  function pcLessonClick(e) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.hasAttribute('data-pc-reveal')) b.classList.add('shown');
     else if (b.dataset.pcPlay) percorsoPlay(b.dataset.pcPlay);
-    else if (b.dataset.pcStage) { percorsoView = b.dataset.pcStage; percorsoRedraw(`[data-pc-goal][aria-current="true"]`); }
-    else if (b.dataset.pcGoal) { pcGoalAt[percorsoShown] = b.dataset.pcGoal; percorsoRedraw(`${b.classList.contains('pc-cg') ? '.pc-cg' : '.pc-pick'}[data-pc-goal="${b.dataset.pcGoal}"]`); }
-    else if (b.dataset.pcLesson === 'open') { percorsoView = percorsoShown; percorsoLesson = true; renderPercorso(); window.scrollTo(0, 0); syncRoute(); const n = gameArea.querySelector('.pc-lesson-nav .pc-cta'); if (n) n.focus({ preventScroll: true }); }
-    else if (b.dataset.pcLesson === 'close') { percorsoLesson = false; renderPercorso(); window.scrollTo(0, 0); syncRoute(); const r = gameArea.querySelector('.pc-lesson-row [data-pc-lesson]'); if (r) r.focus({ preventScroll: true }); }
+    else if (b.hasAttribute('data-pc-lesson-close')) closePathLesson();
     else if (b.dataset.pcStep !== undefined) {
-      pcLessonAt[percorsoShown] = Math.max(0, +b.dataset.pcStep);
-      renderPercorso(true);
+      pcLessonAt[percorsoLesson] = Math.max(0, +b.dataset.pcStep);
+      renderPathLesson(true);
       const sec = gameArea.querySelector('.pc-lesson');   // the step's title in view
       if (sec && sec.scrollIntoView && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ block: 'start' });
       const n = gameArea.querySelector('.pc-lesson-nav .pc-cta');
@@ -7735,8 +7820,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function routeOfState() {   // where the app is now, as an address
     if (document.getElementById('italiano-panel')) { const v = document.getElementById('it-view'); return { page: 'italiano', view: (v && v.dataset.view) || null }; }
     const view = container.dataset.view;
+    if (view === 'setup' && percorsoLesson) return { page: 'percorso', view: percorsoLesson, lesson: true };   // a lesson in the section's place
+    if (view === 'setup' && pcSheet) return { page: 'percorso', view: percorsoView };   // the deck's sheet, over the page
     if (sceneOn && (view === 'setup' || (view === 'scena' && scenePlay))) return { page: 'scene', view: view === 'scena' ? scenePlay.s.id : null };
-    if (percorsoOn && view === 'setup') return { page: 'percorso', view: percorsoLesson ? percorsoShown : percorsoView, lesson: percorsoLesson };
     if (view === 'racconto' && raccontoState) return { s: 'racconti', item: raccontoState.s.id, page: raccontoState.mode === 'en' ? 'scrivi' : 'leggi' };
     const s = (reviewMode && reviewReturn) || subject, cfg = SUBJECTS[s];
     if (!cfg) return null;
@@ -7778,7 +7864,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (r.page === 'a-spasso' && view === 'passive') return;
       if (r.page === 'scene' && r.view && view === 'scena' && scenePlay && scenePlay.s.id === r.view) return;   // on that picture already
       if (r.page !== 'italiano') closeItaliano();
-      const leavePath = r.page !== 'percorso' && percorsoOn, leaveScene = r.page !== 'scene' && sceneOn;
+      const hadLesson = !!percorsoLesson, leavePath = r.page !== 'percorso' && (hadLesson || pcSheet), leaveScene = r.page !== 'scene' && sceneOn;
       if (leavePath) leavePercorso();
       if (leaveScene) leaveScenes();
       const reading = routeKind(r) === 'read';
@@ -7791,7 +7877,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const cfg = SUBJECTS[subject];
       if (cfg.racconti) { if ((r.item || null) !== (raccontiOpen || null)) { raccontiOpen = r.item || null; draw = true; } }
       else if (cfg.map && (r.item || null) !== mapOpen) { mapOpen = r.item || null; draw = true; }
-      if (draw || leavePath || leaveScene) showSetup();
+      if (draw || (leavePath && hadLesson) || leaveScene) showSetup();
+      else if (leavePath) renderPathDeck();   // only the sheet was open
       if (reading) openRacconto(r.item, r.page === 'leggi' ? raccontoPlace(r.item) : 0, null, r.page === 'scrivi' ? 'en' : 'it');
       else if (r.page === 'regole') { const ov = document.getElementById('chart-overlay'); if (!ov || ov.hidden) openRules(); }
       else if (r.page === 'scene' && !document.getElementById('signin-gate')) {   // never over the landing page
@@ -7799,9 +7886,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (r.view && container.dataset.view !== 'scena') openScene(r.view);
       }
       else if (r.page === 'percorso' && !document.getElementById('signin-gate')) {   // never over the landing page
-        if (!percorsoOn || (r.view || null) !== percorsoView || !!r.lesson !== percorsoLesson) {
-          percorsoOn = true; percorsoView = r.view || null; percorsoLesson = !!r.lesson;
-          showSetup();
+        percorsoView = r.view || null;
+        if (r.lesson) {
+          if (percorsoLesson !== r.view) { percorsoLesson = r.view; pcLessonSeen[r.view] = true; pcSheet = false; pcWords = false; showSetup(); }
+        } else {
+          percorsoLesson = null;
+          if (pcWide()) { pcTucked = false; pcSheet = false; } else pcSheet = true;   // the deck in view: beside the page, or its sheet
+          if (hadLesson) showSetup(); else renderPathDeck();
         }
       }
       else if (r.page === 'italiano' && !document.getElementById('signin-gate')) {   // never over the landing page
@@ -7902,10 +7993,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       subject = null;   // don't save review state into a section
       applySubject(back);
     }
+    if (pcBack && container.dataset.view !== 'setup') { const b = pcBack; pcBack = null; pcRestore(b); }   // a round from Il percorso: the page it was started from
     if (RETIRED[subject]) applySubject(RETIRED[subject]);   // a section no longer in the menus: its successor's page
     container.dataset.view = 'setup'; syncPinnedChart();
     sceneDetach();   // a picture left (Esci, the Back button, the menu)
-    if (percorsoOn) container.dataset.page = 'percorso'; else if (sceneOn) container.dataset.page = 'scene'; else delete container.dataset.page;   // Il percorso or Le scene, in the section's place
+    const wasLesson = container.dataset.page === 'percorso';
+    if (percorsoLesson && !PC_LESSONS[percorsoLesson]) percorsoLesson = null;
+    if (percorsoLesson) container.dataset.page = 'percorso'; else if (sceneOn) container.dataset.page = 'scene'; else delete container.dataset.page;   // a lesson or Le scene, in the section's place
+    if (wasLesson && !percorsoLesson) document.title = sceneOn ? 'Il Mazzo · Le scene' : `Il Mazzo · ${SUBJECTS[subject].title}`;   // the lesson closed: the page's own title back
     sessionPool = null;    // returning to setup resets the session layers
     sessionMaxDeck = null;
     sessionIsReview = false;
@@ -7930,9 +8025,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">italiano, una carta alla volta</div></div>
           <div class="mast-tools">
             <nav class="sections" aria-label="Sections">
-              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${percorsoOn ? 'Il percorso' : sceneOn ? 'Le scene' : navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${percorsoOn ? 'Il percorso' : sceneOn ? 'Le scene' : navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${sceneOn ? 'Le scene' : navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${sceneOn ? 'Le scene' : navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
               <div class="section-bar" id="section-bar" hidden>
-                <div class="family-row" id="subject-toggle" role="group" aria-label="Families"><div class="path-menu"><button type="button" class="path-go${percorsoOn ? ' active' : ''}" id="path-go"${percorsoOn ? ' aria-current="true"' : ''}><span class="family-name">Il percorso</span></button></div>${FAMILIES.map(f => familyMenuHTML(f, percorsoOn ? null : sceneOn ? sceneFamily() : fam)).join('')}</div>
+                <div class="family-row" id="subject-toggle" role="group" aria-label="Families">${FAMILIES.map(f => familyMenuHTML(f, sceneOn ? sceneFamily() : fam)).join('')}</div>
                 <button type="button" class="bar-close" id="section-bar-close" aria-label="Close the sections"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
               </div>
             </nav>
@@ -7974,11 +8069,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       stats = loadStats();
     }
     syncOnSetup();
-    if (percorsoOn) {   // Il percorso (Dec 2026): a page of its own, where the section's would be
+    renderPathDeck();   // Il percorso, down the side of every page (Dec 2026)
+    if (percorsoLesson) {   // a stage's lesson, where the section's page would be
       wireSubjectToggle();
       wireTable();
       renderRipasso();
-      renderPercorso();
+      renderPathLesson();
       syncRoute();
       return;
     }
@@ -10750,7 +10846,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-13T13:17Z';
+  const BUILD = '2026-12-13T13:40Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12658,7 +12754,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <div class="complete-actions">
           <button type="button" class="submit" id="play-again">↻ Play ${missed.length ? `all ${deck.length} ` : ''}again</button>
           ${left.length ? `<button type="button" class="submit secondary missed-deck" id="practise-missed"><span class="btn-main">⇄ Make ${practiseLabel} my deck</span><span class="btn-sub">replaces your ${deck.length}</span></button>` : ''}
-          <button type="button" class="ghost" id="back-to-setup">${percorsoOn ? '← Back to Il percorso' : reviewMode ? '← Back to setup' : `← Change ${SUBJECTS[subject].itemWords}`}</button>
+          <button type="button" class="ghost" id="back-to-setup">${pcBack ? `← Back to ${escapeHTML(sceneOn ? 'Le scene' : navLabel(pcBack.subject))}` : reviewMode ? '← Back to setup' : `← Change ${SUBJECTS[subject].itemWords}`}</button>
         </div>
       </div>
     `;
