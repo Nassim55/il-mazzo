@@ -3891,9 +3891,10 @@
   /* ===== Il percorso (Dec 2026) =====
      Down the side, a deck (Dec 13, Nassim chose 2, Il mazzo, of the canvas "Il Mazzo — the path down the side",
      YPXBEqv19LZMEWYwUsDiQs): the stages a stack of cards beside every section's page, in the setup view only, never in
-     a round. From 1360px a column at the window's left, the page centred in what's left (the dock and a map's panel
-     follow it, data-deck on the container); ‹ tucks it into a spine. Narrower, a ring in the corner, above the dock,
-     opens it as a sheet from the foot. A verb stage's lesson takes the section's place (data-page="percorso"). */
+     a round. The page never moves for it (Dec 13, Nassim): it stays centred. From 1680px the deck fits in the margin
+     beside the page, a column at the window's left, and ‹ tucks it into a spine; from 1360px a spine, which opens the
+     deck over the page (.pc-over) until you click elsewhere. Narrower, a ring in the corner, above the dock, opens it as
+     a sheet from the foot. A verb stage's lesson takes the section's place (data-page="percorso"). */
   .container[data-page="percorso"] > header, .container[data-page="percorso"] #hand-bar, .container[data-page="percorso"] #setup-top .table { display: none !important; }
   .container[data-page="percorso"][data-view="setup"] #game-area { max-width: none; }
   .container:not([data-view="setup"]) .pc-root { display: none; }
@@ -3901,24 +3902,21 @@
   @media (min-width: 1360px) {
     .pc-root .pc-deck, .pc-root .pc-spine, .pc-root .pc-fly { display: flex; }
     .pc-root .pc-ring-btn, .pc-root .pc-sheet, .pc-root .pc-scrim { display: none; }
-    .container[data-view="setup"][data-deck="side"] { margin-left: 232px; width: calc(100% - 232px); }
-    .container[data-view="setup"][data-deck="spine"] { margin-left: 48px; width: calc(100% - 48px); }
-    .container[data-view="setup"][data-deck="side"] #table {
-      left: calc(232px + max(calc(20px + env(safe-area-inset-left, 0px)), calc((100% - 232px - 1180px) / 2)));
-      right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 232px - 1180px) / 2));
-    }
-    .container[data-view="setup"][data-deck="spine"] #table {
-      left: calc(48px + max(calc(20px + env(safe-area-inset-left, 0px)), calc((100% - 48px - 1180px) / 2)));
-      right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 48px - 1180px) / 2));
-    }
-    .container[data-view="setup"][data-deck="side"] #map-panel { right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 232px - 1180px) / 2)); }
-    .container[data-view="setup"][data-deck="spine"] #map-panel { right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 48px - 1180px) / 2)); }
   }
   /* the deck */
   .pc-deck { position: fixed; z-index: 35; top: 0; bottom: 0; left: 0; width: 232px; box-sizing: border-box; flex-direction: column; gap: 12px; padding: 18px 14px 24px; background: #efe5cf; border-right: 1px solid rgba(28, 22, 17, 0.12); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .pc-deck > *, .pc-sheet > * { flex: none; }
   .pc-deck-head { display: flex; justify-content: space-between; align-items: center; min-height: 28px; }
   .pc-deck-k { font: 9.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--terracotta); }
+  .pc-deck.pc-over { border-right: 0; box-shadow: 16px 0 40px -18px rgba(50, 35, 20, 0.55); }   /* over the page, not beside it */
+  .pc-deck.pc-slide { animation: pc-slide 0.22s ease-out; }
+  @keyframes pc-slide { from { transform: translateX(-100%); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .pc-deck.pc-slide { animation: none; } }
+  /* Tappa 2, the picture: a still of it opens it */
+  .pc-scene { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .pc-scene img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 8px; border: 1px solid rgba(28, 22, 17, 0.14); background: #e9dcc2; }
+  .pc-scene:hover img { border-color: rgba(28, 22, 17, 0.32); }
+  .pc-scene-cap { font-size: 12.5px; line-height: 1.4; color: #5a4d3f; }
   .pc-tuck { width: 28px; height: 28px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.16); border-radius: 50%; background: transparent; color: #5a4d3f; font: 13px/1 'JetBrains Mono', monospace; cursor: pointer; }
   .pc-tuck:hover { background: rgba(28, 22, 17, 0.06); color: var(--ink); }
   .pc-dial { position: relative; flex: none; display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 50%; background: conic-gradient(var(--olive) 0 var(--p, 0%), #e3d8c0 0); }

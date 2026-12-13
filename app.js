@@ -4553,13 +4553,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian. Every stage stays open.'],
     'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. Every stage stays open.'],
     'la lezione': ['the lesson', 'A few short steps that explain the stage before its cards. Read it again any time.'],
-    'i nomi': ['the nouns', 'A goal of twenty nouns, in order of how often Italians use them.'],
+    'i nomi': ['the nouns', 'A goal of fifty nouns, in order of how often Italians use them.'],
+    'la cucina': ['the kitchen', 'Le scene’s first picture, Tappa 2: name every thing in it. Each is a noun of Tappa 1.'],
     'gli infiniti': ['the infinitives', 'The form a verb is listed by, meaning to do it: parlare, to speak. This goal asks what each one means.'],
     'i verbi in': ['the verbs in', 'Every present-tense form of the stage’s verbs with this ending.'],
     'i verbi': ['the verbs', 'Every present-tense form of five of the stage’s verbs.'],
     'altre tappe': ['more stages', 'The path goes on from here: more stages are on the way.'],
-    'i primi nomi': ['the first hundred nouns', 'The hundred nouns used most in everyday Italian, with their articles.'],
-    'il presente regolare': ['the regular present', 'The present tense of the 50 commonest regular verbs: -are, -ere and -ire.'],
+    'i primi nomi': ['the first 200 nouns', 'Every thing in La cucina, Tappa 2’s picture, and the commonest other nouns: 200, with their articles.'],
+    'il presente regolare': ['the regular present', 'The present tense of 50 common regular verbs: 30 in -are, 10 in -ere and 10 in -ire.'],
     'il presente irregolare': ['the irregular present', 'The present tense of the 25 commonest irregular verbs: essere, avere, fare and the rest.'],
     'il mio italiano': ['my Italian', 'How much you know so far: the words you understand and can say, how much of everyday Italian they cover, and this week. Each tile opens the details.'],
     'le regole': ['the rules', 'How this section’s words work, in tables and short notes.'],
@@ -6906,8 +6907,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // 6GLQ8HuzX2gj9AgybExnEz, then set its first three stages himself) =====
   // A page of its own, in place of the section's, chosen from the section menu (the pill then reads Il percorso): a line
   // of stages, each passed only when every card in it is known English → Italian (knowState, as the map counts it).
-  // Tappa 1 the 100 commonest nouns; Tappa 2 the 50 commonest regular verbs, each infinitive and all six present forms,
-  // after a lesson; Tappa 3 the same for the 25 commonest irregulars. As the design draws it, the stage you're on unfolds
+  // Tappa 1 200 nouns, every thing in La cucina and the commonest others; Tappa 2 La cucina itself, Le scene's picture,
+  // every thing in it named; Tappa 3 50 common regular verbs (30 -are, 10 -ere, 5 -ire, 5 -isc-), each infinitive and all
+  // six present forms, after a lesson; Tappa 4 the same for the 25 commonest irregulars (Dec 13: round numbers throughout,
+  // but for the picture's 133). As the design draws it, the stage you're on unfolds
   // into its goals (a ring each), a passed one folds to a single stop, and a later one shows a small ring per goal;
   // beside the line a card for the stage, its goals and Fill the gaps, and under it the goal's own words. On a phone the
   // card's words go under the line and Fill the gaps sits in the goal picked. A verb stage's lesson is a page of its own.
@@ -6915,22 +6918,24 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // there is nothing new to back up or sync. Every stage stays open; the line moves on only when one is passed.
   // Addresses #/percorso, #/percorso/<stage>, #/percorso/<stage>/lezione. Tests: tests/percorso.test.js.
   const PC_DIR = 'en-it';
-  const PC_NOUNS = NOUN_FREQUENCY_ORDER.slice(0, 100);
+  const PC_SCENE = 'cucina';   // Tappa 2's picture (SCENES is data, so it's here before the scene code)
+  const PC_NOUNS = (() => {   // Tappa 1: every noun the picture asks for, then the commonest others, to 200; in order of use
+    const want = new Set(SCENES.find(x => x.id === PC_SCENE).things.map(t => t.noun));
+    for (const k of NOUN_FREQUENCY_ORDER) { if (want.size >= 200) break; want.add(k); }
+    return NOUN_FREQUENCY_ORDER.filter(k => want.has(k));
+  })();
+  const PC_THINGS = SCENES.find(x => x.id === PC_SCENE).things.map(t => t.noun).sort((a, b) => NOUN_FREQUENCY_ORDER.indexOf(a) - NOUN_FREQUENCY_ORDER.indexOf(b));
   const pcVerbGroup = n => n.verb.conj.io.endsWith('isco') ? 'isc' : n.noun.slice(-3);   // are, ere, ire, isc (capire)
   const PC_VERB = new Map([...VERB_ITEMS, ...IRREG_ITEMS].map(n => [n.noun, n]));
-  const PC_REG = (() => {   // the 50 commonest regular verbs, every pattern among them: -are, -ere, -ire, and -ire with -isc-
-    const ranked = VERB_FREQUENCY_ORDER.filter(k => VERB_ITEMS.some(n => n.noun === k)), list = ranked.slice(0, 50);
-    for (const g of ['are', 'ere', 'ire', 'isc']) {
-      if (list.some(k => pcVerbGroup(PC_VERB.get(k)) === g)) continue;
-      const add = ranked.find(k => pcVerbGroup(PC_VERB.get(k)) === g), out = [...list].reverse().find(k => pcVerbGroup(PC_VERB.get(k)) === 'are');
-      if (add && out) list[list.indexOf(out)] = add;   // the least common -are verb makes room
-    }
-    return list;
+  const PC_REG = (() => {   // 50 regular verbs in round numbers by pattern, the commonest of each: 30 -are, 10 -ere, 5 -ire, 5 -ire with -isc-
+    const left = { are: 30, ere: 10, ire: 5, isc: 5 };
+    return VERB_FREQUENCY_ORDER.filter(k => VERB_ITEMS.some(n => n.noun === k)).filter(k => left[pcVerbGroup(PC_VERB.get(k))]-- > 0);
   })();
   const PC_IRR = IRREG_FREQUENCY_ORDER.slice(0, 25);
   const PC_GROUPS = [['are', '-are', 'parlare'], ['ere', '-ere', 'prendere'], ['ire', '-ire', 'sentire'], ['isc', '-isc-', 'capire']];
   const PC_STAGES = [
-    { key: 'nomi', name: 'I primi 100 nomi', what: 'nouns' },
+    { key: 'nomi', name: 'I primi 200 nomi', what: 'nouns' },
+    { key: PC_SCENE, name: 'La cucina', what: 'scene' },
     { key: 'regolari', name: 'Il presente regolare', what: 'cards' },
     { key: 'irregolari', name: 'Il presente irregolare', what: 'cards' },
   ];
@@ -6941,13 +6946,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const pcFormCards = verbs => verbs.flatMap(v => pcForms(v).map(f => ['forme', f]));
   function pcCards(stage) {   // what a stage asks you to know, as [section, key]
     if (stage === 'nomi') return PC_NOUNS.map(k => ['nouns', k]);
+    if (stage === PC_SCENE) return PC_THINGS.map(k => ['scene', k]);
     const verbs = pcVerbs(stage);
     return [...verbs.map(v => [pcPart(stage), v]), ...pcFormCards(verbs)];
   }
-  // A stage's goals: the nouns in twenties; a verb stage's infinitives, then its forms by pattern (regular) or in fives
+  // A stage's goals: the nouns in fifties; the picture whole; a verb stage's infinitives, then its forms by pattern (regular) or in fives
   function pcGoals(stage) {
-    if (stage === 'nomi') return pcChunks(PC_NOUNS, 20).map((b, i) => ({ key: `b${i}`, gloss: 'i nomi', label: 'I nomi', range: `${i * 20 + 1}–${i * 20 + b.length}`,
+    if (stage === 'nomi') return pcChunks(PC_NOUNS, 50).map((b, i) => ({ key: `b${i}`, gloss: 'i nomi', label: 'I nomi', range: `${i * 50 + 1}–${i * 50 + b.length}`,
       en: `${b.slice(0, 4).join(', ')}…`, cards: b.map(k => ['nouns', k]), play: `nomi:b:${i}`, nouns: b }));
+    if (stage === PC_SCENE) return [{ key: 'all', gloss: 'la cucina', label: 'La cucina', range: '', en: `Every thing in the picture named`, cards: PC_THINGS.map(k => ['scene', k]), play: `${PC_SCENE}:scene`, scene: true }];
     const verbs = pcVerbs(stage), part = pcPart(stage);
     const inf = { key: 'inf', gloss: 'gli infiniti', label: 'Gli infiniti', range: '', en: `What each of the ${verbs.length} verbs means`, cards: verbs.map(v => [part, v]), play: `${stage}:inf`, verbs, infs: true };
     if (stage === 'regolari') return [inf, ...PC_GROUPS.map(([g, end, model]) => {
@@ -6957,9 +6964,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return [inf, ...pcChunks(verbs, 5).map((b, i) => ({ key: `b${i}`, gloss: 'i verbi', label: 'I verbi', range: `${i * 5 + 1}–${i * 5 + b.length}`,
       en: b.join(', '), cards: pcFormCards(b), play: `irregolari:b:${i}`, verbs: b, chips: true }))];
   }
-  function pcReader() {   // each card's state, the records read once per draw
+  function pcReader() {   // each card's state, the records read once per draw; a thing in the picture is known once it's named
     const read = italianoReader();
-    return (subj, key) => read(subj, PC_DIR).known(key) ? 'known' : read(subj, PC_DIR).seen(key) ? 'learning' : 'new';
+    let named = null;
+    return (subj, key) => subj === 'scene' ? ((named || (named = sceneNamed(PC_SCENE)))[key] ? 'known' : 'new')
+      : read(subj, PC_DIR).known(key) ? 'known' : read(subj, PC_DIR).seen(key) ? 'learning' : 'new';
   }
   function pcStates(mark = pcReader()) {
     return PC_STAGES.map((s, i) => {
@@ -6972,7 +6981,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
   }
   let percorsoLesson = null, percorsoView = null, percorsoShown = null;   // the stage whose lesson is in the section's place; the stage open in the deck (null: where you are), and the one shown
-  let pcSheet = false, pcTucked = false, pcWords = false, pcAltre = false, pcBack = null;   // the sheet open; the deck tucked away; the picked goal's words open; Altre tappe's note; where a round started here goes back to
+  let pcSheet = false, pcTucked = false, pcDrawer = false, pcWords = false, pcAltre = false, pcBack = null, sceneFromPath = false;   // the sheet open; the deck tucked away (with room for it); the deck open over the page (without); the picked goal's words open; Altre tappe's note; where a round started here goes back to
   const pcGoalAt = {}, pcLessonAt = {}, pcLessonSeen = {};   // in memory only: the path stores nothing
   const pcPct = (k, t) => (k > 0 && k < t ? Math.max(1, Math.min(99, Math.round(100 * k / t))) : Math.round(100 * k / t));   // never 0% with one known, nor 100% with one to go
   const PC_KEY = `<div class="pc-key" aria-hidden="true"><span><i class="pc-sq pc-known"></i>known</span><span><i class="pc-sq pc-learning"></i>learning</span><span><i class="pc-sq pc-new"></i>not yet</span></div>`;
@@ -6982,8 +6991,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function pcGoalOf(s) {   // the goal picked in a stage: the first not yet known, until you pick another
     return s.goals.find(g => g.key === pcGoalAt[s.key]) || s.goals.find(g => !g.done) || s.goals[0];
   }
-  function pcCta(s, g) {   // the dark button: a verb stage begins with its lesson; then a round of the goal's gaps
+  function pcCta(s, g) {   // the dark button: a verb stage begins with its lesson; then a round of the goal's gaps; the picture opens
     if (PC_LESSONS[s.key] && !s.started && !pcLessonSeen[s.key]) return `<button type="button" class="pc-cta" data-pc-lesson="${s.key}">Begin with the lesson</button>`;
+    if (g.scene) return `<button type="button" class="pc-cta" data-pc-play="${g.play}">${g.started && !g.done ? `Name the rest · ${g.total - g.known} left` : 'Open the picture'}</button>`;
     return `<button type="button" class="pc-cta" data-pc-play="${g.play}">${g.done ? 'Practise again' : g.started ? `Fill the gaps · ${g.total - g.known} left` : `Start · ${pcGoalText(g)}`}</button>`;
   }
   // ===== Il percorso down the side: Il mazzo (Dec 2026, Nassim chose 2, Il mazzo, of the canvas "Il Mazzo — the path
@@ -6998,6 +7008,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // for a stage other than yours), #/percorso/<stage>/lezione for a lesson. A round started here comes back to the page
   // it was started from (pcBack).
   const PC_WIDE = '(min-width: 1360px)';
+  const PC_ROOM = '(min-width: 1680px)';   // the deck fits in the margin beside the centred 1180px page; narrower, it opens over it
+  const pcRoom = () => typeof window.matchMedia !== 'function' || window.matchMedia(PC_ROOM).matches;
   const pcWide = () => typeof window.matchMedia === 'function' && window.matchMedia(PC_WIDE).matches;
   const pcDial = (p, cls, inner = '') => `<span class="pc-dial ${cls}" style="--p:${p}%" aria-hidden="true"><span>${inner}</span></span>`;
   function pcWordsBody(s, g, mark) {   // the goal's own words, coloured by how well you know them
@@ -7008,7 +7020,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function pcTopHTML(s, cur, where, mark) {   // the stage open, face up
     const pct = pcPct(s.known, s.total), g = pcGoalOf(s), lesson = PC_LESSONS[s.key], read = !!lesson && !!pcLessonSeen[s.key];   // opened since the page loaded
-    const note = s.passed ? (s.key === 'nomi' ? 'Passed: all 100 known English → Italian. Practise any twenty again.' : 'Passed: every card known English → Italian. Practise any goal again.')
+    const note = s.passed ? (s.key === 'nomi' ? `Passed: all ${PC_NOUNS.length} known English → Italian. Practise any fifty again.` : s.what === 'scene' ? 'Passed: every thing in the picture named. Ricomincia, in the picture, plays it afresh.' : 'Passed: every card known English → Italian. Practise any goal again.')
       : cur && s !== cur ? `Every stage stays open. You can start here, though you're on Tappa ${cur.n}.` : '';
     const rows = [];
     if (lesson) {
@@ -7016,7 +7028,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       rows.push(`<button type="button" class="pc-g pc-g-lesson${on ? ' on' : ''}${read ? ' done' : ''}" data-pc-lesson="${s.key}"${on ? ' aria-current="page"' : ''}>${pcDial(read ? 100 : 0, 'pc-dial-g')}`
         + `<span class="pc-g-name" data-gloss="la lezione">La lezione</span><span class="pc-g-r">${read ? 'read' : `${lesson.steps.length} steps`}</span></button>`);
     }
-    s.goals.forEach(x => {
+    if (s.what === 'scene') {   // the picture is the goal: a still of it, which opens it
+      const img = sceneThumb(sceneById(PC_SCENE));
+      rows.push(`<button type="button" class="pc-scene" data-pc-play="${g.play}" aria-label="Open La cucina: ${s.known} of ${s.total} named">${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}`
+        + `<span class="pc-scene-cap">Name all ${s.total} things in the picture. Each is a noun of Tappa 1.</span></button>`);
+    }
+    else s.goals.forEach(x => {
       const on = x === g && percorsoLesson !== s.key, open = on && pcWords, gp = pcPct(x.known, x.total);
       rows.push(`<button type="button" class="pc-g${on ? ' on' : ''}${x.done ? ' done' : ''}" data-pc-goal="${x.key}" aria-expanded="${open}">${pcDial(x.done ? 100 : gp, 'pc-dial-g')}`
         + `<span class="pc-g-name">${pcGoalName(x)}</span><span class="pc-g-r">${x.done ? '✓' : on ? `${x.total - x.known} left` : `${gp}%`}</span></button>`
@@ -7066,18 +7083,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const open = states.find(s => s.key === percorsoView) || cur || states[states.length - 1], ring = cur || states[states.length - 1], rp = pcPct(ring.known, ring.total);
     percorsoShown = open.key;
     const keep = [...root.querySelectorAll('.pc-deck, .pc-sheet')].map(el => [el.className.split(' ')[0], el.scrollTop]);
-    root.innerHTML = (pcTucked
+    const room = pcRoom(), shown = room ? !pcTucked : pcDrawer;
+    root.innerHTML = (!shown
       ? `<button type="button" class="pc-spine" data-pc-tuck="out" aria-label="Show Il percorso: Tappa ${ring.n}, ${rp}%"><span class="pc-spine-chev" aria-hidden="true">›</span>${pcDial(rp, 'pc-dial-spine', ring.n)}`
         + `<span class="pc-spine-t" aria-hidden="true">Il percorso · ${rp}%</span><span class="pc-spine-bars" aria-hidden="true">${states.map(s => `<i class="${s.passed ? 'pc-passed' : s === cur ? 'pc-here' : ''}"></i>`).join('')}</span></button>`
-      : `<aside class="pc-deck" id="pc-deck" aria-label="Il percorso">${pcHead('<button type="button" class="pc-tuck" data-pc-tuck="in" aria-label="Hide Il percorso">‹</button>')}${pcStackHTML(states, open, cur, 'side', mark)}</aside>`)
-      + (pcWords && !pcTucked && !pcSheet ? pcFlyHTML(open, pcGoalOf(open), mark) : '')
+      : `<aside class="pc-deck${room ? '' : ' pc-over'}${pcAnim === 'drawer' ? ' pc-slide' : ''}" id="pc-deck" aria-label="Il percorso">${pcHead('<button type="button" class="pc-tuck" data-pc-tuck="in" aria-label="Hide Il percorso">‹</button>')}${pcStackHTML(states, open, cur, 'side', mark)}</aside>`)
+      + (pcWords && shown && !pcSheet ? pcFlyHTML(open, pcGoalOf(open), mark) : '')
       + `<button type="button" class="pc-ring-btn" data-pc-sheet="open" aria-haspopup="dialog" aria-expanded="${pcSheet}" aria-label="Il percorso: Tappa ${ring.n}, ${rp}%">${pcDial(rp, 'pc-dial-ring', `<b>${ring.n}</b><small>${rp}%</small>`)}</button>`
       + (pcSheet ? `<div class="pc-scrim" data-pc-sheet="close" aria-hidden="true"></div><div class="pc-sheet${pcAnim === 'sheet' ? ' pc-rise' : ''}" id="pc-sheet" role="dialog" aria-modal="true" aria-label="Il percorso">`
         + `<span class="pc-handle" aria-hidden="true"></span>${pcHead('<button type="button" class="pc-x" data-pc-sheet="close" aria-label="Close Il percorso">×</button>')}${pcStackHTML(states, open, cur, 'sheet', mark)}</div>` : '');
     pcAnim = null;
     keep.forEach(([cls, y]) => { const el = root.querySelector(`.${cls}`); if (el && y) el.scrollTop = y; });
-    const d = pcTucked ? 'spine' : 'side';
-    if (container.dataset.deck !== d) container.dataset.deck = d;   // the page makes room for it (CSS, from 1360px)
+    const d = !shown ? 'spine' : room ? 'side' : 'over';
+    if (container.dataset.deck !== d) container.dataset.deck = d;   // the page never moves for it: it stays centred
     pcPlaceFly();
   }
   function pcPlaceFly() {   // the words' card level with the goal tapped, its arrow at the row
@@ -7121,6 +7139,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     pcLessonSeen[stage] = true;
     pcSheet = false;
     pcWords = false;
+    pcDrawer = false;   // over the page, the deck would hide the lesson
     showSetup();
     window.scrollTo(0, 0);
     const n = gameArea.querySelector('.pc-lesson-nav .pc-cta');
@@ -7134,7 +7153,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const r = document.querySelector(`#pc-deck [data-pc-lesson="${was}"]`);
     if (r && r.offsetParent !== null) r.focus({ preventScroll: true });
   }
-  function leavePercorso() { percorsoLesson = null; pcSheet = false; pcWords = false; }   // a section or a page chosen, the landing page: the lesson and the sheet close
+  function leavePercorso() { percorsoLesson = null; pcSheet = false; pcWords = false; pcDrawer = false; }   // a section or a page chosen, the landing page: the lesson and the sheet close
   function pcDeckClick(e) {
     const b = e.target.closest('button, [data-pc-sheet]');
     if (!b || b.disabled) return;
@@ -7151,8 +7170,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     else if (d.pcStage) { percorsoView = d.pcStage; pcWords = false; pcRedraw('.pc-top .pc-g.on, .pc-top .pc-cta'); }
     else if (d.pcSheet === 'open') openPathSheet();
     else if (d.pcSheet === 'close') closePathSheet();
-    else if (d.pcTuck === 'in') { pcTucked = true; pcWords = false; pcRedraw('.pc-spine'); }
-    else if (d.pcTuck === 'out') { pcTucked = false; pcRedraw('.pc-tuck'); }
+    else if (d.pcTuck === 'in') { if (pcRoom()) pcTucked = true; else pcDrawer = false; pcWords = false; pcRedraw('.pc-spine'); }
+    else if (d.pcTuck === 'out') { if (pcRoom()) pcTucked = false; else { pcDrawer = true; pcAnim = 'drawer'; } pcRedraw('.pc-top .pc-g.on, .pc-top .pc-cta, .pc-tuck'); }
     else if (b.hasAttribute('data-pc-words-close')) { pcWords = false; pcRedraw('.pc-top .pc-g.on'); }
     else if (b.hasAttribute('data-pc-altre')) { pcAltre = !pcAltre; pcRedraw('.pc-altre'); }
   }
@@ -7162,14 +7181,21 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     root.addEventListener('click', pcDeckClick);
     root.addEventListener('scroll', () => { if (pcWords) pcPlaceFly(); }, true);   // the deck scrolled: the words' card follows its row
     window.addEventListener('resize', pcPlaceFly);
+    if (typeof window.matchMedia === 'function') {   // room for the deck comes or goes: it's drawn for the new width
+      const mq = window.matchMedia(PC_ROOM), redraw = () => { pcDrawer = false; pcWords = false; if (container.dataset.view === 'setup') renderPathDeck(); };
+      if (mq.addEventListener) mq.addEventListener('change', redraw); else if (mq.addListener) mq.addListener(redraw);
+    }
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || container.dataset.view !== 'setup') return;
       if (pcSheet) closePathSheet();
       else if (pcWords && document.getElementById('pc-fly')) { pcWords = false; pcRedraw('.pc-top .pc-g.on'); }
+      else if (pcDrawer && !pcRoom()) { pcDrawer = false; pcRedraw('.pc-spine'); }
     });
-    document.addEventListener('click', e => {   // a click anywhere else puts the words away
-      if (!pcWords || pcSheet || !document.getElementById('pc-fly') || !e.target.closest || e.target.closest('#pc-fly, #pc-deck')) return;
+    document.addEventListener('click', e => {   // a click anywhere else puts the words away, and the deck open over the page
+      const t = e.target;
+      if (pcSheet || !(pcWords || (pcDrawer && !pcRoom())) || !t || !t.closest || !t.isConnected || t.closest('#pc-root')) return;   // (a click the deck redrew is its own)
       pcWords = false;
+      if (!pcRoom()) pcDrawer = false;
       renderPathDeck();
     });
   })();
@@ -7205,7 +7231,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ] },
     irregolari: { topic: 'I verbi irregolari', steps: [
       { t: 'Why irregular', h: () => `
-        <p>The verbs used most have been worn down by use, so their forms don't follow the patterns of Tappa 2. These 25 are the commonest.</p>
+        <p>The verbs used most have been worn down by use, so their forms don't follow the regular patterns. These 25 are the commonest.</p>
         <p>Some things still hold. <em>Tu</em> always ends in <em>-i</em>: <em>sei, hai, fai, vai</em>. <em>Noi</em> always ends in <em>-iamo</em>: <em>siamo, abbiamo, facciamo, andiamo</em>. And <em>voi</em> is usually built from the infinitive: <em>avete, potete, volete</em>.</p>` },
       { t: 'Four essentials', h: () => `<div class="pc-chart">${SECTION_CHARTS.irregular()}</div>` },
       { t: 'Can, want, must', h: () => `
@@ -7245,13 +7271,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function pcPick(what) {
     const mark = pcReader(), [stage, kind, arg] = String(what).split(':');
     const unknown = (subj, keys) => keys.filter(k => mark(subj, k) !== 'known');
-    if (stage === 'nomi') {
-      const bands = pcChunks(PC_NOUNS, 20);
+    if (stage === 'nomi') {   // a round is at most 25 of the goal's 50: what's not known yet first, in order of use
+      const bands = pcChunks(PC_NOUNS, 50);
       const band = kind === 'b' ? bands[+arg] : bands.find(b => unknown('nouns', b).length);
-      if (!band) return { subj: 'nouns', keys: shuffle(PC_NOUNS).slice(0, 20) };
+      if (!band) return { subj: 'nouns', keys: shuffle(PC_NOUNS).slice(0, 25) };
       const left = unknown('nouns', band);
-      return { subj: 'nouns', keys: left.length ? left : band };
+      return { subj: 'nouns', keys: left.length ? left.slice(0, 25) : shuffle(band).slice(0, 25) };
     }
+    if (stage === PC_SCENE) return { scene: PC_SCENE, keys: [PC_SCENE] };
     if (!PC_LESSONS[stage]) return null;
     const verbs = pcVerbs(stage);
     if (kind === 'inf') { const left = unknown(pcPart(stage), verbs); return { subj: 'presente', mode: 'infinitives', keys: left.length ? left.slice(0, 10) : shuffle(verbs).slice(0, 10) }; }
@@ -7260,6 +7287,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const take = (todo.length ? todo : shuffle(pool)).slice(0, 5);
     const forms = take.flatMap(v => { const left = unknown('forme', pcForms(v)); return left.length ? left : pcForms(v); });
     return { subj: 'presente', mode: 'conjugations', keys: take, forms };
+  }
+  // The picture, played over the page you're on: Esci (or Back) comes back to it, not to Le scene's page (sceneFromPath)
+  function pcOpenScene(id) {
+    const over = pcSheet || !!percorsoLesson, lesson = !!percorsoLesson;
+    pcSheet = false;
+    pcWords = false;
+    pcDrawer = false;
+    percorsoLesson = null;
+    if (over) syncRoute();   // the sheet or the lesson steps back first, so the picture's address follows the page's
+    if (lesson) { routeQuiet++; try { showSetup(); } finally { routeQuiet--; } }
+    sceneFromPath = !sceneOn;   // from Le scene's own page, Esci goes back there as ever
+    openScene(id);
+    if (over) routeBackWait();
   }
   // A round of exactly those cards, in their own section, English → Italian; your hand stays as it was for afterwards,
   // and leaving the round (Esci, the end screen, Back) comes back to the page it was started from, as it was (pcBack)
@@ -7271,6 +7311,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function percorsoPlay(what) {
     const pick = pcPick(what);
     if (!pick || !pick.keys.length) return;
+    if (pick.scene) { pcOpenScene(pick.scene); return; }
     const back = { subject, direction, verbMode }, over = pcSheet || !!percorsoLesson;
     pcSheet = false;
     pcWords = false;
@@ -7299,6 +7340,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       updateReadout();
       if (container.dataset.view === 'setup') { pcRestore(back); showSetup(); }   // no round after all: where you were
       else pcBack = back;
+      if (over) routeBackWait();   // the sheet's or the lesson's step back is still to come
     }
   }
   function pcLessonClick(e) {
@@ -7439,7 +7481,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
         <div class="sc-picks">${cards}</div>
       </div>`;
-    gameArea.querySelectorAll('[data-scene-open]').forEach(b => b.addEventListener('click', () => openScene(b.dataset.sceneOpen)));
+    gameArea.querySelectorAll('[data-scene-open]').forEach(b => b.addEventListener('click', () => { sceneFromPath = false; openScene(b.dataset.sceneOpen); }));
     document.title = 'Il Mazzo · Le scene';
   }
   function sceneMenuHTML() {   // in Parole's list, after Sostantivi: a page, not a section — no .mode-option, as Verbi's fold isn't, so the section lists skip it
@@ -7450,10 +7492,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontoStopSpeaking();
     leavePercorso();
     sceneOn = true;
+    sceneFromPath = false;
     showSetup();
     window.scrollTo(0, 0);
   }
-  function leaveScenes() { sceneOn = false; }
+  function leaveScenes() { sceneOn = false; sceneFromPath = false; }
 
   // ---- A picture, played ----
   const sceneFloatQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 761px)') : null;
@@ -7500,7 +7543,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="sc-tools">
             <button type="button" class="sc-pill" id="sc-tags" aria-pressed="true"><span lang="it" data-gloss="nomi">Nomi</span><span class="sc-pill-on">: sì</span><span class="sc-pill-off">: no</span></button>
             <button type="button" class="sc-pill" id="sc-restart" lang="it" data-gloss="ricomincia">Ricomincia</button>
-            <button type="button" class="exit-btn sc-exit" id="sc-exit" data-gloss="esci" title="Back to Le scene"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg><span>Esci</span></button>
+            <button type="button" class="exit-btn sc-exit" id="sc-exit" data-gloss="esci" title="${escapeHTML(sceneFromPath ? `Back to ${navLabel(subject)}` : 'Back to Le scene')}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg><span>Esci</span></button>
           </div>
         </div>
         <div class="sc-frame" id="sc-frame">
@@ -7608,7 +7651,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     scenePlay = null;
     delete container.dataset.scCard;
   }
-  function sceneExit() { sceneDetach(); showSetup(); window.scrollTo(0, 0); }   // Esci: back to the page of pictures
+  function sceneExit() {   // Esci: back to the page of pictures, or to the page Il percorso opened it from
+    const fromPath = sceneFromPath;
+    sceneDetach();
+    if (fromPath) leaveScenes();
+    showSetup();
+    window.scrollTo(0, 0);
+  }
   function sceneRestart() {
     const s = scenePlay.s, c = sceneCount(s, sceneNamed(s.id));
     if (c.done && typeof window.confirm === 'function' && !window.confirm(`Start ${s.title} afresh? The ${c.done} names go; your cards keep their reviews.`)) return;
@@ -7837,6 +7886,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     catch (e) { /* not allowed here (a sandboxed frame): the address just stays as it was */ }
     routeSeen = location.hash;
   }
+  function routeBackWait() {   // if our step back never arrives, the address is written instead; armed again after slow work (a round
+    clearTimeout(routeBackTimer);   // started as a page closes), so the step, queued meanwhile, isn't taken for the browser's Back
+    if (routeBack !== null) routeBackTimer = setTimeout(() => { if (routeBack === null) return; routeBack = null; const r = routeOfState(); if (r) routeWrite('replace', routeHash(r)); }, 1000);
+  }
   function syncRoute() {
     if (!routeReady || routeQuiet || routeBack !== null) return;   // a step back on its way: its popstate syncs
     const want = routeOfState();
@@ -7847,8 +7900,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const parentHash = (history.state && history.state.mazzoParent) || null, parent = parseRoute(parentHash);
     if (kw !== kc && parent && routeKind(parent) === kw && parent.s === want.s) {   // closing a page: back to the one that opened it
       routeBack = parentHash;
-      clearTimeout(routeBackTimer);   // (if the step never arrives, the address is written instead)
-      routeBackTimer = setTimeout(() => { if (routeBack === null) return; routeBack = null; const r = routeOfState(); if (r) routeWrite('replace', routeHash(r)); }, 1000);
+      routeBackWait();
       try { history.back(); } catch (e) { routeBack = null; routeWrite('replace', to); }
       return;
     }
@@ -7891,7 +7943,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           if (percorsoLesson !== r.view) { percorsoLesson = r.view; pcLessonSeen[r.view] = true; pcSheet = false; pcWords = false; showSetup(); }
         } else {
           percorsoLesson = null;
-          if (pcWide()) { pcTucked = false; pcSheet = false; } else pcSheet = true;   // the deck in view: beside the page, or its sheet
+          if (pcWide()) { if (pcRoom()) pcTucked = false; else pcDrawer = true; pcSheet = false; } else pcSheet = true;   // the deck in view: beside the page, over it, or its sheet
           if (hadLesson) showSetup(); else renderPathDeck();
         }
       }
@@ -7995,12 +8047,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     if (pcBack && container.dataset.view !== 'setup') { const b = pcBack; pcBack = null; pcRestore(b); }   // a round from Il percorso: the page it was started from
     if (RETIRED[subject]) applySubject(RETIRED[subject]);   // a section no longer in the menus: its successor's page
+    const wasAway = container.dataset.page === 'percorso' || container.dataset.view === 'scena';   // a lesson, or a picture
     container.dataset.view = 'setup'; syncPinnedChart();
     sceneDetach();   // a picture left (Esci, the Back button, the menu)
-    const wasLesson = container.dataset.page === 'percorso';
     if (percorsoLesson && !PC_LESSONS[percorsoLesson]) percorsoLesson = null;
     if (percorsoLesson) container.dataset.page = 'percorso'; else if (sceneOn) container.dataset.page = 'scene'; else delete container.dataset.page;   // a lesson or Le scene, in the section's place
-    if (wasLesson && !percorsoLesson) document.title = sceneOn ? 'Il Mazzo · Le scene' : `Il Mazzo · ${SUBJECTS[subject].title}`;   // the lesson closed: the page's own title back
+    if (wasAway && !percorsoLesson && !sceneOn) document.title = `Il Mazzo · ${SUBJECTS[subject].title}`;   // a lesson or a picture closed: the page's own title back (Le scene's page sets its own)
     sessionPool = null;    // returning to setup resets the session layers
     sessionMaxDeck = null;
     sessionIsReview = false;
@@ -10846,7 +10898,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-13T14:05Z';
+  const BUILD = '2026-12-13T14:25Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
