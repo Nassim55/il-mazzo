@@ -1,9 +1,10 @@
-// Il percorso (Dec 2026): stages, each passed when every card in it is known English → Italian, none ever locked. Since
+// Il percorso (Dec 2026): stages, each passed when every card in it is known English → Italian; since Dec 13 a stage
+// opens only when the one before it is passed (the next shown behind glass, the ones after small), every goal in it open. Since
 // Dec 13: stage 1 is 200 nouns, every thing in La cucina and the commonest others, in fifties; 2 La cucina itself, every
 // thing in it named; 3 50 regular verbs (30 -are, 10 -ere, 5 -ire, 5 -isc-), every form; 4 the 25 commonest irregulars,
 // every form. The page never moves for the deck: beside it where the margin has room, over it where not. Since Dec 13 (Nassim chose 2, Il mazzo, of the canvas "Il Mazzo — the path down the
 // side") a deck of cards beside every section's page, not a page of its own: the stage open face up with its goals and
-// the dark button, a passed stage or the one you're on slim, a later one face down; a goal tapped shows its words
+// the dark button, a passed stage or the one you're on slim; a goal tapped shows its words
 // beside the deck; a verb stage's lesson takes the section's place. Narrower than 1360px a ring in the corner opens the
 // deck as a sheet. Never in a round, and a round started here comes back to the page it was started from. The path
 // keeps nothing of its own.
@@ -62,8 +63,24 @@ const { boot, ok, done } = require('./harness');
   ok(!!d.querySelector('#pc-root .pc-ring-btn') && /Tappa 1, 0%/.test(d.querySelector('#pc-root .pc-ring-btn').getAttribute('aria-label')), 'and the ring, for narrower windows: Tappa 1, 0%');
 
   // ---- The deck ----
-  ok(/Tappa 1, I primi 200 nomi/.test(top().getAttribute('aria-label')) && /Tappa 1 · 0\/200/.test(text(top())) && ['cucina', 'regolari', 'irregolari'].every(k => !!inDeck(`.pc-facedown[data-pc-stage="${k}"]`)),
-     'stage 1 face up; stages 2, 3 and 4 face down, ahead');
+  ok(/Tappa 1, I primi 200 nomi/.test(top().getAttribute('aria-label')) && /Tappa 1 · 0\/200/.test(text(top())) && !inDeck('[data-pc-stage]'),
+     'stage 1 face up, the only stage open');
+
+  // ---- The stages after it, locked behind glass ----
+  const glass = () => [...d.querySelectorAll('#pc-deck .pc-glass')];
+  ok(glass().length === 3 && glass()[0].classList.contains('pc-glass-next') && glass().slice(1).every(g => g.classList.contains('pc-glass-sm')),
+     'stages 2, 3 and 4 locked: the next laid open, the two after it small');
+  const nextUp = glass()[0];
+  ok(/Tappa 2, La cucina: locked until Tappa 1 is passed/.test(nextUp.getAttribute('aria-label')) && !!nextUp.querySelector('.pc-glass-under[aria-hidden="true"]') && !!nextUp.querySelector('.pc-lock-big svg')
+     && /La cucina/.test(text(nextUp.querySelector('.pc-glass-veil'))) && !/Pass Tappa|to go/.test(text(nextUp)) && /Name all 133 things/.test(text(nextUp.querySelector('.pc-glass-under'))),
+     'Tappa 2 all there under the glass, a black padlock and its name over it, no line about passing');
+  ok(/After Tappa 2/.test(text(glass()[1])) && /Il presente regolare/.test(text(glass()[1])) && /La lezione/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /After Tappa 3/.test(text(glass()[2])),
+     'Tappe 3 and 4 small, their goals blurred, and what opens each');
+  ok(glass().every(g => !g.querySelector('button, [data-pc-play], [data-pc-lesson], [data-pc-goal]')), 'nothing behind the glass can be played or opened');
+  ev("percorsoPlay('regolari:inf'); openPathLesson('irregolari')");
+  ok(view() === 'setup' && !lesson() && /Tappa 1/.test(top().getAttribute('aria-label')), 'nor started from elsewhere: no round, no lesson');
+  const css0 = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
+  ok(/\.pc-glass-under \{[^}]*blur\(1\.6px\)/.test(css0) && /\.pc-glass-goals \{[^}]*blur\(1\.3px\)/.test(css0), 'lightly blurred');
   ok(d.querySelectorAll('#pc-deck .pc-top .pc-g').length === 4 && goal('b0').classList.contains('on') && /I nomi 1–50/.test(text(goal('b0'))) && /50 left/.test(text(goal('b0'))),
      'its four goals, the first picked: I nomi 1–50, 50 left');
   ok(cta().textContent === 'Start · I nomi 1–50' && !!inDeck('.pc-altre'), 'the dark button, Start; Altre tappe at the foot');
@@ -112,8 +129,10 @@ const { boot, ok, done } = require('./harness');
   // ---- Stage 1 passed ----
   knowIt('nouns', ev('PC_NOUNS'));
   redraw();
-  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]') && /Tappa 2, La cucina/.test(top().getAttribute('aria-label')) && !!inDeck('.pc-facedown[data-pc-stage="regolari"]'),
-     'every noun known: stage 1 a slim card, passed; stage 2, the picture, face up');
+  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]') && /Tappa 2, La cucina/.test(top().getAttribute('aria-label')) && /Tappa 3, Il presente regolare: locked/.test(inDeck('.pc-glass-next').getAttribute('aria-label'))
+     && /After Tappa 3/.test(text(inDeck('.pc-glass-sm'))) && glass().length === 2,
+     'every noun known: stage 1 a slim card, passed; stage 2, the picture, open; stage 3 next behind the glass');
+  ok(inDeck('.pc-glass-next').querySelectorAll('.pc-glass-row').length === 5 && /La lezione/.test(text(inDeck('.pc-glass-next .pc-glass-row'))), 'a verb stage under the glass: its lesson and goals');
 
   // ---- Tappa 2: the picture ----
   ok(!!inDeck('.pc-top .pc-scene[data-pc-play="cucina:scene"]') && !inDeck('.pc-top .pc-g') && /Name all 133 things in the picture/.test(text(top())) && /Tappa 2 · 0\/133/.test(text(top())) && cta().textContent === 'Open the picture',
@@ -129,8 +148,8 @@ const { boot, ok, done } = require('./harness');
      `Esci: back on Aggettivi, not Le scene; two named, after a miss too (${w.location.hash})`);
   ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-scene-v1')); for (const t of SCENES[0].things) all.cucina.n[t.noun] = [1, Date.now()]; localStorage.setItem('mazzo-scene-v1', JSON.stringify(all)); })()`);
   redraw();
-  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="cucina"]') && /Tappa 3, Il presente regolare/.test(top().getAttribute('aria-label')) && !!inDeck('.pc-facedown[data-pc-stage="irregolari"]'),
-     'every thing named: the picture passed; stage 3 face up');
+  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="cucina"]') && /Tappa 3, Il presente regolare/.test(top().getAttribute('aria-label')) && /Tappa 4, Il presente irregolare: locked until Tappa 3/.test(inDeck('.pc-glass-next').getAttribute('aria-label')) && glass().length === 1,
+     'every thing named: the picture passed; stage 3 open, every goal in it; stage 4 behind the glass');
 
   // ---- A verb stage: the lesson first, in the section's place ----
   ok(/5 steps/.test(text(inDeck('.pc-g-lesson'))) && cta().textContent === 'Begin with the lesson', 'stage 3 not started: La lezione first, and the button says begin with it');
@@ -184,9 +203,9 @@ const { boot, ok, done } = require('./harness');
   ok(/Tappa 3, Il presente regolare/.test(top().getAttribute('aria-label')) && goal('inf').classList.contains('done') && /14%/.test(text(top().querySelector('.pc-dial-big'))), 'every infinitive known is 50 of 350: 14%, not passed yet');
   knowIt('forme', ev("pcCards('regolari').filter(([s]) => s === 'forme').map(([, k]) => k)"));
   redraw();
-  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="regolari"]') && /Tappa 4, Il presente irregolare/.test(top().getAttribute('aria-label')), 'every form known too: stage 3 passed, stage 4 face up');
+  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="regolari"]') && /Tappa 4, Il presente irregolare/.test(top().getAttribute('aria-label')) && !glass().length, 'every form known too: stage 3 passed, stage 4 open, nothing locked');
 
-  // ---- Every stage stays open ----
+  // ---- A passed stage opens again ----
   inDeck('.pc-slim[data-pc-stage="nomi"]').click();
   ok(/Tappa 1/.test(top().getAttribute('aria-label')) && /Practise any fifty again/.test(text(top())) && cta().textContent === 'Practise again' && !!inDeck('.pc-slim[data-pc-stage="irregolari"]') && /here/.test(text(inDeck('.pc-slim[data-pc-stage="irregolari"]'))),
      'a passed stage opens again, to practise; the one you\'re on folds to a slim card, marked here');
@@ -252,8 +271,12 @@ const { boot, ok, done } = require('./harness');
      && ev("parseRoute('#/percorso/cucina').view") === 'cucina' && !ev("parseRoute('#/percorso/cucina/lezione').lesson")
      && !ev("parseRoute('#/percorso/nowhere').view") && !ev("parseRoute('#/percorso/nomi/lezione').lesson"),
      'its addresses read back (and Tappe 1 and 2 have no lesson)');
-  const L = boot({ 'flipcards-subject': 'nouns' }, h => h.history.replaceState(null, '', '#/percorso/irregolari/lezione'));
+  const progress = JSON.parse(ev('JSON.stringify(Object.fromEntries(Object.entries(localStorage)))'));
+  const L = boot({ ...progress, 'flipcards-subject': 'nouns' }, h => h.history.replaceState(null, '', '#/percorso/irregolari/lezione'));
   ok(L.d.querySelector('.container').dataset.page === 'percorso' && /Why irregular/.test(L.d.querySelector('.pc-lesson-page').textContent) && !!L.d.getElementById('pc-deck'), 'a link to a lesson opens it, the deck beside it');
+  const K = boot({ 'flipcards-subject': 'nouns' }, h => h.history.replaceState(null, '', '#/percorso/irregolari/lezione'));
+  ok(!K.d.querySelector('.pc-lesson-page') && K.w.location.hash === '#/percorso' && /Tappa 1/.test(K.d.querySelector('#pc-sheet .pc-top').getAttribute('aria-label')) && !!K.d.querySelector('#pc-sheet .pc-glass-next'),
+     `a link to a stage still locked: no lesson, the path open where you are (${K.w.location.hash})`);
   const S = boot({ 'flipcards-subject': 'nouns' }, h => h.history.replaceState(null, '', '#/percorso'));
   ok(!!S.d.getElementById('pc-sheet') && S.w.location.hash === '#/percorso' && S.d.querySelector('.container').dataset.view === 'setup', 'a link to the path opens its sheet, where the window is narrow');
 
@@ -262,6 +285,6 @@ const { boot, ok, done } = require('./harness');
   const marks = [...d.querySelectorAll('#pc-root [data-gloss]')].map(e => e.dataset.gloss);
   ok(marks.length >= 6 && marks.every(k => ev(`!!GLOSS[${JSON.stringify(k)}]`)), `every Italian mark has an entry (${[...new Set(marks)].join(', ')})`);
   ok(!Object.keys(ev('Object.fromEntries(Object.entries(localStorage))')).some(k => /percorso/i.test(k)), 'the path keeps nothing of its own');
-  ok(B.errors.length === 0 && B.warns.length === 0 && L.errors.length === 0 && S.errors.length === 0, 'no errors or warnings');
+  ok(B.errors.length === 0 && B.warns.length === 0 && L.errors.length === 0 && S.errors.length === 0 && K.errors.length === 0, 'no errors or warnings');
   done();
 })();

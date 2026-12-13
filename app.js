@@ -4550,8 +4550,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ricomincia: ['start again', 'Takes every tag off this picture so you can name it all again. Your cards keep their reviews.'],
     'al primo colpo': ['at the first go', 'Named right the first time.'],
     'da ripassare': ['to go over again', 'Named after a miss or Salta: those cards are back in tomorrow’s Ripasso.'],
-    'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian. Every stage stays open.'],
-    'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. Every stage stays open.'],
+    'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian, and that opens the next.'],
+    'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. It opens when the one before it is passed.'],
     'la lezione': ['the lesson', 'A few short steps that explain the stage before its cards. Read it again any time.'],
     'i nomi': ['the nouns', 'A goal of fifty nouns, in order of how often Italians use them.'],
     'la cucina': ['the kitchen', 'Le scene’s first picture, Tappa 2: name every thing in it. Each is a noun of Tappa 1.'],
@@ -6915,7 +6915,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // beside the line a card for the stage, its goals and Fill the gaps, and under it the goal's own words. On a phone the
   // card's words go under the line and Fill the gaps sits in the goal picked. A verb stage's lesson is a page of its own.
   // Nothing is stored of its own: every figure is read from the sections' own records, so practice anywhere counts and
-  // there is nothing new to back up or sync. Every stage stays open; the line moves on only when one is passed.
+  // there is nothing new to back up or sync. Since Dec 13 (Nassim chose B, Dietro il vetro, of the canvas "Il Mazzo — the
+  // path down the side") a stage opens only when the one before it is passed, and then every goal in it is open; the
+  // sections themselves never lock.
   // Addresses #/percorso, #/percorso/<stage>, #/percorso/<stage>/lezione. Tests: tests/percorso.test.js.
   const PC_DIR = 'en-it';
   const PC_SCENE = 'cucina';   // Tappa 2's picture (SCENES is data, so it's here before the scene code)
@@ -6971,7 +6973,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       : read(subj, PC_DIR).known(key) ? 'known' : read(subj, PC_DIR).seen(key) ? 'learning' : 'new';
   }
   function pcStates(mark = pcReader()) {
-    return PC_STAGES.map((s, i) => {
+    const states = PC_STAGES.map((s, i) => {
       const goals = pcGoals(s.key).map(g => {
         const marks = g.cards.map(([subj, k]) => mark(subj, k)), known = marks.filter(m => m === 'known').length;
         return { ...g, known, total: marks.length, done: known === marks.length, started: marks.some(m => m !== 'new') };
@@ -6979,7 +6981,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const known = goals.reduce((a, g) => a + g.known, 0), total = goals.reduce((a, g) => a + g.total, 0);
       return { ...s, n: i + 1, goals, known, total, passed: known === total, started: goals.some(g => g.started) };
     });
+    const here = states.findIndex(s => !s.passed);   // every stage after the one you're on is locked, whatever you know of it
+    states.forEach((s, i) => { s.locked = here >= 0 && i > here; });
+    return states;
   }
+  const pcLocked = key => !!(pcStates().find(s => s.key === key) || {}).locked;
   let percorsoLesson = null, percorsoView = null, percorsoShown = null;   // the stage whose lesson is in the section's place; the stage open in the deck (null: where you are), and the one shown
   let pcSheet = false, pcTucked = false, pcDrawer = false, pcWords = false, pcAltre = false, pcBack = null, sceneFromPath = false;   // the sheet open; the deck tucked away (with room for it); the deck open over the page (without); the picked goal's words open; Altre tappe's note; where a round started here goes back to
   const pcGoalAt = {}, pcLessonAt = {}, pcLessonSeen = {};   // in memory only: the path stores nothing
@@ -7021,7 +7027,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function pcTopHTML(s, cur, where, mark) {   // the stage open, face up
     const pct = pcPct(s.known, s.total), g = pcGoalOf(s), lesson = PC_LESSONS[s.key], read = !!lesson && !!pcLessonSeen[s.key];   // opened since the page loaded
     const note = s.passed ? (s.key === 'nomi' ? `Passed: all ${PC_NOUNS.length} known English → Italian. Practise any fifty again.` : s.what === 'scene' ? 'Passed: every thing in the picture named. Ricomincia, in the picture, plays it afresh.' : 'Passed: every card known English → Italian. Practise any goal again.')
-      : cur && s !== cur ? `Every stage stays open. You can start here, though you're on Tappa ${cur.n}.` : '';
+      : '';
     const rows = [];
     if (lesson) {
       const on = percorsoLesson === s.key;
@@ -7039,7 +7045,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         + `<span class="pc-g-name">${pcGoalName(x)}</span><span class="pc-g-r">${x.done ? '✓' : on ? `${x.total - x.known} left` : `${gp}%`}</span></button>`
         + (open && where === 'sheet' ? `<div class="pc-inwords">${pcWordsBody(s, x, mark)}</div>` : ''));
     });
-    return `<section class="pc-top ${s.passed ? 'pc-passed' : s === cur ? 'pc-here' : 'pc-ahead'}" aria-label="Tappa ${s.n}, ${s.name}">
+    return `<section class="pc-top ${s.passed ? 'pc-passed' : 'pc-here'}" aria-label="Tappa ${s.n}, ${s.name}">
       <div class="pc-top-head">${s.passed ? '<span class="pc-dial pc-dial-big pc-dial-solid" aria-hidden="true">✓</span>' : pcDial(pct, 'pc-dial-big', `${pct}%`)}`
       + `<span class="pc-top-txt"><span class="pc-top-k"><span data-gloss="tappa">Tappa</span> ${s.n} · ${s.known}/${s.total}</span><span class="pc-top-t" data-gloss="${glossKey(s.name)}">${s.name}</span></span></div>
       ${note ? `<p class="pc-note">${note}</p>` : ''}
@@ -7047,14 +7053,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       ${pcCta(s, g)}
     </section>`;
   }
+  const pcLock = size => `<svg class="pc-lock" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
+  // A stage still locked, behind glass (B, Dietro il vetro): the next one laid open, all of it there but blurred, a black
+  // padlock and its name over it; the ones after it small, their goals blurred, and what opens them. Nothing in them plays.
+  function pcGlassHTML(s, states) {
+    const before = states[s.n - 2], name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
+    const label = `aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed" title="Opens when Tappa ${before.n} is passed"`;
+    const goals = [...(PC_LESSONS[s.key] ? [{ text: 'La lezione', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
+    if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}><div class="pc-glass-head"><span class="pc-glass-n">${s.n}</span><span class="pc-glass-name">${name}</span>${pcLock(14)}</div>`
+      + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div><span class="pc-glass-after" aria-hidden="true">After Tappa ${before.n}</span></div>`;
+    const pct = pcPct(s.known, s.total), img = s.what === 'scene' && sceneThumb(sceneById(PC_SCENE));
+    const body = s.what === 'scene' ? `${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}<span class="pc-scene-cap">Name all ${s.total} things in the picture.</span>`
+      : `<span class="pc-glass-rows">${goals.slice(0, 5).map(g => `<span class="pc-glass-row">${pcDial(g.p, 'pc-dial-g')}<span>${g.text}</span></span>`).join('')}</span>`;
+    return `<div class="pc-glass pc-glass-next" role="group" ${label}><div class="pc-glass-under" aria-hidden="true">`
+      + `<span class="pc-top-head">${pcDial(pct, 'pc-dial-big', `${pct}%`)}<span class="pc-top-txt"><span class="pc-top-k">Tappa ${s.n} · ${s.known}/${s.total}</span><span class="pc-top-t">${s.name}</span></span></span>${body}</div>`
+      + `<div class="pc-glass-veil"><span class="pc-lock-big">${pcLock(22)}</span><span class="pc-glass-t">${name}</span></div></div>`;
+  }
   function pcStackHTML(states, open, cur, where, mark) {   // the deck: every stage a card, then the ones to come
     return states.map(s => {
+      if (s.locked) return pcGlassHTML(s, states);
       if (s === open) return pcTopHTML(s, cur, where, mark);
       const pct = pcPct(s.known, s.total), name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
-      if (s.passed || s === cur) return `<button type="button" class="pc-slim${s.passed ? ' pc-passed' : ''}" data-pc-stage="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: ${s.passed ? 'passed' : `${pct}%, where you are`}">`
+      return `<button type="button" class="pc-slim${s.passed ? ' pc-passed' : ''}" data-pc-stage="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: ${s.passed ? 'passed' : `${pct}%, where you are`}">`
         + `${s.passed ? '<span class="pc-dial pc-dial-mini pc-dial-solid" aria-hidden="true">✓</span>' : pcDial(pct, 'pc-dial-mini')}<span class="pc-slim-name">${name}</span><span class="pc-slim-r">${s.passed ? s.n : `${pct}% · here`}</span></button>`;
-      return `<button type="button" class="pc-facedown" data-pc-stage="${s.key}" aria-label="Turn over Tappa ${s.n}, ${s.name}"><span class="pc-facedown-tag"><span class="pc-facedown-n">${s.n}</span>`
-        + `<span class="pc-facedown-name">${name}</span><span class="pc-facedown-pct">${pct}%</span></span></button>`;
     }).join('')
       + `<button type="button" class="pc-altre" data-pc-altre aria-expanded="${pcAltre}"><span data-gloss="altre tappe">Altre tappe</span></button>`
       + (pcAltre ? '<p class="pc-altre-note">More stages will be dealt here when they’re written.</p>' : '');
@@ -7079,7 +7100,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const root = document.getElementById('pc-root');
     if (!root) return;
     const mark = pcReader(), states = pcStates(mark), cur = states.find(s => !s.passed);
-    if (!PC_STAGES.some(s => s.key === percorsoView) || (cur && percorsoView === cur.key)) percorsoView = null;   // the stage you're on needs no asking: it moves on when passed
+    if (!states.some(s => s.key === percorsoView && !s.locked) || (cur && percorsoView === cur.key)) percorsoView = null;   // the stage you're on needs no asking: it moves on when passed; a locked one can't be opened
     const open = states.find(s => s.key === percorsoView) || cur || states[states.length - 1], ring = cur || states[states.length - 1], rp = pcPct(ring.known, ring.total);
     percorsoShown = open.key;
     const keep = [...root.querySelectorAll('.pc-deck, .pc-sheet')].map(el => [el.className.split(' ')[0], el.scrollTop]);
@@ -7133,7 +7154,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (ring && sync) ring.focus({ preventScroll: true });
   }
   function openPathLesson(stage) {   // a stage's lesson, in the section's place
-    if (!PC_LESSONS[stage]) return;
+    if (!PC_LESSONS[stage] || pcLocked(stage)) return;
     percorsoLesson = stage;
     percorsoView = stage;
     pcLessonSeen[stage] = true;
@@ -7309,6 +7330,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (subject !== b.subject) applySubject(b.subject); else stats = loadStats();
   }
   function percorsoPlay(what) {
+    if (pcLocked(String(what).split(':')[0])) return;
     const pick = pcPick(what);
     if (!pick || !pick.keys.length) return;
     if (pick.scene) { pcOpenScene(pick.scene); return; }
@@ -7938,8 +7960,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (r.view && container.dataset.view !== 'scena') openScene(r.view);
       }
       else if (r.page === 'percorso' && !document.getElementById('signin-gate')) {   // never over the landing page
-        percorsoView = r.view || null;
-        if (r.lesson) {
+        const locked = !!r.view && pcLocked(r.view);   // a link to a stage still locked: the deck, where you are
+        percorsoView = locked ? null : r.view || null;
+        if (r.lesson && !locked) {
           if (percorsoLesson !== r.view) { percorsoLesson = r.view; pcLessonSeen[r.view] = true; pcSheet = false; pcWords = false; showSetup(); }
         } else {
           percorsoLesson = null;
@@ -10898,7 +10921,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-13T14:25Z';
+  const BUILD = '2026-12-13T14:48Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

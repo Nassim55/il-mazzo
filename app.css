@@ -3936,7 +3936,6 @@
   .pc-slim-r { font: 9px 'JetBrains Mono', monospace; white-space: nowrap; }
   .pc-slim.pc-passed .pc-slim-name, .pc-slim.pc-passed .pc-slim-r { color: #4a5a2c; }
   .pc-top { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.14); border-top: 4px solid var(--olive); border-radius: 8px; box-shadow: 0 14px 26px -16px rgba(50, 35, 20, 0.55); }
-  .pc-top.pc-ahead { border-top-color: #c79a5b; }
   .pc-top-head { display: flex; align-items: center; gap: 12px; }
   .pc-top-txt { display: flex; flex-direction: column; min-width: 0; }
   .pc-top-k { font: 9px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6f6152; }
@@ -3953,13 +3952,24 @@
   .pc-g.done .pc-g-name, .pc-g.done .pc-g-r { color: #4a5a2c; }
   .pc-g.on .pc-g-name, .pc-g.on .pc-g-r { color: var(--terracotta); }
   .pc-top .pc-cta { min-height: 42px; padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 500; }
-  .pc-facedown { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 60px; margin-top: 4px; padding: 6px; box-sizing: border-box; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 8px;
-    background: #efe3cb repeating-linear-gradient(45deg, rgba(162, 62, 44, 0.16) 0 2px, transparent 2px 9px); color: var(--ink); font: inherit; cursor: pointer; }
-  .pc-facedown:hover { background-color: #f5ebd6; }
-  .pc-facedown-tag { display: flex; align-items: baseline; gap: 8px; max-width: 100%; padding: 6px 12px; box-sizing: border-box; background: #fbf6ea; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 6px; }
-  .pc-facedown-n, .pc-facedown-pct { font: 9px 'JetBrains Mono', monospace; color: #6f6152; }
-  .pc-facedown-pct { color: var(--terracotta); }
-  .pc-facedown-name { min-width: 0; font: italic 600 15px/1.1 'Cormorant Garamond', serif; }
+  /* A stage still locked, behind glass (Dec 13, Nassim chose B of the canvas, without its "pass to open" line, a little less blurred) */
+  .pc-glass { position: relative; margin-top: 4px; padding: 12px; box-sizing: border-box; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 8px; overflow: hidden; }
+  .pc-glass-under { display: flex; flex-direction: column; gap: 8px; filter: blur(1.6px); opacity: 0.85; pointer-events: none; user-select: none; }
+  .pc-glass-under img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; }
+  .pc-glass-rows { display: flex; flex-direction: column; }
+  .pc-glass-row { display: flex; align-items: center; gap: 9px; min-height: 28px; border-top: 1px solid rgba(28, 22, 17, 0.08); font: italic 600 15px 'Cormorant Garamond', serif; }
+  .pc-glass-row:first-child { border-top: 0; }
+  .pc-glass-veil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; background: rgba(243, 234, 216, 0.42); text-align: center; }
+  .pc-lock-big { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: #fbf6ea; box-shadow: 0 8px 18px -8px rgba(28, 22, 17, 0.6); }
+  .pc-glass-t { font: italic 600 21px/1.1 'Cormorant Garamond', serif; color: var(--ink); }
+  .pc-glass-sm { padding: 8px 12px; }
+  .pc-glass-head { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+  .pc-glass-n { font: 9px 'JetBrains Mono', monospace; color: #6f6152; }
+  .pc-glass-name { flex: 1; min-width: 0; font: italic 600 16px/1.1 'Cormorant Garamond', serif; }
+  .pc-glass-head .pc-lock { flex: none; }
+  .pc-glass-goals { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; filter: blur(1.3px); opacity: 0.75; pointer-events: none; user-select: none; }
+  .pc-glass-goals span { font: italic 600 13px 'Cormorant Garamond', serif; }
+  .pc-glass-after { position: absolute; right: 10px; bottom: 8px; padding: 1px 5px; border-radius: 4px; background: #fffaf0; font: 8.5px 'JetBrains Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #6f6152; }
   .pc-altre { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 8px;
     background: #efe3cb repeating-linear-gradient(45deg, rgba(162, 62, 44, 0.12) 0 2px, transparent 2px 9px); opacity: 0.7; font: inherit; cursor: pointer; }
   .pc-altre:hover { opacity: 0.9; }
