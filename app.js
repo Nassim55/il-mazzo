@@ -7103,15 +7103,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     clearTimeout(lockPopTimer);
     if (how === 'tap') lockPopTimer = setTimeout(hideLockPop, 3600);
   }
+  // The path as a line (Dec 14, Nassim chose D2, La metro, of the canvas "Il Mazzo — the path down the side"): every
+  // card a station on a line down the deck's margin, level with the card's middle: ✓ passed, ringed where you are,
+  // hollow ahead, dashed at Altre tappe. The line is olive down to the station you're on (your % stays in its ring).
+  const pcStop = (kind, i, here, card) => `<div class="pc-stop pc-stop-${kind}${i && i <= here ? ' pc-in' : ''}${i < here ? ' pc-out' : ''}"><span class="pc-node" aria-hidden="true"></span>${card}</div>`;
   function pcStackHTML(states, open, cur, where, mark) {   // the deck: every stage a card, then the ones to come
-    return states.map(s => {
+    const here = cur ? states.indexOf(cur) : states.length;
+    return states.map((s, i) => pcStop(s.passed ? 'passed' : s === cur ? 'here' : 'ahead', i, here, (() => {
       if (s.locked) return pcGlassHTML(s, states);
       if (s === open) return pcTopHTML(s, cur, where, mark);
       const pct = pcPct(s.known, s.total), name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
       return `<button type="button" class="pc-slim${s.passed ? ' pc-passed' : ''}" data-pc-stage="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: ${s.passed ? 'passed' : `${pct}%, where you are`}">`
         + `${s.passed ? '<span class="pc-dial pc-dial-mini pc-dial-solid" aria-hidden="true">✓</span>' : pcDial(pct, 'pc-dial-mini')}<span class="pc-slim-name">${name}</span><span class="pc-slim-r">${s.passed ? s.n : `${pct}% · here`}</span></button>`;
-    }).join('')
-      + `<button type="button" class="pc-altre" data-pc-altre aria-expanded="${pcAltre}"><span data-gloss="altre tappe">Altre tappe</span></button>`
+    })())).join('')
+      + pcStop('altre', states.length, here, `<button type="button" class="pc-altre" data-pc-altre aria-expanded="${pcAltre}"><span data-gloss="altre tappe">Altre tappe</span></button>`)
       + (pcAltre ? '<p class="pc-altre-note">More stages will be dealt here when they’re written.</p>' : '');
   }
   function pcFlyHTML(s, g, mark) {   // beside the deck: the goal's words
@@ -10969,7 +10974,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-14T11:26Z';
+  const BUILD = '2026-12-14T12:15Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

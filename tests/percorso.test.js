@@ -80,6 +80,17 @@ const { boot, ok, done } = require('./harness');
   ok(glass().slice(1).every(g => !!g.querySelector('.pc-glass-head .pc-lock-sm svg')), 'the same black lock on every locked card, small on the small ones');
   ok(!!inDeck('.pc-deck-head .pc-deck-k .pc-path-ico') && /Il percorso/.test(text(inDeck('.pc-deck-k'))), 'Il percorso with a path beside it');
 
+  // ---- The path as a line (Dec 14, D2): a station a card, olive down to yours ----
+  const cssLine = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
+  const stops = () => [...d.querySelectorAll('#pc-deck .pc-stop')];
+  const line = () => stops().map(x => `${(x.className.match(/pc-stop-(\w+)/) || [])[1]}${x.classList.contains('pc-in') ? '<' : ''}${x.classList.contains('pc-out') ? '>' : ''}`).join(' ');
+  ok(stops().length === 5 && stops().every(x => x.querySelector(':scope > .pc-node[aria-hidden="true"]')) && line() === 'here ahead ahead ahead altre'
+     && stops()[0].querySelector(':scope > .pc-top') && stops()[1].querySelector(':scope > .pc-glass-next') && stops()[4].querySelector(':scope > .pc-altre'),
+     `every card a station on the line, Altre tappe last; on Tappa 1 nothing is olive yet (${line()})`);
+  ok(/\.pc-node \{[^}]*top: 50%[^}]*translate\(-50%, -50%\)/.test(cssLine) && /\.pc-stop\.pc-in::before, \.pc-stop\.pc-out::after \{ background: var\(--olive\)/.test(cssLine)
+     && /\.pc-deck-head \+ \.pc-stop::before, \.pc-stop-altre::after \{ display: none/.test(cssLine),
+     'each station level with its card\'s middle; olive where walked; the line starts at the first station and ends at Altre tappe');
+
   // ---- A locked card's why: the lock's pop-out, not the browser's tooltip (Dec 14) ----
   const pointer = (el, type, extra = {}) => {   // jsdom has no PointerEvent: a plain event with its fields
     const e = new w.Event(type, { bubbles: true, cancelable: true });
@@ -162,6 +173,7 @@ const { boot, ok, done } = require('./harness');
   ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]') && /Tappa 2, La cucina/.test(top().getAttribute('aria-label')) && /Tappa 3, Il presente regolare: locked/.test(inDeck('.pc-glass-next').getAttribute('aria-label'))
      && /Il presente irregolare/.test(text(inDeck('.pc-glass-sm'))) && glass().length === 2,
      'every noun known: stage 1 a slim card, passed; stage 2, the picture, open; stage 3 next behind the glass');
+  ok(line() === 'passed> here< ahead ahead altre', `the line olive from Tappa 1's ✓ down to La cucina's station, no further (${line()})`);
   ok(inDeck('.pc-glass-next').querySelectorAll('.pc-glass-row').length === 5 && /La lezione/.test(text(inDeck('.pc-glass-next .pc-glass-row'))), 'a verb stage under the glass: its lesson and goals');
 
   // ---- Tappa 2: the picture ----
@@ -180,6 +192,7 @@ const { boot, ok, done } = require('./harness');
   redraw();
   ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="cucina"]') && /Tappa 3, Il presente regolare/.test(top().getAttribute('aria-label')) && /Tappa 4, Il presente irregolare: locked until Tappa 3/.test(inDeck('.pc-glass-next').getAttribute('aria-label')) && glass().length === 1,
      'every thing named: the picture passed; stage 3 open, every goal in it; stage 4 behind the glass');
+  ok(line() === 'passed> passed<> here< ahead altre', `and on to Tappa 3's (${line()})`);
 
   // ---- A verb stage: the lesson first, in the section's place ----
   ok(/5 steps/.test(text(inDeck('.pc-g-lesson'))) && cta().textContent === 'Begin with the lesson', 'stage 3 not started: La lezione first, and the button says begin with it');
