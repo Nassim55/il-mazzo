@@ -7055,13 +7055,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const pcLock = size => `<svg class="pc-lock" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
   // A stage still locked, behind glass (B, Dietro il vetro): the next one laid open, all of it there but blurred, a black
-  // padlock and its name over it; the ones after it small, their goals blurred, and what opens them. Nothing in them plays.
+  // padlock and its name over it; the ones after it small, their goals blurred. Nothing in them plays.
   function pcGlassHTML(s, states) {
     const before = states[s.n - 2], name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
     const label = `aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed" title="Opens when Tappa ${before.n} is passed"`;
     const goals = [...(PC_LESSONS[s.key] ? [{ text: 'La lezione', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
     if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}><div class="pc-glass-head"><span class="pc-glass-n">${s.n}</span><span class="pc-glass-name">${name}</span>${pcLock(14)}</div>`
-      + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div><span class="pc-glass-after" aria-hidden="true">After Tappa ${before.n}</span></div>`;
+      + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div></div>`;
     const pct = pcPct(s.known, s.total), img = s.what === 'scene' && sceneThumb(sceneById(PC_SCENE));
     const body = s.what === 'scene' ? `${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}<span class="pc-scene-cap">Name all ${s.total} things in the picture.</span>`
       : `<span class="pc-glass-rows">${goals.slice(0, 5).map(g => `<span class="pc-glass-row">${pcDial(g.p, 'pc-dial-g')}<span>${g.text}</span></span>`).join('')}</span>`;
@@ -10921,7 +10921,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-13T14:48Z';
+  const BUILD = '2026-12-14T10:34Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

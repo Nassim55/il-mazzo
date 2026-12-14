@@ -74,8 +74,8 @@ const { boot, ok, done } = require('./harness');
   ok(/Tappa 2, La cucina: locked until Tappa 1 is passed/.test(nextUp.getAttribute('aria-label')) && !!nextUp.querySelector('.pc-glass-under[aria-hidden="true"]') && !!nextUp.querySelector('.pc-lock-big svg')
      && /La cucina/.test(text(nextUp.querySelector('.pc-glass-veil'))) && !/Pass Tappa|to go/.test(text(nextUp)) && /Name all 133 things/.test(text(nextUp.querySelector('.pc-glass-under'))),
      'Tappa 2 all there under the glass, a black padlock and its name over it, no line about passing');
-  ok(/After Tappa 2/.test(text(glass()[1])) && /Il presente regolare/.test(text(glass()[1])) && /La lezione/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /After Tappa 3/.test(text(glass()[2])),
-     'Tappe 3 and 4 small, their goals blurred, and what opens each');
+  ok(/Il presente regolare/.test(text(glass()[1])) && /La lezione/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /Il presente irregolare/.test(text(glass()[2])) && !/After Tappa/.test(text(deck())),
+     'Tappe 3 and 4 small, their goals blurred, with no After Tappa line');
   ok(glass().every(g => !g.querySelector('button, [data-pc-play], [data-pc-lesson], [data-pc-goal]')), 'nothing behind the glass can be played or opened');
   ev("percorsoPlay('regolari:inf'); openPathLesson('irregolari')");
   ok(view() === 'setup' && !lesson() && /Tappa 1/.test(top().getAttribute('aria-label')), 'nor started from elsewhere: no round, no lesson');
@@ -130,7 +130,7 @@ const { boot, ok, done } = require('./harness');
   knowIt('nouns', ev('PC_NOUNS'));
   redraw();
   ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]') && /Tappa 2, La cucina/.test(top().getAttribute('aria-label')) && /Tappa 3, Il presente regolare: locked/.test(inDeck('.pc-glass-next').getAttribute('aria-label'))
-     && /After Tappa 3/.test(text(inDeck('.pc-glass-sm'))) && glass().length === 2,
+     && /Il presente irregolare/.test(text(inDeck('.pc-glass-sm'))) && glass().length === 2,
      'every noun known: stage 1 a slim card, passed; stage 2, the picture, open; stage 3 next behind the glass');
   ok(inDeck('.pc-glass-next').querySelectorAll('.pc-glass-row').length === 5 && /La lezione/.test(text(inDeck('.pc-glass-next .pc-glass-row'))), 'a verb stage under the glass: its lesson and goals');
 
