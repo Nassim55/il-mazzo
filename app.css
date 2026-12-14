@@ -3534,7 +3534,8 @@
       top: var(--band-float); margin-top: calc(var(--band-float) - var(--page-top)); padding: 20px 32px 18px;
       background: transparent; border: 0; border-radius: 0; box-shadow: none;
     }
-    .container[data-view="setup"] .setup-top::before { content: ''; position: absolute; z-index: -1; left: -2px; right: -2px; top: calc(-1 * var(--band-float)); height: calc(var(--band-float) + 16px); background: var(--cream); }
+    .container[data-view="setup"] .setup-top::before { content: ''; position: absolute; z-index: -1; left: -2px; right: -2px; top: calc(-1 * var(--band-float)); height: calc(var(--band-float) + 16px);
+      background: var(--grain), var(--cream); background-attachment: fixed; background-blend-mode: multiply; }   /* the page itself, as the tray under your hand: flat cream showed as a paler strip */
     .container[data-view="setup"] .setup-top::after { content: ''; position: absolute; z-index: -1; inset: 0; border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 12px; background: var(--paper); box-shadow: 0 12px 24px -20px rgba(28, 22, 17, 0.4); }
   }
   @media (max-width: 600px) {   /* one row: Il Mazzo, then the capsule at the right; the section's name shortens first */

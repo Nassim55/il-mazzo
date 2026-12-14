@@ -127,6 +127,11 @@ ok(prop(paper, 'background') === 'var(--paper)' && prop(paper, 'z-index') === '-
 ok(/transparent/.test(prop(dockR, 'border')) && !dockR.some(r => r.style.getPropertyValue('background')),
    '#table paints nothing itself (its border stays, transparent, so nothing inside it moves)');
 ok(/var\(--grain\)/.test(prop(top('body::before'), 'background-image')), 'the page\'s grain and the tray\'s are the same one');
+// The gap above the floating band (from 601px) is masked the same way: flat cream showed as a paler strip over the page's grain (Dec 2026)
+const nested = sel => [...d.styleSheets].flatMap(sh => [...sh.cssRules]).flatMap(r => r.cssRules ? [...r.cssRules] : [r]).filter(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
+const gap = nested('.container[data-view="setup"] .setup-top::before');
+ok(gap.length && /var\(--grain\)/.test(prop(gap, 'background')) && /var\(--cream\)/.test(prop(gap, 'background')) && /fixed/.test(prop(gap, 'background-attachment')) && prop(gap, 'background-blend-mode') === 'multiply',
+   'the gap above the band is the page itself too: its cream and its grain, lined up with it');
 
 // ---- Only in the setup view ----
 start.click();
