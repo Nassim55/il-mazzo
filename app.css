@@ -3908,7 +3908,8 @@
   .pc-deck { position: fixed; z-index: 35; top: 0; bottom: 0; left: 0; width: 264px; box-sizing: border-box; flex-direction: column; gap: 12px; padding: 18px 14px 24px; background: #efe5cf; border-right: 1px solid rgba(28, 22, 17, 0.12); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .pc-deck > *, .pc-sheet > * { flex: none; }
   .pc-deck-head { display: flex; justify-content: space-between; align-items: center; min-height: 28px; }
-  .pc-deck-k { font: 9.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--terracotta); }
+  .pc-deck-k { display: inline-flex; align-items: center; gap: 8px; font: 11px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--terracotta); }   /* Dec 14: a touch bigger, a path beside it */
+  .pc-path-ico { flex: none; }
   .pc-deck.pc-over { border-right: 0; box-shadow: 16px 0 40px -18px rgba(50, 35, 20, 0.55); }   /* over the page, not beside it */
   .pc-deck.pc-slide { animation: pc-slide 0.22s ease-out; }
   @keyframes pc-slide { from { transform: translateX(-100%); } to { transform: none; } }
@@ -3967,7 +3968,7 @@
   .pc-glass-head { display: flex; align-items: center; gap: 8px; color: var(--ink); }
   .pc-glass-n { font: 9px 'JetBrains Mono', monospace; color: #6f6152; }
   .pc-glass-name { flex: 1; min-width: 0; font: italic 600 16px/1.1 'Cormorant Garamond', serif; }
-  .pc-glass-head .pc-lock { flex: none; }
+  .pc-lock-sm { display: flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fbf6ea; box-shadow: 0 4px 10px -5px rgba(28, 22, 17, 0.6); }   /* the next stage's black lock, small (Dec 14) */
   .pc-glass-goals { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; filter: blur(1.3px); opacity: 0.75; pointer-events: none; user-select: none; }
   .pc-glass-goals span { font: italic 600 13px 'Cormorant Garamond', serif; }
   .pc-altre { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 8px;

@@ -77,6 +77,8 @@ const { boot, ok, done } = require('./harness');
   ok(/Il presente regolare/.test(text(glass()[1])) && /La lezione/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /Il presente irregolare/.test(text(glass()[2])) && !/After Tappa/.test(text(deck())),
      'Tappe 3 and 4 small, their goals blurred, with no After Tappa line');
   ok(glass().every(g => !g.querySelector('button, [data-pc-play], [data-pc-lesson], [data-pc-goal]')), 'nothing behind the glass can be played or opened');
+  ok(glass().slice(1).every(g => !!g.querySelector('.pc-glass-head .pc-lock-sm svg')), 'the same black lock on every locked card, small on the small ones');
+  ok(!!inDeck('.pc-deck-head .pc-deck-k .pc-path-ico') && /Il percorso/.test(text(inDeck('.pc-deck-k'))), 'Il percorso with a path beside it');
   ev("percorsoPlay('regolari:inf'); openPathLesson('irregolari')");
   ok(view() === 'setup' && !lesson() && /Tappa 1/.test(top().getAttribute('aria-label')), 'nor started from elsewhere: no round, no lesson');
   const css0 = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');

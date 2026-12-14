@@ -7060,7 +7060,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const before = states[s.n - 2], name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
     const label = `aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed" title="Opens when Tappa ${before.n} is passed"`;
     const goals = [...(PC_LESSONS[s.key] ? [{ text: 'La lezione', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
-    if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}><div class="pc-glass-head"><span class="pc-glass-n">${s.n}</span><span class="pc-glass-name">${name}</span>${pcLock(14)}</div>`
+    if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}><div class="pc-glass-head"><span class="pc-glass-n">${s.n}</span><span class="pc-glass-name">${name}</span><span class="pc-lock-sm">${pcLock(12)}</span></div>`
       + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div></div>`;
     const pct = pcPct(s.known, s.total), img = s.what === 'scene' && sceneThumb(sceneById(PC_SCENE));
     const body = s.what === 'scene' ? `${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}<span class="pc-scene-cap">Name all ${s.total} things in the picture.</span>`
@@ -7092,8 +7092,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       ${pcCta(s, g)}
     </div>`;
   }
+  // A winding path from a start to a flag, beside the deck's name (Dec 14, Nassim: "some sort of path icon")
+  const PC_PATH_ICON = '<svg class="pc-path-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+    + '<circle cx="5" cy="19" r="2"></circle><path d="M7 19h9.5a3 3 0 0 0 0-6h-9a3 3 0 0 1 0-6h8"></path><path d="M18.5 9V2l3.5 1.6-3.5 1.6"></path></svg>';
   function pcHead(close) {
-    return `<div class="pc-deck-head"><span class="pc-deck-k" data-gloss="il percorso">Il percorso</span>${close}</div>`;
+    return `<div class="pc-deck-head"><span class="pc-deck-k">${PC_PATH_ICON}<span data-gloss="il percorso">Il percorso</span></span>${close}</div>`;
   }
   let pcAnim = null;   // what rises as it's drawn: the sheet or the words, only when they open
   function renderPathDeck() {
@@ -10921,7 +10924,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-14T10:53Z';
+  const BUILD = '2026-12-14T10:58Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
