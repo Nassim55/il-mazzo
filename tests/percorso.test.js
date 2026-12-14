@@ -71,20 +71,25 @@ const { boot, ok, done } = require('./harness');
   ok(glass().length === 3 && glass()[0].classList.contains('pc-glass-next') && glass().slice(1).every(g => g.classList.contains('pc-glass-sm')),
      'stages 2, 3 and 4 locked: the next laid open, the two after it small');
   const nextUp = glass()[0];
-  ok(/Tappa 2, La cucina: locked until Tappa 1 is passed/.test(nextUp.getAttribute('aria-label')) && !!nextUp.querySelector('.pc-glass-under[aria-hidden="true"]') && !!nextUp.querySelector('.pc-lock-big svg')
-     && /La cucina/.test(text(nextUp.querySelector('.pc-glass-veil'))) && !/Pass Tappa|to go/.test(text(nextUp)) && /Name all 133 things/.test(text(nextUp.querySelector('.pc-glass-under'))),
-     'Tappa 2 all there under the glass, a black padlock and its name over it, no line about passing');
+  ok(/Tappa 2, La cucina: locked until Tappa 1 is passed/.test(nextUp.getAttribute('aria-label')) && !!nextUp.querySelector('.pc-glass-under[aria-hidden="true"]')
+     && text(nextUp.querySelector(':scope > .pc-card-head')) === 'Tappa 2La cucina' && !nextUp.querySelector('.pc-glass-under .pc-top-k, .pc-glass-under .pc-dial-big')
+     && !/Pass Tappa|to go/.test(text(nextUp)) && /Name all 133 things/.test(text(nextUp.querySelector('.pc-glass-under'))),
+     'Tappa 2 under the glass, its head (Tappa 2, its name) sharp over it, once, and no line about passing');
   ok(/Il presente regolare/.test(text(glass()[1])) && /La lezione/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /Il presente irregolare/.test(text(glass()[2])) && !/After Tappa/.test(text(deck())),
      'Tappe 3 and 4 small, their goals blurred, with no After Tappa line');
   ok(glass().every(g => !g.querySelector('button, [data-pc-play], [data-pc-lesson], [data-pc-goal]')), 'nothing behind the glass can be played or opened');
-  ok(glass().slice(1).every(g => !!g.querySelector('.pc-glass-head .pc-lock-sm svg')), 'the same black lock on every locked card, small on the small ones');
+  ok(glass().slice(1).every((g, i) => text(g.querySelector(':scope > .pc-card-head')) === `Tappa ${i + 3}${['Il presente regolare', 'Il presente irregolare'][i]}`),
+     'the small ones numbered the same way, Tappa n over the name');
+  ok(glass().every(g => !g.querySelector('svg, .pc-lock-big, .pc-lock-sm, .pc-glass-veil'))
+     && glass().every(g => !!g.closest('.pc-stop-locked').querySelector(':scope > .pc-node svg.pc-lock')),
+     'no lock in a locked card: its lock is its station on the line (B, Dec 14)');
   ok(!!inDeck('.pc-deck-head .pc-deck-k .pc-path-ico') && /Il percorso/.test(text(inDeck('.pc-deck-k'))), 'Il percorso with a path beside it');
 
   // ---- The path as a line (Dec 14, D2): a station a card, olive down to yours ----
   const cssLine = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
   const stops = () => [...d.querySelectorAll('#pc-deck .pc-stop')];
   const line = () => stops().map(x => `${(x.className.match(/pc-stop-(\w+)/) || [])[1]}${x.classList.contains('pc-in') ? '<' : ''}${x.classList.contains('pc-out') ? '>' : ''}`).join(' ');
-  ok(stops().length === 5 && stops().every(x => x.querySelector(':scope > .pc-node[aria-hidden="true"]')) && line() === 'here ahead ahead ahead altre'
+  ok(stops().length === 5 && stops().every(x => x.querySelector(':scope > .pc-node[aria-hidden="true"]')) && line() === 'here locked locked locked altre'
      && stops()[0].querySelector(':scope > .pc-top') && stops()[1].querySelector(':scope > .pc-glass-next') && stops()[4].querySelector(':scope > .pc-altre'),
      `every card a station on the line, Altre tappe last; on Tappa 1 nothing is olive yet (${line()})`);
   ok(/\.pc-node \{[^}]*top: 50%[^}]*translate\(-50%, -50%\)/.test(cssLine) && /\.pc-stop\.pc-in::before, \.pc-stop\.pc-out::after \{ background: var\(--olive\)/.test(cssLine)
@@ -103,10 +108,14 @@ const { boot, ok, done } = require('./harness');
   ok(popShown() && lockPop().classList.contains('pc-lock-pop') && /^La cucina ?the kitchen/.test(text(lockPop())) && /Opens when Tappa 1 is passed/.test(text(lockPop().querySelector('.lp-head')))
      && lockPop().querySelectorAll('.lp-row').length === 1 && /I primi 200 nomi ?0% · 200 to go/.test(text(lockPop().querySelector('.lp-row'))),
      `a mouse over Tappa 2: its name and English, when it opens, and what's left of Tappa 1: “${text(lockPop())}”`);
-  pointer(glass()[0].querySelector('.pc-glass-t'), 'pointerout', { relatedTarget: glass()[0].querySelector('.pc-lock-big') });
-  ok(popShown(), 'moving within the card keeps it');
-  pointer(glass()[0], 'pointerout', { relatedTarget: deck() });
+  const lock2 = glass()[0].closest('.pc-stop').querySelector(':scope > .pc-node');
+  pointer(glass()[0].querySelector('.pc-glass-t'), 'pointerout', { relatedTarget: lock2 });
+  ok(popShown(), 'moving from the card to its lock on the line keeps it');
+  pointer(lock2, 'pointerout', { relatedTarget: deck() });
   ok(!popShown(), 'leaving the card puts it away');
+  pointer(lock2, 'pointerover');
+  ok(popShown() && /Opens when Tappa 1 is passed/.test(text(lockPop())), 'a mouse over the lock on the line shows it too');
+  pointer(lock2, 'pointerout', { relatedTarget: deck() });
   glass()[1].click();
   ok(popShown() && /Il presente regolare ?the regular present/.test(text(lockPop())) && /Opens when Tappa 2 is passed/.test(text(lockPop()))
      && [...lockPop().querySelectorAll('.lp-name')].map(text).join(',') === 'I primi 200 nomi,La cucina',
@@ -121,7 +130,8 @@ const { boot, ok, done } = require('./harness');
   ev("percorsoPlay('regolari:inf'); openPathLesson('irregolari')");
   ok(view() === 'setup' && !lesson() && /Tappa 1/.test(top().getAttribute('aria-label')), 'nor started from elsewhere: no round, no lesson');
   const css0 = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
-  ok(/\.pc-glass-under \{[^}]*blur\(1\.6px\)/.test(css0) && /\.pc-glass-goals \{[^}]*blur\(1\.3px\)/.test(css0), 'lightly blurred');
+  ok(/\.pc-glass-under \{[^}]*blur\(1\.5px\)/.test(css0) && /\.pc-glass-goals \{[^}]*blur\(1\.5px\)/.test(css0), 'lightly blurred, the same blur for both');
+  ok(!/repeating-linear-gradient/.test((css0.match(/\.pc-altre \{[^}]*\}/) || [''])[0]) && /\.pc-altre \{[^}]*dashed/.test(css0), 'Altre tappe a plain dashed card, no hatching');
   ok(d.querySelectorAll('#pc-deck .pc-top .pc-g').length === 4 && goal('b0').classList.contains('on') && /I nomi 1–50/.test(text(goal('b0'))) && /50 left/.test(text(goal('b0'))),
      'its four goals, the first picked: I nomi 1–50, 50 left');
   ok(cta().textContent === 'Start · I nomi 1–50' && !!inDeck('.pc-altre'), 'the dark button, Start; Altre tappe at the foot');
@@ -170,10 +180,12 @@ const { boot, ok, done } = require('./harness');
   // ---- Stage 1 passed ----
   knowIt('nouns', ev('PC_NOUNS'));
   redraw();
+  ok(text(inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]')) === 'Tappa 1 · passedI primi 200 nomi' && !inDeck('.pc-slim .pc-dial, .pc-slim-r'),
+     `a passed stage folds to Tappa 1 · passed over its name, the ✓ only on its station (${text(inDeck('.pc-slim'))})`);
   ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]') && /Tappa 2, La cucina/.test(top().getAttribute('aria-label')) && /Tappa 3, Il presente regolare: locked/.test(inDeck('.pc-glass-next').getAttribute('aria-label'))
      && /Il presente irregolare/.test(text(inDeck('.pc-glass-sm'))) && glass().length === 2,
      'every noun known: stage 1 a slim card, passed; stage 2, the picture, open; stage 3 next behind the glass');
-  ok(line() === 'passed> here< ahead ahead altre', `the line olive from Tappa 1's ✓ down to La cucina's station, no further (${line()})`);
+  ok(line() === 'passed> here< locked locked altre', `the line olive from Tappa 1's ✓ down to La cucina's station, no further (${line()})`);
   ok(inDeck('.pc-glass-next').querySelectorAll('.pc-glass-row').length === 5 && /La lezione/.test(text(inDeck('.pc-glass-next .pc-glass-row'))), 'a verb stage under the glass: its lesson and goals');
 
   // ---- Tappa 2: the picture ----
@@ -192,7 +204,7 @@ const { boot, ok, done } = require('./harness');
   redraw();
   ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="cucina"]') && /Tappa 3, Il presente regolare/.test(top().getAttribute('aria-label')) && /Tappa 4, Il presente irregolare: locked until Tappa 3/.test(inDeck('.pc-glass-next').getAttribute('aria-label')) && glass().length === 1,
      'every thing named: the picture passed; stage 3 open, every goal in it; stage 4 behind the glass');
-  ok(line() === 'passed> passed<> here< ahead altre', `and on to Tappa 3's (${line()})`);
+  ok(line() === 'passed> passed<> here< locked altre', `and on to Tappa 3's (${line()})`);
 
   // ---- A verb stage: the lesson first, in the section's place ----
   ok(/5 steps/.test(text(inDeck('.pc-g-lesson'))) && cta().textContent === 'Begin with the lesson', 'stage 3 not started: La lezione first, and the button says begin with it');
@@ -250,7 +262,7 @@ const { boot, ok, done } = require('./harness');
 
   // ---- A passed stage opens again ----
   inDeck('.pc-slim[data-pc-stage="nomi"]').click();
-  ok(/Tappa 1/.test(top().getAttribute('aria-label')) && /Practise any fifty again/.test(text(top())) && cta().textContent === 'Practise again' && !!inDeck('.pc-slim[data-pc-stage="irregolari"]') && /here/.test(text(inDeck('.pc-slim[data-pc-stage="irregolari"]'))),
+  ok(/Tappa 1/.test(top().getAttribute('aria-label')) && /Practise any fifty again/.test(text(top())) && cta().textContent === 'Practise again' && !!inDeck('.pc-slim[data-pc-stage="irregolari"]') && /^Tappa 4 · \d+\/175 · here/.test(text(inDeck('.pc-slim[data-pc-stage="irregolari"]'))),
      'a passed stage opens again, to practise; the one you\'re on folds to a slim card, marked here');
   inDeck('.pc-slim[data-pc-stage="irregolari"]').click();
   ok(/Tappa 4/.test(top().getAttribute('aria-label')) && /4 steps/.test(text(inDeck('.pc-g-lesson'))) && d.querySelectorAll('#pc-deck .pc-top .pc-g[data-pc-goal]').length === 6, 'stage 4: its own lesson, the infinitives, then the verbs in fives');

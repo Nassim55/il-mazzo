@@ -5341,7 +5341,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pop = document.getElementById('lock-pop');
     if (pop) pop.hidden = true;
   }
-  document.addEventListener('click', e => { if (lockPopFor && !(e.target.closest && e.target.closest('.locked, .pc-glass, #lock-pop'))) hideLockPop(); }, true);
+  document.addEventListener('click', e => { if (lockPopFor && !(e.target.closest && e.target.closest('.locked, .pc-stop-locked, #lock-pop'))) hideLockPop(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && lockPopFor) hideLockPop(); });
   window.addEventListener('scroll', () => { if (lockPopFor) hideLockPop(); });   // the page's own scroll (a panel's redraw scrolls inside itself)
   window.addEventListener('resize', () => { if (lockPopFor) hideLockPop(); });
@@ -7060,25 +7060,25 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     </section>`;
   }
   const pcLock = size => `<svg class="pc-lock" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
-  // A stage still locked, behind glass (B, Dietro il vetro): the next one laid open, all of it there but blurred, a black
-  // padlock and its name over it; the ones after it small, their goals blurred. Nothing in them plays.
+  // A stage still locked, behind glass (B, Dietro il vetro): the next one laid open, the ones after it small. Its head
+  // (Tappa n, its name) is sharp like every card's; only what's inside is blurred. Its lock is its station on the line
+  // (Dec 14, B of "Every card the same"), not in the card. Nothing in them plays.
   function pcGlassHTML(s, states) {
-    const before = states[s.n - 2], name = `<span>${s.name}</span>`;
+    const before = states[s.n - 2];
     const label = `data-pc-locked="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed"`;
     const goals = [...(PC_LESSONS[s.key] ? [{ text: 'La lezione', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
-    if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}><div class="pc-glass-head"><span class="pc-glass-n">${s.n}</span><span class="pc-glass-name">${name}</span><span class="pc-lock-sm">${pcLock(12)}</span></div>`
+    const head = cls => `<span class="pc-card-head"><span class="pc-top-k">Tappa ${s.n}</span><span class="${cls}">${s.name}</span></span>`;
+    if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}>${head('pc-glass-name')}`
       + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div></div>`;
-    const pct = pcPct(s.known, s.total), img = s.what === 'scene' && sceneThumb(sceneById(PC_SCENE));
+    const img = s.what === 'scene' && sceneThumb(sceneById(PC_SCENE));
     const body = s.what === 'scene' ? `${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}<span class="pc-scene-cap">Name all ${s.total} things in the picture.</span>`
       : `<span class="pc-glass-rows">${goals.slice(0, 5).map(g => `<span class="pc-glass-row">${pcDial(g.p, 'pc-dial-g')}<span>${g.text}</span></span>`).join('')}</span>`;
-    return `<div class="pc-glass pc-glass-next" role="group" ${label}><div class="pc-glass-under" aria-hidden="true">`
-      + `<span class="pc-top-head">${pcDial(pct, 'pc-dial-big', `${pct}%`)}<span class="pc-top-txt"><span class="pc-top-k">Tappa ${s.n} · ${s.known}/${s.total}</span><span class="pc-top-t">${s.name}</span></span></span>${body}</div>`
-      + `<div class="pc-glass-veil"><span class="pc-lock-big">${pcLock(22)}</span><span class="pc-glass-t">${name}</span></div></div>`;
+    return `<div class="pc-glass pc-glass-next" role="group" ${label}>${head('pc-glass-t')}<div class="pc-glass-under" aria-hidden="true">${body}</div></div>`;
   }
   // A locked stage's why (Dec 14, Nassim: the browser's tooltip was too plain; "in line with the other hover overs"):
-  // the IT → EN lock's pop-out, at the card's black lock. Its name and English as the gloss slip has them, when it
-  // opens, and each stage before it still to pass, with what's left of it. A mouse over the card shows it while there;
-  // a tap shows it a few seconds; a click elsewhere, Escape, a scroll or a redraw puts it away.
+  // the IT → EN lock's pop-out, at the stage's lock on the line. Its name and English as the gloss slip has them, when it
+  // opens, and each stage before it still to pass, with what's left of it. A mouse over the card or its station shows it
+  // while there; a tap shows it a few seconds; a click elsewhere, Escape, a scroll or a redraw puts it away.
   function pcLockPopHTML(s, states) {
     const g = GLOSS[glossKey(s.name)], before = states[s.n - 2];
     const rows = states.slice(0, s.n - 1).filter(x => !x.passed).map(x => {
@@ -7089,32 +7089,34 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<div class="gloss-head"><span class="gloss-it" lang="it">${s.name}</span>${g ? `<span class="gloss-en">${escapeHTML(g[0])}</span>` : ''}</div>`
       + `<div class="lp-head">${LP_ICO}Opens when Tappa ${before.n} is passed</div>${rows}`;
   }
-  function showPcLockPop(card, how) {
-    const states = pcStates(), s = states.find(x => x.key === card.dataset.pcLocked);
+  function showPcLockPop(stop, how) {   // stop: the locked stage's place on the line, its card and its station
+    const card = stop.querySelector('[data-pc-locked]'), states = pcStates(), s = card && states.find(x => x.key === card.dataset.pcLocked);
     if (!s || !s.locked) return;
     hideGloss();
     const pop = lockPopEl(' pc-lock-pop');
     pop.innerHTML = pcLockPopHTML(s, states);
     pop.hidden = false;
-    const at = card.querySelector('.pc-lock-big, .pc-lock-sm') || card, r = at.getBoundingClientRect();
+    const at = stop.querySelector(':scope > .pc-node') || card, r = at.getBoundingClientRect();
     popOver(pop, at);
     if (r.top - pop.offsetHeight - 12 < 8) { pop.classList.add('below'); pop.style.top = `${Math.round(r.bottom)}px`; }   // no room above: under the lock
-    lockPopFor = { btn: card, how, pc: true };
+    lockPopFor = { btn: stop, how, pc: true };
     clearTimeout(lockPopTimer);
     if (how === 'tap') lockPopTimer = setTimeout(hideLockPop, 3600);
   }
   // The path as a line (Dec 14, Nassim chose D2, La metro, of the canvas "Il Mazzo — the path down the side"): every
   // card a station on a line down the deck's margin, level with the card's middle: ✓ passed, ringed where you are,
-  // hollow ahead, dashed at Altre tappe. The line is olive down to the station you're on (your % stays in its ring).
-  const pcStop = (kind, i, here, card) => `<div class="pc-stop pc-stop-${kind}${i && i <= here ? ' pc-in' : ''}${i < here ? ' pc-out' : ''}"><span class="pc-node" aria-hidden="true"></span>${card}</div>`;
+  // a black lock while locked (B of "Every card the same": the cards carry no badge of their own), dashed at Altre
+  // tappe. The line is olive down to the station you're on (your % stays in its ring).
+  const pcStop = (kind, i, here, card) => `<div class="pc-stop pc-stop-${kind}${i && i <= here ? ' pc-in' : ''}${i < here ? ' pc-out' : ''}">`
+    + `<span class="pc-node" aria-hidden="true">${kind === 'locked' ? pcLock(10) : ''}</span>${card}</div>`;
   function pcStackHTML(states, open, cur, where, mark) {   // the deck: every stage a card, then the ones to come
     const here = cur ? states.indexOf(cur) : states.length;
-    return states.map((s, i) => pcStop(s.passed ? 'passed' : s === cur ? 'here' : 'ahead', i, here, (() => {
+    return states.map((s, i) => pcStop(s.passed ? 'passed' : s === cur ? 'here' : s.locked ? 'locked' : 'ahead', i, here, (() => {
       if (s.locked) return pcGlassHTML(s, states);
       if (s === open) return pcTopHTML(s, cur, where, mark);
-      const pct = pcPct(s.known, s.total), name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
+      const pct = pcPct(s.known, s.total), name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;   // folded: Tappa n, its name, as every card's head
       return `<button type="button" class="pc-slim${s.passed ? ' pc-passed' : ''}" data-pc-stage="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: ${s.passed ? 'passed' : `${pct}%, where you are`}">`
-        + `${s.passed ? '<span class="pc-dial pc-dial-mini pc-dial-solid" aria-hidden="true">✓</span>' : pcDial(pct, 'pc-dial-mini')}<span class="pc-slim-name">${name}</span><span class="pc-slim-r">${s.passed ? s.n : `${pct}% · here`}</span></button>`;
+        + `<span class="pc-top-k"><span data-gloss="tappa">Tappa</span> ${s.n} · ${s.passed ? 'passed' : `${s.known}/${s.total} · here`}</span><span class="pc-slim-name">${name}</span></button>`;
     })())).join('')
       + pcStop('altre', states.length, here, `<button type="button" class="pc-altre" data-pc-altre aria-expanded="${pcAltre}"><span data-gloss="altre tappe">Altre tappe</span></button>`)
       + (pcAltre ? '<p class="pc-altre-note">More stages will be dealt here when they’re written.</p>' : '');
@@ -7219,7 +7221,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function leavePercorso() { percorsoLesson = null; pcSheet = false; pcWords = false; pcDrawer = false; }   // a section or a page chosen, the landing page: the lesson and the sheet close
   function pcDeckClick(e) {
-    const locked = e.target.closest('.pc-glass');
+    const locked = e.target.closest('.pc-stop-locked');   // a locked card, or its lock on the line
     if (locked) { if (!(lockPopFor && lockPopFor.btn === locked)) showPcLockPop(locked, 'tap'); return; }
     const b = e.target.closest('button, [data-pc-sheet]');
     if (!b || b.disabled) return;
@@ -7246,8 +7248,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!root) return;
     root.addEventListener('click', pcDeckClick);
     root.addEventListener('scroll', () => { if (pcWords) pcPlaceFly(); if (lockPopFor && lockPopFor.pc) hideLockPop(); }, true);   // the deck scrolled: the words' card follows its row
-    root.addEventListener('pointerover', e => {   // a mouse over a locked card: why, while it's there
-      const c = e.pointerType === 'mouse' && e.target.closest('.pc-glass');
+    root.addEventListener('pointerover', e => {   // a mouse over a locked card or its lock: why, while it's there
+      const c = e.pointerType === 'mouse' && e.target.closest('.pc-stop-locked');
       if (c && !(lockPopFor && lockPopFor.btn === c)) showPcLockPop(c, 'hover');
     });
     root.addEventListener('pointerout', e => {
@@ -10974,7 +10976,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-14T12:15Z';
+  const BUILD = '2026-12-14T13:07Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

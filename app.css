@@ -3932,16 +3932,14 @@
   .pc-dial-big { width: 54px; height: 54px; }
   .pc-dial-big > span { inset: 6px; font: 12.5px 'JetBrains Mono', monospace; color: var(--ink); }
   .pc-dial-big.pc-dial-solid { font-size: 22px; }
-  .pc-dial-mini { width: 22px; height: 22px; font-size: 12px; }
-  .pc-dial-mini > span { background: #fbf6ea; }
   .pc-dial-g { width: 16px; height: 16px; background: conic-gradient(var(--olive) 0 var(--p, 0%), #ddd0b6 0); }
   .pc-dial-g > span { inset: 3.5px; }
-  .pc-slim { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-bottom: 4px; padding: 6px 12px; box-sizing: border-box; background: #fbf6ea; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 8px;
-    box-shadow: 0 3px 0 -1px #efe6d2, 0 3px 0 0 rgba(28, 22, 17, 0.1), 0 6px 0 -1px #efe6d2, 0 6px 0 0 rgba(28, 22, 17, 0.08); text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
-  .pc-slim:hover { background: #fffaf0; }
-  .pc-slim-name { flex: 1; min-width: 0; font: italic 600 16px/1.1 'Cormorant Garamond', serif; }
-  .pc-slim-r { font: 9px 'JetBrains Mono', monospace; white-space: nowrap; }
-  .pc-slim.pc-passed .pc-slim-name, .pc-slim.pc-passed .pc-slim-r { color: #4a5a2c; }
+  /* a stage folded (passed, or yours while another is open): Tappa n over its name, as every card's head (Dec 14, B of "Every card the same") */
+  .pc-slim { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; width: 100%; min-height: 44px; padding: 8px 12px; box-sizing: border-box; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 8px;
+    text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+  .pc-slim:hover { border-color: rgba(28, 22, 17, 0.3); }
+  .pc-slim-name { max-width: 100%; font: italic 600 16px/1.05 'Cormorant Garamond', serif; }
+  .pc-slim.pc-passed .pc-slim-name, .pc-slim.pc-passed .pc-top-k { color: #4a5a2c; }
   .pc-top { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.14); border-top: 4px solid var(--olive); border-radius: 8px; box-shadow: 0 14px 26px -16px rgba(50, 35, 20, 0.55); }
   .pc-top-head { display: flex; align-items: center; gap: 12px; }
   .pc-top-txt { display: flex; flex-direction: column; min-width: 0; }
@@ -3959,22 +3957,20 @@
   .pc-g.done .pc-g-name, .pc-g.done .pc-g-r { color: #4a5a2c; }
   .pc-g.on .pc-g-name, .pc-g.on .pc-g-r { color: var(--terracotta); }
   .pc-top .pc-cta { min-height: 42px; padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 500; }
-  /* A stage still locked, behind glass (Dec 13, Nassim chose B of the canvas, without its "pass to open" line, a little less blurred) */
-  .pc-glass { position: relative; margin-top: 4px; padding: 12px; box-sizing: border-box; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 8px; overflow: hidden; }
-  .pc-glass-under { display: flex; flex-direction: column; gap: 8px; filter: blur(1.6px); opacity: 0.85; pointer-events: none; user-select: none; }
+  /* A stage still locked, behind glass (Dec 13, Nassim chose B of the canvas, without its "pass to open" line, a little less blurred).
+     Dec 14, B of "Every card the same": its head (Tappa n, its name) sharp, as every card's; only what's inside blurred, at one
+     blur; its lock is its station on the line, not in the card */
+  .pc-glass { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px; box-sizing: border-box; background: #fffaf0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 8px; overflow: hidden; }
+  .pc-card-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .pc-glass-under { display: flex; flex-direction: column; gap: 8px; filter: blur(1.5px); opacity: 0.8; pointer-events: none; user-select: none; }
   .pc-glass-under img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; }
   .pc-glass-rows { display: flex; flex-direction: column; }
   .pc-glass-row { display: flex; align-items: center; gap: 9px; min-height: 28px; border-top: 1px solid rgba(28, 22, 17, 0.08); font: italic 600 15px 'Cormorant Garamond', serif; }
   .pc-glass-row:first-child { border-top: 0; }
-  .pc-glass-veil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; background: rgba(243, 234, 216, 0.42); text-align: center; }
-  .pc-lock-big { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: #fbf6ea; box-shadow: 0 8px 18px -8px rgba(28, 22, 17, 0.6); }
-  .pc-glass-t { font: italic 600 21px/1.1 'Cormorant Garamond', serif; color: var(--ink); }
-  .pc-glass-sm { padding: 8px 12px; }
-  .pc-glass-head { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-  .pc-glass-n { font: 9px 'JetBrains Mono', monospace; color: #6f6152; }
-  .pc-glass-name { flex: 1; min-width: 0; font: italic 600 16px/1.1 'Cormorant Garamond', serif; }
-  .pc-lock-sm { display: flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fbf6ea; box-shadow: 0 4px 10px -5px rgba(28, 22, 17, 0.6); }   /* the next stage's black lock, small (Dec 14) */
-  .pc-glass-goals { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; filter: blur(1.3px); opacity: 0.75; pointer-events: none; user-select: none; }
+  .pc-glass-t { font: italic 600 20px/1.05 'Cormorant Garamond', serif; color: #5a4d3f; }
+  .pc-glass-sm { gap: 6px; padding: 10px 12px; }
+  .pc-glass-name { font: italic 600 16px/1.05 'Cormorant Garamond', serif; color: #5a4d3f; }
+  .pc-glass-goals { display: flex; flex-wrap: wrap; gap: 2px 10px; filter: blur(1.5px); opacity: 0.8; pointer-events: none; user-select: none; }
   .pc-glass-goals span { font: italic 600 13px 'Cormorant Garamond', serif; }
   /* the path as a line (Dec 14, D2 of "Il Mazzo — the path down the side"): a station a card, in the margin, level with
      its middle; olive down to the station you're on. The cards keep their width less the line's 8px */
@@ -3991,14 +3987,15 @@
   .pc-stop.pc-in::before, .pc-stop.pc-out::after { background: var(--olive); }
   .pc-node { position: absolute; z-index: 1; left: 10px; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%;
     border: 2.5px solid #bcac8c; background: var(--pc-node-bg, #efe5cf); }
-  .pc-stop-here .pc-node { width: 16px; height: 16px; border: 4px solid var(--olive); background: #fffaf0; box-shadow: 0 0 0 3px rgba(90, 107, 58, 0.18); }
-  .pc-stop-passed .pc-node { display: grid; place-items: center; width: 16px; height: 16px; border: 0; background: var(--olive); color: #fbf6ea; font-size: 10px; line-height: 1; }
+  .pc-stop-here .pc-node { width: 18px; height: 18px; border: 4px solid var(--olive); background: #fffaf0; box-shadow: 0 0 0 3px rgba(90, 107, 58, 0.18); }
+  .pc-stop-passed .pc-node { display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: var(--olive); color: #fbf6ea; font-size: 11px; line-height: 1; }
   .pc-stop-passed .pc-node::after { content: '✓' / ''; }
+  .pc-stop-locked .pc-node { display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: var(--ink); color: #fbf6ea; }   /* a stage locked: its lock is its station (Dec 14) */
+  .pc-stop-locked .pc-node .pc-lock { display: block; }
   .pc-stop-altre .pc-node { width: 10px; height: 10px; border: 2px dashed #bcac8c; }
-  .pc-altre { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 8px;
-    background: #efe3cb repeating-linear-gradient(45deg, rgba(162, 62, 44, 0.12) 0 2px, transparent 2px 9px); opacity: 0.7; font: inherit; cursor: pointer; }
-  .pc-altre:hover { opacity: 0.9; }
-  .pc-altre > span { padding: 4px 10px; background: #fbf6ea; border-radius: 6px; font: italic 600 14px 'Cormorant Garamond', serif; color: #5a4d3f; }
+  .pc-altre { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0; border: 1.5px dashed #bcac8c; border-radius: 8px; background: transparent; font: inherit; cursor: pointer; }   /* a plain dashed card (Dec 14) */
+  .pc-altre:hover { background: rgba(28, 22, 17, 0.04); }
+  .pc-altre > span { font: italic 600 15px 'Cormorant Garamond', serif; color: #5a4d3f; }
   .pc-altre-note { margin: 0; font-size: 11.5px; line-height: 1.4; color: #5a4d3f; text-align: center; }
   /* tucked away: a spine */
   .pc-spine { position: fixed; z-index: 35; top: 0; bottom: 0; left: 0; width: 48px; box-sizing: border-box; flex-direction: column; align-items: center; gap: 14px; padding: 16px 0; border: 0; border-right: 1px solid rgba(28, 22, 17, 0.12); background: #efe5cf; color: var(--ink); font: inherit; cursor: pointer; }
@@ -4055,7 +4052,7 @@
     background: #f3ead8; border-radius: 18px 18px 0 0; box-shadow: 0 -12px 34px rgba(28, 22, 17, 0.25); overflow-y: auto; overscroll-behavior: contain; }
   .pc-handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: rgba(28, 22, 17, 0.2); }
   .pc-sheet .pc-x { width: 44px; height: 44px; margin: -8px -10px -8px 0; background: transparent; font-size: 22px; }
-  .pc-sheet .pc-slim { min-height: 48px; padding: 0 14px; }
+  .pc-sheet .pc-slim { min-height: 48px; padding: 6px 14px; }
   .pc-sheet .pc-g { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; min-height: 44px; padding: 4px 8px; }
   .pc-sheet .pc-dial-g { width: 18px; height: 18px; }
   .pc-sheet .pc-dial-g > span { inset: 4px; }
