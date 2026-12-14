@@ -5298,8 +5298,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // scroll or a new view hides it. In a phone's direction list the why is under the option itself (data-why).
   let handLockWas = null, lockPopTimer = 0, lockPopFor = null;
   const LOCK_POP_MAX = 6;   // topics listed; the rest as a count
+  const LP_ICO = '<svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
   function lockPopHTML(L) {
-    const w = L && L.weak, head = '<div class="lp-head"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Italian → English opens at 80%</div>';
+    const w = L && L.weak, head = `<div class="lp-head">${LP_ICO}Italian → English opens at 80%</div>`;
     if (!w) return `${head}<p class="lp-sub">Every topic in your hand needs to be 80% known English → Italian first.</p>`;
     const held = L.held && L.held.length ? L.held : [w], rest = held.length - LOCK_POP_MAX;
     const rows = held.slice(0, rest > 1 ? LOCK_POP_MAX : held.length).map(t => {
@@ -5313,14 +5314,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function showLockPop(btn, how) {
     const L = btn && btn._lock;
     if (!L) return;
-    let pop = document.getElementById('lock-pop');
-    if (!pop) { pop = document.createElement('div'); pop.id = 'lock-pop'; pop.className = 'lock-pop'; pop.setAttribute('role', 'status'); document.body.appendChild(pop); }
+    const pop = lockPopEl();
     pop.innerHTML = lockPopHTML(L);
     pop.hidden = false;
     popOver(pop, btn);
     lockPopFor = { btn, how };
     clearTimeout(lockPopTimer);
     if (how === 'tap') lockPopTimer = setTimeout(hideLockPop, 3600);
+  }
+  function lockPopEl(cls = '') {   // the one pop-out: a locked button's, or a locked stage's (Il percorso)
+    let pop = document.getElementById('lock-pop');
+    if (!pop) { pop = document.createElement('div'); pop.id = 'lock-pop'; pop.setAttribute('role', 'status'); document.body.appendChild(pop); }
+    pop.className = `lock-pop${cls}`;
+    return pop;
   }
   function popOver(pop, btn) {   // a pop-out over its button, centred on it, kept 10px inside the window, its arrow on the button
     const r = btn.getBoundingClientRect(), half = pop.offsetWidth / 2, winW = window.innerWidth || 0;
@@ -5335,7 +5341,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pop = document.getElementById('lock-pop');
     if (pop) pop.hidden = true;
   }
-  document.addEventListener('click', e => { if (lockPopFor && !(e.target.closest && e.target.closest('.locked, #lock-pop'))) hideLockPop(); }, true);
+  document.addEventListener('click', e => { if (lockPopFor && !(e.target.closest && e.target.closest('.locked, .pc-glass, #lock-pop'))) hideLockPop(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && lockPopFor) hideLockPop(); });
   window.addEventListener('scroll', () => { if (lockPopFor) hideLockPop(); });   // the page's own scroll (a panel's redraw scrolls inside itself)
   window.addEventListener('resize', () => { if (lockPopFor) hideLockPop(); });
@@ -7057,8 +7063,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // A stage still locked, behind glass (B, Dietro il vetro): the next one laid open, all of it there but blurred, a black
   // padlock and its name over it; the ones after it small, their goals blurred. Nothing in them plays.
   function pcGlassHTML(s, states) {
-    const before = states[s.n - 2], name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
-    const label = `aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed" title="Opens when Tappa ${before.n} is passed"`;
+    const before = states[s.n - 2], name = `<span>${s.name}</span>`;
+    const label = `data-pc-locked="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed"`;
     const goals = [...(PC_LESSONS[s.key] ? [{ text: 'La lezione', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
     if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}><div class="pc-glass-head"><span class="pc-glass-n">${s.n}</span><span class="pc-glass-name">${name}</span><span class="pc-lock-sm">${pcLock(12)}</span></div>`
       + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div></div>`;
@@ -7068,6 +7074,34 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<div class="pc-glass pc-glass-next" role="group" ${label}><div class="pc-glass-under" aria-hidden="true">`
       + `<span class="pc-top-head">${pcDial(pct, 'pc-dial-big', `${pct}%`)}<span class="pc-top-txt"><span class="pc-top-k">Tappa ${s.n} · ${s.known}/${s.total}</span><span class="pc-top-t">${s.name}</span></span></span>${body}</div>`
       + `<div class="pc-glass-veil"><span class="pc-lock-big">${pcLock(22)}</span><span class="pc-glass-t">${name}</span></div></div>`;
+  }
+  // A locked stage's why (Dec 14, Nassim: the browser's tooltip was too plain; "in line with the other hover overs"):
+  // the IT → EN lock's pop-out, at the card's black lock. Its name and English as the gloss slip has them, when it
+  // opens, and each stage before it still to pass, with what's left of it. A mouse over the card shows it while there;
+  // a tap shows it a few seconds; a click elsewhere, Escape, a scroll or a redraw puts it away.
+  function pcLockPopHTML(s, states) {
+    const g = GLOSS[glossKey(s.name)], before = states[s.n - 2];
+    const rows = states.slice(0, s.n - 1).filter(x => !x.passed).map(x => {
+      const p = pcPct(x.known, x.total);
+      return `<div class="lp-row"><div class="lp-topic"><span class="lp-name" lang="it">${x.name}</span><span class="lp-n">${p}% · ${x.total - x.known} to go</span></div>`
+        + `<div class="lp-bar" aria-hidden="true"><i style="width: ${p}%"></i></div></div>`;
+    }).join('');
+    return `<div class="gloss-head"><span class="gloss-it" lang="it">${s.name}</span>${g ? `<span class="gloss-en">${escapeHTML(g[0])}</span>` : ''}</div>`
+      + `<div class="lp-head">${LP_ICO}Opens when Tappa ${before.n} is passed</div>${rows}`;
+  }
+  function showPcLockPop(card, how) {
+    const states = pcStates(), s = states.find(x => x.key === card.dataset.pcLocked);
+    if (!s || !s.locked) return;
+    hideGloss();
+    const pop = lockPopEl(' pc-lock-pop');
+    pop.innerHTML = pcLockPopHTML(s, states);
+    pop.hidden = false;
+    const at = card.querySelector('.pc-lock-big, .pc-lock-sm') || card, r = at.getBoundingClientRect();
+    popOver(pop, at);
+    if (r.top - pop.offsetHeight - 12 < 8) { pop.classList.add('below'); pop.style.top = `${Math.round(r.bottom)}px`; }   // no room above: under the lock
+    lockPopFor = { btn: card, how, pc: true };
+    clearTimeout(lockPopTimer);
+    if (how === 'tap') lockPopTimer = setTimeout(hideLockPop, 3600);
   }
   function pcStackHTML(states, open, cur, where, mark) {   // the deck: every stage a card, then the ones to come
     return states.map(s => {
@@ -7120,6 +7154,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     keep.forEach(([cls, y]) => { const el = root.querySelector(`.${cls}`); if (el && y) el.scrollTop = y; });
     const d = !shown ? 'spine' : room ? 'side' : 'over';
     if (container.dataset.deck !== d) container.dataset.deck = d;   // the page never moves for it: it stays centred
+    if (lockPopFor && lockPopFor.pc && !lockPopFor.btn.isConnected) hideLockPop();
     pcPlaceFly();
   }
   function pcPlaceFly() {   // the words' card level with the goal tapped, its arrow at the row
@@ -7179,6 +7214,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function leavePercorso() { percorsoLesson = null; pcSheet = false; pcWords = false; pcDrawer = false; }   // a section or a page chosen, the landing page: the lesson and the sheet close
   function pcDeckClick(e) {
+    const locked = e.target.closest('.pc-glass');
+    if (locked) { if (!(lockPopFor && lockPopFor.btn === locked)) showPcLockPop(locked, 'tap'); return; }
     const b = e.target.closest('button, [data-pc-sheet]');
     if (!b || b.disabled) return;
     const d = b.dataset;
@@ -7203,7 +7240,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const root = document.getElementById('pc-root');
     if (!root) return;
     root.addEventListener('click', pcDeckClick);
-    root.addEventListener('scroll', () => { if (pcWords) pcPlaceFly(); }, true);   // the deck scrolled: the words' card follows its row
+    root.addEventListener('scroll', () => { if (pcWords) pcPlaceFly(); if (lockPopFor && lockPopFor.pc) hideLockPop(); }, true);   // the deck scrolled: the words' card follows its row
+    root.addEventListener('pointerover', e => {   // a mouse over a locked card: why, while it's there
+      const c = e.pointerType === 'mouse' && e.target.closest('.pc-glass');
+      if (c && !(lockPopFor && lockPopFor.btn === c)) showPcLockPop(c, 'hover');
+    });
+    root.addEventListener('pointerout', e => {
+      const c = e.pointerType === 'mouse' && lockPopFor && lockPopFor.pc && lockPopFor.how === 'hover' && lockPopFor.btn;
+      if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) hideLockPop();
+    });
     window.addEventListener('resize', pcPlaceFly);
     if (typeof window.matchMedia === 'function') {   // room for the deck comes or goes: it's drawn for the new width
       const mq = window.matchMedia(PC_ROOM), redraw = () => { pcDrawer = false; pcWords = false; if (container.dataset.view === 'setup') renderPathDeck(); };
@@ -10924,7 +10969,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-14T10:58Z';
+  const BUILD = '2026-12-14T11:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

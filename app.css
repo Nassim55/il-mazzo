@@ -3751,6 +3751,11 @@
   .lock-pop .lp-bar { position: relative; height: 6px; border-radius: 3px; background: var(--cream-deep); }
   .lock-pop .lp-bar i { display: block; height: 100%; border-radius: inherit; background: #b5703f; }
   .lock-pop .lp-bar b { position: absolute; left: 80%; top: -4px; width: 2px; height: 14px; background: var(--ink); }
+  .lock-pop.below { transform: translate(-50%, 12px); }   /* no room above: under its lock, the arrow on top */
+  .lock-pop.below::after { top: -7px; bottom: auto; border: solid rgba(28, 22, 17, 0.14); border-width: 1px 0 0 1px; }
+  /* a locked stage of Il percorso (Dec 14): its name and English as the gloss slip has them, then when it opens */
+  .pc-lock-pop .lp-head { padding-top: 8px; border-top: 1px solid rgba(28, 22, 17, 0.12); }
+  .pc-lock-pop .lp-bar i { background: var(--olive); }
   @keyframes lock-pop-in { from { opacity: 0; margin-top: 4px; } }
   @media (prefers-reduced-motion: reduce) { .locked.nudge, .just-opened .lock-bar i, .just-opened .lock-shackle, .lock-pop { animation: none; } }
   /* A spasso's choice of cards: the lock's pop-out, made to be used (Dec 2026) */

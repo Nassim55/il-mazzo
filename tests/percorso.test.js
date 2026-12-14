@@ -79,6 +79,34 @@ const { boot, ok, done } = require('./harness');
   ok(glass().every(g => !g.querySelector('button, [data-pc-play], [data-pc-lesson], [data-pc-goal]')), 'nothing behind the glass can be played or opened');
   ok(glass().slice(1).every(g => !!g.querySelector('.pc-glass-head .pc-lock-sm svg')), 'the same black lock on every locked card, small on the small ones');
   ok(!!inDeck('.pc-deck-head .pc-deck-k .pc-path-ico') && /Il percorso/.test(text(inDeck('.pc-deck-k'))), 'Il percorso with a path beside it');
+
+  // ---- A locked card's why: the lock's pop-out, not the browser's tooltip (Dec 14) ----
+  const pointer = (el, type, extra = {}) => {   // jsdom has no PointerEvent: a plain event with its fields
+    const e = new w.Event(type, { bubbles: true, cancelable: true });
+    for (const [k, v] of Object.entries({ pointerType: 'mouse', pointerId: 1, relatedTarget: null, ...extra })) Object.defineProperty(e, k, { value: v });
+    el.dispatchEvent(e);
+  };
+  const lockPop = () => d.getElementById('lock-pop'), popShown = () => !!lockPop() && !lockPop().hidden;
+  ok(glass().every(g => !g.hasAttribute('title') && !g.querySelector('[title], [data-gloss]')), 'no browser tooltip on a locked card, nor a gloss slip of its own');
+  pointer(glass()[0].querySelector('.pc-glass-t'), 'pointerover');
+  ok(popShown() && lockPop().classList.contains('pc-lock-pop') && /^La cucina ?the kitchen/.test(text(lockPop())) && /Opens when Tappa 1 is passed/.test(text(lockPop().querySelector('.lp-head')))
+     && lockPop().querySelectorAll('.lp-row').length === 1 && /I primi 200 nomi ?0% · 200 to go/.test(text(lockPop().querySelector('.lp-row'))),
+     `a mouse over Tappa 2: its name and English, when it opens, and what's left of Tappa 1: “${text(lockPop())}”`);
+  pointer(glass()[0].querySelector('.pc-glass-t'), 'pointerout', { relatedTarget: glass()[0].querySelector('.pc-lock-big') });
+  ok(popShown(), 'moving within the card keeps it');
+  pointer(glass()[0], 'pointerout', { relatedTarget: deck() });
+  ok(!popShown(), 'leaving the card puts it away');
+  glass()[1].click();
+  ok(popShown() && /Il presente regolare ?the regular present/.test(text(lockPop())) && /Opens when Tappa 2 is passed/.test(text(lockPop()))
+     && [...lockPop().querySelectorAll('.lp-name')].map(text).join(',') === 'I primi 200 nomi,La cucina',
+     'a tap on Tappa 3: every stage before it still to pass');
+  key('Escape');
+  ok(!popShown(), 'Escape puts it away');
+  glass()[2].click();
+  ok(popShown(), 'tapped again, it shows');
+  inDeck('.pc-altre').click();
+  ok(!popShown(), 'a click elsewhere puts it away');
+  inDeck('.pc-altre').click();
   ev("percorsoPlay('regolari:inf'); openPathLesson('irregolari')");
   ok(view() === 'setup' && !lesson() && /Tappa 1/.test(top().getAttribute('aria-label')), 'nor started from elsewhere: no round, no lesson');
   const css0 = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
