@@ -223,7 +223,7 @@ const { boot, ok, done } = require('./harness');
   d.querySelector('#pc-root .pc-spine').click();
   ok(!!deck() && d.querySelector('.container').dataset.deck === 'side', 'the spine brings it back');
 
-  // ---- No room beside the page (1360 to 1680px): a spine, and the deck opens over the page ----
+  // ---- No room beside the page (1360 to 1744px): a spine, and the deck opens over the page ----
   w.matchMedia = q => ({ media: q, matches: q === '(min-width: 1360px)', addEventListener() {}, removeEventListener() {} });
   redraw();
   ok(!deck() && !!d.querySelector('#pc-root .pc-spine') && d.querySelector('.container').dataset.deck === 'spine', 'without room beside the page: a spine');
@@ -240,6 +240,9 @@ const { boot, ok, done } = require('./harness');
   redraw();
   const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
   ok(!/data-deck[^{]*\{[^}]*margin/.test(css) && !/data-deck[^{,]*#(table|map-panel)/.test(css), 'the page never moves for the deck: it stays centred');
+  const deckW = +css.match(/\.pc-deck \{[^}]*width: (\d+)px/)[1], roomW = +ev('PC_ROOM').match(/\d+/)[0];
+  ok(deckW === 264 && roomW >= 1180 + 2 * deckW && +css.match(/\.pc-fly \{[^}]*left: (\d+)px/)[1] === deckW + 12,
+     `the deck 264px wide, beside the page only where both fit (from ${roomW}px), the words just past it`);
 
   // ---- Narrower: the ring and its sheet ----
   ok(w.location.hash === '#/sostantivi', `on Sostantivi (${w.location.hash})`);

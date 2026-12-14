@@ -7014,7 +7014,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // for a stage other than yours), #/percorso/<stage>/lezione for a lesson. A round started here comes back to the page
   // it was started from (pcBack).
   const PC_WIDE = '(min-width: 1360px)';
-  const PC_ROOM = '(min-width: 1680px)';   // the deck fits in the margin beside the centred 1180px page; narrower, it opens over it
+  const PC_ROOM = '(min-width: 1744px)';   // the 264px deck fits in the margin beside the centred 1180px page; narrower, it opens over it
   const pcRoom = () => typeof window.matchMedia !== 'function' || window.matchMedia(PC_ROOM).matches;
   const pcWide = () => typeof window.matchMedia === 'function' && window.matchMedia(PC_WIDE).matches;
   const pcDial = (p, cls, inner = '') => `<span class="pc-dial ${cls}" style="--p:${p}%" aria-hidden="true"><span>${inner}</span></span>`;
@@ -10921,7 +10921,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-14T10:34Z';
+  const BUILD = '2026-12-14T10:44Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
