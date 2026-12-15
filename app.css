@@ -4296,6 +4296,31 @@
   /* M2: the word typed again after a miss */
   .card .feedback .fb-retyped { margin-top: 8px; font: 500 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--olive); }
 
+  /* ===== The keys under your thumbs (Dec 2026, Nassim chose A2, C and F of the canvas *Il Mazzo — the keys under your
+     thumbs*, 2t17bhWEkYjsVAYfX7rSMf, and asked for a cursor so the answer box looks selected) =====
+     A slide along the keys is the keys' own, never a scroll that would cancel the tap. The answer box shows what's typed
+     through #kb-mirror (the input's own text drawn clear, its placeholder kept): 22px, each new letter landing with a gold
+     flash, a blinking cursor after it; the box outlined as a focused one is (terracotta while a miss is typed again). */
+  .container.own-kb .mz-kb { touch-action: none; }
+  .kb-mirror { display: none; }
+  .container.own-kb[data-view="game"] #answer-wrap { touch-action: none; }
+  .container.own-kb[data-view="game"] #answer { color: transparent; text-indent: 7px; }
+  .container.own-kb[data-view="game"] #answer:not(.locked) { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(28, 22, 17, 0.10); }
+  .container.own-kb[data-view="game"] #answer.retype:not(.locked) { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(162, 62, 44, 0.14); }
+  .container.own-kb[data-view="game"] .kb-mirror { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 21px; pointer-events: none; }
+  .container.own-kb[data-view="game"] .answer-wrap.has-mic .kb-mirror { padding-right: 57px; }
+  .kb-line { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre; font: 400 22px/1.3 'JetBrains Mono', monospace; color: var(--ink); }
+  .kb-new { border-radius: 3px; animation: kb-new 0.3s ease-out; }
+  @keyframes kb-new { from { background: rgba(176, 133, 64, 0.5); color: #7a5618; } to { background: transparent; color: inherit; } }
+  .kb-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: -0.2em; background: var(--ink); animation: kb-blink 1.1s steps(1, end) infinite; }
+  @keyframes kb-blink { 50% { opacity: 0; } }
+  #answer.retype ~ .kb-mirror .kb-caret { background: var(--terracotta); }
+  #answer.retype-miss ~ .kb-mirror { animation: retype-shake 0.3s ease; }
+  #answer.locked ~ .kb-mirror { opacity: 0.55; }
+  #answer.locked ~ .kb-mirror .kb-caret { display: none; }
+  #answer.interim ~ .kb-mirror .kb-line { color: var(--ink-faded); font-style: italic; }
+  @media (prefers-reduced-motion: reduce) { .kb-new, .kb-caret, #answer.retype-miss ~ .kb-mirror { animation: none; } }
+
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====
      A plain face with no frame (Nassim dropped C1's linen, whose crossed lines read as little squares, then both of its
      printed frame lines) and, in a round, the next two cards of the deck lying askew beneath it. The corner marks stay

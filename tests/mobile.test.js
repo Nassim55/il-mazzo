@@ -188,9 +188,12 @@ keyE.dispatchEvent(new B9.w.Event('pointerdown', { bubbles: true, cancelable: tr
 ok(keyE.classList.contains('down') && sw && sw.checked !== flipped0, 'a key touched: it sinks (and pops its letter up), and the hidden switch flips — an iPhone ticks');
 keyE.dispatchEvent(new B9.w.Event('pointerup', { bubbles: true }));
 ok(keyE.classList.contains('down'), 'a quick tap still shows: the key stays down a moment after the lift');
+ok(B9.d.getElementById('answer').value === 'e', 'and the letter types on the lift (Dec 2026, A2 of "the keys under your thumbs": once was on the click)');
 keyE.click();
-ok(B9.d.getElementById('answer').value === 'e', 'and the letter types as before');
-setTimeout(() => {
-  ok(!keyE.classList.contains('down') && B9.errors.length === 0, '…then comes back up');
+ok(B9.d.getElementById('answer').value === 'e', "the click that follows the lift types nothing more (kb-touch has the rest)");
+const upAt = Date.now();
+(function up() {   // held at least 120 ms after the touch, then up (waits for the state: suites run in parallel)
+  if (keyE.classList.contains('down') && Date.now() - upAt < 2000) { setTimeout(up, 20); return; }
+  ok(!keyE.classList.contains('down') && Date.now() - upAt >= 100 && B9.errors.length === 0, '…then comes back up');
   done();
-}, 120);
+})();

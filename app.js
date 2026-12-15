@@ -10869,6 +10869,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="answer-wrap" id="answer-wrap">
         <input type="text" class="answer" id="answer" placeholder="type the italian with article…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" lang="it">
         <button type="button" class="mic-btn" id="mic-btn" data-gloss="parla" aria-pressed="false" aria-label="Parla — say the answer in Italian" title="Parla — say it in Italian (⇧ Enter)" hidden><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-label">Parla</span></button>
+        <div class="kb-mirror" id="kb-mirror" aria-hidden="true"><span class="kb-line"></span></div>
       </div>
       <button type="button" class="submit" id="submit">Controlla</button>
     </div>
@@ -10976,7 +10977,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-15T11:31Z';
+  const BUILD = '2026-12-15T12:01Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11007,6 +11008,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // locked after an answer; the check key presses #submit (check, Avanti, Riscrivi).
   const ownKbQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 600px) and (pointer: coarse)') : null;
   let ownKbForced = null;   // the tests: setOwnKeyboard(true)
+  let kbMirrorWas = '';   // the answer box's text as last drawn (kbMirrorSync)
   function ownKb() { return ownKbForced !== null ? ownKbForced : !!(ownKbQuery && ownKbQuery.matches); }
   function syncOwnKeyboard() {
     const on = ownKb();
@@ -11014,6 +11016,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sceneOwnKb(on);   // Le scene's answer box too
     const a = document.getElementById('answer');
     if (!a) return;
+    wireAnswerBox(a);
     if (on) {
       a.setAttribute('readonly', ''); a.setAttribute('inputmode', 'none'); a.setAttribute('tabindex', '-1');
       if (!a.dataset.kbWired) { a.dataset.kbWired = '1'; a.addEventListener('focus', () => { if (ownKb()) a.blur(); }); }
@@ -11113,37 +11116,161 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (navigator.userActivation && !navigator.userActivation.isActive) tickPending = true;   // no tap yet to buzz for: tick on the lift
     else keyTick();
   }
-  function releaseKey(b) {
+  function releaseKey(b) {   // the key comes back up, held at least 120 ms so a quick tap still shows (Dec 2026, C: was 80)
     const held = Date.now() - Number(b.dataset.downAt || 0);
-    setTimeout(() => b.classList.remove('down'), Math.max(0, 80 - held));
+    setTimeout(() => b.classList.remove('down'), Math.max(0, 120 - held));
   }
   function kbType(ch) {
     if (container.dataset.view === 'racconto') { rcwKbType(ch); return; }   // writing a story back (Nov 30)
     if (container.dataset.view === 'scena') { sceneType(ch); return; }   // naming a thing in Le scene (Dec 2026)
     const a = document.getElementById('answer');
     if (!a || a.dataset.locked || a.disabled || container.dataset.view !== 'game') return;
-    a.value = ch === 'del' ? a.value.slice(0, -1) : a.value + ch;
+    a.value = ch === 'del' ? a.value.slice(0, -1) : ch === 'delword' ? a.value.replace(/\S+\s*$|\s+$/, '') : a.value + ch;
     a.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function kbPress(k) {   // a key's work: the check key presses the view's own check button
+    if (k === 'go') { const v = container.dataset.view, s = document.getElementById(v === 'racconto' ? 'rcw-go' : v === 'scena' ? 'sc-go' : 'submit'); if (s) s.click(); return; }
+    kbType(k === 'space' ? ' ' : k);
+  }
+  // ===== The keys under your thumbs (Dec 2026, Nassim chose A2, C and F of the canvas "Il Mazzo — the keys under your
+  // thumbs", 2t17bhWEkYjsVAYfX7rSMf) =====
+  // Letters used to type on the click, so a tap that slid a few pixels as it lifted typed nothing, a second thumb landing
+  // could cancel the first, and the gaps and edges (a fifth of the keyboard) caught nothing. Now (A2) a letter types when the
+  // finger lifts, on the key it's on by then: the balloon follows a slide, so a near miss can be put right before it counts.
+  // Every point belongs to the nearest key, each catching 4px lower than it's drawn (where a thumb lands). Each finger is
+  // its own: a second one landing types the first at once. A slide moves only between letters (never onto ⌫, spazio or the
+  // check key, which stay the key first touched); slid well off the keyboard, the lift types nothing. F: ⌫ works on the
+  // touch and, held, keeps going: letters, then whole words. The click that follows a finger's lift is ignored; a click with
+  // no finger (the tests, a hardware key) still presses.
+  const KB_LEAN = 4, KB_HOLD = 420, KB_REPEAT = 75, KB_WORDS_AFTER = 8, KB_WORD_REPEAT = 220;
+  let kbTouch = null, kbPointerAt = 0, kbRepeat = null;
+  const kbIsLetter = b => !['del', 'space', 'go'].includes(b.dataset.k);
+  function kbKeys() {   // the keys on show and their boxes; on the whole back only Avanti
+    const backFull = container.classList.contains('back-full');
+    return [...document.querySelectorAll('#mz-kb [data-k]')].filter(b => !backFull || b.classList.contains('mz-go'))
+      .map(b => ({ b, r: b.getBoundingClientRect() })).filter(k => k.r.width > 0 && k.r.height > 0);
+  }
+  function kbNearest(keys, x, y) {
+    let best = null, bd = Infinity;
+    const py = y - KB_LEAN;
+    for (const k of keys) {
+      const dx = Math.max(k.r.left - x, 0, x - k.r.right), dy = Math.max(k.r.top - py, 0, py - k.r.bottom), dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = k; }
+    }
+    return best && { b: best.b, d: Math.sqrt(bd) };
+  }
+  function kbStopRepeat() { if (kbRepeat) { clearTimeout(kbRepeat); kbRepeat = null; } }
+  function kbStartRepeat(b) {
+    kbStopRepeat();
+    kbPress('del');
+    let n = 0;
+    const step = () => {
+      if (!kbTouch || kbTouch.b !== b) { kbRepeat = null; return; }
+      const words = ++n > KB_WORDS_AFTER && container.dataset.view === 'game';
+      kbType(words ? 'delword' : 'del');
+      kbRepeat = setTimeout(step, words ? KB_WORD_REPEAT : KB_REPEAT);
+    };
+    kbRepeat = setTimeout(step, KB_HOLD);
+  }
+  function kbCommit(t) {
+    if (kbTouch === t) kbTouch = null;
+    if (t.b) releaseKey(t.b);
+    if (!t.b || t.off) return;
+    if (t.b.dataset.k === 'del') { kbStopRepeat(); return; }   // ⌫ worked on the touch
+    kbPress(t.b.dataset.k);
   }
   (() => {
     const kb = document.getElementById('mz-kb');
     if (!kb) return;
-    kb.addEventListener('pointerdown', e => {   // a tap you can see and feel, the moment the finger lands
-      const b = e.target.closest('[data-k]');
+    const at = e => typeof e.clientX === 'number' && typeof e.clientY === 'number';
+    kb.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      let b = null, keys = [];
+      if (at(e)) keys = kbKeys();
+      if (keys.length) {
+        const n = kbNearest(keys, e.clientX, e.clientY);
+        if (n && !(container.classList.contains('back-full') && n.d > 10)) b = n.b;   // the whole back: Avanti itself, nothing round it
+      } else b = e.target.closest && e.target.closest('[data-k]');   // no boxes to measure (the tests): the key touched
       if (!b) return;
       e.preventDefault();   // no focus, no selection
+      kbPointerAt = Date.now();
+      if (kbTouch) kbCommit(kbTouch);   // a second finger: the first one's letter now
+      kbTouch = { id: e.pointerId, b, letters: keys.filter(k => kbIsLetter(k.b)), box: kb.getBoundingClientRect() };
       pressKey(b);
+      if (b.dataset.k === 'del') kbStartRepeat(b);
     });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => kb.addEventListener(type, e => { const b = e.target.closest && e.target.closest('[data-k]'); if (b) releaseKey(b); }));
+    kb.addEventListener('pointermove', e => {
+      const t = kbTouch;
+      if (!t || e.pointerId !== t.id || !kbIsLetter(t.b) || !t.letters.length || !at(e)) return;
+      const off = e.clientY < t.box.top - 28 || e.clientY > t.box.bottom + 28 || e.clientX < t.box.left - 28 || e.clientX > t.box.right + 28;
+      const n = off ? null : kbNearest(t.letters, e.clientX, e.clientY);
+      if (off !== !!t.off) { t.off = off; t.b.classList.toggle('down', !off); }   // slid away: no key, nothing on the lift
+      if (n && n.b !== t.b) { t.b.classList.remove('down'); t.b = n.b; n.b.classList.add('down'); n.b.dataset.downAt = String(Date.now()); }
+    });
+    kb.addEventListener('pointerup', e => {
+      const t = kbTouch;
+      if (!t || e.pointerId !== t.id) return;
+      kbPointerAt = Date.now();
+      if (tickPending) { tickPending = false; keyTick(); }   // the lift is a tap a phone will buzz for
+      kbCommit(t);
+    });
+    kb.addEventListener('pointercancel', e => {
+      const t = kbTouch;
+      if (!t || e.pointerId !== t.id) return;
+      kbTouch = null; kbStopRepeat(); releaseKey(t.b);
+    });
     kb.addEventListener('click', e => {
       const b = e.target.closest('[data-k]');
-      if (!b) return;
+      if (!b || Date.now() - kbPointerAt < 800) return;   // a finger's press: done on the lift
       if (tickPending) { tickPending = false; keyTick(); }
-      const k = b.dataset.k;
-      if (k === 'go') { const v = container.dataset.view, s = document.getElementById(v === 'racconto' ? 'rcw-go' : v === 'scena' ? 'sc-go' : 'submit'); if (s) s.click(); return; }
-      kbType(k === 'space' ? ' ' : k);
+      kbPress(b.dataset.k);
     });
   })();
+  // C, and a box that looks live (Dec 2026, Nassim: make it obvious the answer box is selected, a flashing cursor). With Il
+  // Mazzo's keys the answer box is never focused (so the phone's keyboard stays away), so it showed no cursor. #kb-mirror,
+  // laid over it, shows what's typed: bigger, each new letter landing with a gold flash, a blinking cursor after it; the box
+  // itself is outlined as a focused one is. The input keeps the value (its own text drawn clear). Every write to its value
+  // redraws the mirror (a setter on the element), so nothing that sets it can leave the two apart. A round writes its
+  // markup afresh, so each new answer box is wired by wireAnswerBox (from syncOwnKeyboard, which render calls).
+  function kbMirrorSync(force) {
+    const m = document.getElementById('kb-mirror'), a = document.getElementById('answer');
+    if (!m || !a) return;
+    const v = a.value, line = m.firstElementChild;
+    if (v === kbMirrorWas && force !== true) return;   // unchanged (the input event after a write): keep the flash
+    const grew = v.length === kbMirrorWas.length + 1 && v.startsWith(kbMirrorWas);
+    kbMirrorWas = v;
+    if (!line) return;
+    line.innerHTML = (grew ? `${escapeHTML(v.slice(0, -1))}<span class="kb-new">${escapeHTML(v.slice(-1))}</span>` : escapeHTML(v)) + '<span class="kb-caret"></span>';
+    if (line.scrollWidth > line.clientWidth) line.scrollLeft = line.scrollWidth;   // a long answer: its end in view, as an input keeps it
+  }
+  function wireAnswerBox(a) {
+    if (a.dataset.mirrorWired) return;
+    a.dataset.mirrorWired = '1';
+    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if (d && d.set) Object.defineProperty(a, 'value', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); kbMirrorSync(); } });
+    a.addEventListener('input', () => kbMirrorSync());
+    kbMirrorWas = a.value;
+    kbMirrorSync(true);
+    // F: a swipe to the left along the answer box clears it
+    const wrap = a.closest('.answer-wrap');
+    if (!wrap) return;
+    let s = null;
+    wrap.addEventListener('pointerdown', e => {
+      s = null;
+      if (!ownKb() || container.dataset.view !== 'game' || e.button > 0 || (e.target.closest && e.target.closest('button'))) return;
+      s = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    wrap.addEventListener('pointerup', e => {
+      const t = s;
+      s = null;
+      if (!t || e.pointerId !== t.id) return;
+      const dx = e.clientX - t.x, dy = e.clientY - t.y, a = document.getElementById('answer');
+      if (!(dx < -40 && Math.abs(dx) > Math.abs(dy) * 1.5) || !a || a.dataset.locked || !a.value) return;
+      a.value = '';
+      a.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    wrap.addEventListener('pointercancel', () => { s = null; });
+  }
   document.addEventListener('keydown', e => {   // a hardware keyboard on a phone still types into the answer box
     const view = container.dataset.view;
     if (!ownKb() || (view !== 'game' && !(view === 'scena' && container.dataset.scCard)) || e.metaKey || e.ctrlKey || e.altKey) return;
