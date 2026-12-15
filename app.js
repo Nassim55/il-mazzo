@@ -10976,7 +10976,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-14T13:07Z';
+  const BUILD = '2026-12-15T11:31Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11022,8 +11022,69 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       a.removeAttribute('readonly'); a.removeAttribute('inputmode'); a.removeAttribute('tabindex');
     }
   }
-  function setOwnKeyboard(on) { ownKbForced = on; syncOwnKeyboard(); }
-  if (ownKbQuery && ownKbQuery.addEventListener) ownKbQuery.addEventListener('change', syncOwnKeyboard);
+  function setOwnKeyboard(on) { ownKbForced = on; syncOwnKeyboard(); syncBackFull(); }
+  if (ownKbQuery && ownKbQuery.addEventListener) ownKbQuery.addEventListener('change', () => { syncOwnKeyboard(); syncBackFull(); });
+  // ===== The card's back, the whole screen on a phone (Dec 2026, Nassim chose A, M2 and the swipe of the canvas
+  // "Il Mazzo — the card's back on a phone", JCB1y5PkVnu9WekMjSPeQg) =====
+  // Answered, with nothing left to type: the keys fold away but for the check key, which reads Avanti in the → key's place
+  // (pulled in to the card's edge, clear of the screen's round corner), and the card takes the rest of the screen, its nota
+  // open. After a miss the keys stay until the word is typed again; the moment it matches, the back opens (retypeDone).
+  function setBackFull(on) {
+    const was = container.classList.contains('back-full');
+    if (on !== was) container.classList.toggle('back-full', on);
+    if (on && !was) { const fb = document.getElementById('feedback'); if (fb) fb.querySelectorAll('.fb-line.fold').forEach(el => el.classList.add('open')); }   // the note shown whole
+    document.querySelectorAll('#mz-kb .mz-go').forEach(b => { const l = on ? 'Avanti: the next card' : 'Check'; if (b.getAttribute('aria-label') !== l) b.setAttribute('aria-label', l); });
+  }
+  function syncBackFull() {
+    const fb = document.getElementById('feedback');
+    setBackFull(ownKb() && container.dataset.view === 'game' && answered && !mustRetype && !!fb && !fb.classList.contains('hidden'));
+  }
+  // The swipe: on the whole back, the card follows a sideways drag; let go far enough (or flicked) to the left and it's dealt
+  // away, as Avanti does. Up and down still scroll the back; a drag to the right springs back.
+  let swipe = null, swipedAt = 0, dealFrom = null;
+  const swipeTransform = dx => { const x = dx > 0 ? dx * 0.35 : dx; return `translate(${Math.round(x)}px, ${Math.round(Math.abs(x) * 0.06)}px) rotate(${(x * 0.045).toFixed(2)}deg)`; };
+  gameArea.addEventListener('pointerdown', e => {
+    swipe = null;
+    if (!container.classList.contains('back-full') || container.dataset.view !== 'game' || peekAt >= 0 || e.button > 0) return;
+    const card = gameArea.querySelector('.card:not(.card-ghost):not(.card-peek)');
+    if (!card || !card.contains(e.target) || e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    swipe = { card, id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, dx: 0, v: 0, on: false };
+  });
+  gameArea.addEventListener('pointermove', e => {
+    const s = swipe;
+    if (!s || e.pointerId !== s.id) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (!s.on) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { swipe = null; return; }   // reading down the back
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      s.on = true;
+      try { s.card.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer (the tests) */ }
+    }
+    const dt = e.timeStamp - s.lt;
+    if (dt > 0) s.v = (e.clientX - s.lx) / dt;
+    s.lx = e.clientX; s.lt = e.timeStamp; s.dx = dx;
+    s.card.style.transform = swipeTransform(dx);
+  });
+  const endSwipe = (e, cancelled) => {
+    const s = swipe;
+    if (!s || e.pointerId !== s.id) return;
+    swipe = null;
+    if (!s.on) return;
+    swipedAt = Date.now();   // the click that ends a drag is not a tap
+    const from = s.card.style.transform;
+    s.card.style.transform = '';
+    const far = s.dx < -Math.max(70, (s.card.offsetWidth || 360) * 0.25), flicked = s.dx < -30 && s.v < -0.45;
+    if (!cancelled && (far || flicked) && answered && !mustRetype && container.classList.contains('back-full')) {
+      dealFrom = from;   // the dealt card leaves from where the finger let it go
+      try { handleSubmit(); } finally { dealFrom = null; }
+      return;
+    }
+    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (from && !still && typeof s.card.animate === 'function') s.card.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  };
+  gameArea.addEventListener('pointerup', e => endSwipe(e, false));
+  gameArea.addEventListener('pointercancel', e => endSwipe(e, true));
+  gameArea.addEventListener('click', e => { if (Date.now() - swipedAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
   // A tap you can see and feel (Nov 2026). The key sinks and, for a letter, pops up above the finger
   // (the finger hides it), held at least 80 ms so a quick tap still shows. And a light tick:
   // navigator.vibrate where there is one (Android); an iPhone's Safari ticks when a switch-style
@@ -11264,7 +11325,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ghost = cardEl.cloneNode(true);
     if (typeof ghost.animate !== 'function') return;
-    const from = 'translate(0px, 0px) rotate(0deg)';
+    const from = dealFrom || 'translate(0px, 0px) rotate(0deg)';   // a swiped card goes on from where it was let go
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     ghost.classList.add('card-ghost');
@@ -11918,6 +11979,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const leaving = gameArea.querySelector('.card:not(.card-ghost):not(.card-peek)'), fbNow = leaving && leaving.querySelector('#feedback');
     if (leaving && fbNow && !fbNow.classList.contains('hidden') && renderedIndex === index - 1) keepBack(renderedIndex, leaving);
     if (leaving && fbNow && !fbNow.classList.contains('hidden') && renderedIndex === index - 1 && index < deck.length && container.dataset.view === 'game') dealAway(leaving);
+    setBackFull(false);   // a new card's face: the keys come back
     renderedIndex = index;
     if (index < deck.length) setCardDir(deck[index]); else unflip();   // this card's way round (both ways: some come Italian → English)
     watchCardScroll();
@@ -12218,6 +12280,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function retypeCheck() {
     const ans = document.getElementById('answer'), hint = document.getElementById('retype-hint');
     if (ans.value.trim() && checkCard(ans.value, currentCard(), direction === 'it-en').correct) {
+      if (ownKb()) { retypeDone(); return; }   // a phone: the whole back first, then Avanti
       mustRetype = false;
       if (verbGate) { gatedVerb = verbGate.noun; verbGate = null; render(); return; }   // the infinitive, typed: on to its forms
       index++;
@@ -12237,7 +12300,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (hint) hint.remove();
     document.getElementById('submit').textContent = 'Avanti →';
     updateMicBtn();
+    syncBackFull();
   }
+  // On a phone the retyped word opens the whole back the moment it matches, without the check key (Dec 2026, M2 of the
+  // canvas "Il Mazzo — the card's back on a phone"); Avanti then moves on. It records nothing, as a retype never has.
+  function retypeDone() {
+    if (verbGate) gatedVerb = verbGate.noun;   // the infinitive, typed: Avanti starts its forms
+    endRetype();
+    const head = document.querySelector('#feedback .fb-head');
+    if (head && !head.querySelector('.fb-retyped')) head.insertAdjacentHTML('beforeend', '<div class="fb-retyped">✓ Typed again</div>');
+  }
+  gameArea.addEventListener('input', e => {
+    if (!e.target || e.target.id !== 'answer' || !answered || !mustRetype || !ownKb() || container.dataset.view !== 'game') return;
+    if (e.target.value.trim() && checkCard(e.target.value, currentCard(), direction === 'it-en').correct) retypeDone();
+  });
 
   // Nothing typed — most often an Enter by accident: the box shakes and asks for an
   // answer, and nothing is counted (an empty answer is never marked wrong)
@@ -12297,6 +12373,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     speakHint('');
     updateMicBtn();
+    syncBackFull();
   }
 
   // What a skip shows, before the answer is typed out (`lead`: a new word's free look says New noun, New verb…)
@@ -12465,6 +12542,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     speakHint('');
     updateMicBtn();
+    syncBackFull();   // a phone: right, the whole back with Avanti; wrong, the keys stay for the retype
   }
 
   // ===== The card's back, laid out (Dec 2026, Nassim chose B3a·1 of the canvas "Il Mazzo — the card's back, redesigned",

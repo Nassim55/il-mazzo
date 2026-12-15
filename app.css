@@ -4270,6 +4270,32 @@
     .container[data-view="scena"][data-sc-card] .sc-play { padding-bottom: 70vh; }
   }
 
+  /* ===== The card's back, the whole screen on a phone (Dec 2026, Nassim chose A, M2 and the swipe of the canvas
+     *Il Mazzo — the card's back on a phone*, JCB1y5PkVnu9WekMjSPeQg) =====
+     Answered, with nothing left to type (`.back-full`, from syncBackFull): the answer row and every key but the check key
+     go, and the card takes the rest of the screen. The check key stays in its row and reads Avanti; its right edge comes in
+     to the card's (14px) and its foot up a little, so it never runs into a phone's round corner (Nassim). */
+  .mz-go-word { display: none; }
+  .container.own-kb.back-full[data-view="game"] #game-area > .input-row { display: none; }
+  .container.own-kb.back-full[data-view="game"] #game-area > .card { margin-bottom: 14px; }
+  .container.own-kb.back-full[data-view="game"] .mz-kb { background: transparent; border-top-color: transparent; padding: 4px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .container.own-kb.back-full[data-view="game"] .mz-kb > .mz-row { display: none; }
+  .container.own-kb.back-full[data-view="game"]:not(.kb-digits) .mz-kb > .mz-bottom,
+  .container.own-kb.back-full[data-view="game"].kb-digits .mz-kb > .mz-digits:last-child { display: flex; padding: 0; justify-content: flex-end; }
+  .container.own-kb.back-full[data-view="game"] .mz-kb > .mz-row > .mz-key:not(.mz-go) { visibility: hidden; }
+  .container.own-kb.back-full[data-view="game"] .mz-kb .mz-go { flex: 0 0 120px; height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; }
+  .container.own-kb.back-full[data-view="game"] .mz-go-word { display: inline; font: 600 16px/1 'DM Sans', sans-serif; letter-spacing: 0.01em; }
+  .container.own-kb.back-full[data-view="game"] .mz-go svg { width: 20px; height: 20px; }
+  /* More room, so the word grows with the screen (38px on a 320px phone, as before; 46px from 400px) */
+  .container.own-kb.back-full[data-view="game"] .card .feedback .fb-answer { font-size: clamp(38px, 11.5vw, 46px); }
+  .container.own-kb.back-full[data-view="game"] .card .feedback .fb-answer.fb-long { font-size: clamp(28px, 8.5vw, 32px); }
+  .container.own-kb.back-full[data-view="game"] .card .feedback .fb-answer.fb-longer { font-size: clamp(22px, 6.5vw, 24px); }
+  /* The swipe: a sideways drag goes to the swipe; up and down still scroll the back */
+  .container.own-kb.back-full[data-view="game"] #game-area > .card:not(.card-ghost),
+  .container.own-kb.back-full[data-view="game"] #game-area > .card > .feedback { touch-action: pan-y; }
+  /* M2: the word typed again after a miss */
+  .card .feedback .fb-retyped { margin-top: 8px; font: 500 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--olive); }
+
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====
      A plain face with no frame (Nassim dropped C1's linen, whose crossed lines read as little squares, then both of its
      printed frame lines) and, in a round, the next two cards of the deck lying askew beneath it. The corner marks stay
