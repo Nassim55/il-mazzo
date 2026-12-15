@@ -10,3 +10,4 @@ sw.js
 version.json
 manifest.webmanifest
 icons
+fonts
