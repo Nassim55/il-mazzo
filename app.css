@@ -2701,9 +2701,9 @@
   .container.own-kb[data-view="game"] #answer { pointer-events: none; caret-color: transparent; }
   /* A phone's round fits the screen exactly (Nov 2026): one column — the slim header (no section name), the card
      taking whatever height is left, the answer box, the keyboard — so nothing overlaps and nothing scrolls.
-     The top clears the status bar: a home-screen iPhone draws it over the page without always saying how tall. */
+     The top clears the status bar by its inset, or 8px. (Until Dec 2026 a home-screen app kept 50px clear, for fear the
+     bar was drawn over the page; it isn't: iOS gives it its own band and starts the page below, so the gap was doubled.) */
   :root { --phone-top: max(env(safe-area-inset-top, 0px), 8px); }
-  @media (display-mode: standalone) { :root { --phone-top: max(env(safe-area-inset-top, 0px), 50px); } }
   html:has(.container.own-kb[data-view="game"]), body:has(> .container.own-kb[data-view="game"]) { height: 100%; overflow: hidden; }
   body:has(> .container.own-kb[data-view="game"]) { padding: 0; }
   .container.own-kb[data-view="game"] {
