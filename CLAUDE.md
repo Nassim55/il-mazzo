@@ -17,6 +17,7 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 | `version.json`, `tools/stamp.sh` | The release stamp |
 | `worker/` | The sync server (Cloudflare Worker + D1) |
 | `tests/` | jsdom suites; `tests/harness.js` boots the page |
+| `native/` | The iPhone app (trial): the site's files in a Capacitor shell, its own `package.json`; see `native/README.md`. Not published or tested by CI |
 
 `data.js`, `scenes.js` and `app.js` are classic scripts sharing one global scope. **`data.js` and `scenes.js` may hold only plain data** — arrays, objects, strings; no functions, no name from `app.js` (it runs first). Data that needs a helper to build stays in `app.js`. `tests/split.test.js` checks this. A new file the page, `sw.js` or the manifest needs goes in `site-files.txt` (the deploy publishes exactly that list) and, if it should work offline, in `sw.js`'s `SHELL` with `CACHE` bumped.
 

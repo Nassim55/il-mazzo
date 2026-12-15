@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.nassim55.ilmazzo",
+  "appName": "Il Mazzo",
+  "webDir": "www",
+  "backgroundColor": "#f3ead8",
+  "ios": { "contentInset": "never", "scrollEnabled": true }
+}

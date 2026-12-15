@@ -1,0 +1,19 @@
+{
+  "name": "il-mazzo-native",
+  "private": true,
+  "description": "Il Mazzo as an iPhone app: the website's own files in a Capacitor shell (trial, Dec 2026)",
+  "scripts": {
+    "www": "node build-www.js",
+    "sync": "node build-www.js && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
