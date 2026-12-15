@@ -2,7 +2,7 @@
 // (app.css, data.js, app.js — Dec 2026) come from the network when there is one — so a new version
 // arrives at once — and from the cache when there isn't; fonts (the site's own since Dec 2026) and icons come from the cache first.
 // Progress syncing (the workers.dev server) and Google sign-in always go to the network and are never cached.
-const CACHE = 'il-mazzo-v5';   // v2: version.json is left to the network; v3: the page's stylesheet and scripts are files of their own; v4: Le scene's pictures (scenes.js); v5: the fonts are the site's own
+const CACHE = 'il-mazzo-v6';   // v2: version.json is left to the network; v3: the page's stylesheet and scripts are files of their own; v4: Le scene's pictures (scenes.js); v5: the fonts are the site's own; v6: the icon, La mappa's squares
 const SHELL = ['./', './index.html', './app.css', './data.js', './scenes.js', './app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './fonts/cormorant-garamond-normal-latin.woff2', './fonts/cormorant-garamond-italic-latin.woff2', './fonts/dm-sans-normal-latin.woff2', './fonts/jetbrains-mono-normal-latin.woff2'];   // the Latin fonts kept from the start; the rest (latin-ext, the № sign) when first used
 const OWN = /\/(app\.css|data\.js|scenes\.js|app\.js)$/;   // asked for as app.js?v=<build>; kept once each, under ./app.js
