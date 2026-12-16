@@ -33,7 +33,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // ---- The 28 nouns the kitchen needed ----
   const NEW = ['battiscopa', 'vigna', 'tenda', 'geranio', 'zerbino', 'piastrella', 'cappa', 'peperoncino', 'mensola', 'mortaio', 'mestolo', 'frusta', 'grattugia', 'manopola',
     'scolapiatti', 'tagliere', 'coperchio', 'vapore', 'bilancia', 'mattarello', 'disegno', 'calamita', 'caraffa', 'tappo', 'fruttiera', 'piattino', 'ciotola', 'cassetta'];
-  ok(ev('NOUN_ITEMS.length') === 1605 && NEW.every(k => things.some(t => t.noun === k)), `1,605 nouns: 28 new, every one of them in the picture (${ev('NOUN_ITEMS.length')})`);
+  ok(ev('NOUN_ITEMS.length') === 1697 && NEW.every(k => things.some(t => t.noun === k)), `1,697 nouns: the 28 Le scene added, every one of them in the picture (${ev('NOUN_ITEMS.length')})`);
   const lacks = NEW.filter(k => !ev(`(() => { const n = NOUN_ITEMS.find(x => x.noun === ${JSON.stringify(k)}); return !!(n && n.note && /^(il |lo |la |l')/.test(n.it) && ORIGINS.n.has(n.noun)
     && NOUN_FREQUENCY_ORDER.includes(n.noun) && IT_WEIGHTS[n.noun] > 0 && NOUN_THEMES.some(t => t.nouns.includes(n.noun))); })()`));
   ok(lacks.length === 0, `each with its article, a note, an origin line, a place in the frequency order, a weight and a topic${lacks.length ? ` — not: ${lacks.join(', ')}` : ''}`);
