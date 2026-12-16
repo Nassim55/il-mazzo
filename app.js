@@ -10977,7 +10977,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-16T13:35Z';
+  const BUILD = '2026-12-16T15:30Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11793,7 +11793,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const numeriValue = c => Number(String(c.noun || c.key || '').replace(/^n/, '')) || 0;
   // → data.js: AVV_TWINS
   const AVV_TWIN_OF = new Map(AVV_TWINS.flatMap((g, i) => g.map(k => [k, i])));
-  const AVV_NEAR = new Set(['molto-avv|tanto-avv', 'molto-avv|parecchio', 'parecchio|tanto-avv']);   // alike, with no meaning in common
+  const AVV_NEAR = new Set(['molto-avv|tanto-avv', 'molto-avv|parecchio', 'parecchio|tanto-avv', 'molto-avv|troppo-avv', 'tanto-avv|troppo-avv']);   // alike, with no meaning in common
   // Inside a group, the order matters too (Nov 24): words that show the same meaning on their cards sit next to each
   // other — però beside comunque ("however") and beside ma ("but") — so a word sharing nothing you can see with
   // either (tuttavia, "nevertheless") never comes between them. Every order of the group's cards is scored; one of

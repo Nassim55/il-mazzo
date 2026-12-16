@@ -68,9 +68,20 @@ ok(sub, 'with tuttavia in the round too, però and comunque still side by side')
 let others = true;
 for (let i = 0; i < 30; i++) {
   const o = ev(`inPlayOrder(shuffleDeck(SUBJECTS.avverbi.items.map(n => ({ noun: n.noun, key: n.noun }))))`).map(c => c.noun);
-  if (!next(o, 'tanto-avv', 'così') || !next(o, 'anche', 'troppo-avv') || !next(o, 'abbastanza', 'piuttosto')) others = false;
+  if (!next(o, 'tanto-avv', 'così') || !next(o, 'abbastanza', 'piuttosto')) others = false;
 }
-ok(others, 'tanto beside così ("so"), anche beside troppo ("too"), abbastanza beside piuttosto ("quite")');
+ok(others, 'tanto beside così ("so"), abbastanza beside piuttosto ("quite")');
+// molto, tanto, troppo (Dec 16, 2026, Nassim kept mixing them up): troppo left anche's group (English too = also)
+// for the amount words', so the three come one after another, troppo always next to molto or tanto
+ok(ev("AVV_TWIN_OF.get('troppo-avv') === AVV_TWIN_OF.get('molto-avv') && AVV_TWIN_OF.get('troppo-avv') !== AVV_TWIN_OF.get('anche')"),
+   'troppo is grouped with molto and tanto, not with anche');
+let amounts = true;
+for (let i = 0; i < 30; i++) {
+  const o = ev(`inPlayOrder(shuffleDeck(SUBJECTS.avverbi.items.map(n => ({ noun: n.noun, key: n.noun }))))`).map(c => c.noun);
+  const at = ['molto-avv', 'tanto-avv', 'troppo-avv'].map(k => o.indexOf(k));
+  if (Math.max(...at) - Math.min(...at) > 4 || !(next(o, 'troppo-avv', 'molto-avv') || next(o, 'troppo-avv', 'tanto-avv'))) amounts = false;
+}
+ok(amounts, 'molto, tanto and troppo come within the same five cards, troppo beside molto or tanto');
 const anchored = ev(`twinsTogether([${deckOf(['oggi', 'molto-avv', 'ieri', 'qui', 'tanto-avv'])}], 2)`).map(c => c.noun);
 ok(anchored.join() === 'oggi,molto-avv,tanto-avv,ieri,qui', `the card you're on pulls its group-mates up behind it: ${anchored.join(' · ')}`);
 done();

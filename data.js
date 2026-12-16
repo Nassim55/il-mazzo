@@ -6309,20 +6309,20 @@
       note: "<em>Alter</em> meant other and <em>ubi</em> where, so other-where. Alibi is Latin for elsewhere. <em>Cerchiamo altrove</em> means let's look elsewhere." },
     { key: "intorno", it: "intorno", en: "around", enAlts: ["round"], itAlts: [], reg: 'neutral', themes: ["luogo"],
       note: "<em>In</em> + <em>torno</em>, a turn, as in <em>tornare</em>. <em>Intorno alla casa</em> means around the house." },
-    { key: "molto-avv", it: "molto", en: "very / a lot / much", enAlts: ["really"], itAlts: [], reg: 'neutral', themes: ["quantita"],
-      note: "As an adverb it never changes, as in <em>molto bella</em> and <em>lavoro molto</em>. Before a noun it agrees, as in <em>molte case</em>." },
+    { key: "molto-avv", it: "molto", en: "very / a lot", enAlts: ["much", "really"], itAlts: [], reg: 'neutral', themes: ["quantita"],
+      note: "As an adverb it never changes, as in <em>molto bella</em>. Before a noun it agrees, as in <em>molte case</em>. <b>Very</b> is <em>molto</em>, <b>too</b> is <em>troppo</em>." },
     { key: "poco-avv", it: "poco", en: "not much / not very / little", enAlts: ["a little"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "<em>Paucus</em> meant few, and is a distant cousin of English <b>few</b>. <em>Poco chiaro</em> means not very clear. <em>Un po'</em> is a bit." },
-    { key: "troppo-avv", it: "troppo", en: "too / too much", enAlts: [], itAlts: [], reg: 'neutral', themes: ["quantita"],
-      note: "It comes from a word for a heap or crowd, a cousin of English <b>troop</b>. Before a noun it agrees, as in <em>troppi soldi</em>." },
+    { key: "troppo-avv", it: "troppo", en: "too much / too (big, late…)", enAlts: [], itAlts: [], reg: 'neutral', themes: ["quantita"],
+      note: "It comes from a word for a heap or crowd, a cousin of English <b>troop</b>. Before a noun it agrees, as in <em>troppi soldi</em>. It's more than you want, so <em>troppo caro</em> is too expensive." },
     { key: "abbastanza", it: "abbastanza", en: "quite / fairly / enough", enAlts: ["pretty"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "<em>A</em> + <em>bastanza</em>, from <em>bastare</em>, to be enough, as in <em>basta!</em> <em>Non dormo abbastanza</em> means I don't sleep enough." },
     { key: "più", it: "più", en: "more", enAlts: ["no longer", "plus", "any more", "anymore", "most"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "It means more, as in <em>più forte</em>. With <em>non</em> it means no longer, as in <em>non fumo più</em>, I don't smoke any more." },
     { key: "meno", it: "meno", en: "less / minus", enAlts: ["fewer"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "<em>Le otto meno dieci</em> is ten to eight. <em>Meno male!</em> means thank goodness!" },
-    { key: "tanto-avv", it: "tanto", en: "so much / so", enAlts: ["such a lot"], itAlts: [], reg: 'neutral', themes: ["quantita"],
-      note: "English tantamount comes from Anglo-French <em>tant amunter</em>, or perhaps Italian <em>tanto montare</em>, to amount to as much. <em>Ogni tanto</em> means every now and then." },
+    { key: "tanto-avv", it: "tanto", en: "so much / such a lot", enAlts: ["so"], itAlts: [], reg: 'neutral', themes: ["quantita"],
+      note: "A lot said with feeling, like <b>so much</b>. Before an adjective, <b>so</b> is usually <em>così</em>. <em>Ogni tanto</em> means every now and then." },
     { key: "quasi", it: "quasi", en: "almost / nearly", enAlts: [], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "In Latin it meant as if. <em>Quasi mai</em> means hardly ever. <em>Sono quasi pronto</em> means I'm almost ready." },
     { key: "almeno", it: "almeno", en: "at least", enAlts: [], itAlts: [], reg: 'neutral', themes: ["quantita"],
@@ -6877,13 +6877,13 @@
     "ovunque": ["Ci sono zanzare ovunque.", "There are mosquitoes everywhere."],
     "altrove": ["Qui è pieno, andiamo altrove.", "It's full here — let's go elsewhere."],
     "intorno": ["Guardati intorno!", "Look around you!"],
-    "molto-avv": ["Questo film è molto bello.", "This film is very good."],
+    "molto-avv": ["Mangi molto.", "You eat a lot."],
     "poco-avv": ["Mangio poco la sera.", "I don't eat much in the evening."],
-    "troppo-avv": ["Lavori troppo.", "You work too much."],
+    "troppo-avv": ["Mangi troppo.", "You eat too much."],
     "abbastanza": ["Sto abbastanza bene, grazie.", "I'm quite well, thanks."],
     "più": ["Non abito più a Londra.", "I don't live in London any more."],
     "meno": ["Oggi fa meno caldo.", "It's less hot today."],
-    "tanto-avv": ["Ti voglio tanto bene.", "I love you so much."],
+    "tanto-avv": ["Mangi tanto!", "You eat so much!"],
     "quasi": ["Sono quasi le nove.", "It's almost nine o'clock."],
     "almeno": ["Bevi almeno un bicchiere d'acqua.", "At least drink a glass of water."],
     "circa": ["Costa circa venti euro.", "It costs about twenty euros."],
@@ -10971,10 +10971,10 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // Adverbs that mean the same, or nearly (molto, tanto): side by side in every round they share, so the small
   // difference between them gets drilled (Nov 2026). One group per line — the order within a group is shuffled.
   const AVV_TWINS = [
-    ['molto-avv', 'tanto-avv', 'parecchio', 'così'],                  // very, so much, quite a lot, so
+    ['molto-avv', 'tanto-avv', 'troppo-avv', 'parecchio', 'così'],    // very, so much, too much, quite a lot, so (Dec 16, 2026: troppo moved here from anche's)
     ['ma', 'però', 'tuttavia', 'eppure', 'comunque'],                  // but, however, yet, anyway
     ['allora', 'quindi', 'perciò', 'pertanto', 'ebbene'],              // so, therefore, well then
-    ['anche', 'inoltre', 'perfino', 'troppo-avv', 'pure'],             // also, besides, even, too
+    ['anche', 'inoltre', 'perfino', 'pure'],                           // also, besides, even, as well
     ['abbastanza', 'piuttosto', 'invece', 'anziché', 'bensì'],         // quite, rather, instead
     ['ancora', 'più', 'nuovamente'], ['adesso', 'ormai', 'attualmente'], ['subito', 'presto', 'immediatamente', 'prontamente'], ['poi', 'dopo', 'successivamente'], ['finalmente', 'infine'],
     ['appena', 'solo-avv'], ['sopra', 'su-avv'], ['sotto', 'giù'], ['vicino-avv', 'accanto'], ['intorno', 'circa'],
