@@ -50,12 +50,20 @@ ok(['avverbi-stats-v1', 'avverbi-stats-iten-v1', 'avverbi-stats-listen-v1', 'avv
 ok(B.errors.length === 0, 'no errors along the way');
 // ---- Each card's English leads with the meaning the word has most often (Nov 2026) ----
 const firsts = B.ev("Object.fromEntries(AVV_DATA.map(p => [p.key, p.en.split(' / ')[0]]))");
-const lead = { 'perché': 'because', 'come': 'like', 'così': 'like this', 'piano-avv': 'slowly', 'però': 'but', 'abbastanza': 'quite', 'forte-avv': 'hard', 'stasera': 'tonight', 'sicuramente': 'definitely', 'soprattutto': 'especially', 'inoltre': 'moreover', 'anche-se': 'even though', 'ancora': 'still', 'molto-avv': 'very' };
+const lead = { 'perché': 'because', 'come': 'like', 'così': 'like this', 'piano-avv': 'slowly', 'però': 'but', 'abbastanza': 'quite', 'forte-avv': 'hard', 'stasera': 'tonight', 'sicuramente': 'definitely', 'soprattutto': 'above all', 'inoltre': 'moreover', 'anche-se': 'even though', 'ancora': 'still', 'molto-avv': 'very' };
 const wrongLead = Object.entries(lead).filter(([k, w]) => firsts[k] !== w);
 ok(wrongLead.length === 0, `each leads with its commonest meaning — perché because, come like, piano slowly, però but${wrongLead.length ? ' — not: ' + wrongLead.map(([k]) => k).join(', ') : ''}`);
 const dup = B.ev("AVV_DATA.filter(p => { const en = p.en.split(' / ').map(x => x.toLowerCase()); return new Set(en).size !== en.length || (p.enAlts || []).some(a => en.includes(a.toLowerCase())); }).map(p => p.key)");
 ok(dup.length === 0, `no meaning listed twice, on the card or among the other accepted answers${dup.length ? ' — ' + dup.join(', ') : ''}`);
 ok(B.ev("AVV_ITEMS.find(n => n.noun === 'perché').example[0]") === 'Mangio perché ho fame.' && B.ev("AVV_ITEMS.find(n => n.noun === 'come').example[1]") === 'You talk like my mother!',
    'and the example shows that meaning: Mangio perché ho fame; Parli come mia madre');
+// ---- One word per meaning on the front (Dec 16 2026): a meaning two cards show can't be told apart ----
+const clashes = B.ev("(() => { const m = {}; for (const p of AVV_DATA) for (const e of p.en.split(' / ')) (m[e.toLowerCase()] = m[e.toLowerCase()] || []).push(p.key); return Object.entries(m).filter(([, ks]) => ks.length > 1).map(([e, ks]) => e + ': ' + ks.join(' ')); })()");
+const leftAsTheyAre = ['more: ancora più', 'just: appena proprio', 'so: così quindi', 'exactly: proprio esattamente', 'whereas: invece mentre', 'however: comunque però', 'but: ma però'];
+const newClash = clashes.filter(x => !leftAsTheyAre.includes(x));
+ok(newClash.length === 0, `each meaning on a card's front belongs to one word, but for seven pairs left as they are${newClash.length ? ' — also: ' + newClash.join(', ') : ''}`);
+const moved = [['subito', 'immediately'], ['soprattutto', 'especially'], ['realmente', 'really'], ['solitamente', 'usually'], ['lentamente', 'slowly'], ['nuovamente', 'again'], ['pure', 'also'], ['sopra', 'upstairs'], ['magari', 'maybe'], ['effettivamente', 'indeed'], ['ovvero', 'that is'], ['fino', 'until'], ['finché', 'until'], ['siccome', 'since'], ['mah', "well, I'm not sure"], ['semplicemente', 'just'], ['bensì', 'but']];
+const lost = moved.filter(([k, w]) => !chk(k, w, true));
+ok(lost.length === 0, `a meaning taken off the front is still right from Italian: subito immediately, fino until${lost.length ? ' — not: ' + lost.map(([k, w]) => k + ' ' + w).join(', ') : ''}`);
 done();
 
