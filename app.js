@@ -4092,19 +4092,26 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const english = o.en.length ? `<div class="origin-en"><span class="origin-en-lbl">English</span><span class="origin-chips">${chips}</span></div>` : '';
     return `<div class="origin journey"><div class="origin-road">${road}</div>${english}${synonymsHTML(card)}</div>`;
   }
-  // Exact synonyms (Dec 2026, Nassim chose B of the canvas "Il Mazzo — exact synonyms on the card's back",
+  // Synonyms (Dec 2026, Nassim chose B of the canvas "Il Mazzo — exact synonyms on the card's back",
   // DYefixMUGoaw16XRxqmtCz, without its speaker): under the journey, after a dashed rule as the English has, SAME AS
-  // and a chip for each word that means exactly the same. A chip names the word as the Italian stop does (a noun
-  // with its article, the infinitive, the adjective's own form). Only exact synonyms: see SYNONYMS.
-  // → data.js: SYNONYMS
+  // and a chip for each word that means the same in the card's sense. A chip names the word as the Italian stop does
+  // (a noun with its article, the infinitive, the adjective's own form): the deck's own synonyms first, read both
+  // ways, then those outside the deck. Which words count: see SYNONYMS.
+  // → data.js: SYNONYMS, SYNONYMS_ELSEWHERE
   const SYNONYM_OF = (() => {
     const m = { n: new Map(), v: new Map(), a: new Map(), d: new Map() };
-    for (const [kind, groups] of Object.entries(SYNONYMS)) for (const g of groups) for (const k of g) m[kind].set(k, g.filter(x => x !== k));
+    const add = (kind, key, x) => { if (!m[kind].has(key)) m[kind].set(key, []); m[kind].get(key).push(x); };
+    for (const [kind, groups] of Object.entries(SYNONYMS)) for (const g of groups) for (const k of g) for (const x of g) if (x !== k) add(kind, k, { deck: x });
+    for (const line of SYNONYMS_ELSEWHERE.split('\n')) {
+      const [kind, key, ...words] = line.trim().split('|');
+      if (key && m[kind]) for (const w of words) add(kind, key, w);
+    }
     return m;
   })();
-  function synonymsOf(card) {
+  function synonymsOf(card) {   // the words, as the chips name them
     const kind = card && ORIGIN_KIND[card.subject || subject];
-    return kind && card.noun != null ? SYNONYM_OF[kind].get(String(card.noun)) || [] : [];
+    if (!kind || card.noun == null) return [];
+    return (SYNONYM_OF[kind].get(String(card.noun)) || []).map(x => typeof x === 'string' ? x : synonymWord(kind, x.deck));
   }
   function synonymWord(kind, key) {
     if (kind === 'n') { const n = NOUN_ITEMS.find(x => x.noun === key); return n ? n.it : key; }
@@ -4112,10 +4119,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return key;
   }
   function synonymsHTML(card) {
-    const keys = synonymsOf(card);
-    if (!keys.length) return '';
-    const kind = ORIGIN_KIND[card.subject || subject];
-    const chips = keys.map(k => `<span class="origin-chip origin-same-chip" lang="it"><em>${escapeHTML(synonymWord(kind, k))}</em></span>`).join('');
+    const words = synonymsOf(card);
+    if (!words.length) return '';
+    const chips = words.map(w => `<span class="origin-chip origin-same-chip" lang="it"><em>${escapeHTML(w)}</em></span>`).join('');
     return `<div class="origin-same"><span class="origin-same-lbl">Same as</span><span class="origin-chips">${chips}</span></div>`;
   }
   // The note with its origin above it: used by every reveal (typed, I was right)
@@ -10977,7 +10983,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-16T15:30Z';
+  const BUILD = '2026-12-16T15:58Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

@@ -10942,19 +10942,261 @@ d|palesemente|latin|||palam
 d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
 `;
 
-  // Exact synonyms (Dec 2026): words that mean the same in every sense the deck teaches and swap freely in any
-  // sentence, only the tone or the region differing (parere and divenire sound more formal, panettiere and fornaio
-  // are the same trade named in different places). Each card's back shows the others under its journey, as SAME AS.
-  // Keyed as ORIGINS_TEXT is: the kind (n, v, a, d), then each group's keys. Every word in the deck was read for
-  // these (2,455 of them); near-synonyms stay out (Nassim: exact ones only), among them restare and rimanere,
-  // il denaro and i soldi, l'errore and lo sbaglio, la faccia and il viso, la cima and la vetta, il medico and il
-  // dottore, veloce and rapido, siccome and poiché, ultimamente and recentemente, quasi and pressoché.
+  // Synonyms (Dec 2026): words that mean the same in the sense the card teaches (its English) and swap into
+  // almost any sentence with that meaning, the same construction and only the tone, the region or how common they are
+  // differing: parere and divenire sound more formal, il babbo is Tuscan for il papà, la balla is informal for la
+  // bugia (Nassim: a formal or informal way of saying it is a synonym). Each card's back shows them under its journey,
+  // as SAME AS, three at most. Every word in the deck (2,455) was read for them twice: first for exact ones in every
+  // sense, both words in the deck (11 pairs; Nassim: too few), then in the card's sense, words outside the deck too.
+  // Out, for now, as near-synonyms Nassim will look over: restare and rimanere, il denaro and i soldi, l'errore and
+  // lo sbaglio (his call), and words that differ in a nuance or only sometimes swap (grande and grosso, guardare and
+  // osservare). Not synonyms at all: clippings (la bici), pet names (il micio), a kind of the thing (il cucciolo).
+  // SYNONYMS: groups of deck cards that are each other's, read every way, keyed as ORIGINS_TEXT is (the kind, n v a d,
+  // then the card keys).
   const SYNONYMS = {
-    n: [['fornaio', 'panettiere'], ['ingresso', 'entrata']],
-    v: [['sembrare', 'parere'], ['tornare', 'ritornare'], ['iniziare', 'cominciare'], ['diventare', 'divenire']],
-    a: [],
-    d: [['di-solito', 'solitamente'], ['nonostante', 'malgrado'], ['subito', 'immediatamente'], ['spesso', 'frequentemente'], ['dapprima', 'inizialmente']]
+    n: [['faccia', 'viso'], ['ingresso', 'entrata'], ['medicina', 'farmaco'], ['cima', 'vetta'], ['luogo', 'posto'], ['zona', 'area'], ['motivo', 'ragione'], ['impresa', 'ditta'], ['fornaio', 'panettiere'], ['rosetta', 'michetta']],
+    v: [['usare', 'utilizzare'], ['tornare', 'ritornare'], ['iniziare', 'cominciare'], ['diventare', 'divenire'], ['sembrare', 'parere']],
+    a: [['veloce', 'rapido']],
+    d: [['spesso', 'frequentemente'], ['subito', 'immediatamente'], ['di-solito', 'solitamente'], ['molto-avv', 'assai'], ['piuttosto', 'alquanto'], ['velocemente', 'rapidamente'], ['però', 'tuttavia'], ['perciò', 'pertanto'], ['nonostante', 'malgrado'], ['completamente', 'totalmente'], ['esattamente', 'precisamente'], ['esclusivamente', 'unicamente'], ['tantissimo', 'moltissimo'], ['inizialmente', 'dapprima']]
   };
+  // SYNONYMS_ELSEWHERE: the rest, one way: kind|card key|word|word, each word as its chip shows it (a noun with its
+  // article). Mostly words outside the deck; a deck card's word is here when the way back fails in that card's sense
+  // (il medico is il dottore, but il dottore, the title, is not il medico).
+  const SYNONYMS_ELSEWHERE = `
+n|modo|la maniera
+n|bambino|il bimbo
+n|macchina|l'automobile|la vettura
+n|madre|la mamma
+n|padre|il papà|il babbo
+n|albergo|l'hotel
+n|medico|il dottore
+n|faccia|il volto
+n|ospedale|il nosocomio
+n|governo|l'esecutivo
+n|regalo|il dono
+n|vestito|l'abito
+n|nuvola|la nube
+n|mucca|la vacca
+n|aereo|l'aeroplano
+n|cintura|la cinta
+n|futuro|l'avvenire
+n|attimo|l'istante
+n|avvocato|il legale
+n|poliziotto|l'agente di polizia
+n|posta|l'ufficio postale
+n|dolce|il dessert
+n|asino|il somaro
+n|squalo|il pescecane
+n|maglietta|la t-shirt
+n|divano|il sofà
+n|lista|l'elenco
+n|sacchetto|la busta
+n|coda|la fila
+n|viso|il volto
+n|tallone|il calcagno
+n|cerniera|la zip|la chiusura lampo
+n|arancione|l'arancio
+n|tunnel|la galleria
+n|gol|la rete
+n|allenatore|il tecnico
+n|arbitro|il direttore di gara
+n|traguardo|la linea d'arrivo
+n|pantaloni|i calzoni
+n|laccio|la stringa
+n|appendino|la gruccia|la stampella
+n|termosifone|il calorifero|il radiatore
+n|tovagliolo|la salvietta
+n|medicina|il medicinale
+n|sorgente|la fonte
+n|terremoto|il sisma
+n|tipo|il genere
+n|film|la pellicola
+n|uso|l'utilizzo
+n|favore|la cortesia
+n|particolare|il dettaglio
+n|melone|il popone
+n|anguria|il cocomero
+n|gradino|lo scalino
+n|soffitta|il solaio
+n|planimetria|la pianta
+n|ponteggio|l'impalcatura
+n|imposta|la tassa
+n|parcheggio|il posteggio
+n|multa|la contravvenzione
+n|rotonda|la rotatoria
+n|farmaco|il medicinale
+n|dentista|l'odontoiatra
+n|pompiere|il vigile del fuoco
+n|caricabatterie|il caricatore
+n|insegnante|il docente
+n|prigione|il carcere|la galera
+n|cellulare|il telefonino
+n|contrario|l'opposto
+n|scopo|il fine
+n|paga|il salario
+n|mostra|l'esposizione
+n|funerale|le esequie
+n|opinione|il parere
+n|weekend|il weekend
+n|spazzatura|l'immondizia
+n|bugia|la menzogna|la balla
+n|opportunità|l'occasione
+n|municipio|il comune
+n|accendino|l'accendisigari
+n|panetteria|il panificio
+n|cornetto|la brioche
+n|tosaerba|il tagliaerba|il rasaerba
+n|concime|il fertilizzante
+n|stelo|il gambo
+n|tabaccheria|il tabacchi
+n|porcheria|la schifezza
+n|fesseria|la sciocchezza|la stupidaggine
+n|orefice|l'orafo
+n|fioraio|il fiorista
+n|giornalaio|l'edicolante
+n|fruttivendolo|l'ortolano
+n|parrucchiere|l'acconciatore
+n|postino|il portalettere
+n|portinaio|il portiere
+n|bidello|il collaboratore scolastico
+n|spazzino|il netturbino|l'operatore ecologico
+n|cavatappi|il cavaturaccioli
+n|asciugacapelli|il phon
+n|scaldabagno|il boiler
+n|attaccapanni|l'appendiabiti
+n|rompiscatole|lo scocciatore|il seccatore
+n|ficcanaso|l'impiccione
+n|passatempo|l'hobby
+n|battibecco|il bisticcio
+n|toccasana|la panacea
+n|ballerino|il danzatore
+n|cimitero|il camposanto
+n|asilo|la scuola materna|la scuola dell'infanzia
+n|motorino|il ciclomotore
+n|mappa|la cartina
+n|battiscopa|lo zoccolino
+n|vigna|il vigneto
+n|piastrella|la mattonella
+n|mestolo|il ramaiolo
+n|calamita|il magnete
+v|arrivare|giungere
+v|aspettare|attendere
+v|ricordare|rammentare
+v|comprare|acquistare
+v|usare|adoperare
+v|domandare|chiedere
+v|abitare|vivere|risiedere
+v|mandare|inviare
+v|imparare|apprendere
+v|capire|comprendere
+v|finire|terminare
+v|dimenticare|scordare
+v|utilizzare|adoperare
+v|sostituire|rimpiazzare
+v|significare|voler dire
+v|uccidere|ammazzare
+v|permettere|consentire
+v|ballare|danzare
+v|scappare|fuggire
+v|partecipare|prendere parte
+v|buttare|gettare
+v|procedere|andare avanti
+v|togliere|levare
+v|provenire|venire
+v|convenire|concordare
+a|malato|ammalato
+a|stesso|medesimo
+a|diverso|differente
+a|ottimo|eccellente
+a|scorso|passato
+a|stupido|scemo
+a|lontano|distante
+a|pazzo|matto
+a|famoso|celebre
+a|preferito|prediletto
+a|orribile|orrendo
+a|ubriaco|sbronzo
+a|convinto|persuaso
+a|orgoglioso|fiero
+d|spesso|sovente
+d|adesso|ora
+d|intanto|nel frattempo
+d|di-solito|normalmente
+d|qualche-volta|a volte|talvolta
+d|raramente|di rado
+d|qui|qua
+d|lì|là
+d|intorno|attorno
+d|almeno|perlomeno|quantomeno
+d|circa|più o meno|all'incirca|approssimativamente
+d|solo-avv|soltanto|solamente
+d|affatto|per niente|per nulla
+d|insieme|assieme
+d|volentieri|con piacere
+d|apposta|di proposito|intenzionalmente
+d|davvero|veramente
+d|anche|pure
+d|neanche|nemmeno|neppure
+d|purtroppo|sfortunatamente
+d|sicuramente|certamente|senz'altro
+d|o|oppure
+d|quindi|dunque
+d|perciò|quindi
+d|siccome|dato che|visto che|poiché
+d|finché|fino a quando
+d|completamente|del tutto
+d|ovvero|ossia
+d|poiché|dato che|visto che
+d|altrimenti|sennò
+d|sebbene|benché|nonostante
+d|pertanto|quindi|dunque
+d|oddio|Dio mio
+d|esclusivamente|solo
+d|successivamente|in seguito
+d|generalmente|in genere
+d|talmente|così
+d|nuovamente|di nuovo
+d|totalmente|del tutto
+d|effettivamente|in effetti
+d|stamattina|stamani
+d|recentemente|di recente
+d|realmente|veramente|davvero
+d|interamente|completamente|totalmente
+d|solitamente|normalmente
+d|inizialmente|all'inizio
+d|necessariamente|per forza
+d|contemporaneamente|allo stesso tempo|simultaneamente
+d|affinché|perché|in modo che
+d|qualora|nel caso in cui|casomai
+d|tuttora|ancora oggi
+d|anziché|piuttosto che
+d|continuamente|di continuo
+d|improvvisamente|all'improvviso
+d|bensì|ma
+d|precedentemente|in precedenza
+d|prevalentemente|per lo più
+d|innanzitutto|prima di tutto|anzitutto
+d|parzialmente|in parte
+d|unicamente|solo
+d|originariamente|in origine
+d|fortunatamente|per fortuna
+d|d-altronde|del resto|d'altra parte
+d|attentamente|con attenzione
+d|gravemente|seriamente
+d|dapprima|all'inizio
+d|pressoché|quasi
+d|gradualmente|poco a poco
+d|dopotutto|in fin dei conti
+d|indubbiamente|senza dubbio
+d|complessivamente|nel complesso
+d|purché|a patto che|a condizione che
+d|possibilmente|se possibile
+d|eccetera|e così via
+d|eccessivamente|troppo
+d|invano|inutilmente
+d|semmai|casomai
+d|gentilmente|cortesemente
+`;
 
   // A word counts once, however many sections teach it, as soon as it's known (knowState, the rule every map
   // uses) in any direction — "understood" — or English → Italian — "can say". Verbs count once (their forms are
