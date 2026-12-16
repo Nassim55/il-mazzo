@@ -112,10 +112,11 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
      'the card\'s back: the Italian large in its head, the English in the corner');
   ok(cardEl.querySelector('.fb-head > .passive-dots-row > #passive-prev + #passive-dots') && cardEl.querySelector('.fb-head > .passive-play') && cardEl.querySelector('#passive-loop .passive-loop-lbl').dataset.gloss === 'ripetizioni',
      '⏮ and ⏭ either side of the dots, play on the rule, the loop in the corner');
-  ok(cardEl.querySelector('.fb-lines .feedback-note') && cardEl.querySelector('.fb-lines .fb-lbl').textContent === 'nota' && cardEl.querySelector('.feedback-note').innerHTML === pc.note
+  const noteOnly = el => { const c = el.cloneNode(true); c.querySelector('.feedback-example')?.remove(); return c.innerHTML.replace(/ $/, ''); };   // the example runs on at its end
+  ok(cardEl.querySelector('.fb-lines .feedback-note') && cardEl.querySelector('.fb-lines .fb-lbl').textContent === 'nota' && noteOnly(cardEl.querySelector('.feedback-note')) === pc.note
      && !!cardEl.querySelector('.origin') === !!B.ev('originHTML(passive.cards[passive.index])'), 'its journey and note, as after a typed answer');
   B.d.getElementById('passive-next').click(); await wait(B, 120);
-  ok(cardEl.querySelector('.feedback-note').innerHTML === B.ev('passive.cards[passive.index].note') && B.d.querySelectorAll('#passive-body > .fb-head').length === 1 && B.d.querySelectorAll('#passive-body .fb-lines').length === 1,
+  ok(noteOnly(cardEl.querySelector('.feedback-note')) === B.ev('passive.cards[passive.index].note') && B.d.querySelectorAll('#passive-body > .fb-head').length === 1 && B.d.querySelectorAll('#passive-body .fb-lines').length === 1,
      '…changing with the card');
   ok(!B.d.getElementById('passive-lock') && !B.d.getElementById('passive-cover') && !B.d.getElementById('passive-note') && !B.d.querySelector('.passive-controls, .passive-settings'),
      'no pocket lock, no note, no controls under the card');

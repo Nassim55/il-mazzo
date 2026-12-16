@@ -44,7 +44,11 @@ ok(q('.fb-wrote.vh') && /you wrote fuora/.test(q('.fb-wrote').textContent), '“
 ok(q('.fb-verdict').textContent === '✗ Not quite' && q('.fb-rest.vh') && /Not quite — the phrase is fuori/.test(fbText()), 'the verdict alone over the answer; “the phrase is” only read out');
 const exLine = q('.feedback-example')?.closest('.fb-line');
 ok(exLine && exLine.querySelector('.fb-lbl').textContent === 'nota' && exLine.classList.contains('fold'), 'the example sits in the nota line');
-ok([...exLine.children].map(c => c.className.split(' ')[0]).join() === 'fb-lbl,feedback-note,feedback-example', 'under the note');
+ok([...exLine.children].map(c => c.className.split(' ')[0]).join() === 'fb-lbl,feedback-note' && exLine.querySelector('.feedback-note').lastElementChild === q('.feedback-example'),
+   'run on at the end of the note (Nassim: no gap under it)');
+const runOn = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).find(r => r.selectorText && r.selectorText.split(',').map(x => x.trim()).includes('.card .feedback .fb-line .feedback-note > .feedback-example .ex-en'));
+ok(runOn && runOn.style.getPropertyValue('display') === 'inline' && runOn.selectorText.split(',').length === 3,
+   `inline, the example and its two parts: one paragraph, the note then the example (${runOn && runOn.selectorText})`);
 ok(![...d.querySelectorAll('.card .fb-lbl')].some(l => l.textContent === 'esempio'), 'and there is no esempio line');
 exLine.click();
 ok(exLine.classList.contains('open'), 'a tap opens a folded line');
@@ -113,6 +117,22 @@ ok(parseFloat(prop('.card .feedback .fb-lbl', 'font-size')) > parseFloat(prop('.
 ok(!rules.some(r => /\.fb-line-assoc/.test(r.selectorText) && (r.style.getPropertyValue('background') || r.style.getPropertyValue('background-color')))
    && prop('.card .feedback .assoc-text', 'font-size') === prop('.card .feedback .fb-line .feedback-note', 'font-size'),
    'associazione like the rest: no gold band, its words the size of the note');
+
+// ---- the foot fades while there's more below, and only then (Dec 16 2026, Nassim) ----
+{
+  const fb = d.getElementById('feedback');
+  const geo = (h, c, top) => { for (const [k, v] of [['scrollHeight', h], ['clientHeight', c], ['scrollTop', top]]) Object.defineProperty(fb, k, { value: v, configurable: true }); };
+  const scrolled = () => fb.dispatchEvent(new B.w.Event('scroll'));
+  geo(600, 300, 0); scrolled();
+  ok(!fb.classList.contains('hidden') && fb.classList.contains('scrolls'), 'more below: the foot fades');
+  geo(600, 300, 120); scrolled();
+  ok(fb.classList.contains('scrolls'), 'part way down: still');
+  geo(600, 300, 300); scrolled();
+  ok(!fb.classList.contains('scrolls'), 'at the end: no fade on the last lines');
+  geo(300, 300, 0); B.w.dispatchEvent(new B.w.Event('resize'));
+  ok(!fb.classList.contains('scrolls'), 'all of it in sight: no fade');
+  ok(/48px/.test(prop('.card .feedback.scrolls', 'mask-image')), 'a 48px fade');
+}
 
 ok(errors.length === 0, 'no runtime errors');
 done();

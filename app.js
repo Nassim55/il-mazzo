@@ -4108,20 +4108,45 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return m;
   })();
-  function synonymsOf(card) {   // the words, as the chips name them
+  // Each chip carries its English (Dec 2026, Nassim: hover a synonym for the translation the app already uses), shown
+  // by the gloss slip (data-gloss="own"): a deck card's word, its card's English; a word outside the deck means
+  // what this card means, so this card's English.
+  function synonymsOf(card) {   // [{ word, en }]: the words as the chips name them, and their English
     const kind = card && ORIGIN_KIND[card.subject || subject];
     if (!kind || card.noun == null) return [];
-    return (SYNONYM_OF[kind].get(String(card.noun)) || []).map(x => typeof x === 'string' ? x : synonymWord(kind, x.deck));
+    const here = synonymEnglish(kind, String(card.noun));
+    return (SYNONYM_OF[kind].get(String(card.noun)) || []).map(x => {
+      if (typeof x !== 'string') return { word: synonymWord(kind, x.deck), en: synonymEnglish(kind, x.deck) };
+      const key = synonymKeyOf(kind, x);
+      return { word: x, en: key != null ? synonymEnglish(kind, key) : here };
+    });
   }
   function synonymWord(kind, key) {
     if (kind === 'n') { const n = NOUN_ITEMS.find(x => x.noun === key); return n ? n.it : key; }
     if (kind === 'd') { const p = AVV_BY_KEY.get(key); return p ? p.it : key; }
     return key;
   }
+  function synonymEnglish(kind, key) {   // the deck's English for a card
+    const x = kind === 'n' ? NOUN_ITEMS.find(n => n.noun === key) : kind === 'v' ? verbData.find(v => v.it === key) || irregularVerbData.find(v => v.it === key)
+      : kind === 'a' ? adjData.find(a => a.it === key) : AVV_BY_KEY.get(key);
+    return x ? x.en : '';
+  }
+  let synonymKeys = null;   // kind|word as a chip shows it → the deck card's key
+  function synonymKeyOf(kind, word) {
+    if (!synonymKeys) {
+      synonymKeys = new Map();
+      const put = (k, w, key) => { if (!synonymKeys.has(`${k}|${w}`)) synonymKeys.set(`${k}|${w}`, key); };
+      for (const n of NOUN_ITEMS) put('n', n.it, n.noun);
+      for (const v of verbData.concat(irregularVerbData)) put('v', v.it, v.it);
+      for (const a of adjData) put('a', a.it, a.it);
+      for (const p of AVV_DATA) put('d', p.it, p.key);
+    }
+    return synonymKeys.get(`${kind}|${word}`);
+  }
   function synonymsHTML(card) {
     const words = synonymsOf(card);
     if (!words.length) return '';
-    const chips = words.map(w => `<span class="origin-chip origin-same-chip" lang="it"><em>${escapeHTML(w)}</em></span>`).join('');
+    const chips = words.map(w => `<span class="origin-chip origin-same-chip" lang="it" data-gloss="own" data-gloss-en="${escapeHTML(w.en)}"><em>${escapeHTML(w.word)}</em></span>`).join('');
     return `<div class="origin-same"><span class="origin-same-lbl">Same as</span><span class="origin-chips">${chips}</span></div>`;
   }
   // The note with its origin above it: used by every reveal (typed, I was right)
@@ -4540,7 +4565,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // them after a click, and the slip came up. Keys are the label's own words as glossKey() reads them (lower case, no
   // symbols, up to a ' · ' or ' — '): glossAttr(text) writes the attribute into a template only when there's an entry,
   // glossMark(el) does the same for an element whose words were just set, and data-gloss="auto" (buttons whose words
-  // change: Racconti's Leggi / Continua / Rileggi) looks its words up when asked. An entry is [English, what it does,
+  // change: Racconti's Leggi / Continua / Rileggi) looks its words up when asked; data-gloss="own" (a synonym's chip)
+  // carries its English itself, in data-gloss-en, and the slip shows its words and that. An entry is [English, what it does,
   // the word shown]; with no `does` the slip reads the element's title, if it has one. While the slip is up, the title
   // is set aside (data-gloss-title) so the browser's own tooltip doesn't show as well.
   const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
@@ -4621,6 +4647,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const glossTitled = el => [el, el.closest('button')].filter((x, i, a) => x && a.indexOf(x) === i);
   function glossEntry(el) {
+    if (el.dataset.gloss === 'own') return el.dataset.glossEn ? { it: el.textContent.trim().replace(/'/g, '’'), en: el.dataset.glossEn, does: '' } : null;
     const k = el.dataset.gloss === 'auto' ? glossKey(el.textContent) : el.dataset.gloss, g = GLOSS[k];
     if (!g) return null;
     const titled = glossTitled(el).find(x => x.hasAttribute('title') || x.dataset.glossTitle);
@@ -9518,7 +9545,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!card.example) return '';
     const [it, en] = card.example, word = String(card.exampleWord || card.italian).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const marked = escapeHTML(it).replace(new RegExp(`(^|[^\\p{L}])(${word})(?![\\p{L}])`, 'giu'), '$1<strong>$2</strong>');
-    return `<div class="feedback-example"><span class="ex-it" lang="it">${marked}</span>${en ? `<span class="ex-en">${escapeHTML(en)}</span>` : ''}</div>`;
+    return `<div class="feedback-example"><span class="ex-it" lang="it">${marked}</span>${en ? ` <span class="ex-en">${escapeHTML(en)}</span>` : ''}</div>`;
   }
   // What a card says aloud: the Italian answer, with the pronoun for a conjugation
   function sayText(card) {
@@ -10103,10 +10130,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     } else if (p.rep >= passivePrefs.reps) p.rep = passivePrefs.reps - 1;
     passiveShow();
   }
-  // Under the head: the word's journey, then its note with the example under it, as on a typed card's back (not folded: nothing to type)
+  // Under the head: the word's journey, then its note with the example run on, as on a typed card's back (not folded: nothing to type)
   function passiveNotesHTML(card) {
     const line = (label, html) => html ? `<div class="fb-line ruled"><span class="fb-lbl" data-gloss="${label}">${label}</span>${html}</div>` : '';
-    const lines = line('nota', (card.note ? `<div class="feedback-note">${card.note}</div>` : '') + exampleHTML(card));
+    const lines = line('nota', card.note ? `<div class="feedback-note">${card.note} ${exampleHTML(card)}</div>` : exampleHTML(card));   // the example runs on (exampleRunOn)
     return originHTML(card) + (lines ? `<div class="fb-lines">${lines}</div>` : '');
   }
   // What's playing: the card, the repeat, where in the deck, and the play button
@@ -10897,13 +10924,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ans.setAttribute('aria-readonly', on ? 'true' : 'false');
     if (on) ans.dataset.locked = '1'; else delete ans.dataset.locked;
   }
-  // A long note scrolls inside the card: its last lines fade (.scrolls). The card had a footer line repeating the retype
-  // hint until Dec 2026 (Nassim: unnecessary — after a miss the box turns terracotta and the button says Riscrivi); the
-  // hint stays, visually hidden, for screen readers
+  // A long back scrolls inside the card: its foot fades (.scrolls) while there's more below — none when it all fits, none
+  // once you've scrolled to the end (Dec 16 2026, Nassim: the fade says it scrolls). Checked as the card changes, as it
+  // scrolls, as the window resizes and once the fonts are in. The card had a footer line repeating the retype hint until
+  // Dec 2026 (Nassim: unnecessary — after a miss the box turns terracotta and the button says Riscrivi); the hint stays,
+  // visually hidden, for screen readers
   const syncCardScroll = () => {
     const fb = document.getElementById('feedback');
-    if (fb) { const more = !fb.classList.contains('hidden') && fb.scrollHeight > fb.clientHeight + 1; if (fb.classList.contains('scrolls') !== more) fb.classList.toggle('scrolls', more); }
+    if (fb) { const more = !fb.classList.contains('hidden') && fb.scrollHeight - fb.scrollTop - fb.clientHeight > 2; if (fb.classList.contains('scrolls') !== more) fb.classList.toggle('scrolls', more); }
   };
+  document.addEventListener('scroll', e => { if (e.target && e.target.id === 'feedback') syncCardScroll(); }, { capture: true, passive: true });
+  window.addEventListener('resize', syncCardScroll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncCardScroll, () => {});
   // Watching the whole game area also caught every redraw of the setup page, holding each old page until
   // the records were delivered — so it watches the round's card alone, and nothing on the setup page
   const scrollObserver = typeof MutationObserver === 'function' ? new MutationObserver(syncCardScroll) : null;
@@ -10983,7 +11015,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-16T16:25Z';
+  const BUILD = '2026-12-16T16:56Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12693,6 +12725,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ['.feedback-note:not(.pp-why) | .feedback-example', 'nota', 'ruled fold'], ['#assoc-foot', 'associazione', 'fb-line-add']];
   const FB_SUB = '.fb-meaning, .fb-wrote, .override-btn, .gate-note, .sent-diff';
   const PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>';
+  // The example runs on in the note's paragraph (Dec 16 2026, Nassim: the gap under the note wasted precious height):
+  // moved to the note's end, it reads as one more sentence — its Italian as the note's Italian is, the word bold.
+  function exampleRunOn(line) {
+    const note = line.querySelector(':scope > .feedback-note:not(.pp-why)'), ex = line.querySelector(':scope > .feedback-example');
+    if (note && ex) note.append(' ', ex);
+  }
   function shapeBack(fb) {
     const body = fb && fb.querySelector('.feedback-body');
     if (!body || body.querySelector(':scope > .fb-head')) return;
@@ -12740,6 +12778,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       lbl.textContent = label;
       lbl.dataset.gloss = label;
       line.append(lbl, ...items);
+      exampleRunOn(line);
       lines.append(line);
     }
     const origin = body.querySelector(':scope > .origin');

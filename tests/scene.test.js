@@ -58,7 +58,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(d.querySelector('.pill-name').textContent === 'Le scene' && d.getElementById('bell') && d.getElementById('italiano-strip'), 'the pill says Le scene; the bell and Il mio italiano stay');
   const pick = d.querySelector('[data-scene-open="cucina"]');
   ok(pick && /La cucina/.test(pick.textContent) && /0\s*\/ 133/.test(pick.querySelector('.sc-pick-count').textContent), 'a card for La cucina: 0 / 133');
-  const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss).filter(k => k !== 'auto' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));
+  const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss).filter(k => k !== 'auto' && k !== 'own' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));
   ok(marks().length === 0, `every Italian label on the page has its gloss${marks().length ? ` — not: ${marks().join(', ')}` : ''}`);
 
   // ---- Playing La cucina ----

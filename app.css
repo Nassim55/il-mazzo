@@ -2264,6 +2264,12 @@
      Italian a touch larger so it reads beside the text, its English words (the relatives, look-alikes) in bold */
   .card .feedback .fb-line .feedback-note + .feedback-example { margin-top: 10px; }
   .card .feedback .fb-line .feedback-note em { font-size: 1.2em; line-height: 1; }
+  /* Dec 16 2026 (Nassim): the example runs on at the end of the note's paragraph (exampleRunOn), no block or gap of its
+     own: its Italian as large as the note's Italian, the word bold, its English as the note's text, a shade lighter */
+  .card .feedback .fb-line .feedback-note > .feedback-example, .card .feedback .fb-line .feedback-note > .feedback-example .ex-it,
+  .card .feedback .fb-line .feedback-note > .feedback-example .ex-en { display: inline; margin: 0; max-width: none; }
+  .card .feedback .fb-line .feedback-note > .feedback-example .ex-it { font-size: 1.2em; line-height: 1; }
+  .card .feedback .fb-line .feedback-note > .feedback-example .ex-en { font-size: inherit; }
   .card .feedback .fb-line .fb-parts { margin: 0; justify-content: center; }
   .card .feedback .assoc { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; margin: 0; padding: 0; border: 0; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 13px; }
   .card .feedback .assoc:empty { display: none; }
@@ -2349,14 +2355,16 @@
   .card:has(> .feedback.correct:not(.hidden)) > .card-stamp::after { content: '✓'; }
   .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp { color: var(--terracotta); }
   .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp::after { content: '✗'; }
-  .card .feedback.scrolls { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }
+  /* the back fades at its foot while there's more below to scroll to (Dec 16 2026, Nassim: a cue it scrolls; none when it
+     all fits, none once you reach the end): 48px, so the fade lands on words rather than on the gap between two lines */
+  .card .feedback.scrolls { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); }
   /* constant-size cards (Nov 2026): the round's card keeps one height from front to back, so the answer box below never moves;
      a long note scrolls inside the card. The height changes only with the screen — or with the keyboard (--vv-h, the height still visible) */
-  .container[data-view="game"] #game-area > .card { height: clamp(370px, calc(100dvh - 330px), 560px); min-height: 0; }   /* taller for the back's index card (Dec 2026), as the window allows */
+  .container[data-view="game"] #game-area > .card { height: clamp(428px, calc(100dvh - 290px), 618px); min-height: 0; }   /* taller for the back's index card (Dec 2026), as the window allows; 58px taller again for the synonyms' row (Dec 16 2026, Nassim: every card, synonyms or not), 40 of them where the window sets the height (the answer box stays clear of its foot) */
   .container[data-view="game"] #game-area > .card > .feedback:not(.hidden) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .card:has(> .feedback:not(.hidden)) .streak-flag { top: auto; bottom: 18px; }   /* the question has the top corner on the back; the streak moves to the foot */
   @media (max-width: 600px) {
-    .container[data-view="game"] #game-area > .card { height: 330px; }
+    .container[data-view="game"] #game-area > .card { height: 388px; }   /* 330px, and the synonyms' row (Dec 16 2026); a phone with its own keyboard fills what's left instead (own-kb) */
     .container.kb-open[data-view="game"] #game-area > .card { height: clamp(140px, calc(var(--vv-h, 510px) - 270px), 260px); }
   }
   @media (orientation: landscape) and (max-height: 500px) {

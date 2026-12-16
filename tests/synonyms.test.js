@@ -100,5 +100,33 @@ ok(same().join() === 'il farmaco,il medicinale', `the deck's own first, then the
 play('nouns', 'finestra', 'la finestra');
 ok(q('#feedback .origin.journey') && !q('#feedback .origin-same'), 'a word with no synonym has no row');
 
-ok(errors.length === 0, `no errors${errors.length ? `: ${errors[0]}` : ''}`);
-done();
+// ---- each chip's English, in the gloss slip (Nassim: hover a synonym for its translation) ----
+const en = () => [...d.querySelectorAll('#feedback .origin-same-chip')].map(c => c.dataset.gloss === 'own' ? c.dataset.glossEn : '?');
+play('presente', 'sembrare', null);
+ok(en().join() === ev("synonymEnglish('v', 'parere')") && en()[0], `a deck card's word: its card's English (parere: ${en()})`);
+play('nouns', 'medico', null);
+ok(en().join() === ev("synonymEnglish('n', 'dottore')"), `one way, still its own card's English (il dottore: ${en()})`);
+play('nouns', 'futuro', null);
+ok(en().join() === 'the future', `a word outside the deck means what this card means (l'avvenire: ${en()})`);
+const bare = ev(`[...Object.entries(SYNONYM_OF)].flatMap(([kind, m]) => [...m.keys()].flatMap(key => synonymsOf({ subject: { n: 'nouns', v: 'presente', a: 'adjectives', d: 'avverbi' }[kind], noun: key })
+  .filter(x => !x.en).map(x => kind + '|' + key + '|' + x.word)))`);
+ok(bare.length === 0, `every chip has its English${bare.length ? ` — not: ${bare.join(', ')}` : ''}`);
+const pointer = (el, type) => {   // jsdom has no PointerEvent: a plain event with its fields
+  const e = new B.w.Event(type, { bubbles: true, cancelable: true });
+  for (const [k, v] of Object.entries({ pointerType: 'mouse', pointerId: 1, clientX: 10, clientY: 10, relatedTarget: null })) Object.defineProperty(e, k, { value: v });
+  el.dispatchEvent(e);
+};
+(async () => {
+  await new Promise(r => setTimeout(r, 150));   // the plays above leave their route changes to settle
+  play('nouns', 'futuro', null);
+  const chip = q('#feedback .origin-same-chip');
+  pointer(chip, 'pointerover');
+  for (let i = 0; i < 60 && !(q('#gloss-slip') && !q('#gloss-slip').hidden); i++) await new Promise(r => setTimeout(r, 25));
+  const slip = q('#gloss-slip');
+  ok(slip && !slip.hidden && slip.querySelector('.gloss-it').textContent === 'l’avvenire' && slip.querySelector('.gloss-en').textContent === 'the future' && !slip.querySelector('.gloss-does'),
+     `hovered: a slip with the word and its English (${slip && slip.textContent})`);
+  pointer(q('#feedback'), 'pointerover');
+  ok(slip.hidden, 'moving off: it goes');
+  ok(errors.length === 0, `no errors${errors.length ? `: ${errors[0]}` : ''}`);
+  done();
+})();
