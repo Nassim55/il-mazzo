@@ -6335,7 +6335,7 @@
       note: "<em>Pariculus</em> meant a little equal, from <em>par</em>.<br>Before a noun it agrees, as in <em>parecchie volte</em>, quite a few times." },
     { key: "piuttosto", it: "piuttosto", en: "rather / quite", enAlts: ["instead"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "<em>Più</em> + <em>tosto</em>, sooner, and sooner became rather.<br><em>Piuttosto che</em> means rather than." },
-    { key: "affatto", it: "affatto", en: "at all (with non)", enAlts: ["completely"], itAlts: [], reg: 'neutral', themes: ["quantita"],
+    { key: "affatto", it: "affatto", en: "at all", enAlts: ["completely"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "<em>A</em> + <em>fatto</em>, completely, in fact. With <em>non</em> it means not at all.<br>Without <em>non</em> it can still mean completely, a classic trap." },
     { key: "bene", it: "bene", en: "well", enAlts: ["fine", "good"], itAlts: [], reg: 'neutral', themes: ["modo"],
       note: "<em>Sto bene</em> means I'm well and <em>va bene</em> means OK.<br>The adjective, good, is <em>buono</em>." },
