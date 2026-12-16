@@ -32,6 +32,13 @@ ok(B.ev('subject') === 'nouns' && B.d.querySelector('.container').dataset.view =
    && B.ev('index') === 2 && B.ev('score') === 1 && B.ev('roundMissed.size') === 1 && B.d.getElementById('prompt').textContent.trim() === B.ev('deck[2].english'),
    'Riprendi: back in Sostantivi, the same deck in the same order, at card 3, score 1, the miss remembered');
 ok(/day's travel/.test(B.ev("deck.find(c => c.noun === 'giorno').note")), 'the notes are back on the cards');
+const stale = JSON.parse(store[KEY]);
+stale.deck.cards.forEach(c => { if (c.noun === 'giorno') c.english = 'day (old wording)'; });
+B = boot({ ...store, [KEY]: JSON.stringify(stale) });
+B.d.getElementById('saved-resume').click();
+ok(B.ev("deck.find(c => c.noun === 'giorno').english") === B.ev("SUBJECTS.nouns.items.find(n => n.noun === 'giorno').en")
+   && JSON.stringify(B.ev('deck.map(c => c.key)')) === JSON.stringify(order) && B.ev('index') === 2,
+   'a word reworded since it was saved comes back with its words as they are now, the deck and place unchanged');
 
 // ---- The saved round keeps its place; finishing; again ----
 play();

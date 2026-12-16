@@ -10977,7 +10977,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-16T11:50Z';
+  const BUILD = '2026-12-16T12:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11898,7 +11898,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // ===== Il mazzo salvato (Nov 2026): save the deck you're playing, pick it up next visit =====
   // A snapshot of the round as it stands: its cards — each stored once, the after-answer
-  // notes left out and re-attached on the way back in, so they're current — the pool and
+  // notes left out and every card rebuilt from today's data on the way back in — the pool and
   // focus behind the deck (so Deck size and Focus still work), where you were, the score,
   // the missed cards, the section, direction and modes. Once saved, the round keeps its
   // snapshot up to date as you play, so Riprendi picks up where you stopped. One saved
@@ -11950,8 +11950,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     savedLive = false;
     try { localStorage.removeItem(SAVED_DECK_KEY); syncTouched(); } catch (e) { /* ignore */ }
   }
-  // A card's note, as the game has it now (the snapshot leaves notes out)
-  function savedWithNote(c, s) {
+  // A card as the game has it now: its words and note from today's data, so a word reworded since the deck was
+  // saved comes back reworded (Dec 2026: più kept its old prompt); the snapshot's key and section stay
+  function savedCurrent(c, s) {
     const subj = c.subject || s.subject, cfg = SUBJECTS[subj];
     if (!cfg) return c;
     try {
@@ -11959,7 +11960,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (!n) return c;
       if (c.subject) setCardContext(c.subject);
       const fresh = cardsForItem(n).find(x => (c.subject ? `${subj}:${x.key}` : x.key) === c.key);
-      return fresh && fresh.note ? { ...c, note: fresh.note } : c;
+      return fresh ? { ...c, ...fresh, key: c.key } : c;
     } catch (e) { return c; }
   }
   function resumeSavedDeck(fromStart) { resumeDeck(savedDeck(), fromStart, true); }
@@ -11980,7 +11981,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     adjMode = s.adjMode || adjMode;
     ppMode = s.ppMode || ppMode;
     if (!s.review) stats = loadStats();
-    const byKey = new Map(s.cards.filter(c => !c.subject || SUBJECTS[c.subject]).map(c => [c.key, savedWithNote(c, s)]));   // a section since deleted: its cards left out
+    const byKey = new Map(s.cards.filter(c => !c.subject || SUBJECTS[c.subject]).map(c => [c.key, savedCurrent(c, s)]));   // a section since deleted: its cards left out
     const pick = keys => (keys || []).map(k => byKey.get(k)).filter(Boolean);
     sessionPool = pick(s.pool);
     sessionMaxDeck = pick(s.max);
