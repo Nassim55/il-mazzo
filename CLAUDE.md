@@ -95,7 +95,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 
 ## Tests and CI
 
-- `tests/run-all.js` runs the suites in parallel (one per core; `TEST_JOBS=n`), slowest first. Every suite calls `done()` last; nothing after it runs.
+- `tests/run-all.js` runs the suites in parallel (one per core; `TEST_JOBS=n`), slowest first, each job a worker (`tests/worker.js`) running suite after suite in one process: it closes a suite's windows, clears its Node timers and puts back what it changed on the global object. A suite that loads an ES module (`import(`) or doesn't end with `done()` gets a process of its own; `TEST_SHARE=0` gives every suite one (to rule the sharing out). Every suite calls `done()` last; nothing after it runs, and it leaves nothing running.
 - The harness reads `index.html`, writes `app.css` into it and runs `data.js` and `app.js` (compiled once per process) where their tags are; `pageInline()` gives the whole page as one document. It sets `MAZZO_INFINITIVE_FIRST = false`, `MAZZO_VERB_MODE = 'conjugations'`, `MAZZO_NEW_WORDS = false` and `MAZZO_IT_EN_OPEN = true`; a suite that tests the real default deletes its flag in setup. It leans on jsdom 24.1.3's internals: check them when upgrading jsdom.
 - Timing in suites: wait for a state, not a fixed few ms (suites run in parallel).
 - A test that hops between sections empties the hand (`clearHand()`); a test that reads a map section's grid tiles calls `fillGrid()` first.

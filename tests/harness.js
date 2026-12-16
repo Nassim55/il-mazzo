@@ -101,6 +101,7 @@ function boot(storage = {}, setup = null) {
                      w.MAZZO_IT_EN_OPEN = true;   // Italian → English plays only topics 80% known English → Italian; the suites that drill it find every topic open (a setup can delete this)
                      w.console.warn = (...a) => warns.push(a.join(' ')); w.addEventListener('error', e => errors.push(e.message)); if (setup) setup(w); } });
   const w = dom.window, d = w.document;
+  if (windows) windows.push(new WeakRef(w));   // in a worker: closed when the suite ends
   if (!dataFindings && Array.isArray(w.MAZZO_DATA_FINDINGS)) dataFindings = w.MAZZO_DATA_FINDINGS;
   return { w, d, warns, errors, ev: s => w.eval(s),
     key: (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })),
@@ -111,10 +112,20 @@ let pass = 0, fail = 0;
 const ok = (c, m) => { c ? pass++ : fail++; console.log(`${c ? '✓' : '✗ FAIL'}  ${m}`); };
 // done(): print the summary, then end the process once its output is written. A simulated page can
 // leave timers pending (a watchdog set far off, a check every few minutes), and Node would otherwise
-// wait for each one to fire: the passive suite sat idle for 96 s after its last check.
+// wait for each one to fire: the passive suite sat idle for 96 s after its last check. In a worker
+// (tests/worker.js) the worker takes that process.exit as the suite's end and goes on to the next.
 const done = () => {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;
   process.stdout.write('', () => process.exit(process.exitCode));
 };
-module.exports = { boot, ok, done, quietConsole, FILE, pageInline };
+// For tests/worker.js, which runs suites one after another in one process: a fresh count for each, and
+// each one's windows closed when it ends (their timers stopped). Held weakly: a window a suite has
+// dropped can still be collected while the suite runs.
+let windows = null;
+function startSuite() { pass = 0; fail = 0; windows = []; }
+function endSuite() {
+  for (const ref of windows || []) { const w = ref.deref(); if (w) try { w.close(); } catch (e) { /* closed already */ } }
+  windows = [];
+}
+module.exports = { boot, ok, done, quietConsole, FILE, pageInline, startSuite, endSuite };

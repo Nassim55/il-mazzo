@@ -176,8 +176,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(JSON.parse(R.w.localStorage.getItem('sostantivi-stats-v1')).radio.seen === 1, 'and the cards keep their reviews');
 
   // ---- Leaving: the menu's sections and the Back button ----
+  const leaving = w.location.hash;
   ev('sceneExit()');
-  await wait(30);   // Esci steps back in the history: the step arrives a moment later
+  for (const t0 = Date.now(); w.location.hash === leaving && Date.now() - t0 < 3000;) await wait(10);   // Esci steps back in the history (to #/scene): wait for the step (a fixed 30 ms was too short on a busy machine)
   d.getElementById('section-pill').click();
   d.querySelector('#family-list-parole [data-subject="adjectives"]').click();
   ok(!ev('sceneOn') && !C.dataset.page && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi', 'a section from the menu leaves Le scene');

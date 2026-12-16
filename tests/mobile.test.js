@@ -184,6 +184,7 @@ B9.d.getElementById('start-btn').click();
 B9.ev('setOwnKeyboard(true)');
 const keyE = B9.d.querySelector('#mz-kb [data-k="e"]'), sw = B9.d.querySelector('.haptic-switch input[switch]');
 const flipped0 = sw && sw.checked;
+const touchAt = Date.now();
 keyE.dispatchEvent(new B9.w.Event('pointerdown', { bubbles: true, cancelable: true }));
 ok(keyE.classList.contains('down') && sw && sw.checked !== flipped0, 'a key touched: it sinks (and pops its letter up), and the hidden switch flips — an iPhone ticks');
 keyE.dispatchEvent(new B9.w.Event('pointerup', { bubbles: true }));
@@ -192,8 +193,8 @@ ok(B9.d.getElementById('answer').value === 'e', 'and the letter types on the lif
 keyE.click();
 ok(B9.d.getElementById('answer').value === 'e', "the click that follows the lift types nothing more (kb-touch has the rest)");
 const upAt = Date.now();
-(function up() {   // held at least 120 ms after the touch, then up (waits for the state: suites run in parallel)
-  if (keyE.classList.contains('down') && Date.now() - upAt < 2000) { setTimeout(up, 20); return; }
-  ok(!keyE.classList.contains('down') && Date.now() - upAt >= 100 && B9.errors.length === 0, '…then comes back up');
+(function up() {   // held at least 120 ms after the touch (timed from the touch, as the app times it: Dec 2026, from the lift it failed whenever the lift came late), then up — waits for the state, 5 s at most
+  if (keyE.classList.contains('down') && Date.now() - upAt < 5000) { setTimeout(up, 20); return; }
+  ok(!keyE.classList.contains('down') && Date.now() - touchAt >= 100 && B9.errors.length === 0, '…then comes back up');
   done();
 })();
