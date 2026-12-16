@@ -6317,7 +6317,7 @@
       note: "It comes from a word for a heap or crowd, a cousin of English <b>troop</b>.<br>Before a noun it agrees, as in <em>troppi soldi</em>." },
     { key: "abbastanza", it: "abbastanza", en: "quite / fairly / enough", enAlts: ["pretty"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "<em>A</em> + <em>bastanza</em>, from <em>bastare</em>, to be enough, as in <em>basta!</em><br><em>Non dormo abbastanza</em> means I don't sleep enough." },
-    { key: "più", it: "più", en: "more / no longer", enAlts: ["plus", "any more", "anymore", "most"], itAlts: [], reg: 'neutral', themes: ["quantita"],
+    { key: "più", it: "più", en: "more", enAlts: ["no longer", "plus", "any more", "anymore", "most"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "It means more, as in <em>più forte</em>.<br>With <em>non</em> it means no longer, as in <em>non fumo più</em>, I don't smoke any more." },
     { key: "meno", it: "meno", en: "less / minus", enAlts: ["fewer"], itAlts: [], reg: 'neutral', themes: ["quantita"],
       note: "<em>Le otto meno dieci</em> is ten to eight.<br><em>Meno male!</em> means thank goodness!" },
