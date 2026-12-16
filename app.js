@@ -741,7 +741,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // counted). Records from before that are estimated: the Ripasso box (up one a day with a right answer,
   // back to 1 after a mistake), less one if the word was ever missed — at least 3 if known by the old rule.
   const KNOW_WINDOW = 10, KNOW_LOG = 20, KNOW_MIN_RIGHT = 5, KNOW_AT = 0.8, KNOW_BACK = 3, KNOW_MAX_WRONG = 0.25, KNOW_DAYS = 3;
+  const NEVER_TRIED = Object.freeze({ n: 0, right: 0, pct: 0, blocked: false, often: false, days: 0, known: false, why: '' });
   function knowState(r, s) {
+    if (!r && !(s && s.seen > 0)) return { ...NEVER_TRIED };   // never answered: what the rest works out to, without the work (most of the deck, most of the time)
     const full = String((r && r.h) || '').slice(-KNOW_LOG), log = full.slice(-KNOW_WINDOW);
     const seen = s && s.seen > 0 ? s.seen : 0, wrong = seen ? Math.min(s.wrong || 0, seen) : 0;
     const olderN = Math.max(0, seen - log.length), olderWrong = Math.max(0, Math.min(olderN, wrong - (log.split('0').length - 1)));
@@ -4156,6 +4158,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   (function validateSubjects() {
+    // Its findings are kept on the window (MAZZO_DATA_FINDINGS, each console.warn's arguments). The tests boot the app
+    // hundreds of times with the same data, so their harness hands each later window the first one's findings to
+    // report again instead of checking afresh (Dec 2026: 4% of all test time); a real page always checks
+    const given = window.MAZZO_DATA_FINDINGS;
+    if (Array.isArray(given)) { for (const a of given) window.console.warn(...a); return; }
+    const findings = window.MAZZO_DATA_FINDINGS = [];
+    const console = { warn: (...a) => { findings.push(a); window.console.warn(...a); } };   // every finding below, kept as it's said
     function check(name, items, themes, order) {
       const keys = new Set(items.map(n => n.noun));
       const themed = new Set();
@@ -10942,6 +10951,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   let scrollWatched = null;
   function watchCardScroll() {
     if (!scrollObserver) return;
+    // What's still waiting from the last card, dealt with now, as the observer would have (Dec 2026): a page that never
+    // pauses between cards (the tests: 300 answers in one go) piled up thousands of records, each holding an old card
+    if (scrollObserver.takeRecords().length) syncCardScroll();
     const card = container.dataset.view === 'game' ? gameArea.querySelector('.card:not(.card-ghost)') : null;
     if (card === scrollWatched) return;
     scrollObserver.disconnect();
@@ -11015,7 +11027,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-16T17:22Z';
+  const BUILD = '2026-12-16T18:05Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11488,8 +11500,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   function dealAway(cardEl, dir = -1) {
     if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof cardEl.animate !== 'function') return;   // no animations here: don't copy the card for nothing (Dec 2026: a tenth of a long round's tests)
     const ghost = cardEl.cloneNode(true);
-    if (typeof ghost.animate !== 'function') return;
     const from = dealFrom || 'translate(0px, 0px) rotate(0deg)';   // a swiped card goes on from where it was let go
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));

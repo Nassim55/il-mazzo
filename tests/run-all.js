@@ -14,11 +14,11 @@ const path = require('path');
 // The slowest first, so that none is left running on its own at the end (Dec 2026: two of the
 // slowest started last and the run waited a minute for them). A full run keeps each suite's time on
 // this machine (node_modules/.cache, not committed) to order the next run; a suite with no time yet
-// goes first. With none kept (a fresh checkout, CI), this list orders them: the slowest on 12
-// threads, Dec 2026 (topics 72 s, prepositions 60, sync-client 54…).
-const SLOW_FIRST = ['topics', 'prepositions', 'sync-client', 'table', 'racconti-write', 'last-deck', 'both-ways', 'mobile',
-  'progress', 'mipiace', 'parla', 'sync-merge', 'hand', 'hand-kept', 'ripasso-anywhere', 'noun-map', 'verb-order',
-  'regular-verbs-additions', 'retype', 'saved-deck', 'adjectives'];
+// goes first. With none kept (a fresh checkout, CI), this list orders them: the slowest on GitHub's runner, Dec 16 2026
+// (regular-verbs-next50 26 s, regular-verbs-additions 24, topics 23, prepositions 20…; the list before had neither verb suite).
+const SLOW_FIRST = ['regular-verbs-next50', 'regular-verbs-additions', 'topics', 'prepositions', 'mipiace', 'adjectives', 'sync-client',
+  'routing', 'gloss', 'verb-order', 'table', 'racconti-write', 'parla', 'noun-map', 'both-ways', 'verb-notes', 'mobile', 'hand',
+  'synonyms', 'verb-infinitive', 'percorso', 'retype', 'last-deck', 'origins', 'saved-deck'];
 const TIMES = path.join(__dirname, '..', 'node_modules', '.cache', 'il-mazzo-test-times.json');
 let lastTimes = null;
 try { lastTimes = JSON.parse(fs.readFileSync(TIMES, 'utf8')); } catch (e) { /* none yet */ }

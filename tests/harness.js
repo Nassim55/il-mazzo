@@ -1,11 +1,26 @@
 // Test harness: loads the app (index.html, with app.css, data.js and app.js) in jsdom and offers small helpers.
 // Run one suite with `node tests/<name>.test.js`, or all of them with `npm test`.
-const { JSDOM, VirtualConsole } = require('jsdom');
-const { implForWrapper } = require('jsdom/lib/jsdom/living/generated/utils');
-const { CSSStyleDeclaration } = require(require.resolve('cssstyle', { paths: [require.resolve('jsdom')] }));   // jsdom's own copy
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const CACHE = path.join(__dirname, '..', 'node_modules', '.cache');   // kept between runs on this machine, not committed
+// Node keeps what it compiles of jsdom and the modules it loads (a few hundred files) on disk, so each suite's process
+// doesn't compile them afresh: loading jsdom takes about 50 ms less (Dec 2026). Before jsdom is required.
+try { require('module').enableCompileCache?.(path.join(CACHE, 'node-compile-cache')); } catch (e) { /* an older Node: compiled as before */ }
+const { JSDOM, VirtualConsole } = require('jsdom');
+const { implForWrapper } = require('jsdom/lib/jsdom/living/generated/utils');
+const { CSSStyleDeclaration } = require(require.resolve('cssstyle', { paths: [require.resolve('jsdom')] }));   // jsdom's own copy
+const cssom = require(require.resolve('rrweb-cssom', { paths: [require.resolve('jsdom')] }));   // jsdom's CSS parser
+
+// jsdom parses the page's stylesheet (app.css, 300 KB) at every boot, about 4% of all test time (Dec 2026).
+// Nothing edits a parsed stylesheet (no insertRule, no rule's style written), so every window in this process
+// shares the one parse of a large sheet; each document still keeps its own list of sheets and its own style cache.
+const parseCss = cssom.parse, parsedCss = new Map();
+cssom.parse = text => {
+  if (text.length < 20000) return parseCss(text);
+  if (!parsedCss.has(text)) parsedCss.set(text, parseCss(text));
+  return parsedCss.get(text);
+};
 const FILE = process.env.FILE || path.join(__dirname, '..', 'index.html');
 const PAGE_URL = 'http://localhost/index.html';
 
@@ -71,10 +86,14 @@ function quietConsole() {
   vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) console.error(e.message); });
   return vc;
 }
+// The app's start-up data check (validateSubjects) gives the same findings at every boot of one process, the data
+// being the same: the first boot's are handed to the later ones (MAZZO_DATA_FINDINGS), which report them again
+let dataFindings = null;
 function boot(storage = {}, setup = null) {
   const warns = [], errors = [];
   const dom = new JSDOM(SPLIT ? SPLIT.html : PAGE, { runScripts: 'dangerously', url: PAGE_URL, pretendToBeVisual: true, virtualConsole: quietConsole(),
     beforeParse(w) { if (SPLIT) w.__harnessRunApp = () => { delete w.__harnessRunApp; const g = implForWrapper(w.document)._global; for (const s of SPLIT.scripts) s.runInContext(g, { displayErrors: false }); };
+                     if (dataFindings) w.MAZZO_DATA_FINDINGS = dataFindings;   // the data check's findings from this process's first boot: said again, not worked out again
                      for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
                      w.MAZZO_INFINITIVE_FIRST = false;   // conjugation rounds without the infinitive card, unless a test's setup turns it on
                      w.MAZZO_VERB_MODE = 'conjugations';   // Presente opens on Infinitives only; the suites that drill forms start on Conjugations (a setup can delete this)
@@ -82,6 +101,7 @@ function boot(storage = {}, setup = null) {
                      w.MAZZO_IT_EN_OPEN = true;   // Italian → English plays only topics 80% known English → Italian; the suites that drill it find every topic open (a setup can delete this)
                      w.console.warn = (...a) => warns.push(a.join(' ')); w.addEventListener('error', e => errors.push(e.message)); if (setup) setup(w); } });
   const w = dom.window, d = w.document;
+  if (!dataFindings && Array.isArray(w.MAZZO_DATA_FINDINGS)) dataFindings = w.MAZZO_DATA_FINDINGS;
   return { w, d, warns, errors, ev: s => w.eval(s),
     key: (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })),
     fire: (el, type) => el.dispatchEvent(new w.MouseEvent(type, { bubbles: true, cancelable: true, button: 0 })),
