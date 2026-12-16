@@ -55,12 +55,15 @@ const noRoad = [...chips.keys()].filter(c => { const [kind, k] = c.split('|'); r
 ok(noRoad.length === 0, `every card with synonyms has a journey for its row to sit under${noRoad.length ? ` — not: ${noRoad.join(', ')}` : ''}`);
 
 const pair = (kind, a, b) => names(kind, a, b);
+const lists = (kind, key, w) => (lines.find(l => l[0] === kind && l[1] === key) || []).slice(2).includes(w);   // a word outside the deck
 ok(pair('v', 'sembrare', 'parere') && pair('v', 'iniziare', 'cominciare') && pair('d', 'di-solito', 'solitamente') && pair('n', 'fornaio', 'panettiere')
    && pair('n', 'faccia', 'viso') && pair('a', 'veloce', 'rapido'),
    'the pairs are there: sembrare and parere, iniziare and cominciare, di solito and solitamente, il fornaio and il panettiere, la faccia and il viso, veloce and rapido');
-ok(!pair('v', 'restare', 'rimanere') && !pair('v', 'rimanere', 'restare') && !pair('n', 'denaro', 'soldi') && !pair('n', 'soldi', 'denaro')
-   && !pair('n', 'errore', 'sbaglio') && !pair('n', 'sbaglio', 'errore'),
-   'Nassim\'s vetoes stay out until he looks again: restare and rimanere, il denaro and i soldi, l\'errore and lo sbaglio');
+ok(pair('v', 'restare', 'rimanere') && pair('v', 'rimanere', 'restare') && pair('n', 'denaro', 'soldi') && pair('n', 'soldi', 'denaro')
+   && pair('n', 'errore', 'sbaglio') && pair('n', 'sbaglio', 'errore') && pair('a', 'splendido', 'magnifico') && lists('n', 'mattina', 'il mattino'),
+   'the close-tos Nassim took in, his own vetoes among them: restare and rimanere, il denaro and i soldi, l\'errore and lo sbaglio, splendido and magnifico, la mattina and il mattino');
+ok(!pair('a', 'grande', 'grosso') && !pair('v', 'guardare', 'osservare') && !lists('n', 'gatto', 'il micio'),
+   'near-synonyms stay out: grande and grosso, guardare and osservare; and a pet name is no synonym: il gatto, il micio');
 ok(!warns.length && !errors.length, 'the page starts with no warning');
 
 // ---- on the card's back ----

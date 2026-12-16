@@ -10948,23 +10948,26 @@ d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
   // bugia (Nassim: a formal or informal way of saying it is a synonym). Each card's back shows them under its journey,
   // as SAME AS, three at most. Every word in the deck (2,455) was read for them twice: first for exact ones in every
   // sense, both words in the deck (11 pairs; Nassim: too few), then in the card's sense, words outside the deck too.
-  // Out, for now, as near-synonyms Nassim will look over: restare and rimanere, il denaro and i soldi, l'errore and
-  // lo sbaglio (his call), and words that differ in a nuance or only sometimes swap (grande and grosso, guardare and
-  // osservare). Not synonyms at all: clippings (la bici), pet names (il micio), a kind of the thing (il cucciolo).
+  // Then Nassim took in all 29 of the closest near-synonyms the readers had set aside, his own three vetoes among
+  // them (restare and rimanere, il denaro and i soldi, l'errore and lo sbaglio). Out: words that differ in a nuance
+  // or only sometimes swap (grande and grosso, guardare and osservare). Not synonyms at all: clippings (la bici), pet
+  // names (il micio), a kind of the thing (il cucciolo).
   // SYNONYMS: groups of deck cards that are each other's, read every way, keyed as ORIGINS_TEXT is (the kind, n v a d,
   // then the card keys).
   const SYNONYMS = {
-    n: [['faccia', 'viso'], ['ingresso', 'entrata'], ['medicina', 'farmaco'], ['cima', 'vetta'], ['luogo', 'posto'], ['zona', 'area'], ['motivo', 'ragione'], ['impresa', 'ditta'], ['fornaio', 'panettiere'], ['rosetta', 'michetta']],
-    v: [['usare', 'utilizzare'], ['tornare', 'ritornare'], ['iniziare', 'cominciare'], ['diventare', 'divenire'], ['sembrare', 'parere']],
-    a: [['veloce', 'rapido']],
-    d: [['spesso', 'frequentemente'], ['subito', 'immediatamente'], ['di-solito', 'solitamente'], ['molto-avv', 'assai'], ['piuttosto', 'alquanto'], ['velocemente', 'rapidamente'], ['però', 'tuttavia'], ['perciò', 'pertanto'], ['nonostante', 'malgrado'], ['completamente', 'totalmente'], ['esattamente', 'precisamente'], ['esclusivamente', 'unicamente'], ['tantissimo', 'moltissimo'], ['inizialmente', 'dapprima']]
+    n: [['faccia', 'viso'], ['ingresso', 'entrata'], ['medicina', 'farmaco'], ['cima', 'vetta'], ['luogo', 'posto'], ['zona', 'area'], ['motivo', 'ragione'], ['impresa', 'ditta'], ['fornaio', 'panettiere'], ['rosetta', 'michetta'], ['denaro', 'soldi'], ['errore', 'sbaglio'], ['scodella', 'ciotola'], ['chiamata', 'telefonata']],
+    v: [['usare', 'utilizzare'], ['tornare', 'ritornare'], ['iniziare', 'cominciare'], ['diventare', 'divenire'], ['sembrare', 'parere'], ['restare', 'rimanere'], ['chiedere', 'domandare']],
+    a: [['veloce', 'rapido'], ['calmo', 'tranquillo'], ['splendido', 'stupendo', 'magnifico'], ['terribile', 'orribile']],
+    d: [['spesso', 'frequentemente'], ['subito', 'immediatamente'], ['di-solito', 'solitamente'], ['molto-avv', 'assai'], ['piuttosto', 'alquanto'], ['velocemente', 'rapidamente'], ['però', 'tuttavia'], ['perciò', 'pertanto'], ['nonostante', 'malgrado'], ['completamente', 'totalmente'], ['esattamente', 'precisamente'], ['esclusivamente', 'unicamente'], ['tantissimo', 'moltissimo'], ['inizialmente', 'dapprima'], ['ultimamente', 'recentemente'], ['quasi', 'pressoché'], ['ovviamente', 'naturalmente'], ['sinceramente', 'onestamente'], ['essenzialmente', 'fondamentalmente'], ['gradualmente', 'progressivamente']]
   };
+
   // SYNONYMS_ELSEWHERE: the rest, one way: kind|card key|word|word, each word as its chip shows it (a noun with its
   // article). Mostly words outside the deck; a deck card's word is here when the way back fails in that card's sense
   // (il medico is il dottore, but il dottore, the title, is not il medico).
   const SYNONYMS_ELSEWHERE = `
 n|modo|la maniera
 n|bambino|il bimbo
+n|mattina|il mattino
 n|macchina|l'automobile|la vettura
 n|madre|la mamma
 n|padre|il papà|il babbo
@@ -10973,6 +10976,7 @@ n|medico|il dottore
 n|faccia|il volto
 n|ospedale|il nosocomio
 n|governo|l'esecutivo
+n|giornale|il quotidiano
 n|regalo|il dono
 n|vestito|l'abito
 n|nuvola|la nube
@@ -10989,6 +10993,8 @@ n|asino|il somaro
 n|squalo|il pescecane
 n|maglietta|la t-shirt
 n|divano|il sofà
+n|salotto|il soggiorno
+n|garage|il box
 n|lista|l'elenco
 n|sacchetto|la busta
 n|coda|la fila
@@ -11009,13 +11015,16 @@ n|tovagliolo|la salvietta
 n|medicina|il medicinale
 n|sorgente|la fonte
 n|terremoto|il sisma
+n|vacanza|le ferie
 n|tipo|il genere
 n|film|la pellicola
 n|uso|l'utilizzo
 n|favore|la cortesia
 n|particolare|il dettaglio
+n|mais|il granturco
 n|melone|il popone
 n|anguria|il cocomero
+n|marmellata|la confettura
 n|gradino|lo scalino
 n|soffitta|il solaio
 n|planimetria|la pianta
@@ -11025,6 +11034,7 @@ n|parcheggio|il posteggio
 n|multa|la contravvenzione
 n|rotonda|la rotatoria
 n|farmaco|il medicinale
+n|pillola|la compressa
 n|dentista|l'odontoiatra
 n|pompiere|il vigile del fuoco
 n|caricabatterie|il caricatore
@@ -11038,7 +11048,7 @@ n|mostra|l'esposizione
 n|funerale|le esequie
 n|opinione|il parere
 n|weekend|il weekend
-n|spazzatura|l'immondizia
+n|spazzatura|l'immondizia|i rifiuti
 n|bugia|la menzogna|la balla
 n|opportunità|l'occasione
 n|municipio|il comune
@@ -11070,6 +11080,7 @@ n|passatempo|l'hobby
 n|battibecco|il bisticcio
 n|toccasana|la panacea
 n|ballerino|il danzatore
+n|duomo|la cattedrale
 n|cimitero|il camposanto
 n|asilo|la scuola materna|la scuola dell'infanzia
 n|motorino|il ciclomotore
@@ -11084,16 +11095,18 @@ v|aspettare|attendere
 v|ricordare|rammentare
 v|comprare|acquistare
 v|usare|adoperare
-v|domandare|chiedere
 v|abitare|vivere|risiedere
-v|mandare|inviare
+v|mandare|inviare|spedire
+v|continuare|proseguire
 v|imparare|apprendere
 v|capire|comprendere
 v|finire|terminare
 v|dimenticare|scordare
 v|utilizzare|adoperare
+v|cadere|cascare
 v|sostituire|rimpiazzare
 v|significare|voler dire
+v|odiare|detestare
 v|uccidere|ammazzare
 v|permettere|consentire
 v|ballare|danzare
@@ -11184,7 +11197,6 @@ d|d-altronde|del resto|d'altra parte
 d|attentamente|con attenzione
 d|gravemente|seriamente
 d|dapprima|all'inizio
-d|pressoché|quasi
 d|gradualmente|poco a poco
 d|dopotutto|in fin dei conti
 d|indubbiamente|senza dubbio
