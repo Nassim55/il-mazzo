@@ -70,7 +70,7 @@ ok(!warns.length && !errors.length, 'the page starts with no warning');
 play('presente', 'sembrare', null);
 let row = q('#feedback .origin.journey > .origin-same');
 ok(row && row === q('#feedback .origin.journey').lastElementChild, 'sembrare (a Presente card, one of its forms): a row of its own, last in the journey');
-ok(row.querySelector('.origin-same-lbl')?.textContent === 'Same as' && same().join() === 'parere', `SAME AS, then parere (${same().join()})`);
+ok(row.querySelector('.origin-same-lbl')?.textContent === 'Also' && same().join() === 'parere', `ALSO (Dec 16 2026, was Same as), then parere (${same().join()})`);
 ok(row.querySelector('.origin-same-chip').getAttribute('lang') === 'it' && !row.querySelector('button, .speak-btn, .origin-chip-seal'),
    'the chip is Italian, with no speaker and no seal (Nassim: no volume button)');
 ok(q('#feedback .origin.journey > .origin-en') && q('#feedback .origin.journey > .origin-en').nextElementSibling === row, 'under the English relatives');
