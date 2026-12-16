@@ -1,7 +1,8 @@
 // Card notes, plain and short (Dec 2026, Nassim: "simple sentences in non-verbose English, concise and to the point";
-// then "less punctuation like '' and more formatting", fewer colons). Italian in <em>, English words in <b>, a tip on a
-// line of its own after one <br>; meanings in plain words, never in quote marks; and nothing the origin line above the
-// note already shows (origins checks that). The adjectives' original tips (adjData) are the user's own game, kept as
+// then "less punctuation like '' and more formatting", fewer colons). Italian in <em>, English words in <b>, the
+// sentences running on as one paragraph (Dec 16, 2026, Nassim: the tip no longer gets a line of its own, so no <br>);
+// meanings in plain words, never in quote marks; and nothing the origin line above the note already shows (origins
+// checks that). The adjectives' original tips (adjData) are the user's own game, kept as
 // they were, so they aren't checked here.
 const { boot, ok, done } = require('./harness');
 
@@ -17,16 +18,14 @@ const notes = JSON.parse(B.ev(`JSON.stringify([
 ].filter(([, v]) => v))`));
 ok(notes.length > 2500, `the hand-written notes, and the numbers' made ones (${notes.length})`);
 
-const text = s => s.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const text = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const failing = test => notes.filter(([, v]) => test(v)).map(([k]) => k);
 const say = list => list.length ? `: ${list.slice(0, 8).join(', ')}${list.length > 8 ? ` and ${list.length - 8} more` : ''}` : '';
 
-const tags = failing(v => (v.match(/<[^>]*>/g) || []).some(t => !/^<\/?(em|b)>$|^<br>$/.test(t))
+const tags = failing(v => (v.match(/<[^>]*>/g) || []).some(t => !/^<\/?(em|b)>$/.test(t))
   || ['em', 'b'].some(t => (v.match(new RegExp(`<${t}>`, 'g')) || []).length !== (v.match(new RegExp(`</${t}>`, 'g')) || []).length));
-ok(tags.length === 0, `only <em>, <b> and <br>, in pairs${say(tags)}`);
-const brs = failing(v => (v.match(/<br>/g) || []).length > 1 || /^<br>|<br>$/.test(v));
-ok(brs.length === 0, `at most one line break, never at an end${say(brs)}`);
-const quotes = failing(v => /(^|[\s(])['‘"“][^'’"”]{1,60}['’"”]/.test(' ' + v.replace(/<[^>]+>/g, m => m === '<br>' ? ' ' : '')));
+ok(tags.length === 0, `only <em> and <b>, in pairs: no <br>, the sentences run on${say(tags)}`);
+const quotes = failing(v => /(^|[\s(])['‘"“][^'’"”]{1,60}['’"”]/.test(' ' + v.replace(/<[^>]+>/g, '')));
 ok(quotes.length === 0, `no words in quote marks: English words are bold, meanings plain${say(quotes)}`);
 const colons = failing(v => /[A-Za-zà-ù)>!?]:\s/.test(v.replace(/<\/(em|b)>/g, '')));
 ok(colons.length === 0, `no colons inside sentences${say(colons)}`);
@@ -37,7 +36,7 @@ ok(long.length === 0, `short: never past 320 characters${say(long)}`);
 const spaces = failing(v => v !== v.trim() || /\s{2,}/.test(v));
 ok(spaces.length === 0, `tidy spacing${say(spaces)}`);
 
-// On the card: the note's line break and bold words come through
+// On the card: the note's bold words come through, as one paragraph
 B.ev("selectedNouns = new Set(['giorno']); updateReadout();");
 B.d.getElementById('start-btn').click();
 B.d.getElementById('answer').value = 'il giorno';

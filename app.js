@@ -1614,23 +1614,23 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const w = numeriWords(n), em = s => `<em>${s}</em>`;
     if (n < 100) {
       const tens = NUMERI_TENS[Math.floor(n / 10)], u = n % 10;
-      if (u === 1 || u === 8) return `${em(tens)} + ${em(NUMERI_WORD[u])} makes ${em(w)}.<br>The tens drop their last vowel before ${em('uno')} and ${em('otto')}.`;
-      if (u === 3) return `${em(tens)} + ${em('tre')} makes ${em(w)}.<br>A ${em('tre')} at the end of a longer number takes an accent.`;
-      return `${em(tens)} + ${em(NUMERI_WORD[u])} makes ${em(w)}.<br>Tens, then units, all in one word.`;
+      if (u === 1 || u === 8) return `${em(tens)} + ${em(NUMERI_WORD[u])} makes ${em(w)}. The tens drop their last vowel before ${em('uno')} and ${em('otto')}.`;
+      if (u === 3) return `${em(tens)} + ${em('tre')} makes ${em(w)}. A ${em('tre')} at the end of a longer number takes an accent.`;
+      return `${em(tens)} + ${em(NUMERI_WORD[u])} makes ${em(w)}. Tens, then units, all in one word.`;
     }
     if (n < 1000) {
       const r = n % 100, alt = numeriAlts(n)[0];
-      if (r === 1 || r === 8) return `${em('Cento')} keeps its o before ${em(r === 1 ? 'uno' : 'otto')}, so ${em(w)}.<br>${em(alt)} is written too.`;
+      if (r === 1 || r === 8) return `${em('Cento')} keeps its o before ${em(r === 1 ? 'uno' : 'otto')}, so ${em(w)}. ${em(alt)} is written too.`;
       if (r >= 80 && r < 90) return `${em('Cento')} loses its o before ${em('ottanta')}, so ${em(w)}.`;
-      if (/tré$/.test(w)) return `Hundreds and the rest, in one word, so ${em(w)}.<br>The final ${em('tre')} takes an accent.`;
+      if (/tré$/.test(w)) return `Hundreds and the rest, in one word, so ${em(w)}. The final ${em('tre')} takes an accent.`;
       return `${em('Cento')} never changes, as in ${em('duecento')} and ${em('trecento')}. The rest joins on in one word, so ${em(w)}.`;
     }
     if (n < 1e6) {
-      if (n < 2000) return `${em('Mille')}, then the rest, all in one word, so ${em(w)}.${/tré$/.test(w) ? `<br>The final ${em('tre')} takes an accent.` : ''}`;
+      if (n < 2000) return `${em('Mille')}, then the rest, all in one word, so ${em(w)}.${/tré$/.test(w) ? ` The final ${em('tre')} takes an accent.` : ''}`;
       if (/centottant/.test(w)) return `${em('Cento')} loses its o before ${em('ottanta')}, and ${em('mille')} becomes ${em('mila')}. All one word, so ${em(w)}.`;
       return `From two thousand up, ${em('mille')} becomes ${em('mila')}. It's all one word, so ${em(w)}.`;
     }
-    return `${em('Milione')} and ${em('miliardo')} are nouns. They're written apart, with plurals ${em('milioni')} and ${em('miliardi')}.<br>Put ${em('di')} before what they count, as in ${em(`${w} di euro`)}.`;
+    return `${em('Milione')} and ${em('miliardo')} are nouns. They're written apart, with plurals ${em('milioni')} and ${em('miliardi')}. Put ${em('di')} before what they count, as in ${em(`${w} di euro`)}.`;
   }
   const NUMERI_THEMES_DEF = [   // simply counting (Nov 2026: three rows, no topics)
     ['cento', 'Da zero a cento', 'every number'], ['diecimila', 'Fino a diecimila', 'by hundreds'], ['milione', 'Fino a un milione', 'by ten thousands']];
@@ -10977,7 +10977,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-16T12:40Z';
+  const BUILD = '2026-12-16T13:13Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

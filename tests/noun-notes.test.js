@@ -14,9 +14,9 @@ ok(firstWithout === -1, `the most common nouns are covered first: the first ${fi
 const bad = keys.filter(k => {
   const v = notes[k];
   return ['em', 'b'].some(t => (v.match(new RegExp(`<${t}>`, 'g')) || []).length !== (v.match(new RegExp(`</${t}>`, 'g')) || []).length)
-    || /<(?!\/?(em|b)>|br>)/.test(v) || v.length < 30 || v.length > 300 || /\s{2,}/.test(v);
+    || /<(?!\/?(em|b)>)/.test(v) || v.length < 30 || v.length > 300 || /\s{2,}/.test(v);
 });
-ok(bad.length === 0, `every note is tidy: tags in pairs (<em>, <b>, a <br>), between 30 and 300 characters (${bad.join(', ') || 'all fine'})`);
+ok(bad.length === 0, `every note is tidy: tags in pairs (<em>, <b>, no <br>), between 30 and 300 characters (${bad.join(', ') || 'all fine'})`);
 
 // After answering, the card shows it
 B.ev("selectedNouns = new Set(['giorno']); updateReadout();");
