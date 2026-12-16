@@ -2356,8 +2356,10 @@
   .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp { color: var(--terracotta); }
   .card:has(> .feedback.incorrect:not(.hidden)) > .card-stamp::after { content: '✗'; }
   /* the back fades at its foot while there's more below to scroll to (Dec 16 2026, Nassim: a cue it scrolls; none when it
-     all fits, none once you reach the end): 48px, so the fade lands on words rather than on the gap between two lines */
-  .card .feedback.scrolls { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); }
+     all fits, none once you reach the end) */
+  .card .feedback.scrolls { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade-h)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade-h)), transparent); }
+  .card .feedback { --fade-h: 120px; }   /* taller (Dec 16 2026, Nassim: 48px wasn't obvious) — about three lines of the note */
+  @media (max-width: 600px) { .card .feedback { --fade-h: 80px; } }   /* a phone's card is shorter */
   /* constant-size cards (Nov 2026): the round's card keeps one height from front to back, so the answer box below never moves;
      a long note scrolls inside the card. The height changes only with the screen — or with the keyboard (--vv-h, the height still visible) */
   .container[data-view="game"] #game-area > .card { height: clamp(428px, calc(100dvh - 290px), 618px); min-height: 0; }   /* taller for the back's index card (Dec 2026), as the window allows; 58px taller again for the synonyms' row (Dec 16 2026, Nassim: every card, synonyms or not), 40 of them where the window sets the height (the answer box stays clear of its foot) */

@@ -131,7 +131,10 @@ ok(!rules.some(r => /\.fb-line-assoc/.test(r.selectorText) && (r.style.getProper
   ok(!fb.classList.contains('scrolls'), 'at the end: no fade on the last lines');
   geo(300, 300, 0); B.w.dispatchEvent(new B.w.Event('resize'));
   ok(!fb.classList.contains('scrolls'), 'all of it in sight: no fade');
-  ok(/48px/.test(prop('.card .feedback.scrolls', 'mask-image')), 'a 48px fade');
+  ok(/var\(--fade-h\)/.test(prop('.card .feedback.scrolls', 'mask-image')) && prop('.card .feedback', '--fade-h') === '120px'
+     && [...d.styleSheets].flatMap(sh => [...sh.cssRules]).some(m => m.media && m.media.mediaText.includes('600px')
+          && [...m.cssRules].some(r => r.selectorText === '.card .feedback' && r.style.getPropertyValue('--fade-h') === '80px')),
+     'a fade that shows: 120px, 80px on a phone (Dec 16 2026, was 48px)');
 }
 
 ok(errors.length === 0, 'no runtime errors');
