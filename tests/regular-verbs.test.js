@@ -70,7 +70,7 @@ ok(d.getElementById('feedback').className.includes('correct') && !!d.querySelect
 ok(JSON.parse(w.localStorage.getItem('presente-forme-stats-iten-v1') || '{}')['capire|voi'] && JSON.parse(w.localStorage.getItem('presente-forme-stats-v1'))['capire|voi'] === undefined, 'IT→EN progress kept separately (the forms\' own IT→EN store)');
 // Completion screen wording
 ev('index = deck.length; render();');
-ok(/← Change verbs/.test(d.querySelector('.complete-actions').textContent), 'completion screen says "Change verbs"');
+ok(d.getElementById('back-to-setup').getAttribute('aria-label') === 'Change verbs' && d.getElementById('back-to-setup').title === 'Change verbs', 'completion screen: its × says "Change verbs"');
 // Infinitive mode + most common, nothing selected
 d.getElementById('back-to-setup').click();
 d.querySelector('#direction-toggle [data-direction="en-it"]').click();

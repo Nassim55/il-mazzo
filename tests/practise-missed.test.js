@@ -4,7 +4,7 @@ const answer = (sel, raw) => { ev(`index = deck.findIndex(${sel}); render();`); 
 const finish = () => ev('index = deck.length; render();');
 const missedShown = () => [...d.querySelectorAll('.missed-item')].map(e => e.textContent);
 const btn = () => d.getElementById('practise-missed');
-const btnLabel = () => btn() && btn().querySelector('.btn-main').textContent;
+const btnLabel = () => btn() && btn().textContent;
 const slider = id => { const el = d.getElementById(id); return el && { value: +el.value, min: +el.min, max: +el.max, name: el.closest('.trim-slider').querySelector('.trim-name').textContent }; };
 const setSlider = (id, v) => { const el = d.getElementById(id); el.value = String(v); el.dispatchEvent(new w.Event('change')); };
 ok(warns.length === 0 && errors.length === 0, 'loads cleanly');
@@ -16,11 +16,19 @@ answer("c => c.noun === 'casa'", 'il casa');
 answer("c => c.noun === 'libro'", 'il libro');
 answer("c => c.noun === 'acqua'", "l'acqua");
 finish();
-ok(btnLabel() === '⇄ Make the 2 I missed my deck' && btn().querySelector('.btn-sub').textContent === 'replaces your 4', `button says what it does: "${btn() && btn().textContent}"`);
+ok(btnLabel() === '⇄ Make the 2 my deck' && btn().title === 'Replaces your 4', `button says what it does, its title the rest: "${btn() && btn().textContent}"`);
 ok(JSON.stringify(missedShown().sort()) === JSON.stringify(['il pane', 'la casa']), `missed list: ${missedShown().join(', ')}`);
-const actions = [...d.querySelectorAll('.complete-actions button')].map(b => `${b.id}:${b.className}`);
-ok(d.getElementById('play-again').textContent === '↻ Play all 4 again' && actions[0] === 'play-again:submit' && actions[1] === 'practise-missed:submit secondary missed-deck',
-   'Play all 4 again is the main button, first; Make the ones I missed my deck sits beside it, outlined');
+const actions = [...d.querySelectorAll('.complete-actions button')].map(b => `${b.id}:${b.className}`), missedActs = [...d.querySelectorAll('.missed-actions button')].map(b => b.id);
+ok(d.getElementById('play-again').textContent === '↻ Play again · 4 cards' && actions.join() === 'play-again:submit' && missedActs.join() === 'missed-quick,practise-missed',
+   'Play again · 4 cards is the main button, with the next round; Make the 2 my deck sits with the missed, after the quick round');
+// The end card, cleaner (Dec 17 2026, "A, cleaner" of the canvas "Il Mazzo — the end card, restructured")
+const card = d.querySelector('.card.complete'), x = d.getElementById('back-to-setup');
+ok(!card.querySelector('.msg, .missed-head, .next-round, .rt-head') && !/Next round|Missed this round|I temi del giro/i.test(card.textContent),
+   'no message and no headings: only the badge labels the card');
+ok(card.querySelectorAll('.complete-rule').length === 2 && card.querySelector('.missed').nextElementSibling.classList.contains('complete-rule'), 'thin rules part the result, the round and the next round');
+ok(x.textContent === '×' && x.getAttribute('aria-label') === 'Change nouns' && x.title === 'Change nouns' && x.parentElement === card && card.firstElementChild === x,
+   'the way out is a × in the corner, named for screen readers and on hover');
+ok(!!card.querySelector('.complete-actions #game-trim + #play-again'), 'the deck size and Play again share a row');
 btn().click();
 ok(ev('container.dataset.view') === 'game' && JSON.stringify(ev('deck.map(c => c.noun).sort()')) === JSON.stringify(['casa', 'pane']) && d.getElementById('total').textContent === '2', 'review round: the 2 missed cards in play');
 ok(ev('sessionPool.length') === 4, 'the pool is still the full original set of 4 (a filter, not a new deck)');

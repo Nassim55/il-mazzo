@@ -60,7 +60,7 @@ ok(JSON.parse(w.localStorage.getItem('sostantivi-stats-v1')).pane.seen === 7 && 
    'answers are saved to each section\'s own progress — a verb\'s conjugation to its form (Dec 2026), not to the verb');
 ok(rec('nouns', 'pane').b === 2 && rec('nouns', 'pane').d === t0 + 2 && rec('verbs', 'capire').d === t0 + 2, 'and each is rescheduled: box 2, two days out');
 ev('index = deck.length; render();');
-ok(/FINE DEL RIPASSO/.test(d.querySelector('.badge').textContent) && /Fatto!/.test(d.querySelector('.msg').textContent) && d.getElementById('back-to-setup').textContent === '← Back to setup', 'completion: "Fatto!"');
+ok(/FINE DEL RIPASSO/.test(d.querySelector('.badge').textContent) && /Fatto!/.test(d.querySelector('.msg').textContent) && d.getElementById('back-to-setup').getAttribute('aria-label') === 'Back to setup', 'completion: "Fatto!"');
 d.getElementById('back-to-setup').click();
 ok(ev('subject') === 'nouns' && !ev('reviewMode') && ev('selectedNouns.size') === 1 && ev("selectedNouns.has('pane')") && d.getElementById('app-title').textContent === 'Sostantivi', 'back to Sostantivi, with its selection intact');
 ok(/All done for today ✓/.test(strip()), `strip afterwards: "${strip()}"`);

@@ -62,7 +62,7 @@ ev("index = deck.findIndex(c => c.noun === 'potere' && c.person === 'io'); rende
 d.getElementById('answer').value = 'I am able to'; d.getElementById('submit').click();
 ok(!!d.getElementById('override-btn'), 'near-miss English offers "I was right"');
 ev('index = deck.length; render();');
-ok(/irregulars|Change verbs/.test(d.querySelector('.card.complete').textContent), 'completion screen');
+ok(!!d.querySelector('.card.complete') && d.getElementById('back-to-setup').getAttribute('aria-label') === 'Change verbs', 'completion screen; its × says "Change verbs"');
 // Most common, infinitives, nothing selected
 d.getElementById('back-to-setup').click();
 d.querySelector('#direction-toggle [data-direction="en-it"]').click();

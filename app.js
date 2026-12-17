@@ -4288,7 +4288,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const all = [...ranked, ...items.map(n => n.noun).filter(k => !seen.has(k))], bands = [];
     for (let i = 0; i < all.length; i += size) {
       const nouns = all.slice(i, i + size), last = i + size >= all.length;
-      bands.push({ key: `freq${bands.length + 1}`, label: `${i + 1}–${i + nouns.length}`, nouns,
+      bands.push({ key: `freq${bands.length + 1}`, label: `${i + 1}–${i + nouns.length}`, nouns, band: true,
                    en: i === 0 ? `the ${nouns.length} most common` : last && nouns.length < size ? `the last ${nouns.length}` : `the next ${nouns.length}` });
     }
     return bands;
@@ -4588,7 +4588,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'da fare': ['to do', 'What’s waiting for you: the day’s review, and any deck you saved or left part-way.'],
     'ripasso del giorno': ['the day’s review', 'Up to 30 words a day, from every section, each brought back just before you’d forget it.'],
     'il mazzo salvato': ['the saved deck', 'A deck you kept with Salva, waiting where you left it.'],
-    'i temi del giro': ['the round’s topics', 'Each topic this round’s words come from, a square a word as La mappa draws it. The words you just played are outlined, those you came to know in this round ringed in gold, and the % shows the topic before and after.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
     'le scene': ['the scenes', 'Pictures full of things to name. Click one and name it in Italian, with its article: each is a noun of your deck, and naming it counts as a review of its card.'],
@@ -11032,7 +11031,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-17T11:08Z';
+  const BUILD = '2026-12-17T12:16Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -13114,37 +13113,35 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const order = [...played.keys()];
     rows.sort((a, b) => b.n - a.n || order.indexOf(a.s) - order.indexOf(b.s) || a.i - b.i);
     const shown = rows.slice(0, ROUND_TOPICS_MAX), more = rows.length - shown.length, sections = order.filter(s => shown.some(r => r.s === s));
-    let anyUp = false, anyNew = false;
+    // Cleaner (Dec 17 2026, Nassim, "A, cleaner" of the canvas "Il Mazzo — the end card, restructured"): no heading, no
+    // key, no gold ring; every word the round played outlined; the % now on the right with what the round changed under it
     const row = r => {
       const x = scopeTopic(r.sc, r.t), keys = played.get(r.s), unit = r.sc.forms ? ' forms' : '';
       let up = 0, down = 0;
       const sq = c => {
-        const id = `${r.s}|${c.key}`, was = roundBefore.has(id) ? roundBefore.get(id) : c.known, gained = c.known && !was;
-        if (gained) up++; else if (was && !c.known) down++;
-        if (!c.seen) anyNew = true;
-        return `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${gained ? ' up' : keys.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
+        const id = `${r.s}|${c.key}`, was = roundBefore.has(id) ? roundBefore.get(id) : c.known;
+        if (c.known && !was) up++; else if (was && !c.known) down++;
+        return `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${keys.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
       };
       const grouped = r.sc.forms && activePersons(r.s).length > 1;   // each verb's forms side by side, as the map has them
       const strip = grouped ? formVerbGroups(x).map(g => `<span class="map-verb">${g.cells.map(sq).join('')}</span>`).join('') : x.cells.map(sq).join('');
-      if (up) anyUp = true;
-      const was = x.cells.length ? Math.round((x.known - up + down) / x.cells.length * 100) : 0, opens = x.ways === 'open' && x.known - up + down < x.need;
-      const score = !x.done && was !== x.pct ? `<span class="rt-was">${was}</span><span class="rt-arrow" aria-hidden="true">→</span>${mapScoreHTML(x)}` : mapScoreHTML(x);
+      const opens = x.ways === 'open' && x.known - up + down < x.need;
+      // a frequency band's English (the next 50) says nothing its numbers don't; Presente's say which list
+      const en = !x.t.band ? x.t.en : x.t.group ? (x.t.handEn || '').split(' · ')[0] : '';
+      const pct = x.done ? mapScoreHTML(x) : `<span class="rt-pct" title="${x.known} of ${x.cells.length} known">${x.pct}%</span>`;
       return `<div class="rt-row" data-topic="${escapeHTML(x.t.key)}">
-            <span class="map-name rt-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en}<span class="map-n"> · ${x.cells.length}${unit}</span></span>`
-        + `<span class="rt-line">${r.n} this round${up ? ` · <b class="rt-up">+${up} known</b>` : ''}${down ? ` · <span class="rt-down">${down} no longer known</span>` : ''}</span>`
+            <span class="map-name rt-name"><span class="map-it">${x.t.label}</span>${en ? `<span class="map-en">${en}</span>` : ''}`
+        + `${r.n < x.cells.length ? `<span class="rt-line">${r.n}${unit} this round</span>` : ''}`
         + `${opens ? '<span class="rt-opens">⇄ IT → EN now open</span>' : ''}</span>
             <span class="rt-strip${grouped ? ' map-forms' : ''}" aria-hidden="true">${strip}</span>
-            <span class="rt-score">${score}</span>
+            <span class="rt-score">${pct}${up ? `<span class="rt-up">+${up} known</span>` : ''}${down ? `<span class="rt-down">−${down} known</span>` : ''}</span>
           </div>`;
     };
     const body = sections.map(s => `${sections.length > 1 ? `<div class="rt-sec">${escapeHTML(navLabel(s))}</div>` : ''}<div class="rt-rows">${shown.filter(r => r.s === s).map(row).join('')}</div>`).join('');
-    const known = mapCellStyle({ known: true, fade: 0 });
     return `
         <div class="round-topics">
-          <div class="rt-head"${glossAttr('I temi del giro')}>I temi del giro</div>
           ${body}
           ${more ? `<div class="rt-more">+ ${more} more topic${more === 1 ? '' : 's'}</div>` : ''}
-          <div class="rt-key"><span><i class="map-cell known in" style="${known}"></i>in this round</span>${anyUp ? `<span><i class="map-cell known up" style="${known}"></i>known this round</span>` : ''}${anyNew ? '<span><i class="map-cell new"></i>not tried yet</span>' : ''}</div>
         </div>`;
   }
 
@@ -13153,47 +13150,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (detour) endDetour();   // a quick round's end: back to the round it left
     drawDots();
     const pct = Math.round((score / deck.length) * 100);
-    let msg;
-    if (direction === 'listen') {
-      if (pct >= 95)      msg = 'Magnifico! Your ear for Italian is sharp.';
-      else if (pct >= 80) msg = 'Bravissimo! You\'re hearing it clearly.';
-      else if (pct >= 65) msg = 'Bene! Listen again and the rest will click.';
-      else if (pct >= 50) msg = 'Halfway there. Listening gets easier with every round.';
-      else                msg = 'Every round counts. Play it again — orecchio allenato!';
-    }
-    else if (direction === 'it-en') {
-      if (pct >= 95) msg = 'Magnifico! You recognise nearly every one of these.';
-      else if (pct >= 80) msg = 'Bravissimo! These meanings are clearly sticking.';
-      else if (pct >= 65) msg = 'Bene! Solid recognition — another pass will lock it in.';
-      else if (pct >= 50) msg = 'Halfway there. Recognition comes with repetition — keep going.';
-      else msg = 'Every round counts. Reshuffle and go again — fluency is built one card at a time.';
-    }
-    else if (isPhraseSubject()) {
-      if (pct >= 95)      msg = 'Perfetto! You could hold your own in any bar in Italy.';
-      else if (pct >= 80) msg = 'Bravissimo! These are becoming second nature.';
-      else if (pct >= 65) msg = 'Bene! Say them out loud as you go — another round will fix them.';
-      else if (pct >= 50) msg = 'Halfway there. Phrases stick fastest when you use them for real.';
-      else                msg = 'Every round counts. Reshuffle and go again — dai!';
-    }
-    else if (isAdjSubject()) {
-      if (pct >= 95)      msg = 'Magnifico! Near-perfect mastery of these adjectives.';
-      else if (pct >= 80) msg = 'Bravissimo! These words are clearly sticking.';
-      else if (pct >= 65) msg = 'Bene! Solid foundation — another pass will lock it in.';
-      else if (pct >= 50) msg = 'Halfway there. The patterns reveal themselves with repetition.';
-      else                msg = 'Every round counts. Reshuffle and go again — fluency is built one card at a time.';
-    }
-    else if (isVerbSubject()) {
-      if (pct >= 95) msg = `Magnifico! Near-perfect mastery of these ${SUBJECTS[subject].doneWord}.`;
-      else if (pct >= 80) msg = 'Bravissimo! These verbs are clearly sticking.';
-      else if (pct >= 65) msg = 'Bene! Solid foundation — another pass will lock it in.';
-      else if (pct >= 50) msg = 'Halfway there. The patterns reveal themselves with repetition.';
-      else msg = 'Every round counts. Reshuffle and go again — fluency is built one card at a time.';
-    }
-    else if (pct >= 95) msg = 'Magnifico! Near-perfect mastery of these articles.';
-    else if (pct >= 80) msg = 'Bravissimo! The genders are clearly sticking.';
-    else if (pct >= 65) msg = 'Bene! Solid foundation — another pass will lock it in.';
-    else if (pct >= 50) msg = 'Halfway there. Italian gender comes with repetition — keep going.';
-    else msg = 'Every round counts. Reshuffle and go again — fluency is built one card at a time.';
+    // The message (Dec 17 2026, Nassim: the encouraging line isn't needed): only a review's, which says what became of the cards
+    let msg = '';
 
     // The cards missed this round, in the order they came up
     const missed = deck.filter(c => roundMissed.has(c.key));
@@ -13203,33 +13161,37 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         : 'Fatto! The ones you missed will be back tomorrow; the rest are scheduled further out.';
     }
     const missedLabel = c => c.person ? `${c.pronounLabel.split(' / ')[0]} ${c.italian}` : c.italian;
-    const MAX_SHOWN = 12;
+    const MAX_SHOWN = 20;
     const left = missed.filter(c => !missedFixed.has(c.key)), nowRight = missed.length - left.length;   // after quick rounds
+    // no heading over the missed (the buttons say what they are); each button says what it does, its title the rest
+    const which = nowRight ? (left.length === 1 ? 'the one left' : `the ${left.length} left`) : left.length === 1 ? 'the one I missed' : `the ${left.length}`;
     const missedHTML = missed.length ? `
-        <div class="missed">
-          <div class="missed-head">Missed this round${nowRight ? ` · ${left.length ? `${nowRight} now right` : 'all now right'}` : ''}</div>
+        <div class="missed" role="group" aria-label="Missed this round${nowRight ? ` · ${left.length ? `${nowRight} now right` : 'all now right'}` : ''}">
           <div class="missed-list">${missed.slice(0, MAX_SHOWN).map(c => `<span class="missed-item${missedFixed.has(c.key) ? ' fixed' : ''}">${escapeHTML(missedLabel(c))}</span>`).join('')}${missed.length > MAX_SHOWN ? `<span class="missed-more">+ ${missed.length - MAX_SHOWN} more</span>` : ''}</div>
-          ${left.length ? `<button type="button" class="missed-quick" id="missed-quick">↻ A quick round of ${nowRight ? `the ${left.length} left` : left.length === 1 ? 'the one I missed' : `the ${left.length} I missed`} · then back here</button>` : ''}
+          ${left.length ? `<div class="missed-actions">
+            <button type="button" class="missed-quick" id="missed-quick" title="Then back to this summary">↻ Quick round of ${which}</button>
+            <button type="button" class="missed-deck" id="practise-missed" title="Replaces your ${deck.length}">⇄ Make ${which} my deck</button>
+          </div>` : ''}
         </div>` : '';
-    const practiseLabel = left.length === 1 ? 'the one I missed' : `the ${left.length} I missed`;
+    const middle = roundTopicsHTML() + missedHTML;
+    const back = pcBack ? `Back to ${sceneOn ? 'Le scene' : navLabel(pcBack.subject)}` : reviewMode ? 'Back to setup' : `Change ${SUBJECTS[subject].itemWords}`;
 
     container.dataset.view = 'complete'; syncPinnedChart(); syncRoute();
+    // The end card (Dec 17 2026, Nassim chose "A, cleaner" of the canvas "Il Mazzo — the end card, restructured"): the
+    // result; the round (its topics, the missed and their two buttons); the next round. Thin rules part them, no headings;
+    // the way out is a × in the corner.
     gameArea.innerHTML = `
       <div class="card complete">
+        <button type="button" class="complete-close" id="back-to-setup" aria-label="${escapeHTML(back)}" title="${escapeHTML(back)}">×</button>
         <div class="badge">${sessionIsReview || reviewMode ? 'FINE DEL RIPASSO' : 'FINE DELLA SESSIONE'}</div>
         <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
         <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
-        <p class="msg">${msg}</p>
-        ${roundTopicsHTML()}
-        ${missedHTML}
-        <div class="next-round">
-          <div class="next-round-head">Next round</div>
-          <div class="game-trim" id="game-trim"></div>
-        </div>
+        ${msg ? `<p class="msg">${msg}</p>` : ''}
+        ${middle.trim() ? `<hr class="complete-rule">${middle}` : ''}
+        <hr class="complete-rule">
         <div class="complete-actions">
-          <button type="button" class="submit" id="play-again">↻ Play ${missed.length ? `all ${deck.length} ` : ''}again</button>
-          ${left.length ? `<button type="button" class="submit secondary missed-deck" id="practise-missed"><span class="btn-main">⇄ Make ${practiseLabel} my deck</span><span class="btn-sub">replaces your ${deck.length}</span></button>` : ''}
-          <button type="button" class="ghost" id="back-to-setup">${pcBack ? `← Back to ${escapeHTML(sceneOn ? 'Le scene' : navLabel(pcBack.subject))}` : reviewMode ? '← Back to setup' : `← Change ${SUBJECTS[subject].itemWords}`}</button>
+          <div class="game-trim" id="game-trim"></div>
+          <button type="button" class="submit" id="play-again">↻ Play again · ${deck.length} card${deck.length === 1 ? '' : 's'}</button>
         </div>
       </div>
     `;

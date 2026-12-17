@@ -1,6 +1,7 @@
 // A quick round of the missed cards (Dec 2026, option D of the canvas "Il Mazzo — practise the missed, just once"):
 // the summary offers a round of just the missed cards that leaves the deck alone and comes back to the same summary,
-// the cards now right ticked. "Make the N I missed my deck" (the old Practise button) still replaces the deck.
+// the cards now right ticked. "Make the N my deck" (the old Practise button) still replaces the deck. Since Dec 17 2026
+// ("A, cleaner"): no heading over the missed (its label is for screen readers) and the buttons say only what they do.
 const { boot, ok, done } = require('./harness');
 const { w, d, ev, errors, warns } = boot();
 const answer = (sel, raw) => { ev(`index = deck.findIndex(${sel}); render();`); d.getElementById('answer').value = raw; d.getElementById('submit').click(); };
@@ -8,7 +9,7 @@ const finish = () => ev('index = deck.length; render();');
 const quick = () => d.getElementById('missed-quick');
 const deckBtn = () => d.getElementById('practise-missed');
 const chips = () => [...d.querySelectorAll('.missed-item')].map(e => `${e.textContent}${e.classList.contains('fixed') ? ' ✓' : ''}`).sort().join(', ');
-const head = () => d.querySelector('.missed-head').textContent;
+const head = () => d.querySelector('.missed').getAttribute('aria-label');
 ok(warns.length === 0 && errors.length === 0, 'loads cleanly');
 
 ev("selectedNouns = new Set(['pane', 'casa', 'libro', 'acqua']); updateReadout();");
@@ -20,9 +21,9 @@ answer("c => c.noun === 'acqua'", "l'acqua");
 finish();
 const roundKeys = JSON.stringify(ev('deck.map(c => c.key)'));
 const maxKeys = JSON.stringify(ev('sessionMaxDeck.map(c => c.key)'));
-ok(quick() && quick().textContent === '↻ A quick round of the 2 I missed · then back here' && head() === 'Missed this round',
-   `the summary offers a quick round beside the missed words: "${quick() && quick().textContent}"`);
-ok(deckBtn() && deckBtn().querySelector('.btn-main').textContent === '⇄ Make the 2 I missed my deck', 'the old button is still there, saying what it does');
+ok(quick() && quick().textContent === '↻ Quick round of the 2' && quick().title === 'Then back to this summary' && head() === 'Missed this round' && !d.querySelector('.missed-head'),
+   `the summary offers a quick round under the missed words: "${quick() && quick().textContent}"`);
+ok(deckBtn() && deckBtn().textContent === '⇄ Make the 2 my deck' && deckBtn().title === 'Replaces your 4', 'the old button is still there, saying what it does');
 
 // ---- The quick round: just the missed, then back ----
 quick().click();
@@ -36,8 +37,8 @@ ok(ev('container.dataset.view') === 'complete' && JSON.stringify(ev('deck.map(c 
 ok(d.querySelector('.complete h2').textContent === '2/4' && d.getElementById('score').textContent === '2' && d.getElementById('total').textContent === '4',
    `the summary's score is the first go's (${d.querySelector('.complete h2').textContent})`);
 ok(chips() === 'il pane ✓, la casa' && head() === 'Missed this round · 1 now right', `the one put right is ticked: ${chips()} — "${head()}"`);
-ok(quick().textContent === '↻ A quick round of the 1 left · then back here' && deckBtn().querySelector('.btn-main').textContent === '⇄ Make the one I missed my deck'
-   && deckBtn().querySelector('.btn-sub').textContent === 'replaces your 4', 'both buttons now count what is left');
+ok(quick().textContent === '↻ Quick round of the one left' && deckBtn().textContent === '⇄ Make the one left my deck'
+   && deckBtn().title === 'Replaces your 4', 'both buttons now count what is left');
 
 // ---- Another, until all are right ----
 quick().click();

@@ -76,7 +76,7 @@ ev("index = deck.findIndex(c => c.noun === 'piccolo'); render();");
 d.getElementById('answer').value = 'little'; d.getElementById('submit').click();
 ok(!!d.getElementById('override-btn'), 'synonym "little" offers "I was right"');
 ev('index = deck.length; render();');
-ok(/← Change adjectives/.test(d.querySelector('.complete-actions').textContent), 'completion screen');
+ok(d.getElementById('back-to-setup').getAttribute('aria-label') === 'Change adjectives', 'completion screen: its × says "Change adjectives"');
 // Most common, nothing selected
 d.getElementById('back-to-setup').click();
 d.querySelector('#direction-toggle [data-direction="en-it"]').click();
