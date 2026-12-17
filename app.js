@@ -499,6 +499,10 @@
   // { key, miss, free (a new word's free look), back (the card as it was left, ids stripped) }.
   let roundLog = [];
   let peekAt = -1;   // the position whose back is showing over the round, or -1
+  // The round's topics on its end card (Dec 2026): whether each word was known, noted just before its first answer of the
+  // round ('section|key' → true or false), so the end card can ring the words that became known and give the % before.
+  // In memory only; a quick round of the missed keeps its round's notes.
+  let roundBefore = new Map();
   // Ripasso del giorno: a mixed review of everything due today, across sections
   let reviewMode = false;
   let reviewReturn = null;      // the section to go back to afterwards
@@ -4584,6 +4588,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'da fare': ['to do', 'What’s waiting for you: the day’s review, and any deck you saved or left part-way.'],
     'ripasso del giorno': ['the day’s review', 'Up to 30 words a day, from every section, each brought back just before you’d forget it.'],
     'il mazzo salvato': ['the saved deck', 'A deck you kept with Salva, waiting where you left it.'],
+    'i temi del giro': ['the round’s topics', 'Each topic this round’s words come from, a square a word as La mappa draws it. The words you just played are outlined, those you came to know in this round ringed in gold, and the % shows the topic before and after.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
     'le scene': ['the scenes', 'Pictures full of things to name. Click one and name it in Italian, with its article: each is a noun of your deck, and naming it counts as a review of its card.'],
@@ -11027,7 +11032,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-16T18:58Z';
+  const BUILD = '2026-12-17T00:33Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12125,6 +12130,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       sessionIsReview = false;
       deck = [...sessionMaxDeck];
     }
+    if (!detour) roundBefore = new Map();   // a new round; a quick round of the missed adds to its round's notes
     roundMissed = new Map();
     roundLog = [];
     closePeek(false);
@@ -12632,6 +12638,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // A typed answer or a skip (Salta) — both count; an empty Enter never gets here. A new word's free look counts for nothing.
     if (freeLook) { takeFreeLook(card); cardFresh = false; }
     else {
+      noteRoundBefore(card);   // for the end card: was it known before this round?
       recordAnswer(card.noun, result.correct, card);
       if (result.correct) roundMissed.delete(card.key); else roundMissed.set(card.key, card);
     }
@@ -13067,6 +13074,80 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     startGame();
   }
 
+  // ===== The round's topics, on its end card (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the end of a round,
+  // richer", JUZDNkNyUCwupYbWb9PqGd, without its La mappa link) =====
+  // I temi del giro: each topic the round's words come from, drawn as La mappa draws its row — a square a word in the
+  // map's colours and order — with the round's own words outlined, those that became known in it ringed in gold, and the
+  // % before → now. Most played first; at most ROUND_TOPICS_MAX rows, the rest counted. A round across sections (the
+  // hand, Ripasso) names each section over its rows. Nothing is saved: roundBefore holds the before, in memory.
+  const ROUND_TOPICS_MAX = 6;
+  function roundCell(card) {   // a card's square on its section's map: the section, and its key there (a form, in Conjugations)
+    const s = (card && card.subject) || subject, cfg = SUBJECTS[s];
+    if (!cfg || !cfg.map || !cfg.themes || !cfg.themes.length) return null;
+    if (formsOn(s)) return isFormCard(card) ? { s, key: formKey(card.noun, card.person), store: 'forme' } : null;
+    return { s, key: card.noun, store: s };
+  }
+  function noteRoundBefore(card) {
+    const c = roundCell(card), id = c && `${c.s}|${c.key}`;
+    if (!c || roundBefore.has(id)) return;
+    const dir = mapDir(c.s);
+    roundBefore.set(id, knowState(loadSrs(c.store, dir)[c.key], readStats(c.store, dir)[c.key]).known);
+  }
+  function roundTopicsHTML() {
+    const played = new Map();   // section → the keys of its squares this round played
+    for (const card of deck) {
+      const c = roundCell(card);
+      if (!c) continue;
+      if (!played.has(c.s)) played.set(c.s, new Set());
+      played.get(c.s).add(c.key);
+    }
+    const rows = [];
+    for (const [s, keys] of played) {
+      const themes = SUBJECTS[s].themes, sc = mapScope(s);
+      themes.forEach((t, i) => {
+        if (themes.some(o => o.sub === t.key)) return;   // a topic with rows inside: its rows show the squares
+        const n = sc.keys(t).filter(k => keys.has(k)).length;
+        if (n) rows.push({ s, sc, t, n, i });
+      });
+    }
+    if (!rows.length) return '';
+    const order = [...played.keys()];
+    rows.sort((a, b) => b.n - a.n || order.indexOf(a.s) - order.indexOf(b.s) || a.i - b.i);
+    const shown = rows.slice(0, ROUND_TOPICS_MAX), more = rows.length - shown.length, sections = order.filter(s => shown.some(r => r.s === s));
+    let anyUp = false, anyNew = false;
+    const row = r => {
+      const x = scopeTopic(r.sc, r.t), keys = played.get(r.s), unit = r.sc.forms ? ' forms' : '';
+      let up = 0, down = 0;
+      const sq = c => {
+        const id = `${r.s}|${c.key}`, was = roundBefore.has(id) ? roundBefore.get(id) : c.known, gained = c.known && !was;
+        if (gained) up++; else if (was && !c.known) down++;
+        if (!c.seen) anyNew = true;
+        return `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${gained ? ' up' : keys.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
+      };
+      const grouped = r.sc.forms && activePersons(r.s).length > 1;   // each verb's forms side by side, as the map has them
+      const strip = grouped ? formVerbGroups(x).map(g => `<span class="map-verb">${g.cells.map(sq).join('')}</span>`).join('') : x.cells.map(sq).join('');
+      if (up) anyUp = true;
+      const was = x.cells.length ? Math.round((x.known - up + down) / x.cells.length * 100) : 0, opens = x.ways === 'open' && x.known - up + down < x.need;
+      const score = !x.done && was !== x.pct ? `<span class="rt-was">${was}</span><span class="rt-arrow" aria-hidden="true">→</span>${mapScoreHTML(x)}` : mapScoreHTML(x);
+      return `<div class="rt-row" data-topic="${escapeHTML(x.t.key)}">
+            <span class="map-name rt-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en}<span class="map-n"> · ${x.cells.length}${unit}</span></span>`
+        + `<span class="rt-line">${r.n} this round${up ? ` · <b class="rt-up">+${up} known</b>` : ''}${down ? ` · <span class="rt-down">${down} no longer known</span>` : ''}</span>`
+        + `${opens ? '<span class="rt-opens">⇄ IT → EN now open</span>' : ''}</span>
+            <span class="rt-strip${grouped ? ' map-forms' : ''}" aria-hidden="true">${strip}</span>
+            <span class="rt-score">${score}</span>
+          </div>`;
+    };
+    const body = sections.map(s => `${sections.length > 1 ? `<div class="rt-sec">${escapeHTML(navLabel(s))}</div>` : ''}<div class="rt-rows">${shown.filter(r => r.s === s).map(row).join('')}</div>`).join('');
+    const known = mapCellStyle({ known: true, fade: 0 });
+    return `
+        <div class="round-topics">
+          <div class="rt-head"${glossAttr('I temi del giro')}>I temi del giro</div>
+          ${body}
+          ${more ? `<div class="rt-more">+ ${more} more topic${more === 1 ? '' : 's'}</div>` : ''}
+          <div class="rt-key"><span><i class="map-cell known in" style="${known}"></i>in this round</span>${anyUp ? `<span><i class="map-cell known up" style="${known}"></i>known this round</span>` : ''}${anyNew ? '<span><i class="map-cell new"></i>not tried yet</span>' : ''}</div>
+        </div>`;
+  }
+
   function showComplete() {
     unflip();
     if (detour) endDetour();   // a quick round's end: back to the round it left
@@ -13139,6 +13220,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
         <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
         <p class="msg">${msg}</p>
+        ${roundTopicsHTML()}
         ${missedHTML}
         <div class="next-round">
           <div class="next-round-head">Next round</div>

@@ -1206,6 +1206,34 @@
   .complete-actions button.missed-deck { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 26px; max-width: 100%; white-space: normal; }
   .missed-deck .btn-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.06em; text-transform: none; color: var(--ink-soft); }
 
+  /* I temi del giro (Dec 2026, A of the canvas "Il Mazzo — the end of a round, richer"): La mappa's rows for the round's
+     topics, under the message. The map's own squares (.map-cell), a little further apart so the outlines don't touch;
+     the round's words outlined in ink, as the map marks your deck; those known this round ringed in gold. */
+  .round-topics { width: 100%; max-width: 600px; margin: 0 auto 30px; text-align: left; }
+  .rt-head, .rt-sec, .rt-more, .rt-key { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-faded); }
+  .rt-head { letter-spacing: 0.16em; text-transform: uppercase; text-align: center; margin-bottom: 8px; }
+  .rt-sec { letter-spacing: 0.04em; color: var(--ink-soft); margin: 14px 0 4px; padding: 0 6px; }
+  .rt-rows { border-top: 1px solid rgba(28, 22, 17, 0.1); }
+  .rt-row { display: grid; grid-template-columns: 160px minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 9px 6px; border-bottom: 1px solid rgba(28, 22, 17, 0.1); }
+  .rt-name .rt-line, .rt-name .rt-opens { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
+  .rt-up { font-weight: 500; color: var(--olive); }
+  .rt-down { color: var(--terracotta); }
+  .rt-name .rt-opens { color: #7a5a20; }   /* the postmark's gold-brown */
+  .rt-strip { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px; min-width: 0; }
+  .rt-strip.map-forms { gap: 5px 9px; }
+  .rt-strip .map-verb { gap: 4px; }
+  .map-cell.up { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .rt-score { justify-self: end; display: inline-flex; align-items: baseline; gap: 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-faded); white-space: nowrap; }
+  .rt-score .map-score { justify-self: auto; }
+  .rt-score .map-score.map-done { align-self: center; }
+  .rt-more { text-align: center; margin-top: 8px; }
+  .rt-key { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; letter-spacing: 0.04em; }
+  .rt-key span { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 600px) {   /* as the map's rows: the name and the % on one line, the squares under them */
+    .rt-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 9px 2px; }
+    .rt-strip { grid-column: 1 / -1; grid-row: 2; }
+  }
+
   .streak-flag {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
