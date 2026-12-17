@@ -61,7 +61,10 @@ const scores = [...map().querySelectorAll('.map-rows .map-row')].map(r => parseI
 const keysNow = [...map().querySelectorAll('.map-rows .map-row')].map(r => r.dataset.topic);
 ok(scores.every((x, i) => i === 0 || scores[i - 1] >= x) && keysNow[0] === [topicOf('casa'), topicOf('libro')].sort((a, b) => pctOf(b) - pctOf(a))[0] && !map().querySelector('[data-map-sort]') && !map().querySelector('#map-hide'),
    'topics by how much you know, the highest at the top — always, with no sort or hide links');
-ok(/dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days/.test(headKey().querySelector('.shade-key').textContent) && /the % is how much of the topic you know/.test(headKey().querySelector('.shade-key').textContent), 'the key says what the dots and the % mean');
+{ const how = [...headKey().querySelectorAll('.map-how .how-table tr')].map(r => `${r.querySelector('th').textContent}: ${r.querySelector('td').textContent}`);
+  ok(['Right answers: 5 or more', 'Days: right on 3 different days', 'Last 10 answers: no more than 3 wrong', 'Last 20 answers: no more than 1 in 3 wrong (6 of 20)', 'In a row: never 3 wrong, unless 3 right since'].every(x => how.includes(x))
+     && /^Known \(the dotted square\) needs all five/.test(headKey().querySelector('.map-how .how-lead').textContent) && how.some(x => x.startsWith('%: how much of the topic is known')),
+     `How it's scored: what known needs, row by row, and what the % means (${how.join(' · ')})`); }
 
 // ---- The panel ----
 ok(panel().classList.contains('endings') && panel().querySelector('.endings-title').textContent === 'I progressi' && panel().querySelectorAll('.prog-tile').length === 3 && panel().querySelectorAll('.prog-chart').length === 2 && panel().querySelector('.prog-tiles + .prog-split'),
@@ -162,7 +165,7 @@ ok(B.errors.length === 0, 'no errors along the way');
 const [redKnown, greenNot] = B.ev('NOUN_THEMES[0].nouns.slice(0, 2)');
 B.ev(`(() => { const st = readStats('nouns', 'en-it'); st[${JSON.stringify(redKnown)}] = { seen: 10, wrong: 4 }; st[${JSON.stringify(greenNot)}] = { seen: 10, wrong: 1 };
   localStorage.setItem(SUBJECTS.nouns.statsKeys['en-it'], JSON.stringify(st)); stats = loadStats();
-  const s = loadSrs('nouns', 'en-it'); s[${JSON.stringify(redKnown)}] = { b: 4, d: today() + 8, l: today(), h: '1111111111', rd: 3 }; s[${JSON.stringify(greenNot)}] = { b: 1, d: today() + 1, l: today(), h: '1111111100', rd: 3 };
+  const s = loadSrs('nouns', 'en-it'); s[${JSON.stringify(redKnown)}] = { b: 4, d: today() + 8, l: today(), h: '1111111111', rd: 3 }; s[${JSON.stringify(greenNot)}] = { b: 1, d: today() + 1, l: today(), h: '1111111000', rd: 3 };
   saveSrs('nouns', 'en-it', s); })()`);
 const row0 = B.ev(`(() => { const x = mapTopic(NOUN_THEMES[0], new Map(NOUN_ITEMS.map(n => [n.noun, n])), loadSrs('nouns', 'en-it'), readStats('nouns', 'en-it')); return x.cells.map(c => ({ key: c.key, known: c.known })); })()`);
 const iRed = row0.findIndex(c => c.key === redKnown), iGreen = row0.findIndex(c => c.key === greenNot);
@@ -174,7 +177,7 @@ ok(B.ev(`(() => { const byKey = new Map(NOUN_ITEMS.map(n => [n.noun, n])); retur
    "every topic: the known squares first (fresh, then fading by days — Dec 2026), then the rest green to red — and the ones not tried yet last");
 { // Dec 2026 (Nassim): green to red, and no paler shading for few tries — two words wrong half the time look the same
   const ks = B.ev('NOUN_THEMES[1].nouns.slice(0, 6)');
-  const recs = [[2, 1], [10, 5], [2, 0], [4, 0], [8, 2], [4, 2]];   // [seen, wrong]: pale red, dark red, pale olive, dark olive, half-way brown, mid red
+  const recs = [[2, 1], [10, 5], [2, 0], [4, 0], [8, 3], [4, 2]];   // [seen, wrong]: pale red, dark red, pale olive, dark olive, half-way brown (not known: 5 of 8), mid red
   B.ev(`(() => { const st = readStats('nouns', 'en-it'), s = loadSrs('nouns', 'en-it'); ${JSON.stringify(ks)}.forEach((k, i) => { st[k] = { seen: ${JSON.stringify(recs)}[i][0], wrong: ${JSON.stringify(recs)}[i][1] }; delete s[k]; });
     localStorage.setItem(SUBJECTS.nouns.statsKeys['en-it'], JSON.stringify(st)); saveSrs('nouns', 'en-it', s); stats = loadStats(); })()`);
   const order = B.ev(`mapTopic(NOUN_THEMES[1], new Map(NOUN_ITEMS.map(n => [n.noun, n])), loadSrs('nouns', 'en-it'), readStats('nouns', 'en-it')).tried.filter(c => !c.known).map(c => c.key)`)

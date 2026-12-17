@@ -77,7 +77,7 @@ ok(fadingN('tempo') === 30 && !row('tempo').querySelector('.map-notes') && !!row
 ok(fadingN('persone') === 4 && !row('persone').querySelector('[data-map-ripassa]') && !!row('persone').querySelector('[data-map-toggle]'),
    'Persone: 4 fading — under five, so its ＋ Add stays');
 ok(cssVar(row('tempo').querySelector('.map-score'), '--c') !== ev(`mapPctColor({ pct: 100 })`), 'the 100% underline fades with them');
-ok(/fresh → 3 weeks unpractised/.test(d.querySelector('.map-key').textContent) && d.querySelectorAll('.map-key .mk-fade .mk-cell').length === 3 && /fades once you haven't got it right either way round for a week/.test(d.querySelector('.map-how').textContent),
+ok(/fresh → 3 weeks unpractised/.test(d.querySelector('.map-key').textContent) && d.querySelectorAll('.map-key .mk-fade .mk-cell').length === 3 && [...d.querySelectorAll('.map-how .how-table tr')].some(r => r.querySelector('th').textContent === 'Fading' && /^known, but not right for a week either way round · faint after three/.test(r.querySelector('td').textContent)),
    'the key shows the fade, and How it\'s scored explains it');
 
 // ---- ＋ Add on a fading row ----

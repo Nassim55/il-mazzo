@@ -2075,6 +2075,11 @@
   .map-how > summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-faded); text-decoration: underline; text-decoration-color: rgba(28, 22, 17, 0.25); text-underline-offset: 3px; }
   .map-how[open] { display: block; margin: 8px 0 0; }
   .map-how p { margin: 6px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.55; color: var(--ink-soft); max-width: 760px; }
+  .map-how .how-lead { margin: 12px 0 4px; color: var(--ink); }
+  .map-how .how-table { width: 100%; max-width: 760px; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.45; color: var(--ink-soft); }
+  .map-how .how-table th, .map-how .how-table td { padding: 4px 0; border-bottom: 1px solid rgba(28, 22, 17, 0.1); vertical-align: top; text-align: left; }
+  .map-how .how-table tr:first-child > * { border-top: 1px solid rgba(28, 22, 17, 0.1); }
+  .map-how .how-table th { padding-right: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; }
   .map-line { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding-right: 6px; }   /* the button's column is one width on every row */
   /* A fading topic keeps its ＋ Add (Dec 2026, Nassim chose A: both cards side by side): ↻ Ripassa sits just left of it.
      While any topic fades every row has the extra column, so the % and ＋ stay lined up down the map. */

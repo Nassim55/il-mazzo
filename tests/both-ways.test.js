@@ -51,9 +51,10 @@ ok(/Completo, per ora: all \d+ known both ways, none fading — till about \w{3}
 ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways'), 'Persone: three to go, and nothing about it under its name (Dec 2026: the panel says it)');
 ok(/⇄ IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-stamp .stamp') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
    'the key names IT → EN at 80% and the postmark');
-ok(/the postmark: completo, per ora — every word known both ways, English → Italian and Italian → English, and none fading/.test(d.querySelector('.map-how').textContent), 'How it\'s scored: the postmark needs both ways');
-ok(/the % is how much of the topic you know, English → Italian/.test(d.querySelector('.map-how').textContent) && /⇄ Italian → English: a topic opens once 80%/.test(d.querySelector('.map-how').textContent) && /IT → EN on your hand's switch unlocks once every topic in your hand is/.test(d.querySelector('.map-how').textContent),
-   'How it\'s scored explains both');
+{ const how = [...d.querySelectorAll('.map-how .how-table tr')].map(r => `${r.querySelector('th').textContent}: ${r.querySelector('td').textContent}`);
+  ok(how.includes('Postmark: every word known both ways, none fading · dated till the first would fade'), 'How it\'s scored: the postmark needs both ways');
+  ok(how.includes('%: how much of the topic is known, English → Italian') && how.some(x => /^⇄ IT → EN: opens for a topic at 80% known English → Italian · your hand’s switch unlocks when every topic in it is open/.test(x)),
+     'How it\'s scored explains both'); }
 // the columns: one width for the score and one for the button on every row, so a % and the postmark line up
 const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
 ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 52px;/.test(css) && /\.map-line \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 44px;/.test(css)

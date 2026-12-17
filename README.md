@@ -36,10 +36,11 @@ Answers are lenient where it doesn't matter (accents, capitals, punctuation) and
 
 **La mappa.** Each section's page is a map: a row per topic, a square per word. A square's colour is its error rate (olive → gold → terracotta) and its strength the number of tries; untried words stay plain. Each row shows the % of its words that are **known**, which means:
 
-- at least 5 right answers, and 80% of the last 10 right;
-- no more than one in four wrong over the last 20;
+- at least 5 right answers;
 - right on three different days;
-- not two wrong in a row without three right since.
+- no more than 3 wrong in the last 10 answers;
+- no more than one in three wrong over the last 20;
+- not three wrong in a row without three right since.
 
 Known words fade when they go unanswered: fresh for a week, faint by three weeks. A topic with enough fading words gets a **Ripassa** button; one known both ways gets a *completo* postmark. Open a topic to play just the words not yet known, or just the known ones. With no topic open, the panel shows *I progressi*: known, learning and gained, with charts over time.
 

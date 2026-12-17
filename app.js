@@ -727,24 +727,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     saveSrs(subj, dir, srs);
     lastSrsChange = { subj, dir, key, prev };
   }
-  // Knowing a word (Nov 2026) — not the schedule's question (when to see it again) but your
-  // track record: known once you've got it right at least 5 times and at least 8 of your last
-  // 10 answers were right. Every answer counts, any day, any deck. A slip or two, scattered,
-  // doesn't undo it; two mistakes in a row do, until you've got it right 3 times in a row
-  // again — and mistakes from while you were learning a word drop out once 10 newer answers
-  // push them out. The last 10 are logged as you answer (r.h); answers from before the log
-  // come from your totals and fill the rest of the 10, so old history counts straight away.
-  // And a word you get wrong often isn't known, however good its last 10: wrong more than 1 time
-  // in 4 overall (the square's colour past gold, towards terracotta) keeps it out — so the dots
-  // and the colours never disagree, and a word that was hard has to bring its record back.
-  // Knowing a word (Nov 2026: the last 20 answers, and 3 different days). Known when it's right at least 5 times
-  // and on 8 of the last 10 answers; with no two mistakes in a row (unless 3 right since); wrong no more than
-  // 1 time in 4 over the last 20 answers (applied once more than 10 are logged — below that the 8-of-10 rule
-  // already caps it); and right on at least 3 different days, so one long sitting doesn't make a word known.
+  // Knowing a word — not the schedule's question (when to see it again) but your track record. Every answer
+  // counts, any day, any deck; answers from before the log (r.h) come from your totals and fill the rest of the 10.
+  // Knowing a word (Nov 2026: the last 20 answers, and 3 different days; eased Dec 17 2026). Known when it's right at
+  // least 5 times; wrong no more than 3 of the last 10 answers; with no three mistakes in a row (unless 3 right since);
+  // wrong no more than 1 time in 3 over the last 20 answers (applied once more than 10 are logged — below that the
+  // last-10 rule already caps it); and right on at least 3 different days, so one long sitting doesn't make a word known.
   // Mistakes older than the last 20 answers are forgotten. Days are counted in r.rd (r.rl: the last day
   // counted). Records from before that are estimated: the Ripasso box (up one a day with a right answer,
   // back to 1 after a mistake), less one if the word was ever missed — at least 3 if known by the old rule.
-  const KNOW_WINDOW = 10, KNOW_LOG = 20, KNOW_MIN_RIGHT = 5, KNOW_AT = 0.8, KNOW_BACK = 3, KNOW_MAX_WRONG = 0.25, KNOW_DAYS = 3;
+  const KNOW_WINDOW = 10, KNOW_LOG = 20, KNOW_MIN_RIGHT = 5, KNOW_AT = 0.7, KNOW_RUN = 3, KNOW_BACK = 3, KNOW_MAX_WRONG = 1 / 3, KNOW_DAYS = 3;
   const NEVER_TRIED = Object.freeze({ n: 0, right: 0, pct: 0, blocked: false, often: false, days: 0, known: false, why: '' });
   function knowState(r, s) {
     if (!r && !(s && s.seen > 0)) return { ...NEVER_TRIED };   // never answered: what the rest works out to, without the work (most of the deck, most of the time)
@@ -754,11 +746,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const fromOld = Math.min(KNOW_WINDOW - log.length, olderN);
     const n = log.length + fromOld;
     const right = (log.split('1').length - 1) + (olderN ? fromOld * (olderN - olderWrong) / olderN : 0);
-    const run = log.lastIndexOf('00'), blocked = run >= 0 && !log.slice(run + 2).startsWith('1'.repeat(KNOW_BACK));
+    const run = log.lastIndexOf('0'.repeat(KNOW_RUN)), blocked = run >= 0 && !log.slice(run + KNOW_RUN).startsWith('1'.repeat(KNOW_BACK));
     const wrongIn = h => h.length - (h.split('1').length - 1);
-    const often = full.length > KNOW_WINDOW && wrongIn(full) / full.length > KNOW_MAX_WRONG;   // wrong more than 1 time in 4, over the last 20
+    const often = full.length > KNOW_WINDOW && wrongIn(full) / full.length > KNOW_MAX_WRONG;   // wrong more than 1 time in 3, over the last 20
     const pct = n ? right / n : 0, recentOk = right >= KNOW_MIN_RIGHT && pct >= KNOW_AT && !blocked;
-    const oldKnown = recentOk && !(seen > 0 && wrong / seen > KNOW_MAX_WRONG);   // the rule before Nov 2026 (all-time 1 in 4): for the estimate only
+    const oldKnown = recentOk && !(seen > 0 && wrong / seen > 0.25);   // the rule before Nov 2026 (all-time 1 in 4): for the estimate only
     const box = (r && r.b) || 0, guess = s && s.wrong > 0 ? Math.max(0, box - 1) : box;
     const days = r && typeof r.rd === 'number' ? r.rd : oldKnown ? Math.max(KNOW_DAYS, guess) : guess;
     const known = recentOk && !often && days >= KNOW_DAYS;
@@ -766,10 +758,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const short = Math.ceil(KNOW_MIN_RIGHT - right - 1e-9);
     let more = 0;
     for (let h = full; often && more < KNOW_LOG && wrongIn(h) / h.length > KNOW_MAX_WRONG; more++) h = `${h}1`.slice(-KNOW_LOG);
-    const why = known || !n ? '' : blocked ? 'two mistakes in a row — 3 right in a row win it back'
+    const why = known || !n ? '' : blocked ? 'three mistakes in a row — 3 right in a row win it back'
       : short > 0 ? `${short} more right answer${short > 1 ? 's' : ''} to count`
       : pct < KNOW_AT ? `right ${Math.round(right)} of your last ${n} — needs ${Math.ceil(KNOW_AT * n - 1e-9)}`
-      : often ? `wrong ${wrongIn(full)} of your last ${full.length} — ${more} more right answer${more === 1 ? ' brings' : 's bring'} it to 1 in 4`
+      : often ? `wrong ${wrongIn(full)} of your last ${full.length} — ${more} more right answer${more === 1 ? ' brings' : 's bring'} it to 1 in 3`
       : `right on ${days} day${days === 1 ? '' : 's'} — needs ${KNOW_DAYS} different days`;
     return { n, right, pct, blocked, often, days, known, why };
   }
@@ -8854,13 +8846,31 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ IT → EN opens with ${x.toGo} more known</div></div>` : '';
   }
   const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
-  const mapHowHTML = s => `
-          <p>A square's colour is your record with that word — olive if rarely wrong, terracotta if often. Once a word is known its square is plain olive.</p>
-          ${SUBJECTS[s] && SUBJECTS[s].kind === 'verb' ? `<p>Verbs: Infinitives only scores the verb, a square each. Conjugations scores every form on its own (<em>parlo</em>, <em>parli</em>…), a square for each person you practise, each verb's side by side — they don't count for the verb.</p>` : ''}
-          <p>dotted: known — right 5 times or more, on 8 of your last 10 answers, wrong no more than 1 time in 4 over your last 20, and right on 3 different days; a slip won't undo it, two mistakes in a row will (3 right in a row win it back), and mistakes older than your last 20 answers are forgotten · if it stops being known, its colour shows your whole history again · the % is how much of the topic you know${bothWays(s) ? ', English → Italian' : ''} · hover a square for why</p>
-          ${bothWays(s) ? `<p>⇄ Italian → English: a topic opens once 80% of it is known English → Italian. IT → EN on your hand's switch unlocks once every topic in your hand is open — till then it's locked, its bar filling as the topic furthest from 80% nears it. Those answers keep a word fresh; they don't count for the %.</p>` : ''}
-          <p>fading: a known word's square fades once you haven't got it right${bothWays(s) ? ' either way round' : ''} for a week, and is faint after three — answer it anywhere and it's fresh again. When a quarter of a topic's known words are fading, its row offers ↻ Ripassa: a round of just those.</p>
-          <p>the postmark: completo, per ora — every word known${bothWays(s) ? ' both ways, English → Italian and Italian → English,' : ''} and none fading. It's dated till the first word would start to fade.</p>`;   // the topic's words not yet known — tried or not (Nov 2026: in place of the 10 weakest)
+  // How it's scored as two tables (Dec 17 2026, Nassim: the paragraphs were wordy and unclear): what known needs, then the map's marks
+  const howTable = rows => `<table class="how-table"><tbody>${rows.filter(Boolean).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
+  const mapHowHTML = s => {
+    const both = bothWays(s), verbs = SUBJECTS[s] && SUBJECTS[s].kind === 'verb';
+    return `
+          <p class="how-lead">Known (the dotted square) needs all five</p>
+          ${howTable([
+            ['Right answers', '5 or more'],
+            ['Days', 'right on 3 different days'],
+            ['Last 10 answers', 'no more than 3 wrong'],
+            ['Last 20 answers', 'no more than 1 in 3 wrong (6 of 20)'],
+            ['In a row', 'never 3 wrong, unless 3 right since'],
+          ])}
+          <p>Right answers and days never go down, so once a word is known only the last three can undo it. Hover a square for why.</p>
+          <p class="how-lead">On the map</p>
+          ${howTable([
+            ['Colour', 'your record, olive if rarely wrong, terracotta if often · plain olive while known'],
+            ['%', `how much of the topic is known${both ? ', English → Italian' : ''}`],
+            ['Fading', `known, but not right for a week${both ? ' either way round' : ''} · faint after three · any right answer makes it fresh`],
+            ['↻ Ripassa', 'shows when a quarter of a topic’s known words are fading · a round of just those'],
+            both && ['⇄ IT → EN', 'opens for a topic at 80% known English → Italian · your hand’s switch unlocks when every topic in it is open · those answers keep words fresh, not the %'],
+            ['Postmark', `every word known${both ? ' both ways' : ''}, none fading · dated till the first would fade`],
+            verbs && ['Verbs', 'Infinitives only scores the verb, a square each · Conjugations scores every form on its own (<em>parlo</em>, <em>parli</em>…), not counted for the verb'],
+          ])}`;
+  };
   // A topic's nouns, in the site's own pieces: the side panel's title and labels, the grid's
   // tiles (shaded by your record; dashed and faded when not in the deck, the gold mark when
   // they are), and the setup's text links for whole-topic picks
@@ -11031,7 +11041,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-17T12:53Z';
+  const BUILD = '2026-12-17T15:23Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

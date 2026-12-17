@@ -49,8 +49,8 @@ ok(row.querySelector('.rt-opens') && row.querySelector('.rt-opens').textContent 
 ok(!box.querySelector('.rt-sec') && !box.querySelector('.rt-more'), 'one section: no section names; few topics: nothing more to count');
 ok(!Object.keys(w.localStorage).some(k => /giro|topic|before/i.test(k)), 'nothing new saved: the before is held in memory');
 
-// ---- Play again: a fresh before; two mistakes in a row lose a phrase ----
-seed(k0, '1111111110', 10, 1);   // known, its last answer wrong
+// ---- Play again: a fresh before; three mistakes in a row lose a phrase ----
+seed(k0, '1111111100', 10, 2);   // known, its last two answers wrong
 d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 ok(ev('container.dataset.view') === 'game' && ev('deck.length') === 12, 'Enter plays them all again');
 answer(k0, false);
