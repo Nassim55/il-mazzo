@@ -4645,6 +4645,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const [s, en] of Object.entries(SECTION_EN)) GLOSS[glossKey(SUBJECTS[s].title)] = [en, SECTION_DESC[s]];
   }
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
+  // The section's name in the header, and the short one a phone's round shows beside the round's circle (Dec 2026, F3 of the
+  // canvas "Il Mazzo — where the round's menu button goes": Avverbi e congiunzioni → Avverbi; La mia mano stays whole)
+  const TITLE_SHORT = { 'Ripasso del giorno': 'Ripasso' };
+  function shortTitle(t) {
+    const sect = Object.keys(SUBJECTS).find(k => SUBJECTS[k].title === t && SECTION_SHORT[k]);
+    return sect ? SECTION_SHORT[sect] : (TITLE_SHORT[t] || t);
+  }
+  function setAppTitle(t) {
+    const el = document.getElementById('app-title'), short = document.getElementById('app-title-short');
+    el.textContent = t;
+    glossMark(el);
+    if (short) { short.textContent = shortTitle(t); glossMark(short); }
+  }
   function glossMark(el) {
     if (!el) return;
     const k = glossKey(el.textContent);
@@ -4789,8 +4802,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     container.dataset.side = cfg.panel && !cfg.map ? '1' : '0';   // sections with a side panel get the wide setup
     container.dataset.map = cfg.map ? '1' : '0';   // the word sections: the map, with its panel beside it
     mapOpen = null;   // topics are per section
-    document.getElementById('app-title').textContent = cfg.title;
-    glossMark(document.getElementById('app-title'));
+    setAppTitle(cfg.title);
     document.getElementById('app-subtitle').textContent = cfg.subtitle;
     document.title = `Il Mazzo · ${cfg.title}`;
     totalEl.textContent = nounData.length;
@@ -4874,8 +4886,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sessionFocused = false;
     sessionIsReview = false;
     deck = sessionMaxDeck.slice();
-    document.getElementById('app-title').textContent = labels.title;
-    glossMark(document.getElementById('app-title'));
+    setAppTitle(labels.title);
     document.getElementById('app-subtitle').textContent = labels.subtitle;
     document.title = labels.doc;
     startGame();   // the session is set, so this shuffles these cards and starts
@@ -11041,7 +11052,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-17T15:37Z';
+  const BUILD = '2026-12-17T23:28Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12054,8 +12065,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sessionIsReview = !!s.isReview;
     sessionPickMode = s.pickMode || 'random';
     if (s.review && s.labels) {
-      document.getElementById('app-title').textContent = s.labels.title;
-      glossMark(document.getElementById('app-title'));
+      setAppTitle(s.labels.title);
       document.getElementById('app-subtitle').textContent = s.labels.subtitle;
       document.title = s.labels.doc;
     }

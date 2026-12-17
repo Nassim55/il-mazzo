@@ -20,7 +20,15 @@ ok(bar.hidden, '…waiting out of sight until the table scrolls away');
 bar.querySelector('[data-bar="start"]').click();
 ok(c.dataset.view === 'game' && c.dataset.round === '1', 'the bar\'s Start starts the round');
 const menuBtn = d.getElementById('round-menu-btn'), controls = d.getElementById('controls'), exit = d.getElementById('change-btn');
-ok(menuBtn && exit && /Esci/.test(exit.textContent) && exit.closest('header') && !controls.contains(exit), 'Esci, the way out, sits in the header beside the sliders mark — not in the band');
+ok(menuBtn && exit && /Esci/.test(exit.textContent) && exit.closest('header') && !controls.contains(exit), 'Esci, the way out, sits in the header — not in the band');
+// The round's circle (Dec 2026, F3 of the canvas "Il Mazzo — where the round's menu button goes"): the sliders mark sits by the
+// section's name, as Le regole's circle does on the setup page; a phone's round shows the short name beside it
+const shortName = d.getElementById('app-title-short');
+ok(menuBtn.closest('.head-name') && menuBtn.previousElementSibling === d.getElementById('rules-btn') && !menuBtn.closest('.stats'), 'the sliders mark sits by the section\'s name, after Le regole\'s place');
+ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.textContent === 'Sostantivi' && d.getElementById('app-title').textContent === 'Sostantivi',
+   'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
+ok(ev("shortTitle('Avverbi e congiunzioni')") === 'Avverbi' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
+   'short names: Avverbi e congiunzioni → Avverbi, Ripasso del giorno → Ripasso; La mia mano stays whole');
 ok(['reshuffle-btn', 'save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('.direction-toggle') && controls.querySelector('#game-trim'),
    'the band holds the deck size, the direction, Mescola, Scegli, Salva and the chart');
 ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or the old drawer\'s backdrop');
