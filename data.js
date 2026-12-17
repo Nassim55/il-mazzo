@@ -6523,7 +6523,7 @@
       note: "<em>Per</em> + <em>tanto</em>, for so much, so for that reason. It's a formal <em>quindi</em>." },
     { key: "naturalmente", it: "naturalmente", en: "naturally", enAlts: ["of course"], itAlts: [], reg: 'neutral', themes: ["certezza"],
       note: "<em>Natura</em> comes from <em>nasci</em>, to be born. Nature is the birth-given order of things." },
-    { key: "mica", it: "mica", en: "not … at all (colloquial) / by any chance", enAlts: ["at all", "hardly"], itAlts: [], reg: 'neutral', themes: ["certezza"],
+    { key: "mica", it: "mica", en: "not at all (after non) / by any chance", enAlts: ["at all", "hardly"], itAlts: [], reg: 'neutral', themes: ["certezza"],
       note: "It meant a crumb, so not a crumb, as English says not a bit. <em>Hai mica un euro?</em> means you wouldn't have a euro, would you?" },
     { key: "oddio", it: "oddio", en: "oh my God / oh dear", enAlts: ["oh god", "goodness"], itAlts: [], reg: 'neutral', themes: ["discorso"],
       note: "<em>O</em> + <em>Dio</em>, oh God, run together. It's mild in Italian, for surprise, worry or even delight, as in <em>oddio, che bello!</em>" },
