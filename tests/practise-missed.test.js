@@ -25,7 +25,8 @@ ok(d.getElementById('play-again').textContent === '↻ Play again · 4 cards' &&
 const card = d.querySelector('.card.complete'), x = d.getElementById('back-to-setup');
 ok(!card.querySelector('.msg, .missed-head, .next-round, .rt-head') && !/Next round|Missed this round|I temi del giro/i.test(card.textContent),
    'no message and no headings: only the badge labels the card');
-ok(card.querySelectorAll('.complete-rule').length === 2 && card.querySelector('.missed').nextElementSibling.classList.contains('complete-rule'), 'thin rules part the result, the round and the next round');
+ok(card.querySelectorAll('.complete-rule').length === 3 && card.querySelector('.missed').previousElementSibling.classList.contains('complete-rule')
+   && card.querySelector('.missed').nextElementSibling.classList.contains('complete-rule'), 'thin rules part the result, the topics, the missed and the next round');
 ok(x.textContent === '×' && x.getAttribute('aria-label') === 'Change nouns' && x.title === 'Change nouns' && x.parentElement === card && card.firstElementChild === x,
    'the way out is a × in the corner, named for screen readers and on hover');
 ok(!!card.querySelector('.complete-actions #game-trim + #play-again'), 'the deck size and Play again share a row');

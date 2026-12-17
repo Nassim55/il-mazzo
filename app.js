@@ -11031,7 +11031,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-17T12:16Z';
+  const BUILD = '2026-12-17T12:38Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -13173,7 +13173,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             <button type="button" class="missed-deck" id="practise-missed" title="Replaces your ${deck.length}">⇄ Make ${which} my deck</button>
           </div>` : ''}
         </div>` : '';
-    const middle = roundTopicsHTML() + missedHTML;
+    const middle = [roundTopicsHTML(), missedHTML].filter(h => h.trim()).join('<hr class="complete-rule">');   // a rule under the topics too (Dec 17 2026)
     const back = pcBack ? `Back to ${sceneOn ? 'Le scene' : navLabel(pcBack.subject)}` : reviewMode ? 'Back to setup' : `Change ${SUBJECTS[subject].itemWords}`;
 
     container.dataset.view = 'complete'; syncPinnedChart(); syncRoute();

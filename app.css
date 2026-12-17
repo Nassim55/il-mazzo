@@ -1168,7 +1168,6 @@
 
   /* The cards missed this round, their two buttons under them */
   .missed { margin: 0 auto; width: 100%; max-width: 600px; }
-  .round-topics + .missed { margin-top: 26px; }
   .missed-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
   .missed-item {
     font-family: 'Cormorant Garamond', serif;
@@ -1216,9 +1215,10 @@
   .rt-row + .rt-row { border-top: 1px solid rgba(28, 22, 17, 0.1); }
   .rt-name .rt-line, .rt-name .rt-opens { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
   .rt-name .rt-opens { color: #7a5a20; }   /* the postmark's gold-brown */
-  .rt-strip { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px; min-width: 0; }   /* room for the hairline rings to stand apart */
-  .rt-strip.map-forms { gap: 5px 10px; }
-  .rt-strip .map-verb { gap: 5px; }
+  .rt-strip { display: flex; flex-wrap: wrap; gap: 6px; padding: 3px; min-width: 0; }   /* room for the rings to stand apart */
+  .rt-strip.map-forms { gap: 6px 11px; }
+  .rt-strip .map-verb { gap: 6px; }
+  .rt-strip .map-cell.in { outline-width: 1.5px; }   /* a touch firmer than the map's hairline (Dec 17 2026, Nassim) */
   .rt-score { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; white-space: nowrap; }
   .rt-pct { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 26px; line-height: 1; color: var(--ink); }
   .rt-up, .rt-down { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; }
