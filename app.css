@@ -2132,9 +2132,11 @@
      (since Dec 2026 it lies over the card: see below) */
   .round-menu-btn, .exit-btn { display: none; }
   /* the round's circle (Dec 2026, F3 of the canvas "Il Mazzo — where the round's menu button goes"): the sliders mark sits by the
-     section's name in the circle Le regole wears there on the setup page, not as a grey disc floating between the count and Esci */
-  .container[data-round="1"][data-view="game"] .round-menu-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: 4px; width: 30px; height: 30px;
-    position: relative; top: 5px; margin-left: 10px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+     section's name in the circle Le regole wears there on the setup page, not as a grey disc floating between the count and Esci.
+     Its middle sits on the middle of the name's lowercase (Dec 17, Nassim: it rode high): both are vertical-align: middle, so their
+     middles meet, and the name's lowercase sits about an eighth of its size lower than its box's middle (4px at 36px) */
+  .container[data-round="1"][data-view="game"] .round-menu-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 30px; height: 30px;
+    position: relative; top: 4px; margin-left: 10px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
   .container[data-round="1"][data-view="game"] .round-menu-btn:hover { border-color: var(--ink); }
   .container[data-round="1"][data-view="game"] .round-menu-btn[aria-expanded="true"] { border-color: var(--ink); background: rgba(28, 22, 17, 0.08); }
   .title-short { display: none; }
@@ -2171,7 +2173,7 @@
   .band-btn[hidden] { display: none; }
   .band-btn .chart-glyph { font-style: normal; font-size: 16px; line-height: 1; }
   @media (max-width: 600px) {
-    .container[data-round="1"][data-view="game"] .round-menu-btn { flex: none; top: 0; width: 36px; height: 36px; margin-left: 8px; }
+    .container[data-round="1"][data-view="game"] .round-menu-btn { flex: none; top: 2px; width: 36px; height: 36px; margin-left: 8px; }   /* on the short name's lowercase */
     /* a phone's round: the short name (Avverbi) beside the circle; the whole name stays the page's heading for a screen reader */
     .container[data-view="game"] > header .head-name { display: flex; align-items: center; min-width: 0; }
     .container[data-view="game"] > header .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2479,6 +2481,7 @@
     .container[data-view="game"] header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 6px; padding-bottom: 6px; }
     .container[data-view="game"] .subtitle, .container[data-view="game"] .stat-label { display: none; }
     .container[data-view="game"] .title { font-size: 22px; white-space: nowrap; }
+    .container[data-round="1"][data-view="game"] .round-menu-btn { top: 2px; }   /* the smaller name: its lowercase sits less far down */
     .container[data-view="game"] .stats { width: auto; margin-left: auto; flex: none; gap: 12px; }
     .container[data-view="game"] .stat-value { font-size: 16px; }
     .container[data-view="game"] .progress-bar { margin-bottom: 10px; }
