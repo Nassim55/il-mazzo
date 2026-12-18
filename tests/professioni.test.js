@@ -16,7 +16,7 @@ const by = k => items.find(n => n.noun === k);
 ok(by('scienziato').it === 'lo scienziato' && by('psicologo').it === 'lo psicologo' && by('psichiatra').it === 'lo psichiatra' && by('ingegnere').it === "l'ingegnere" && by('interprete').it === "l'interprete",
    'articles right: lo scienziato, lo psicologo, lo psichiatra (lo before s + consonant and ps), l\'ingegnere, l\'interprete');
 ok(ev("checkAnswer('il psicologo', { italian: 'lo psicologo', noun: 'psicologo' }).reason") === 'wrong-article', 'il psicologo is the wrong article');
-ok(by('regista').en === 'the director (film/theatre)' && ev("NOUN_ITEMS.find(n => n.noun === 'direttore').en") === 'the director/manager' && by('pittore').en === 'the painter (artist)',
+ok(by('regista').en === 'the director (as in a film director)' && ev("NOUN_ITEMS.find(n => n.noun === 'direttore').en") === 'the director/manager' && by('pittore').en === 'the painter (as in an artist)',
    'prompts kept apart: il regista directs a film, il direttore a company; il pittore paints pictures, not walls');
 ok(/redattore/.test(by('editore').note) && /traduttore, traditore/.test(by('traduttore').note) && /tax/.test(by('commercialista').note),
    'the notes flag the false friends and the sayings: l\'editore is the publisher, traduttore traditore, il commercialista does your taxes');

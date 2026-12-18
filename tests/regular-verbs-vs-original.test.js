@@ -5,11 +5,11 @@ const OLD = load(path.join(__dirname, 'fixtures', 'original-verbi-regolari.html'
 const NEW = load(FILE, pageInline());   // the page with its stylesheet and scripts written in (they're files of their own since Dec 2026)
 const o = s => OLD.eval(s), n = s => NEW.eval(s);
 n("applySubject('verbs')");
-// Intended change: domandare is told apart from the new chiedere. Apply it to the original so nothing ELSE may differ.
-o("(v => { v.en = 'to ask (a question)'; for (const p in v.prompts) v.prompts[p] = v.prompts[p] + ' (a question)'; })(verbData.find(v => v.it === 'domandare'));");
-// Intended change: cognate hints on iniziare/cominciare. Apply the same labels to the
-// original so the comparison checks that nothing ELSE changed.
-o("verbData.find(v => v.it === 'iniziare').en = 'to start (initiate)'; verbData.find(v => v.it === 'cominciare').en = 'to begin (commence)';");
+// Intended change: domandare is told apart from the new chiedere, and iniziare/cominciare carry cognate hints; since Dec 2026
+// every such hint reads (as in …) and sits under its meaning (Nassim: then (next) read as a second answer). Apply the
+// deck's English to the original wherever it now holds a hint, so nothing ELSE may differ.
+const hinted = JSON.parse(n("JSON.stringify(verbData.filter(v => /\\(as in /.test(v.en)).map(v => ({ it: v.it, en: v.en, prompts: v.prompts })))"));
+for (const v of hinted) o(`(v => { if (v) Object.assign(v, ${JSON.stringify({ en: v.en, prompts: v.prompts })}); })(verbData.find(v => v.it === ${JSON.stringify(v.it)}));`);
 let checks = 0, diffs = [];
 const same = (a, b, what) => { checks++; if (JSON.stringify(a) !== JSON.stringify(b)) diffs.push(`${what}\n    old: ${JSON.stringify(a)}\n    new: ${JSON.stringify(b)}`); };
 const verbs = o('verbData.map(v => v.it)');

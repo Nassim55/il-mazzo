@@ -5,6 +5,11 @@ const OLD = load(path.join(__dirname, 'fixtures', 'original-aggettivi.html'));
 const NEW = load(FILE, pageInline());   // the page with its stylesheet and scripts written in (they're files of their own since Dec 2026)
 const o = s => OLD.eval(s), n = s => NEW.eval(s);
 n("applySubject('adjectives'); adjMode = 'dictionary'");
+// Intended change (Dec 2026, Nassim: then (next) read as a second answer): a hint in brackets reads (as in …) and sits under
+// the word, so corto, leggero and vecchio say short (as in short hair) and so on. Apply the deck's English to the original
+// wherever it now holds a hint, so nothing ELSE may differ.
+for (const a of JSON.parse(n("JSON.stringify(adjData.slice(0, 100).filter(a => /\\(as in /.test(a.en)).map(a => [a.it, a.en]))")))
+  o(`adjData.find(a => a.it === ${JSON.stringify(a[0])}).en = ${JSON.stringify(a[1])}`);
 let checks = 0; const diffs = [];
 const same = (a, b, what) => { checks++; if (JSON.stringify(a) !== JSON.stringify(b)) diffs.push(`${what}\n    old: ${JSON.stringify(a)}\n    new: ${JSON.stringify(b)}`); };
 const adjs = o('adjData.map(a => a.it)');

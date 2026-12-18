@@ -40,8 +40,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const prompts = ev("NOUN_ITEMS.map(n => n.en.toLowerCase())");
   ok(new Set(prompts).size === prompts.length, 'English prompts still all different');
   const en = k => ev(`NOUN_ITEMS.find(n => n.noun === ${JSON.stringify(k)}).en`);
-  ok(en('mensola') === 'the wall shelf' && en('scaffale') === 'the shelf' && en('ciotola') === 'the bowl (small)' && en('scodella') === 'the bowl'
-     && en('mortaio') === 'the mortar (for grinding)' && en('malta') === 'the mortar', 'kept apart: the wall shelf and the shelf, the small bowl and the bowl, the two mortars');
+  ok(en('mensola') === 'the wall shelf' && en('scaffale') === 'the shelf' && en('ciotola') === 'the bowl (as in a small bowl)' && en('scodella') === 'the bowl'
+     && en('mortaio') === 'the mortar (as in pestle and mortar)' && en('malta') === 'the mortar', 'kept apart: the wall shelf and the shelf, the small bowl and the bowl, the two mortars');
   ok(ev("['zerbino', 'scolapiatti'].every(k => NOUN_ITEMS.find(n => n.noun === k).it === 'lo ' + k) && NOUN_ITEMS.find(n => n.noun === 'piastrella').it === 'la piastrella'"), 'lo zerbino, lo scolapiatti');
   const order = ev('NOUN_FREQUENCY_ORDER');
   ok(order.indexOf('disegno') < order.indexOf('tenda') && order.indexOf('tenda') < order.indexOf('mestolo') && order.indexOf('mestolo') < order.indexOf('scolapiatti') && order.indexOf('scolapiatti') === order.length - 1,

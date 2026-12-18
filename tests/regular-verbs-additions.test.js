@@ -33,7 +33,7 @@ ok(right === 300, `IT→EN: all 300 accepted with their first meaning (${right})
 // chiedere vs domandare are told apart
 d.querySelector('.direction-toggle [data-dir="en-it"]').click();
 const p = (v, person) => ev(`cardsForItem(VERB_ITEMS.find(x => x.noun === '${v}')).find(c => c.person === '${person}').english`);
-ok(p('chiedere', 'io') === 'I ask for / request' && p('domandare', 'io') === 'I ask (a question)', `told apart: chiedo = "${p('chiedere', 'io')}", domando = "${p('domandare', 'io')}"`);
+ok(p('chiedere', 'io') === 'I ask for / request' && p('domandare', 'io') === 'I ask (as in ask a question)', `told apart: chiedo = "${p('chiedere', 'io')}", domando = "${p('domandare', 'io')}"`);
 // Pronunciation overrides for early stress
 const pr = (v, person) => ev(`cardsForItem(VERB_ITEMS.find(x => x.noun === '${v}')).find(c => c.person === '${person}').pron`);
 ok(pr('significare', 'io') === 'si·gnì·fi·co' && pr('evitare', 'loro') === 'è·vi·ta·no' && pr('occupare', 'tu') === 'òc·cu·pi' && pr('meritare', 'lui') === 'mè·ri·ta' && pr('creare', 'io') === 'crè·o', 'early-stress pronunciations: si·gnì·fi·co, è·vi·ta·no, òc·cu·pi, mè·ri·ta, crè·o');

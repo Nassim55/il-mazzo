@@ -57,7 +57,7 @@ d.getElementById('answer').value = 'il pane'; d.getElementById('submit').click()
 ok(d.querySelector('.assoc-text')?.textContent === 'companion <shared bread>', 'association survives a reload');
 // ---- The shop (Oct 2026): 52 more nouns, and the food already in the deck filed there too ----
 const shop = ev("NOUN_THEMES.find(t => t.key === 'negozio').nouns");
-ok(['manzo', 'agnello', 'maiale', 'fagiolo', 'melone', 'arancia', 'cece'].every(k => shop.includes(k)) && shop.length === 149 && ev("NOUN_ITEMS.find(n => n.noun === 'maiale').en") === 'the pig (pork)',
+ok(['manzo', 'agnello', 'maiale', 'fagiolo', 'melone', 'arancia', 'cece'].every(k => shop.includes(k)) && shop.length === 149 && ev("NOUN_ITEMS.find(n => n.noun === 'maiale').en") === 'the pig (as in pork too)',
    `Negozio has beef, lamb, pork (il maiale), beans, melon, oranges and chickpeas — ${shop.length} nouns in all`);
 const SHOP_NEW = ['manzo', 'agnello', 'vitello', 'salsiccia', 'salame', 'pancetta', 'tacchino', 'tonno', 'salmone', 'gambero', 'cozza', 'merluzzo', 'bistecca', 'fagiolo', 'cece', 'lenticchia',
   'pisello', 'carota', 'lattuga', 'spinaci', 'peperone', 'zucchina', 'melanzana', 'cetriolo', 'cavolo', 'broccolo', 'sedano', 'mais', 'verdura', 'oliva', 'basilico', 'prezzemolo', 'melone',

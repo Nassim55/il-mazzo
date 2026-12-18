@@ -22,8 +22,8 @@ const check = (k, q) => ev(`(() => { const c = cardsForItem(NOUN_ITEMS.find(n =>
 ok(check('acciaio', "l'acciaio").correct && check('acciaio', 'il acciaio').reason === 'wrong-article' && check('vetro', 'vetro').reason === 'missing-article',
    "l'acciaio is right, il acciaio the wrong article, vetro alone a missing one");
 const en = k => ev(`NOUN_ITEMS.find(n => n.noun === ${JSON.stringify(k)}).en`);
-ok(en('vetro') === 'the glass (material)' && en('bicchiere') !== en('vetro') && en('sughero') === 'the cork (material)' && en('tappo') === 'the cork/stopper'
-   && en('cuoio') === 'the leather (tanned hide)' && en('plastilina') === 'the modelling clay' && en('argilla') === 'the clay',
+ok(en('vetro') === 'the glass (as in a glass window)' && en('bicchiere') !== en('vetro') && en('sughero') === 'the cork (as in a cork board)' && en('tappo') === 'the cork/stopper'
+   && en('cuoio') === 'the leather (as in a leather belt)' && en('plastilina') === 'the modelling clay' && en('argilla') === 'the clay',
    'prompts kept apart: glass the material and the drinking glass, cork the material and the stopper, the two leathers, the two clays');
 const checkEn = (k, q) => ev(`checkEnglish(${JSON.stringify(q)}, cardsForItem(NOUN_ITEMS.find(n => n.noun === ${JSON.stringify(k)}))[0]).correct`);
 ok(en('pelle') === 'the skin/leather' && checkEn('pelle', 'the skin') && checkEn('pelle', 'leather'), 'la pelle: the skin or the leather (Italian to English takes either)');

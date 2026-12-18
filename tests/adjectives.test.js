@@ -114,7 +114,7 @@ ok(F('economico') === 'economico economica economici economiche' && F('tecnico')
 ok(ev("ADJ_THEMES.find(t => t.key === 'quantita').nouns.join()").startsWith('mezzo,vario,completo,medio,singolo,massimo,doppio') && ev("ADJ_THEMES.find(t => t.key === 'ordine').nouns.includes('quarto')")
    && ev("ADJ_THEMES.find(t => t.key === 'qualita').nouns.includes('peggiore') && ADJ_THEMES.find(t => t.key === 'confronto').nouns.includes('peggiore')"),
    'a new theme, Quantità (mezzo, doppio, singolo…); quarto with the ordinals; peggiore beside migliore');
-ok(ev("adjData.find(a => a.it === 'grave').en") === 'grave · serious (illness, problem)' && ev("adjData.find(a => a.it === 'zitto').en") === 'silent (not talking)',
+ok(ev("adjData.find(a => a.it === 'grave').en") === 'grave · serious (as in a serious illness)' && ev("adjData.find(a => a.it === 'zitto').en") === 'silent (as in not talking)',
    'prompts that could be mistaken for serio or tranquillo say which is meant');
 ok(/cheap/.test(ev("ADJ_ITEMS.find(n => n.noun === 'economico').note")) && /decreto ministeriale/.test(ev("ADJ_ITEMS.find(n => n.noun === 'ministeriale').note")),
    'each has its note: economico is usually "cheap"; the DM in DM 37/08 is a decreto ministeriale');
@@ -130,6 +130,6 @@ ok(F('storico') === 'storico storica storici storiche' && F('ubriaco') === 'ubri
 ok(ev("SUBJECTS.adjectives.themes[4].label") === '201–250' && ev("SUBJECTS.adjectives.themes[4].en") === 'the next 50' && ev("SUBJECTS.adjectives.themes[5].label") === '251–300'
    && ev("ADJ_THEMES.find(t => t.key === 'confronto').nouns.includes('pari') && ADJ_THEMES.find(t => t.key === 'nazionalita').nouns.includes('giapponese')"),
    'two new bands on the map, 201–250 and 251–300; each word in its theme too (pari: comparing; giapponese: nationality)');
-ok(/false friend/.test(ev("ADJ_ITEMS.find(n => n.noun === 'attuale').note")) && /al sangue/.test(ev("ADJ_ITEMS.find(n => n.noun === 'raro').note")) && ev("ADJ_ITEMS.find(n => n.noun === 'attuale').en") === "current · present-day (not 'actual')",
+ok(/false friend/.test(ev("ADJ_ITEMS.find(n => n.noun === 'attuale').note")) && /al sangue/.test(ev("ADJ_ITEMS.find(n => n.noun === 'raro').note")) && ev("ADJ_ITEMS.find(n => n.noun === 'attuale').en") === "current · present-day (not actual)",
    "each has its note: attuale is a false friend (current, not actual); a rare steak is al sangue");
 done();
