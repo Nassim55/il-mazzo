@@ -20,11 +20,12 @@ ok(bar.hidden, '…waiting out of sight until the table scrolls away');
 bar.querySelector('[data-bar="start"]').click();
 ok(c.dataset.view === 'game' && c.dataset.round === '1', 'the bar\'s Start starts the round');
 const menuBtn = d.getElementById('round-menu-btn'), controls = d.getElementById('controls'), exit = d.getElementById('change-btn');
-ok(menuBtn && exit && /Esci/.test(exit.textContent) && exit.closest('header') && !controls.contains(exit), 'Esci, the way out, sits in the header — not in the band');
+ok(menuBtn && exit && exit.getAttribute('aria-label') === 'Esci' && exit.closest('header') && !controls.contains(exit), 'Esci, the way out, sits in the header — not in the band');
+ok(!exit.textContent.trim() && exit.querySelector('svg path[d="M6 6l12 12M18 6L6 18"]') && exit.dataset.gloss === 'esci', 'Esci is a × (Dec 18 2026), its name kept for a screen reader and the gloss slip');
 // The round's circle (Dec 2026, F3 of the canvas "Il Mazzo — where the round's menu button goes"): the sliders mark sits by the
 // section's name, as Le regole's circle does on the setup page; a phone's round shows the short name beside it
 const shortName = d.getElementById('app-title-short');
-ok(menuBtn.closest('.head-name') && menuBtn.previousElementSibling === d.getElementById('rules-btn') && !menuBtn.closest('.stats'), 'the sliders mark sits by the section\'s name, after Le regole\'s place');
+ok(menuBtn.nextElementSibling === exit && menuBtn.parentElement === exit.parentElement && !menuBtn.closest('.head-name') && !menuBtn.closest('.stats'), 'the sliders mark sits beside Esci, at the right (G1, Dec 18 2026)');
 ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.textContent === 'Sostantivi' && d.getElementById('app-title').textContent === 'Sostantivi',
    'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
 ok(ev("shortTitle('Avverbi e congiunzioni')") === 'Avverbi' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
