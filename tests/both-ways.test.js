@@ -49,8 +49,31 @@ ok(stamp.querySelector('.stamp-day').textContent === String(tillDay.getUTCDate()
 ok(!!row('tempo').querySelector('.map-score.map-done .stamp-waves') && !d.querySelector('.laurel'), 'with its cancel waves; no laurel anywhere');
 ok(/Completo, per ora: all \d+ known both ways, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
 ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways'), 'Persone: three to go, and nothing about it under its name (Dec 2026: the panel says it)');
-ok(/⇄ IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-stamp .stamp') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
-   'the key names IT → EN at 80% and the postmark');
+ok(/IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-ways .mk-line') && !!d.querySelector('.map-key .mk-stamp .stamp') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
+   'the key names IT → EN at 80%, by a sample of its line, and the postmark');
+// ---- the Italian → English line under the squares (Dec 18 2026, C of the canvas "Il Mazzo — Italian → English, how far along") ----
+{ const line = row('tempo').querySelector('.map-strip .map-back-line');
+  ok(!!line && line.classList.contains('open') && line === line.parentElement.lastElementChild && !line.textContent,
+     'Tempo, open: a bare line closes its strip of squares, no words');
+  ok(line.title === `Italian → English: ${tempo.length} known · 0 to work on · 0 not tried` && line.style.getPropertyValue('--k') === '100%' && line.style.getPropertyValue('--w') === '100%',
+     `its title gives the numbers: “${line.title}”, and it is drawn all known`);
+  ok(/, Italian → English open, \d+ known that way/.test(row('tempo').querySelector('.map-head').getAttribute('aria-label')), 'the row\'s label says how many are known that way');
+  const shut = row('persone').querySelector('.map-strip .map-back-line');
+  ok(!!shut && !shut.classList.contains('open') && !shut.title && !shut.getAttribute('style'), 'Persone, locked: the line\'s space kept, nothing drawn and no title');
+  ok([...d.querySelectorAll('.map-row:not(.map-parent)')].every(r => r.querySelectorAll('.map-back-line').length === 1), 'every topic row has the line or its space, so the rows are one height');
+  ok(ev("mapBackLineHTML({ ways: null, backKnown: null, cells: [{}] })") === '' && !ev("bothWays('pronomi')"), 'Pronomi (its directions are modes): no line');
+  const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  ok(/\.map-head \.map-strip \{ justify-self: start; \}/.test(css) && /\.map-back-line \{ flex: 0 0 100%; height: 8px; padding: 3px 0;/.test(css),
+     'the strip is as wide as its squares and the line under it as wide; 8px to hover, 2px drawn'); }
+{ // to work on: tried Italian → English, not known yet
+  const someSt = { ...backSt }, someSrs = { ...back };
+  delete someSrs[tempo[0]]; someSt[tempo[0]] = { seen: 2, wrong: 1 };
+  delete someSrs[tempo[1]]; delete someSt[tempo[1]];
+  const S = boot(store({ 'sostantivi-stats-iten-v1': JSON.stringify(someSt), 'sostantivi-stats-iten-v1:srs': JSON.stringify(someSrs) }), real);
+  const line = S.d.querySelector('.map-row[data-topic="tempo"] .map-back-line.open'), n = tempo.length, pc = v => `${+(v / n * 100).toFixed(2)}%`;
+  ok(!!line && line.title === `Italian → English: ${n - 2} known · 1 to work on · 1 not tried`, `one tried and missed, one not tried: “${line && line.title}”`);
+  ok(line.style.getPropertyValue('--k') === pc(n - 2) && line.style.getPropertyValue('--w') === pc(n - 1), 'drawn known, then to work on, then the rest');
+  ok(S.errors.length === 0, 'no errors'); }
 { const how = [...d.querySelectorAll('.map-how .how-table tr')].map(r => `${r.querySelector('th').textContent}: ${r.querySelector('td').textContent}`);
   ok(how.includes('Postmark: every word known both ways, none fading · dated till the first would fade'), 'How it\'s scored: the postmark needs both ways');
   ok(how.includes('%: how much of the topic is known, English → Italian') && how.some(x => /^⇄ IT → EN: opens for a topic at 80% known English → Italian · your hand’s switch unlocks when every topic in it is open/.test(x)),

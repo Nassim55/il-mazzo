@@ -8811,7 +8811,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const n = byKey.get(k), s = st[k], seen = s && s.seen > 0 ? s.seen : 0, wrong = seen ? Math.min(s.wrong || 0, seen) : 0;
       const ks = knowState(srs[k], s), last = lastRightOf(srs, back, k), age = last === null ? 0 : Math.max(0, now - last);
       return { key: k, it: n ? n.it : k, en: n ? n.en : '', seen, wrong, rate: seen ? wrong / seen : null, kpct: ks.pct, known: ks.known, why: ks.why,
-               knownBack: back ? knowState(back.srs[k], back.st[k]).known : null, last, age, fade: ks.known && seen ? mapFade(age) : 0 };
+               knownBack: back ? knowState(back.srs[k], back.st[k]).known : null, triedBack: back ? !!(back.st[k] && back.st[k].seen > 0) : null,
+               last, age, fade: ks.known && seen ? mapFade(age) : 0 };
     });
     // The known first — fresh, then fading, the least faded first (Dec 2026) — then the rest green to red (Nov 2026).
     const fadeDays = c => (c.known && c.fade ? c.age : 0);
@@ -8820,11 +8821,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const fresh = cells.filter(c => !c.seen && !c.known);
     const seen = tried.reduce((x, c) => x + c.seen, 0), wrong = tried.reduce((x, c) => x + c.wrong, 0);
     const known = cells.filter(c => c.known).length, fading = cells.filter(c => c.fade > 0);
-    const backKnown = back ? cells.filter(c => c.knownBack).length : null;
+    const backKnown = back ? cells.filter(c => c.knownBack).length : null, backTried = back ? cells.filter(c => c.triedBack && !c.knownBack).length : null;
     const need = unlockNeed(cells.length), done = cells.length > 0 && known === cells.length && (!back || backKnown === cells.length) && !fading.length;
     const lasts = cells.map(c => c.last).filter(x => x !== null);
     return { t, cells: [...tried, ...fresh], tried, fresh, seen, wrong, rate: seen ? wrong / seen : null,
-             known, backKnown, pct: cells.length ? Math.round(known / cells.length * 100) : 0,
+             known, backKnown, backTried, pct: cells.length ? Math.round(known / cells.length * 100) : 0,
              need, ways: bothWays(s0) ? (known >= need ? 'open' : 'locked') : null, toGo: Math.max(0, need - known),
              done, freshTill: done && lasts.length ? Math.min(...lasts) + MAP_FRESH : null,
              fading, ripassa: fading.length >= Math.max(5, Math.ceil(known / 4)),   // a quarter of what you know (at least 5 words) is fading: Ripassa takes the row's button
@@ -8869,6 +8870,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // under a topic's name: only completo (Dec 2026, Nassim: the ⇄ / fading line added nothing — the squares, the panel and Ripassa say it)
   function mapNotesHTML(x) { return x.done ? '<span class="map-notes map-done-note">completo · per ora</span>' : ''; }
+  // Italian → English under the squares (Dec 18 2026, Nassim chose C, a second line made quieter, of the canvas
+  // "Il Mazzo — Italian → English, how far along", 4e58935d-f74b-4d39-a605-d7dfee0c93ee): a bare line, no words —
+  // known, to work on (tried, not yet known), not tried — its numbers on hover. Only once a topic is open; a locked one
+  // keeps the line's space empty, so every row of a both-ways map is one height. English → Italian is untouched.
+  const mapBackTitle = x => `Italian → English: ${x.backKnown} known · ${x.backTried} to work on · ${x.cells.length - x.backKnown - x.backTried} not tried`;
+  function mapBackLineHTML(x) {
+    if (!x.ways || x.backKnown === null || !x.cells.length) return '';
+    if (x.ways !== 'open') return '<span class="map-back-line"></span>';
+    const n = x.cells.length, k = x.backKnown / n * 100, w = (x.backKnown + x.backTried) / n * 100, f = v => `${+v.toFixed(2)}%`;
+    return `<span class="map-back-line open" style="--k: ${f(k)}; --w: ${f(w)}" title="${escapeHTML(mapBackTitle(x))}"></span>`;
+  }
   const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-gloss="ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Ripassa · ${x.fading.length}</span></button>`;
   const mapNotKnown = x => x.cells.filter(c => !c.known);
   function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, Italian → English open, or how far to it
@@ -8879,7 +8891,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ IT → EN open${x.backKnown !== null ? ` · ${x.backKnown} of ${x.cells.length} known that way` : ''}</div></div>`;
     return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ IT → EN opens with ${x.toGo} more known</div></div>` : '';
   }
-  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways">⇄ IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
+  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways"><span class="mk-line" aria-hidden="true"></span>IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
   // How it's scored as two tables (Dec 17 2026, Nassim: the paragraphs were wordy and unclear): what known needs, then the map's marks
   const howTable = rows => `<table class="how-table"><tbody>${rows.filter(Boolean).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
   const mapHowHTML = s => {
@@ -8900,7 +8912,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             ['%', `how much of the topic is known${both ? ', English → Italian' : ''}`],
             ['Fading', `known, but not right for a week${both ? ' either way round' : ''} · faint after three · any right answer makes it fresh`],
             ['↻ Ripassa', 'shows when a quarter of a topic’s known words are fading · a round of just those'],
-            both && ['⇄ IT → EN', 'opens for a topic at 80% known English → Italian · your hand’s switch unlocks when every topic in it is open · those answers keep words fresh, not the %'],
+            both && ['⇄ IT → EN', 'opens for a topic at 80% known English → Italian · your hand’s switch unlocks when every topic in it is open · those answers keep words fresh, not the % · the line under an open topic’s squares: known that way, to work on, not tried'],
             ['Postmark', `every word known${both ? ' both ways' : ''}, none fading · dated till the first would fade`],
             verbs && ['Verbs', 'Infinitives only scores the verb, a square each · Conjugations scores every form on its own (<em>parlo</em>, <em>parli</em>…), not counted for the verb'],
           ])}`;
@@ -9300,9 +9312,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       return `
         <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}${x.done ? ' done' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
-          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length}${unit} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? ', Italian → English open' : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
+          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length}${unit} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? `, Italian → English open${x.backKnown !== null ? `, ${x.backKnown} known that way` : ''}` : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
             <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en}<span class="map-n"> · ${x.cells.length}${unit}</span></span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
-            ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip${grouped ? ' map-forms' : ''}" aria-hidden="true">${strip(x)}</span>`}
+            ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip${grouped ? ' map-forms' : ''}" aria-hidden="true">${strip(x)}${mapBackLineHTML(x)}</span>`}
             ${mapScoreHTML(x)}
           </button>
           ${x.ripassa ? mapRipassaHTML(x, x.t.label) : ''}<button type="button" class="map-add${added ? ' in' : ''}" data-map-toggle="${x.t.key}" aria-pressed="${added}" title="${added ? `Take ${escapeHTML(x.t.label)} out of your deck` : `Put all ${x.t.nouns.length} of ${escapeHTML(x.t.label)} in your deck`}"><span class="map-card" data-n="${x.t.nouns.length}" aria-hidden="true"></span><span class="vh">${added ? '✓ In deck' : subs ? '＋ Add all' : '＋ Add'}</span></button>
@@ -11075,7 +11087,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-18T00:52Z';
+  const BUILD = '2026-12-18T01:27Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
