@@ -968,24 +968,48 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
 
-  // A hint in a card's English (Dec 2026, Nassim: then (next) read as a second answer): a bracket that says which sense is
-  // meant — (as in afterwards), (literally a kick), (not actual) — is drawn under its own meaning, in small plain type, on
-  // the card's prompt and answer (`.en-split`, app.css; anywhere else it stays in its brackets, softer). Other brackets —
-  // words you may type, (to), (behind); the form to give, (f), (tu) — are left as they are. Checking ignores a hint.
-  // Null when the English has none; otherwise the HTML, whose text is the English unchanged (brackets kept, hidden).
-  const EN_HINT = /\s*\(((?:as in|literally|not) [^)]*)\)/;
-  function enHintHTML(text) {
-    const s = String(text ?? '');
-    if (!EN_HINT.test(s)) return null;
-    return `<span class="en-split">${s.split(/( \/ | · )/).map((part, i) => {
-      if (i % 2) return `<span class="en-sep">${escapeHTML(part)}</span>`;   // between meanings
+  // A card's English on the card (Dec 2026, Nassim: then (next) read as a second answer). A bracket that says which sense
+  // is meant — (as in afterwards), (literally a kick), (not actual), (after non) — is drawn under its own meaning in small
+  // plain type, and the meanings stand side by side with a dot between them, never a slash (the tongue/language, to pass /
+  // to spend). On the card's prompt and answer (`.en-split`, app.css); anywhere else it reads on one line, the hint in its
+  // brackets, softer. Other brackets — words you may type, (to), (behind); the form to give, (f), (tu) — stay in the line,
+  // and checking is untouched. Null when there's nothing to draw; otherwise HTML whose text is the English unchanged (its
+  // brackets and slashes kept, hidden).
+  const EN_HINT = /\s*\(((?:as in|literally|not|after) [^)]*)\)/;
+  const EN_PRONOUNS = new Set(['he', 'she', 'him', 'her', 'his', 'hers']);   // he/she is one meaning
+  function enMeanings(s) {   // [meaning, separator, meaning, …]: cut at " / ", " · " and a slash between two words, outside brackets
+    const out = [];
+    let depth = 0, from = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '(') depth++;
+      else if (c === ')') depth = Math.max(0, depth - 1);
+      if (depth) continue;
+      let sep = s.startsWith(' / ', i) ? ' / ' : s.startsWith(' · ', i) ? ' · ' : '';
+      if (!sep && c === '/' && /[\p{L})]/u.test(s[i - 1] || '') && /\p{L}/u.test(s[i + 1] || '')) {
+        const before = (s.slice(0, i).match(/(\p{L}+)$/u) || [])[1], after = (s.slice(i + 1).match(/^(\p{L}+)/u) || [])[1];
+        if (!(EN_PRONOUNS.has(String(before).toLowerCase()) && EN_PRONOUNS.has(String(after).toLowerCase()))) sep = '/';
+      }
+      if (!sep) continue;
+      out.push(s.slice(from, i), sep);
+      from = i + sep.length;
+      i += sep.length - 1;
+    }
+    out.push(s.slice(from));
+    return out;
+  }
+  function enCardHTML(text) {
+    const s = String(text ?? ''), parts = enMeanings(s);
+    if (parts.length === 1 && !EN_HINT.test(s)) return null;
+    return `<span class="en-split">${parts.map((part, i) => {
+      if (i % 2) return `<span class="en-sep"><span class="en-sl">${escapeHTML(part)}</span></span>`;   // a dot, from CSS
       const m = part.match(EN_HINT);
       if (!m) return `<span class="en-m">${escapeHTML(part)}</span>`;
       const word = part.slice(0, m.index) + part.slice(m.index + m[0].length);
       return `<span class="en-m">${escapeHTML(word)}<span class="en-hint">${escapeHTML(m[0].slice(0, m[0].indexOf('(')))}<span class="en-br">(</span>${escapeHTML(m[1])}<span class="en-br">)</span></span></span>`;
     }).join('')}</span>`;
   }
-  const enShown = s => enHintHTML(s) ?? s;   // the card's English as the back shows it (raw, as before, when it has no hint)
+  const enShown = s => enCardHTML(s) ?? s;   // the card's English as the back shows it (raw, as before, when there's nothing to draw)
   const enWords = s => String(s ?? '').replace(new RegExp(EN_HINT.source, 'g'), '');   // the English without its hints: how long it looks
 
   // ===== Themes — groupings for quick deck-building =====
@@ -11087,7 +11111,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-18T01:27Z';
+  const BUILD = '2026-12-18T18:07Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12261,14 +12285,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (sectionEl) sectionEl.textContent = [card.subject ? SUBJECTS[card.subject].title : '', held ? 'EN → IT · under 80%' : ''].filter(Boolean).join(' · ');
     if (sectionEl) sectionEl.title = held ? 'Its topic opens Italian → English at 80% known English → Italian' : '';
     const hintEl = document.getElementById('pronoun-hint');
-    const setPrompt = text => { const h = !itToEn && enHintHTML(text); if (h) promptEl.innerHTML = h; else promptEl.textContent = text; };   // an English hint under its meaning
+    const setPrompt = text => { const h = !itToEn && enCardHTML(text); if (h) promptEl.innerHTML = h; else promptEl.textContent = text; };   // an English hint under its meaning
     const metaEl = document.getElementById('verb-meta');
     const ans = document.getElementById('answer');
     if (isVerbSubject()) {
       // As in the verb game: keep each meaning of a two-meaning prompt together,
       // show the verb's meaning and the person only for EN → IT conjugations
       const text = itToEn ? card.italian : card.english;
-      promptEl.innerHTML = (!itToEn && enHintHTML(text)) || text.split(' / ').map(m => `<span class="meaning">${escapeHTML(m)}</span>`).join('&nbsp;/ ');
+      promptEl.innerHTML = (!itToEn && enCardHTML(text)) || text.split(' / ').map(m => `<span class="meaning">${escapeHTML(m)}</span>`).join('&nbsp;/ ');
       promptEl.classList.toggle('long', enWords(text).length > 20);
       const showPerson = !!card.person && !itToEn;
       const pinned = showPerson && gatedVerb === card.noun && !card.subject;   // the infinitive, answered, stays above its forms
@@ -12706,7 +12730,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const assocHTML = `<div class="assoc assoc-foot" id="assoc-foot"></div>`;   // + Add, at the foot
     const hookHTML = assocHookHTML();   // a saved association, right under the answer
     // In listening mode the meaning is new information, so show it with the answer
-    const meaningHTML = direction === 'listen' ? `<span class="fb-meaning">${enHintHTML(card.english) || escapeHTML(card.english)}</span>` : '';
+    const meaningHTML = direction === 'listen' ? `<span class="fb-meaning">${enCardHTML(card.english) || escapeHTML(card.english)}</span>` : '';
 
     if (result.correct) {
       score++;
