@@ -1,0 +1,12 @@
+{
+  "name": "billing-kill-switch",
+  "private": true,
+  "description": "Unlinks the Google Cloud project's billing once its budget is reached (Il Mazzo, A spasso's recordings)",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^5.0.5"
+  }
+}
