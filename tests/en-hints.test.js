@@ -1,7 +1,8 @@
 // English hints (Dec 2026, Nassim: poi's "then (next)" read as a second answer). A bracket that says which sense is meant
 // reads (as in …) — or (literally …), (not …), (after …) — and is drawn under its own meaning in small plain type (style C,
 // under each meaning, on the canvas Il Mazzo — bracket hints), with a dot between meanings, never a slash (Dec 18). Other
-// brackets stay as they were: words you may type, (to), (behind); the form to give, (f), (tu). Checking ignores a hint.
+// brackets stay as they were: words you may type, (to), (behind). The form to give, (f), (tu), (formal), goes under the word
+// too (Dec 18), m and f spelt out. Checking ignores all of them.
 const { boot, ok, done } = require('./harness');
 
 // ---- The data: every hint ends its meaning ----
@@ -33,7 +34,13 @@ ok([...two.querySelectorAll('.en-m')].map(m => m.firstChild.textContent + '|' + 
    'several meanings: each hint under its own word, the separator between');
 const half = parts(B.ev("enCardHTML('to pass / to spend (as in spend time)')"));
 ok([...half.querySelectorAll('.en-m')].map(m => !!m.querySelector('.en-hint')).join() === 'false,true', 'a hint on one meaning only sits under that one');
-ok(B.ev("enCardHTML('to try (to)')") === null && B.ev("enCardHTML('the friend (f)')") === null, 'nothing to draw, no change: (to) and (f) stay in the line');
+ok(B.ev("enCardHTML('to try (to)')") === null && B.ev("enCardHTML('you (pl) ask')") === null, 'nothing to draw, no change: (to) and you (pl) stay in the line');
+const tag = parts(B.ev("enCardHTML('the friend (f)')")), formal = parts(B.ev("enCardHTML('Excuse me! / Sorry! (formal)')")), mid = parts(B.ev("enCardHTML('I talk about the friend (m.).')"));
+ok(tag.querySelector('.en-m').firstChild.textContent === 'the friend' && tag.querySelector('.en-hint').textContent.trim() === '(feminine)'
+   && mid.querySelector('.en-m').firstChild.textContent === 'I talk about the friend.' && mid.querySelector('.en-hint').textContent.trim() === '(masculine)',
+   'the form to give goes under the word too (Dec 18): (f) as feminine, (m.) as masculine, the full stop kept with the sentence');
+ok(formal.querySelectorAll('.en-m .en-hint').length === 0 && formal.querySelector('.en-split > .en-all').textContent.trim() === '(formal)',
+   'a form tag after several meanings is for the whole card: under them all, not under the last');
 const slashed = parts(B.ev("enCardHTML('the tongue/language')"));
 ok([...slashed.querySelectorAll('.en-m')].map(m => m.textContent).join('|') === 'the tongue|language' && slashed.querySelector('.en-sep .en-sl').textContent === '/' && slashed.textContent === 'the tongue/language',
    'a slash between meanings becomes a dot (drawn by CSS; the slash stays in the text, hidden), spaced or not');

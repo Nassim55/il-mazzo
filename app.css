@@ -4451,6 +4451,7 @@
   .prompt .en-hint, .card .feedback .fb-answer .en-hint { display: block; margin-top: 6px; font-family: 'DM Sans', sans-serif; font-style: normal; font-weight: 400;
     font-size: 16px; line-height: 1.3; letter-spacing: 0; text-align: center; color: var(--ink-soft); }
   .prompt .en-br, .card .feedback .fb-answer .en-br { display: none; }
+  .prompt .en-split > .en-all, .card .feedback .fb-answer .en-split > .en-all { flex-basis: 100%; margin-top: -4px; }   /* a form tag for the whole card: under all its meanings */
   @media (max-width: 600px) { .prompt .en-hint, .card .feedback .fb-answer .en-hint { font-size: 14px; } }
   /* the prompt in the corner, once answered: one line again, the hint in its brackets */
   .card:has(> .feedback:not(.hidden)) .prompt :is(.en-split, .en-m, .en-hint, .en-br) { display: inline; }

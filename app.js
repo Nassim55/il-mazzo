@@ -972,10 +972,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // is meant — (as in afterwards), (literally a kick), (not actual), (after non) — is drawn under its own meaning in small
   // plain type, and the meanings stand side by side with a dot between them, never a slash (the tongue/language, to pass /
   // to spend). On the card's prompt and answer (`.en-split`, app.css); anywhere else it reads on one line, the hint in its
-  // brackets, softer. Other brackets — words you may type, (to), (behind); the form to give, (f), (tu) — stay in the line,
-  // and checking is untouched. Null when there's nothing to draw; otherwise HTML whose text is the English unchanged (its
-  // brackets and slashes kept, hidden).
-  const EN_HINT = /\s*\(((?:as in|literally|not|after) [^)]*)\)/;
+  // brackets, softer. The form to give goes under the word too (Dec 18, Nassim): (f) and (m) as feminine and masculine,
+  // (tu), (voi), (Lei), (formal), (informal), (neutral) and the register notes as they are; one on the last of several
+  // meanings is for the whole card, so it sits under them all. Words you may type, (to), (behind), and you (pl) stay in
+  // the line, and checking is untouched. Null when there's nothing to draw; otherwise HTML whose text is the English
+  // (its brackets and slashes kept, hidden; m and f spelt out).
+  const EN_HINT = /\s*\(((?:as in|literally|not|after) [^)]*|[mf]\.?|tu|voi|Lei|formal|informal|neutral|everyday word|in writing)\)/;
+  const EN_TAG_WORDS = { m: 'masculine', 'm.': 'masculine', f: 'feminine', 'f.': 'feminine' };
   const EN_PRONOUNS = new Set(['he', 'she', 'him', 'her', 'his', 'hers']);   // he/she is one meaning
   function enMeanings(s) {   // [meaning, separator, meaning, …]: cut at " / ", " · " and a slash between two words, outside brackets
     const out = [];
@@ -1001,13 +1004,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function enCardHTML(text) {
     const s = String(text ?? ''), parts = enMeanings(s);
     if (parts.length === 1 && !EN_HINT.test(s)) return null;
-    return `<span class="en-split">${parts.map((part, i) => {
+    const hintHTML = (m, cls) => `<span class="${cls}">${escapeHTML(m[0].slice(0, m[0].indexOf('(')))}<span class="en-br">(</span>${escapeHTML(EN_TAG_WORDS[m[1]] || m[1])}<span class="en-br">)</span></span>`;
+    let all = '';   // a form tag on the last of several meanings: under them all
+    const html = parts.map((part, i) => {
       if (i % 2) return `<span class="en-sep"><span class="en-sl">${escapeHTML(part)}</span></span>`;   // a dot, from CSS
       const m = part.match(EN_HINT);
       if (!m) return `<span class="en-m">${escapeHTML(part)}</span>`;
       const word = part.slice(0, m.index) + part.slice(m.index + m[0].length);
-      return `<span class="en-m">${escapeHTML(word)}<span class="en-hint">${escapeHTML(m[0].slice(0, m[0].indexOf('(')))}<span class="en-br">(</span>${escapeHTML(m[1])}<span class="en-br">)</span></span></span>`;
-    }).join('')}</span>`;
+      if (parts.length > 1 && i === parts.length - 1 && !/^(?:as in|literally|not|after) /.test(m[1])) {
+        all = hintHTML(m, 'en-hint en-all');
+        return `<span class="en-m">${escapeHTML(word)}</span>`;
+      }
+      return `<span class="en-m">${escapeHTML(word)}${hintHTML(m, 'en-hint')}</span>`;
+    }).join('');
+    return `<span class="en-split">${html}${all}</span>`;
   }
   const enShown = s => enCardHTML(s) ?? s;   // the card's English as the back shows it (raw, as before, when there's nothing to draw)
   const enWords = s => String(s ?? '').replace(new RegExp(EN_HINT.source, 'g'), '');   // the English without its hints: how long it looks
@@ -11111,7 +11121,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-18T18:07Z';
+  const BUILD = '2026-12-18T18:12Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
