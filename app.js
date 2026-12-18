@@ -4599,7 +4599,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'i primi nomi': ['the first 200 nouns', 'Every thing in La cucina, Tappa 2’s picture, and the commonest other nouns: 200, with their articles.'],
     'il presente regolare': ['the regular present', 'The present tense of 50 common regular verbs: 30 in -are, 10 in -ere and 10 in -ire.'],
     'il presente irregolare': ['the irregular present', 'The present tense of the 25 commonest irregular verbs: essere, avere, fare and the rest.'],
-    'il mio italiano': ['my Italian', 'How much you know so far: the words you understand and can say, how much of everyday Italian they cover, and this week. Each tile opens the details.'],
+    'il mio italiano': ['my Italian', 'How much you know so far: the words you know English → Italian and Italian → English, how much of everyday Italian they cover, and this week. Each tile opens the details.'],
     'le regole': ['the rules', 'How this section’s words work, in tables and short notes.'],
     'la mia mano': ['my hand', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
     'a spasso': ['out for a walk', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.'],
@@ -6747,7 +6747,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return used.size;
   }
   // The trend, from each word section's day-by-day history (known per section and direction): understood ≈ the
-  // sum over sections of the best direction, can say = English → Italian. Days are today()'s day numbers.
+  // sum over sections of the best direction, s = English → Italian, ie = Italian → English. Days are today()'s day numbers.
   function italianoSeries(days) {
     const secs = ['nouns', 'adjectives', 'avverbi', 'verbs', 'irregular'], hs = {};
     let first = null;
@@ -6760,7 +6760,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return { first, points: days.map(day => {
       const by = {};   // each section's understood that day (This week's view splits the week's gain by kind)
       for (const s of secs) by[s] = Math.max(...IT_DIRS.map(d => at(s, d, day)));
-      return { day, by, u: secs.reduce((a, s) => a + by[s], 0), s: secs.reduce((a, s) => a + at(s, 'en-it', day), 0) };
+      const dir = d => secs.reduce((a, s) => a + at(s, d, day), 0);
+      return { day, by, u: secs.reduce((a, s) => a + by[s], 0), s: dir('en-it'), ie: dir('it-en') };
     }) };
   }
   function itWordFace(w) {   // a word's Italian and English, from a section that teaches it — the verb before its noun (potere)
@@ -6775,16 +6776,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const read = italianoReader(), words = italianoWords();
     const ok = (ref, dirs) => ref.keys.filter(k => dirs.some(d => read(ref.subj, d).known(k))).length >= ref.need;
     const und = words.filter(w => w.refs.some(r => ok(r, IT_DIRS))), say = words.filter(w => w.refs.some(r => ok(r, ['en-it'])));
+    const itEn = words.filter(w => w.refs.some(r => ok(r, ['it-en']))), saySet = new Set(say.map(w => w.id)), itEnSet = new Set(itEn.map(w => w.id));
     const weight = w => IT_WEIGHTS[w.id] || 0, undSet = new Set(und.map(w => w.id));
     const ranked = [...words].sort((a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id));
     const now = today(), weeks = n => Array.from({ length: n }, (_, i) => now - 7 * (n - 1 - i));
     const trend = italianoSeries(weeks(12)), pts = trend.points;
     const patterns = italianoPatterns(read);
     return {
-      understood: und.length, say: say.length, total: words.length,
+      understood: und.length, say: say.length, itEn: itEn.length, total: words.length,
+      onlyEnIt: say.filter(w => !itEnSet.has(w.id)).length, onlyItEn: itEn.filter(w => !saySet.has(w.id)).length,   // known one way, not yet the other
       cover: und.reduce((a, w) => a + weight(w), 0) / IT_EVERYDAY, ceiling: words.reduce((a, w) => a + weight(w), 0) / IT_EVERYDAY,
       milestones: [500, 1000, 2000].map(n => ({ n, known: ranked.slice(0, n).filter(w => undSet.has(w.id)).length })),
-      kinds: IT_KINDS.map(([k, color]) => ({ k, color, n: und.filter(w => w.kind === k).length, say: say.filter(w => w.kind === k).length, total: words.filter(w => w.kind === k).length })),
+      kinds: IT_KINDS.map(([k, color]) => ({ k, color, n: und.filter(w => w.kind === k).length, say: say.filter(w => w.kind === k).length, itEn: itEn.filter(w => w.kind === k).length, total: words.filter(w => w.kind === k).length })),
       next: ranked.filter(w => !undSet.has(w.id) && weight(w) > 0).slice(0, 10).map(w => ({ ...itWordFace(w), share: weight(w) / IT_EVERYDAY })),   // the commonest words not yet understood
       used: italianoUsed(read), patterns, solid: patterns.filter(x => x.state === 'solid').length,
       trend: pts, first: trend.first, week: pts[11].u - pts[10].u, month: pts[11].u - pts[7].u, weekSay: pts[11].s - pts[10].s,
@@ -6815,8 +6818,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
     el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="il mio italiano">Il mio italiano</span></div>` + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
-      : tile(`it-words${s.understood >= 1000 ? ' it-long' : ''}`, 'understood', 'Understood', total(s.understood, 'u'))
-        + tile(`it-words${s.say >= 1000 ? ' it-long' : ''}`, 'say', 'You can say', total(s.say, 's'))
+      // The two totals are the two directions (Dec 17 2026, Nassim): English → Italian, then Italian → English; a
+      // phone's caption reads EN → IT, as the direction switch does.
+      : tile(`it-words${s.say >= 1000 ? ' it-long' : ''}`, 'en-it', 'En<span class="it-cap-more">glish</span> → It<span class="it-cap-more">alian</span>', total(s.say, 's'))
+        + tile(`it-words${s.itEn >= 1000 ? ' it-long' : ''}`, 'it-en', 'It<span class="it-cap-more">alian</span> → En<span class="it-cap-more">glish</span>', total(s.itEn, 'ie'))
         + tile('it-cover', 'cover', 'Everyday<span class="it-cap-more"> Italian</span>', `<span class="it-num">${itPct(s.cover)}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>`,
           `Every word in Il Mazzo would take you to ${itPct(s.ceiling)}`)
         + tile('it-week', 'week', 'This week', `<span class="it-num it-up">${s.week >= 0 ? '+' : ''}${s.week}</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="${itSpark(spark, 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`)
@@ -6826,7 +6831,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // Each tile opens its own view (Dec 2026, Nassim: every tile opened the same page): the sheet's tabs carry the
   // tiles' captions, it opens on the tile you tapped, and each view tells that one figure in full.
-  const IT_VIEWS = [['understood', 'Understood'], ['say', 'You can say'], ['cover', 'Everyday Italian'], ['week', 'This week'], ['gram', 'Grammar patterns']];
+  const IT_VIEWS = [['en-it', 'English → Italian'], ['it-en', 'Italian → English'], ['cover', 'Everyday Italian'], ['week', 'This week'], ['gram', 'Grammar patterns']];
   let italianoFrom = null;   // the tile that opened the full view: focus goes back to it
   // A row: its name, a bar (frac of it filled, in color), the count; track < 1 draws the bar that much of the column's width
   const itRow = (label, frac, count, { cls = '', color = '', title = '', track = 1 } = {}) => `<div class="it-row${cls ? ` ${cls}` : ''}"${title ? ` title="${title}"` : ''}><span class="it-row-name">${label}</span><span class="it-bar" aria-hidden="true"${track < 1 ? ` style="width: ${(Math.max(0, track) * 100).toFixed(1)}%"` : ''}><span style="width: ${(Math.max(0, Math.min(1, frac)) * 100).toFixed(1)}%${color ? `; background: ${color}` : ''}"></span></span><span class="it-count">${count}</span></div>`;
@@ -6839,21 +6844,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const itSigned = n => `${n >= 0 ? '+' : ''}${itFmt(n)}`;
   const itShare = x => `${(x * 100).toFixed(x >= 0.01 ? 1 : 2)}%`;
   const IT_VIEW_HTML = {
-    understood: s => `
-      <div class="it-big"><span class="it-num">${itFmt(s.understood)}</span><span>words you understand, of ${itFmt(s.total)} in Il Mazzo</span></div>
-      <p class="it-line">Known in any direction — English → Italian, Italian → English or by ear. A word counts once, however many sections teach it.</p>
-      <h3>By kind</h3>
-      <div class="it-rows">${itKindRows(s.kinds, 'n')}</div>
-      <p class="it-line"><span class="it-strong">${itFmt(s.used)}</span> used in a sentence you got right.</p>`,
-    say: s => {
-      const gap = s.understood - s.say;
-      return `
-      <div class="it-big"><span class="it-num">${itFmt(s.say)}</span><span>words you can say, of ${itFmt(s.total)} in Il Mazzo</span></div>
-      <p class="it-line">Known English → Italian: given the English, you bring the Italian yourself — harder than recognising it.</p>
+    'en-it': s => `
+      <div class="it-big"><span class="it-num">${itFmt(s.say)}</span><span>words you know English → Italian, of ${itFmt(s.total)} in Il Mazzo</span></div>
+      <p class="it-line">Given the English, you bring the Italian yourself — the harder way round. A word counts once, however many sections teach it.</p>
       <h3>By kind</h3>
       <div class="it-rows">${itKindRows(s.kinds, 'say')}</div>
-      <p class="it-line">${gap ? `<span class="it-strong">${itFmt(gap)}</span> more you understand but can't say yet — practise them English → Italian.` : 'Every word you understand, you can say.'}</p>`;
-    },
+      <p class="it-line">${s.onlyItEn ? `<span class="it-strong">${itFmt(s.onlyItEn)}</span> more you know Italian → English but not yet this way — practise them English → Italian.` : 'Every word you know Italian → English, you know this way too.'}</p>
+      <p class="it-line"><span class="it-strong">${itFmt(s.used)}</span> used in a sentence you got right.</p>`,
+    'it-en': s => `
+      <div class="it-big"><span class="it-num">${itFmt(s.itEn)}</span><span>words you know Italian → English, of ${itFmt(s.total)} in Il Mazzo</span></div>
+      <p class="it-line">Given the Italian, you know what it means: the words you'd understand when you meet them. A word counts once, however many sections teach it.</p>
+      <h3>By kind</h3>
+      <div class="it-rows">${itKindRows(s.kinds, 'itEn')}</div>
+      <p class="it-line">${s.onlyEnIt ? `<span class="it-strong">${itFmt(s.onlyEnIt)}</span> more you know English → Italian but not yet this way — practise them Italian → English.` : 'Every word you know English → Italian, you know this way too.'}</p>`,
     cover: s => `
       <div class="it-big"><span class="it-num">${itPct(s.cover)}</span><span>of everyday Italian</span></div>
       <span class="it-bar it-cover-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>
@@ -6940,7 +6943,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     // Escape closes it wherever the focus is: a click on the sheet's text drops the focus to the page (Dec 2026)
     document.addEventListener('keydown', italianoEsc, true);
-    showItalianoView(IT_VIEW_HTML[italianoFrom] ? italianoFrom : 'understood');
+    showItalianoView(IT_VIEW_HTML[italianoFrom] ? italianoFrom : IT_VIEWS[0][0]);
     ov.querySelector('#it-close').focus({ preventScroll: true });
   }
   function italianoEsc(e) {
@@ -8076,7 +8079,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       }
       else if (r.page === 'italiano' && !document.getElementById('signin-gate')) {   // never over the landing page
         const v = document.getElementById('it-view');
-        if (!v) openItaliano(r.view || 'understood');
+        if (!v) openItaliano(r.view || IT_VIEWS[0][0]);
         else if (r.view && v.dataset.view !== r.view) showItalianoView(r.view);
       }
     } finally {
@@ -11052,7 +11055,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-18T00:00Z';
+  const BUILD = '2026-12-18T00:05Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
