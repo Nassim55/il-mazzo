@@ -110,8 +110,9 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
 
   // ---- Le scene (Dec 12 2026): a page in a section's place (#/scene), a picture over it (#/scene/cucina) ----
   chooseSection(B, 'nouns');
-  B.d.getElementById('section-pill').click();
-  B.d.getElementById('scene-go').click();
+  const sceneTyped = popped(B);
+  B.w.location.hash = '#/scene';   // its page has no place in the menu since Dec 19 2026: only its address (the path opens the picture itself)
+  await sceneTyped;
   ok(hash(B) === '#/scene' && B.d.title === 'Il Mazzo · Le scene', 'Le scene: #/scene');
   B.d.querySelector('[data-scene-open="cucina"]').click();
   ok(view(B) === 'scena' && hash(B) === '#/scene/cucina' && parent(B) === '#/scene', 'a picture: a step over it (#/scene/cucina)');
@@ -121,8 +122,8 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   ok(view(B) === 'scena' && hash(B) === '#/scene/cucina', 'Forward: the picture again');
   await after(B, () => B.d.getElementById('sc-exit').click());
   ok(view(B) === 'setup' && hash(B) === '#/scene', 'Esci: back the step it took');
-  await after(B, () => chooseSection(B, 'nouns'));
-  ok(!B.ev('sceneOn') && hash(B) === '#/sostantivi' && B.w.history.state === null, 'back to the section that opened it, from the menu: the step back it took');
+  chooseSection(B, 'nouns');
+  ok(!B.ev('sceneOn') && hash(B) === '#/sostantivi', 'a section from the menu leaves it');
 
   // ---- Racconti ----
   chooseSection(B, 'racconti');

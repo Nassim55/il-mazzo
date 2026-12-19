@@ -4725,8 +4725,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== The sections, in three families (Nov 2026): the banner picks a family, then one of its sections =====
   const FAMILIES = [   // Nov 2026: words, grammar, and putting them to use — as Il mio italiano counts them
     { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'presente', 'participi', 'avverbi', 'numeri'],
-      folds: [{ key: 'verbi', name: 'Verbi', sections: ['presente', 'participi'] }],
-      pages: { nouns: 'scene' } },   // Dec 2026: Le scene, a page (not a section), listed after Sostantivi   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbi row
+      folds: [{ key: 'verbi', name: 'Verbi', sections: ['presente', 'participi'] }] },   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbi row
     { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'determinanti', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
     { key: 'racconti', name: 'Racconti', en: 'stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
   ];
@@ -4959,7 +4958,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<div class="family-menu" data-family-menu="${f.key}">`
       + `<button type="button" class="family${f === fam ? ' active' : ''}" data-family="${f.key}" aria-haspopup="true" aria-expanded="false" aria-controls="family-list-${f.key}"><span class="family-name">${nameHTML}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
       + `<div class="family-list" id="family-list-${f.key}" role="group" aria-label="${f.name}" hidden>`
-      + f.sections.map(s => { const g = (f.folds || []).find(x => x.sections.includes(s)); return (!g ? item(s) : s === g.sections[0] ? foldHTML(g, item) : '') + (f.pages && f.pages[s] === 'scene' ? sceneMenuHTML() : ''); }).join('')
+      + f.sections.map(s => { const g = (f.folds || []).find(x => x.sections.includes(s)); return (!g ? item(s) : s === g.sections[0] ? foldHTML(g, item) : ''); }).join('')
       + `</div></div>`;
   }
   const FAMILY_LAST_KEY = 'mazzo-family-last', TABLE_TAB_KEY = 'mazzo-table-tab';
@@ -6793,7 +6792,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const fam = familyOf(subject) || FAMILIES[0], menu = document.querySelector(`.family-menu[data-family-menu="${fam.key}"]`);
     closeFamilyMenus(menu);
     if (menu) setFamilyMenu(menu, true);
-    const cur = menu && menu.querySelector('.mode-option.active, .scene-go.active');   // your section, or Le scene
+    const cur = menu && menu.querySelector('.mode-option.active');   // your section
     if (focusCurrent && cur) cur.focus();
   }
   function closeSectionBar(focusPill) {
@@ -6886,13 +6885,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         const p = document.getElementById('section-pill');   // back to the pill, now on the section chosen
         if (p) p.focus();
       });
-    });
-    const sceneGo = document.getElementById('scene-go');   // Le scene, after Sostantivi
-    if (sceneGo) sceneGo.addEventListener('click', () => {
-      closeSectionBar();
-      if (!sceneOn || container.dataset.view !== 'setup') openScenes();
-      const p = document.getElementById('section-pill');
-      if (p) p.focus();
     });
     const bell = document.getElementById('bell');
     if (bell) bell.addEventListener('click', e => { e.stopPropagation(); const todo = document.getElementById('todo'); if (todo && todo.hidden) openTodo(); else closeTodo(); });
@@ -7728,7 +7720,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   let sceneNouns = null;
   const sceneNoun = k => (sceneNouns || (sceneNouns = new Map(NOUN_ITEMS.map(n => [n.noun, n])))).get(k) || null;
   const sceneIt = t => (sceneNoun(t.noun) || {}).it || t.noun;
-  const sceneFamily = () => FAMILIES.find(f => f.pages && Object.values(f.pages).includes('scene')) || FAMILIES[0];
+  const sceneFamily = () => familyOf('nouns');   // Parole: the family Le scene's page (#/scene) sits in
   function sceneStore() {
     try { const o = JSON.parse(localStorage.getItem(SCENE_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
     catch (e) { return {}; }
@@ -7834,18 +7826,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </div>`;
     gameArea.querySelectorAll('[data-scene-open]').forEach(b => b.addEventListener('click', () => { sceneFromPath = false; openScene(b.dataset.sceneOpen); }));
     document.title = 'Il Mazzo · Le scene';
-  }
-  function sceneMenuHTML() {   // in Parole's list, after Sostantivi: a page, not a section — no .mode-option, as Verbi's fold isn't, so the section lists skip it
-    return `<button type="button" class="scene-go${sceneOn ? ' active' : ''}" id="scene-go" aria-pressed="${sceneOn}"${sceneOn ? ' aria-current="true"' : ''}>`
-      + `<span class="section-name">${sceneOn ? '<span class="pill-dot" aria-hidden="true"></span>' : ''}Le scene</span></button>`;
-  }
-  function openScenes() {   // from the menu: the page of pictures, in place of the section's
-    raccontoStopSpeaking();
-    leavePercorso();
-    sceneOn = true;
-    sceneFromPath = false;
-    showSetup();
-    window.scrollTo(0, 0);
   }
   function leaveScenes() { sceneOn = false; sceneFromPath = false; }
 
@@ -11290,7 +11270,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-19T02:32Z';
+  const BUILD = '2026-12-19T02:39Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

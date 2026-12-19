@@ -2668,9 +2668,9 @@
   .family-list { position: absolute; z-index: 40; top: calc(100% + 6px); left: -12px; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 12px; box-shadow: 0 20px 40px -18px rgba(50, 35, 20, 0.45); }
   .family-list[hidden] { display: none; }
   .family-menu:last-child .family-list { left: auto; right: -12px; }
-  .family-list .mode-option, .family-list .scene-go { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; margin: 0; padding: 9px 14px; text-align: left; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.25; text-transform: none; white-space: normal; }
-  .family-list .mode-option:hover, .family-list .mode-option:focus-visible, .family-list .scene-go:hover, .family-list .scene-go:focus-visible { background: rgba(28, 22, 17, 0.06); }
-  .family-list .mode-option.active, .family-list .scene-go.active { background: var(--ink); color: var(--paper); }
+  .family-list .mode-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; margin: 0; padding: 9px 14px; text-align: left; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.25; text-transform: none; white-space: normal; }
+  .family-list .mode-option:hover, .family-list .mode-option:focus-visible { background: rgba(28, 22, 17, 0.06); }
+  .family-list .mode-option.active { background: var(--ink); color: var(--paper); }
   .bell-wrap { position: relative; flex: none; }
   .bell { position: relative; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; }
   .bell[aria-expanded="true"] { border-color: var(--ink); }
@@ -3131,7 +3131,7 @@
   .section-bar .family-list::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }   /* the gap above a list is part of it: a click there doesn't close the bar */
   .section-bar .family-menu:last-child .family-list { left: auto; right: -10px; }
   .family-list .section-name { display: inline-flex; align-items: center; gap: 8px; }
-  .family-list .mode-option.active, .family-list .scene-go.active { background: #f3ead8; color: var(--ink); }
+  .family-list .mode-option.active { background: #f3ead8; color: var(--ink); }
   .family-list .pill-dot { width: 8px; height: 8px; }
   /* A fold in a family's list (Dec 2026, H of the canvas "Il Mazzo — a clearer menu"): Verbi, a row like a
      section's with a chevron, opening in place onto its tenses — each hung off it on a curved branch (Dec 9 2026,
@@ -3145,7 +3145,7 @@
   .fold-list .mode-option { position: relative; }
   .fold-list .mode-option::before { content: ''; position: absolute; left: -17px; top: 0; width: 16px; height: 50%; box-sizing: border-box; border-left: 1.5px solid #b8b3a9; border-bottom: 1.5px solid #b8b3a9; border-bottom-left-radius: 8px; pointer-events: none; }   /* the branch: down, then curving into the row */
   .fold-list .mode-option:not(:last-child)::after { content: ''; position: absolute; left: -17px; top: 0; bottom: 0; border-left: 1.5px solid #b8b3a9; pointer-events: none; }   /* the trunk, on past every tense but the last (solid, so the overlap doesn't darken) */
-  .family-list .mode-option, .family-list .scene-go { justify-content: center; }   /* one line in a 44px row: centred, not hung from the top */
+  .family-list .mode-option { justify-content: center; }   /* one line in a 44px row: centred, not hung from the top */
   @media (max-width: 600px) {
     #setup-top .masthead { position: relative; flex-wrap: nowrap; gap: 10px; width: 100%; min-width: 0; box-sizing: border-box; }   /* the screen's width, whatever the section's name */
     #setup-top .masthead .mast-title { font-size: clamp(25px, 7.2vw, 28px); white-space: nowrap; }

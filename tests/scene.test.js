@@ -47,11 +47,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(order.indexOf('disegno') < order.indexOf('tenda') && order.indexOf('tenda') < order.indexOf('mestolo') && order.indexOf('mestolo') < order.indexOf('scolapiatti') && order.indexOf('scolapiatti') === order.length - 1,
      'ranked among the others: il disegno before la tenda before il mestolo; lo scolapiatti last');
 
-  // ---- The menu: Le scene in Parole, after Sostantivi ----
+  // ---- The menu: no Le scene since Dec 19 2026 — the picture opens from the path; its page only from its address ----
   const parole = () => [...d.querySelectorAll('#family-list-parole > *')].map(e => e.classList.contains('family-fold') ? 'Verbi>' : e.classList.contains('fold-list') ? '[…]' : e.querySelector('.section-name').textContent);
   d.getElementById('section-pill').click();
-  ok(parole().join('|') === 'Sostantivi|Le scene|Aggettivi|Verbi>|[…]|Avverbi e congiunzioni|Numeri' && !d.getElementById('scene-go').dataset.subject, `Parole: Le scene after Sostantivi — a page, not a section (${parole().join(' | ')})`);
-  d.getElementById('scene-go').click();
+  ok(parole().join('|') === 'Sostantivi|Aggettivi|Verbi>|[…]|Avverbi e congiunzioni|Numeri' && !d.getElementById('scene-go') && !/Le scene/.test(d.getElementById('section-bar').textContent), `Parole: no Le scene in the menu (${parole().join(' | ')})`);
+  d.getElementById('section-pill').click();
+  const typed = new Promise(r => w.addEventListener('hashchange', () => w.setTimeout(r, 0), { once: true }));
+  w.location.hash = '#/scene';
+  await typed;
   const C = d.getElementById('container');
   ok(C.dataset.view === 'setup' && C.dataset.page === 'scene' && ev('sceneOn') && ev('subject') === 'nouns' && w.location.hash === '#/scene' && d.title === 'Il Mazzo · Le scene',
      'it opens Le scene in the section’s place, at #/scene');
