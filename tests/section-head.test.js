@@ -1,7 +1,7 @@
 // The section heading (Dec 2026, D2 of the canvas "Il Mazzo — a quieter section heading"):
 // the section's name with Le regole as a small book beside it; under the name the Practise
 // switch as quiet words (nothing there in a section without one: the short descriptions went, Dec 2026); on map sections
-// the key's samples on a line of their own under that (the rest behind ⓘ), "known" on it over the %; the verbs'
+// the key's samples on a line of their own under that (the rest behind ⓘ), no "known" over the %; the verbs'
 // persons in a slim row under the rule, infinito first, with singular · plural only.
 const { boot, ok, done } = require('./harness');
 
@@ -17,9 +17,10 @@ ok($('app-title').textContent === 'Sostantivi' && sub().hidden && sub().innerHTM
 const rules = $('rules-btn');
 ok(rules && !rules.hidden && rules.getAttribute('aria-label') === 'Le regole' && rules.parentElement.classList.contains('head-name') && rules.previousElementSibling === $('app-title') && rules.querySelector('svg'),
    'Le regole is a small book right after the name');
-ok(!$('head-key').hidden && !$('head-known').hidden && $('head-known').textContent === 'known'
-   && [...$('head-key').querySelectorAll('.hk-samples .hk')].length === 4 && /not tried/.test($('head-key').textContent) && /in deck/.test($('head-key').textContent),
-   'the key\'s four samples, "known" over the %');
+ok(!$('head-key').hidden && [...$('head-key').querySelectorAll('.hk-samples .hk')].length === 4 && /not tried/.test($('head-key').textContent) && /in deck/.test($('head-key').textContent),
+   'the key\'s four samples');
+ok(!$('head-known') && !/\bknown\b/i.test(d.querySelector('header .title-block').textContent.replace($('head-key').textContent, '')),
+   'no "known" over the % (Dec 19 2026, Nassim: it\'s plain what the % is)');
 const more = $('head-key').querySelector('details.head-more');
 ok(more && !more.open && more.querySelector('summary').getAttribute('aria-label') === "The whole key, and how it's scored" && more.querySelector('.head-more-panel .shade-key') && more.querySelector('details.map-how'),
    'the rest of the key and How it\'s scored wait behind ⓘ');
@@ -53,19 +54,16 @@ $('inf-first').click();
 ok(ev('infinitiveFirst()') === !was && $('inf-first').getAttribute('aria-pressed') === String(!was), 'a tap on infinito turns Prima l\'infinito over');
 $('inf-first').click();
 ok(ev('infinitiveFirst()') === was, '…and back');
-ok(!$('head-key').hidden && !$('head-known').hidden, 'Presente has a map, so the key too');
-// The key takes a line of its own under the name (and the switch, where there is one), "known" on that line over the %
+ok(!$('head-key').hidden, 'Presente has a map, so the key too');
+// The key takes a line of its own under the name (and the switch, where there is one)
 // (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the key on a line of its own"; until then only a section with a
 // switch had it); phones keep their own layout. jsdom doesn't lay out, so read the rules.
 const cssRules = [...d.styleSheets].flatMap(sh => [...sh.cssRules]);
 const desk = cssRules.filter(r => r.media && /min-width: 601px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
 const ownLine = desk.filter(r => /\.title-block:has\(\.head-key:not\(\[hidden\]\)\)/.test(r.selectorText || ''));
 const placed = (el, prop) => { const r = ownLine.find(x => x.selectorText.endsWith('> .' + el)); return r ? r.style.getPropertyValue(prop).replace(/\s/g, '') : ''; };
-ok(placed('head-name', 'grid-column') === '1/3' && placed('head-key', 'grid-column') === '1/3' && placed('head-key', 'grid-row') === '2'
-   && placed('head-known', 'grid-column') === '3' && placed('head-known', 'grid-row') === '2',
-   'every section with a key: the key has a line of its own under the name, "known" on that line over the %');
-ok(placed('head-key', 'align-self') === 'center' && placed('head-known', 'align-self') === 'center',
-   '"known" level with the key\'s middle');
+ok(placed('head-name', 'grid-column') === '1/3' && placed('head-key', 'grid-column') === '1/3' && placed('head-key', 'grid-row') === '2',
+   'every section with a key: the key has a line of its own under the name');
 ok(!desk.some(r => /\.title-block:has\(\.head-sub/.test(r.selectorText || '')), 'not only where there\'s a switch');
 // The samples fold into ⓘ key only where they don't fit on that line (a container query), or on a phone — no set widths
 const folds = cssRules.filter(r => r.cssRules && [...r.cssRules].some(x => /\.hk-samples/.test(x.selectorText || '') && x.style.display === 'none'))
@@ -86,7 +84,7 @@ ok(words().map(b => b.textContent).join() === "Dall'inglese,Al posto del nome", 
 
 // ---- Frasi, a section without a map or a switch: just the name and the book ----
 goTo('phrases');
-ok($('head-key').hidden && $('head-known').hidden && $('head-key').innerHTML === '' && sub().hidden && sub().innerHTML === '', 'Frasi (no map, no switch): no key, no "known", nothing under the name');
+ok($('head-key').hidden && $('head-key').innerHTML === '' && sub().hidden && sub().innerHTML === '', 'Frasi (no map, no switch): no key, nothing under the name');
 
 // ---- Racconti: the key, no book ----
 d.querySelector('#subject-toggle [data-go="racconti"]').click();

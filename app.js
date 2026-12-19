@@ -8182,9 +8182,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The section's heading (Dec 2026, Nassim chose D2 of the canvas "Il Mazzo — a quieter section heading",
   // Pke29ZFqrf31c5aUGgAaBA): in the setup view the header is the map's column heads — the name (and Le regole, a book
   // beside it), under it the Practise switch as words (or a short description where there's no switch), the key's
-  // four samples over the squares (the rest behind its ⓘ), "known" over the %. No "La mappa ·" line, no "Il Mazzo ·".
+  // four samples on a line of their own under those (the rest behind its ⓘ). No "La mappa ·" line, no "Il Mazzo ·".
+  // No "known" over the % either (Dec 19 2026, Nassim: it's plain what the % is).
   function renderSectionHead(cfg, modeOptions, currentMode) {
-    const sub = document.getElementById('head-sub'), key = document.getElementById('head-key'), known = document.getElementById('head-known');
+    const sub = document.getElementById('head-sub'), key = document.getElementById('head-key');
     if (!sub) return;
     // the Practise switch under the name; a section without one has nothing there (Dec 2026, Nassim: the short
     // descriptions added nothing), so its name and the book sit on one line
@@ -8194,7 +8195,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sub.hidden = !modeOptions;
     const keyed = !!(cfg.map || cfg.racconti);
     key.innerHTML = keyed ? headKeyHTML(subject) : '';
-    key.hidden = known.hidden = !keyed;
+    key.hidden = !keyed;
   }
   function headKeyHTML(s) {
     return `<span class="hk-samples">`
@@ -11121,7 +11122,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-19T02:17Z';
+  const BUILD = '2026-12-19T02:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
