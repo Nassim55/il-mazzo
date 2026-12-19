@@ -59,14 +59,14 @@ ev("index = deck.findIndex(c => c.person === 'lui'); render();");
 d.getElementById('answer').value = 'capisce'; d.getElementById('submit').click();
 ok(last().text === 'lui capisce', 'verbs: "lui capisce" — the form with its pronoun');
 // ---- IT→EN: a 🔊 on the card to hear the prompt ----
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 ev("index = deck.findIndex(c => c.person === 'noi'); render();");
 ok(!d.getElementById('card-speak').hidden, 'IT→EN: 🔊 on the card');
 d.getElementById('card-speak').click();
 ok(last().text === 'noi capiamo', 'it plays the Italian prompt before you answer');
 // ---- Listening ----
 ev("setDirection('listen')");   // Listen is set from the setup page now (the round has only EN → IT and IT → EN)
-ok(ev('direction') === 'listen' && !d.querySelector('.direction-toggle [data-dir="listen"]'), 'Listen still works in a round (chosen on the setup page; no longer in the round menu)');
+ok(ev('direction') === 'listen' && !d.querySelector('#controls [data-dir]'), 'Listen still works in a round (chosen on the setup page; the round menu has no direction)');
 const c0 = ev('deck[index]');
 ok(last().text === `${c0.pronounLabel.split(' / ')[0]} ${c0.italian}` && !!d.getElementById('listen-btn') && !d.getElementById('prompt').textContent.includes(c0.italian), 'listening: the card speaks the Italian and shows no text');
 ok(d.getElementById('pronoun-hint').textContent === 'type what you hear' && d.getElementById('verb-meta').style.display === 'none', 'no meaning or person shown — just "type what you hear"');

@@ -57,7 +57,7 @@ ok(prompt.querySelector('.en-split .en-m .en-hint') && prompt.textContent === 't
 B.ev("index = deck.findIndex(c => c.noun === 'fino'); render();");
 ok([...prompt.querySelectorAll('.en-m')].map(m => m.firstChild.textContent).join('|') === 'until|up to|as far as' && prompt.querySelectorAll('.en-hint').length === 1,
    'until / up to / as far as: three meanings side by side, the hint under until');
-B.d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+B.ev("setDirection('it-en')");
 const answer = g => { B.ev("index = deck.findIndex(c => c.noun === 'poi'); render();"); B.d.getElementById('answer').value = g; B.d.getElementById('submit').click(); return B.d.getElementById('feedback'); };
 let fb = answer('next');
 const ans = fb.querySelector('.fb-answer');

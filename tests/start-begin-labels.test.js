@@ -19,7 +19,7 @@ ev("index = deck.findIndex(c => c.noun === 'iniziare'); render();");
 ok(d.getElementById('prompt').textContent === 'to start (as in initiate)', 'infinitive card shows "to start (as in initiate)"');
 d.getElementById('answer').value = 'iniziare'; d.getElementById('submit').click();
 ok(d.getElementById('feedback').className.includes('correct'), 'EN→IT: "iniziare" accepted');
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 const accepted = g => { ev("index = deck.findIndex(c => c.noun === 'cominciare'); render();"); d.getElementById('answer').value = g; d.getElementById('submit').click(); return d.getElementById('feedback').className.includes(' correct'); };
 ok(accepted('to begin') && accepted('begin') && accepted('to begin (as in commence)'), 'IT→EN: "to begin", "begin" and the full label all accepted');
 ok(!accepted('to start'), 'IT→EN: the other verb\'s meaning is not accepted (the override button covers genuine synonyms)');

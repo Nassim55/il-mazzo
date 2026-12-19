@@ -21,7 +21,7 @@ for (let i = 0; i < 300; i++) {
   if (d.getElementById('feedback').className.includes(' correct')) right++; else wrongs.push(`${c.pronounLabel} ${c.italian}`);
 }
 ok(right === 300, `EN→IT: all 300 accepted with their pronoun (${right})${wrongs.length ? ' — ' + wrongs.slice(0, 4) : ''}`);
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 right = 0; wrongs = [];
 for (let i = 0; i < ev('deck.length'); i++) {
   ev(`index = ${i}; render();`);
@@ -31,7 +31,7 @@ for (let i = 0; i < ev('deck.length'); i++) {
 }
 ok(right === 300, `IT→EN: all 300 accepted with their first meaning (${right})${wrongs.length ? ' — ' + wrongs.slice(0, 4) : ''}`);
 // chiedere vs domandare are told apart
-d.querySelector('.direction-toggle [data-dir="en-it"]').click();
+ev("setDirection(\'en-it\')");
 const p = (v, person) => ev(`cardsForItem(VERB_ITEMS.find(x => x.noun === '${v}')).find(c => c.person === '${person}').english`);
 ok(p('chiedere', 'io') === 'I ask for / request' && p('domandare', 'io') === 'I ask (as in ask a question)', `told apart: chiedo = "${p('chiedere', 'io')}", domando = "${p('domandare', 'io')}"`);
 // Pronunciation overrides for early stress

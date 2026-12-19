@@ -14,7 +14,8 @@ const key = (d, k) => d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown',
 // ---- Preposizioni: Le articolate ----
 const P = startRound('prepositions', ['parlo-del-libro', 'vado-a-roma']);
 const pd = P.d, btn = pd.getElementById('chart-btn');
-ok(btn && !btn.hidden && btn.textContent.trim() === '▦ Le articolate', 'in a Preposizioni round: ▦ Le articolate, beside the other controls');
+const chartLabel = b => `${b.querySelector('.chart-glyph').textContent} ${b.querySelector('.band-name').textContent}`;   // the row's ▦ and name (its line under it says what it does)
+ok(btn && !btn.hidden && chartLabel(btn) === '▦ Le articolate' && /chart/.test(btn.querySelector('.band-line').textContent), 'in a Preposizioni round: ▦ Le articolate, beside the other controls');
 pd.getElementById('answer').value = 'del';
 btn.click();
 const ov = () => pd.getElementById('chart-overlay');
@@ -50,7 +51,7 @@ const label = (subj, keyName) => {
   if (!b || b.hidden) return null;
   b.click();
   const title = (B.d.querySelector('#chart-body .endings-title') || {}).textContent;
-  return `${b.textContent.trim()} → ${title}`;
+  return `${chartLabel(b)} → ${title}`;
 };
 ok(label('presente', 'parlare') === '▦ Le desinenze → Le desinenze', 'Presente, a regular verb: Le desinenze');
 ok(label('presente', 'essere') === '▦ Gli irregolari → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
@@ -91,7 +92,7 @@ R.ev(`(() => {
 const seen = [];
 for (let k = 0; k < R.ev('deck.length'); k++) {
   const b = R.d.getElementById('chart-btn'), subj = R.ev('subject');
-  seen.push(`${subj}:${b.hidden ? '—' : b.textContent.trim()}`);
+  seen.push(`${subj}:${b.hidden ? '—' : chartLabel(b)}`);
   R.d.getElementById('answer').value = R.ev('deck[index].italian');
   R.d.getElementById('submit').click();
   R.d.getElementById('submit').click();

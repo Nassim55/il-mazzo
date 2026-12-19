@@ -80,7 +80,7 @@ ev('showSetup()');
 // ---- I was right, on a form ----
 ev("selectedNouns = new Set(['potere']); capValue = ''; updateReadout();");
 d.getElementById('start-btn').click();
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 ev("index = deck.findIndex(c => c.noun === 'potere' && c.person === 'io'); render();");
 d.getElementById('answer').value = 'I am able to'; d.getElementById('submit').click();
 ok(store('presente-forme-stats-iten-v1')['potere|io'].wrong === 1 && !!d.getElementById('override-btn'), 'a near miss on posso counts against the form, and offers I was right');

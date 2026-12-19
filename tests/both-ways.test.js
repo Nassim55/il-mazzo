@@ -121,15 +121,9 @@ d.getElementById('start-btn').click();
 ok(ev('deck.length') > 0 && ev('deck.every(c => cardDir(c) === "en-it")'), 'a round English → Italian: every card that way, Tempo\'s included');
 for (let i = 0; i < Math.min(5, ev('deck.length')); i++) { ev(`index = ${i}; render();`); if (ev('direction') !== 'en-it') break; }
 ok(ev('direction') === 'en-it', 'no card turns round by itself');
-// the round menu's switch: a Persone card in the round keeps it shut
-let roundIt = d.querySelector('#controls .direction-toggle [data-dir="it-en"]');
-ok(roundIt.classList.contains('locked') && !!roundIt.querySelector('.lock-bar'), 'in the round: IT → EN locked too');
-const before = ev('deck.map(c => c.key).join()');
-roundIt.click();
-ok(ev('direction') === 'en-it' && ev('deck.map(c => c.key).join()') === before, 'a tap on it: nothing changes, the round goes on');
-ok(!d.getElementById('lock-pop').hidden && /Persone/.test(d.getElementById('lock-pop').textContent), `and a pop-out says why: “${d.getElementById('lock-pop').textContent}”`);
+// the round menu has no direction switch (Dec 19 2026): the way is chosen on the setup page, where the lock is
+ok(!d.querySelector('#controls [data-dir], #controls .lock-bar'), 'in the round: no IT → EN to tap, locked or not');
 ev('showSetup()');
-ok(d.getElementById('lock-pop').hidden, 'leaving the round hides it');
 
 // ---- Tempo (100%) with Persone (three short): locked ----
 ok(itBtn().classList.contains('locked'), 'Tempo and Persone in the hand: IT → EN locked');
@@ -173,8 +167,6 @@ itBtn().click();
 ok(ev('direction') === 'it-en' && /English → Italian/.test(d.querySelector('#noun-map .map-dir').textContent), 'IT → EN chosen: the map still reads English → Italian');
 d.getElementById('start-btn').click();
 ok(ev('deck.length') > 0 && ev('deck.every(c => cardDir(c) === "it-en")'), 'every card of the round Italian → English');
-roundIt = d.querySelector('#controls .direction-toggle [data-dir="it-en"]');
-ok(roundIt.classList.contains('active') && !roundIt.classList.contains('locked'), 'the round menu: IT → EN chosen, no lock');
 const card = ev('deck[index]');
 ok(ev('direction') === 'it-en' && d.getElementById('prompt').textContent.trim() === card.italian && !/under 80%/.test(d.getElementById('card-section').textContent),
    `a Tempo card: the Italian asked (${card.italian})`);

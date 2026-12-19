@@ -46,7 +46,7 @@ d.getElementById('answer').value = 'buona fortuna'; d.getElementById('submit').c
 ok(/Not quite — the phrase is In bocca al lupo!/.test(d.getElementById('feedback').textContent) && /crepi/.test(d.querySelector('.feedback-note').textContent), 'wrong: shows the phrase, and the note gives the reply crepi!');
 const st = JSON.parse(w.localStorage.getItem('frasi-stats-v1'));
 ok(st['come-stai'].seen === 1 && st['come-stai'].wrong === 0 && st['in-bocca-al-lupo'].wrong === 1, 'progress saved under its own key');
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 ev("index = deck.findIndex(c => c.noun === 'dove-il-bagno'); render();");
 ok(d.getElementById('prompt').textContent === "Dov'è il bagno?", 'IT→EN shows "Dov\'è il bagno?"');
 d.getElementById('answer').value = 'where is the loo'; d.getElementById('submit').click();
@@ -54,7 +54,7 @@ ok(d.getElementById('feedback').className.includes('correct'), '"where is the lo
 // ---- Setup features ----
 d.getElementById('change-btn').click();
 ok(/IT → EN/.test(d.querySelector('#weak-panel .endings-sub').textContent) && /in this direction/.test(d.getElementById('weak-panel').textContent), 'Da ripassare follows the direction (IT→EN: nothing missed yet)');
-d.getElementById('start-btn').click(); d.querySelector('.direction-toggle [data-dir="en-it"]').click(); d.getElementById('change-btn').click();
+d.getElementById('start-btn').click(); ev("setDirection(\'en-it\')"); d.getElementById('change-btn').click();
 ok([...d.querySelectorAll('#weak-panel .weak-it')].map(e => e.textContent).join() === 'In bocca al lupo!', 'EN→IT: Da ripassare lists the phrase you missed, as written');
 ev("nounData.forEach(n => selectedNouns.add(n.noun)); deckTopics = null; updateReadout();");   // a deck size picks from your hand
 ev("capValue = '5'; updateReadout();"); ev("capMode = 'frequent'; updateReadout();");

@@ -57,7 +57,7 @@ ok(ev('deck.length') === 18 && new Set(ev('deck.map(c => c.noun)')).size === 3, 
 setVal('game-trim-rest', String(48 - ev('sessionMaxDeck.length')), 'change');   // the Focus cards + the rest = 48
 ok(ev('deck.length') === 48 && new Set(ev('deck.map(c => c.key)')).size === 48, 'Deck size grows back to 48 with no duplicate cards');
 // IT → EN in game
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 ev("index = deck.findIndex(c => c.noun === 'capire' && c.person === 'lui'); render();");
 ok(d.getElementById('prompt').textContent === 'capisce' && d.getElementById('verb-meta').style.display === 'none' && d.getElementById('pronoun-hint').style.display === 'none', 'IT→EN: Italian prompt, meaning and person hidden');
 d.getElementById('answer').value = 'she understands'; d.getElementById('submit').click();

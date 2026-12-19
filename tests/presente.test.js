@@ -57,11 +57,11 @@ ev("selectedNouns = new Set(['parlare', 'essere']); saveVerbPersons('presente', 
 d.getElementById('start-btn').click();
 const charts = [];
 for (let i = 0; i < 2; i++) {
-  charts.push(`${ev('deck[index].noun')}:${d.getElementById('chart-btn').textContent}`);
+  charts.push(`${ev('deck[index].noun')}:${d.querySelector('#chart-btn .band-name').textContent}`);
   d.getElementById('answer').value = ev('deck[index].italian');
   d.getElementById('submit').click(); d.getElementById('submit').click();
 }
-ok(charts.includes('parlare:▦ Le desinenze') && charts.includes('essere:▦ Gli irregolari'), "in a round, the chart is the card's own");
+ok(charts.includes('parlare:Le desinenze') && charts.includes('essere:Gli irregolari'), "in a round, the chart is the card's own");
 ev('showSetup()');
 const fm = store('presente-forme-stats-v1');   // the deck is shuffled: either verb may come first
 ok(Object.keys(fm).sort().join() === 'essere|io,parlare|io' && ['essere|io', 'parlare|io'].every(k => fm[k].seen === 1 && fm[k].wrong === 0)

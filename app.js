@@ -5475,20 +5475,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     return lockOf(held);
   }
-  function roundLock() {   // the round's own cards (the round menu's switch): locked if any of them isn't open
-    if (window.MAZZO_IT_EN_OPEN) return LOCK_OPEN;
-    const shut = new Map();
-    for (const c of deck) {
-      const s = c.subject || subject;
-      if (!bothWays(s)) continue;
-      if (!shut.has(s)) shut.set(s, { keys: openKeys(s), words: new Set() });
-      const x = shut.get(s);
-      if (!x.keys.has(c.noun)) x.words.add(c.noun);
-    }
-    const held = [];
-    for (const [s, x] of shut) if (x.words.size) held.push(...lockHolding(s, [...x.words], s === subject && !reviewMode ? new Set(syncDeckTopics()) : new Set()));
-    return lockOf(held);
-  }
   function lockWhy(L) {   // a locked button's why, in words (its aria-label; under the option in a phone's list)
     const w = L.weak;
     if (!w) return 'Opens when every topic in your hand is at 80%';
@@ -6646,7 +6632,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!btn) return;
     const k = chartKey();
     btn.hidden = !k;
-    if (k) btn.innerHTML = `<span class="chart-glyph" aria-hidden="true">▦</span> <span class="band-word">${CHART_TITLES[k]}</span>`;   // reads ▦ Title; on a phone the ▦ sits over the word like the band's icons
+    if (k) btn.innerHTML = `<span class="chart-glyph" aria-hidden="true">▦</span><span class="band-name">${CHART_TITLES[k]}</span><span class="band-line">This card’s chart, as in Le regole</span>`;   // a row of the round's menu, as its others
     syncPinnedChart();
   }
   // Pinned (Nov 2026): the drawer stays open beside the round instead of over it — no
@@ -11270,7 +11256,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-19T15:20Z';
+  const BUILD = '2026-12-19T15:30Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11893,53 +11879,42 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     handBarObserver.observe(table);
   }
   // The round's band (Dec 2026, Nassim chose A·3·2 of the canvas "Il Mazzo — a simpler round menu", Yaf2dwGCmWqhnr8sycj6Xk):
-  // under the header, opened by the sliders mark — how many cards, which way, and four things to do. The way out is Esci, in the header.
+  // under the header, opened by the sliders mark — how many cards, then the things to do. The way out is Esci, in the header.
+  // A menu since Dec 19 2026 (D of the canvas "Il Mazzo — the round menu without the direction", 6dEHKLKRBDgVHhUN3REXzB):
+  // no EN → IT switch (the way is chosen on the setup page), and each action a row with a line on what it does.
   const BAND_ICONS = {
     mix: '<path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/>',
     pick: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
     save: '<path d="M7 3h10v18l-5-4-5 4z"/>',
   };
-  const bandIcon = k => `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${BAND_ICONS[k]}</svg>`;
+  const SAVED_LINE = 'Kept for next time, on the home page';
+  const bandIcon = k => `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${BAND_ICONS[k]}</svg>`;
   function showGameControls() {
     hideLockPop();
     container.dataset.round = '1';
     controlsEl.innerHTML = `
-      <div class="band-row">
-        <div class="game-trim" id="game-trim"></div>
-        <span class="direction-toggle" role="group" aria-label="Translation direction"${reviewMode ? ' hidden' : ''}>
-          <button type="button" data-dir="en-it" class="${direction === 'en-it' ? 'active' : ''}" aria-pressed="${direction === 'en-it'}">EN → IT</button>
-          <button type="button" data-dir="it-en" class="${direction === 'it-en' ? 'active' : ''}" aria-pressed="${direction === 'it-en'}">${bothWays(subject) ? LOCK_INNER('IT → EN') : 'IT → EN'}</button>
-        </span>
-      </div>
+      <div class="band-row"><div class="game-trim" id="game-trim"></div></div>
       <div class="band-acts">
-        <button type="button" class="band-btn" id="reshuffle-btn" data-gloss="mescola" title="Deal this deck again, in a new order">${bandIcon('mix')}<span>Mescola</span></button>
-        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn" data-gloss="scegli" title="Pick which cards to practise">${bandIcon('pick')}<span>Scegli</span></button>`}
-        <button type="button" class="band-btn" id="save-deck-btn" data-gloss="salva" title="Keep this exact deck — pick it up from the home page next time">${bandIcon('save')}<span class="band-word">${savedLive ? '✓ Salvato' : 'Salva'}</span></button>
+        <button type="button" class="band-btn" id="reshuffle-btn" data-gloss="mescola">${bandIcon('mix')}<span class="band-name">Mescola</span><span class="band-line">Deal this deck again, in a new order</span></button>
+        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn" data-gloss="scegli">${bandIcon('pick')}<span class="band-name">Scegli</span><span class="band-line">Pick which cards to practise</span></button>`}
+        <button type="button" class="band-btn" id="save-deck-btn" data-gloss="salva">${bandIcon('save')}<span class="band-name band-word">${savedLive ? '✓ Salvato' : 'Salva'}</span><span class="band-line">${savedLive ? SAVED_LINE : 'Keep this deck, on the home page next time'}</span></button>
         <button type="button" class="band-btn chart-btn" id="chart-btn" hidden></button>
       </div>
     `;
     document.getElementById('reshuffle-btn').addEventListener('click', () => startGame());
     document.getElementById('save-deck-btn').addEventListener('click', e => {
-      const word = e.currentTarget.querySelector('.band-word');
+      const word = e.currentTarget.querySelector('.band-word'), line = e.currentTarget.querySelector('.band-line');
       if (!saveDeckNow()) { word.textContent = 'Couldn\'t save'; return; }
       savedLive = true;
       const last = lastDeck();
       if (last && roundId && last.id === roundId) forgetLastDeck();   // this round is Il mazzo salvato now: not twice in Da fare
-      word.textContent = '✓ Salvato — on the home page';
-      setTimeout(() => { const w = document.querySelector('#save-deck-btn .band-word'); if (w) w.textContent = '✓ Salvato'; }, 2600);
+      word.textContent = '✓ Salvato';
+      line.textContent = SAVED_LINE;
     });
     document.getElementById('chart-btn').addEventListener('click', openChart);
     updateChartBtn();
     const focusBtn = document.getElementById('game-focus-btn');
     if (focusBtn) focusBtn.addEventListener('click', () => openFocusModal('game'));
-    const roundIt = controlsEl.querySelector('.direction-toggle [data-dir="it-en"]'), roundL = !reviewMode && bothWays(subject) && (flipBase || direction) !== 'it-en' ? roundLock() : null;
-    paintLock(roundIt, roundL);   // IT → EN, locked till 80%: a card of this round under 80% keeps it shut
-    controlsEl.querySelectorAll('.direction-toggle button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.classList.contains('locked')) tapLock(btn); else setDirection(btn.dataset.dir);
-      });
-    });
-    wireLockPop(roundIt);
     refreshDeckSliders();
   }
 
@@ -13306,7 +13281,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const NUMERI_SHORT = { 'en-it': 'In lettere', 'it-en': 'In cifre', listen: 'A orecchio' };
   const dirShort = () => (SUBJECTS[subject].numeri ? NUMERI_SHORT[direction] || NUMERI_SHORT['en-it'] : SUBJECTS[subject].pronomi ? PRON_SHORT[direction] || PRON_SHORT['en-it'] : DIR_LABELS[mapDir(subject)].short);   // the map's and I progressi's: English → Italian where Italian → English is earned
-  function setDirection(dir) {
+  function setDirection(dir) {   // the round's direction, dealt again: the band's switch went (Dec 19 2026); the tests still turn a round with it
     unflip();
     if (dir === direction) return;
     direction = dir;

@@ -41,7 +41,7 @@ ev(`index = deck.findIndex(c => c.noun === 'pane'); render();`);
 ok(!d.querySelector('.card').textContent.includes('companion'), 'association hidden before answering');
 d.getElementById('answer').value = 'il pane'; d.getElementById('submit').click();
 ok(d.querySelector('.assoc-text')?.textContent === 'companion <shared bread>', 'association appears after answering');
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 ev(`index = deck.findIndex(c => c.noun === 'pane'); render();`);
 ok(d.getElementById('prompt').textContent === 'il pane', 'IT→EN shows the Italian');
 d.getElementById('answer').value = 'loaf'; d.getElementById('submit').click();

@@ -39,7 +39,7 @@ for (let i = 0; i < 300; i++) {
   if (d.getElementById('feedback').className.includes(' correct')) right++; else wrongs.push(`${c.pronounLabel} ${c.italian}`);
 }
 ok(right === 300, `EN→IT: all 300 accepted with their pronoun (${right})${wrongs.length ? ' — ' + wrongs.slice(0, 4) : ''}`);
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 right = 0; wrongs = [];
 for (let i = 0; i < ev('deck.length'); i++) {
   ev(`index = ${i}; render();`);

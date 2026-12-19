@@ -53,19 +53,19 @@ d.getElementById('change-btn').click();
 d.getElementById('start-btn').click();
 ok(ev('deck.length') === 4 && !ev('sessionIsReview'), 'back to setup → a fresh round of all 4, not a review');
 // ---- "I was right" takes a card out ----
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 answer("c => c.noun === 'pane'", 'loaf');
 d.getElementById('override-btn').click();
 answer("c => c.noun === 'casa'", 'car');
 finish();
 ok(missedShown().join() === 'la casa', `an "I was right" override is not counted as missed (${missedShown().join(', ')})`);
-d.querySelector('.direction-toggle') ; d.getElementById('back-to-setup').click();
+d.getElementById('back-to-setup').click();
 // ---- Verbs (Presente): just the forms missed ----
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ev('clearHand()');   // the hand is shared: this section's cards only
 ev("selectedNouns = new Set(['capire']); updateReadout(); verbMode = 'conjugations';");
 d.getElementById('start-btn').click();
-if (ev('direction') !== 'en-it') d.querySelector('.direction-toggle [data-dir="en-it"]').click();
+if (ev('direction') !== 'en-it') ev("setDirection(\'en-it\')");
 const before = JSON.stringify(JSON.parse(w.localStorage.getItem('verbi-regolari-stats') || '{}').capire || null);
 answer("c => c.person === 'io'", 'io capiscio');
 answer("c => c.person === 'noi'", 'noi capisciamo');

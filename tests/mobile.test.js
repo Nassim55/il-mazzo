@@ -30,8 +30,13 @@ ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.te
    'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
 ok(ev("shortTitle('Avverbi e congiunzioni')") === 'Avverbi' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
    'short names: Avverbi e congiunzioni → Avverbi, Ripasso del giorno → Ripasso; La mia mano stays whole');
-ok(['reshuffle-btn', 'save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('.direction-toggle') && controls.querySelector('#game-trim'),
-   'the band holds the deck size, the direction, Mescola, Scegli, Salva and the chart');
+ok(['reshuffle-btn', 'save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('#game-trim') && !controls.querySelector('.direction-toggle, [data-dir]'),
+   'the band holds the deck size, Mescola, Scegli, Salva and the chart — no direction (Dec 19 2026: chosen on the setup page)');
+// D of the canvas "Il Mazzo — the round menu without the direction": a menu, each action a row with a line on what it does
+const rows = [...controls.querySelectorAll('.band-acts > .band-btn:not([hidden])')];
+ok(rows.map(b => b.querySelector('.band-name').textContent).join('|') === `Mescola|Scegli|Salva|${ev('CHART_TITLES[chartKey()]')}`
+   && rows.every(b => b.querySelector('.band-line').textContent.length > 10 && !b.hasAttribute('title')),
+   `four rows, each its name and a line saying what it does: ${rows.map(b => b.textContent).join(' · ')}`);
 ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or the old drawer\'s backdrop');
 menuBtn.click();
 ok(c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'true', 'the sliders mark opens the band');
@@ -147,13 +152,13 @@ ok(bandTap.defaultPrevented, 'a tap on the band\'s buttons leaves the answer box
 d5.getElementById('round-menu-btn').focus();
 d5.getElementById('round-menu-btn').click();
 ok(d5.activeElement === box() && B5.errors.length === 0, 'folding the band away: straight back to typing');
-// ---- The band: two directions, no Listen ----
+// ---- The band: no direction (Dec 19 2026) ----
 const B6 = boot({ 'flipcards-subject': 'nouns' });
 B6.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 B6.d.getElementById('start-btn').click();
 B6.d.getElementById('round-menu-btn').click();
 const sheet = B6.d.getElementById('controls');
-ok(!sheet.querySelector('[data-dir="listen"]') && sheet.querySelectorAll('.direction-toggle [data-dir]').length === 2 && B6.errors.length === 0, 'the band: EN → IT and IT → EN, no Listen');
+ok(!sheet.querySelector('[data-dir]') && B6.errors.length === 0, 'the band: no direction at all, not even on a phone');
 // ---- A phone's round: Salta up top ----
 const B7 = boot({ 'flipcards-subject': 'nouns' });
 B7.ev("clearHand(); topicsIn(['tempo']); updateReadout();");

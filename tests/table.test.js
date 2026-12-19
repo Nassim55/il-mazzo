@@ -112,7 +112,7 @@ ok(ev('subject') === 'presente' && !ev('reviewMode') && cards().join() === 'noun
 d.querySelector('#hand-fan [data-hand-remove="tempo"][data-section="nouns"]').click();
 ok(cards().join() === 'presente:freq1' && ev('subjectState.nouns.selected.size') === 0, '✕ on the nouns card, from the Presente page: Tempo leaves the hand');
 d.getElementById('start-btn').click();
-ok(!ev('reviewMode') && ev('deck.every(c => !c.subject)') && !d.querySelector('.direction-toggle').hidden, 'just this section: a round as before (its own direction toggle and all)');
+ok(!ev('reviewMode') && ev('deck.every(c => !c.subject)') && !!d.getElementById('game-focus-btn'), 'just this section: a round as before (Scegli and all)');
 d.getElementById('change-btn').click();
 
 // ---- A spasso: the whole hand ----

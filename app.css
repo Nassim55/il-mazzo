@@ -531,37 +531,6 @@
     font-style: italic;
   }
 
-  /* ===== Translation direction toggle (game controls) ===== */
-  .direction-toggle {
-    display: inline-flex;
-    border: 1px solid rgba(28, 22, 17, 0.18);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-
-  .direction-toggle button {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    padding: 4px 9px;
-    background: var(--paper);
-    color: var(--ink-soft);
-    border: none;
-    cursor: pointer;
-  }
-
-  .direction-toggle button + button {
-    border-left: 1px solid rgba(28, 22, 17, 0.18);
-  }
-
-  .direction-toggle button.active {
-    background: var(--ink);
-    color: var(--paper);
-    cursor: default;
-  }
-
-  .direction-toggle button:not(.active):hover { color: var(--ink); }
-
   .override-btn {
     display: block;
     margin-top: 10px;
@@ -2170,15 +2139,18 @@
   #controls .trim-slider input[type="range"] { flex: 1; width: auto; min-width: 80px; }
   #controls .trim-name { font: 500 10px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6f6152; }
   #controls .trim-value { font: 500 12px 'JetBrains Mono', monospace; }
-  #controls .direction-toggle { display: flex; flex: 0 0 220px; }
-  #controls .direction-toggle[hidden] { display: none; }
-  #controls .direction-toggle button { flex: 1; min-height: 38px; }
-  #controls .band-acts { display: flex; flex-wrap: wrap; gap: 6px; }
-  .band-btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border: 1px solid rgba(28, 22, 17, 0.16); border-radius: 6px;
-    background: var(--paper); color: var(--ink); font: italic 600 17px/1 'Cormorant Garamond', serif; white-space: nowrap; cursor: pointer; }
-  .band-btn:hover { border-color: rgba(28, 22, 17, 0.4); }
+  /* The things to do, a menu (Dec 19 2026, D of the canvas "Il Mazzo — the round menu without the direction"): a row each,
+     its name and a line on what it does, between hairlines */
+  #controls .band-acts { display: flex; flex-direction: column; margin: 0 -8px; }
+  .band-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-top: 1px solid rgba(28, 22, 17, 0.1);
+    background: none; color: var(--ink); text-align: left; cursor: pointer; }
+  .band-btn:hover { background: rgba(28, 22, 17, 0.04); }
+  .band-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
   .band-btn[hidden] { display: none; }
-  .band-btn .chart-glyph { font-style: normal; font-size: 16px; line-height: 1; }
+  .band-btn > svg, .band-btn .chart-glyph { flex: none; width: 17px; }
+  .band-btn .chart-glyph { font-style: normal; font-size: 16px; line-height: 1; text-align: center; }
+  .band-name { flex: none; width: 150px; font: italic 600 18px/1.1 'Cormorant Garamond', serif; }
+  .band-line { min-width: 0; font: 13px/1.35 'DM Sans', sans-serif; color: var(--ink-soft); }
   @media (max-width: 600px) {
     /* a phone's round: the short name (Avverbi); the whole name stays the page's heading for a screen reader */
     .container[data-view="game"] > header .head-name { display: flex; align-items: center; min-width: 0; }
@@ -2195,10 +2167,11 @@
     .container.menu-open[data-round="1"][data-view="game"] #controls { transform: none; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .container.own-kb[data-round="1"][data-view="game"] #controls { box-sizing: border-box; min-height: var(--sheet-h, 0px); gap: 16px; }
     .container[data-round="1"][data-view="game"] #controls::before { content: ''; align-self: center; flex: none; width: 36px; height: 4px; border-radius: 2px; background: rgba(28, 22, 17, 0.22); }
-    #controls .direction-toggle { flex: 1 1 100%; }
-    #controls .band-acts { flex-wrap: nowrap; }
-    #controls .band-btn { flex: 1 1 0; min-width: 0; height: auto; min-height: 46px; flex-direction: column; justify-content: center; gap: 3px; padding: 4px; font-size: 14.5px;
-      white-space: normal; text-align: center; line-height: 1.05; }
+    #controls .band-acts { margin: -4px -6px 0; }
+    #controls .band-btn { display: grid; grid-template-columns: 17px minmax(0, 1fr); align-content: center; gap: 3px 12px; min-height: 52px; padding: 4px 8px; }
+    #controls .band-btn > svg, #controls .band-btn .chart-glyph { grid-row: 1 / span 2; align-self: center; }
+    #controls .band-name { width: auto; font-size: 17px; }
+    #controls .band-line { font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) { .container[data-round="1"][data-view="game"] #controls, .container[data-round="1"][data-view="game"] .round-veil { transition: none; } }
   /* the card turns over to show its feedback */
@@ -3801,15 +3774,14 @@
   /* IT → EN, locked till 80% (Dec 2026, option B of the canvas "Il Mazzo — locking Italian → English"): a padlock and a
      bar filling to 80% inside the button, which can't be chosen; why, in a pop-out (fixed, on the body) so nothing in the
      dock or the round menu moves. The bar and the lock show only while locked, and for a moment as it opens. */
-  #direction-toggle [data-direction="it-en"], .direction-toggle [data-dir="it-en"] { position: relative; }
+  #direction-toggle [data-direction="it-en"] { position: relative; }
   .lock-ico { display: none; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
   .lock-bar { display: none; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 3px; border-radius: 2px; background: rgba(28, 22, 17, 0.1); overflow: hidden; }
   .lock-bar i { display: block; height: 100%; width: calc(var(--lock-fill, 0) * 100%); border-radius: inherit; background: #b5703f; }
-  .direction-toggle .lock-bar { left: 8px; right: 8px; bottom: 2px; height: 2px; }
   .locked .lock-ico, .just-opened .lock-ico { display: inline-block; }
   .locked .lock-bar, .just-opened .lock-bar { display: block; }
-  .mode-option.locked, .direction-toggle button.locked { color: #b3a593; cursor: not-allowed; }
-  .mode-option.locked:hover, .direction-toggle button.locked:hover { color: #9c8b77; }
+  .mode-option.locked { color: #b3a593; cursor: not-allowed; }
+  .mode-option.locked:hover { color: #9c8b77; }
   .locked.nudge { color: var(--terracotta); animation: lock-nudge 0.42s ease-out; }
   @keyframes lock-nudge { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
   .just-opened { color: var(--olive) !important; }

@@ -53,7 +53,7 @@ d.getElementById('focus-top-input').value = '1'; key(d.getElementById('focus-top
 ok(ev('deck.length') === 6 && ev('deck.every(c => c.noun === "essere")'), 'Focus top 1 → the 6 essere cards');
 setVal('game-trim-rest', String(18 - ev('sessionMaxDeck.length')), 'change');   // the Focus cards + the rest = 18
 ok(ev('deck.length') === 18 && new Set(ev('deck.map(c => c.key)')).size === 18, 'Deck size grows back to 18 distinct cards');
-d.querySelector('.direction-toggle [data-dir="it-en"]').click();
+ev("setDirection(\'it-en\')");
 ev("index = deck.findIndex(c => c.noun === 'essere' && c.person === 'lui'); render();");
 ok(d.getElementById('prompt').textContent === 'è' && d.getElementById('verb-meta').style.display === 'none', 'IT→EN shows "è", meaning hidden');
 d.getElementById('answer').value = 'she is'; d.getElementById('submit').click();
