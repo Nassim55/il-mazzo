@@ -91,7 +91,7 @@ ok(/▶ Practise the \d+ you know/.test(panel.textContent) && ![...panel.querySe
 ok(!panel.querySelector('.map-ways-box.open'), 'completo says nothing else (the open box is for a topic not yet completo)');
 row('persone').querySelector('.map-head').click();
 panel = d.getElementById('map-panel');
-ok(panel.querySelector('.map-ways-box').textContent === '⇄ IT → EN opens with 3 more known', 'Persone\'s panel: three more to go, in one line');
+ok(!panel.querySelector('.map-ways-box') && !/opens with/.test(panel.textContent), 'Persone\'s panel (locked): no IT → EN line (Dec 19 2026, Nassim: not needed)');
 
 // ---- 100% English → Italian, one word short Italian → English: no postmark ----
 {

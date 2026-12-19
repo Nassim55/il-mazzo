@@ -9066,13 +9066,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-gloss="ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Ripassa · ${x.fading.length}</span></button>`;
   const mapNotKnown = x => x.cells.filter(c => !c.known);
-  function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, Italian → English open, or how far to it
+  function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, or Italian → English open
     if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${stampSVG(x.freshTill)}</span><div><div class="mwb-head">Completo, per ora</div>`
       + `<p>All ${x.cells.length} known${mapBothWords(x)}${x.freshTill !== null ? ` · till about <strong>${mapDayLabel(x.freshTill)}</strong>` : ''}</p></div></div>`;
     if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
     // one line each (Dec 2026, Nassim: the panel was wordy); How it's scored and the lock's pop-out explain the rest
     if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ IT → EN open${x.backKnown !== null ? ` · ${x.backKnown} of ${x.cells.length} known that way` : ''}</div></div>`;
-    return x.tried.length ? `<div class="map-ways-box"><div class="mwb-head">⇄ IT → EN opens with ${x.toGo} more known</div></div>` : '';
+    return '';   // locked: nothing (Dec 19 2026, Nassim: “opens with N more known” wasn't needed — the key and How it's scored say 80%)
   }
   const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways"><span class="mk-line" aria-hidden="true"></span>IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
   // How it's scored as two tables (Dec 17 2026, Nassim: the paragraphs were wordy and unclear): what known needs, then the map's marks
@@ -11270,7 +11270,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-19T02:39Z';
+  const BUILD = '2026-12-19T15:20Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
