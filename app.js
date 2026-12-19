@@ -11121,7 +11121,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-18T18:12Z';
+  const BUILD = '2026-12-19T00:37Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12552,7 +12552,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   let mustRetype = false;
   function retypeCheck() {
     const ans = document.getElementById('answer'), hint = document.getElementById('retype-hint');
-    if (ans.value.trim() && checkCard(ans.value, currentCard(), direction === 'it-en').correct) {
+    if (ans.value.trim() && checkCard(ans.value, currentCard(), answersEnglish(currentCard())).correct) {
       if (ownKb()) { retypeDone(); return; }   // a phone: the whole back first, then Avanti
       mustRetype = false;
       if (verbGate) { gatedVerb = verbGate.noun; verbGate = null; render(); return; }   // the infinitive, typed: on to its forms
@@ -12585,7 +12585,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   gameArea.addEventListener('input', e => {
     if (!e.target || e.target.id !== 'answer' || !answered || !mustRetype || !ownKb() || container.dataset.view !== 'game') return;
-    if (e.target.value.trim() && checkCard(e.target.value, currentCard(), direction === 'it-en').correct) retypeDone();
+    if (e.target.value.trim() && checkCard(e.target.value, currentCard(), answersEnglish(currentCard())).correct) retypeDone();
   });
 
   // Nothing typed — most often an Enter by accident: the box shakes and asks for an
@@ -12802,7 +12802,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     wireSpeakBtn(card);
     if (audioPrefs.auto) speakCard(card);
     if (result.correct && saidAloud) (fb.querySelector('.fb-status') || fb.querySelector('.feedback-body')).insertAdjacentHTML('beforeend', '<div class="said-aloud">🎙 Said aloud</div>');
-    if (!result.correct) {   // type it right before the next card
+    // Type it right before the next card — when the answer is Italian: the retype is there for the Italian spelling, so an
+    // English (or digits) answer just shows, and Avanti moves on (Dec 19 2026, Nassim)
+    if (!result.correct && !itToEn) {
       mustRetype = true;
       lockAnswer(ans, false);
       ans.value = '';

@@ -101,9 +101,9 @@ ok(toggled === 0, 'the click that ends a drag is not a tap');
 // ---- I was right: counted, then the whole back ----
 B = phone('nouns', "topicsIn(['tempo'])", 'it-en');
 typeKeys(B, 'qualcosa'); press(B, 'go');
-ok(!full(B) && B.d.getElementById('override-btn'), 'Italian → English, a miss: the keys, and I was right');
+ok(full(B) && B.ev('mustRetype') === false && B.d.getElementById('override-btn'), 'Italian → English, a miss: nothing to type again (Dec 19 2026), so the whole back at once, with I was right');
 B.d.getElementById('override-btn').click();
-ok(full(B) && B.ev('mustRetype') === false, 'counted as right: the whole back, Avanti');
+ok(full(B) && B.d.querySelector('#feedback.correct'), 'counted as right: still the whole back, Avanti');
 
 // ---- A verb's infinitive, missed and typed again: Avanti starts its forms ----
 const V = boot({ 'flipcards-subject': 'verbs' }, w => { w.MAZZO_INFINITIVE_FIRST = true; });

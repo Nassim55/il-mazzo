@@ -1,7 +1,8 @@
 // After a miss, the right answer has to be typed before the next card: the box clears,
 // the button reads Riscrivi →, and only a right copy moves on (as leniently checked as
 // the answer itself). It's practice: score, history and review schedule stay as the miss
-// left them. Everywhere — every section, both directions, Ripasso.
+// left them. Every section and Ripasso — but only where the answer is Italian: it's there
+// for the Italian spelling, so an English answer (Italian → English) is never typed out.
 const { boot, ok, done } = require('./harness');
 const key = (d, k) => d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: k, bubbles: true }));
 
@@ -76,15 +77,30 @@ ok(/Skipped — the sentence is Mi manca l'Italia\./.test(d.getElementById('feed
 d.getElementById('skip-btn').click();
 ok(/Skipped — la casa means/.test(d.getElementById('feedback').textContent) && !d.getElementById('override-btn'), 'Italian → English: Skipped — … means …, with no "I was right" (there was no answer)');
 
-// ---- Italian → English: retype the English; "I was right" lifts it ----
+// ---- Italian → English: no retype (it's for the Italian spelling); "I was right" still there ----
+({ d, ev } = round('nouns', ['casa', 'pane'], 'it-en'));
+d.getElementById('answer').value = 'home sweet home';
+d.getElementById('submit').click();
+ok(d.getElementById('submit').textContent === 'Avanti →' && d.getElementById('answer').dataset.locked === '1' && !d.getElementById('retype-hint')
+   && !d.getElementById('answer').classList.contains('retype') && !ev('mustRetype') && ev('roundMissed.size') === 1,
+   'Italian → English: a miss counts, but the English is not typed out — Avanti, the box locked');
+ok(!!d.getElementById('override-btn'), 'and "I was right — count it" is still offered');
+key(d, 'Enter');
+ok(ev('index') === 1, 'Enter moves straight on');
+d.getElementById('skip-btn').click();
+ok(d.getElementById('submit').textContent === 'Avanti →' && !d.getElementById('retype-hint'), 'a skip, too: the meaning shows, Avanti moves on');
 ({ d, ev } = round('nouns', ['casa'], 'it-en'));
 d.getElementById('answer').value = 'home sweet home';
 d.getElementById('submit').click();
-ok(d.getElementById('submit').textContent === 'Riscrivi →', 'Italian → English: a miss asks for the English');
 d.getElementById('override-btn').click();
-ok(d.getElementById('submit').textContent === 'Avanti →' && d.getElementById('answer').dataset.locked === '1' && !d.getElementById('retype-hint'), '"I was right — count it" lifts the retype');
+ok(d.getElementById('submit').textContent === 'Avanti →' && d.querySelector('#feedback.correct'), '"I was right — count it" turns the back right');
 key(d, 'Enter');
 ok(!!d.querySelector('.complete'), 'and Enter moves on');
+({ d, ev } = round('pronomi', ['lo-vedo'], 'it-en'));
+d.getElementById('answer').value = 'la vedo'; d.getElementById('submit').click();
+ok(d.getElementById('submit').textContent === 'Riscrivi →' && ev('mustRetype'), 'Pronomi, whose answer is Italian both ways: still typed out');
+d.getElementById('answer').value = 'Lo vedo.'; d.getElementById('submit').click();
+ok(!!d.querySelector('.complete'), 'and moves on once it is typed right');
 
 // ---- Verbs, sentences (Al contrario's, since Scrittura was removed in Dec 2026), prepositions, Ripasso ----
 ({ d, ev } = round('presente', ['parlare']));
