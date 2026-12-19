@@ -4400,13 +4400,14 @@
   @media (prefers-reduced-motion: reduce) { .kb-new, .kb-caret, #answer.retype-miss ~ .kb-mirror { animation: none; } }
 
   /* Italian → English under the squares (Dec 18 2026, Nassim chose C, made quieter, of the canvas "Il Mazzo — Italian →
-     English, how far along"): a bare 2px line — known that way, to work on, not tried — its numbers in its title. A locked
+     English, how far along"): a bare line — known that way, to work on, not tried — its numbers in its title; 4px since Dec 19
+     (Nassim chose C of the canvas's "the line at 2 to 6 px": 2px was too thin). A locked
      topic keeps the line's space, nothing drawn, so a both-ways map's rows are one height. The strip is as wide as its
      squares (shrink to fit, up to the column), so the line under a short topic is too. */
   .map-head .map-strip { justify-self: start; }
-  .map-back-line { flex: 0 0 100%; height: 8px; padding: 3px 0; box-sizing: border-box; }   /* 8px to hover, 2px drawn */
+  .map-back-line { flex: 0 0 100%; height: 10px; padding: 3px 0; box-sizing: border-box; }   /* 10px to hover, 4px drawn */
   .map-back-line.open { background: linear-gradient(90deg, rgb(128, 130, 70) 0 var(--k), rgb(205, 150, 128) var(--k) var(--w), rgba(28, 22, 17, 0.1) var(--w)) content-box; }
-  .map-key .mk-line { width: 16px; height: 2px; background: linear-gradient(90deg, rgb(128, 130, 70) 0 55%, rgb(205, 150, 128) 55% 80%, rgba(28, 22, 17, 0.14) 80%); }
+  .map-key .mk-line { width: 16px; height: 4px; background: linear-gradient(90deg, rgb(128, 130, 70) 0 55%, rgb(205, 150, 128) 55% 80%, rgba(28, 22, 17, 0.14) 80%); }
 
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====
      A plain face with no frame (Nassim dropped C1's linen, whose crossed lines read as little squares, then both of its

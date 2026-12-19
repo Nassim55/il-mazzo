@@ -63,8 +63,8 @@ ok(/IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d
   ok([...d.querySelectorAll('.map-row:not(.map-parent)')].every(r => r.querySelectorAll('.map-back-line').length === 1), 'every topic row has the line or its space, so the rows are one height');
   ok(ev("mapBackLineHTML({ ways: null, backKnown: null, cells: [{}] })") === '' && !ev("bothWays('pronomi')"), 'Pronomi (its directions are modes): no line');
   const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
-  ok(/\.map-head \.map-strip \{ justify-self: start; \}/.test(css) && /\.map-back-line \{ flex: 0 0 100%; height: 8px; padding: 3px 0;/.test(css),
-     'the strip is as wide as its squares and the line under it as wide; 8px to hover, 2px drawn'); }
+  ok(/\.map-head \.map-strip \{ justify-self: start; \}/.test(css) && /\.map-back-line \{ flex: 0 0 100%; height: 10px; padding: 3px 0;/.test(css),
+     'the strip is as wide as its squares and the line under it as wide; 10px to hover, 4px drawn (Dec 19: 4px, Nassim)'); }
 { // to work on: tried Italian → English, not known yet
   const someSt = { ...backSt }, someSrs = { ...back };
   delete someSrs[tempo[0]]; someSt[tempo[0]] = { seen: 2, wrong: 1 };
