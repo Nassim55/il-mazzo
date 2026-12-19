@@ -2859,12 +2859,17 @@
 
   /* Le regole (Nov 2026): the section's chart, from a button by its title */
   .title-block .title { display: inline-block; vertical-align: middle; }
-  .rules-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: 4px; width: 30px; height: 30px; margin-left: 8px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%;
-    background: transparent; color: var(--ink); cursor: pointer; }   /* Le regole (Dec 2026): a book by the section's name; its title and label say what it is */
-  .rules-btn:hover { border-color: var(--ink); }
+  .rules-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; vertical-align: 4px; width: 30px; height: 30px; margin-left: 8px; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink-soft); cursor: pointer; }   /* Le regole (Dec 2026): a book by the section's name; its title and label say what it is */
+  /* Smaller and softer (Dec 19 2026, Nassim: at 30px, in full ink, it was too loud): a 24px ring and a 12px book, in
+     the soft ink. The button keeps its 30px (36px on a phone), so the hit area and the line's height don't change. */
+  .rules-btn::before { content: ''; position: absolute; inset: 3px; border: 1px solid rgba(28, 22, 17, 0.16); border-radius: 50%; }
+  .rules-btn svg { width: 12px; height: 12px; }
+  .rules-btn:hover { color: var(--ink); }
+  .rules-btn:hover::before { border-color: var(--ink); }
   .rules-btn[hidden], .container:not([data-view="setup"]) .rules-btn { display: none; }
   .chart-overlay.from-setup .chart-pin { display: none; }
-  @media (max-width: 600px) { .rules-btn { width: 36px; height: 36px; vertical-align: 2px; } }
+  @media (max-width: 600px) { .rules-btn { width: 36px; height: 36px; vertical-align: 2px; } .rules-btn::before { inset: 4px; } .rules-btn svg { width: 14px; height: 14px; } }   /* a 28px ring in a 36px button */
 
   /* The hand (Nov 2026): a card hovered or focused comes to the top; the fan stays inside its sheet and clear of the + Add slot */
   .hand-card { z-index: var(--z, auto); }
@@ -3675,7 +3680,7 @@
   .container[data-view="setup"] > header .title { font-size: 24px; line-height: 1.05; vertical-align: middle; }
   .container[data-view="setup"] > header .subtitle { display: none; }
   .container[data-view="setup"] > header .head-name { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
-  .container[data-view="setup"] > header .head-name .rules-btn { margin-left: 0; }
+  .container[data-view="setup"] > header .head-name .rules-btn { margin-left: -3px; }   /* the ring, inset 3px in its button, 10px from the name */
   .container[data-view="setup"] .head-sub:not([hidden]) { display: block; flex-basis: 100%; margin-top: 3px; }
   .container[data-view="setup"] .head-key:not([hidden]) { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 10px; container-type: inline-size; padding-bottom: 3px; font: 10px/1.35 'JetBrains Mono', monospace; color: var(--ink-soft); }
   .container[data-view="setup"] .head-known:not([hidden]) { display: block; padding-bottom: 4px; text-align: center; font: 9.5px 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
@@ -3715,21 +3720,21 @@
   .head-persons .person-hint:empty { display: none; }
   .container[data-view="setup"] .noun-map { margin-top: 0; padding-top: 0; border-top: 0; }
   .container[data-view="setup"] .noun-map .map-rows, .container[data-view="setup"] .rc-home .map-rows { border-top: 0; }
-  @media (min-width: 601px) {   /* with a Practise switch under the name, the key takes a line of its own under it, "known" beside it */
-    .container[data-view="setup"] > header .title-block:has(.head-sub:not([hidden])) { row-gap: 8px; }
-    .container[data-view="setup"] > header .title-block:has(.head-sub:not([hidden])) > .head-name { grid-column: 1 / 3; }
-    .container[data-view="setup"] > header .title-block:has(.head-sub:not([hidden])) > .head-key { grid-column: 1 / 3; grid-row: 2; }
-    .container[data-view="setup"] > header .title-block:has(.head-sub:not([hidden])) > .head-known { grid-column: 3; grid-row: 2; }
+  @media (min-width: 601px) {   /* the key takes a line of its own under the name (and the switch), "known" beside it over the %:
+                                   every section with a key (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the key on a line of its own") */
+    .container[data-view="setup"] > header .title-block:has(.head-key:not([hidden])) { row-gap: 8px; }
+    .container[data-view="setup"] > header .title-block:has(.head-key:not([hidden])) > .head-name { grid-column: 1 / 3; }
+    .container[data-view="setup"] > header .title-block:has(.head-key:not([hidden])) > .head-key { grid-column: 1 / 3; grid-row: 2; align-self: center; padding-bottom: 0; }
+    .container[data-view="setup"] > header .title-block:has(.head-key:not([hidden])) > .head-known { grid-column: 3; grid-row: 2; align-self: center; padding-bottom: 0; }   /* on the key's middle, not its foot */
   }
-  @media (max-width: 730px), (min-width: 900px) and (max-width: 1112px) {   /* a narrow column: the samples fold into ⓘ key */
+  @media (max-width: 600px) {   /* a phone: the name and ⓘ key share a row, the samples behind it */
     .head-key .hk-samples { display: none; }
     .head-more .hk-word { display: inline; }
   }
-  /* Folded, ⓘ key sits at the left of its column, just after the name (or under it): the key opens rightwards, into
-     the page — hung from its right edge it ran off the window's left side (Dec 2026). A phone keeps ⓘ key at the right. */
-  @media (min-width: 601px) and (max-width: 730px), (min-width: 900px) and (max-width: 1112px) {
-    .head-more-panel { left: -8px; right: auto; }
-  }
+  /* From 601px the key has a line of its own, so its samples show wherever they fit on it: only the container query
+     above folds them, below 380px (until Dec 19 2026 they folded at set widths, ≤730px and 900–1112px, when they shared
+     the name's line). Folded, ⓘ key sits at the line's left: its panel opens rightwards, into the page — hung from its
+     right edge it ran off the window's left side (Dec 2026). A phone keeps ⓘ key at the right. */
   @container (max-width: 380px) { .head-key .head-more-panel { left: -8px; right: auto; } }
   @media (max-width: 600px) {
     .container[data-view="setup"] > header .title-block { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 0 4px 8px; }

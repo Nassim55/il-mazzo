@@ -64,10 +64,8 @@ ev('clearHand(); updateReadout();');
 const rules = [...d.styleSheets].flatMap(sh => [...sh.cssRules]);
 const inMedia = (re, sel) => rules.filter(r => r.media && re.test(r.media.mediaText) || r.conditionText && re.test(r.conditionText))
   .flatMap(r => [...r.cssRules]).find(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
-const narrow = inMedia(/max-width: 730px/, '.head-more-panel');
-ok(narrow && narrow.style.left === '-8px' && narrow.style.right === 'auto', 'a narrow heading: the key\'s ⓘ panel opens rightwards, on screen');
 const tiny = inMedia(/max-width: 380px/, '.head-key .head-more-panel');
-ok(tiny && tiny.style.left === '-8px', 'and where the key folds to ⓘ key (a container query)');
+ok(tiny && tiny.style.left === '-8px' && tiny.style.right === 'auto', 'where the key folds to ⓘ key (a container query), its panel opens rightwards, on screen');
 const sub = inMedia(/max-width: 600px/, '.it-head .it-sub');
 ok(sub && sub.style.order === '1' && sub.style.getPropertyValue('flex-basis') === '100%', 'a phone: Il mio italiano\'s subtitle goes under the title and ×, not squeezed between');
 
