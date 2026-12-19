@@ -1763,6 +1763,13 @@
   .eg-poss .eg-cell { font-size: 14px; padding: 5px 1px 4px; }
   .eg-poss .eg-person { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
   .eg-poss .eg-class { font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 10px; letter-spacing: 0.06em; }
+  .eg-det { grid-template-columns: 54px repeat(4, minmax(0, 1fr)); }   /* Questo e quello (Dec 2026), like .eg-poss */
+  .eg-det .eg-cell { font-size: 14px; padding: 5px 1px 4px; }
+  .eg-det .eg-person { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+  .eg-det .eg-class { font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 10px; letter-spacing: 0.06em; }
+  .eg-det-art { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 6px; }
+  .eg-det-art .eg-cell { font-size: 14px; padding: 5px 1px 4px; }
+  .eg-det-art .eg-class { font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 11px; }
   .eg-prep .eg-class { font-size: 17px; }
   .eg-prep .eg-cell { font-size: 14px; padding: 5px 1px 4px; }
   .eg-prep .eg-person { font-family: 'JetBrains Mono', monospace; font-size: 11px; }

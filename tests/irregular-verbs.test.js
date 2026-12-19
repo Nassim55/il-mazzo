@@ -3,7 +3,7 @@ const seeded = { venire: { attempts: 20, wrongs: 12 }, porre: { attempts: 9, wro
 let { w, d, ev, key, setVal, errors, warns } = boot({ 'verbi-irregolari-stats': JSON.stringify(seeded) });
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(JSON.stringify(labels) === JSON.stringify(['Sostantivi', 'Aggettivi', 'Presente', 'Participi', 'Avverbi e congiunzioni', 'Numeri', 'Possessivi', 'Pronomi', 'Preposizioni', 'Al contrario', 'Si dice così', 'Frasi', 'Racconti']   /* the header's menus, family by family: Parole, Grammatica, Racconti (Dec 2026) */), `subject switch: ${labels.join(' | ')}`);
+ok(JSON.stringify(labels) === JSON.stringify(['Sostantivi', 'Aggettivi', 'Presente', 'Participi', 'Avverbi e congiunzioni', 'Numeri', 'Possessivi', 'Questo e quello', 'Pronomi', 'Preposizioni', 'Al contrario', 'Si dice così', 'Frasi', 'Racconti']   /* the header's menus, family by family: Parole, Grammatica, Racconti (Dec 2026) */), `subject switch: ${labels.join(' | ')}`);
 ok(!d.querySelector('#subject-toggle [data-subject="irregular"]') && !d.querySelector('#subject-toggle [data-subject="verbs"]'), 'no separate regular or irregular page in the menu');
 // Presente: the irregular verbs share a page with the regular ones (Dec 2026)
 d.querySelector('#subject-toggle [data-subject="presente"]').click();

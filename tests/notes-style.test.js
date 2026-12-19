@@ -15,6 +15,7 @@ const notes = JSON.parse(B.ev(`JSON.stringify([
   ...NUMERI_ITEMS.map(n => ['nu:' + n.noun, n.note]), ...Object.entries(PP_ODD_NOTES).map(([k, v]) => ['pp:' + k, v]),
   ...Object.entries(SIDICE_TOPICS).map(([k, v]) => ['sd:' + k, v.note]), ...SIDICE_DATA.filter(r => r[6] && r[6].note).map(r => ['sdi:' + r[3], r[6].note]),
   ...Object.entries(PRON_TOPIC_NOTES).map(([k, v]) => ['pr:' + k, v]), ...PRON_DATA.filter(r => r[5]).map(r => ['pri:' + r[2], r[5]]),
+  ...Object.entries(DET_TOPIC_NOTES).map(([k, v]) => ['dt:' + k, v]), ...DET_DATA.filter(r => r[2][4]).map(r => ['dti:' + r[2][0], r[2][4]]),
 ].filter(([, v]) => v))`));
 ok(notes.length > 2500, `the hand-written notes, and the numbers' made ones (${notes.length})`);
 

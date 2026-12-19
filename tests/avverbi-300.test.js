@@ -8,13 +8,14 @@ ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly — every word 
 const FIRST = ['sempre', 'mai', 'già', 'ancora', 'spesso', 'presto', 'tardi', 'subito', 'adesso', 'poi'];
 const NEW = ['fino', 'sia', 'ecco', 'fa', 'pure', 'oltre', 'avanti', 'veramente', 'ovviamente', 'attualmente', 'eventualmente', 'appunto-avv', 'via-avv', 'd-altronde', 'stanotte', 'accuratamente'];
 const order = ev('AVV_ORDER');
-ok(ev('AVV_DATA.length') === 300 && order.length === 300 && new Set(order).size === 300 && NEW.every(k => order.includes(k)), '300 words, every one ranked once');
+ok(ev('AVV_DATA.length') === 303 && order.length === 303 && new Set(order).size === 303 && NEW.every(k => order.includes(k)), '303 words (Dec 2026: chi, che cosa, quale), every one ranked once');
 const old = order.filter(k => ev(`AVV_DATA.findIndex(p => p.key === ${JSON.stringify(k)})`) < 112);
 ok(old.length === 112 && old.slice(0, 4).join() === 'e,non,che-cong,ma' && old[111] === 'forte-avv' && FIRST.every(k => old.includes(k)),
    'the first 112 keep their order among themselves (e, non, che, ma… forte last)');
-ok(order.indexOf('fino') === 35 && order.indexOf('fino') < order.indexOf('ovviamente') && order.indexOf('ovviamente') < order.indexOf('accuratamente'),
+ok(order.indexOf('fino') === 37 &&   // 35 until chi and che cosa (Dec 2026) took their places above it
+   order.indexOf('fino') < order.indexOf('ovviamente') && order.indexOf('ovviamente') < order.indexOf('accuratamente'),
    `the new ones sit where their frequency puts them (fino ${order.indexOf('fino') + 1}, ovviamente ${order.indexOf('ovviamente') + 1}, accuratamente ${order.indexOf('accuratamente') + 1})`);
-ok(ev("SUBJECTS.avverbi.themes.map(t => t.label).join()") === '1–50,51–100,101–150,151–200,201–250,251–300', 'six bands of 50');
+ok(ev("SUBJECTS.avverbi.themes.map(t => t.label).join()") === '1–50,51–100,101–150,151–200,201–250,251–303', 'six bands: five of 50, and the last 53 (a tail of three joins the band before)');
 
 // Answers
 const chk = (k, guess, itToEn = false) => B.w.eval(`checkPhraseAnswer(${JSON.stringify(guess)}, cardsForItem(AVV_ITEMS.find(n => n.noun === ${JSON.stringify(k)}))[0], ${itToEn}).correct`);
@@ -42,7 +43,8 @@ ok(ev("AVV_DATA.slice(112).every(p => p.note && p.note.length > 20 && !/\"/.test
 ok(ev("AVV_ITEMS.find(n => n.noun === 'fa').example[0]") === 'È una foto di dieci anni fa.', 'and an example: È una foto di dieci anni fa');
 
 // Il mio italiano: each counts by its frequency; sia and fa stay with essere and fare
-ok(ev("AVV_DATA.slice(112).filter(p => !['sia', 'fa'].includes(p.key)).every(p => IT_WEIGHTS[p.key] > 0)") && ev("IT_WEIGHTS.sia === undefined && IT_WEIGHTS.fa === undefined"),
+// the question words added Dec 2026 (chi, che cosa, quale), like dove and quando, are function words: no weight
+ok(ev("AVV_DATA.slice(112).filter(p => !['sia', 'fa', 'chi', 'che-cosa', 'quale'].includes(p.key)).every(p => IT_WEIGHTS[p.key] > 0)") && ev("IT_WEIGHTS.sia === undefined && IT_WEIGHTS.fa === undefined"),
    'each new word weighs in for everyday Italian, except sia and fa (mostly essere and fare)');
 ok(ev("IT_WEIGHTS['via-avv']") === ev("IT_WEIGHTS.via") && ev("IT_WEIGHTS['appunto-avv']") === ev("IT_WEIGHTS.appunto"), 'a form two words share is split between them: via, appunto');
 ok(B.errors.length === 0, 'no errors');

@@ -1722,7 +1722,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const STORY_DETERMINERS = new Set(["il", "lo", "la", "i", "gli", "le", "l'", "un", "uno", "una", "un'", "del", "dello", "della", "dei",
     "degli", "delle", "dell'", "al", "allo", "alla", "ai", "agli", "alle", "all'", "dal", "dallo", "dalla", "dai", "dagli", "dalle", "dall'",
     "nel", "nello", "nella", "nei", "negli", "nelle", "nell'", "sul", "sullo", "sulla", "sui", "sugli", "sulle", "sull'", "in", "di", "a",
-    "da", "con", "su", "per", "tra", "fra", "mio", "mia", "tuo", "tua", "suo", "sua", "questo", "questa", "quello", "quella", "quanto", "quanta", "ogni"]);
+    "da", "con", "su", "per", "tra", "fra", "mio", "mia", "tuo", "tua", "suo", "sua", "questo", "questa", "quello", "quella", "quanto", "quanta", "ogni",
+    // Dec 2026, with Questo e quello: qualche domanda, not qualche (I) ask
+    "questi", "queste", "quest'", "quel", "quell'", "quei", "quegli", "quelle", "qualche", "alcuni", "alcune", "nessun", "nessun'", "nessuna",
+    "molta", "molti", "molte", "poca", "pochi", "poche", "tanta", "tanti", "tante", "troppa", "troppi", "troppe"]);
 
   // ===== The word engine: Italian text read against the decks (the sentence sections and the Racconti) =====
   function storyEsc(s) {
@@ -3664,15 +3667,83 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   });
   const POSS_THEMES = POSS_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: POSS_ITEMS.filter(n => n.level === key).map(n => n.noun) }));
   const POSS_ORDER = POSS_ITEMS.map(n => n.noun);
+
+  // ===== Questo e quello (Dec 2026): this, that, all, every, some, none =====
+  // Built like Possessivi: phrases, English in, Italian out, the ones that agree in pairs (questo libro, then
+  // questi libri). Three groups: questo and quello; the words of quantity before a noun; the ones that stand
+  // alone (qualcosa, nessuno, tutti). Quello changes like the article (quel libro, quello zaino, quell'albero)
+  // and nessun like un; ogni and qualche never change and take a singular noun; niente and nessuno after the
+  // verb keep non. The words themselves are small words the sentence engine reads (STORY_FN), not cards.
+  const DET_GROUPS = [['questo', 'Questo e quello', 'this, that'], ['quanti', 'Quanti', 'all, every, some, none'], ['soli', 'Da soli', 'something, someone, nothing']];
+  const DET_THEME_DEFS = [   // the map's rows, in teaching order: [key, group, short name, the English and the forms beneath it]
+    ['questo', 'questo', 'Questo', 'this · questo, questa, questi, queste'],
+    ['quello', 'questo', 'Quello', "that · quel, quello, quell', quella, quei, quegli, quelle"],
+    ['tutto', 'quanti', 'Tutto', 'all, the whole · tutto il, tutta la, tutti i, tutte le'],
+    ['ogni', 'quanti', 'Ogni', 'every · never changes, a singular noun'],
+    ['qualche', 'quanti', 'Qualche', 'a few · never changes, a singular noun'],
+    ['alcuni', 'quanti', 'Alcuni', 'some · alcuni, alcune, a plural noun'],
+    ['nessun', 'quanti', 'Nessun', 'no, not any · like un, with non'],
+    ['molti', 'quanti', 'Molti, pochi', 'many, few · molto, poco, troppo agree'],
+    ['qualcosa', 'soli', 'Qualcosa', 'something, anything'],
+    ['qualcuno', 'soli', 'Qualcuno', 'someone, anyone'],
+    ['niente', 'soli', 'Niente', 'nothing · non… niente'],
+    ['nessuno', 'soli', 'Nessuno', 'nobody · non… nessuno'],
+    ['ognuno', 'soli', 'Ognuno', 'each one, everyone'],
+    ['tutti', 'soli', 'Tutti, tutto', 'everyone, everything']
+  ];
+  // → data.js: DET_TOPIC_NOTES, DET_DATA
+  // Each word's forms, masculine and feminine, singular and plural; before a noun, quello takes the article's shape and nessuno un's
+  const DET_WORDS = { questo: ['questo', 'questa', 'questi', 'queste'], quello: ['quello', 'quella', 'quelli', 'quelle'], tutto: ['tutto', 'tutta', 'tutti', 'tutte'],
+    molto: ['molto', 'molta', 'molti', 'molte'], poco: ['poco', 'poca', 'pochi', 'poche'], tanto: ['tanto', 'tanta', 'tanti', 'tante'], troppo: ['troppo', 'troppa', 'troppi', 'troppe'],
+    nessuno: ['nessuno', 'nessuna'], alcuno: [null, null, 'alcuni', 'alcune'], ognuno: ['ognuno', 'ognuna'], ciascuno: ['ciascuno', 'ciascuna'] };
+  const DET_EN = { questo: 'this', quello: 'that', tutto: 'all', ogni: 'every', qualche: 'a few', alcuno: 'some', nessuno: 'no, none', molto: 'much, many', poco: 'little, few',
+    tanto: 'so much, so many', troppo: 'too much, too many', ognuno: 'each one', ciascuno: 'each one' };
+  const DET_LIKE_ART = { quel: 'il', quello: 'lo', "quell'": "l'", quella: 'la', quei: 'i', quegli: 'gli', quelle: 'le', nessun: 'un', nessuno: 'uno', nessuna: 'una', "nessun'": "un'" };
+  const DET_FORM = new Map([
+    ...Object.entries(DET_WORDS).flatMap(([word, f]) => f.map((x, k) => [x, { word, slot: POSS_SLOTS[k] }]).filter(([x]) => x)),
+    ['quel', { word: 'quello', slot: 'msg' }], ["quell'", { word: 'quello', slot: null }], ['quei', { word: 'quello', slot: 'mpl' }], ['quegli', { word: 'quello', slot: 'mpl' }],
+    ["quest'", { word: 'questo', slot: null }], ['nessun', { word: 'nessuno', slot: 'msg' }], ["nessun'", { word: 'nessuno', slot: 'fsg' }],
+    ['ogni', { word: 'ogni', slot: null }], ['qualche', { word: 'qualche', slot: null }]]);
+  const DET_NEG = new Set(['niente', 'nulla', 'nessuno', 'nessuna', 'nessun', "nessun'", 'mai']);   // after the verb, these keep non
+  const DET_BEFORE_NOUN = new Set(DET_THEME_DEFS.filter(d => d[1] !== 'soli').map(d => d[0]));
+  const DET_ARTS = new Set(['il', 'lo', "l'", 'la', 'i', 'gli', 'le']);
+  // After answering: what the word takes its shape from (the article, un, the noun), then the topic's note or the card's own
+  function detNote(it, theme, ownNote) {
+    const words = sentenceWords(it).map(x => x.replace(/[.?!,]$/, '')), lower = words.map(x => x.toLowerCase());
+    const di = lower.findIndex(x => DET_FORM.has(x)), form = di >= 0 ? lower[di] : null;
+    const noun = form && DET_BEFORE_NOUN.has(theme) && words[di + 1] && !/^(è|sono)$/.test(lower[di + 1]) ? words[di + 1] : null;
+    const glue = (a, n) => (/'$/.test(a) ? a + n : `${a} ${n}`);
+    let first = '';
+    if (noun && own(DET_LIKE_ART, form)) {
+      first = `<span class="literal-label">${DET_FORM.get(form).word === 'quello' ? 'Like the article' : 'Like un'}</span> <em>${glue(DET_LIKE_ART[form], noun)}</em> → <em>${glue(form, noun)}</em>`;
+    } else if (noun && DET_FORM.get(form).word === 'tutto' && DET_ARTS.has(lower[di + 1])) {
+      const ni = words.findIndex((x, k) => k > di + 1 && !POSS_FORM.has(x.toLowerCase()));   // tutti i miei amici: past the possessive
+      first = `<span class="literal-label">With the article</span> <em>${words.slice(di, ni + 1).join(' ')}</em>, and <em>${form}</em> agrees with <em>${words[ni]}</em>`;
+    } else if (noun && DET_FORM.get(form).slot) {
+      first = `<span class="literal-label">Agreement</span> <em>${form}</em> agrees with <em>${noun}</em>, ${POSS_SLOT_EN[DET_FORM.get(form).slot]}`;
+    }
+    return `${first}${first ? '<br>' : ''}${ownNote || DET_TOPIC_NOTES[theme]}`;
+  }
+  const DET_ITEMS = DET_DATA.map(([level, person, [it, en, enAlts = [], itAlts = [], note = null], pl]) => {
+    const key = sentenceKey(it), [, group] = DET_THEME_DEFS.find(d => d[0] === level);
+    const plPerson = person === 'cosa' ? 'cose' : person;
+    return { noun: key, display: it, it, en, level, group, type: 'det', person, natural: null, note: detNote(it, level, note),
+             ...(pl ? { pl: { it: pl[0], en: pl[1], enAlts: pl[2] || [], itAlts: sentenceAccepted(plPerson, pl[0], pl[3] || []).filter(s => s !== pl[0]), person: plPerson,
+                              note: detNote(pl[0], level, null) } } : {}),
+             phrase: { key, it, en, itAlts: sentenceAccepted(person, it, itAlts).filter(s => s !== it), enAlts, reg: 'neutral' } };
+  });
+  const DET_THEMES = DET_THEME_DEFS.map(([key, group, label, en]) => ({ key, group, label, en, nouns: DET_ITEMS.filter(n => n.level === key).map(n => n.noun) }));
+  const DET_ORDER = DET_ITEMS.map(n => n.noun);
   // ===== Pronomi (Nov 2026): the object pronouns — lo, gli, ci, ne. One card, two ways to play: from the
   // English ("I see him." → Lo vedo.) or in place of the noun ("Vedo [Marco]." → Lo vedo.): the bracketed
   // words are the ones the pronoun replaces, shown underlined. Every card's Italian is unique (its key).
-  const PRON_GROUPS = [['diretti', 'Diretti', 'him, her, it, them'], ['indiretti', 'Indiretti', 'to him, to her'], ['ci-ne', 'Ci e ne', 'there, some']];
+  const PRON_GROUPS = [['diretti', 'Diretti', 'him, her, it, them'], ['indiretti', 'Indiretti', 'to him, to her'], ['ci-ne', 'Ci e ne', 'there, some'],
+                       ['tonici', 'Dopo una preposizione', 'with me, for him']];   // Dec 2026: the strong forms
   const PRON_THEME_DEFS = [   // the map's rows, in teaching order: [key, group, short name, the English beneath]
     ['lo-la', 'diretti', 'Lo, la', 'him, her, it'], ['li-le', 'diretti', 'Li, le', 'them'], ['mi-ti', 'diretti', 'Mi, ti, ci, vi', 'me, you, us'],
     ['infinito', 'diretti', "Con l'infinito", 'vederlo, farlo'], ['senza-a', 'diretti', 'Senza «a»', 'wait for, look for, listen to'],
     ['gli-le', 'indiretti', 'Gli, le', 'to him, to her'], ['a-me', 'indiretti', 'A me → mi', 'to me, to you, to us'], ['con-a', 'indiretti', 'Con «a»', 'phone, answer, ask'],
-    ['ci', 'ci-ne', 'Ci', 'there'], ['ne', 'ci-ne', 'Ne', 'some, of it']];
+    ['ci', 'ci-ne', 'Ci', 'there'], ['ne', 'ci-ne', 'Ne', 'some, of it'], ['con-me', 'tonici', 'Con me, per lui', 'me, te, lui, lei, noi, voi, loro']];
   // → data.js: PRON_TOPIC_NOTES, PRON_DATA
   const PRON_ITEMS = PRON_DATA.map(([level, en, it, itAlts, sub, own]) => {
     const key = sentenceKey(it), group = PRON_THEME_DEFS.find(d => d[0] === level)[1];
@@ -3827,6 +3898,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const n = sentenceNorm(word), idx = storyIndex();
     if (POSS_FORM.has(n)) return { kind: 'poss', n, ...POSS_FORM.get(n) };   // mio, tua, suoi…: whose, and which form
     if (n === 'loro' && prev && own(POSS_ART, prev)) return { kind: 'poss', n, owner: 'loro', slot: POSS_ART[prev] };   // il loro: theirs
+    if (DET_FORM.has(n)) return { kind: 'det', n, ...DET_FORM.get(n) };   // questo, quel, tutti, nessun…: which word, and which form
     if (own(SENT_ART, n)) return { kind: 'art', n };
     if (own(SENT_JOIN, n)) return { kind: 'join', n };
     let r = storyResolveWord(SENTENCE_CH, word.replace(/[^A-Za-zÀ-ÿ']/g, ''), prev, idx);
@@ -3862,7 +3934,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const SENT_POSSESSIVE = new Set(['mio', 'mia', 'miei', 'mie', 'tuo', 'tua', 'tuoi', 'tue', 'suo', 'sua', 'suoi', 'sue', 'nostro', 'nostra', 'nostri', 'nostre', 'vostro', 'vostra', 'vostri', 'vostre']);
   function sentNounPhrase(words, infos, k) {
     let s = k;
-    while (s > 0 && k - s < 2 && (['art', 'join'].includes(infos[s - 1].kind) || SENT_POSSESSIVE.has(sentenceNorm(words[s - 1])))) s--;
+    while (s > 0 && k - s < 2 && (['art', 'join', 'det'].includes(infos[s - 1].kind) || SENT_POSSESSIVE.has(sentenceNorm(words[s - 1])))) s--;
     return words.slice(s, k + 1).map((x, i, a) => (i < a.length - 1 && !/'$/.test(x) ? `${x} ` : x)).join('').replace(/[.?!,]$/, '').toLowerCase();
   }
   function sentenceWhy(raw, card, best = sentenceBest(raw, card), meta = null) {   // meta (Racconti, Nov 30): { kinds, tags } — each explained mismatch's pattern
@@ -3937,6 +4009,32 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           continue;
         }
         if (b.kind === 'poss' && b.owner === 'loro' && /^lor/.test(gn[i])) { add(`${right}, not ${wrong}: ${em('loro')} never changes — the article shows the gender and number.`, 'possessivi'); continue; }
+        if (a.kind === 'det' && b.kind === 'det') {   // Questo e quello (Dec 2026): another word, quello like the article, the noun's form
+          const nx = tInfo[j + 1], nounNext = !!nx && nx.kind === 'noun', glue = (x, n) => (/'$/.test(x) ? x + n : `${x} ${n}`);
+          const artNext = !!nx && nx.kind === 'art' && tInfo.slice(j + 2, j + 4).some(x => x.kind === 'noun');   // tutti i (miei) amici; not tutti lo sanno
+          const few = ['qualche', 'alcuno'];
+          if (a.word !== b.word && DET_EN[a.word] && DET_EN[b.word] && !(few.includes(a.word) && few.includes(b.word))) {
+            add(`${right}, not ${wrong}: ${em(tn[j])} is <em>${DET_EN[b.word]}</em>; ${em(gn[i])} is <em>${DET_EN[a.word]}</em>.`); continue;
+          }
+          if (a.word === b.word && own(DET_LIKE_ART, tn[j]) && nounNext) {
+            add(`${right}, not ${wrong}: before a noun ${em(b.word)} changes like ${b.word === 'quello' ? 'the article' : em('un')} — ${em(glue(DET_LIKE_ART[tn[j]], tn[j + 1]))}, so ${em(glue(tn[j], tn[j + 1]))}.`); continue;
+          }
+          if (b.word === 'quello' && a.word === 'quello' && !nounNext && own(DET_LIKE_ART, gn[i]) && !DET_WORDS.quello.includes(gn[i])) {
+            add(`${right}, not ${wrong}: on its own it's ${emForms(DET_WORDS.quello, tn[j])} — ${em(gn[i])} only goes before a noun.`); continue;
+          }
+          if (b.word === 'tutto' && a.word === 'tutto' && !nounNext && !artNext) {
+            add(`${right}, not ${wrong}: on its own ${em('tutti')} is everyone, with a plural verb, and ${em('tutto')} is everything.`); continue;
+          }
+          if (a.word === b.word && b.slot && ['molto', 'poco', 'tanto', 'troppo'].includes(b.word) && !nounNext) {
+            if (nx && nx.kind === 'adj' && tn[j] === b.word) { add(`${right}, not ${wrong}: before an adjective ${em(b.word)} never changes.`); continue; }
+          } else if (a.word === b.word && b.slot) {
+            const nk = nounNext ? j + 1 : artNext ? tInfo.findIndex((x, k) => k > j + 1 && x.kind === 'noun') : sentNearestNoun(tInfo, j);
+            if (nk >= 0) {
+              const pointsTo = !nounNext && !artNext ? ', what it points to' : '';
+              add(`${right}, not ${wrong}: it agrees with ${em(sentNounPhrase(w, tInfo, nk))}${pointsTo}, ${POSS_SLOT_EN[b.slot]} — ${emForms(DET_WORDS[b.word].filter(Boolean), tn[j])}.`); continue;
+            }
+          }
+        }
         const pa = sentPrepOf(gn[i]), pb = sentPrepOf(tn[j]);
         if (card.rule && pa && pb && pa !== pb) { add(`${right}, not ${wrong}: ${card.rule}`); continue; }   // the wrong preposition
         if (card.ownRule && pa && pa === pb) { add(`${right}, not ${wrong}: ${card.ownRule}`); continue; }   // the right one, wrongly joined: this card's own lesson
@@ -4001,6 +4099,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             : sound ? ` — ${em(next.n)} is masculine${art === 'gli' ? ' plural' : ''} and starts with ${sound[1]}`   // the gender too: le isole starts with a vowel as well
             : next.g ? ` — ${em(next.key)} is ${next.g === 'f' ? 'feminine' : 'masculine'}${next.plural ? ' plural' : ''}` : '';
           add(`${right}, not ${wrong}: ${em(tn[j])} = ${em(prep)} + ${em(art)}${reason}.`, 'prep-art');
+        } else if (b.kind === 'noun' && a.kind === 'noun' && a.key === b.key && !b.plural && a.plural && j > 0 && ['ogni', 'qualche', 'nessun', "nessun'", 'nessuno', 'nessuna'].includes(tn[j - 1])) {
+          add(`${right}, not ${wrong}: after ${em(tn[j - 1])} the noun stays singular${tn[j - 1] === 'qualche' ? ', though it means a few' : ''}.`);   // Questo e quello (Dec 2026)
         } else if (b.kind === 'noun' && a.kind === 'noun' && a.key === b.key && a.plural !== b.plural) {
           add(`${right}, not ${wrong}: ${b.plural ? 'plural' : 'singular'} here — ${em(b.item ? b.item.it : b.key)}${b.plural ? `, plural ${right}` : ''}.`);
         } else if (b.kind === 'join' && SENT_JOIN[tn[j]][1] === gn[i]) {
@@ -4020,8 +4120,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (j >= 0 && (j === 0 || tInfo[j - 1].kind !== 'art')) add(`No article with one family member: ${em(w.slice(j, j + 2).join(' ').replace(/[.?!,]$/, '').toLowerCase())} — it comes back in the plural (${em('le mie sorelle')}), with ${em('loro')} (${em('il loro figlio')}), and with ${em('mamma')} or ${em('papà')}.`, 'possessivi');
       }
       // A missing article, or a missing non
+      const sentJoin = ws => ws.map((x, i, a) => (i < a.length - 1 && !/'$/.test(x) ? `${x} ` : x)).join('').replace(/[.?!,]$/, '').toLowerCase();
       for (const j of del.slice(pairs)) {
-        if (tInfo[j].kind === 'art' && tInfo[j + 1] && tInfo[j + 1].kind === 'noun') add(`Don't drop the article: ${em(sentNounPhrase(w, tInfo, j + 1))}.`, 'articolo');
+        const nk = tInfo.findIndex((x, k) => k > j && x.kind === 'noun');
+        if (tInfo[j].kind === 'art' && j > 0 && tInfo[j - 1].kind === 'det' && tInfo[j - 1].word === 'tutto' && nk > j)
+          add(`Don't drop the article: ${em(sentJoin(w.slice(j - 1, nk + 1)))} — ${em('tutto')} takes the article after it.`, 'articolo');
+        else if (tInfo[j].kind === 'art' && tInfo[j + 1] && tInfo[j + 1].kind === 'noun') add(`Don't drop the article: ${em(sentNounPhrase(w, tInfo, j + 1))}.`, 'articolo');
         else if (tInfo[j].kind === 'art' && tInfo[j + 1] && tInfo[j + 1].kind === 'adj' && tInfo[j + 2] && tInfo[j + 2].kind === 'noun')
           add(`Don't drop the article: ${em(w.slice(j, j + 3).join(' ').replace(/[.?!,]$/, '').toLowerCase())}.`, 'articolo');
         else if (tInfo[j].kind === 'art' && tn[j + 1] && SENT_POSSESSIVE.has(tn[j + 1]) && tInfo[j + 2] && tInfo[j + 2].kind === 'noun')
@@ -4030,6 +4134,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           add(`Don't drop the article: ${em(w.slice(j, j + 3).join(' ').replace(/[.?!,]$/, '').toLowerCase())} — ${em('loro')} always takes it, even for family (${em('il loro padre')}).`, 'possessivi');
         else if (card.rule && sentPrepOf(tn[j])) add(`Missing ${em(w[j].replace(/[.?!,]$/, '').toLowerCase())}: ${card.rule}`);
         else if (card.swapRule && card.swapKeys && card.swapKeys.includes(tn[j]) && !swapSaid) { add(`Missing ${em(w[j].replace(/[.?!,]$/, '').toLowerCase())}: ${card.swapRule}`); swapSaid = true; }
+        else if (tn[j] === 'non' && tn.slice(j + 1).some(x => DET_NEG.has(x)))   // non vedo niente: both
+          add(`Don't drop ${em('non')}: with ${em(tn.slice(j + 1).find(x => DET_NEG.has(x)))} after the verb, Italian keeps ${em('non')} as well — ${em(sentJoin(w.slice(j)))}.`);
         else if (tn[j] === 'non') add(`${em('non')}, right before the verb, makes it negative.`);
         else if (like && (tn[j] === 'a' || (own(SENT_JOIN, tn[j]) && SENT_JOIN[tn[j]][0] === 'a'))) {
           let k = j + 1;
@@ -4282,6 +4388,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const possEn = POSS_ITEMS.flatMap(n => [n.en, ...(n.pl ? [n.pl.en] : [])]);
     if (new Set(POSS_ITEMS.map(n => n.noun)).size !== POSS_ITEMS.length) console.warn('[possessives] two cards share a key');
     if (new Set(possEn).size !== possEn.length) console.warn('[possessives] an English prompt twice:', possEn.filter((x, i) => possEn.indexOf(x) !== i));
+    // Questo e quello: every word of every accepted answer in the deck; no phrase, and no English prompt, twice
+    check('determinanti', DET_ITEMS, DET_THEMES, DET_ORDER);
+    for (const n of DET_ITEMS) {
+      const unknown = [n.it, ...n.phrase.itAlts, ...(n.pl ? [n.pl.it, ...n.pl.itAlts] : [])].flatMap(x => sentenceSegments(x).filter(sg => sg.unknown).map(sg => sg.text));
+      if (unknown.length) console.warn(`[determinanti] "${n.it}": words not in the deck:`, unknown);
+    }
+    const detEn = DET_ITEMS.flatMap(n => [n.en, ...(n.pl ? [n.pl.en] : [])]);
+    if (new Set(DET_ITEMS.map(n => n.noun)).size !== DET_ITEMS.length) console.warn('[determinanti] two cards share a key');
+    if (new Set(detEn).size !== detEn.length) console.warn('[determinanti] an English prompt twice:', detEn.filter((x, i) => detEn.indexOf(x) !== i));
+    const detBare = DET_THEME_DEFS.filter(([k]) => !DET_TOPIC_NOTES[k]).map(([k]) => k);
+    if (detBare.length) console.warn('[determinanti] topics without a note:', detBare);
     // Si dice così: no card, and no English prompt, twice; each topic has its note and its Why line
     check('sidice', SIDICE_ITEMS, SIDICE_THEMES, SIDICE_ORDER);
     if (new Set(SIDICE_ITEMS.map(n => n.noun)).size !== SIDICE_ITEMS.length) console.warn('[sidice] two cards share a key');
@@ -4333,9 +4450,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const keys = new Set(items.map(n => n.noun)), ranked = order.filter(k => keys.has(k)), seen = new Set(ranked);
     const all = [...ranked, ...items.map(n => n.noun).filter(k => !seen.has(k))], bands = [];
     for (let i = 0; i < all.length; i += size) {
-      const nouns = all.slice(i, i + size), last = i + size >= all.length;
+      const end = all.length - (i + size) < size / 5 ? all.length : i + size;   // a tail of a few joins the band before (Dec 2026: Avverbi's 303 end 251–303)
+      const nouns = all.slice(i, end), last = end >= all.length;
       bands.push({ key: `freq${bands.length + 1}`, label: `${i + 1}–${i + nouns.length}`, nouns, band: true,
                    en: i === 0 ? `the ${nouns.length} most common` : last && nouns.length < size ? `the last ${nouns.length}` : `the next ${nouns.length}` });
+      if (last) break;
     }
     return bands;
   }
@@ -4459,6 +4578,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       statsKeys: { 'en-it': 'possessivi-stats-v1', 'it-en': 'possessivi-stats-iten-v1', listen: 'possessivi-stats-listen-v1' }, statsFormat: 'noun',
       assocKey: 'possessivi-assoc-v1'
     },
+    determinanti: {
+      kind: 'phrase', sentences: true, panel: 'determinanti', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: DET_GROUPS, keepPairs: true,   // Dec 2026: built like Possessivi
+      numberKey: 'determinanti',
+      switchLabel: 'Questo e quello', title: 'Questo e quello', subtitle: 'Il Mazzo · Dimostrativi e indefiniti',
+      setupTitle: 'Choose your words',
+      setupSub: 'This, that, all, every, some, none. <em>Quello</em> changes like the article (<em>quel libro</em>, <em>quello zaino</em>), <em>ogni</em> and <em>qualche</em> take a singular noun, and after the verb <em>niente</em> and <em>nessuno</em> keep <em>non</em>. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
+      itemWord: 'phrase', itemWords: 'phrases',
+      items: DET_ITEMS, themes: DET_THEMES, frequency: DET_ORDER,
+      statsKeys: { 'en-it': 'determinanti-stats-v1', 'it-en': 'determinanti-stats-iten-v1', listen: 'determinanti-stats-listen-v1' }, statsFormat: 'noun',
+      assocKey: 'determinanti-assoc-v1'
+    },
     pronomi: {
       kind: 'phrase', sentences: true, panel: 'pronomi', map: true, pronomi: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PRON_GROUPS,   // Nov 2026: two ways to play on the switch
       switchLabel: 'Pronomi', title: 'Pronomi', subtitle: 'Il Mazzo · I Pronomi',
@@ -4558,6 +4688,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     numeri: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     avverbi: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     possessives: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
+    determinanti: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     pronomi: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     prepositions: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
     sidice: { selected: new Set(), capValue: '', capMode: 'random', direction: 'en-it' },
@@ -4596,19 +4727,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'presente', 'participi', 'avverbi', 'numeri'],
       folds: [{ key: 'verbi', name: 'Verbi', sections: ['presente', 'participi'] }],
       pages: { nouns: 'scene' } },   // Dec 2026: Le scene, a page (not a section), listed after Sostantivi   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbi row
-    { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
+    { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'determinanti', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
     { key: 'racconti', name: 'Racconti', en: 'stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
   ];
   const SECTION_DESC = {   // a line on each section (Nov 2026): in the menus until Dec 9 2026 (names only now, Nassim); still the gloss slips' and the landing page's
     nouns: 'Nouns, with their articles', adjectives: 'Gender and number', numeri: 'Counting, from zero to a million', avverbi: 'The little words: adverbs, linking words',
-    possessives: 'Mio, tuo, suo — with their articles', pronomi: 'Me, him, there, some — lo, gli, ci, ne', prepositions: 'Di, a, da, in — and with the article',
+    possessives: 'Mio, tuo, suo — with their articles', determinanti: 'Questo, quello, tutto, nessuno — this, that, all, none', pronomi: 'Me, him, there, some — lo, gli, ci, ne', prepositions: 'Di, a, da, in — and with the article',
     verbs: 'Regular verbs: -are, -ere, -ire', irregular: 'Essere, avere, fare, andare…',
     presente: 'Parlo, prendo, sono, faccio — regular and irregular', participi: 'Ho mangiato, sono andato — the past participle', mipiace: 'Mi piace, mi manca, mi serve…', sidice: 'Ho fame, fa caldo — not the English verb',
     phrases: 'Everyday phrases', sentences: 'Put whole sentences together', dialoghi: 'Scenes from daily life', racconti: "Short stories — tap the words you don't know",
   };
   const NAV_LABEL = { verbs: 'Verbi regolari', irregular: 'Verbi irregolari', mipiace: 'Al contrario' };   // the menus' and the section pill's names
   const SECTION_SHORT = { nouns: 'Sostantivi', verbs: 'Verbi regolari', irregular: 'Verbi irregolari', presente: 'Presente', participi: 'Participi', mipiace: 'Al contrario', adjectives: 'Aggettivi', numeri: 'Numeri',
-                          avverbi: 'Avverbi', possessives: 'Possessivi', pronomi: 'Pronomi', prepositions: 'Preposizioni', sidice: 'Si dice così', phrases: 'Frasi', sentences: 'Scrittura', racconti: 'Racconti' };
+                          avverbi: 'Avverbi', possessives: 'Possessivi', determinanti: 'Questo e quello', pronomi: 'Pronomi', prepositions: 'Preposizioni', sidice: 'Si dice così', phrases: 'Frasi', sentences: 'Scrittura', racconti: 'Racconti' };
   // Sections that have left the menus (Dec 2026) open their successor: the two verb lists are Presente now (their
   // data and stores stay: Presente reads them)
   const RETIRED = { verbs: 'presente', irregular: 'presente' };
@@ -4694,7 +4825,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   };
   {   // the sections, by the names their heading shows (not the menu: Nassim, no slips there)
     const SECTION_EN = { nouns: 'nouns', adjectives: 'adjectives', presente: 'the present tense', participi: 'past participles',
-      avverbi: 'adverbs and conjunctions', numeri: 'numbers', possessives: 'possessives', pronomi: 'pronouns', prepositions: 'prepositions',
+      avverbi: 'adverbs and conjunctions', numeri: 'numbers', possessives: 'possessives', determinanti: 'this and that', pronomi: 'pronouns', prepositions: 'prepositions',
       mipiace: 'verbs the other way round', sidice: 'that’s how you say it', phrases: 'phrases', racconti: 'stories' };
     for (const [s, en] of Object.entries(SECTION_EN)) GLOSS[glossKey(SUBJECTS[s].title)] = [en, SECTION_DESC[s]];
   }
@@ -5197,6 +5328,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     adjectives: 'Add the 50 most common from the map to your hand, then the next 50 — the dictionary form, or all four forms.',
     avverbi: 'Add the 50 most common from the map to your hand, then the next 50. Accents don\'t count.',
     possessives: 'Add whole groups below to your hand.',
+    determinanti: 'Add whole groups below to your hand.',
     pronomi: 'Add whole groups below to your hand.',
     prepositions: 'Add whole groups below to your hand.',
     sidice: 'Add whole groups below to your hand.',
@@ -6308,6 +6440,41 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
       </aside>
       `,
+    determinanti: () => `
+      <aside class="endings prep-panel det-panel" aria-label="This, that, all, some, none">
+        <h3 class="endings-title">Questo e quello</h3>
+        <div class="endings-sub">this, that, all, some, none — before a noun</div>
+        <div class="eg eg-det">
+          <div></div>${['m. sing.', 'f. sing.', 'm. plur.', 'f. plur.'].map(x => `<div class="eg-class">${x}</div>`).join('')}
+          ${[['questo', ['questo', 'questa', 'questi', 'queste']], ['tutto', ['tutto il', 'tutta la', 'tutti i', 'tutte le']], ['molto', DET_WORDS.molto], ['poco', DET_WORDS.poco],
+             ['alcuni', ['—', '—', 'alcuni', 'alcune']]].map(([w, f]) => `<div class="eg-person">${w}</div>${f.map(x => `<div class="eg-cell"><span class="eg-txt">${x}</span></div>`).join('')}`).join('')}
+        </div>
+        <div class="endings-note">
+          <div class="en-label">Quello is like the article</div>
+          <div class="eg eg-det-art">
+            ${[[['il', 'quel'], ['lo', 'quello'], ["l'", "quell'"], ['la', 'quella']], [['i', 'quei'], ['gli', 'quegli'], ['gli', 'quegli'], ['le', 'quelle']]]
+              .map(row => `${row.map(([a]) => `<div class="eg-class">${a}</div>`).join('')}${row.map(([, f]) => `<div class="eg-cell"><span class="eg-txt">${f}</span></div>`).join('')}`).join('')}
+          </div>
+          <p><em>quel libro, quello zaino, quell'albero, quei libri, quegli zaini</em>. On its own it's <em>quello, quella, quelli, quelle</em>: <em>voglio quello</em>.</p>
+        </div>
+        <div class="endings-note">
+          <div class="en-label">Nessun is like un</div>
+          <p><em>nessun problema, nessuno studente, nessuna città</em> — and the noun stays singular.</p>
+        </div>
+        <div class="endings-note">
+          <div class="en-label">Ogni and qualche never change</div>
+          <p>The noun after them is singular: <em>ogni giorno</em>, <em>qualche amico</em> (a few friends). <em>Alcuni</em> + a plural says the same.</p>
+        </div>
+        <div class="endings-note">
+          <div class="en-label">Non… niente, non… nessuno</div>
+          <p>After the verb they keep <em>non</em>: <em>non vedo niente</em>, <em>non c'è nessuno</em>. At the start, no <em>non</em>: <em>nessuno lo sa</em>.</p>
+        </div>
+        <div class="endings-note">
+          <div class="en-label">Tutti, tutto</div>
+          <p><em>Tutto</em> takes the article after it: <em>tutto il giorno</em>. On its own <em>tutti</em> is everyone, with a plural verb (<em>tutti lo sanno</em>), and <em>tutto</em> is everything.</p>
+        </div>
+      </aside>
+      `,
     prepositions: () => `
       <aside class="endings prep-panel" aria-label="Prepositions joined to the article">
         <h3 class="endings-title">Le articolate</h3>
@@ -6457,7 +6624,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </aside>
       `
   };
-  const CHART_TITLES = { plurale: 'Il plurale', presente: 'Il presente', participi: 'Il participio', numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
+  const CHART_TITLES = { plurale: 'Il plurale', presente: 'Il presente', participi: 'Il participio', numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', determinanti: 'Questo e quello', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
   // The chart for the card on screen (in Ripasso, the card's own section)
   document.getElementById('rules-btn').addEventListener('click', openRules);
   // The heading's ⓘ (the whole key): a click anywhere else or Escape folds it away again
@@ -6775,6 +6942,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     add('Verbi', 'Al contrario', 'mipiace', S.mipiace.items.map(n => n.noun));
     for (const [ty, label] of [['4', 'In -o, -a, -i, -e'], ['2', 'In -e, -i'], ['inv', 'Invariabili']]) add('Aggettivi', label, 'adjectives', S.adjectives.items.filter(n => n.adj && n.adj.type === ty).map(n => n.noun));
     for (const th of S.possessives.themes) add('Possessivi', th.label, 'possessives', th.nouns);
+    for (const th of S.determinanti.themes) add('Questo e quello', th.label, 'determinanti', th.nouns);
     for (const th of S.pronomi.themes) add('Pronomi', th.label, 'pronomi', th.nouns);
     for (const th of S.sidice.themes) add('Si dice così', th.label, 'sidice', th.nouns);
     for (const [g, label] of PREP_GROUPS) add('Preposizioni', label, 'prepositions', [...new Set(S.prepositions.themes.filter(th => th.group === g).flatMap(th => th.nouns))]);   // once each: da + persona's rows sit inside it
@@ -6792,7 +6960,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     for (const n of [...SUBJECTS.verbs.items, ...SUBJECTS.irregular.items]) [n.noun, ...Object.values(n.verb.conj)].forEach(f => add(f, n.noun));
     for (const w of Object.keys(IT_NUMBER_WORDS)) add(w, w);
     const used = new Set();
-    for (const subj of ['phrases', 'mipiace', 'possessives', 'pronomi', 'prepositions', 'sidice']) {
+    for (const subj of ['phrases', 'mipiace', 'possessives', 'determinanti', 'pronomi', 'prepositions', 'sidice']) {
       for (const n of SUBJECTS[subj].items) {
         if (!IT_DIRS.some(d => read(subj, d).known(n.noun))) continue;
         for (const tok of String(n.it).toLowerCase().split(/[^a-zàèéìòù]+/)) { const ids = index.get(tok); if (ids) ids.forEach(id => used.add(id)); }
@@ -8020,7 +8188,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // A round or A spasso can't be rebuilt from an address: opened from a link, Forward or a reload, you get the page
   // under it. Tests: tests/routing.test.js.
   const ROUTE_SLUG = { nouns: 'sostantivi', adjectives: 'aggettivi', presente: 'presente', participi: 'participi', avverbi: 'avverbi', numeri: 'numeri',
-    possessives: 'possessivi', pronomi: 'pronomi', prepositions: 'preposizioni', mipiace: 'al-contrario', sidice: 'si-dice-cosi', phrases: 'frasi', racconti: 'racconti' };
+    possessives: 'possessivi', determinanti: 'questo-e-quello', pronomi: 'pronomi', prepositions: 'preposizioni', mipiace: 'al-contrario', sidice: 'si-dice-cosi', phrases: 'frasi', racconti: 'racconti' };
   const ROUTE_SECTION = Object.fromEntries(Object.entries(ROUTE_SLUG).map(([s, slug]) => [slug, s]));
   const ROUTE_PAGES = ['giro', 'a-spasso', 'regole', 'leggi', 'scrivi'];   // never a topic's key or a story's id (the routing suite checks)
   let routeReady = false, routeQuiet = 0, routeSeen = null, routeBack = null, routeBackTimer = null;
@@ -11122,7 +11290,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-19T02:26Z';
+  const BUILD = '2026-12-19T02:32Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

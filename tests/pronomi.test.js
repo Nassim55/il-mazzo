@@ -6,19 +6,19 @@ const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'pronomi' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,pronomi,prepositions,mipiace,sidice,phrases' && d.getElementById('app-title').textContent === 'Pronomi',
-   'a section of its own in Grammatica, after Possessivi');
+ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,determinanti,pronomi,prepositions,mipiace,sidice,phrases' && d.getElementById('app-title').textContent === 'Pronomi',
+   'a section of its own in Grammatica, after Possessivi and Questo e quello');
 
 // ---- The cards ----
-ok(ev('PRON_ITEMS.length') === 100 && ev('PRON_THEMES.map(t => t.nouns.length).join()') === '12,10,10,10,8,12,10,8,10,10', '100 cards in ten topics');
-ok(ev('new Set(PRON_ITEMS.map(n => n.noun)).size') === 100, "every card's Italian is different — it's the card's key");
+ok(ev('PRON_ITEMS.length') === 108 && ev('PRON_THEMES.map(t => t.nouns.length).join()') === '12,10,10,10,8,12,10,8,10,10,8', '108 cards in eleven topics (Dec 2026: con me, per lui — the strong forms)');
+ok(ev('new Set(PRON_ITEMS.map(n => n.noun)).size') === 108, "every card's Italian is different — it's the card's key");
 ok(ev('PRON_ITEMS.every(n => (n.sub.match(/\\[/g) || []).length === 1 && !n.it.toLowerCase().includes(n.sub.match(/\\[([^\\]]+)\\]/)[1].toLowerCase()))'),
    'each has the words a pronoun replaces — and its answer no longer has them');
 ok(ev('PRON_ITEMS.every(n => n.note && n.note.length > 30)'), 'and a note for after answering');
 
 // ---- The page ----
 const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Diretti: 5 · Indiretti: 3 · Ci e ne: 2', `La mappa, in teaching order: ${groups.join(' · ')}`);
+ok(groups.join(' · ') === 'Diretti: 5 · Indiretti: 3 · Ci e ne: 2 · Dopo una preposizione: 1', `La mappa, in teaching order: ${groups.join(' · ')}`);
 ok(/Me lo, glielo/.test((d.querySelector('#noun-map .map-later-note') || {}).textContent || ''), 'and the doubled forms, for later');
 ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === "Dall'inglese,Al posto del nome" && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'en-it',
    "one Practise switch: Dall'inglese · Al posto del nome — from English, to start with");

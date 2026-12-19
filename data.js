@@ -6830,7 +6830,14 @@
     { key: "palesemente", it: "palesemente", en: "plainly / blatantly", enAlts: ["clearly", "obviously"], itAlts: [], reg: 'neutral', themes: ["modo"],
       note: "From <em>palese</em>, open or plain. <em>Palam</em> meant openly." },
     { key: "accuratamente", it: "accuratamente", en: "thoroughly / accurately", enAlts: ["carefully"], itAlts: [], reg: 'neutral', themes: ["modo"],
-      note: "<em>Accuratus</em> meant done with care, from <em>cura</em>. It's nearer thorough than accurate." }
+      note: "<em>Accuratus</em> meant done with care, from <em>cura</em>. It's nearer thorough than accurate." },
+    // Dec 2026: the question words Domande lacked (who, what, which), added with Questo e quello
+    { key: "chi", it: "chi", en: "who", enAlts: ["whom", "whoever"], itAlts: [], reg: 'neutral', themes: ["domande"],
+      note: "Only for people, and always with a singular verb, as in <em>chi viene?</em> It also means whoever, as in <em>chi cerca trova</em>. Whose is <em>di chi</em>, as in <em>di chi è?</em>" },
+    { key: "che-cosa", it: "che cosa", en: "what", enAlts: [], itAlts: ["cosa", "che"], reg: 'neutral', themes: ["domande"],
+      note: "Three ways to ask what, all right. <em>Che cosa</em> is the fullest, and <em>cosa</em> or <em>che</em> on their own are more casual, as in <em>cosa fai?</em>" },
+    { key: "quale", it: "quale", en: "which", enAlts: ["which one"], itAlts: ["quali"], reg: 'neutral', themes: ["domande"],
+      note: "Which, out of a choice. The plural is <em>quali</em>. Before <em>è</em> it drops its <em>e</em> with no apostrophe, as in <em>qual è?</em>" }
   ];
 
   // An example for every word (Nov 2026): shown with the answer, the word in bold, and read out after it — Italian, then English.
@@ -7135,19 +7142,23 @@
     "disperatamente": ["Cerco disperatamente un parcheggio.", "I'm desperately looking for a parking space."],
     "sistematicamente": ["Arriva sistematicamente in ritardo.", "He invariably arrives late."],
     "palesemente": ["È palesemente falso.", "It's plainly false."],
-    "accuratamente": ["Lavo accuratamente la verdura.", "I wash the vegetables thoroughly."]
+    "accuratamente": ["Lavo accuratamente la verdura.", "I wash the vegetables thoroughly."],
+    "chi": ["Chi è quella ragazza?", "Who's that girl?"],
+    "che-cosa": ["Che cosa vuoi mangiare?", "What do you want to eat?"],
+    "quale": ["Quale preferisci?", "Which one do you prefer?"]
   };
 
   // Most common first: wordfreq, each word weighted by how often the Italian treebanks tag it as an
   // adverb or conjunction (so su, mostly 'on', and che, mostly a pronoun, rank by that role). The 188 added
   // Nov 30 were ranked the same way and each took the place it earns among the 300; the first 112 keep their order.
+  // Dec 2026: chi, che cosa and quale, pronouns to the treebanks, are placed by how often they ask a question.
   const AVV_ORDER = [
     "e", "non", "che-cong", "ma", "più", "se", "anche", "o", "come", "solo-avv",
-    "anche-se", "quando", "perché", "così", "sempre", "poi", "ancora", "molto-avv", "mai", "dove",
+    "anche-se", "quando", "perché", "chi", "così", "sempre", "poi", "ancora", "molto-avv", "mai", "dove", "che-cosa",
     "già", "quindi", "prima", "no", "qui", "mentre", "bene", "oggi", "però", "tanto-avv",
     "invece", "meno", "forse", "meglio", "allora", "fino", "proprio", "troppo-avv", "sia", "davvero",
     "comunque", "quasi", "sì", "fuori", "insieme", "dopo", "ecco", "adesso", "circa", "poco-avv",
-    "qualche-volta", "almeno", "fa", "infatti", "pure", "quanto", "oltre", "spesso", "inoltre", "appena",
+    "qualche-volta", "almeno", "fa", "infatti", "pure", "quanto", "quale", "oltre", "spesso", "inoltre", "appena",
     "soprattutto", "certo-avv", "subito", "male", "ormai", "tuttavia", "lì", "cioè", "avanti", "neanche",
     "ieri", "veramente", "piuttosto", "magari", "abbastanza", "probabilmente", "davanti", "né", "presto", "domani",
     "finalmente", "ovviamente", "completamente", "semplicemente", "direttamente", "beh", "su-avv", "intorno", "anzi", "sicuramente",
@@ -7233,7 +7244,14 @@
     tue: 'your (plural)', suo: 'his, her, its — Suo: your (formal)', sua: 'his, her, its — Sua: your (formal)', nostro: 'our', nostra: 'our', nostri: 'our (plural)', nostre: 'our (plural)',
     vostro: 'your (you all)', vostra: 'your (you all)', vostri: 'your (you all, plural)', vostre: 'your (you all, plural)',
     ogni: 'every, each', sotto: 'under', dove: 'where', "dov'": 'where', 'perché': 'why, because', stasera: 'this evening, tonight',
-    molti: 'many, a lot of', molte: 'many, a lot of', "d'": 'of, in (before a vowel)', sette: 'seven', dieci: 'ten'
+    molti: 'many, a lot of', molte: 'many, a lot of', "d'": 'of, in (before a vowel)', sette: 'seven', dieci: 'ten',
+    // the forms Questo e quello's cards use (Dec 2026)
+    quel: 'that', quello: 'that, that one', "quell'": 'that (before a vowel)', quella: 'that, that one', quei: 'those', quegli: 'those', quelle: 'those', quelli: 'those ones',
+    questi: 'these', queste: 'these', "quest'": 'this (before a vowel)', tutta: 'all, the whole', qualche: 'some, a few (with a singular noun)', alcuni: 'some, a few', alcune: 'some, a few',
+    nessun: 'no, not any', "nessun'": 'no, not any', nessuna: 'no, not any', nessuno: 'nobody, no one; no, not any', nulla: 'nothing',
+    ognuno: 'each one, everyone', ognuna: 'each one', ciascuno: 'each one, everyone', ciascuna: 'each one',
+    molta: 'much, a lot of', poca: 'little, not much', pochi: 'few, not many', poche: 'few, not many', tanta: 'so much, a lot of', tanti: 'so many, a lot of', tante: 'so many, a lot of',
+    troppa: 'too much', troppi: 'too many', troppe: 'too many', "c'": "there (c'è: there is)", 'lì': 'there'
   };
 
   const STORY_NAMES = {
@@ -8089,6 +8107,112 @@
     ['dopo', null, ['Mamma mia!', 'Good heavens!', ['Oh my goodness!', 'My goodness!'], 'Mother mine!'], null]
   ];
 
+  // Questo e quello (Dec 2026): this, that, all, every, some, none — the words before a noun, and the ones that stand alone
+  const DET_TOPIC_NOTES = {
+    questo: "<em>Questo</em> agrees with the noun, like an adjective in <em>-o</em>. Before a vowel it often shortens, as in <em>quest'anno</em>.",
+    quello: "Before a noun <em>quello</em> changes like the article, so <em>il libro</em> gives <em>quel libro</em> and <em>gli zaini</em> gives <em>quegli zaini</em>. On its own it's always <em>quello, quella, quelli, quelle</em>.",
+    tutto: "<em>Tutto</em> agrees with the noun, and the article stays after it, as in <em>tutta la notte</em>. <em>Tutti i giorni</em> means every day.",
+    ogni: "<em>Ogni</em> never changes, and the noun after it is always singular, as in <em>ogni giorno</em>. <em>Tutti i giorni</em> says the same.",
+    qualche: "<em>Qualche</em> means a few, but the noun after it is singular, as in <em>qualche giorno</em>. It never changes. <em>Alcuni</em> with a plural says the same.",
+    alcuni: "<em>Alcuni</em> and <em>alcune</em> take a plural noun and agree with it, as in <em>alcune persone</em>. <em>Qualche</em> with a singular noun means the same.",
+    nessun: "<em>Nessun</em> changes like <em>un</em>, as in <em>nessun problema</em>, <em>nessuno studente</em>, <em>nessuna città</em>. The noun stays singular. After the verb it needs <em>non</em> as well.",
+    molti: "Before a noun <em>molto, poco, tanto</em> and <em>troppo</em> agree with it, as in <em>molta gente</em> and <em>pochi soldi</em>. Before an adjective or after a verb they never change, as in <em>molto bello</em>.",
+    qualcosa: "<em>Qualcosa</em> is something or anything. Add <em>di</em> before an adjective, as in <em>qualcosa di buono</em>, and <em>da</em> before a verb, as in <em>qualcosa da bere</em>.",
+    qualcuno: "<em>Qualcuno</em> is someone or anyone. It takes a singular verb, as in <em>qualcuno ha una penna?</em>",
+    niente: "After the verb Italian keeps <em>non</em> as well, so <em>non vedo niente</em>. At the start of the sentence there's no <em>non</em>, as in <em>niente è impossibile</em>. <em>Nulla</em> means the same.",
+    nessuno: "On its own <em>nessuno</em> is nobody. After the verb it needs <em>non</em> as well, as in <em>non conosco nessuno</em>, but not at the start, as in <em>nessuno lo sa</em>.",
+    ognuno: "<em>Ognuno</em> is each one or everyone, and takes a singular verb. It agrees, as in <em>ognuna delle ragazze</em>. <em>Ciascuno</em> means the same.",
+    tutti: "On its own <em>tutti</em> is everyone and takes a plural verb, as in <em>tutti lo sanno</em>. <em>Tutto</em> is everything, with a singular verb, as in <em>va tutto bene</em>."
+  };
+  // [theme, person (who the verb is for; null for a phrase without one), [Italian, English, other English, other Italian, a note of its own],
+  //  the plural [Italian, English, other English, other Italian], or null]
+  const DET_DATA = [
+    ['questo', null, ['questo libro', 'this book'], ['questi libri', 'these books']],
+    ['questo', null, ['questa casa', 'this house', ['this home']], ['queste case', 'these houses', ['these homes']]],
+    ['questo', null, ['questo zaino', 'this backpack', ['this rucksack']], ['questi zaini', 'these backpacks', ['these rucksacks']]],
+    ['questo', null, ['questa ragazza', 'this girl'], ['queste ragazze', 'these girls']],
+    ['questo', null, ['questa settimana', 'this week'], null],
+    ['questo', null, ["quest'anno", 'this year', [], ['questo anno'], "Before a vowel <em>questo</em> usually shortens, so <em>quest'anno</em>. <em>Questo anno</em> is right too, but rarer."], null],
+    ['questo', 'cosa', ['Questa è mia sorella.', 'This is my sister.', [], [], "On its own <em>questo</em> still agrees with what it points to, so <em>questa</em> for <em>sorella</em>."],
+      ['Queste sono le mie sorelle.', 'These are my sisters.']],
+
+    ['quello', null, ['quel libro', 'that book'], ['quei libri', 'those books']],
+    ['quello', null, ['quello zaino', 'that backpack', ['that rucksack']], ['quegli zaini', 'those backpacks', ['those rucksacks']]],
+    ['quello', null, ["quell'albero", 'that tree'], ['quegli alberi', 'those trees']],
+    ['quello', null, ['quello studente', 'that student'], ['quegli studenti', 'those students']],
+    ['quello', null, ['quella casa', 'that house', ['that home']], ['quelle case', 'those houses', ['those homes']]],
+    ['quello', null, ["quell'amica", 'that friend (f.)'], ['quelle amiche', 'those friends (f.)']],
+    ['quello', 'io', ['Voglio quello.', 'I want that one.', ['I want that.'], ['Voglio quello lì.'], "On its own it's always <em>quello</em>, never <em>quel</em>. The plural is <em>quelli</em>."],
+      ['Voglio quelli.', 'I want those ones.', ['I want those.'], ['Voglio quelli lì.']]],
+
+    ['tutto', null, ['tutto il libro', 'the whole book', ['all the book', 'all of the book']], ['tutti i libri', 'all the books', ['all of the books', 'all books']]],
+    ['tutto', null, ['tutta la casa', 'the whole house', ['all the house', 'all of the house', 'the whole home']], ['tutte le case', 'all the houses', ['all of the houses', 'all houses']]],
+    ['tutto', null, ['tutto il giorno', 'all day', ['the whole day', 'all day long']], null],
+    ['tutto', null, ['tutta la notte', 'all night', ['the whole night', 'all night long']], null],
+    ['tutto', null, ['tutti gli studenti', 'all the students', ['all of the students', 'all students']], null],
+    ['tutto', null, ['tutti i miei amici', 'all my friends', ['all of my friends']], null],
+
+    ['ogni', null, ['ogni giorno', 'every day', ['each day'], ['tutti i giorni']], null],
+    ['ogni', null, ['ogni settimana', 'every week', ['each week'], ['tutte le settimane']], null],
+    ['ogni', null, ['ogni anno', 'every year', ['each year'], ['tutti gli anni']], null],
+    ['ogni', null, ['ogni volta', 'every time', ['each time']], null],
+    ['ogni', null, ['ogni studente', 'every student', ['each student']], null],
+    ['ogni', 'cosa', ['Ogni casa ha un giardino.', 'Every house has a garden.', ['Each house has a garden.'], ['Tutte le case hanno un giardino.']], null],
+
+    ['qualche', null, ['qualche giorno', 'a few days', ['some days'], ['alcuni giorni']], null],
+    ['qualche', null, ['qualche amico', 'a few friends', ['some friends'], ['alcuni amici']], null],
+    ['qualche', null, ['qualche minuto', 'a few minutes', ['some minutes'], ['alcuni minuti']], null],
+    ['qualche', null, ['qualche domanda', 'a few questions', ['some questions'], ['alcune domande']], null],
+    ['qualche', 'io', ['Ho qualche idea.', 'I have a few ideas.', ['I have some ideas.', "I've got a few ideas.", "I've got some ideas."], ['Ho alcune idee.']], null],
+
+    ['alcuni', null, ['alcuni libri', 'some books', ['a few books'], ['qualche libro']], null],
+    ['alcuni', null, ['alcune persone', 'some people', ['a few people'], ['qualche persona']], null],
+    ['alcuni', null, ['alcune ragazze', 'some girls', ['a few girls'], ['qualche ragazza']], null],
+    ['alcuni', null, ['alcuni anni fa', 'a few years ago', ['some years ago'], ['qualche anno fa']], null],
+    ['alcuni', 'io', ['Ho alcuni amici a Roma.', 'I have some friends in Rome.', ['I have a few friends in Rome.', "I've got some friends in Rome.", "I've got a few friends in Rome."], ['Ho qualche amico a Roma.']], null],
+
+    ['nessun', 'cosa', ["Non c'è nessun problema.", "There's no problem.", ['There is no problem.', "There isn't any problem."]], null],
+    ['nessun', 'cosa', ["Non c'è nessuno studente.", "There aren't any students.", ['There are no students.', "There's no student.", 'There is no student.'], [], "Before s + consonant it's <em>nessuno</em>, as in <em>uno studente</em>. The noun stays singular."], null],
+    ['nessun', 'io', ['Non vedo nessuna macchina.', "I can't see any cars.", ["I don't see any cars.", 'I see no cars.', "I can't see any car.", "I don't see any car."]], null],
+    ['nessun', 'io', ['Non vado da nessuna parte.', "I'm not going anywhere.", ["I'm going nowhere.", 'I am going nowhere.']], null],
+    ['nessun', 'cosa', ['Nessuna città è perfetta.', 'No city is perfect.', [], [], "At the start of the sentence <em>nessuno</em> needs no <em>non</em>."], null],
+
+    ['molti', null, ['molti libri', 'many books', ['a lot of books', 'lots of books'], ['tanti libri']], null],
+    ['molti', null, ['molta gente', 'a lot of people', ['lots of people', 'many people'], ['molte persone', 'tanta gente', 'tante persone'], "<em>Gente</em> is a feminine singular noun, so <em>molta</em>, though it means people."], null],
+    ['molti', null, ['molte volte', 'many times', ['a lot of times', 'lots of times'], ['tante volte']], null],
+    ['molti', null, ['poca acqua', 'not much water', ['little water']], null],
+    ['molti', null, ['pochi soldi', 'not much money', ['little money'], [], "<em>Soldi</em> is plural in Italian, so <em>pochi</em>."], null],
+    ['molti', null, ['troppe cose', 'too many things'], null],
+
+    ['qualcosa', 'tu', ['Vuoi qualcosa?', 'Do you want something?', ['Do you want anything?', 'Would you like something?', 'Would you like anything?']], null],
+    ['qualcosa', null, ['qualcosa di buono', 'something good', ['anything good']], null],
+    ['qualcosa', null, ['qualcosa da bere', 'something to drink', ['anything to drink']], null],
+    ['qualcosa', 'cosa', ["C'è qualcosa che non va.", "Something's wrong.", ['Something is wrong.', "There's something wrong."]], null],
+
+    ['qualcuno', 'cosa', ["C'è qualcuno?", 'Is anyone there?', ['Is anybody there?', 'Is someone there?', 'Is somebody there?', 'Is there anyone?', 'Is there anybody?', 'Is there someone?']], null],
+    ['qualcuno', 'tu', ['Conosci qualcuno qui?', 'Do you know anyone here?', ['Do you know anybody here?', 'Do you know someone here?', 'Do you know somebody here?']], null],
+    ['qualcuno', 'cosa', ['Qualcuno ha una penna?', 'Does anyone have a pen?', ['Has anyone got a pen?', 'Does anybody have a pen?', 'Has anybody got a pen?', 'Does someone have a pen?', 'Has someone got a pen?']], null],
+
+    ['niente', 'io', ['Non voglio niente.', "I don't want anything.", ['I want nothing.', "I don't want a thing."], ['Non voglio nulla.']], null],
+    ['niente', 'io', ['Non vedo niente.', "I can't see anything.", ["I don't see anything.", 'I see nothing.', "I can't see a thing."], ['Non vedo nulla.']], null],
+    ['niente', 'cosa', ['Non è niente.', "It's nothing.", ['It is nothing.'], ['Non è nulla.']], null],
+    ['niente', 'cosa', ['Niente è impossibile.', 'Nothing is impossible.', [], ['Nulla è impossibile.']], null],
+
+    ['nessuno', 'cosa', ["Non c'è nessuno.", "There's nobody.", ["There's no one.", 'There is nobody.', 'There is no one.', "There isn't anybody.", "There isn't anyone."]], null],
+    ['nessuno', 'io', ['Non conosco nessuno.', "I don't know anyone.", ["I don't know anybody.", 'I know nobody.', 'I know no one.']], null],
+    ['nessuno', 'cosa', ['Nessuno lo sa.', 'Nobody knows.', ['No one knows.', 'Nobody knows it.', 'No one knows it.'], ['Non lo sa nessuno.']], null],
+
+    ['ognuno', null, ['ognuno di noi', 'each of us', ['each one of us', 'every one of us'], ['ciascuno di noi']], null],
+    ['ognuno', null, ['ognuna delle ragazze', 'each of the girls', ['each one of the girls', 'every one of the girls'], ['ciascuna delle ragazze']], null],
+    ['ognuno', 'cosa', ['Ognuno ha la sua idea.', 'Everyone has their own idea.', ['Everybody has their own idea.', 'Each one has their own idea.', 'Everyone has their idea.', 'Each person has their own idea.'], ['Ciascuno ha la sua idea.']], null],
+
+    ['tutti', 'cose', ['Tutti lo sanno.', 'Everyone knows.', ['Everybody knows.', 'Everyone knows it.', 'Everybody knows it.'], ['Lo sanno tutti.']], null],
+    ['tutti', null, ['Ciao a tutti!', 'Hi everyone!', ['Hello everyone!', 'Hi everybody!', 'Hello everybody!', 'Hi all!', 'Hello all!'], ['Salve a tutti!']], null],
+    ['tutti', 'cosa', ['Va tutto bene.', "Everything's fine.", ['Everything is fine.', "Everything's OK.", 'Everything is OK.', "It's all fine.", 'All is well.'], ['Tutto bene.', 'Tutto va bene.']], null],
+    ['tutti', null, ['Grazie di tutto.', 'Thanks for everything.', ['Thank you for everything.'], ['Grazie per tutto.']], null],
+    ['tutti', 'io', ['Capisco tutto.', 'I understand everything.'], null]
+  ];
+
   const PRON_TOPIC_NOTES = {
     'lo-la': "<em>Lo</em> is him or it, <em>la</em> her or it. Both go before the verb, and after <em>non</em>, as in <em>non lo vedo</em>.",
     'li-le': "<em>Li</em> is for a masculine or mixed plural, <em>le</em> for a feminine plural. The pronoun agrees with the noun it replaces.",
@@ -8099,7 +8223,8 @@
     'a-me': "<em>A me, a te, a noi, a voi</em> become <em>mi, ti, ci, vi</em> before the verb. They're the same words as the direct ones.",
     'con-a': "English phones, answers and asks someone directly. Italian <em>telefonare, rispondere, chiedere, dire, sorridere</em> take <em>a</em>, so <em>gli, le</em>, never <em>lo, la</em>.",
     'ci': "<em>Ci</em> replaces a place, such as <em>a Roma, in Sicilia, al mare</em>. It goes before the verb, as in <em>ci vado</em>.",
-    'ne': "<em>Ne</em> replaces a noun after a quantity, or <em>di</em> + something. The number stays, as in <em>ne voglio due</em>."
+    'ne': "<em>Ne</em> replaces a noun after a quantity, or <em>di</em> + something. The number stays, as in <em>ne voglio due</em>.",
+    'con-me': "After a preposition Italian uses the strong forms <em>me, te, lui, lei, noi, voi, loro</em>, as in <em>con me</em> and <em>per lei</em>. They stay after the preposition, never before the verb."
   };
 
   const PRON_DATA = [   // [topic, English, Italian, other right Italian, in place of the noun ([the words replaced]), a note of its own]
@@ -8203,6 +8328,15 @@
     ['ne', "I don't want any (sugar).", "Non ne voglio.", [], "Non voglio [zucchero]."],
     ['ne', "She reads lots of them (books).", "Ne legge tanti.", [], "Legge tanti [libri]."],
     ['ne', "What do you think of it (the film)?", "Che ne pensi?", [], "Che pensi [del film]?", "<em>Pensare di</em> means to think of, for an opinion. <em>Ne</em> stands for <em>di</em> + the film."],
+    // Dec 2026: after a preposition, the strong forms
+    ['con-me', "I'm going with him.", "Vado con lui.", [], "Vado con [Marco]."],
+    ['con-me', "This is for her.", "Questo è per lei.", [], "Questo è per [Giulia]."],
+    ['con-me', "Are you coming with us?", "Vieni con noi?", [], "Vieni con [me e Paolo]?"],
+    ['con-me', "I'm thinking about him.", "Penso a lui.", [], "Penso a [Paolo].", "With <em>pensare a</em> the pronoun stays after <em>a</em>, so <em>penso a lui</em>, never <em>gli penso</em>."],
+    ['con-me', "Dinner's at his place.", "La cena è da lui.", [], "La cena è da [Luca].", "<em>Da</em> + a person means at their place, as in <em>da me</em>, at my place."],
+    ['con-me', "We're leaving without them.", "Partiamo senza di loro.", ["Partiamo senza loro."], "Partiamo senza [i ragazzi].", "Before a pronoun <em>senza</em> usually takes <em>di</em>, as in <em>senza di te</em>."],
+    ['con-me', "She's talking about them.", "Parla di loro.", [], "Parla [dei ragazzi]."],
+    ['con-me', "I live near them.", "Abito vicino a loro.", [], "Abito vicino a [Luca e Sara]."],
   ];
 
   const SIDICE_TOPICS = {   // after each answer (note), and in Why when the verb or the little word is wrong (swap, keys)
@@ -10940,6 +11074,9 @@ d|disperatamente|latin||desperate,despair:French|sperare
 d|sistematicamente|greek||systematic,system|systēma
 d|palesemente|latin|||palam
 d|accuratamente|latin||accurate,cure:French,curious:French|accuratus
+d|chi|latin|||qui
+d|che-cosa|latin||cause:French|quid + causa
+d|quale|latin||quality:French|qualis
 `;
 
   // Synonyms (Dec 2026): words that mean the same in the sense the card teaches (its English) and swap into

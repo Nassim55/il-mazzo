@@ -36,7 +36,7 @@ ok(s.cover > 0 && s.cover < s.ceiling && Math.abs(s.ceiling - 0.567) < 0.01, `ev
 ok(ev(`Object.keys(IT_WEIGHTS).filter(k => /\\s/.test(k))`).length === 0 && ['anche-se', 'qualche-volta', 'di-solito', 'fare male', 'stare bene'].every(k => !ev(`IT_WEIGHTS[${JSON.stringify(k)}]`))
    && ev(`IT_WEIGHTS.weekend > 0 && IT_WEIGHTS.essere > IT_WEIGHTS.avere`),
    'phrases (anche se, qualche volta, fare male…) weigh nothing; single words keep their weight (weekend, essere over avere)');
-ok(s.solid === 1 && s.patterns.length === 50 && s.patterns.find(x => x.state === 'solid').label === ev('SUBJECTS.possessives.themes[0].label'),
+ok(s.solid === 1 && s.patterns.length === 65 && s.patterns.find(x => x.state === 'solid').label === ev('SUBJECTS.possessives.themes[0].label'),
    `grammar: ${s.solid} of ${s.patterns.length} patterns solid — the Possessivi topic known in full`);
 ok(s.used >= 2 && s.kinds.find(k => k.k === 'number words').n === 1, `"Non ti piace il caffè?" got right: its words count as used (${s.used}) — and venti counts as a number word`);
 // The strip as tiles (Dec 2026, B of the canvas "Il Mazzo — polishing the heading"): a caption over each number
@@ -48,7 +48,7 @@ ok(d.querySelectorAll('#italiano-strip button.it-door[data-it-tile][aria-haspopu
    'every tile is a button into the full view; the name is not');
 ok(/^English → Italian3 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[0].textContent")) && /^Italian → English2 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[1].textContent"))
    && door0('en-it') && door0('it-en')
-   && /^Everyday Italian\d+%$/.test(tileText('it-cover')) && /^This week[+-]?\d+$/.test(tileText('it-week')) && tileText('it-gram') === 'Grammar patterns1/50',
+   && /^Everyday Italian\d+%$/.test(tileText('it-cover')) && /^This week[+-]?\d+$/.test(tileText('it-week')) && tileText('it-gram') === 'Grammar patterns1/65',
    `each tile: ${strip().slice(0, 140)}…`);
 // The two totals carry a line like This week's (Dec 2026, Nassim): twelve weeks each, in the panel chart's colours
 const totalSpark = i => d.querySelectorAll('#italiano-strip .it-words')[i].querySelector('svg.it-spark path');
@@ -74,7 +74,7 @@ ok(phoneProp('#setup-top .it-cap-more', 'display') === 'none' && phoneProp('#set
    && phoneProp('#setup-top .it-cover .it-bar', 'display') === 'none' && !phoneProp('#setup-top .it-words .it-spark', 'display')
    && [...d.querySelectorAll('#italiano-strip .it-cap-more')].map(x => x.textContent).join('|') === 'glish|alian|alian|glish| Italian| patterns',
    'a phone: the totals read EN → IT and IT → EN; Everyday, This week and Grammar show numbers only under short captions; the totals keep their lines');
-ok(d.querySelectorAll('#italiano-strip .it-dots i').length === 50 && d.querySelectorAll('#italiano-strip .it-dots i.solid').length === 1
+ok(d.querySelectorAll('#italiano-strip .it-dots i').length === 65 && d.querySelectorAll('#italiano-strip .it-dots i.solid').length === 1
    && d.querySelector('#italiano-strip .it-gram').title === `1 solid · ${s.patterns.filter(x => x.state === 'learning').length} learning · ${s.patterns.filter(x => x.state === 'new').length} not yet`,
    'grammar: a dot per pattern, the solid first — and the counts on hover');
 
@@ -128,7 +128,7 @@ ok(shown() === 'week' && /words understood this week/.test(viewText()) && /you c
 d.getElementById('it-close').click();
 
 door('gram').click();
-ok(shown() === 'gram' && /^1\/50\s*grammar patterns solid/.test(viewText()) && view().querySelectorAll('.it-prow').length === 50 && view().querySelectorAll('.it-prow.solid').length === 1
+ok(shown() === 'gram' && /^1\/65\s*grammar patterns solid/.test(viewText()) && view().querySelectorAll('.it-prow').length === 65 && view().querySelectorAll('.it-prow.solid').length === 1
    && view().querySelector('.it-prow.solid .it-count').textContent === `${s.patterns.find(x => x.state === 'solid').total}/${s.patterns.find(x => x.state === 'solid').total}`,
    'Grammar patterns: every pattern a row, with how much of it is known — one solid');
 d.getElementById('it-close').click();

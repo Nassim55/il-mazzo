@@ -14,7 +14,7 @@ ok(ev('subject') === 'presente' && d.querySelector('.pill-name').textContent ===
 
 // ---- The menu ----
 const menu = [...d.querySelectorAll('#subject-toggle [data-subject]')].map(b => b.dataset.subject);
-ok(menu.join() === 'nouns,adjectives,presente,participi,avverbi,numeri,possessives,pronomi,prepositions,mipiace,sidice,phrases',
+ok(menu.join() === 'nouns,adjectives,presente,participi,avverbi,numeri,possessives,determinanti,pronomi,prepositions,mipiace,sidice,phrases',
    'the menu: Presente and Participi under Verbi; Frasi at the end of Grammatica; no Scrittura or Dialoghi');
 ok(ev('FAMILIES.map(f => f.key).join()') === 'parole,grammatica,racconti', 'three families: Parole, Grammatica, Racconti');
 for (const [from, to] of [['irregular', 'presente'], ['sentences', 'nouns'], ['dialoghi', 'nouns']]) {   // a deleted section: the first one, as any unknown

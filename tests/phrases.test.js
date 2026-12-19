@@ -2,7 +2,7 @@ const { boot, ok, done } = require('./harness');
 let { w, d, ev, key, setVal, errors, warns } = boot();
 ok(warns.length === 0 && errors.length === 0, `loads with no validator warnings or errors ${warns.join(' ')}`);
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(labels.length === 13 && labels[10] === 'Si dice così' && labels[11] === 'Frasi' && labels[12] === 'Racconti' && ev("familyOf('phrases').key") === 'grammatica'
+ok(labels.length === 14 && labels[11] === 'Si dice così' && labels[12] === 'Frasi' && labels[13] === 'Racconti' && ev("familyOf('phrases').key") === 'grammatica'
    && !labels.includes('Scrittura') && !labels.includes('Dialoghi'), `section switch: Frasi closes Grammatica, after Si dice così; no Scrittura or Dialoghi (${labels.join(' | ')})`);
 d.querySelector('#subject-toggle [data-subject="phrases"]').click();
 ok(d.getElementById('app-title').textContent === 'Frasi' && d.title === 'Il Mazzo · Frasi' && ev('selectedNouns.size') === 0, 'title, tab, empty selection');
