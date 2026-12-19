@@ -69,5 +69,10 @@ B.d.getElementById('chart-close').click();
 ok(ov(B).hidden && !docked(B) && B.w.localStorage.getItem('mazzo-chart-pinned-v1') === '0', '× on a pinned chart: closed, and unpinned');
 startRound(B, 'prepositions', ['vado-a-roma']);
 ok(ov(B).hidden, 'so the next round starts without it');
+
+// ---- Pinned on a wide screen, the card keeps its place: the room grows only as the screen narrows ----
+const docking = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8').match(/body\.chart-docked \{ padding-right: ([^;]+); \}/);
+ok(docking && docking[1] === 'clamp(20px, 1560px - 100vw, 440px)',
+   'the round stays centred from 1540px wide (clear of the 420px sheet), moves left only as far as it must, the full 440px below 1120px');
 ok(B.errors.length === 0, 'no errors along the way');
 done();
