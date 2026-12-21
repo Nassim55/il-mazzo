@@ -4407,6 +4407,25 @@
   .map-back-line.open { background: linear-gradient(90deg, rgb(128, 130, 70) 0 var(--k), rgb(205, 150, 128) var(--k) var(--w), rgba(28, 22, 17, 0.1) var(--w)) content-box; }
   .map-key .mk-line { width: 16px; height: 4px; background: linear-gradient(90deg, rgb(128, 130, 70) 0 55%, rgb(205, 150, 128) 55% 80%, rgba(28, 22, 17, 0.14) 80%); }
 
+  /* ===== Mescola in the card's corner (Dec 21 2026, F of the canvas *Il Mazzo — Mescola on the card screen*, with the round menu's
+     circling arrows) =====
+     Top left, opposite №, in the corner's own grey type: the mark and the word on a computer, the mark alone on a phone (the word
+     stays for screen readers). Not on the back, where the question takes that corner. A streak moves along to make room. */
+  .card-shuffle { top: 10px; left: 12px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 4px;
+    background: none; color: var(--ink-faded); font: 500 10px/1 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+  .card-shuffle svg { width: 12px; height: 12px; flex: none; }
+  .card-shuffle:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; color: var(--ink); }
+  @media (hover: hover) { .card-shuffle:hover { color: var(--ink); background: rgba(28, 22, 17, 0.06); } }
+  .card.card-peek > .card-shuffle, .card:has(> .feedback:not(.hidden)) > .card-shuffle { display: none; }
+  #game-area > .card > .streak-flag { left: 118px; }
+  #game-area > .card:has(> .feedback:not(.hidden)) > .streak-flag { left: 22px; }
+  @media (max-width: 600px) {
+    .card-shuffle { top: 4px; left: 6px; width: 40px; height: 40px; padding: 0; justify-content: center; }
+    .card-shuffle svg { width: 15px; height: 15px; }
+    .card-shuffle-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #game-area > .card > .streak-flag { left: 50px; }
+  }
+
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====
      A plain face with no frame (Nassim dropped C1's linen, whose crossed lines read as little squares, then both of its
      printed frame lines) and, in a round, the next two cards of the deck lying askew beneath it. The corner marks stay
@@ -4456,4 +4475,3 @@
   .card:has(> .feedback:not(.hidden)) .prompt :is(.en-split, .en-m, .en-hint, .en-br) { display: inline; }
   .card:has(> .feedback:not(.hidden)) .prompt .en-hint { margin: 0; font: inherit; color: var(--ink-faded); }
   .card:has(> .feedback:not(.hidden)) .prompt .en-sep::before { content: ' · '; }
-

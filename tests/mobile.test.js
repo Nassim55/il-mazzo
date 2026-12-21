@@ -30,13 +30,15 @@ ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.te
    'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
 ok(ev("shortTitle('Avverbi e congiunzioni')") === 'Avverbi' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
    'short names: Avverbi e congiunzioni → Avverbi, Ripasso del giorno → Ripasso; La mia mano stays whole');
-ok(['reshuffle-btn', 'save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('#game-trim') && !controls.querySelector('.direction-toggle, [data-dir]'),
-   'the band holds the deck size, Mescola, Scegli, Salva and the chart — no direction (Dec 19 2026: chosen on the setup page)');
+ok(['save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('#game-trim') && !controls.querySelector('.direction-toggle, [data-dir]'),
+   'the band holds the deck size, Scegli, Salva and the chart — no direction (Dec 19 2026: chosen on the setup page)');
+ok(d.getElementById('reshuffle-btn') && !controls.contains(d.getElementById('reshuffle-btn')) && d.getElementById('reshuffle-btn').closest('#game-area > .card'),
+   'Mescola is in the card’s corner, not the band (Dec 21 2026)');
 // D of the canvas "Il Mazzo — the round menu without the direction": a menu, each action a row with a line on what it does
 const rows = [...controls.querySelectorAll('.band-acts > .band-btn:not([hidden])')];
-ok(rows.map(b => b.querySelector('.band-name').textContent).join('|') === `Mescola|Scegli|Salva|${ev('CHART_TITLES[chartKey()]')}`
+ok(rows.map(b => b.querySelector('.band-name').textContent).join('|') === `Scegli|Salva|${ev('CHART_TITLES[chartKey()]')}`
    && rows.every(b => b.querySelector('.band-line').textContent.length > 10 && !b.hasAttribute('title')),
-   `four rows, each its name and a line saying what it does: ${rows.map(b => b.textContent).join(' · ')}`);
+   `three rows, each its name and a line saying what it does: ${rows.map(b => b.textContent).join(' · ')}`);
 ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or the old drawer\'s backdrop');
 menuBtn.click();
 ok(c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'true', 'the sliders mark opens the band');
@@ -147,7 +149,7 @@ ok(!box().dataset.locked && d5.activeElement === box() && /Type it below to go o
    'wrong: open for retyping, focused; the retype hint is for screen readers only (no footer line, Dec 2026), and the stamp is the card’s own, outside its scrolling note');
 d5.getElementById('round-menu-btn').click();
 const bandTap = new B5.w.Event('pointerdown', { bubbles: true, cancelable: true });
-d5.getElementById('reshuffle-btn').dispatchEvent(bandTap);
+d5.getElementById('save-deck-btn').dispatchEvent(bandTap);
 ok(bandTap.defaultPrevented, 'a tap on the band\'s buttons leaves the answer box focused');
 d5.getElementById('round-menu-btn').focus();
 d5.getElementById('round-menu-btn').click();

@@ -11126,6 +11126,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     <div class="card">
       <div class="card-corner streak-flag" id="streak-display"></div>
       <div class="card-corner right">№ <span id="cardnum">001</span></div>
+      <button type="button" class="card-corner card-shuffle" id="reshuffle-btn" data-gloss="mescola"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/></svg><span class="card-shuffle-word">Mescola</span></button>
       <div class="card-corner card-section" id="card-section"></div>
       <div class="card-new" id="card-new" hidden></div>
       <div class="verb-meta" id="verb-meta" style="display: none"></div>
@@ -11256,7 +11257,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-21T18:02Z';
+  const BUILD = '2026-12-21T18:55Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11821,6 +11822,39 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     };
     (window.requestAnimationFrame || (f => setTimeout(f, 16)))(go);   // after the next card is drawn: no dropped first frame
   }
+  // Mescola, in the card's top-left corner (Dec 21 2026, F of the canvas "Il Mazzo — Mescola on the card screen", with the round
+  // menu's circling arrows, which Nassim chose over five other marks): the same deck dealt again from card 1, as the band's Mescola
+  // did. The round restarts at once (startGame); only the picture moves, a cut of the deck in a little over half a second: the
+  // face you had slides off one way and under, the new first card the other way and back on top. None with reduced motion.
+  function shuffleRound() {
+    const old = gameArea.querySelector('.card:not(.card-ghost):not(.card-peek)');
+    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ghost = old && !still && typeof old.animate === 'function' ? old.cloneNode(true) : null;
+    const at = ghost && { left: `${old.offsetLeft}px`, top: `${old.offsetTop}px`, width: `${old.offsetWidth}px`, height: `${old.offsetHeight}px` };
+    startGame();
+    const card = gameArea.querySelector('.card:not(.card-ghost):not(.card-peek)');
+    if (!ghost || !card) return;
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    ghost.classList.add('card-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    Object.assign(ghost.style, at, { position: 'absolute', margin: '0', zIndex: '3', pointerEvents: 'none', willChange: 'transform, opacity' });
+    gameArea.appendChild(ghost);
+    const timing = { duration: 560, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' };
+    ghost.animate([   // the old face: out to the left, then under the new card as they close, fading
+      { transform: 'none', opacity: 1, zIndex: 3 },
+      { transform: 'translate(-18%, 5px) rotate(-5deg)', opacity: 1, zIndex: 3, offset: 0.46 },
+      { transform: 'translate(-17%, 5px) rotate(-4.5deg)', opacity: 1, zIndex: 1, offset: 0.5 },
+      { transform: 'translate(0, 4px) rotate(-1deg)', opacity: 0, zIndex: 1 },
+    ], { ...timing, fill: 'forwards' }).finished.then(() => ghost.remove(), () => ghost.remove());
+    card.animate([   // the new first card: out to the right from under it, then back in on top
+      { transform: 'none', zIndex: 2 },
+      { transform: 'translate(18%, -3px) rotate(4deg)', zIndex: 2, offset: 0.46 },
+      { transform: 'none', zIndex: 2 },
+    ], timing);
+  }
+  gameArea.addEventListener('click', e => { if (e.target.closest && e.target.closest('#reshuffle-btn')) shuffleRound(); });
   document.addEventListener('click', e => {   // the header's Salta (phones)
     if (e.target.closest && e.target.closest('#skip-top')) {
       const s = document.getElementById('skip-btn');
@@ -11952,8 +11986,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // under the header, opened by the sliders mark — how many cards, then the things to do. The way out is Esci, in the header.
   // A menu since Dec 19 2026 (D of the canvas "Il Mazzo — the round menu without the direction", 6dEHKLKRBDgVHhUN3REXzB):
   // no EN → IT switch (the way is chosen on the setup page), and each action a row with a line on what it does.
+  // Mescola left it on Dec 21 2026 for the card's top-left corner (`shuffleRound`).
   const BAND_ICONS = {
-    mix: '<path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/>',
     pick: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
     save: '<path d="M7 3h10v18l-5-4-5 4z"/>',
   };
@@ -11965,13 +11999,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     controlsEl.innerHTML = `
       <div class="band-row"><div class="game-trim" id="game-trim"></div></div>
       <div class="band-acts">
-        <button type="button" class="band-btn" id="reshuffle-btn" data-gloss="mescola">${bandIcon('mix')}<span class="band-name">Mescola</span><span class="band-line">Deal this deck again, in a new order</span></button>
         ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn" data-gloss="scegli">${bandIcon('pick')}<span class="band-name">Scegli</span><span class="band-line">Pick which cards to practise</span></button>`}
         <button type="button" class="band-btn" id="save-deck-btn" data-gloss="salva">${bandIcon('save')}<span class="band-name band-word">${savedLive ? '✓ Salvato' : 'Salva'}</span><span class="band-line">${savedLive ? SAVED_LINE : 'Keep this deck, on the home page next time'}</span></button>
         <button type="button" class="band-btn chart-btn" id="chart-btn" hidden></button>
       </div>
     `;
-    document.getElementById('reshuffle-btn').addEventListener('click', () => startGame());
     document.getElementById('save-deck-btn').addEventListener('click', e => {
       const word = e.currentTarget.querySelector('.band-word'), line = e.currentTarget.querySelector('.band-line');
       if (!saveDeckNow()) { word.textContent = 'Couldn\'t save'; return; }
