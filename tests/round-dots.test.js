@@ -32,6 +32,48 @@ ok(done0.tagName === 'BUTTON' && done1.tagName === 'BUTTON' && /right/.test(done
    'both done dots are buttons, olive and red alike');
 ok(dots()[2].tagName === 'SPAN' && dots()[3].tagName === 'SPAN', 'the card you are on and those to come are not');
 
+// ---- Hovering over a done dot: its tag (Dec 21 2026, C of the canvas "Il Mazzo — hovering over the round's dots") ----
+const pointer = (el, type, pointerType = 'mouse') => {   // jsdom has no PointerEvent: a plain event with its fields
+  const e = new w.Event(type, { bubbles: type !== 'pointerleave', cancelable: true });
+  Object.defineProperty(e, 'pointerType', { value: pointerType });
+  el.dispatchEvent(e);
+};
+const tip = () => d.getElementById('rd-tip');
+const tipShown = () => !!tip() && !tip().hidden;
+const tipText = sel => (tip().querySelector(sel) || { textContent: '' }).textContent;
+const typed1 = wrongOf(ev('deck[1].italian').split(/\s*[\/,]\s*/)[0]);
+pointer(dots()[1], 'pointerover');
+ok(tipShown() && /you wrote/i.test(tipText('.rd-tip-head')) && tipText('.rd-tip-typed') === typed1 && tip().querySelector('s.rd-tip-typed'),
+   `a red dot's tag: what you typed, struck through (${tipText('.rd-tip-typed')})`);
+ok(tipText('.rd-tip-ans') === ev('deck[1].italian') && tipText('.rd-tip-cue') === ev('enWords(deck[1].english).trim()'), 'then the answer, and its English smaller');
+pointer(dots()[0], 'pointerover');
+ok(tipShown() && !tip().querySelector('.rd-tip-head, .rd-tip-typed') && tipText('.rd-tip-ans') === ev('deck[0].italian'), 'an olive dot: the word and its English, nothing more');
+ev('roundLog[0].itEn = true');
+pointer(dots()[1], 'pointerover'); pointer(dots()[0], 'pointerover');
+ok(tipText('.rd-tip-ans') === ev('enWords(deck[0].english).trim()') && tipText('.rd-tip-cue') === ev('deck[0].italian'), 'a card asked Italian → English: the English is the answer, the Italian the prompt');
+ev('roundLog[0].itEn = false; roundLog[0].free = true; drawDots()');
+pointer(dots()[1], 'pointerover'); pointer(dots()[0], 'pointerover');
+ok(/^new noun$/i.test(tipText('.rd-tip-new')), "a new word's free look says so");
+ev('roundLog[0].free = false; drawDots()');
+pointer(dots()[2], 'pointerover');
+ok(!tipShown(), "your card's ring shows nothing");
+pointer(dots()[0], 'pointerover'); pointer(dots()[3], 'pointerover');
+ok(!tipShown(), 'nor do the cards to come');
+pointer(dots()[0], 'pointerover'); pointer(d.getElementById('round-dots'), 'pointerleave');
+ok(!tipShown(), 'leaving the row puts it away');
+pointer(dots()[1], 'pointerover', 'touch');
+ok(!tipShown(), 'a finger shows nothing (a tap opens the back, as before)');
+pointer(dots()[0], 'pointerover'); pointer(dots()[0], 'pointerdown');
+ok(!tipShown(), 'a press puts it away: the click opens the whole back');
+dots()[1].focus();
+ok(tipShown() && /you wrote/i.test(tipText('.rd-tip-head')), "the keyboard's focus on a dot shows it too");
+d.getElementById('answer').focus();
+ok(!tipShown(), 'and moving on puts it away');
+pointer(dots()[1], 'pointerover');
+ev('drawDots()');
+ok(tipShown() && tipText('.rd-tip-typed') === typed1, 'a redraw keeps it under the same dot');
+pointer(d.getElementById('round-dots'), 'pointerleave');
+
 // ---- Looking back at a done card ----
 press('#round-dots [data-dot="1"]');
 const peek = () => d.querySelector('.card.card-peek');
@@ -60,6 +102,15 @@ typeIn('');
 press('#round-dots [data-dot="0"]');
 answerRight();
 ok(!peek() && states() === 'ok miss ok now -', `answering moves on and closes it (${states()})`);
+
+typeIn('<b>x'); submit(); typeIn(right()); submit();
+pointer(dots()[3], 'pointerover');
+ok(tipText('.rd-tip-typed') === '<b>x' && !tip().querySelector('b'), 'what you typed is shown as text, never as markup');
+ev('handleSubmit(true)');
+pointer(dots()[4], 'pointerover');
+ok(tipShown() && /skipped/i.test(tipText('.rd-tip-head')) && !tip().querySelector('.rd-tip-typed') && tipText('.rd-tip-ans') === ev('deck[4].italian'),
+   'a skipped card says skipped, then the answer (its back still showing)');
+pointer(d.getElementById('round-dots'), 'pointerleave');
 
 // ---- A long round: the stretch that fits, arrows and the rail ----
 d.getElementById('change-btn').click();

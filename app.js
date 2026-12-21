@@ -11256,7 +11256,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-19T22:46Z';
+  const BUILD = '2026-12-21T18:02Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11587,6 +11587,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const dotsPrev = document.getElementById('rd-prev'), dotsNext = document.getElementById('rd-next');
   const DOT_SLOT = 18, DOT_ARROWS = 80;   // a computer's dot slot; both arrows with their gaps
   let dotsFrom = -1, dotsLast = [], dotsAt = '', dotsView = null, dotsSeen = -1, dotsFit = 0, dotsRailBg = '';
+  let dotTip = null, dotTipAt = -1;   // the tag under a hovered dot, and whose (showDotTip)
   function dotsLayout(n, slide) {   // which dots to draw: [from, to), and whether the round runs past the edge
     if (slide) return { from: 0, to: n };
     const full = dotsBar ? dotsBar.clientWidth : 0;
@@ -11599,17 +11600,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const words = { ok: 'right', miss: 'missed', free: 'seen' };
     const st = dotState(i), e = roundLog[i];
     const cls = `rd${st ? ` rd-${st}` : ''}${i === index && answered ? ' rd-here' : ''}${i === peekAt ? ' rd-peek' : ''}`;
+    const tip = words[st] && deck[i] ? ` data-tip="${i}"` : '';   // a done card: its tag on hover (dotTipHTML)
     if (canPeek && i !== index && e && e.back && e.key === (deck[i] && deck[i].key)) {
-      return `<button type="button" class="${cls}" data-dot="${i}" aria-pressed="${i === peekAt}" aria-label="Card ${i + 1}, ${words[st]}: see its answer again"></button>`;
+      return `<button type="button" class="${cls}" data-dot="${i}"${tip} aria-pressed="${i === peekAt}" aria-label="Card ${i + 1}, ${words[st]}: see its answer again"></button>`;
     }
     if (canPeek && i === index && peekAt >= 0) return `<button type="button" class="${cls}" data-dot="${i}" aria-label="Back to card ${i + 1}, the one you're on"></button>`;   // looking back: your card's ring takes you home
-    return `<span class="${cls}" aria-hidden="true"></span>`;
+    return `<span class="${cls}"${tip} aria-hidden="true"></span>`;
   }
   function drawDots() {
     if (!dotsEl) return;
     const n = deck.length, slide = !!(dotsSlideQuery && dotsSlideQuery.matches), canPeek = container.dataset.view === 'game';
     if (index !== dotsSeen) { dotsView = null; dotsSeen = index; }   // a new card: back to following it
-    const L = dotsLayout(n, slide);
+    const L = dotsLayout(n, slide), moved = L.from !== dotsFrom;
     dotsEl.classList.toggle('slide', slide);
     if (dotsBar) dotsBar.classList.toggle('slide', slide);
     const next = [];
@@ -11624,6 +11626,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (slide && at !== dotsAt) dotsToCurrent(dotsAt.startsWith(`${index - 1}/${n}/`));   // a new card: bring its dot into view (gliding from the last)
     dotsAt = at;
     drawRail(n, slide ? dotsEl.scrollWidth > dotsEl.clientWidth + 1 : !!L.over);
+    if (dotTipAt >= 0) { if (moved) hideDotTip(); else showDotTip(dotTipAt); }   // the dot's tag follows a redraw; a paged row drops it
   }
   const RAIL_COLOUR = { ok: DOT_OK, miss: DOT_MISS, free: 'var(--gold)', now: 'var(--ink)', '': 'rgba(28, 22, 17, 0.14)' };
   function drawRail(n, over) {   // the whole round, a sliver a card
@@ -11723,6 +11726,73 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const i = Number(dot.dataset.dot);
     if (i === peekAt || i === index) closePeek(true); else openPeek(i);
   });
+  // Hovering over a done dot (Dec 21 2026, Nassim chose C of the canvas "Il Mazzo — hovering over the round's dots",
+  // LyD5k18PiRDoMmFnzqw4Jm, over a plain tag, a small copy of the back, a line under the dots and a lens): a tag under
+  // it with the answer and, smaller, the card's prompt; on a miss, what you typed struck through first (a skip says so);
+  // a new word's free look says new. A mouse shows it, or a keyboard's focus; a finger taps as before. The card you're
+  // on and those to come show nothing. What you typed lives in roundLog only, for the round: nothing is saved.
+  function dotTipHTML(i) {
+    const st = dotState(i), c = deck[i];
+    if (!c || !st || st === 'now') return '';
+    const e = roundLog[i], logged = !!(e && e.key === c.key);
+    const dir = cardDir(c);   // a resumed round logged nothing: the way the card would ask
+    const itEn = logged && e.itEn !== undefined ? e.itEn : (dir === 'it-en' && c.type !== 'pron') || (dir === 'listen' && !!c.num);
+    const it = String(c.italian || ''), en = enWords(c.english).trim();
+    const ans = itEn ? en : it, cue = itEn ? it : en, itAttr = ' lang="it"';
+    let head = '', typed = '';
+    if (st === 'miss' && logged && e.skip) head = 'skipped';
+    else if (st === 'miss' && logged && e.typed) {
+      head = 'you wrote';
+      typed = `<s class="rd-tip-typed"${itEn ? '' : itAttr}>${escapeHTML(e.typed)}</s><span class="rd-tip-to">→</span>`;
+    }
+    const sj = SUBJECTS[c.subject || subject], fresh = st === 'free' ? `<span class="rd-tip-new">new ${escapeHTML((sj && sj.itemWord) || 'word')}</span>` : '';
+    return (head ? `<span class="rd-tip-head">${head}</span>` : '')
+      + `<span class="rd-tip-line">${typed}<span class="rd-tip-ans"${itEn ? '' : itAttr}>${escapeHTML(ans)}</span>`
+      + (cue ? `<span class="rd-tip-cue"${itEn ? itAttr : ''}>${escapeHTML(cue)}</span>` : '') + `${fresh}</span>`;
+  }
+  function showDotTip(i) {
+    const html = dotsBar ? dotTipHTML(i) : '';
+    const dot = html && dotsEl.querySelector(`[data-tip="${i}"]`);
+    if (!dot) { hideDotTip(); return; }
+    if (!dotTip) {
+      dotTip = document.createElement('div');
+      dotTip.className = 'rd-tip';
+      dotTip.id = 'rd-tip';
+      dotTip.setAttribute('aria-hidden', 'true');   // the dot's own label says right or missed
+      dotsBar.append(dotTip);
+    }
+    if (dotTip.dataset.html !== html) { dotTip.innerHTML = html; dotTip.dataset.html = html; }
+    dotTip.style.left = '0px';   // measured at full width, then placed under the dot, inside the bar
+    dotTip.hidden = false;
+    dotTipAt = i;
+    const b = dotsBar.getBoundingClientRect(), r = dot.getBoundingClientRect(), w = dotTip.offsetWidth;
+    const cx = r.left + r.width / 2 - b.left, left = Math.max(0, Math.min(cx - w / 2, b.width - w));
+    dotTip.style.left = `${Math.round(left)}px`;
+    dotTip.style.top = `${Math.round(r.bottom - b.top + 6)}px`;
+    dotTip.style.setProperty('--tip-x', `${Math.round(cx - left)}px`);
+  }
+  function hideDotTip() {
+    dotTipAt = -1;
+    if (dotTip) dotTip.hidden = true;
+  }
+  if (dotsEl) {
+    const tipOf = e => (e.target && e.target.closest ? e.target.closest('[data-tip]') : null);
+    dotsEl.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse') return;
+      const t = tipOf(e);
+      if (t) showDotTip(Number(t.dataset.tip)); else hideDotTip();
+    });
+    dotsEl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideDotTip(); });
+    dotsEl.addEventListener('pointerdown', hideDotTip);   // a click opens the whole back; a finger never shows it
+    dotsEl.addEventListener('focusin', e => {   // the keyboard's focus, not a click's or a tap's
+      const t = tipOf(e);
+      let keys = false;
+      try { keys = !!t && t.matches(':focus-visible'); } catch (_) { /* an old browser: no tag */ }
+      if (keys) showDotTip(Number(t.dataset.tip));
+    });
+    dotsEl.addEventListener('focusout', hideDotTip);
+    dotsEl.addEventListener('scroll', hideDotTip, { passive: true });   // a phone's row slid away from it
+  }
   gameArea.addEventListener('input', e => { if (peekAt >= 0 && e.target.id === 'answer') closePeek(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && peekAt >= 0) { e.preventDefault(); closePeek(true); } });
   window.addEventListener('resize', () => { if (container.dataset.view === 'game' || container.dataset.view === 'complete') drawDots(); });
@@ -12855,7 +12925,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       recordAnswer(card.noun, result.correct, card);
       if (result.correct) roundMissed.delete(card.key); else roundMissed.set(card.key, card);
     }
-    roundLog[index] = { key: card.key, miss: !result.correct && !freeLook, free: freeLook, back: null };
+    // typed, skip and itEn are for the dot's tag (dotTipHTML): what you wrote, and which way the card asked
+    roundLog[index] = { key: card.key, miss: !result.correct && !freeLook, free: freeLook, back: null, typed: raw.trim(), skip: skipped, itEn: itToEn };
     drawDots();
 
     // Teaching notes now show on every answer, right or wrong, so the history
