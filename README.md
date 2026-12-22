@@ -93,6 +93,7 @@ sw.js                 the service worker: offline use, the page and its files ne
 manifest.webmanifest  install details; icons/ holds the app icons
 version.json          the release stamp; the page offers to reload when a newer one is live
 tools/stamp.sh        writes the same stamp into app.js, index.html (?v=) and version.json
+tools/narrate/        records a story's opening in a few Google voices, to choose the narrator
 site-files.txt        exactly what gets published
 worker/               the sync server (Cloudflare Worker + D1 migrations)
 tests/                jsdom suites; fixtures/ holds the original standalone games
