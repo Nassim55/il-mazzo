@@ -80,13 +80,20 @@ const rules = check(1, 'Ogni mattina prendo il treno delle otto. Il treno è sem
 ok(['articolo', 'prep-art', 'possessivi'].every(id => rules.missed.includes(id)), `Why's rules are patterns too: the article, joined prepositions, possessives (${rules.missed.join(', ')})`);
 ok(check(12, '«Buongiorno, giovanotto. Lei vai a Varese?»').missed.includes('lei') && check(17, para(17).replace('Ha ottantadue', 'È ottantadue')).missed.includes('avere'),
    'Lei vai → the polite you; È ottantadue anni → avere');
+// Dec 22, 2026: il treno a Varese — a train, a bus or a ticket takes per
+const heading = ev(`(() => { const s = raccontoById('lista'), r = rcwCheckPara(s, 0, s.paragraphs[0].replace('per Varese', 'a Varese').replace('per Boarezzo', 'a Boarezzo'));
+  return { right: r.right, of: r.of, sents: r.sents.filter(x => !x.right).map(x => ({ missed: x.tries.filter(t => !t.v).map(t => t.id).join(), lines: x.lines.map(l => l.html.replace(/<[^>]+>/g, '')) })) }; })()`);
+ok(heading.of - heading.right === 2 && heading.sents.every(x => x.missed === 'per-meta' && x.lines.length === 1)
+   && /^per varese, not a varese: .*vado a Varese/i.test(heading.sents[0].lines[0]) && /^per boarezzo, not a boarezzo: /i.test(heading.sents[1].lines[0]),
+   `il treno a Varese, l'autobus a Boarezzo: each explained in one line, as per + where it's heading (${heading.sents.map(x => x.lines.join(' | ')).join(' / ')})`);
+ok(ev("['vado a Varese', 'il cioccolato per Rosa'].every(x => !rcwFind(rcwTokens(x), x).some(f => f.id === 'per-meta'))"), 'but not vado a Varese, nor per + a person');
 
 // ---- The patterns: found where they are, and nowhere else ----
 const found = ev(`(() => { const s = RACCONTI[0], c = {}; for (const p of rcwText(s)) for (const it of rcwSentences(s.paragraphs[p])) { const w = rcwTokens(rcwBare(it)); for (const f of rcwFind(w, it)) (c[f.id] = c[f.id] || []).push(f.idx.map(i => w[i]).join(' ')); } return c; })()`);
 ok(found['tempo-fare'].length === 3 && found.lei.length === 5 && found['dalle-alle'].length === 2 && found.ore.every(x => !/montagne/.test(x)),
    `the finders over the whole story: fa caldo / fa freddo ×3, Lei ×5, dalle … alle ×2, the time never on “sono le montagne” (${found.ore.join(' · ')})`);
-ok(ev("RCW_PATTERNS.every(P => P.name && P.plain && P.gloss && P.why && P.remember && P.trap.length && (P.find || P.match))") && ev('RCW_PATTERNS.length') === 18,
-   '18 patterns, each with its explanation: name, the trap, why, how to remember it');
+ok(ev("RCW_PATTERNS.every(P => P.name && P.plain && P.gloss && P.why && P.remember && P.trap.length && (P.find || P.match))") && ev('RCW_PATTERNS.length') === 19,
+   '19 patterns, each with its explanation: name, the trap, why, how to remember it');
 ok(ev("RCW_PATTERNS.filter(P => P.kind !== 'nudge').every(P => rcwStoryLines(RACCONTI[0], P).length > 0 || ['stare', 'mi-piace'].includes(P.id))"),
    'every pattern but stare and mi piace (not in this story) shows lines from the story in its sheet');
 

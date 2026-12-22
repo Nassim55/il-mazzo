@@ -2504,6 +2504,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       remember: 'A town → <em>a</em>; a country → <em>in</em>.',
       find: n => n.flatMap((x, i) => ((x === 'a' && (RCW_TOWNS.has(n[i + 1]) || RCW_A_PLACES.has(n[i + 1]))) || (x === 'in' && (RCW_COUNTRIES.has(n[i + 1]) || RCW_IN_PLACES.has(n[i + 1])))
         || (x === 'al' && n[i + 1] === 'mare') ? [[i, i + 1]] : [])) },
+    { id: 'per-meta', kind: 'expr', name: '<em>Per</em> — where it’s heading', plain: 'Per — where it’s heading', gloss: 'the train to Varese', trap: [['il treno a Varese', 'il treno per Varese']],
+      short: 'a train, a bus or a ticket is <em>for</em> a place, with <em>per</em>: <em>il treno per Varese</em> — <em>a</em> goes with a verb like <em>andare</em>: <em>vado a Varese</em>.',
+      why: 'English says the train <em>to</em> Varese, so <em>a</em> feels right. But after a train, a bus or a ticket, Italian names the destination with <em>per</em>, as in ‘the train for Varese’. <em>A</em> goes with a verb that takes you there: <em>vado a Varese</em>, <em>torno a Milano</em>.',
+      family: '<em>il treno per Varese</em> the train to Varese · <em>l’autobus per Boarezzo</em> the bus to Boarezzo · <em>un biglietto per Milano</em> a ticket to Milan. One verb takes <em>per</em> too: <em>parto per Varese</em> I leave for Varese.',
+      remember: 'The train <em>per</em> Varese · I go <em>a</em> Varese.',
+      find: n => n.flatMap((x, i) => (x === 'per' && RCW_TOWNS.has(n[i + 1]) ? [[i, i + 1]] : [])) },
     { id: 'da-persona', kind: 'expr', name: '<em>Da</em> + a person', plain: 'Da + a person', gloss: 'at someone’s place', trap: [['vado a mia sorella', 'vado da mia sorella']],
       short: '<em>da</em> with a person means at or to their place: <em>da sua sorella</em>, <em>da lei</em>.',
       why: '<em>Da</em> with a person means at or to their place, like French <em>chez</em>: <em>dormo da lei</em>, I sleep at hers. With a job it’s where they work: <em>vado dal medico</em>, to the doctor’s.',
@@ -11257,7 +11263,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-21T18:55Z';
+  const BUILD = '2026-12-22T01:21Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
