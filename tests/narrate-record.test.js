@@ -15,6 +15,9 @@ const near = (a, b, by = 0.06) => Math.abs(a - b) <= by;
   let pcm = Buffer.concat([tone(1), hush(0.5), tone(2), hush(1), tone(2), hush(0.9), tone(1)]);   // the half second is inside the first line
   let at = R.lineStarts(pcm, [line(30), line(20), line(10)]);
   ok(at.length === 3 && at[0] === 0 && near(at[1], 4.4) && near(at[2], 7.3), 'each line starts just before it is heard; a breath inside a line isn’t a join');
+  pcm = Buffer.concat([tone(8.5), hush(1), tone(3.4), hush(1.35), tone(0.7), hush(1.5), tone(2)]);   // Pronto, pizzeria?: «Ah, bene! … Avete anche il pane?»
+  at = R.lineStarts(pcm, [line(86), line(37), line(30)]);
+  ok(near(at[1], 9.4) && near(at[2], 14.15), 'nor is a breath longer than the pause between two people');
   ok(R.lineStarts(tone(3), [line(10), line(20)]).map(x => Math.round(x)).join() === '0,1', 'with no quiet to go by, a line starts where its length says');
   ok(R.lineStarts(tone(3), [line(10)]).join() === '0', 'a take of one paragraph starts at its start');
 
@@ -30,10 +33,10 @@ const near = (a, b, by = 0.06) => Math.abs(a - b) <= by;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mazzo-record-')), takesDir = path.join(root, 'takes');
   const site = `const BEFORE = 1;\nconst RACCONTI_AUDIO = {\n};\nconst RACCONTI = ${JSON.stringify([{ id: 'uno', title: 'Uno', paragraphs: ['Vado.', '«Ciao.»', '«Ciao!»'] }, { id: 'due', title: 'Due', paragraphs: ['Torno.'] }])};\n`;
   fs.writeFileSync(path.join(root, 'data.js'), site);
-  let asked = 0, keys = 0;
+  let asked = 0, encoded = 0;
   const calls = [], opts = {
-    key: async () => { keys++; return 'test-key'; }, root, takesDir, log: () => {}, wait: async () => {},
-    encode: (wav, out) => fs.writeFileSync(out, fs.readFileSync(wav)),
+    key: async () => 'test-key', root, takesDir, log: () => {}, wait: async () => {},
+    encode: (wav, out) => { encoded++; fs.writeFileSync(out, Buffer.concat([fs.readFileSync(wav), Buffer.from([encoded])])); },   // never the same file twice, as afconvert's isn't
     fetch: async (u, o) => { asked++; calls.push(JSON.parse(o.body)); return new Response(JSON.stringify({ audioContent: N.wavFile(Buffer.concat([tone(1), hush(1), tone(1)])).toString('base64') })); }
   };
   await R.record([], opts);
@@ -42,7 +45,11 @@ const near = (a, b, by = 0.06) => Math.abs(a - b) <= by;
   ok(audio.uno.marks.length === 3 && audio.due.marks.length === 1 && fs.existsSync(path.join(root, 'audio', 'uno.m4a')), 'a file and its marks for each');
   ok(src.replace(/(RACCONTI_AUDIO = \{\n)[\s\S]*?(\};)/, '$1$2') === site && vm.runInNewContext(src + ';RACCONTI_AUDIO').uno.v === audio.uno.v, 'data.js still runs, and nothing else in it moved');
   await R.record([], { ...opts, key: async () => { throw new Error('asked for the key'); } });
-  ok(asked === 3 && fs.readFileSync(path.join(root, 'data.js'), 'utf8') === src, 'again, with nothing new to say: no key, no request, the same marks');
+  ok(asked === 3 && encoded === 2 && fs.readFileSync(path.join(root, 'data.js'), 'utf8') === src, 'again, with nothing new to say: no key, no request, and the files left as they are');
+  fs.rmSync(path.join(root, 'audio', 'uno.m4a'));
+  await R.record([], { ...opts, key: async () => { throw new Error('asked for the key'); } });
+  ok(asked === 3 && encoded === 3 && fs.existsSync(path.join(root, 'audio', 'uno.m4a')), 'a file gone missing is made again from the takes, with no key');
+  src = fs.readFileSync(path.join(root, 'data.js'), 'utf8');
   fs.writeFileSync(path.join(root, 'data.js'), src.replace('Torno.', 'Torno a casa.'));
   await R.record(['due'], opts);
   audio = R.readBlock(fs.readFileSync(path.join(root, 'data.js'), 'utf8'));

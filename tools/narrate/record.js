@@ -18,7 +18,7 @@ const TAIL = 0.6;       // and of silence at the very end
 const BITS = 48000;     // AAC, mono: about 6 KB a second
 const ROOT = path.join(__dirname, '..', '..');
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
-const textMark = paragraphs => sha(paragraphs.join('\n')).slice(0, 8);   // changes when the Italian does: the tests ask for a new recording
+const textMark = paragraphs => sha([VOICE, RATE, ...paragraphs].join('\n')).slice(0, 8);   // changes when the Italian does (or the voice, or the speed): the tests ask for a new recording
 const silence = secs => Buffer.alloc(Math.round(HZ * secs) * 2);
 const seconds = pcm => pcm.length / 2 / HZ;
 
@@ -39,14 +39,16 @@ function quiets(pcm, least = 0.2, level = 400) {
   return out;
 }
 // Where each line of a take of talk starts. Google says all of it in one go, so the joins are found by ear: of the quiet
-// stretches, the long ones nearest to where each line should end, going by its length
+// stretches, the long ones nearest to where each line should end, going by its length. Nearness is in spoken time, the
+// quiet left out: a long breath inside a line (Ah, bene! … Avete anche il pane?) would push every guess after it along
 function lineStarts(pcm, lines) {
   const joins = lines.length - 1, total = lines.join('').length, q = quiets(pcm);
   if (!joins) return [0];
-  let at = 0;
-  const want = lines.slice(0, -1).map(l => (at += l.length) / total * seconds(pcm));
-  if (q.length < joins) return [0, ...want];
-  const cost = (k, i) => Math.abs(q[i][0] - want[k]) - 4 * q[i][1];
+  const share = lines.slice(0, -1).map((l, k) => lines.slice(0, k + 1).join('').length / total);
+  if (q.length < joins) return [0, ...share.map(x => x * seconds(pcm))];
+  let hush = 0;
+  const spoken = q.map(([mid, len]) => { const t = mid - len / 2 - hush; hush += len; return t; }), all = seconds(pcm) - hush;
+  const cost = (k, i) => Math.abs(spoken[i] - share[k] * all) - 2 * q[i][1];
   const best = q.map((_, i) => [cost(0, i), [i]]);   // best[i]: the cheapest way to have made the joins so far, the last at i
   for (let k = 1; k < joins; k++) {
     for (let i = q.length - 1; i >= 0; i--) {
@@ -97,7 +99,12 @@ async function record(ids, { key, root = ROOT, takesDir = path.join(__dirname, '
   fs.mkdirSync(takesDir, { recursive: true });
   fs.mkdirSync(path.join(root, 'audio'), { recursive: true });
   for (const s of all.filter(x => !ids.length || ids.includes(x.id))) {
-    const paragraphs = [...s.paragraphs], said = parts(paragraphs), takes = [];
+    const paragraphs = [...s.paragraphs], said = parts(paragraphs), takes = [], m4a = path.join(root, 'audio', `${s.id}.m4a`);
+    const had = readBlock(fs.readFileSync(dataFile, 'utf8'))[s.id];
+    if (had && had.text === textMark(paragraphs) && fs.existsSync(m4a) && sha(fs.readFileSync(m4a)).slice(0, 8) === had.v) {
+      log(`${s.title}: recorded already`);   // left alone: encoded again it would differ (the file has its date in it), for git to keep twice
+      continue;
+    }
     log(`${s.title}: ${said.length} takes`);
     for (const [n, part] of said.entries()) {
       const file = path.join(takesDir, `${sha(`${VOICE}|${RATE}|${part.markup}`).slice(0, 24)}.wav`);
@@ -110,7 +117,7 @@ async function record(ids, { key, root = ROOT, takesDir = path.join(__dirname, '
       if ((n + 1) % 10 === 0) log(`  ${n + 1} of ${said.length}`);
     }
     const { pcm, marks, secs } = assemble(paragraphs, said, takes);
-    const wav = path.join(takesDir, `${s.id}.whole.wav`), m4a = path.join(root, 'audio', `${s.id}.m4a`);
+    const wav = path.join(takesDir, `${s.id}.whole.wav`);
     fs.writeFileSync(wav, wavFile(pcm));
     encode(wav, m4a);
     fs.rmSync(wav);
