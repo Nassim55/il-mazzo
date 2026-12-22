@@ -173,5 +173,33 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   practise(Q, 'gatto', 1); await Q.ev('syncNow()'); await settle(Q);
   ok(gate(Q) && !Q.ev('syncKey()'), 'and your other device is asked to sign in again');
 }
+  // ---- Account types: dev and user (Dec 2026) ----
+{
+  const D = device({ 'flipcards-subject': 'nouns' });
+  await settle(D);
+  D.ev("FEATURE_ACCESS['for-all'] = ['dev', 'user']; FEATURE_ACCESS['for-devs'] = ['dev'];");
+  const may = () => ['for-all', 'for-devs', 'not-listed', 'toString'].map(f => +D.ev(`canUse('${f}')`)).join('');
+  ok(D.ev('accountType()') === 'user' && may() === '1000', 'signed out: treated as a user');
+  await signIn(D);
+  ok(D.ev('accountType()') === 'user' && may() === '1000', "a user account gets what's open to users; a feature that's for devs, or not listed, stays shut");
+  env.DEV_EMAILS = ME;
+  await D.ev('syncNow()'); await settle(D);
+  ok(D.ev('accountType()') === 'dev' && may() === '1111', 'made a dev account, it is one from its next sync, with no new sign-in');
+  net.online = false;
+  await D.ev('syncNow()'); await settle(D);
+  ok(D.ev('accountType()') === 'dev', '…and stays one with no connection');
+  net.online = true;
+  ok(!/accountType/.test(JSON.stringify(D.ev('buildBackup()'))), 'the type never goes into backups');
+  const E = device({ 'flipcards-subject': 'nouns' });
+  await settle(E); await signIn(E);
+  ok(E.ev('accountType()') === 'dev', 'a dev account is one from the moment it signs in');
+  E.ev("syncSaveMeta({ ...syncMeta(), accountType: 'king' })");
+  ok(E.ev('accountType()') === 'user', "a type this version doesn't know counts as a user");
+  await E.ev('syncNow()'); await settle(E);
+  raw.prepare('DELETE FROM sessions').run();
+  await E.ev('syncNow()'); await settle(E);
+  ok(gate(E) && E.ev('accountType()') === 'user' && E.ev('syncMeta().accountType') === undefined, 'once the session ends, the type goes with it');
+  delete env.DEV_EMAILS;
+}
 done();
 })().catch(e => { console.error(e); process.exit(1); });

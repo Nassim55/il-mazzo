@@ -10772,7 +10772,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         const final = late ? syncMergeAll(local, now, merged) : merged;
         try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(merged)); } catch (e) { /* storage full */ }
         if (!syncSame(final, now)) syncApply(final);
-        syncSaveMeta({ ...syncMeta(), version, lastSync: Date.now(), ...(syncState.legacy ? { joined: true } : {}) });
+        syncSaveMeta({ ...syncMeta(), version, accountType: got.data.accountType, lastSync: Date.now(), ...(syncState.legacy ? { joined: true } : {}) });
         syncDirty = late;
         syncSetStatus('ok');
         return 'ok';
@@ -10836,10 +10836,24 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function syncSignedOut() {
     syncState.legacy = false;   // the server now expects a sign-in
     const meta = syncMeta();
-    delete meta.session; delete meta.email;
+    delete meta.session; delete meta.email; delete meta.accountType;
     syncSaveMeta(meta);
     syncSetStatus('signed-out');
     signinOffer('Please sign in again.');
+  }
+  // Account types (Dec 2026): the server says which this account is, at sign-in and at every sync; it's kept
+  // with the session, so it holds offline. Anyone signed out, or of a type unknown here, is a 'user'.
+  const ACCOUNT_TYPES = ['dev', 'user'];
+  function accountType() {
+    const type = syncMeta().accountType;
+    return ACCOUNT_TYPES.includes(type) ? type : 'user';
+  }
+  // Who gets each restricted feature: { feature: [types] }. Ask canUse('feature') wherever it shows or starts;
+  // one not listed here is for devs only. This only hides things (the code is public, and the type is in the
+  // browser): what must really be kept from someone is refused by the Worker too.
+  const FEATURE_ACCESS = {};
+  function canUse(feature) {
+    return (own(FEATURE_ACCESS, feature) ? FEATURE_ACCESS[feature] : ['dev']).includes(accountType());
   }
   // Your account (Nov 2026): one line at the foot of Da fare, once signed in — who, and signing out.
   function accountLineHTML() {
@@ -11047,7 +11061,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // counts, so a shared backup isn't counted twice), and earlier resets don't count
     const meta = syncMeta();
     delete meta.key; delete meta.joined;
-    syncSaveMeta({ ...meta, session: r.data.token, email: r.data.email, epochs: {} });
+    syncSaveMeta({ ...meta, session: r.data.token, email: r.data.email, accountType: r.data.accountType, epochs: {} });
     try { localStorage.removeItem(SYNC_BASE_KEY); } catch (e) { /* ignore */ }
     syncDirty = true;
     closeSigninGate();
@@ -11232,7 +11246,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T02:01Z';
+  const BUILD = '2026-12-22T20:36Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

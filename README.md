@@ -122,6 +122,7 @@ Push to `main`. GitHub Actions runs every suite. If they all pass, it publishes 
 - Run `tools/stamp.sh` before packaging a release, so open pages learn a new version is out.
 - Bump `CACHE` in `sw.js` when the files it caches change.
 - The Worker's deploy needs these repository settings (Settings → Secrets and variables → Actions): the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `ALLOWED_EMAILS`, and the variables `D1_DATABASE_ID` and `GOOGLE_CLIENT_ID`. Without them the job skips. A spasso's recorded voices also need the `GOOGLE_TTS_KEY` secret.
+- Dev accounts are the emails in the optional `DEV_EMAILS` secret (comma-separated, and in `ALLOWED_EMAILS` too). Every other account is a user account. A change counts from the next deploy.
 
 ## Data
 

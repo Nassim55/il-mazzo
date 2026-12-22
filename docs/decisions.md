@@ -165,6 +165,11 @@ CLAUDE.md; it moved here so CLAUDE.md can stay short. Search it before changing 
 - Syncing is invisible by the user's choice: no status line, panel, settings or wording about it in the UI. Keep it that way (the `sync-client` tests check).
 - Any new code that saves progress must call `syncTouched()` after writing. Syncing never runs while `container.dataset.view === 'game'`; keep it that way.
 - `tests/d1-fixture.js` is the shared D1 stand-in (Node's built-in SQLite with the real migrations).
+- **Account types** (Dec 22, 2026; Nassim, preparing for other users: two types for now, dev accounts, which is only him, and user accounts, so features can be restricted later). The Worker decides: an email in the `DEV_EMAILS` secret is `dev`, every other allowed account `user`. It's worked out from the session's verified email on each request, not stored in D1, so nothing a client sends can change it and an edit to the list needs no new sign-in. `DEV_EMAILS` lets nobody in by itself (`ALLOWED_EMAILS` still does), and with none set everyone is a user (the deploy sends `none`, as the action refuses an empty secret). A type that isn't a fixed list of emails (a paid one, say) will want a column on `spaces`.
+  - The app hears it as `accountType` at sign-in and with every `GET /v1/progress`, and keeps it in the sync meta (so it holds offline, and goes at sign-out). `accountType()` reads it; signed out or unknown is `user`.
+  - To restrict a feature: list it in `FEATURE_ACCESS` with the types that get it, and ask `canUse('feature')` where it shows or starts. A feature not listed is for devs only, so a forgotten entry hides it rather than leaking it. Nothing is restricted yet.
+  - `canUse` only hides: the code is public and the type sits in localStorage. Anything that must really be kept from someone (paid, or costing money) also needs a check in the Worker, on `s.accountType`.
+  - Tests: `sync-worker`, `sync-client`.
 
 ## Code landmarks (search for these in `index.html`)
 

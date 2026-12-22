@@ -14,10 +14,16 @@
 // random 32-byte tokens, sent as "Authorization: Bearer <token>"; only their SHA-256
 // hash is stored. Each Google account has its own space.
 //
+// Account types (Dec 2026): 'dev' for an email in DEV_EMAILS (a Worker secret, like the
+// allow-list), 'user' for everyone else. Worked out from the session's verified email on
+// every request, never stored, so a change to the list counts at once. The app is told
+// the type to decide what to show; anything that must really be kept from someone is
+// refused here, by the session's accountType.
+//
 //   GET    /v1/config     → { googleClientId }
-//   POST   /v1/session    ← { credential, legacyKey? } → { token, email, expiresAt }
+//   POST   /v1/session    ← { credential, legacyKey? } → { token, email, accountType, expiresAt }
 //   DELETE /v1/session    → sign this device out
-//   GET    /v1/progress   → { version, items: { key: { v, e } } }
+//   GET    /v1/progress   → { version, accountType, items: { key: { v, e } } }
 //   PUT    /v1/progress   ← { baseVersion, items: { key: { v, e } } } → { version }
 //   DELETE /v1/sessions   → sign out everywhere: every device's session for this account
 //   DELETE /v1/space      → delete everything stored for this account
@@ -105,7 +111,8 @@ async function verifyGoogleCredential(credential, env) {
   if (claims.email_verified !== true && claims.email_verified !== 'true') return null;
   return claims;
 }
-const allowedEmails = env => new Set(String(env.ALLOWED_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+const listsEmail = (list, email) => String(list || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
+const accountTypeOf = (env, email) => listsEmail(env.DEV_EMAILS, email) ? 'dev' : 'user';
 
 async function readBody(request) {
   const length = +(request.headers.get('Content-Length') || 0);
@@ -118,13 +125,13 @@ async function session(request, env) {
   const m = /^Bearer (.+)$/.exec(request.headers.get('Authorization') || '');
   if (!m || !TOKEN_RE.test(m[1])) return null;
   const hash = await sha256(m[1]);
-  const row = await env.DB.prepare('SELECT space_id, expires_at FROM sessions WHERE token_hash = ?').bind(hash).first();
+  const row = await env.DB.prepare('SELECT space_id, email, expires_at FROM sessions WHERE token_hash = ?').bind(hash).first();
   const now = Date.now();
   if (!row || row.expires_at < now) return null;
   if (row.expires_at - now < (SESSION_DAYS - 1) * DAY) {   // in use: another SESSION_DAYS from today — at most one write a day
     await env.DB.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').bind(now + SESSION_DAYS * DAY, hash).run();
   }
-  return { spaceId: row.space_id, hash };
+  return { spaceId: row.space_id, hash, accountType: accountTypeOf(env, row.email) };
 }
 
 // A save's items: known-shaped keys, JSON values (or null), whole-number epochs
@@ -148,7 +155,7 @@ async function signIn(request, env) {
   if (tooLarge) return json(request, 413, { error: 'too-large' });
   const claims = await verifyGoogleCredential(body && body.credential, env);
   if (!claims) return json(request, 401, { error: 'bad-credential' });
-  if (!allowedEmails(env).has(claims.email.toLowerCase())) return json(request, 403, { error: 'not-allowed' });
+  if (!listsEmail(env.ALLOWED_EMAILS, claims.email)) return json(request, 403, { error: 'not-allowed' });
   const db = env.DB, now = Date.now(), token = newToken(), expiresAt = now + SESSION_DAYS * DAY;
   const spaceId = await sha256(`google:${claims.sub}`);
   await db.batch([
@@ -174,7 +181,7 @@ async function signIn(request, env) {
       await db.batch(statements);
     }
   }
-  return json(request, 200, { token, email: claims.email, expiresAt });
+  return json(request, 200, { token, email: claims.email, accountType: accountTypeOf(env, claims.email), expiresAt });
 }
 
 // One spoken line: from the table if it was made before, else from Google (then kept)
@@ -238,7 +245,7 @@ async function handle(request, env) {
     const { results } = await db.prepare('SELECT key, value, epoch FROM items WHERE space_id = ?').bind(id).all();
     const items = {};
     for (const r of results) items[r.key] = { v: r.value === null ? null : JSON.parse(r.value), e: r.epoch };
-    return json(request, 200, { version: space.version, items });
+    return json(request, 200, { version: space.version, accountType: s.accountType, items });
   }
 
   if (route === 'DELETE /v1/space') {

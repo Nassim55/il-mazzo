@@ -77,6 +77,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - The app does all merging (`syncMergeAll` and the per-kind rules); the Worker in `worker/` only stores copies and enforces the version check. Keep it that way.
 - The Worker's API and `worker/migrations/` change together with `tests/sync-worker.test.js`. Never edit an applied migration; add a new numbered one.
 - Sign-in is Google only; the Worker verifies the token's signature, `aud`, issuer, expiry, `email_verified` and `ALLOWED_EMAILS`. Never weaken these checks.
+- Account types: `dev` (an email in the Worker's `DEV_EMAILS` secret) or `user`. Restrict a feature with `FEATURE_ACCESS` + `canUse('feature')`; that only hides it, so anything that must really be kept from someone also needs a check in the Worker (`s.accountType`).
 - Deployment is the `deploy-sync` job; it needs the Cloudflare secrets and `D1_DATABASE_ID` and skips quietly without them.
 
 ## Code landmarks (search for these in `app.js` / `data.js`)

@@ -112,5 +112,18 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   ok(out.status === 200 && (await call('GET', '/v1/progress', { auth: s1.token })).status === 401 && (await call('GET', '/v1/progress', { auth: s2.token })).status === 401,
      "sign out everywhere: every device's session for the account ends");
 }
+  // ---- Account types: dev and user (Dec 2026) ----
+{
+  const OTHER = 'other@example.com', both = { ...env, ALLOWED_EMAILS: `${ME},${OTHER}` }, devs = { ...both, DEV_EMAILS: ` ${ME.toUpperCase()} ` };
+  const enter = async (claims, e) => (await call('POST', '/v1/session', { body: { credential: await google.token(claims) }, e })).data;
+  const typeNow = async (auth, e) => (await call('GET', '/v1/progress', { auth, e })).data.accountType;
+  const dev = await enter({}, devs), user = await enter({ email: OTHER, sub: '300000000000000000003' }, devs);
+  ok(dev.accountType === 'dev' && await typeNow(dev.token, devs) === 'dev', 'an email in DEV_EMAILS is a dev account, at sign-in and at every sync');
+  ok(user.accountType === 'user' && await typeNow(user.token, devs) === 'user', 'any other allowed account is a user account');
+  ok(await typeNow(dev.token, both) === 'user' && await typeNow(dev.token, { ...both, DEV_EMAILS: 'none' }) === 'user', 'with DEV_EMAILS unset (or "none", as the deploy sends it), everyone is a user');
+  ok(await typeNow(user.token, { ...both, DEV_EMAILS: `${ME}, ${OTHER}` }) === 'dev', 'a change to the list counts at once, with no new sign-in');
+  ok((await call('POST', '/v1/session', { body: { credential: await google.token(), accountType: 'dev' }, e: both })).data.accountType === 'user', "an account can't name its own type");
+  ok((await call('POST', '/v1/session', { body: { credential: await google.token({ email: OTHER, sub: '300000000000000000003' }) }, e: { ...env, DEV_EMAILS: OTHER } })).status === 403, 'being in DEV_EMAILS alone lets nobody in: the allow-list still decides that');
+}
 done();
 })().catch(e => { console.error(e); process.exit(1); });

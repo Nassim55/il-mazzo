@@ -170,8 +170,12 @@ jobs:
           command: deploy
           secrets: |
             ALLOWED_EMAILS
+            DEV_EMAILS
         env:
           ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
+          # Whose accounts are dev accounts (Dec 2026). With no such secret here, 'none': the
+          # action refuses an empty one, and no email matches it, so everyone is a user.
+          DEV_EMAILS: ${{ secrets.DEV_EMAILS || 'none' }}
       # A spasso's recordings (Dec 2026): the Google Cloud Text-to-Speech key, when the
       # repository has the GOOGLE_TTS_KEY secret. Without it the app uses the phone's voice.
       - name: Check the speech key
