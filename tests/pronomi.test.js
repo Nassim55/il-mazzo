@@ -6,8 +6,8 @@ const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'pronomi' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,determinanti,pronomi,prepositions,mipiace,sidice,phrases' && d.getElementById('app-title').textContent === 'Pronouns',
-   'a section of its own in Grammatica, after Possessivi and Questo e quello');
+ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'determiners,pronouns,prepositions,expressions' && d.getElementById('app-title').textContent === 'Pronouns',
+   'Pronouns, in Grammatica: the old Pronomi and Al contrario in one section (Dec 22 2026)');
 
 // ---- The cards ----
 ok(ev('PRON_ITEMS.length') === 108 && ev('PRON_THEMES.map(t => t.nouns.length).join()') === '12,10,10,10,8,12,10,8,10,10,8', '108 cards in eleven topics (Dec 2026: con me, per lui — the strong forms)');
@@ -18,10 +18,10 @@ ok(ev('PRON_ITEMS.every(n => n.note && n.note.length > 30)'), 'and a note for af
 
 // ---- The page ----
 const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Diretti: 5 · Indiretti: 3 · Ci e ne: 2 · Dopo una preposizione: 1', `La mappa, in teaching order: ${groups.join(' · ')}`);
+ok(groups.join(' · ') === 'Diretti: 5 · Indiretti: 3 · Al contrario: 8 · Ci e ne: 2 · Dopo una preposizione: 1', `La mappa, in teaching order: ${groups.join(' · ')}`);
 ok(/Me lo, glielo/.test((d.querySelector('#noun-map .map-later-note') || {}).textContent || ''), 'and the doubled forms, for later');
-ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === "Dall'inglese,Al posto del nome" && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'en-it',
-   "one Practise switch: Dall'inglese · Al posto del nome — from English, to start with");
+ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'From the English,In place of the noun' && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'en-it',
+   'one Practise switch: From the English · In place of the noun — from English, to start with');
 d.getElementById('rules-btn').click();
 const cells = [...d.querySelectorAll('#chart-overlay .eg-pron .eg-cell')].map(c => c.textContent.trim());
 ok(cells.length === 16 && cells[4] === 'lo' && cells[5] === 'gli' && /Telefonare, rispondere/.test(d.getElementById('chart-overlay').textContent),
@@ -54,7 +54,7 @@ ok(en['voglio-vederlo'].right, 'the pronoun before the modal is right too: Lo vo
 ok(!en['le-telefono'].right && /telefonare a/i.test(en['le-telefono'].fb), 'La telefono is marked wrong — and the note says why: telefonare a');
 
 d.querySelector('#mode-toggle .mode-option[data-mode="it-en"]').click();
-ok(ev('direction') === 'it-en' && /Al posto del nome/.test(d.querySelector('#noun-map .map-dir').textContent), 'Al posto del nome: the switch moves, and the map says so');
+ok(ev('direction') === 'it-en' && /In place of the noun/.test(d.querySelector('#noun-map .map-dir').textContent), 'In place of the noun: the switch moves, and the map says so');
 const sub = play(['lo-vedo', 'ne-voglio-due'], { 'lo-vedo': 'Lo vedo.', 'ne-voglio-due': 'ne voglio due' });
 ok(sub['lo-vedo'].prompt === 'Vedo Marco.' && sub['lo-vedo'].under === 'Marco' && sub['lo-vedo'].hint === 'al posto del nome',
    'the card is the Italian, the words to replace underlined: Vedo [Marco].');

@@ -1,7 +1,6 @@
 // Glitches on the setup page (Dec 2026, Nassim: "a bit buggy" — found by playing with it): one word or card said
-// in the singular; Escape closes Il mio italiano wherever the focus went; Al contrario's taps follow the hand (a
-// clear or a ✕ untaps them, so the next tap gives a verb's card, not loose sentences) and a new verb's card lands
-// last in the fan like any other; the map row's count wraps with it; the key's ⓘ panel opens rightwards where
+// in the singular; Escape closes Il mio italiano wherever the focus went; a backwards verb's topic follows the hand
+// (a clear or a ✕ takes it out, and the next ＋ Add gives its card, not loose sentences) and a new one lands last in the fan like any other; the map row's count wraps with it; the key's ⓘ panel opens rightwards where
 // the heading is narrow.
 const { boot, ok, done } = require('./harness');
 
@@ -31,33 +30,26 @@ const en = d.querySelector('.map-row[data-topic="tempo"] .map-en');
 ok(en && en.querySelector('.map-n') && en.querySelector('.map-n').textContent === ` · ${ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length")}`,
    'the row\'s count is a span of its own (it wraps as one, never leaving "·" behind)');
 
-// ---- Al contrario: the taps follow the hand ----
-ev("applySubject('mipiace'); showSetup();");
-const tap = v => d.querySelector(`#mp-choose [data-mpg="lemma"][data-mpk="${v}"]`).click();
-const on = () => [...d.querySelectorAll('#mp-choose [data-mpg][aria-pressed="true"]')].map(b => b.dataset.mpk).join();
+// ---- Pronouns: the backwards verbs' topics follow the hand ----
+ev("applySubject('pronouns'); showSetup();");
+const redraw = () => ev("document.getElementById('noun-map').innerHTML = nounMapInner()");
+const tap = v => { d.querySelector(`.map-row[data-topic="${v}"] .map-add`).click(); redraw(); };
+const on = () => { redraw(); return [...d.querySelectorAll('.map-row')].filter(r => r.querySelector('.map-add.in')).map(r => r.dataset.topic).join(); };
 tap('piacere');
 tap('mancare');
 let h = hand();
-ok(h.length === 2 && /piacere/.test(h[0]) && /mancare/.test(h[1]) && !h.some(x => /Parole scelte/.test(x)),
-   `two verbs tapped: a card each, the newest last (${h.join(' / ')})`);
-d.querySelector('#hand-fan [data-section="mipiace"][data-hand-remove="piacere"]').click();
-ok(on() === 'mancare' && hand().length === 1 && /mancare/.test(hand()[0]), `✕ on a verb's card untaps it (${on()})`);
+ok(h.length === 2 && /Piacere/.test(h[0]) && /Mancare/.test(h[1]) && !h.some(x => /Parole scelte/.test(x)), `two verbs added: a card each, the newest last (${h.join(' / ')})`);
+d.querySelector('#hand-fan [data-section="pronouns"][data-hand-remove="piacere"]').click();
+ok(on() === 'mancare' && hand().length === 1 && /Mancare/.test(hand()[0]), `✕ on a verb's card takes its topic out (${on()})`);
 d.querySelector('[data-deck-clear]').click();
-ok(on() === '' && hand().length === 0, 'clear untaps everything');
-tap('servire');
+ok(on() === '' && hand().length === 0, 'clear takes everything out');
+tap('servire-bastare');
 h = hand();
-ok(h.length === 1 && /servire/.test(h[0]) && ev('selectedNouns.size') === ev("MIPIACE_THEMES.find(t => t.key === 'servire').nouns.length"),
-   `after a clear, a tap gives that verb's card, not loose sentences (${h.join(' / ')})`);
-// From another section, the ✕ still untaps it
-ev("applySubject('nouns'); showSetup();");
-d.querySelector('#hand-fan [data-section="mipiace"][data-hand-remove="servire"]').click();
-ok(!ev("mpFacet.lemma.has('servire')"), 'a ✕ from another section untaps it too');
-ev("applySubject('mipiace'); showSetup();");
-ok(on() === '' && hand().length === 0, 'back in Al contrario, nothing tapped, nothing in hand');
-// A tap that no longer matches the hand (a sentence taken out by hand) lets go of the taps
-tap('piacere');
-ev("selectedNouns.delete([...selectedNouns][0]); mpFacetFollow(null);");
-ok(on() === '', 'taps that no longer match the hand are let go');
+ok(h.length === 1 && /Servire, bastare/.test(h[0]) && ev('selectedNouns.size') === 16, `after a clear, ＋ Add gives that topic's card, not loose sentences (${h.join(' / ')})`);
+ev("applySubject('nouns'); showSetup();");   // from another section, the ✕ still takes it out
+d.querySelector('#hand-fan [data-section="pronouns"][data-hand-remove="servire-bastare"]').click();
+ev("applySubject('pronouns'); showSetup();");
+ok(on() === '' && hand().length === 0, 'a ✕ from another section: back in Pronouns, nothing in hand');
 ev('clearHand(); updateReadout();');
 
 // ---- The CSS fixes (jsdom applies no media queries: read the rules) ----

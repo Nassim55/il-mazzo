@@ -4,7 +4,7 @@
 // count, the toggles, Start, A spasso, and Settings & more (closed) with everything else.
 const { boot, ok, done } = require('./harness');
 
-for (const s of ['nouns', 'presente', 'participi', 'mipiace', 'adjectives', 'avverbi', 'possessives', 'prepositions', 'phrases']) {   // Dec 2026: Presente and Participi; Scrittura deleted
+for (const s of ['nouns', 'presente', 'participi', 'adjectives', 'avverbi', 'determiners', 'pronouns', 'prepositions', 'expressions']) {   // Dec 2026: Presente and Participi; Scrittura deleted
   const B = boot({ 'flipcards-subject': s });
   const d = B.d, hand = d.getElementById('hand'), foot = d.querySelector('.setup-foot');
   ok(hand && d.getElementById('hand-fan') && hand.querySelector('.hand-title').textContent === 'La mia mano' && hand.contains(d.getElementById('start-btn')) && hand.contains(d.getElementById('direction-toggle'))
@@ -49,14 +49,14 @@ const vfan = [...B.d.querySelectorAll('#hand-fan .hand-card[data-topic]')].map(c
 ok(vfan.join() === 'freq1' && B.d.querySelector('#hand-fan [data-topic="freq1"] .hand-name').textContent === '1–50', `the 50 most common verbs in the hand: one card, 1–50 (${vfan.join(', ')})`);
 B.d.querySelector('#direction-toggle [data-direction="it-en"]').click();
 ok(B.ev('direction') === 'it-en' && /English → Italian/.test(B.d.querySelector('#noun-map .map-dir').textContent), 'IT → EN from the hand: the direction changes, the map keeps reading English → Italian (its % is that way only)');
-B = boot({ 'flipcards-subject': 'phrases' });
+B = boot({ 'flipcards-subject': 'expressions' });
 B.ev("selectedNouns.clear(); updateReadout();");
-B.d.querySelector('#theme-chips [data-theme]').click();
-ok(B.d.querySelectorAll('#hand-fan .hand-card[data-topic]').length === 1 && B.d.querySelector('#hand-fan [data-hand-add]').title === 'Tap a group above to add it', 'Frasi: a theme chip puts its group in the hand');
+B.d.querySelector('.map-row[data-topic="saluti"] .map-add').click();
+ok(B.d.querySelectorAll('#hand-fan .hand-card[data-topic]').length === 1 && B.d.querySelector('#hand-fan [data-hand-add]').title === 'Tap ＋ Add on a topic above', 'Expressions: ＋ Add puts a group of phrases in the hand');
 ok(B.errors.length === 0, 'no errors along the way');
 // ---- The fan (Nov 2026): a hovered card can come to the top; + Add stands apart ----
 {
-  const H = boot({ 'flipcards-subject': 'possessives' });
+  const H = boot({ 'flipcards-subject': 'determiners' });
   H.ev("clearHand(); topicsIn(['mio', 'tuo', 'suo']); updateReadout();");
   const fanCards = [...H.d.querySelectorAll('#hand-fan .hand-card:not(.hand-slot)')], slot = H.d.querySelector('#hand-fan .hand-slot');
   ok(fanCards.length === 3 && fanCards.every((c, i) => !c.style.zIndex && c.style.getPropertyValue('--z').trim() === String(i + 1)),

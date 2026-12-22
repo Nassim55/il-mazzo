@@ -18,12 +18,12 @@ const one = it => { const B0 = boot({ 'flipcards-subject': 'mipiace' }); const k
 let B = boot({ 'flipcards-subject': 'mipiace' });
 ok(B.warns.length === 0 && B.errors.length === 0, 'loads cleanly — every word of every accepted answer in the deck, nothing twice');
 const tabs = [...B.d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(tabs[10] === 'Backwards verbs' && tabs[9] === 'Prepositions' && tabs[11] === 'Set expressions' && tabs[2] === 'Present tense' && B.ev('SUBJECTS.mipiace.subtitle') === 'Il Mazzo · Verbs that work backwards',
-   'Al contrario — the verbs that work backwards — in Grammatica after Preposizioni, before Si dice così (the verbs themselves are in Parole, under Presente)');
+ok(tabs[7] === 'Pronouns' && tabs[8] === 'Prepositions' && !tabs.includes('Backwards verbs') && tabs[2] === 'Present tense' && B.ev('SUBJECTS.mipiace.subtitle') === 'Il Mazzo · Verbs that work backwards',
+   'Al contrario — the verbs that work backwards — is in Pronouns, in Grammatica, since Dec 22 2026 (the verbs themselves are in Parole, under Presente)');
 ok(B.ev('MIPIACE_ITEMS.length') === 133 && B.ev('MP_BACKWARDS.length') === 20 && B.ev("MP_BACKWARDS.every(r => MIPIACE_ITEMS.some(n => n.it === r[3]) && MIPIACE_ITEMS.some(n => n.lemma === r[0]))"),
    '133 sentences across 20 backwards verbs — every verb has some, and its example is one of them');
-ok(B.ev("MIPIACE_LEVELS.length") === 14 && B.ev("[...document.querySelectorAll('#verb-grid [data-noun]')].map(e => e.dataset.noun).join('|')") === B.ev("MIPIACE_ORDER.join('|')"),
-   'the tiles keep the levels\' order, easiest first: piace or piacciono … fixed expressions, then the newer verbs');
+ok(B.ev("MIPIACE_LEVELS.length") === 14 && B.ev("SUBJECTS.pronouns.frequency.slice(-133).join('|')") === B.ev("MIPIACE_ORDER.join('|')"),
+   'the sentences keep the levels\' order, easiest first: piace or piacciono … fixed expressions, then the newer verbs');
 const T = it => B.ev(`(() => { const n = MIPIACE_ITEMS.find(n => n.it === ${JSON.stringify(it)}); return [n.chi.join('+'), n.cosa.join('+'), n.lemma, n.frase.join('+')].join(' / '); })()`);
 ok(T('Gli piacciono gli animali.') === 'lui / piu / piacere / affermative' && T('Mi fanno male gli occhi.') === 'mi / piu / fare male / affermative'
    && T('Lei ti piace.') === 'ti / persona / piacere / affermative' && T('Ci piace andare al lago.') === 'ci / fare / piacere / affermative'
@@ -40,18 +40,16 @@ ok(T('Cosa ti succede?') === 'ti / una / succedere / domande' && T('Capita a tut
    'the newer verbs too: succede, capita, rimangono, occorre, pare, spetta, stanno bene (le scarpe is an article again)');
 
 // ---- The backwards verbs, listed: on the setup, in a round, on every card ----
-const cards = [...B.d.querySelectorAll('#mp-choose .mp-verb')];
-const firstCard = cards[0].textContent.replace(/\s+/g, ' ').trim();
-ok(cards.length === 20 && cards.slice(0, 5).map(c => c.querySelector('.mpv-it').textContent).join() === 'piacere,dispiacere,mancare,sembrare,servire'
-   && cards.some(c => c.querySelector('.mpv-it').textContent === 'stare bene') && /roughly the most common first/.test(B.d.getElementById('mp-choose').textContent)
-   && /^piacere 55 to like literally, to be pleasing to Mi piace la spiaggia\.$/.test(firstCard),
-   `the setup lists the twenty backwards verbs you\'ll meet most — what each means, what it literally says, a sentence (${firstCard})`);
+const rows = [...B.d.querySelectorAll('#noun-map .map-row[data-group="contrario"]')].map(x => `${x.dataset.topic} ${B.ev(`themeByKey('${x.dataset.topic}').nouns.length`)}`);
+ok(rows.join() === 'piacere 55,mancare 14,servire-bastare 16,interessare-importare 12,sembrare-parere 10,succedere-toccare 9,andare-stare-bene 9,fare-male 8',
+   `the twenty verbs are eight topics on the map, the commonest first (${rows.join(', ')})`);
+ok(B.ev("MIPIACE_ITEMS.every(n => MIPIACE_THEMES.filter(t => t.nouns.includes(n.noun)).length === 1)"), 'every sentence in exactly one of them');
 B.d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
 const panel = B.d.querySelector('#chart-overlay .phrases-panel[aria-label="Verbs like piacere"]');
-ok(panel && panel.querySelectorAll('.mpv-row').length === 0 && panel.querySelectorAll('.eg-cell').length === 16 && /The thing is the subject/.test(panel.textContent),
-   'Le regole opens the chart: the pronouns and the rules, without listing the verbs twice');
+ok(panel && panel.querySelectorAll('.mpv-row').length === 20 && /mancare — to missliterally, to be missing to/.test(panel.textContent.replace(/\s+/g, ' ')) && panel.querySelectorAll('.eg-cell').length === 16 && /The thing is the subject/.test(panel.textContent),
+   'Le regole opens the chart: the twenty verbs, what each means and literally says, the pronouns and the rules');
 B.d.getElementById('chart-close').click();
-ok(B.d.querySelectorAll('#theme-chips .theme-chip').length === 0 && !B.d.querySelector('.mp-toggle'), 'no second set of chips, no filter rows: one way to choose');
+ok(B.d.getElementById('theme-row').hidden && !B.d.getElementById('mp-choose'), 'one way to choose, the map: the old rows of filters are gone (Dec 22 2026)');
 const noteOf = it => B.ev(`MIPIACE_ITEMS.find(n => n.it === ${JSON.stringify(it)}).note`).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 ok(/^The backwards verb mancare , to miss — literally, to be missing to Word for word To me lacks the Italy\.$/.test(noteOf("Mi manca l'Italia."))
    && /backwards verb fare male , to hurt/.test(noteOf('Mi fa male la schiena.')) && /backwards verb stare bene , to suit/.test(noteOf('Ti sta bene il rosso.')) && /backwards verb piacere /.test(noteOf('Anche a me.')),
@@ -97,43 +95,10 @@ ok(['tutti', 'neanche', 'così', 'suoi'].every(w => B.ev(`!!sentenceSegments(${J
 
 // ---- Other directions, the chart in a round ----
 B = deal([key(B, 'Mi manca l\'Italia.')], 'it-en');
-ok(answer(B, 'I miss Italy').classList.contains('correct'), 'Italian → English: the natural English is the answer');
+ok(B.d.getElementById('prompt').textContent.trim() === B.ev('deck[0].english') && answer(B, "Mi manca l'Italia").classList.contains('correct'), 'Pronouns on In place of the noun: a backwards verb is still asked from the English');
+ok(B.ev("readStats('mipiace', 'en-it')['mi-manca-l-italia'].seen") === 1 && B.ev("Object.keys(readStats('mipiace', 'it-en')).length") === 0, '…and counted there');
 B = one('Gli piacciono i film vecchi.');
 B.d.getElementById('chart-btn').click();
 ok(!B.d.getElementById('chart-overlay').hidden && /Come piacere/.test(B.d.getElementById('chart-overlay').textContent), 'in a round, ▦ opens the chart');
-ok(B.errors.length === 0, 'no errors along the way');
-// ---- One way to choose: every tap chooses sentences ----
-B = boot({ 'flipcards-subject': 'mipiace' });
-const press = (g, k) => B.d.querySelector(`#mp-choose [data-mpg="${g}"][data-mpk="${k}"]`).click();
-const chosen = () => B.ev('[...selectedNouns].sort().join("|")');
-const expect = f => B.ev(`MIPIACE_ITEMS.filter(n => ${f}).map(n => n.noun).sort().join("|")`);
-const lit = () => [...B.d.querySelectorAll('#verb-grid .verb-chip:not(.unselected)')].length;
-const readout = () => [...B.d.querySelector('.deck-readout').childNodes].filter(n => !(n.classList && n.classList.contains('hand-title'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();   // the count, without its La mia mano label
-ok(B.ev('selectedNouns.size') === 0 && B.d.querySelectorAll('#mp-choose .on').length === 0 && !B.d.getElementById('mp-clear'), 'nothing chosen to start with');
-press('chi', 'mi');
-const nMi = B.ev("MIPIACE_ITEMS.filter(n => n.chi.includes('mi')).length");
-ok(chosen() === expect("n.chi.includes('mi')") && nMi > 30 && lit() === nMi && readout().startsWith(`${nMi} sentences`) && B.d.querySelector('[data-mpk="mi"]').classList.contains('on'),
-   `tap mi: its ${nMi} sentences are chosen — lit in the grid, and counted`);
-press('cosa', 'piu');
-ok(chosen() === expect("n.chi.includes('mi') && n.cosa.includes('piu')") && B.ev('[...selectedNouns].every(k => /\\b(piacciono|mancano|fanno|sembrano|restano|rimangono)\\b/.test(MIPIACE_ITEMS.find(n => n.noun === k).it))'),
-   'then più cose: another row narrows it — just Mi piacciono…, Mi mancano…, Mi fanno male…');
-press('chi', 'ti');
-ok(chosen() === expect("(n.chi.includes('mi') || n.chi.includes('ti')) && n.cosa.includes('piu')"), 'ti as well: the same row widens it — mi or ti, still più cose');
-const nMancare = B.ev("MIPIACE_ITEMS.filter(n => n.lemma === 'mancare' && (n.chi.includes('mi') || n.chi.includes('ti')) && n.cosa.includes('piu')).length");
-ok(B.d.querySelector('[data-mpg="lemma"][data-mpk="mancare"] .mp-count').textContent === String(nMancare) && B.d.querySelector('[data-mpg="lemma"][data-mpk="spettare"]').classList.contains('none'),
-   'each verb shows how many it would bring, given the rest — and the ones with none fade');
-press('lemma', 'piacere');
-ok(chosen() === expect("n.lemma === 'piacere' && (n.chi.includes('mi') || n.chi.includes('ti')) && n.cosa.includes('piu')") && B.ev('selectedNouns.size') === 2, 'and a verb narrows it again (Mi piacciono le fragole, Ti piacciono le canzoni italiane)');
-B.d.getElementById('start-btn').click();
-ok(B.ev('deck.length') === 2 && B.ev(`deck.every(c => ${JSON.stringify(chosen().split('|'))}.includes(c.noun))`), 'a round deals just those');
-B.ev('showSetup()');
-ok(B.d.querySelectorAll('#mp-choose .on').length === 4 && B.ev('selectedNouns.size') === 2, 'back at the setup, the taps and the choice are as they were');
-B.d.getElementById('mp-clear').click();
-ok(B.ev('selectedNouns.size') === 0 && B.d.querySelectorAll('#mp-choose .on').length === 0, 'clear: nothing chosen again');
-press('lemma', 'succedere'); press('lemma', 'capitare');
-ok(chosen() === expect("['succedere', 'capitare'].includes(n.lemma)") && B.ev('selectedNouns.size') === 4, 'two verbs: both verbs\' sentences');
-const tile = B.d.querySelector('#verb-grid .verb-chip:not(.unselected)');
-tile.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-ok(B.ev('selectedNouns.size') === 3 && B.d.querySelectorAll('#mp-choose .on').length === 2, 'a tile can still be dropped by hand — the taps stay');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

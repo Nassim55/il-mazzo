@@ -170,7 +170,7 @@ d.getElementById('skip-btn').click();
 ok(origin()?.querySelector('.origin-seal'), `Avverbi: ${avv} shows its marks`);
 
 // a phrase has none, and its note keeps its own rule
-ev("showSetup(); applySubject('phrases'); clearHand(); selectedNouns = new Set([SUBJECTS.phrases.items[0].noun]); updateReadout();");
+ev("showSetup(); applySubject('expressions'); clearHand(); selectedNouns = new Set([SUBJECTS.phrases.items[0].noun]); updateReadout();");
 d.getElementById('start-btn').click();
 d.getElementById('skip-btn').click();
 ok(!origin() && d.querySelector('.feedback-note') && !d.querySelector('.feedback-note.after-origin'), 'a phrase card: no marks, the note as before');

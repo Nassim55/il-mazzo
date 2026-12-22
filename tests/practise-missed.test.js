@@ -93,7 +93,7 @@ ok(missedShown().join() === 'piccole', 'adjectives: the missed form (piccole)');
 btn().click();
 ok(JSON.stringify(ev('deck.map(c => c.key)')) === JSON.stringify(['piccolo|fpl']), 'adjective review round: piccolo|fpl');
 d.getElementById('change-btn').click();
-d.querySelector('#subject-toggle [data-subject="phrases"]').click();
+d.querySelector('#subject-toggle [data-subject="expressions"]').click();
 ev('clearHand()');   // the hand is shared: this section's cards only
 ev("selectedNouns = new Set(['grazie', 'in-bocca-al-lupo']); updateReadout();");
 d.getElementById('start-btn').click();

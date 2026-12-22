@@ -19,12 +19,10 @@ The menu has three families.
 | Adverbs and conjunctions | 300 | the small words (*ancora, invece, mentre*), each with an example sentence |
 | Numbers | 299 cardinals | in words, in digits, or by ear |
 | **Grammar** | | |
-| Possessives | 71 phrases | *il mio libro, mia sorella, la loro casa*: the article and agreement |
-| Pronouns | 100 sentences | object pronouns, from English or in place of the noun (*Vedo Marco* → *Lo vedo*) |
+| My, this, some | 140 phrases · 25 topics | the small words before a noun: *il mio libro, mia sorella, quello zaino, ogni giorno* |
+| Pronouns | 241 phrases · 19 topics | object pronouns, from English or in place of the noun (*Vedo Marco* → *Lo vedo*), and the backwards verbs like *piacere* (*I like the beach* → *Mi piace la spiaggia*) |
 | Prepositions | 380 cards · 30 topics | joined forms (*di + il libro* → *del libro*) and usage (*in treno, a piedi, dal medico*) |
-| Backwards verbs | 133 sentences | verbs that work like *piacere* (*I like the beach* → *Mi piace la spiaggia*) |
-| Set expressions | 97 sentences | where Italian uses another verb: *fa caldo, ho fame, sto bene* |
-| Phrases | 50 phrases | everyday expressions, with *tu* and *Lei* kept apart |
+| Expressions | 144 phrases · 18 topics | where Italian uses another verb (*fa caldo, ho fame, sto bene*), and everyday phrases, with *tu* and *Lei* kept apart |
 | **Stories** | | |
 | Stories | 2 stories (A1) | *Il treno per Boarezzo* and *La lista di Rosa*: read, mark words, write them back |
 

@@ -149,11 +149,11 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   const typed = popped(B);
   B.w.location.hash = '#/possessivi';
   await typed;
-  ok(B.ev('subject') === 'possessives' && view(B) === 'setup' && hash(B) === '#/possessivi', 'a hash typed in: that section');
+  ok(B.ev('subject') === 'determiners' && view(B) === 'setup' && hash(B) === '#/mio-questo-alcuni', 'a hash typed in (an old one, from before the sections were joined): the section it is in now');
   const typed2 = popped(B);
   B.w.location.hash = '#/somewhere-else';
   await typed2;
-  ok(B.ev('subject') === 'possessives' && hash(B) === '#/possessivi', 'one that names nothing: you stay, and the address says where');
+  ok(B.ev('subject') === 'determiners' && hash(B) === '#/mio-questo-alcuni', 'one that names nothing: you stay, and the address says where');
 
   // ---- Links ----
   const topic = B.ev("SUBJECTS.prepositions.themes[2].key");
@@ -175,7 +175,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   L = boot({ 'flipcards-subject': 'racconti' }, at('#/racconti/regole'));
   ok(!L.d.querySelector('#chart-overlay:not([hidden])') && hash(L) === `#/racconti/${L.ev('raccontiOpen')}` && len(L) === 1, 'Le regole where a section has none: just its page');
   L = boot({ 'flipcards-subject': 'pronomi' }, at('#/italiano/gram'));
-  ok(L.d.getElementById('italiano-panel') && L.d.getElementById('it-view').dataset.view === 'gram' && L.ev('subject') === 'pronomi' && parent(L) === '#/pronomi',
+  ok(L.d.getElementById('italiano-panel') && L.d.getElementById('it-view').dataset.view === 'gram' && L.ev('subject') === 'pronouns' && parent(L) === '#/pronomi',
      'a link to Il mio italiano: that view, over the last section');
   L = boot({ 'flipcards-subject': 'nouns' }, at('#/numeri/giro'));
   ok(view(L) === 'setup' && L.ev('subject') === 'numeri' && hash(L) === '#/numeri' && len(L) === 1, 'a link to a round: its page (a round is not kept in an address)');
@@ -183,6 +183,11 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   ok(L.ev('subject') === 'avverbi' && hash(L) === '#/avverbi', 'a link that names nothing: the last section, the address put right');
   L = boot({ 'flipcards-subject': 'nouns' }, at('#/verbs'));
   ok(L.ev('subject') === 'presente' && hash(L) === '#/presente', 'an old section: its successor');
+  for (const [from, sec, to, topic] of [['#/questo-e-quello/quello', 'determiners', '#/mio-questo-alcuni/quello', 'quello'], ['#/al-contrario', 'pronouns', '#/pronomi', null], ['#/pronomi/ci', 'pronouns', '#/pronomi/ci', 'ci'],
+                                     ['#/si-dice-cosi/ho-fame', 'expressions', '#/espressioni/ho-fame', 'ho-fame'], ['#/frasi/saluti', 'expressions', '#/espressioni/saluti', 'saluti']]) {
+    L = boot({ 'flipcards-subject': 'nouns' }, at(from));
+    ok(L.ev('subject') === sec && hash(L) === to && L.ev('mapOpen') === topic, `a link from before the grammar sections were joined: ${from} → ${to}`);
+  }
   L = boot({ 'flipcards-subject': 'nouns' }, w => w.history.replaceState({ mazzoParent: '#/aggettivi' }, '', '#/aggettivi/regole'));
   ok(!L.d.getElementById('chart-overlay').hidden && parent(L) === '#/aggettivi' && len(L) === 1, 'a reload on Le regole: its step back is still there, none added');
   ok(L.errors.length === 0 && L.warns.length === 0, 'no errors or warnings');

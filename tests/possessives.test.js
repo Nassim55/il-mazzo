@@ -8,20 +8,20 @@ let B = boot({ 'flipcards-subject': 'possessives' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly — every word of every accepted answer in the deck, no phrase or English prompt twice');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(tabs.length === 14 && tabs[6] === 'Possessives' && tabs[5] === 'Numbers' && tabs[7] === 'This and that' && tabs[8] === 'Pronouns' && tabs[9] === 'Prepositions' && d.getElementById('app-title').textContent === 'Possessives'
-   && ev("familyOf('possessives').key") === 'grammatica', 'a section of its own, opening Grammatica');
+ok(tabs.length === 11 && tabs[6] === 'My, this, some' && tabs[5] === 'Numbers' && tabs[7] === 'Pronouns' && tabs[8] === 'Prepositions' && d.getElementById('app-title').textContent === 'My, this, some'
+   && ev("familyOf('determiners').key") === 'grammatica', 'in My, this, some, which opens Grammatica (with Questo e quello, Dec 22 2026)');
 ok(ev('POSS_ITEMS.length') === 71 && ev('POSS_ITEMS.filter(n => n.pl).length') === 46 && ev('POSS_ITEMS.flatMap(cardsForItem).length') === 117,
    '71 phrases — 46 of them singular/plural pairs — 117 cards');
 const groups = [...d.querySelectorAll('#noun-map .map-group')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Di chi?: 7 · Casi speciali: 4', `La mappa: a row per owner (mio … loro, and formal Suo), then the special cases (${groups.join(' · ')})`);
+ok(groups.join(' · ') === 'Di chi?: 7 · Casi speciali: 4 · Questo e quello: 2 · Quanti: 6 · Da soli: 6', `La mappa: a row per owner (mio … loro, and formal Suo), then the special cases (${groups.join(' · ')})`);
 // ---- Chosen like the other sections (Nov 2026): the map, one Practise switch ----
 const rows = [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.topic);
-ok(rows.join() === ev('POSS_THEMES.map(t => t.key).join()') && rows[0] === 'mio' && rows[6] === 'loro',
+ok(rows.slice(0, 11).join() === ev('POSS_THEMES.map(t => t.key).join()') && rows[0] === 'mio' && rows[6] === 'loro',
    'the rows keep their teaching order — mio, tuo, suo… loro, then the special cases — whatever you know best');
 ok(d.getElementById('theme-row').hidden && d.getElementById('grid-fold').hidden && !d.getElementById('number-toggle') && !d.getElementById('weak-panel'),
    'no theme chips, no grid of phrases, no Singolare/Plurale toggle, no Da ripassare: the map is the way to choose');
-ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singolare,Singolare e plurale' && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both',
-   'one Practise switch: Singolare · Singolare e plurale — both, to start with');
+ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singular and plural,Singular' && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both',
+   'one Practise switch: Singular and plural · Singular — both, to start with');
 
 // ---- The chart ----
 d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
@@ -35,10 +35,10 @@ d.getElementById('chart-close').click();
 
 // ---- Singular, or with the plural: its own setting ----
 d.querySelector('#mode-toggle [data-mode="sg"]').click();
-ok(JSON.stringify(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).possessivi) === '["sg"]' && !('prepositions' in JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')))
-   && ev('POSS_ITEMS.flatMap(cardsForItem).length') === 71, 'Singolare only: one card a phrase — kept for this section, Preposizioni\'s setting untouched');
+ok(JSON.stringify(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).determiners) === '["sg"]' && !('prepositions' in JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')))
+   && ev('POSS_ITEMS.flatMap(cardsForItem).length') === 71, 'Singular only: one card a phrase — kept for this section, Preposizioni\'s setting untouched');
 d.querySelector('#mode-toggle [data-mode="both"]').click();
-ok(ev('POSS_ITEMS.flatMap(cardsForItem).length') === 117 && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both', 'Singolare e plurale: each with its plural straight after — 117 cards');
+ok(ev('POSS_ITEMS.flatMap(cardsForItem).length') === 117 && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both', 'Singular and plural: each with its plural straight after — 117 cards');
 
 // ---- A pair: the singular, then its plural ----
 B = boot({ 'flipcards-subject': 'possessives' });

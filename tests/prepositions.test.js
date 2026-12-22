@@ -5,7 +5,7 @@ const { boot, ok, done } = require('./harness');
 const { w, d, ev, errors, warns } = boot({ 'flipcards-subject': 'prepositions' });
 ok(errors.length === 0 && warns.length === 0, 'loads cleanly: every word of every card is in the deck, a small word or a name');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(tabs.join('|') === 'Nouns|Adjectives|Present tense|Past participles|Adverbs and conjunctions|Numbers|Possessives|This and that|Pronouns|Prepositions|Backwards verbs|Set expressions|Phrases|Stories'
+ok(tabs.join('|') === 'Nouns|Adjectives|Present tense|Past participles|Adverbs and conjunctions|Numbers|My, this, some|Pronouns|Prepositions|Expressions|Stories'
    && d.querySelector('#subject-toggle [data-subject="prepositions"]').classList.contains('active'), 'Preposizioni is a section of its own, in Grammatica after Pronomi');
 ok(ev('PREP_ITEMS.length') === 380 && ev('PREP_ITEMS.flatMap(cardsForItem).length') === 380 && ev("PREP_ITEMS.filter(n => n.number === 'pl').length") === 79 && ev('PREP_THEMES.length') === 30 && ev('PREP_GROUPS.length') === 6,
    '380 phrases, one card each — 79 of them the plurals of the articolate, items of their own (Dec 2026) — in 30 themes (da + persona and its three rows), six groups');
@@ -180,8 +180,8 @@ d.getElementById('change-btn').click();
 {
   const P = boot({ 'flipcards-subject': 'prepositions', 'mazzo-verb-persons-v1': JSON.stringify({ prepositions: ['sg'], possessivi: ['sg'] }) });
   ok(P.ev("PREP_ITEMS.every(n => cardsForItem(n).length === 1)"), 'an old singular-only setting changes nothing: every item is one card');
-  P.ev("applySubject('possessives'); showSetup();");
-  ok(P.ev("activeNumbers().join()") === 'sg' && P.d.getElementById('mode-toggle'), "Possessivi keeps its own switch and setting");
+  P.ev("applySubject('determiners'); showSetup();");
+  ok(P.ev("activeNumbers().join()") === 'sg' && P.d.getElementById('mode-toggle'), "My, this, some keeps its own switch, and the setting Possessivi had");
 }
 ev('selectedNouns = new Set(); deckTopics = []; updateReadout();');
 ['di-art', 'a-art', 'da-art', 'in-art', 'su-art'].forEach(k => d.querySelector(`.map-row[data-topic="${k}"] .map-add`).click());

@@ -3,7 +3,7 @@ const seeded = { simpatico: { seen: 4, wrong: 3 }, grigio: { seen: 10, wrong: 5 
 let { w, d, ev, key, setVal, errors, warns } = boot({ 'aggettivi-stats-v1': JSON.stringify(seeded) });
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present tense', 'Past participles', 'Adverbs and conjunctions', 'Numbers', 'Possessives', 'This and that', 'Pronouns', 'Prepositions', 'Backwards verbs', 'Set expressions', 'Phrases', 'Stories']   /* the header's menus, family by family: Parole, Grammatica, Racconti (Dec 2026) */), `section switch: ${labels.join(' | ')}`);
+ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present tense', 'Past participles', 'Adverbs and conjunctions', 'Numbers', 'My, this, some', 'Pronouns', 'Prepositions', 'Expressions', 'Stories']   /* the header's menus, family by family: Parole, Grammatica, Racconti (Dec 2026) */), `section switch: ${labels.join(' | ')}`);
 d.querySelector('#subject-toggle [data-subject="adjectives"]').click();
 ok(ev('subject') === 'adjectives' && d.getElementById('app-title').textContent === 'Adjectives' && d.title === 'Il Mazzo · Adjectives', 'title and tab');
 ok(ev('selectedNouns.size') === 0, 'adjectives start empty — the hand is shared by every section');

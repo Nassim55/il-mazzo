@@ -2,18 +2,16 @@ const { boot, ok, done } = require('./harness');
 let { w, d, ev, key, setVal, errors, warns } = boot();
 ok(warns.length === 0 && errors.length === 0, `loads with no validator warnings or errors ${warns.join(' ')}`);
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(labels.length === 14 && labels[11] === 'Set expressions' && labels[12] === 'Phrases' && labels[13] === 'Stories' && ev("familyOf('phrases').key") === 'grammatica'
-   && !labels.includes('Scrittura') && !labels.includes('Dialoghi'), `section switch: Frasi closes Grammatica, after Si dice così; no Scrittura or Dialoghi (${labels.join(' | ')})`);
-d.querySelector('#subject-toggle [data-subject="phrases"]').click();
-ok(d.getElementById('app-title').textContent === 'Phrases' && d.title === 'Il Mazzo · Phrases' && ev('selectedNouns.size') === 0, 'title, tab, empty selection');
-ok(!d.querySelector('.container .phrases-panel') && d.querySelector('.setup-side').children[0].id === 'weak-panel', 'the side column: Da ripassare — In pratica opens from Le regole');
+ok(labels.length === 11 && labels[9] === 'Expressions' && labels[10] === 'Stories' && ev("familyOf('expressions').key") === 'grammatica'
+   && !labels.includes('Scrittura') && !labels.includes('Dialoghi'), `section switch: the phrases are in Expressions, which closes Grammatica (with Si dice così, Dec 22 2026); no Scrittura or Dialoghi (${labels.join(' | ')})`);
+d.querySelector('#subject-toggle [data-subject="expressions"]').click();
+ok(d.getElementById('app-title').textContent === 'Expressions' && d.title === 'Il Mazzo · Expressions' && ev('selectedNouns.size') === 0, 'title, tab, empty selection');
 d.getElementById('rules-btn').click();
-ok(d.querySelector('#chart-overlay .phrases-panel .endings-title')?.textContent === 'In pratica', 'Le regole, by the title, opens In pratica');
+ok([...d.querySelectorAll('#chart-overlay .phrases-panel .endings-title')].map(x => x.textContent).join() === 'Si dice così,In pratica', 'Le regole, by the title, opens both charts');
 d.getElementById('chart-close').click();
-const chips = [...d.querySelectorAll('.verb-chip')];
-ok(chips.length === 50 && JSON.stringify(chips.map(c => c.dataset.noun)) === JSON.stringify(ev('PHRASE_ORDER')) && chips[0].querySelector('.verb-chip-italian').textContent === 'Grazie!', '50 chips, most common first, showing "Grazie!" not the key');
-const themes = Object.fromEntries([...d.querySelectorAll('.theme-chip')].map(c => [c.dataset.theme, +c.textContent.trim().match(/(\d+)$/)[1]]));
-ok(JSON.stringify(themes) === JSON.stringify({ saluti: 10, conoscersi: 8, cortesia: 12, cavarsela: 8, reazioni: 12, tulei: 12 }), `themes: ${JSON.stringify(themes)}`);
+ok(ev("PHRASE_ORDER.length") === 50 && ev("SUBJECTS.expressions.frequency.slice(0, 50).join()") === ev("PHRASE_ORDER.join()"), 'the 50 phrases, most common first');
+const themes = Object.fromEntries([...d.querySelectorAll('#noun-map .map-row[data-group="frasi"]')].map(x => [x.dataset.topic, x.querySelectorAll('.map-cell').length]));
+ok(JSON.stringify(themes) === JSON.stringify({ saluti: 10, conoscersi: 8, cortesia: 12, cavarsela: 8, reazioni: 12, tulei: 12 }), `themes, as rows of the map: ${JSON.stringify(themes)}`);
 // ---- The checker, across all 50 ----
 const P = ev('phraseData');
 const card = k => ev(`cardsForItem(PHRASE_ITEMS.find(x => x.noun === '${k}'))[0]`);
@@ -35,10 +33,10 @@ ok(!chk('buongiorno', 'goodbye', true) && !chk('magari', 'thank goodness', true)
 ev("selectedNouns = new Set(['come-stai', 'dove-il-bagno', 'in-bocca-al-lupo']); updateReadout();");
 d.getElementById('start-btn').click();
 ev("index = deck.findIndex(c => c.noun === 'come-stai'); render();");
-ok(d.getElementById('prompt').textContent === 'How are you? (informal)' && d.getElementById('pronoun-hint').textContent === '+ frase', 'card: "How are you? (informal)" + "+ frase"');
+ok(d.getElementById('prompt').textContent === 'How are you? (tu)' && d.getElementById('pronoun-hint').textContent === '+ frase', 'card: "How are you? (tu)" + "+ frase" (in both lists: one card, with the note of Si dice così, Dec 22 2026)');
 d.getElementById('answer').value = 'come stai'; d.getElementById('submit').click();
 let fb = d.getElementById('feedback');
-ok(fb.className.includes('correct') && /Corretto — Come stai\?/.test(fb.textContent) && /how do you stand/.test(fb.querySelector('.feedback-note').textContent), 'correct: shows "Come stai?" and its note');
+ok(fb.className.includes('correct') && /Corretto — Come stai\?/.test(fb.textContent) && /How you are is stare/.test(fb.querySelector('.feedback-note').textContent), 'correct: shows "Come stai?" and its note');
 d.getElementById('assoc-edit').click(); d.getElementById('assoc-input').value = 'stand'; key(d.getElementById('assoc-input'), 'Enter');
 ok(JSON.parse(w.localStorage.getItem('frasi-assoc-v1'))['come-stai'] === 'stand', 'association saved under the phrases key');
 ev("index = deck.findIndex(c => c.noun === 'in-bocca-al-lupo'); render();");
@@ -53,20 +51,18 @@ d.getElementById('answer').value = 'where is the loo'; d.getElementById('submit'
 ok(d.getElementById('feedback').className.includes('correct'), '"where is the loo" accepted');
 // ---- Setup features ----
 d.getElementById('change-btn').click();
-ok(/IT → EN/.test(d.querySelector('#weak-panel .endings-sub').textContent) && /in this direction/.test(d.getElementById('weak-panel').textContent), 'Da ripassare follows the direction (IT→EN: nothing missed yet)');
-d.getElementById('start-btn').click(); ev("setDirection(\'en-it\')"); d.getElementById('change-btn').click();
-ok([...d.querySelectorAll('#weak-panel .weak-it')].map(e => e.textContent).join() === 'In bocca al lupo!', 'EN→IT: Da ripassare lists the phrase you missed, as written');
-ev("nounData.forEach(n => selectedNouns.add(n.noun)); deckTopics = null; updateReadout();");   // a deck size picks from your hand
+ev("direction = 'en-it'; stats = loadStats(); showSetup();");
+ev("selectedNouns.clear(); phraseData.forEach(p => selectedNouns.add(p.key)); deckTopics = null; updateReadout();");   // a deck size picks from your hand
 ev("capValue = '5'; updateReadout();"); ev("capMode = 'frequent'; updateReadout();");
 d.getElementById('start-btn').click();
 ok(JSON.stringify(ev('deck.map(c => c.noun).sort()')) === JSON.stringify(['ciao', 'grazie', 'mi-scusi', 'per-favore', 'prego']), '"the 5 most common": grazie, ciao, prego, mi scusi, per favore');
 ev("capValue = ''; selectedNouns = new Set(phraseData.map(p => p.key)); sessionMaxDeck = null; sessionPool = null; startGame();");
-let notes = 0; for (let i = 0; i < 50; i++) { ev(`index = ${i}; render();`); d.getElementById('answer').value = 'x'; d.getElementById('submit').click(); const exp = ev(`PHRASE_NOTES[deck[${i}].noun]`).replace(/<[^>]+>/g, ''); if (d.querySelector('.feedback-note')?.textContent === exp) notes++; }
+let notes = 0; for (let i = 0; i < 50; i++) { ev(`index = ${i}; render();`); d.getElementById('answer').value = 'x'; d.getElementById('submit').click(); const exp = ev(`EXPRESSION_ITEMS.find(n => n.noun === deck[${i}].noun).note`).replace(/<[^>]+>/g, ''); if (d.querySelector('.feedback-note')?.textContent === exp) notes++; }
 ok(notes === 50, `all 50 notes render (${notes})`);
 d.getElementById('change-btn').click();
 ok(['frasi-stats-iten-v1', 'frasi-assoc-v1'].every(k => Object.keys(ev('buildBackup()').data).includes(k)), 'backups include the phrases');
 const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
 const r = boot(store);
-ok(r.ev('subject') === 'phrases' && r.d.getElementById('app-title').textContent === 'Phrases', 'reload reopens Frasi');
+ok(r.ev('subject') === 'expressions' && r.d.getElementById('app-title').textContent === 'Expressions', 'reload reopens Expressions');
 ok(errors.length === 0 && r.errors.length === 0, `no runtime errors (${errors.join('; ')})`);
 done();

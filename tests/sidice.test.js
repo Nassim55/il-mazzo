@@ -6,8 +6,8 @@ const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'sidice' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,determinanti,pronomi,prepositions,mipiace,sidice,phrases' && d.getElementById('app-title').textContent === 'Set expressions',
-   'a section of its own in Grammatica, after Al contrario, before Frasi');
+ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'determiners,pronouns,prepositions,expressions' && d.getElementById('app-title').textContent === 'Expressions',
+   'in Expressions, which closes Grammatica (with Frasi, Dec 22 2026)');
 
 // ---- The cards ----
 ok(ev('SIDICE_ITEMS.length') === 97 && ev('SIDICE_THEMES.map(t => t.nouns.length).join()') === '9,8,8,8,9,8,8,9,8,8,7,7', '97 sentences in twelve topics');
@@ -18,10 +18,10 @@ ok(ev("cardsForItem(SIDICE_ITEMS[0])[0].sentPerson") === 'io' && !ev("'person' i
 
 // ---- The page ----
 const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Avere: 4 · Fare: 3 · Altri verbi: 5', `La mappa, in teaching order: ${groups.join(' · ')}`);
+ok(groups.join(' · ') === 'Avere: 4 · Fare: 3 · Altri verbi: 5 · Frasi: 6', `La mappa, in teaching order: ${groups.join(' · ')}`);
 d.getElementById('rules-btn').click();
 const chart = d.getElementById('chart-overlay').textContent;
-ok(d.querySelectorAll('#chart-overlay .mpv-row').length === 12 && /Three kinds of hot/.test(chart) && /il caffè è caldo/.test(chart), 'Le regole: what English says and the verb Italian uses, and the three kinds of hot');
+ok(d.querySelectorAll('#chart-overlay .phrases-panel:first-of-type .mpv-row').length === 12 && /Three kinds of hot/.test(chart) && /il caffè è caldo/.test(chart), 'Le regole: what English says and the verb Italian uses, and the three kinds of hot');
 d.getElementById('chart-close').click();
 
 // ---- Playing ----

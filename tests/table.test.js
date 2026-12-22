@@ -18,10 +18,10 @@ ok(pill().textContent.trim() === 'Nouns' && pill().querySelector('.pill-dot') &&
    'at rest, one pill: Sostantivi with its green dot — the families tucked away, and no coloured dots');
 ok(fams.join('|') === 'Words|Grammar|Stories' && names('parole').join('|') === 'Nouns|Adjectives|Present tense|Past participles|Adverbs and conjunctions|Numbers'
    && !d.querySelector('#subject-toggle .family-group-name') && d.querySelectorAll('#family-list-parole .family-fold').length === 1
-   && names('grammatica').join('|') === 'Possessives|This and that|Pronouns|Prepositions|Backwards verbs|Set expressions|Phrases' && !d.getElementById('family-list-frasi')
+   && names('grammatica').join('|') === 'My, this, some|Pronouns|Prepositions|Expressions' && !d.getElementById('family-list-frasi')
    && !d.querySelector('#subject-toggle [data-subject="verbs"], #subject-toggle [data-subject="irregular"], #subject-toggle [data-subject="sentences"], #subject-toggle [data-subject="dialoghi"]')
    && !!d.querySelector('.family-go[data-go="racconti"]') && !d.getElementById('family-list-racconti'),
-   'three families: Parole (no group headings since Dec 2026; the verbs by tense, Presente and Participi, folded under one Verbi row), Grammatica (Frasi at its end) — and Racconti, a family of one with no menu; Scrittura and Dialoghi are gone');
+   'three families: Parole (no group headings since Dec 2026; the verbs by tense, Presente and Participi, folded under one Verbi row), Grammatica (four sections since Dec 22 2026) — and Racconti, a family of one with no menu; Scrittura and Dialoghi are gone');
 pill().click();
 ok(!bar().hidden && pill().getAttribute('aria-expanded') === 'true' && open().join() === 'parole' && !d.getElementById('family-list-parole').hidden
    && d.querySelectorAll('.family-list .pill-dot').length === 1 && !!d.querySelector('#family-list-parole [data-subject="nouns"] .pill-dot') && d.querySelector('#family-list-parole [data-subject="nouns"]').getAttribute('aria-current') === 'true',
@@ -29,13 +29,13 @@ ok(!bar().hidden && pill().getAttribute('aria-expanded') === 'true' && open().jo
 d.querySelector('.family[data-family="grammatica"]').click();
 ok(ev('subject') === 'nouns' && open().join() === 'grammatica' && d.getElementById('family-list-parole').hidden && d.querySelector('.family[data-family="grammatica"]').getAttribute('aria-expanded') === 'true',
    "Grammatica: its menu in place of Parole's — nothing switched yet");
-d.querySelector('#subject-toggle [data-subject="mipiace"]').click();
-ok(ev('subject') === 'mipiace' && bar().hidden && pill().textContent.trim() === 'Backwards verbs' && d.activeElement === pill() && open().length === 0,
-   'choose Al contrario: switched, and the bar closes back to the pill — now Al contrario, with focus on it');
+d.querySelector('#subject-toggle [data-subject="pronouns"]').click();
+ok(ev('subject') === 'pronouns' && bar().hidden && pill().textContent.trim() === 'Pronouns' && d.activeElement === pill() && open().length === 0,
+   'choose Pronouns: switched, and the bar closes back to the pill — now Pronouns, with focus on it');
 pill().click();
-ok(open().join() === 'grammatica' && !!d.querySelector('#family-list-grammatica [data-subject="mipiace"] .pill-dot'), 'tap again: Grammatica open, the dot on Al contrario');
+ok(open().join() === 'grammatica' && !!d.querySelector('#family-list-grammatica [data-subject="pronouns"] .pill-dot'), 'tap again: Grammatica open, the dot on Pronouns');
 d.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-ok(bar().hidden && open().length === 0 && d.activeElement === pill() && ev('subject') === 'mipiace', 'Esc closes it — nothing changed, back to the pill');
+ok(bar().hidden && open().length === 0 && d.activeElement === pill() && ev('subject') === 'pronouns', 'Esc closes it — nothing changed, back to the pill');
 pill().click();
 d.body.click();
 ok(bar().hidden && open().length === 0, 'and so does a click anywhere else');

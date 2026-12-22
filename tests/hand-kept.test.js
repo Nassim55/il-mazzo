@@ -1,5 +1,5 @@
 // Your hand, kept on this device (Dec 2026, Nassim: it emptied on every reload). Each section's words and added
-// topics, the fan's order and Al contrario's taps are saved under mazzo-hand-v1 whenever the readout redraws, and
+// topics and the fan's order are saved under mazzo-hand-v1 whenever the readout redraws, and
 // read at start-up: a reload (here, a second boot with the first one's storage) finds the hand as it was. A one-round
 // pick from the map or a mixed round never replaces it; words no longer in the deck, unknown sections and a broken
 // value are let go. Per device: in backups, not synced.
@@ -13,15 +13,14 @@ const saved = B => JSON.parse(B.w.localStorage.getItem(KEY) || 'null');
 // ---- A hand across three sections, reloaded ----
 const A = boot({ 'flipcards-subject': 'nouns' });
 ok(A.w.localStorage.getItem(KEY) === null, 'a fresh start: nothing saved, nothing written');
-A.ev("topicsIn(['tempo']); selectedNouns.add('uomo'); updateReadout(); applySubject('mipiace'); showSetup();");
-A.d.querySelector('#mp-choose [data-mpg="lemma"][data-mpk="mancare"]').click();
+A.ev("topicsIn(['tempo']); selectedNouns.add('uomo'); updateReadout(); applySubject('pronouns'); showSetup(); topicsIn(['mancare']); updateReadout();");
 A.ev("applySubject('adjectives'); showSetup(); topicsIn([THEMES[0].key]); updateReadout(); applySubject('nouns'); showSetup();");
 const before = fan(A);
 ok(before.length === 4 && saved(A) && saved(A).sections.nouns.w.includes('uomo'), `saved as it changes (${before.length} cards in the fan)`);
 const R = boot(dump(A));
 ok(JSON.stringify(fan(R)) === JSON.stringify(before), `a reload: the same cards in the same order (${fan(R).join(' / ')})`);
-ok(R.ev("topicInHand(themeByKey('tempo')) && selectedNouns.has('uomo')") && R.ev("[...mpFacet.lemma].join()") === 'mancare',
-   'the topic still counts as added, the single word is there, Al contrario\'s tap with it');
+ok(R.ev("topicInHand(themeByKey('tempo')) && selectedNouns.has('uomo')") && fan(R).some(c => /Mancare/.test(c)),
+   'the topic still counts as added, the single word is there, the backwards verb with it');
 ok(R.d.getElementById('start-btn').textContent === A.d.getElementById('start-btn').textContent, `Start counts the same (${R.d.getElementById('start-btn').textContent})`);
 ok(R.errors.length === 0 && R.warns.length === 0, 'no errors or warnings');
 
@@ -51,7 +50,6 @@ const odd = JSON.stringify({ sections: { nouns: { w: ['tempo', 'not-a-noun'], t:
 const O = boot({ 'flipcards-subject': 'nouns', [KEY]: odd });
 ok(O.ev("[...selectedNouns].join()") === 'tempo' && O.ev('JSON.stringify(deckTopics)') === '[]' && O.ev('JSON.stringify(handSeq)') === '["nouns:tempo"]',
    'a word or topic no longer in the deck and an unknown section are dropped (a real topic keeps its place in the fan\'s order)');
-ok(O.ev('mpAnyChosen()') === false, 'Al contrario\'s taps that no longer match its words let go');
 ok(O.errors.length === 0 && O.warns.length === 0, 'and nothing breaks');
 const X = boot({ 'flipcards-subject': 'nouns', [KEY]: '{not json' });
 ok(X.errors.length === 0 && fan(X).length === 0, 'a broken value: an empty hand, no error');

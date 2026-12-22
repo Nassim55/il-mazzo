@@ -9,19 +9,19 @@ let B = boot({ 'flipcards-subject': 'determinanti' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly — every word of every accepted answer in the deck, no phrase or English prompt twice, a note for every topic');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(tabs.length === 14 && tabs[6] === 'Possessives' && tabs[7] === 'This and that' && tabs[8] === 'Pronouns' && d.getElementById('app-title').textContent === 'This and that'
-   && ev("familyOf('determinanti').key") === 'grammatica' && B.w.location.hash === '#/questo-e-quello', 'a section of its own in Grammatica, after Possessivi, at #/questo-e-quello');
+ok(tabs.length === 11 && tabs[6] === 'My, this, some' && tabs[7] === 'Pronouns' && d.getElementById('app-title').textContent === 'My, this, some'
+   && ev("familyOf('determiners').key") === 'grammatica' && B.w.location.hash === '#/mio-questo-alcuni', 'in My, this, some (with Possessivi, Dec 22 2026), at #/mio-questo-alcuni');
 ok(ev('DET_ITEMS.length') === 69 && ev('DET_ITEMS.filter(n => n.pl).length') === 14 && ev('DET_ITEMS.flatMap(cardsForItem).length') === 83,
    '69 phrases — 14 of them singular/plural pairs — 83 cards');
 const groups = [...d.querySelectorAll('#noun-map .map-group')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Questo e quello: 2 · Quanti: 6 · Da soli: 6', `La mappa: questo and quello, the words of quantity, the ones that stand alone (${groups.join(' · ')})`);
+ok(groups.join(' · ') === 'Di chi?: 7 · Casi speciali: 4 · Questo e quello: 2 · Quanti: 6 · Da soli: 6', `La mappa: questo and quello, the words of quantity, the ones that stand alone (${groups.join(' · ')})`);
 const rows = [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.topic);
-ok(rows.join() === 'questo,quello,tutto,ogni,qualche,alcuni,nessun,molti,qualcosa,qualcuno,niente,nessuno,ognuno,tutti', 'the rows keep their teaching order');
-ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singolare,Singolare e plurale' && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both',
-   'one Practise switch: Singolare · Singolare e plurale — both, to start with');
+ok(rows.slice(11).join() === 'questo,quello,tutto,ogni,qualche,alcuni,nessun,molti,qualcosa,qualcuno,niente,nessuno,ognuno,tutti', 'the rows keep their teaching order');
+ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singular and plural,Singular' && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both',
+   'one Practise switch: Singular and plural · Singular — both, to start with');
 d.querySelector('#mode-toggle [data-mode="sg"]').click();
-ok(JSON.stringify(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).determinanti) === '["sg"]' && ev('DET_ITEMS.flatMap(cardsForItem).length') === 69,
-   'Singolare only: one card a phrase, kept for this section');
+ok(JSON.stringify(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).determiners) === '["sg"]' && ev('DET_ITEMS.flatMap(cardsForItem).length') === 69,
+   'Singular only: one card a phrase, kept for this section');
 d.querySelector('#mode-toggle [data-mode="both"]').click();
 
 // ---- The chart ----
@@ -94,7 +94,7 @@ ok(B.ev("sentenceSegments('qualche domanda').map(s => s.ref).filter(Boolean).joi
 ok(['determinanti-stats-v1', 'determinanti-stats-v1:srs', 'determinanti-stats-v1:hist', 'determinanti-stats-iten-v1', 'determinanti-stats-listen-v1', 'determinanti-assoc-v1'].every(k => B.ev(`storageKeys().includes(${JSON.stringify(k)})`))
    && B.ev("syncedKeys().get('determinanti-stats-v1')") === 'counters' && B.ev("syncedKeys().get('determinanti-assoc-v1')") === 'assoc',
    'its progress is backed up and syncs');
-ok(B.ev("italianoPatterns(italianoReader()).filter(p => p.group === 'This and that').length") === 14, 'each topic is a grammar pattern in Il mio italiano');
+ok(B.ev("italianoPatterns(italianoReader()).filter(p => p.group === 'My, this, some').length") === 25, 'each topic is a grammar pattern in Il mio italiano, with the possessives\'');
 
 // ---- Avverbi: chi, che cosa, quale ----
 const avv = (k, guess, itToEn = false) => B.ev(`checkPhraseAnswer(${JSON.stringify(guess)}, cardsForItem(AVV_ITEMS.find(n => n.noun === ${JSON.stringify(k)}))[0], ${itToEn}).correct`);

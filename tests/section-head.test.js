@@ -77,14 +77,15 @@ ok(rule('.rules-btn').style.width === '30px' && rule('.rules-btn::before').style
    'the book: a 24px ring and a 12px book in the soft ink, the button (its hit area) still 30px');
 
 // ---- Possessivi and Pronomi: their switches take the description's place ----
-goTo('possessives');
-ok(sub().querySelector('#mode-toggle') && !sub().hidden, 'Possessivi: its singular/plural switch under the name');
-goTo('pronomi');
-ok(words().map(b => b.textContent).join() === "Dall'inglese,Al posto del nome", "Pronomi: Dall'inglese · Al posto del nome under the name");
+goTo('determiners');
+ok(sub().querySelector('#mode-toggle') && !sub().hidden, 'My, this, some: its singular/plural switch under the name');
+goTo('pronouns');
+ok(words().map(b => b.textContent).join() === 'From the English,In place of the noun' && /Backwards verbs are always asked from the English/.test(sub().querySelector('.head-note').textContent),
+   'Pronouns: From the English · In place of the noun under the name, and what the switch leaves alone');
 
-// ---- Frasi, a section without a map or a switch: just the name and the book ----
-goTo('phrases');
-ok($('head-key').hidden && $('head-key').innerHTML === '' && sub().hidden && sub().innerHTML === '', 'Frasi (no map, no switch): no key, nothing under the name');
+// ---- Expressions, a section without a switch: the name, the book and the key ----
+goTo('expressions');
+ok(!$('head-key').hidden && !$('rules-btn').hidden && sub().hidden && sub().innerHTML === '', 'Expressions (no switch): nothing under the name');
 
 // ---- Racconti: the key, no book ----
 d.querySelector('#subject-toggle [data-go="racconti"]').click();

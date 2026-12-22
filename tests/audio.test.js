@@ -81,7 +81,7 @@ ok(w.__spoken.length >= k + 3, 'moving on speaks the next card');
 d.getElementById('change-btn').click();
 ok(ev('direction') === 'en-it' && !d.querySelector('#direction-toggle [data-direction="listen"]') && d.getElementById('spasso-btn'), 'back at the setup, the old Listen is gone: EN → IT, with A spasso by Start');
 // ---- Nouns & phrases in listening ----
-d.querySelector('#subject-toggle [data-subject="phrases"]').click();
+d.querySelector('#subject-toggle [data-subject="expressions"]').click();
 ev('clearHand()');
 ev("selectedNouns = new Set(['mi-chiamo']); updateReadout();");
 d.getElementById('start-btn').click();

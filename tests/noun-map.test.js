@@ -30,7 +30,7 @@ ok(B.d.getElementById('theme-row').hidden && B.d.getElementById('verb-grid').clo
      'folded, the grid has no tiles; opened, all 1697, lit for the words in your deck');
   fold.open = false;
   B.ev(`selectedNouns = new Set(${JSON.stringify(was)}); deckTopics = ${JSON.stringify(wasTopics)}; updateReadout();`); }
-ok(B.d.querySelector('.container').dataset.map === '1' && ['presente', 'participi', 'adjectives'].every(s => boot({ 'flipcards-subject': s }).d.querySelector('.container').dataset.map === '1') && ['phrases'].every(s => boot({ 'flipcards-subject': s }).d.querySelector('.container').dataset.map === '0'), 'a wide page for the map — the word sections');
+ok(B.d.querySelector('.container').dataset.map === '1' && ['presente', 'participi', 'adjectives', 'determiners', 'pronouns', 'expressions'].every(s => boot({ 'flipcards-subject': s }).d.querySelector('.container').dataset.map === '1') && ['racconti'].every(s => boot({ 'flipcards-subject': s }).d.querySelector('.container').dataset.map === '0'), 'a wide page for the map — every section but the stories');
 
 // ---- A topic's line ----
 ok(B.ev('NOUN_THEMES').every(t => row(t.key).querySelectorAll('.map-strip .map-cell').length === t.nouns.length), 'a square for every noun in every topic');

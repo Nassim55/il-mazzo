@@ -1872,28 +1872,11 @@
     .mode-toggle.subject-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   }
 
-  /* Verbi al contrario: one way to choose */
-  .mp-head { display: flex; align-items: baseline; justify-content: space-between; }
-  .mp-how { margin: 4px 0 14px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: var(--ink-faded); }
-  .mp-row-label { margin: 16px 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
-  .mp-row-label span { text-transform: none; letter-spacing: 0; font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--ink-faded); }
-  .mp-verbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-  .mp-verb, .mp-chip { font: inherit; text-align: left; cursor: pointer; border: 1px dashed rgba(26, 23, 20, 0.28); border-radius: 10px; background: transparent; color: var(--ink); transition: background 0.15s, border-color 0.15s; }
-  .mp-verb { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; }
-  .mp-verb:hover, .mp-chip:hover { border-color: var(--gold); }
-  .mp-verb.on, .mp-chip.on { background: var(--gold); border: 1px solid var(--gold); color: #fff; }
-  .mp-verb.none, .mp-chip.none { opacity: 0.6; border-color: rgba(26, 23, 20, 0.14); }   /* nothing to add right now — still readable */
-  .mpv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  /* The backwards verbs' table, in the charts */
   .mpv-it { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 20px; font-weight: 600; }
   .mpv-en { font-family: 'DM Sans', sans-serif; font-size: 13.5px; }
   .mpv-lit { font-family: 'DM Sans', sans-serif; font-size: 11.5px; opacity: 0.7; }
-  .mpv-eg { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; }
-  .mp-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.7; }
-  .mp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  @media (max-width: 560px) { .mp-verbs { grid-template-columns: 1fr 1fr; gap: 6px; } .mp-verb { padding: 8px 9px; } .mpv-it { font-size: 18px; } }   /* two to a row on a phone */
-  .mp-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-radius: 999px; }
-  .mp-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; }   /* le and Le stay apart */
-  .mp-sub { font-family: 'DM Sans', sans-serif; font-size: 11.5px; opacity: 0.75; }
+  @media (max-width: 560px) { .mpv-it { font-size: 18px; } }
   /* In a round's chart: the backwards verbs */
   .mpv-row { padding: 5px 0; border-top: 1px solid rgba(26, 23, 20, 0.08); font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: var(--ink); }
   .mpv-row:first-of-type { border-top: 0; }
@@ -3685,6 +3668,8 @@
   .head-switch .mode-option + .mode-option::before { content: '·'; display: inline-block; margin: 0 8px; color: var(--ink-faded); }
   .head-switch .mode-option:hover { color: var(--ink); }
   .head-switch .mode-option.active, .head-switch .mode-option.active:hover { background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--terracotta); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .container:is([data-subject="pronouns"], [data-subject="determiners"]) .head-switch .mode-option { text-transform: none; }   /* English has a capital, as drawn on the canvas */
+  .head-note { margin: 4px 0 0; font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }   /* Pronouns: what its switch leaves alone */
   .head-switch .mode-option:focus-visible, .head-persons button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .head-key .hk-samples { display: contents; }
   .head-key .hk { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }

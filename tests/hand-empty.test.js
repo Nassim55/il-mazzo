@@ -31,21 +31,15 @@ const { boot, ok, done } = require('./harness');
   ok(B.errors.length === 0, `no errors (${B.errors.join('; ')})`);
 
   // ---- Other sections: their own words, their own buttons ----
-  const P = boot({ 'flipcards-subject': 'phrases' });
-  P.ev('clearHand(); updateReadout();');
-  const pb = P.d.querySelector('#hand-fan [data-hand-add]');
-  ok(pb && pb.textContent === '＋Add a group' && pb.title === 'Tap a group above to add it', 'Frasi: Add a group');
-  pb.click();
-  const chips = [...P.d.querySelectorAll('#theme-chips [data-theme]')];
-  ok(chips.length && chips.every(c => c.classList.contains('glow-once')) && P.d.activeElement === chips[0], 'Frasi: a tap lights the groups and focuses the first');
-
-  const M = boot({ 'flipcards-subject': 'mipiace' });
-  M.ev('clearHand(); updateReadout();');
-  const mb = M.d.querySelector('#hand-fan [data-hand-add]');
-  ok(mb && mb.textContent === '＋Choose sentences' && /choose its sentences/.test(mb.title), 'Al contrario: Choose sentences');
-  mb.click();
-  const mp = [...M.d.querySelectorAll('.mp-chip:not(.none)')];
-  ok(mp.length && mp.every(c => c.classList.contains('glow-once')), 'Al contrario: a tap lights the chips that choose sentences');
+  const P = boot({ 'flipcards-subject': 'expressions' }), M = boot({ 'flipcards-subject': 'pronouns' });
+  for (const [X, name] of [[P, 'Expressions'], [M, 'Pronouns']]) {   // Dec 22 2026: the phrases' groups and the backwards verbs are topics on the map
+    X.ev('clearHand(); updateReadout();');
+    const b = X.d.querySelector('#hand-fan [data-hand-add]');
+    ok(b && b.textContent === '＋Add a topic' && b.title === 'Tap ＋ Add on a topic above', `${name}: Add a topic`);
+    b.click();
+    const adds = [...X.d.querySelectorAll('#game-area [data-map-toggle]')];
+    ok(adds.length > 15 && adds.every(c => c.classList.contains('glow-once')) && X.d.activeElement === adds[0], `${name}: a tap lights every ＋ Add and focuses the first`);
+  }
 
   const R0 = boot({ 'flipcards-subject': 'racconti' });
   R0.ev('clearHand(); updateReadout();');
