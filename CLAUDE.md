@@ -17,7 +17,8 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 | `version.json`, `tools/stamp.sh` | The release stamp |
 | `worker/` | The sync server (Cloudflare Worker + D1) |
 | `tools/billing-kill-switch/` | A Cloud Run function that unlinks the Text-to-Speech project's billing at its budget; Nassim deploys it from the console (its README). Not published |
-| `tools/narrate/` | Records a Racconti story's opening in a few Google voices, to choose the narrator; Nassim runs it (it asks for his key). Not published |
+| `audio/` | The Racconti's recordings, one a story, made by `node tools/narrate/record.js` with `RACCONTI_AUDIO` in `data.js` — never edit either by hand |
+| `tools/narrate/` | `record.js` records the stories, `audition.js` a story's opening in other voices; Nassim runs them (they ask for his key). Not published |
 | `tests/` | jsdom suites; `tests/harness.js` boots the page |
 | `native/` | The iPhone app (trial): the site's files in a Capacitor shell, its own `package.json`; see `native/README.md`. Not published or tested by CI |
 
@@ -71,7 +72,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 
 - Every word of a sentence card (Al contrario, Possessivi, Preposizioni, Racconti's writing) must be in the deck or a small word in `STORY_FN`; plurals resolve to their singular (`sentencePluralNoun`); give a word a sense in `SENTENCE_CH.senses` when it could be read two ways. The start-up check warns otherwise, and the tests fail.
 - The subject pronoun is optional automatically (`sentenceAccepted`); list other genuinely correct Italian as alternatives. `sentenceWhy` explains wrong answers from the deck data — a wrong rule is worse than none; every new rule needs a case in the `sentences` tests.
-- Stories (`RACCONTI` in `data.js`): present tense until Nassim says he's ready for others; invented characters; natural, correct Italian over squeezing in vocabulary; an accurate English line per paragraph. Boot the app after adding one: the data check warns about every word with no reading — give it a sense or a glossary entry, and read through every resolution (*sei* = six, not 'you are') before committing.
+- Stories (`RACCONTI` in `data.js`): present tense until Nassim says he's ready for others; invented characters; natural, correct Italian over squeezing in vocabulary; an accurate English line per paragraph. Boot the app after adding one: the data check warns about every word with no reading — give it a sense or a glossary entry, and read through every resolution (*sei* = six, not 'you are') before committing. Then ask Nassim to record it (`node tools/narrate/record.js <id>`); changing a recorded story's Italian needs the same, or `narrate-record` fails.
 
 ## Sync
 

@@ -25,6 +25,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.hostname.endsWith('workers.dev') || url.hostname === 'accounts.google.com') return;   // never cached
   if (url.origin === self.location.origin && url.pathname.endsWith('/version.json')) return;   // the release stamp: always the network's
+  if (url.origin === self.location.origin && /\/audio\//.test(url.pathname)) return;   // the stories' recordings: asked for in pieces (Range), which a cache can't keep or answer
   const page = req.mode === 'navigate' || (url.origin === self.location.origin && /\/(index\.html)?$/.test(url.pathname));
   const own = url.origin === self.location.origin && OWN.exec(url.pathname);
   if (page || own) {   // the network first, so updates arrive; the cache when offline

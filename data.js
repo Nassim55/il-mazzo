@@ -7266,6 +7266,12 @@
     ferrari: 'Ferrari — a surname, one of the commonest in Italy (a blacksmith: ferro, iron)'
   };
 
+  // The stories' recordings (Dec 2026), written by tools/narrate/record.js — never by hand. v: the file's own mark, for its
+  // address (audio/<id>.m4a?v=…); text: the Italian's, so the tests can ask for a new recording when it changes; secs: how
+  // long it is; marks: where each paragraph starts, in seconds
+  const RACCONTI_AUDIO = {
+  };
+
   // then), its meaning shows, and it becomes a card in the section's deck; as you learn the card, the mark fades away.
   // A story's words are read by the word engine above (storySegments): the decks' nouns, verbs, adjectives and phrases,
   // the small words (STORY_FN) and names — plus the story's own `senses` (a form read one way here: sei is six) and

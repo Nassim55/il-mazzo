@@ -71,7 +71,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`, `#/scene/cucina` (a picture of Le scene). A link or bookmark opens there. Back leaves a round, A spasso, the reader or a picture, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
 
-Reading aloud uses the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
+The stories have recordings: *Listen* in a story's heading reads it to you, slowly, marking the paragraph as it goes, and keeps going with the phone locked. Cards are read in the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
 
 ## Signing in and syncing
 
@@ -93,7 +93,8 @@ sw.js                 the service worker: offline use, the page and its files ne
 manifest.webmanifest  install details; icons/ holds the app icons
 version.json          the release stamp; the page offers to reload when a newer one is live
 tools/stamp.sh        writes the same stamp into app.js, index.html (?v=) and version.json
-tools/narrate/        records a story's opening in a few Google voices, to choose the narrator
+tools/narrate/        records the stories (record.js), and a few Google voices to choose from (audition.js)
+audio/                the stories' recordings, one a story
 site-files.txt        exactly what gets published
 worker/               the sync server (Cloudflare Worker + D1 migrations)
 tests/                jsdom suites; fixtures/ holds the original standalone games

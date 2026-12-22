@@ -25,18 +25,20 @@ function story(id) {
   return all.find(s => s.id === id);
 }
 // One request per paragraph, so its intonation carries through; lines of talk in a row go as one, or each would sound
-// like the start of something new
-function takes(paragraphs) {
+// like the start of something new. `rest`: a scene break (---) comes before it
+function parts(paragraphs) {
   const out = [];
-  let talking = false;
-  for (const p of paragraphs) {
-    const talk = /^«.*»$/.test(p);
-    if (talk && talking) out[out.length - 1] += ' [pause] ' + p;
-    else out.push(p);
-    talking = talk;
-  }
+  let talking = false, rest = false;
+  paragraphs.forEach((p, i) => {
+    if (p === '---') { rest = true; talking = false; return; }
+    const talk = /^«.*»$/.test(p), last = out[out.length - 1];
+    if (talk && talking) { last.markup += ' [pause] ' + p; last.paras.push(i); }
+    else out.push({ markup: p, paras: [i], rest });
+    talking = talk; rest = false;
+  });
   return out;
 }
+const takes = paragraphs => parts(paragraphs).map(t => t.markup);
 
 // ---- WAV: the samples out of Google's file, and a file round ours ----
 function samples(wav) {
@@ -124,15 +126,15 @@ function options(args) {
 
 async function audition(args, { key, out = OUT, fetch = globalThis.fetch, log = console.log, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
   const { voices, rate } = options(args);
-  const s = story(STORY), paragraphs = s.paragraphs.slice(0, PARAS), parts = takes(paragraphs);
+  const s = story(STORY), paragraphs = s.paragraphs.slice(0, PARAS), said = takes(paragraphs);
   const gap = Buffer.alloc(Math.round(HZ * GAP) * 2);
-  log(`${voices.length} voices, about ${(voices.length * parts.join('').length).toLocaleString('en-GB')} characters.`);
+  log(`${voices.length} voices, about ${(voices.length * said.join('').length).toLocaleString('en-GB')} characters.`);
   fs.mkdirSync(out, { recursive: true });
   const index = path.join(out, 'index.html');
   for (const voice of voices) {
     log(`${voice}…`);
     const pcm = [];
-    for (const part of parts) {
+    for (const part of said) {
       if (pcm.length) pcm.push(gap);
       pcm.push(await speak(part, voice, { key, rate, fetch, wait, log }));
     }
@@ -164,7 +166,7 @@ function askKey() {
   });
 }
 
-module.exports = { audition, takes, samples, wavFile, options, story, VOICES, STORY, PARAS, RATE, GAP, HZ, WAITS };
+module.exports = { audition, parts, takes, speak, askKey, samples, wavFile, options, story, VOICES, STORY, PARAS, RATE, GAP, HZ, WAITS };
 
 if (require.main === module) {
   (async () => {

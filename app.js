@@ -1838,7 +1838,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   // ===== Racconti (Nov 2026): short stories to read. Tap a word you don't know: it's marked at once (saved there and
-  // → data.js: RACCONTI, RACCONTI_WORDS
+  // → data.js: RACCONTI, RACCONTI_WORDS, RACCONTI_AUDIO
   const RACCONTI_WORDS_KEY = 'mazzo-racconti-words-v1';   // { card key: { ref, story, p, f, on, at } } — every mark and unmark; the newer wins
   const RACCONTI_READ_KEY = 'mazzo-racconti-read-v1';     // { story: { p, done, at } } — where you were
   const RACCONTI_ITEMS = [], RACCONTI_ORDER = [];         // the section's deck: rebuilt from the marks (raccontiRebuild)
@@ -2074,7 +2074,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       }).join('');
       const cls = `rc-p${first ? ' rc-first' : ''}${/^«/.test(text) ? ' rc-said' : ''}`;
       first = false;
-      return `<div class="rc-para" data-p="${i}"><button type="button" class="rc-listen" data-listen="${i}" aria-label="Listen to this paragraph"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button><p class="${cls}" lang="it">${body}</p></div>`;
+      return `<div class="rc-para" data-p="${i}"><button type="button" class="rc-listen" data-listen="${i}" aria-label="${raccontoTape() ? 'Listen from here' : 'Listen to this paragraph'}">${TAPE_ICO.play}</button><p class="${cls}" lang="it">${body}</p></div>`;
     }).join('');
     const learning = raccontoLearning(s.id).length;
     gameArea.innerHTML = `
@@ -2090,10 +2090,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
           <p class="rc-tip">${en ? 'Tap a paragraph and write it in Italian below — any paragraph, as often as you like.'
             : 'Tap a word to see what it means. <em>Segna</em> marks one you don\'t know: it\'s saved at once, and becomes a card.'}</p>
+          ${raccontoTape() ? `<button type="button" class="ghost rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : ''}
         </header>
         <div class="rc-text">${paras}<p class="rc-fine" lang="it">Fine.</p></div>
         <footer class="rc-foot">${en ? '' : '<button type="button" class="submit rc-write-end" id="rc-write-end">Now write it from the English →</button>'}<button type="button" class="story-read-btn" id="rc-back-end">‹ Back to the stories</button></footer>
         <div class="rc-pop" id="rc-pop" role="dialog" aria-label="The word" hidden></div>
+        ${raccontoTape() ? tapeStripHTML() : ''}
         ${en ? `<div class="rcw-strip" id="rcw-strip" role="region" aria-label="Write it in Italian">${rcwStripHTML()}</div>` : ''}
       </article>`;
     wireRaccontoReader();
@@ -2109,6 +2111,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const writeEnd = document.getElementById('rc-write-end');
     if (writeEnd) writeEnd.addEventListener('click', () => raccontoSetMode('en'));
     if (raccontoState.mode === 'en') rcwWire();
+    tapeWire();
     const text = root.querySelector('.rc-text');
     text.addEventListener('click', e => {
       const go = e.target.closest('[data-rcw-p]');
@@ -2158,6 +2161,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <button type="button" class="ghost rc-pop-close" data-pop="close" aria-label="Close">×</button>
       </div>`;
     pop.hidden = false;
+    tapeHold();
     raccontoPopAway();
     const root = gameArea.querySelector('.rc-reader');
     if (root && !(window.matchMedia && window.matchMedia('(max-width: 600px)').matches)) {   // by the word on a computer; a sheet at the foot on a phone
@@ -2194,6 +2198,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pop = document.getElementById('rc-pop');
     if (pop) pop.hidden = true;
     if (raccontoAway) { raccontoAway(); raccontoAway = null; }
+    tapeUnhold();
   }
   function raccontoTrack() {   // where you are: the first paragraph still on the screen, saved as you go (reading, not writing)
     if (!raccontoState || container.dataset.view !== 'racconto' || raccontoState.mode === 'en') return;
@@ -2211,20 +2216,181 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function raccontoDetach() { raccontoHidePop(); rcwEnd(); if (raccontoScroll) { window.removeEventListener('scroll', raccontoScroll); raccontoScroll = null; } }
   function raccontoClose() { raccontoStopSpeaking(); raccontoDetach(); showSetup(); }
-  function raccontoSpeakPara(i) {   // a paragraph read aloud; again stops it
+  // ---- The story read to you (Dec 22 2026, Nassim: Charon, a Chirp 3 HD voice, at 0.65) ----
+  // Each story is one recording, audio/<id>.m4a, made once by tools/narrate/record.js; RACCONTI_AUDIO says where each
+  // paragraph starts. Listen, in the heading, reads it from the top; a paragraph's ▶ from there on. The paragraph being
+  // read is marked and kept on the screen, unless you've scrolled away from it. A word's box holds the reading till it's
+  // closed. A recording is real audio, so it plays on with the phone locked, with the lock screen's buttons. A story with
+  // no recording, or one that won't load, has the phone's voice, a paragraph at a time, as before.
+  const TAPE_ICO = {
+    play: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    pause: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+    prev: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2.4v14H5zM19 5v14L8.5 12z"/></svg>',
+    next: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5H19v14h-2.4zM5 5v14l10.5-7z"/></svg>'
+  };
+  let tape = null;   // the recording that's open: { a (its audio), of (its RACCONTI_AUDIO), s (the story), p (the paragraph being read, or null), held, failed }
+  function raccontoTape() { return (raccontoState && raccontoState.mode !== 'en' && RACCONTI_AUDIO[raccontoState.s.id]) || null; }   // not while writing it: it would say the answers
+  const tapeClock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const tapeOn = () => !!tape && !tape.failed && !tape.a.paused;
+  const tapeParaAt = t => tape.of.marks.reduce((p, m, i) => (m <= t + 0.05 && tape.s.paragraphs[i] !== '---' ? i : p), 0);
+  function tapeHearHTML(on) {
+    const of = raccontoTape(), begun = tape && tape.p !== null;
+    return on ? `${TAPE_ICO.pause}<span>Pause</span>` : `${TAPE_ICO.play}<span>${begun ? 'Carry on listening' : `Listen · ${Math.max(1, Math.round(of.secs / 60))} min`}</span>`;
+  }
+  function tapeStripHTML() {
+    const of = raccontoTape();
+    return `<div class="rc-tape" id="rc-tape" role="region" aria-label="The story, read to you" hidden>
+          <div class="rc-tape-in">
+            <button type="button" class="rc-tape-b" data-tape="prev" aria-label="Back a paragraph">${TAPE_ICO.prev}</button>
+            <button type="button" class="rc-tape-b rc-tape-play" data-tape="play" aria-label="Play">${TAPE_ICO.play}</button>
+            <button type="button" class="rc-tape-b" data-tape="next" aria-label="On a paragraph">${TAPE_ICO.next}</button>
+            <input type="range" class="rc-tape-at" id="rc-tape-at" min="0" max="${Math.floor(of.secs)}" step="1" value="0" aria-label="Where you are in the story">
+            <span class="rc-tape-t"><span id="rc-tape-t">0:00</span> / ${tapeClock(of.secs)}</span>
+            <button type="button" class="rc-tape-b" data-tape="close" aria-label="Stop listening">×</button>
+          </div>
+          <p class="rc-tape-msg" id="rc-tape-msg" role="status" hidden></p>
+        </div>`;
+  }
+  function tapeWire() {
+    const strip = document.getElementById('rc-tape'), hear = document.getElementById('rc-hear');
+    if (!strip || !hear) return;
+    const toggle = () => (tapeOn() ? tapePause() : tapePlay());
+    const acts = { prev: () => tapeSkip(-1), play: toggle, next: () => tapeSkip(1), close: () => { raccontoStopSpeaking(); } };
+    hear.addEventListener('click', toggle);
+    strip.querySelectorAll('[data-tape]').forEach(b => b.addEventListener('click', () => acts[b.dataset.tape]()));
+    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeSeek(+e.target.value); tapeTick(); } });
+  }
+  function tapeOpen() {   // the recording, loaded; the same one while the story's open
+    const of = raccontoTape();
+    if (tape && !tape.failed && tape.of === of) return tape;
+    const from = tape && tape.p !== null ? of.marks[tape.p] : 0;   // one that failed: again, from where it was
+    tapeClose();
+    const a = document.createElement('audio'), t = tape = { a, of, s: raccontoState.s, p: null, held: false, failed: false };
+    const mine = fn => () => { if (tape === t) fn(); };
+    a.preload = 'auto';
+    a.addEventListener('timeupdate', mine(tapeTick));
+    a.addEventListener('play', mine(tapeSync));
+    a.addEventListener('pause', mine(tapeSync));
+    a.addEventListener('ended', mine(() => { tape.p = null; tapeSeek(0); tapeMark(); tapeSync(); }));
+    a.addEventListener('error', mine(() => { tape.failed = true; tape.held = false; tapeSync(); }));
+    a.src = `audio/${encodeURIComponent(raccontoState.s.id)}.m4a?v=${of.v}`;
+    if (from) tapeSeek(from);
+    tapeMedia(true);
+    return t;
+  }
+  function tapeSeek(at) {   // before the recording's length is known, some browsers drop a seek: it waits
+    const { a } = tape, t = tape;
+    if (a.readyState >= 1) { a.currentTime = at; return; }
+    if (t.seek === undefined) a.addEventListener('loadedmetadata', () => { a.currentTime = t.seek; delete t.seek; }, { once: true });
+    t.seek = at;
+  }
+  const tapeNow = () => (tape.seek !== undefined ? tape.seek : tape.a.currentTime);
+  function tapePlay(i) {   // from paragraph i; with none, from where it was
+    raccontoHush();
+    tapeOpen().held = false;
+    if (i !== undefined) tapeSeek(tape.of.marks[i]);
+    const t = tape, going = t.a.play();
+    if (going && going.catch) going.catch(() => { if (tape === t) tapeSync(); });   // refused, or stopped before it began
+    tapeTick();
+    tapeMark();
+  }
+  function tapePause() { if (tape) { tape.held = false; tape.a.pause(); tapeSync(); } }
+  function tapeSkip(by) {   // a paragraph on, or back to this one's start and then the one before
+    if (!tape || tape.failed) return;
+    const { marks } = tape.of, now = tapeNow(), p = tapeParaAt(now), said = i => tape.s.paragraphs[i] !== '---';
+    let to = p;
+    if (by > 0) { do to++; while (to < marks.length && !said(to)); }
+    else if (now - marks[p] < 2) { do to--; while (to > 0 && !said(to)); }
+    if (to >= marks.length) return;
+    tapeSeek(marks[Math.max(0, to)]);
+    tapeTick();
+  }
+  function tapeHold() { if (tapeOn()) { tape.held = true; tape.a.pause(); } }
+  function tapeUnhold() { if (tape && tape.held) tapePlay(); }
+  function tapeClose() {
+    if (!tape) return;
+    const { a } = tape;
+    tape = null;
+    tapeMedia(false);
+    try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { /* gone already */ }   // lets go of the file
+  }
+  function tapeTick() {   // as it's read: the place, and the paragraph
+    if (!tape) return;
+    const now = tapeNow(), at = document.getElementById('rc-tape-at'), t = document.getElementById('rc-tape-t'), shown = tapeClock(now);
+    if (at) { at.value = Math.floor(now); at.setAttribute('aria-valuetext', `${shown} of ${tapeClock(tape.of.secs)}`); at.style.setProperty('--done', `${Math.min(100, now / tape.of.secs * 100).toFixed(1)}%`); }
+    if (t && t.textContent !== shown) t.textContent = shown;
+    const p = tapeParaAt(now);
+    if (p === tape.p) return;
+    const was = tape.p;
+    tape.p = p;
+    tapeMark();
+    tapeFollow(was, p);
+  }
+  function tapeMark() {   // the paragraph being read, marked in the text
+    gameArea.querySelectorAll('.rc-para.is-speaking').forEach(x => x.classList.remove('is-speaking'));
+    const para = tape && tape.p !== null ? gameArea.querySelector(`.rc-para[data-p="${tape.p}"]`) : null;
+    if (para) para.classList.add('is-speaking');
+    tapeSync();
+  }
+  function tapeFollow(was, p) {   // kept on the screen; left alone if you'd scrolled away from the one before
+    const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`), old = was === null ? el : gameArea.querySelector(`.rc-para[data-p="${was}"]`), strip = document.getElementById('rc-tape');
+    if (!el || !old) return;
+    const top = 76, foot = window.innerHeight - (strip ? strip.offsetHeight : 0), r = el.getBoundingClientRect(), o = old.getBoundingClientRect();
+    if (o.bottom < top || o.top > foot || (r.top >= top && r.bottom <= foot)) return;
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 34), behavior: still ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ }
+  }
+  function tapeSync() {   // every button says what it would do now
+    const strip = document.getElementById('rc-tape'), hear = document.getElementById('rc-hear'), on = tapeOn() || !!(tape && tape.held);
+    if (!strip || !hear) return;
+    strip.hidden = !tape;
+    gameArea.querySelector('.rc-reader').classList.toggle('has-tape', !!tape);
+    hear.innerHTML = tapeHearHTML(on);
+    const play = strip.querySelector('[data-tape="play"]'), msg = document.getElementById('rc-tape-msg'), failed = !!(tape && tape.failed);
+    play.innerHTML = on ? TAPE_ICO.pause : TAPE_ICO.play;
+    play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    msg.hidden = !failed;
+    msg.textContent = failed ? `The recording won’t load. Are you offline?${chosenVoice() ? ' A paragraph’s own ▶ uses this device’s voice meanwhile.' : ''}` : '';
+    gameArea.querySelectorAll('.rc-listen').forEach(b => {
+      const here = on && tape.p === +b.dataset.listen;
+      if (b.classList.contains('is-on') === here) return;
+      b.classList.toggle('is-on', here);
+      b.innerHTML = here ? TAPE_ICO.pause : TAPE_ICO.play;
+      b.setAttribute('aria-label', here ? 'Pause' : 'Listen from here');
+    });
+  }
+  function tapeMedia(on) {   // the lock screen: the story's name, and its buttons
+    const ms = navigator.mediaSession;
+    if (!ms) return;
+    const set = (action, fn) => { try { ms.setActionHandler(action, on ? fn : null); } catch (e) { /* not this one */ } };
+    set('play', () => tapePlay());
+    set('pause', () => tapePause());
+    set('previoustrack', () => tapeSkip(-1));
+    set('nexttrack', () => tapeSkip(1));
+    try {
+      ms.metadata = on && typeof window.MediaMetadata === 'function' ? new window.MediaMetadata({ title: tape.s.title, artist: `Racconto ${tape.s.n}`, album: 'Racconti · Il Mazzo',
+        artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] }) : null;
+    } catch (e) { /* no lock-screen card */ }
+  }
+  function raccontoSpeakPara(i) {   // a paragraph's ▶: the recording from there (again pauses it), else the phone's voice for that one (again stops it)
+    if (raccontoTape() && !(tape && tape.failed)) {
+      if (tape && tape.p === i) { if (tapeOn()) tapePause(); else tapePlay(); } else tapePlay(i);
+      return;
+    }
     const was = raccontoSpeech;
-    raccontoStopSpeaking();
+    raccontoHush();
     if (was === i || !raccontoState) return;
     const v = typeof chosenVoice === 'function' ? chosenVoice() : null, para = gameArea.querySelector(`.rc-para[data-p="${i}"]`);
     if (!v || !para || !window.speechSynthesis) return;
     const u = new window.SpeechSynthesisUtterance(raccontoState.s.paragraphs[i]);
     u.voice = v; u.lang = v.lang; u.rate = audioPrefs.rate;
-    u.onend = () => { if (raccontoSpeech === i) raccontoStopSpeaking(); };
+    u.onend = () => { if (raccontoSpeech === i) raccontoHush(); };
     raccontoSpeech = i;
     para.classList.add('is-speaking');
-    try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { raccontoStopSpeaking(); }
+    try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { raccontoHush(); }
   }
-  function raccontoStopSpeaking() {
+  function raccontoStopSpeaking() { tapeClose(); raccontoHush(); tapeSync(); }   // the recording and the phone's voice both
+  function raccontoHush() {   // the phone's voice
     if (raccontoSpeech !== null) { try { window.speechSynthesis.cancel(); } catch (e) { /* none */ } }
     raccontoSpeech = null;
     if (typeof gameArea !== 'undefined' && gameArea) gameArea.querySelectorAll('.rc-para.is-speaking').forEach(x => x.classList.remove('is-speaking'));

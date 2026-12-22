@@ -3207,6 +3207,27 @@
   .rc-para.is-speaking::before { content: ''; position: absolute; left: -14px; top: 8px; bottom: 1.2em; width: 3px; border-radius: 2px; background: var(--olive); }
   @media (hover: none) { .rc-listen { opacity: 0.55; } }
   .rc-break { margin: 0.6em 0 1.4em; text-align: center; font-size: 22px; letter-spacing: 0.5em; color: var(--gold); }
+  /* The story read to you (Dec 22 2026): Listen in the heading, and the player at the foot while it's open */
+  .rc-hear { display: inline-flex; align-items: center; gap: 9px; width: auto; min-height: 44px; margin-top: 18px; padding: 0 20px 0 17px; border: 1px solid rgba(28, 22, 17, 0.22); border-radius: 22px; background: var(--paper); color: var(--ink); text-decoration: none; }
+  .rc-hear span { border: 0; text-decoration: none; }
+  @media (hover: hover) { .rc-hear:hover { border-color: var(--olive); color: var(--ink); } }
+  .rc-hear svg { color: var(--olive); }
+  .rc-tape { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid rgba(28, 22, 17, 0.14); box-shadow: 0 -18px 40px -20px rgba(28, 22, 17, 0.35); }
+  .rc-tape[hidden] { display: none; }
+  .rc-tape-in { display: flex; align-items: center; gap: 6px; max-width: 640px; margin: 0 auto; }
+  .rc-tape-b { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); font-size: 22px; line-height: 1; cursor: pointer; }
+  .rc-tape-b:focus-visible { outline: 2px solid var(--olive); outline-offset: 1px; }
+  .rc-tape-play { background: var(--olive); color: var(--paper); }
+  .rc-tape-play svg { width: 18px; height: 18px; }
+  .rc-tape-at { flex: 1; min-width: 0; height: 44px; margin: 0 8px; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .rc-tape-at::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--olive) var(--done, 0%), rgba(28, 22, 17, 0.16) var(--done, 0%)); }
+  .rc-tape-at::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--olive) var(--done, 0%), rgba(28, 22, 17, 0.16) var(--done, 0%)); }
+  .rc-tape-at::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--olive); }
+  .rc-tape-at::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: var(--olive); }
+  .rc-tape-at:focus-visible { outline: 2px solid var(--olive); outline-offset: -8px; border-radius: 12px; }
+  .rc-tape-t { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6f6152; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rc-tape-msg { max-width: 640px; margin: 2px auto 4px; font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink-soft); }
+  .rc-reader.has-tape .rc-foot { padding-bottom: 120px; }
   .rc-fine { margin: 1.4em 0 0; text-align: center; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: var(--ink-soft); }
   .rc-foot { display: flex; justify-content: center; padding: 30px 0 48px; }
   .rc-pop { position: absolute; z-index: 40; width: 300px; box-sizing: border-box; padding: 14px 16px 12px; border-radius: 12px; background: #fffaf0; box-shadow: 0 14px 34px rgba(28, 22, 17, 0.2), inset 0 0 0 1px rgba(28, 22, 17, 0.12); }
@@ -3232,6 +3253,10 @@
     .rc-reader .rc-head { padding-top: 26px; }
     .rc-p { font-size: 20.5px; line-height: 1.62; }
     .rc-bar-title { font-size: 17px; }
+    .rc-tape { padding-left: 8px; padding-right: 8px; }
+    .rc-tape-in { flex-wrap: wrap; gap: 0 4px; }
+    .rc-tape-at { order: -1; flex: 1 0 calc(100% - 16px); height: 30px; margin: 0 8px; }   /* a row of its own: beside the buttons it's too short to use */
+    .rc-tape-t { flex: 1; text-align: center; }
     .rc-pop { position: fixed; left: 8px; right: 8px; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; }
   }
 

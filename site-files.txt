@@ -11,3 +11,4 @@ version.json
 manifest.webmanifest
 icons
 fonts
+audio

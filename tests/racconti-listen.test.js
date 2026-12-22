@@ -1,0 +1,125 @@
+// The Racconti read to you (Dec 22 2026): one recording a story, played from the heading or from any paragraph, the
+// paragraph being read marked, held while a word's box is open. The sound itself is stood in for here.
+const fs = require('fs'), path = require('path');
+const { boot, ok, done } = require('./harness');
+
+const spoken = [], handlers = {};
+const B = boot({ 'flipcards-subject': 'racconti' }, w => {
+  const P = w.HTMLMediaElement.prototype, get = (k, f) => Object.defineProperty(P, k, { configurable: true, ...f });
+  get('paused', { get() { return this.__on !== true; } });
+  get('readyState', { get() { return this.__ready || 0; } });
+  get('currentTime', { get() { return this.__t || 0; }, set(v) { if (!this.__ready) return; this.__t = v; } });   // a seek too soon is dropped, as some browsers do
+  P.play = function () { w.__audio = this; if (!this.__on) { this.__on = true; this.dispatchEvent(new w.Event('play')); } return Promise.resolve(); };
+  P.pause = function () { if (this.__on) { this.__on = false; this.dispatchEvent(new w.Event('pause')); } };
+  P.load = function () { w.__freed = this; };
+  w.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  w.speechSynthesis = { getVoices: () => [{ lang: 'it-IT', name: 'Alice', voiceURI: 'a', localService: true }], speak: u => spoken.push(u.text), cancel() {}, addEventListener() {} };
+  w.MediaMetadata = function (m) { Object.assign(this, m); };
+  Object.defineProperty(w.navigator, 'mediaSession', { configurable: true, value: { metadata: null, setActionHandler: (k, f) => { handlers[k] = f; } } });
+});
+const { d, w, ev } = B;
+const $ = id => d.getElementById(id), strip = () => $('rc-tape'), hear = () => $('rc-hear'), audio = () => w.__audio;
+const listen = i => d.querySelector(`.rc-listen[data-listen="${i}"]`), now = () => [...d.querySelectorAll('.rc-para.is-speaking')].map(p => +p.dataset.p).join();
+const press = k => strip().querySelector(`[data-tape="${k}"]`).click();
+const at = t => { audio().__t = t; audio().dispatchEvent(new w.Event('timeupdate')); };
+const word = f => [...d.querySelectorAll('.rc-w')].find(x => x.dataset.f === f);
+
+// a recording that puts each paragraph ten seconds after the last; lista's scene break takes no time
+ev(`for (const s of RACCONTI) { let t = -10; const marks = s.paragraphs.map((p, i) => (i && s.paragraphs[i - 1] === '---' ? t : (t += 10))); RACCONTI_AUDIO[s.id] = { v: 'abc', text: '', secs: t + 10, marks }; }`);
+const brk = ev(`RACCONTI.find(s => s.id === 'lista').paragraphs.indexOf('---')`);
+
+// ---- From the top ----
+ev(`openRacconto('fontanella')`);
+ok(/Listen · 10 min/.test(hear().textContent) && strip().hidden, 'the heading offers it, with how long it is; no player till then');
+hear().click();
+ok(!audio().paused && /audio\/fontanella\.m4a\?v=abc$/.test(audio().src) && !strip().hidden, 'Listen plays the story’s own recording, and the player opens');
+ok(now() === '0' && /Pause/.test(hear().textContent) && strip().querySelector('[data-tape="play"]').getAttribute('aria-label') === 'Pause' && listen(0).getAttribute('aria-label') === 'Pause',
+   'the first paragraph is marked, and the buttons now pause');
+audio().__ready = 4; audio().dispatchEvent(new w.Event('loadedmetadata'));
+at(12);
+ok(now() === '1' && $('rc-tape-t').textContent === '0:12' && $('rc-tape-at').value === '12', 'on to the second as it’s read; the time and the slider with it');
+hear().click();
+ok(audio().paused && now() === '1' && /Carry on listening/.test(hear().textContent), 'a pause keeps the place');
+hear().click();
+ok(!audio().paused && now() === '1' && audio().currentTime === 12, '…and it carries on from there, the paragraph still marked');
+
+// ---- About the story ----
+listen(5).click();
+ok(audio().currentTime === 50 && now() === '5' && !audio().paused, 'a paragraph’s ▶ reads from there');
+listen(5).click();
+ok(audio().paused, 'again pauses it');
+listen(5).click(); at(54);
+press('prev');
+ok(audio().currentTime === 50, 'back: to the start of this paragraph…');
+press('prev');
+ok(audio().currentTime === 40 && now() === '4', '…and then the one before');
+press('next');
+ok(audio().currentTime === 50 && now() === '5', 'on a paragraph');
+const slide = $('rc-tape-at'); slide.value = 103; slide.dispatchEvent(new w.Event('input'));
+ok(audio().currentTime === 103 && now() === '10', 'the slider goes anywhere');
+
+// ---- A word's box: the story waits ----
+word('treno').click();
+ok(!$('rc-pop').hidden && audio().paused && /Pause/.test(hear().textContent), 'a word’s box holds the reading');
+d.body.click();
+ok($('rc-pop').hidden && !audio().paused, 'and it goes on when the box closes');
+hear().click();
+word('treno').click(); d.body.click();
+ok(audio().paused, 'paused before the box, it stays paused after');
+
+// ---- The lock screen ----
+ok(w.navigator.mediaSession.metadata.title === 'Il treno per Boarezzo' && ['play', 'pause', 'previoustrack', 'nexttrack'].every(k => typeof handlers[k] === 'function'), 'the lock screen has the story’s name and its buttons');
+handlers.play(); const playing = !audio().paused; handlers.pause();
+ok(playing && audio().paused, 'which work');
+
+// ---- The end, and leaving ----
+handlers.play(); audio().__on = false; audio().dispatchEvent(new w.Event('ended'));
+ok(now() === '' && audio().currentTime === 0 && /Listen ·/.test(hear().textContent), 'at the end nothing’s marked, and Listen starts it over');
+hear().click();
+const first = audio();
+press('close');
+ok(first.paused && w.__freed === first && strip().hidden && now() === '' && w.navigator.mediaSession.metadata === null && handlers.play === null, '× stops it, puts the player away and lets the lock screen go');
+hear().click(); const second = audio();
+d.querySelector('.rc-mode [data-mode="en"]').click();
+ok(second.paused && !strip() && !hear(), 'writing it from the English stops it, and offers no listening: it would say the answers');
+d.querySelector('.rc-mode [data-mode="it"]').click();
+hear().click(); const third = audio();
+$('rc-back').click();
+ok(third.paused && w.navigator.mediaSession.metadata === null, 'leaving the story stops it');
+
+// ---- A scene break is never the paragraph being read ----
+ev(`openRacconto('lista')`);
+listen(brk - 1).click();
+ok(audio().currentTime === 0, 'a place asked for before the recording is loaded…');
+audio().__ready = 4; audio().dispatchEvent(new w.Event('loadedmetadata'));
+ok(audio().currentTime === (brk - 1) * 10, '…is kept, and gone to when it is');
+press('next');
+ok(now() === String(brk + 1), 'on, over a scene break, is the paragraph after it');
+press('prev');
+ok(now() === String(brk - 1), 'and back over it, the one before');
+
+// ---- It won't load ----
+audio().dispatchEvent(new w.Event('error'));
+ok(/won’t load/.test($('rc-tape-msg').textContent) && !$('rc-tape-msg').hidden && /Listen|Carry on/.test(hear().textContent), 'a recording that won’t load says so');
+listen(2).click();
+ok(spoken.length === 1 && spoken[0] === ev(`RACCONTI.find(s => s.id === 'lista').paragraphs[2]`) && now() === '2', 'a paragraph’s ▶ then has the device’s voice, for that paragraph');
+const failed = audio();
+press('play');
+ok(audio() !== failed && !audio().paused && $('rc-tape-msg').hidden, '▶ in the player tries the recording again');
+
+// ---- A story with none ----
+$('rc-back').click();
+ev(`delete RACCONTI_AUDIO.lista; openRacconto('lista')`);
+ok(!hear() && !strip() && listen(2).getAttribute('aria-label') === 'Listen to this paragraph', 'a story not recorded yet has no player');
+listen(3).click();
+ok(spoken.length === 2 && now() === '3', 'and the device’s voice, a paragraph at a time, as before');
+
+// ---- Offline worker, and the deploy ----
+const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+let answered = false; const on = {};
+new Function('self', 'caches', 'fetch', sw)({ addEventListener: (k, f) => { on[k] = f; }, location: { origin: 'https://x.io' } }, {}, () => {});
+on.fetch({ request: { method: 'GET', mode: 'no-cors', url: 'https://x.io/il-mazzo/audio/lista.m4a?v=1' }, respondWith() { answered = true; } });
+ok(!answered, 'the offline worker leaves recordings to the browser, which asks for them in pieces');
+ok(fs.readFileSync(path.join(__dirname, '..', 'site-files.txt'), 'utf8').split('\n').includes('audio'), 'and they are published');
+ok(B.errors.length === 0, 'no errors');
+done();
