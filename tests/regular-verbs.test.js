@@ -10,7 +10,7 @@ ev("capValue = '7'; updateReadout();");
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ok(ev('handSections().join()') === 'nouns', 'the Casa selection comes along in the hand');
 setAside('nouns');
-ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Presente' && d.title === 'Il Mazzo · Presente', 'switch → Presente title and page title (the regular verbs live there)');
+ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Il Mazzo · Present tense', 'switch → Presente title and page title (the regular verbs live there)');
 d.getElementById('rules-btn').click();
 ok(!!d.querySelector('#chart-overlay aside.endings .eg') && [...d.querySelectorAll('#chart-overlay .endings-title')].some(t => t.textContent === 'Le desinenze'), 'Le desinenze, from Le regole by the title');
 d.getElementById('chart-close').click();
@@ -93,7 +93,7 @@ ok(JSON.stringify(saved.pensare) === JSON.stringify({ attempts: 1, wrongs: 0 }),
 d.getElementById('change-btn').click();
 putBack('nouns');
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
-ok(ev('subject') === 'nouns' && ev('selectedNouns.size') === ev("NOUN_THEMES.find(t => t.key === 'casa').nouns.length") && ev('capValue') === '7' && d.getElementById('app-title').textContent === 'Sostantivi', 'nouns: Casa selection and subset "7" kept, title restored');
+ok(ev('subject') === 'nouns' && ev('selectedNouns.size') === ev("NOUN_THEMES.find(t => t.key === 'casa').nouns.length") && ev('capValue') === '7' && d.getElementById('app-title').textContent === 'Nouns', 'nouns: Casa selection and subset "7" kept, title restored');
 ev('fillGrid()');   // the folded grid's tiles are made when it opens
 ok(!d.querySelector('.container aside.endings:not(.map-panel)') && d.querySelectorAll('.verb-chip').length === 1697, 'noun setup restored (1697 chips, no endings panel on the page)');
 const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
@@ -101,6 +101,6 @@ const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
 const store2 = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store2[k] = w.localStorage.getItem(k); }
 const r = boot(store2);
-ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Presente', 'reload reopens the last subject (Presente)');
+ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Present tense', 'reload reopens the last subject (Presente)');
 ok(errors.length === 0 && r.errors.length === 0 && r.warns.length === 0, `no runtime errors or warnings (${errors.concat(r.errors).join('; ')})`);
 done();

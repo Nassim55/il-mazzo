@@ -7,7 +7,7 @@ const B = boot({ 'flipcards-subject': 'participi' });
 const { d, ev } = B;
 let saveP;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES[0].folds.find(g => g.name === 'Verbi').sections.join()") === 'presente,participi' && d.getElementById('app-title').textContent === 'Participi',
+ok(ev("FAMILIES[0].folds.find(g => g.name === 'Verbs').sections.join()") === 'presente,participi' && d.getElementById('app-title').textContent === 'Past participles',
    'a section of its own, folded under Verbi after Presente');
 
 // ---- The cards ----

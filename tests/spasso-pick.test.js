@@ -88,7 +88,7 @@ const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
   B.ev('stopPassive()'); await wait(B);
   B.ev("applySubject('nouns'); selectedNouns = new Set(['casa']); deckTopics = null; updateReadout();");
   d.getElementById('spasso-btn').click();
-  ok([...d.querySelectorAll('#spasso-pop .sp-sect')].map(h => h.textContent).join() === 'Sostantivi,Presente' && rows().length === 4, 'two sections: a heading for each, in the hand\'s order');
+  ok([...d.querySelectorAll('#spasso-pop .sp-sect')].map(h => h.textContent).join() === 'Nouns,Present tense' && rows().length === 4, 'two sections: a heading for each, in the hand\'s order');
   d.body.dispatchEvent(new B.w.MouseEvent('click', { bubbles: true }));
   ok(B.errors.length === 0 && B.warns.length === 0, 'no errors along the way');
   done();

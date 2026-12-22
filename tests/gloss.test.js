@@ -21,15 +21,15 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   let { d, ev } = B;
   ok(ev(`[glossKey('✓ Corretto'), glossKey('Avanti →'), glossKey('▶ Continua · ¶ 3'), glossKey('+ articolo'), glossKey('L’ultimo mazzo'), glossKey('✎ Scrivi dall’inglese'), glossKey('Si dice così')].join('|')`)
      === "corretto|avanti|continua|articolo|l'ultimo mazzo|scrivi dall'inglese|si dice così", 'glossKey reads a label as its words: lower case, no symbols, up to a · or —');
-  ok(ev(`FAMILIES.flatMap(f => f.sections).every(s => GLOSS[glossKey(SUBJECTS[s].title)])`), 'every section in the menus has an entry under the name its heading shows');
+  ok(ev(`FAMILIES.flatMap(f => f.sections).every(s => !GLOSS[glossKey(SUBJECTS[s].title)])`), 'no section has an entry: their names are English (Dec 22 2026)');
   ok(ev(`glossAttr('Riprendi') === ' data-gloss="riprendi"' && glossAttr('Play it again') === '' && glossAttr('Start') === ''`), 'glossAttr marks only words with an entry');
 
   // ---- The setup page: the labels are marked, and every mark has an entry ----
   const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss);
   const missing = () => marks().filter(k => k !== 'auto' && k !== 'own' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));
-  ok(['la mia mano', 'a spasso', 'da fare', 'le regole', 'sostantivi'].every(k => marks().includes(k)), 'the setup page: La mia mano, A spasso, Da fare, Le regole and the section are marked');
+  ok(['la mia mano', 'a spasso', 'da fare', 'le regole'].every(k => marks().includes(k)), 'the setup page: La mia mano, A spasso, Da fare, Le regole are marked');
   ok(missing().length === 0, `every mark on the setup page has an entry${missing().length ? `: ${missing().join(', ')}` : ''}`);
-  ok(d.getElementById('app-title').dataset.gloss === 'sostantivi', 'the section heading is marked with the section');
+  ok(!('gloss' in d.getElementById('app-title').dataset), 'the section heading, English, is not marked');
   ok(!d.querySelector('.sections [data-gloss]'), 'the menu is not: the pill, the families and their sections carry no slip (Nassim)');
   const unexplained = new Set();
   for (const s of ev('FAMILIES.flatMap(f => f.sections)')) {
@@ -74,7 +74,7 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   // rests on the card's hint, Controlla or Salta after a click — restarting a round, answering — and the slip came up) ----
   ev(`direction = 'en-it'; selectedNouns = new Set(['casa', 'pane']); updateReadout();`);
   d.getElementById('start-btn').click();
-  ok(d.getElementById('change-btn').dataset.gloss === 'esci' && d.getElementById('round-menu-btn').dataset.gloss === 'questo giro', 'in a round: Esci and Questo giro are marked');
+  ok(d.getElementById('change-btn').dataset.gloss === 'esci' && !d.querySelector('#round-menu-btn[data-gloss], #controls [data-gloss]'), 'in a round: Esci is marked; the round’s menu, English, is not');
   const quiet = ['pronoun-hint', 'submit', 'skip-btn', 'skip-top'];
   ok(quiet.every(id => !d.getElementById(id).hasAttribute('data-gloss')), 'the hint (+ articolo), Controlla and Salta (both) are not');
   ok(!ev(`'articolo' in GLOSS || 'controlla' in GLOSS || 'salta' in GLOSS`), 'and their entries are gone');

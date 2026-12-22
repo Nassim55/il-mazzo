@@ -10,23 +10,23 @@ The menu has three families.
 
 | Section | Size | What you practise |
 |---|---|---|
-| **Parole** | | |
-| Sostantivi | 1,697 nouns · 41 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
+| **Words** | | |
+| Nouns | 1,697 nouns · 41 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
 | Le scene | 1 picture · 133 things | *La cucina*, a country kitchen: click anything in it and name it, with its article |
-| Aggettivi | 300 · six bands of 50 | the dictionary form, or every gender and number |
-| Presente | 250 verbs (200 regular, 50 irregular) | infinitives only, or the present-tense conjugations |
-| Participi | 250 verbs | the past participle with its helper (*I've gone* → *sono andato*); *Coniugazioni* for every person; patterns such as the verbs that take *essere* |
-| Avverbi e congiunzioni | 300 | the small words (*ancora, invece, mentre*), each with an example sentence |
-| Numeri | 299 cardinals | in words, in digits, or by ear |
-| **Grammatica** | | |
-| Possessivi | 71 phrases | *il mio libro, mia sorella, la loro casa*: the article and agreement |
-| Pronomi | 100 sentences | object pronouns, from English or in place of the noun (*Vedo Marco* → *Lo vedo*) |
-| Preposizioni | 380 cards · 30 topics | joined forms (*di + il libro* → *del libro*) and usage (*in treno, a piedi, dal medico*) |
-| Verbi al contrario | 133 sentences | verbs that work like *piacere* (*I like the beach* → *Mi piace la spiaggia*) |
-| Si dice così | 97 sentences | where Italian uses another verb: *fa caldo, ho fame, sto bene* |
-| Frasi | 50 phrases | everyday expressions, with *tu* and *Lei* kept apart |
-| **Racconti** | | |
-| Racconti | 2 stories (A1) | *Il treno per Boarezzo* and *La lista di Rosa*: read, mark words, write them back |
+| Adjectives | 300 · six bands of 50 | the dictionary form, or every gender and number |
+| Present tense | 250 verbs (200 regular, 50 irregular) | infinitives only, or the present-tense conjugations |
+| Past participles | 250 verbs | the past participle with its helper (*I've gone* → *sono andato*); *Coniugazioni* for every person; patterns such as the verbs that take *essere* |
+| Adverbs and conjunctions | 300 | the small words (*ancora, invece, mentre*), each with an example sentence |
+| Numbers | 299 cardinals | in words, in digits, or by ear |
+| **Grammar** | | |
+| Possessives | 71 phrases | *il mio libro, mia sorella, la loro casa*: the article and agreement |
+| Pronouns | 100 sentences | object pronouns, from English or in place of the noun (*Vedo Marco* → *Lo vedo*) |
+| Prepositions | 380 cards · 30 topics | joined forms (*di + il libro* → *del libro*) and usage (*in treno, a piedi, dal medico*) |
+| Backwards verbs | 133 sentences | verbs that work like *piacere* (*I like the beach* → *Mi piace la spiaggia*) |
+| Set expressions | 97 sentences | where Italian uses another verb: *fa caldo, ho fame, sto bene* |
+| Phrases | 50 phrases | everyday expressions, with *tu* and *Lei* kept apart |
+| **Stories** | | |
+| Stories | 2 stories (A1) | *Il treno per Boarezzo* and *La lista di Rosa*: read, mark words, write them back |
 
 Answers are lenient where it doesn't matter (accents, capitals, punctuation) and strict where it does (a noun's article, *tu* or *Lei*, a verb's person). In the grammar sections a wrong answer gets a **Why** line worked out from the deck's own data: the agreement, the helper, the preposition's rule.
 
@@ -53,7 +53,7 @@ Known words fade when they go unanswered: fresh for a week, faint by three weeks
 
 After a miss you retype the right answer before moving on. A word you've never met can be skipped once for free (*Salta · free*). A row of dots under the header tracks the round: olive for right, red for missed, a ring for the card you're on. Tap a done dot to see that card's back again. A long round adds a thin bar showing the whole round; click or drag along it to move the dots there. At the end of a round you can replay the missed cards in a quick round. The deck you're playing saves itself (*L'ultimo mazzo*), and *Salva* keeps one deck to come back to. Both wait behind the bell (*Da fare*).
 
-**Ripasso del giorno.** Spaced repetition over nouns, Presente, Participi, adjectives, numbers, small words and the words you've marked in the stories; an answer anywhere counts. You get 30 a day: struggling words first, then the most overdue, then the most common. Any backlog is spread over the next few days, and *30 more* appears once today's are done. The bell shows how many are due.
+**Ripasso del giorno.** Spaced repetition over nouns, the present tense, past participles, adjectives, numbers, small words and the words you've marked in the stories; an answer anywhere counts. You get 30 a day: struggling words first, then the most overdue, then the most common. Any backlog is spread over the next few days, and *30 more* appears once today's are done. The bell shows how many are due.
 
 **Both ways.** English → Italian is the default, and the map's % counts only that way. Italian → English unlocks once every word in your hand sits in a topic you know 80% English → Italian. Until then the switch shows a padlock, and a tap lists the topics holding it back.
 
@@ -63,7 +63,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Le regole.** Each section's rules on one sheet: endings, irregulars, the plural, the joined prepositions, how numbers are built. Open it from the book beside the section's name, or from the round's menu, where it can be pinned beside the card.
 
-**Racconti.** Read a story in Italian and tap a word to see what it means; *Segna* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. Each attempt is a *Prova* with a score, and the patterns you keep slipping on are tracked.
+**Stories.** Read a story in Italian and tap a word to see what it means; *Segna* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. Each attempt is a *Prova* with a score, and the patterns you keep slipping on are tracked.
 
 **Le scene.** A detailed picture to name, thing by thing: click the clock, type *l'orologio*. Each thing is a noun of the deck, and naming it counts as a review of its card (right first time, or back in tomorrow's Ripasso after a miss or *Salta*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; *Nomi* hides the tags, *Ricomincia* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture scrolls sideways and the card is a sheet over Il Mazzo's keyboard.
 

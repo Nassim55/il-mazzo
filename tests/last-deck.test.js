@@ -25,7 +25,7 @@ B.d.getElementById('answer').value = B.ev('deck[index].italian');
 B.d.getElementById('submit').click();   // answered, not yet moved on
 B.d.getElementById('change-btn').click();
 ok(snap().index === 3 && snap().score === 2, 'leaving the round: the card just answered counts as done');
-ok(/L’ultimo mazzo/.test(row('last-resume')) && /Sostantivi · card 4 of 6 · 2 right so far/.test(row('last-resume')) && /Riprendi/.test(row('last-resume'))
+ok(/L’ultimo mazzo/.test(row('last-resume')) && /Nouns · card 4 of 6 · 2 right so far/.test(row('last-resume')) && /Riprendi/.test(row('last-resume'))
    && B.d.getElementById('last-restart') && !B.d.getElementById('saved-resume'), `Da fare offers it: "${row('last-resume')}"`);
 ok(badge() === 1, 'left mid-round, it counts as waiting on the bell');
 

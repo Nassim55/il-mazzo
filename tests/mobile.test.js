@@ -26,17 +26,17 @@ ok(!exit.textContent.trim() && exit.querySelector('svg path[d="M6 6l12 12M18 6L6
 // section's name, as Le regole's circle does on the setup page; a phone's round shows the short name beside it
 const shortName = d.getElementById('app-title-short');
 ok(menuBtn.nextElementSibling === exit && menuBtn.parentElement === exit.parentElement && !menuBtn.closest('.head-name') && !menuBtn.closest('.stats'), 'the sliders mark sits beside Esci, at the right (G1, Dec 18 2026)');
-ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.textContent === 'Sostantivi' && d.getElementById('app-title').textContent === 'Sostantivi',
+ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.textContent === 'Nouns' && d.getElementById('app-title').textContent === 'Nouns',
    'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
-ok(ev("shortTitle('Avverbi e congiunzioni')") === 'Avverbi' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
-   'short names: Avverbi e congiunzioni → Avverbi, Ripasso del giorno → Ripasso; La mia mano stays whole');
+ok(ev("shortTitle('Adverbs and conjunctions')") === 'Adverbs' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
+   'short names: Adverbs and conjunctions → Adverbs, Ripasso del giorno → Ripasso; La mia mano stays whole');
 ok(['save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('#game-trim') && !controls.querySelector('.direction-toggle, [data-dir]'),
-   'the band holds the deck size, Scegli, Salva and the chart — no direction (Dec 19 2026: chosen on the setup page)');
+   'the band holds the deck size, Choose, Save and the chart — no direction (Dec 19 2026: chosen on the setup page)');
 ok(d.getElementById('reshuffle-btn') && !controls.contains(d.getElementById('reshuffle-btn')) && d.getElementById('reshuffle-btn').closest('#game-area > .card'),
    'Mescola is in the card’s corner, not the band (Dec 21 2026)');
 // D of the canvas "Il Mazzo — the round menu without the direction": a menu, each action a row with a line on what it does
 const rows = [...controls.querySelectorAll('.band-acts > .band-btn:not([hidden])')];
-ok(rows.map(b => b.querySelector('.band-name').textContent).join('|') === `Scegli|Salva|${ev('CHART_TITLES[chartKey()]')}`
+ok(rows.map(b => b.querySelector('.band-name').textContent).join('|') === `Choose|Save|${ev('CHART_TITLES[chartKey()]')}`
    && rows.every(b => b.querySelector('.band-line').textContent.length > 10 && !b.hasAttribute('title')),
    `three rows, each its name and a line saying what it does: ${rows.map(b => b.textContent).join(' · ')}`);
 ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or the old drawer\'s backdrop');

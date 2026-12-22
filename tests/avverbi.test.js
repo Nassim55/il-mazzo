@@ -7,7 +7,7 @@ let B = boot({ 'flipcards-subject': 'avverbi' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly — every word ranked and in a topic, no English prompt or Italian word twice');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());   // Racconti (Nov 2026): a family of one, opened from its name
-ok(tabs.length === 14 && tabs[4] === 'Avverbi e congiunzioni' && tabs[5] === 'Numeri' && tabs[3] === 'Participi' && d.getElementById('app-title').textContent === 'Avverbi e congiunzioni', 'a section of its own, in Parole after the verbs (Presente, Participi), before Numeri');
+ok(tabs.length === 14 && tabs[4] === 'Adverbs and conjunctions' && tabs[5] === 'Numbers' && tabs[3] === 'Past participles' && d.getElementById('app-title').textContent === 'Adverbs and conjunctions', 'a section of its own, in Parole after the verbs (Presente, Participi), before Numeri');
 ok(ev('AVV_ITEMS.length') === 303 && ev('AVV_ORDER.length') === 303 && ev('AVV_ORDER.slice(0, 4).join()') === 'e,non,che-cong,ma', `303 words, most common first (${ev('AVV_ORDER.slice(0, 6).map(k => AVV_ITEMS.find(n => n.noun === k).it).join(", ")')}…)`);
 const map = d.getElementById('noun-map');
 ok(map.querySelectorAll('.map-row').length === 6 && ['freq1', 'freq2', 'freq3', 'freq4', 'freq5', 'freq6'].every(k => map.querySelector(`.map-row[data-topic="${k}"]`))

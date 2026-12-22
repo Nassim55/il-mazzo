@@ -2938,7 +2938,7 @@
   .landing-families { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: clamp(28px, 3vw, 44px); }
   .landing-family { display: flex; flex-direction: column; }
   .landing-family-head { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
-  .landing-family-name { display: flex; flex-direction: column; gap: 6px; min-width: 0; }   /* the Italian name under the English: one line each, however long */
+  .landing-family-name { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .landing-family-head h3 { font-size: 30px; line-height: 1; }
   .landing-family-head .landing-dot { width: 10px; height: 10px; margin-top: 11px; }
   .landing-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid rgba(28, 22, 17, 0.12); }

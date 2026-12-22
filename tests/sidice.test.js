@@ -6,7 +6,7 @@ const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'sidice' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,determinanti,pronomi,prepositions,mipiace,sidice,phrases' && d.getElementById('app-title').textContent === 'Si dice così',
+ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'possessives,determinanti,pronomi,prepositions,mipiace,sidice,phrases' && d.getElementById('app-title').textContent === 'Set expressions',
    'a section of its own in Grammatica, after Al contrario, before Frasi');
 
 // ---- The cards ----

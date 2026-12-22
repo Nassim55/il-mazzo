@@ -193,7 +193,7 @@ const { boot, ok, done } = require('./harness');
      'a still of the picture in place of goals, and the button opens it');
   cta().click();
   ok(view() === 'scena' && ev('scenePlay.s.id') === 'cucina' && w.location.hash === '#/scene/cucina' && w.getComputedStyle(d.getElementById('pc-root')).display === 'none'
-     && d.getElementById('sc-exit').getAttribute('title') === 'Back to Aggettivi', `the picture, over the page, the deck hidden; Esci names the page (${w.location.hash})`);
+     && d.getElementById('sc-exit').getAttribute('title') === 'Back to Adjectives', `the picture, over the page, the deck hidden; Esci names the page (${w.location.hash})`);
   ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-scene-v1') || '{}'); all.cucina = { r: 0, n: { casa: [1, Date.now()], tavolo: [2, Date.now()] } }; localStorage.setItem('mazzo-scene-v1', JSON.stringify(all)); })()`);
   back = popped();
   d.getElementById('sc-exit').click();
@@ -212,7 +212,7 @@ const { boot, ok, done } = require('./harness');
   ok(!!lesson() && d.querySelector('.container').dataset.page === 'percorso' && w.location.hash === '#/percorso/regolari/lezione' && /1 of 5/.test(text(lesson())) && /The infinitive/.test(text(lesson())),
      'the lesson in the section\'s place: the infinitive first');
   ok(d.title === 'Il Mazzo · La lezione' && /read/.test(text(inDeck('.pc-g-lesson'))), 'its title, and the deck marks it read');
-  ok(!!deck() && inDeck('.pc-g-lesson').getAttribute('aria-current') === 'page' && /read/.test(text(inDeck('.pc-g-lesson'))) && /Back to Aggettivi/.test(text(lesson().querySelector('.pc-back'))),
+  ok(!!deck() && inDeck('.pc-g-lesson').getAttribute('aria-current') === 'page' && /read/.test(text(inDeck('.pc-g-lesson'))) && /Back to Adjectives/.test(text(lesson().querySelector('.pc-back'))),
      'the deck still beside it, its lesson row current; the way back names the section');
   const next = () => lesson().querySelector('.pc-lesson-nav .pc-cta');
   next().click();

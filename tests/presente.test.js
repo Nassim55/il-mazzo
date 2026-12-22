@@ -10,7 +10,7 @@ const B = boot({ 'flipcards-subject': 'verbs', 'verbi-regolari-stats': JSON.stri
 const { d, ev } = B;
 const store = k => JSON.parse(B.w.localStorage.getItem(k) || '{}');
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
-ok(ev('subject') === 'presente' && d.querySelector('.pill-name').textContent === 'Presente', 'last on Verbi regolari: you land on Presente');
+ok(ev('subject') === 'presente' && d.querySelector('.pill-name').textContent === 'Present tense', 'last on Verbi regolari: you land on Presente');
 
 // ---- The menu ----
 const menu = [...d.querySelectorAll('#subject-toggle [data-subject]')].map(b => b.dataset.subject);
@@ -61,7 +61,7 @@ for (let i = 0; i < 2; i++) {
   d.getElementById('answer').value = ev('deck[index].italian');
   d.getElementById('submit').click(); d.getElementById('submit').click();
 }
-ok(charts.includes('parlare:Le desinenze') && charts.includes('essere:Gli irregolari'), "in a round, the chart is the card's own");
+ok(charts.includes('parlare:The endings') && charts.includes('essere:The irregulars'), "in a round, the chart is the card's own");
 ev('showSetup()');
 const fm = store('presente-forme-stats-v1');   // the deck is shuffled: either verb may come first
 ok(Object.keys(fm).sort().join() === 'essere|io,parlare|io' && ['essere|io', 'parlare|io'].every(k => fm[k].seen === 1 && fm[k].wrong === 0)

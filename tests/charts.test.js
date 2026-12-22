@@ -15,7 +15,7 @@ const key = (d, k) => d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown',
 const P = startRound('prepositions', ['parlo-del-libro', 'vado-a-roma']);
 const pd = P.d, btn = pd.getElementById('chart-btn');
 const chartLabel = b => `${b.querySelector('.chart-glyph').textContent} ${b.querySelector('.band-name').textContent}`;   // the row's ▦ and name (its line under it says what it does)
-ok(btn && !btn.hidden && chartLabel(btn) === '▦ Le articolate' && /chart/.test(btn.querySelector('.band-line').textContent), 'in a Preposizioni round: ▦ Le articolate, beside the other controls');
+ok(btn && !btn.hidden && chartLabel(btn) === '▦ Joined with the article' && /chart/.test(btn.querySelector('.band-line').textContent), 'in a Preposizioni round: ▦ Joined with the article, beside the other controls');
 pd.getElementById('answer').value = 'del';
 btn.click();
 const ov = () => pd.getElementById('chart-overlay');
@@ -27,7 +27,7 @@ ok(JSON.stringify(headings('prepositions')) === JSON.stringify(['What they mean'
 ok(headings('phrases').includes('Formal or informal you') && headings('phrases').includes('The many uses of prego') && headings('irregular').includes('The noi and voi forms')
    && !['Tu o Lei', 'Prego', 'Così così?', 'Noi &amp; voi', 'di · da'].some(h => [...headings('phrases'), ...headings('irregular'), ...headings('prepositions')].includes(h)),
    'and the same in every chart: no heading in Italian alone');
-ok(pd.activeElement && pd.activeElement.id === 'chart-close' && ov().querySelector('[role="dialog"]').getAttribute('aria-label') === 'Le articolate', 'focus moves to its close button; the dialog is named');
+ok(pd.activeElement && pd.activeElement.id === 'chart-close' && ov().querySelector('[role="dialog"]').getAttribute('aria-label') === 'Joined with the article', 'focus moves to its close button; the dialog is named');
 key(pd, 'Enter');
 ok(!ov().hidden && pd.getElementById('feedback').classList.contains('hidden'), 'Enter does not submit the card behind it');
 key(pd, 'Escape');
@@ -53,11 +53,11 @@ const label = (subj, keyName) => {
   const title = (B.d.querySelector('#chart-body .endings-title') || {}).textContent;
   return `${chartLabel(b)} → ${title}`;
 };
-ok(label('presente', 'parlare') === '▦ Le desinenze → Le desinenze', 'Presente, a regular verb: Le desinenze');
-ok(label('presente', 'essere') === '▦ Gli irregolari → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
-ok(label('adjectives', 'grande') === '▦ Le concordanze → Le concordanze', 'Aggettivi: Le concordanze');
-ok(label('phrases', 'grazie') === '▦ In pratica → In pratica', 'Frasi: In pratica');
-ok(label('nouns', 'casa') === '▦ Il plurale → Il plurale', 'Sostantivi: Il plurale');
+ok(label('presente', 'parlare') === '▦ The endings → Le desinenze', 'Presente, a regular verb: Le desinenze');
+ok(label('presente', 'essere') === '▦ The irregulars → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
+ok(label('adjectives', 'grande') === '▦ Agreement → Le concordanze', 'Aggettivi: Le concordanze');
+ok(label('phrases', 'grazie') === '▦ In practice → In pratica', 'Frasi: In pratica');
+ok(label('nouns', 'casa') === '▦ The plural → Il plurale', 'Sostantivi: Il plurale');
 {
   const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-words-v1': JSON.stringify({ cestino: { ref: 'nouns:cestino', story: 'fontanella', p: 11, f: 'cestino', on: 1, at: 1 } }) });   // a word marked in a story
   C.ev("selectedNouns = new Set(['cestino']); updateReadout();");
@@ -97,7 +97,7 @@ for (let k = 0; k < R.ev('deck.length'); k++) {
   R.d.getElementById('submit').click();
   R.d.getElementById('submit').click();
 }
-ok(seen.includes('adjectives:▦ Le concordanze') && seen.includes('presente:▦ Le desinenze') && seen.includes('presente:▦ Gli irregolari') && seen.includes('nouns:▦ Il plurale'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
+ok(seen.includes('adjectives:▦ Agreement') && seen.includes('presente:▦ The endings') && seen.includes('presente:▦ The irregulars') && seen.includes('nouns:▦ The plural'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
 
 // ---- Laid out for skimming (Dec 2026): a title, then each section a card that opens with its heading ----
 {

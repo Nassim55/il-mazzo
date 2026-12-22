@@ -12,7 +12,7 @@ const sub = () => $('head-sub');
 const goTo = s => d.querySelector(`#subject-toggle [data-subject="${s}"]`).click();
 
 // ---- Sostantivi: no switch, so just the name and the book; the key and "known" on the line under ----
-ok($('app-title').textContent === 'Sostantivi' && sub().hidden && sub().innerHTML === '' && !/articolo determinativo/.test(d.querySelector('header .head-name').textContent.replace($('app-subtitle').textContent, '')),
+ok($('app-title').textContent === 'Nouns' && sub().hidden && sub().innerHTML === '' && !/articolo determinativo/.test(d.querySelector('header .head-name').textContent.replace($('app-subtitle').textContent, '')),
    'Sostantivi: just the name — no description under it (no Practise switch)');
 const rules = $('rules-btn');
 ok(rules && !rules.hidden && rules.getAttribute('aria-label') === 'Le regole' && rules.parentElement.classList.contains('head-name') && rules.previousElementSibling === $('app-title') && rules.querySelector('svg'),

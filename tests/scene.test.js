@@ -48,9 +48,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
      'ranked among the others: il disegno before la tenda before il mestolo; lo scolapiatti last');
 
   // ---- The menu: no Le scene since Dec 19 2026 — the picture opens from the path; its page only from its address ----
-  const parole = () => [...d.querySelectorAll('#family-list-parole > *')].map(e => e.classList.contains('family-fold') ? 'Verbi>' : e.classList.contains('fold-list') ? '[…]' : e.querySelector('.section-name').textContent);
+  const parole = () => [...d.querySelectorAll('#family-list-parole > *')].map(e => e.classList.contains('family-fold') ? 'Verbs>' : e.classList.contains('fold-list') ? '[…]' : e.querySelector('.section-name').textContent);
   d.getElementById('section-pill').click();
-  ok(parole().join('|') === 'Sostantivi|Aggettivi|Verbi>|[…]|Avverbi e congiunzioni|Numeri' && !d.getElementById('scene-go') && !/Le scene/.test(d.getElementById('section-bar').textContent), `Parole: no Le scene in the menu (${parole().join(' | ')})`);
+  ok(parole().join('|') === 'Nouns|Adjectives|Verbs>|[…]|Adverbs and conjunctions|Numbers' && !d.getElementById('scene-go') && !/Le scene/.test(d.getElementById('section-bar').textContent), `Parole: no Le scene in the menu (${parole().join(' | ')})`);
   d.getElementById('section-pill').click();
   const typed = new Promise(r => w.addEventListener('hashchange', () => w.setTimeout(r, 0), { once: true }));
   w.location.hash = '#/scene';
@@ -58,7 +58,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const C = d.getElementById('container');
   ok(C.dataset.view === 'setup' && C.dataset.page === 'scene' && ev('sceneOn') && ev('subject') === 'nouns' && w.location.hash === '#/scene' && d.title === 'Il Mazzo · Le scene',
      'it opens Le scene in the section’s place, at #/scene');
-  ok(d.querySelector('.pill-name').textContent === 'Le scene' && d.getElementById('bell') && d.getElementById('italiano-strip'), 'the pill says Le scene; the bell and Il mio italiano stay');
+  ok(d.querySelector('.pill-name').textContent === 'Scenes' && d.getElementById('bell') && d.getElementById('italiano-strip'), 'the pill says Scenes; the bell and Il mio italiano stay');
   const pick = d.querySelector('[data-scene-open="cucina"]');
   ok(pick && /La cucina/.test(pick.textContent) && /0\s*\/ 133/.test(pick.querySelector('.sc-pick-count').textContent), 'a card for La cucina: 0 / 133');
   const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss).filter(k => k !== 'auto' && k !== 'own' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));

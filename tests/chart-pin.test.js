@@ -44,7 +44,7 @@ ok(B.d.querySelector('.container').dataset.view === 'complete' && ov(B).hidden &
 
 // ---- Other sections: its own chart, or none ----
 startRound(B, 'mipiace', B.ev('MIPIACE_ITEMS.slice(0, 2).map(n => n.noun)'));
-ok(!ov(B).hidden && /Come piacere/.test(B.d.getElementById('chart-body').textContent) && B.d.getElementById('chart-overlay').querySelector('[aria-label="Come piacere"]'),
+ok(!ov(B).hidden && /Come piacere/.test(B.d.getElementById('chart-body').textContent) && B.d.getElementById('chart-overlay').querySelector('[aria-label="Verbs like piacere"]'),
    'a round in another section: that section\'s chart');
 startRound(B, 'nouns', ['casa', 'cane']);
 ok(!ov(B).hidden && docked(B) && /Il plurale/.test(B.d.getElementById('chart-body').textContent), 'Sostantivi: its own chart, Il plurale');

@@ -2534,7 +2534,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       }) },
     { id: 'mi-piace', kind: 'expr', name: '<em>Mi piace</em> — the thing does the pleasing', plain: 'Mi piace — the thing does the pleasing', gloss: 'I like cats', trap: [['mi piace i gatti', 'mi piacciono i gatti']],
       short: 'the thing you like is the subject: one thing <em>piace</em>, more <em>piacciono</em>.',
-      why: '<em>Piacere</em> is ‘to please’: the thing you like is the subject, and the verb agrees with it — one thing <em>piace</em>, more <em>piacciono</em>, an activity <em>piace</em> (<em>mi piace leggere</em>). Al contrario drills it.',
+      why: '<em>Piacere</em> is ‘to please’: the thing you like is the subject, and the verb agrees with it — one thing <em>piace</em>, more <em>piacciono</em>, an activity <em>piace</em> (<em>mi piace leggere</em>). The Backwards verbs section drills it.',
       remember: 'What you like is the subject.',
       find: n => n.flatMap((x, i) => (['mi', 'ti', 'gli', 'le', 'ci', 'vi'].includes(x) && ['piace', 'piacciono'].includes(n[i + 1]) ? [[i, i + 1]] : [])) },
     { id: 'mestiere', kind: 'nudge', name: '<em>Sono ingegnere</em>', plain: 'Sono ingegnere', gloss: 'a job, after essere', trap: [['sono un ingegnere', 'sono ingegnere']],
@@ -4478,7 +4478,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const SUBJECTS = {
     nouns: {
       kind: 'noun', panel: 'plurale', map: true,   // Le regole: Il plurale (Dec 2026)
-      switchLabel: 'Sostantivi', title: 'Sostantivi', subtitle: 'Il Mazzo · Articolo Determinativo',
+      switchLabel: 'Nouns', title: 'Nouns', subtitle: 'Il Mazzo · Articolo Determinativo',
       setupTitle: 'Choose your nouns',
       setupSub: 'Pick from the map below — tap a topic for its nouns, weakest first, and put any of them in your deck — or use the quick picks. Each noun adds 1 card. The answer must include the article — <em>la stazione</em>, not just <em>stazione</em>.',
       itemWord: 'noun', itemWords: 'nouns',
@@ -4488,7 +4488,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     verbs: {
       kind: 'verb', panel: 'endings', map: true, doneWord: 'regulars', chipOrder: 'frequency',
-      switchLabel: 'Verbi regolari', title: 'Verbi Regolari', subtitle: 'Il Mazzo · Presente Indicativo',
+      switchLabel: 'Regular verbs', title: 'Regular verbs', subtitle: 'Il Mazzo · Presente Indicativo',
       setupTitle: 'Choose your regular verbs',
       setupSub: 'Verbs that follow the -are, -ere and -ire patterns in the present tense (a few, like <em>vivere</em> and <em>correre</em>, turn irregular in other tenses). Pick a practice mode — full conjugations or just the infinitive — then tap verbs, choose a group, or use the quick picks.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4500,7 +4500,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     irregular: {
       kind: 'verb', panel: 'irregular', map: true, doneWord: 'irregulars', chipOrder: 'frequency', conjPopout: true,
-      switchLabel: 'Verbi irregolari', title: 'Verbi Irregolari', subtitle: 'Il Mazzo · Presente Indicativo',
+      switchLabel: 'Irregular verbs', title: 'Irregular verbs', subtitle: 'Il Mazzo · Presente Indicativo',
       setupTitle: 'Choose your irregular verbs',
       setupSub: 'The 50 most common verbs whose present tense breaks the regular patterns. Pick a practice mode — full conjugations or just the infinitive — then tap verbs, choose a pattern or topic, or use the quick picks.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4513,7 +4513,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     presente: {
       kind: 'verb', panel: 'presente', map: true, doneWord: 'verbs', chipOrder: 'frequency', conjPopout: true, parts: ['verbs', 'irregular'],
       themeGroups: [['regolari', 'Regolari', '-are, -ere, -ire'], ['irregolari', 'Irregolari', 'essere, avere, fare…']],
-      switchLabel: 'Presente', title: 'Presente', subtitle: 'Il Mazzo · Presente Indicativo',
+      switchLabel: 'Present tense', title: 'Present tense', subtitle: 'Il Mazzo · Presente Indicativo',
       setupTitle: 'Choose your verbs',
       setupSub: 'The present tense: the regular verbs, which follow <em>-are</em>, <em>-ere</em> and <em>-ire</em>, and the irregular ones. Pick a practice mode — full conjugations or just the infinitive — then add verbs from the map.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4522,7 +4522,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // Dec 2026: the past participle with its helper (ho preso, sono andato) — the passato prossimo's first step
     participi: {
       kind: 'phrase', panel: 'participi', map: true, participi: true, doneWord: 'participles', chipOrder: 'frequency', themeGroups: PP_GROUPS,
-      switchLabel: 'Participi', title: 'Participi', subtitle: 'Il Mazzo · Passato Prossimo',
+      switchLabel: 'Past participles', title: 'Past participles', subtitle: 'Il Mazzo · Passato Prossimo',
       setupTitle: 'Choose your verbs',
       setupSub: "The past participle with its helper: <em>I've taken</em> is <em>ho preso</em>, <em>I've gone</em> is <em>sono andato</em>. The map groups the verbs by how the participle is made — the regular endings, the irregular families — and the ones that take <em>essere</em>.",
       itemWord: 'verb', itemWords: 'verbs',
@@ -4534,7 +4534,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // word for word after); Why explains a slip. Sentence cards, like Scrittura's.
     mipiace: {
       kind: 'phrase', sentences: true, panel: 'mipiace', doneWord: 'sentences', chipOrder: 'level', facets: true,
-      switchLabel: 'Verbi al contrario', title: 'Verbi al contrario', subtitle: 'Il Mazzo · Verbs that work backwards',
+      switchLabel: 'Backwards verbs', title: 'Backwards verbs', subtitle: 'Il Mazzo · Verbs that work backwards',
       setupTitle: 'Choose your sentences',
       setupSub: 'In English the person does the verb — <em>I like coffee</em>. With these verbs the thing does it, and the person goes in the pronoun: <em>mi piace il caffè</em>, the coffee pleases me. Each card gives the natural English; you write the Italian the other way round. The word for word shows after you answer, and <em>Why</em> explains any slip.',
       itemWord: 'sentence', itemWords: 'sentences',
@@ -4544,7 +4544,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     adjectives: {
       kind: 'adjective', panel: 'agreement', map: true, doneWord: 'adjectives',
-      switchLabel: 'Aggettivi', title: 'Aggettivi', subtitle: 'Il Mazzo · Genere e Numero',
+      switchLabel: 'Adjectives', title: 'Adjectives', subtitle: 'Il Mazzo · Genere e Numero',
       setupTitle: 'Choose your adjectives',
       setupSub: 'Tap any adjective to toggle it — or click and drag to paint a selection. In <em>Dictionary form</em>, type the masculine <em>or</em> feminine singular (<em>piccolo</em> and <em>piccola</em> both count); <em>All forms</em> asks for every gender and number.',
       itemWord: 'adjective', itemWords: 'adjectives',
@@ -4555,7 +4555,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     numeri: {
       kind: 'phrase', panel: 'numeri', map: true, numeri: true, doneWord: 'numbers', chipOrder: 'frequency',
-      switchLabel: 'Numeri', title: 'Numeri', subtitle: 'Il Mazzo · Da zero a un milione',
+      switchLabel: 'Numbers', title: 'Numbers', subtitle: 'Il Mazzo · Da zero a un milione',
       setupTitle: 'Choose your numbers',
       setupSub: 'Counting: every number to a hundred, every hundred to ten thousand, every ten thousand to a million. <em>In lettere</em>: see the digits, write the Italian. <em>In cifre</em>: the other way. <em>A orecchio</em>: hear it, type the digits. Accents and spaces don\'t count; the card always shows the right spelling, and the number in its parts.',
       itemWord: 'number', itemWords: 'numbers',
@@ -4565,7 +4565,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     avverbi: {
       kind: 'phrase', panel: 'avverbi', map: true, doneWord: 'words', chipOrder: 'frequency',
-      switchLabel: 'Avverbi e congiunzioni', title: 'Avverbi e congiunzioni', subtitle: 'Il Mazzo · Le Parole Piccole',
+      switchLabel: 'Adverbs and conjunctions', title: 'Adverbs and conjunctions', subtitle: 'Il Mazzo · Le Parole Piccole',
       setupTitle: 'Choose your little words',
       setupSub: 'The small words in every sentence — when, where, how much, yes and no, and the ones that join two thoughts together. Type the Italian: accents and punctuation don\'t count, and where two words mean the same (<em>adesso</em> or <em>ora</em>) either is right. After each answer, a note: where the word comes from, and an example.',
       itemWord: 'word', itemWords: 'words',
@@ -4576,7 +4576,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     possessives: {
       kind: 'phrase', sentences: true, panel: 'possessives', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: POSS_GROUPS, keepPairs: true,   // chosen like the other sections (Nov 2026): La mappa, one Practise switch
       numberKey: 'possessivi',
-      switchLabel: 'Possessivi', title: 'Possessivi', subtitle: 'Il Mazzo · I Possessivi',
+      switchLabel: 'Possessives', title: 'Possessives', subtitle: 'Il Mazzo · I Possessivi',
       setupTitle: 'Choose your possessives',
       setupSub: 'In Italian the possessive agrees with the thing owned, not with the owner — <em>la sua casa</em> is his house or her house — and it takes the article: <em>il mio libro</em>, <em>la tua borsa</em>. One family member goes without (<em>mia madre</em>), and <em>loro</em> never changes. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4587,7 +4587,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     determinanti: {
       kind: 'phrase', sentences: true, panel: 'determinanti', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: DET_GROUPS, keepPairs: true,   // Dec 2026: built like Possessivi
       numberKey: 'determinanti',
-      switchLabel: 'Questo e quello', title: 'Questo e quello', subtitle: 'Il Mazzo · Dimostrativi e indefiniti',
+      switchLabel: 'This and that', title: 'This and that', subtitle: 'Il Mazzo · Dimostrativi e indefiniti',
       setupTitle: 'Choose your words',
       setupSub: 'This, that, all, every, some, none. <em>Quello</em> changes like the article (<em>quel libro</em>, <em>quello zaino</em>), <em>ogni</em> and <em>qualche</em> take a singular noun, and after the verb <em>niente</em> and <em>nessuno</em> keep <em>non</em>. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4597,7 +4597,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     pronomi: {
       kind: 'phrase', sentences: true, panel: 'pronomi', map: true, pronomi: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PRON_GROUPS,   // Nov 2026: two ways to play on the switch
-      switchLabel: 'Pronomi', title: 'Pronomi', subtitle: 'Il Mazzo · I Pronomi',
+      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: 'Il Mazzo · I Pronomi',
       setupTitle: 'Choose your pronouns',
       setupSub: "Me, him, there, some: <em>lo vedo</em>, <em>gli scrivo</em>, <em>ci vado</em>, <em>ne voglio due</em>. <em>Dall'inglese</em>: see the English, write the Italian. <em>Al posto del nome</em>: put a pronoun in place of the underlined words.",
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4607,7 +4607,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     prepositions: {
       kind: 'phrase', sentences: true, panel: 'prepositions', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa; no Practise switch (Dec 2026): each articolata's plural is its own item and square
-      switchLabel: 'Preposizioni', title: 'Preposizioni', subtitle: 'Il Mazzo · Le Preposizioni',
+      switchLabel: 'Prepositions', title: 'Prepositions', subtitle: 'Il Mazzo · Le Preposizioni',
       setupTitle: 'Choose your prepositions',
       setupSub: 'Italian prepositions rarely map onto one English word — <em>a</em> alone can be to, at or in. The fusion drills come in pairs, each with one easy verb: <em>I talk about the book</em> — the preposition joined to the article (<em>parlo del libro</em>) — then straight after, its plural (<em>parlo dei libri</em>). Everywhere else you write the Italian for the English, and after each answer you see it word for word. Every noun is from your deck; where Italian has more than one good way, any of them counts.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4618,7 +4618,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // Dec 2026: where Italian uses another verb than English — ho fame, fa caldo, sto bene. A map section like Pronomi
     sidice: {
       kind: 'phrase', sentences: true, panel: 'sidice', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: SIDICE_GROUPS,
-      switchLabel: 'Si dice così', title: 'Si dice così', subtitle: 'Il Mazzo · Avere, fare, stare',
+      switchLabel: 'Set expressions', title: 'Set expressions', subtitle: 'Il Mazzo · Avere, fare, stare',
       setupTitle: 'Choose your phrases',
       setupSub: "Where English and Italian pick a different verb: <em>I'm hungry</em> is <em>ho fame</em>, I have hunger; <em>it's hot</em> is <em>fa caldo</em>, it makes heat. Each card gives the natural English; write the Italian. The word for word shows after you answer, and <em>Why</em> explains any slip.",
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4628,7 +4628,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     },
     phrases: {
       kind: 'phrase', panel: 'phrases', doneWord: 'phrases', chipOrder: 'frequency',
-      switchLabel: 'Frasi', title: 'Frasi', subtitle: 'Il Mazzo · Frasi di Tutti i Giorni',
+      switchLabel: 'Phrases', title: 'Phrases', subtitle: 'Il Mazzo · Frasi di Tutti i Giorni',
       setupTitle: 'Choose your phrases',
       setupSub: 'Fifty phrases Italians use every day, chosen by cross-checking native teachers\' and language publishers\' lists with research on spoken Italian. Type the Italian — punctuation and accents don\'t matter, and other correct Italian counts too.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4640,7 +4640,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // the story teaches, drilled like phrases in Ripasso and chapter practice
     racconti: {
       kind: 'phrase', racconti: true, panel: null, doneWord: 'words', chipOrder: 'frequency',
-      switchLabel: 'Racconti', title: 'Racconti', subtitle: 'Il Mazzo · Racconti brevi',
+      switchLabel: 'Stories', title: 'Stories', subtitle: 'Il Mazzo · Racconti brevi',
       setupTitle: 'I racconti', setupSub: '',
       itemWord: 'word', itemWords: 'words',
       items: RACCONTI_ITEMS, themes: RACCONTI_THEMES, frequency: RACCONTI_ORDER,
@@ -4657,7 +4657,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // round, counts for that form and moves the verb's review on without counting towards knowing the verb.
   const FORM_ITEMS = PRESENTE_ITEMS.flatMap(n => personOrder.map(p => ({ noun: `${n.noun}|${p}`, of: n.noun, fp: p })));
   SUBJECTS.forme = {
-    kind: 'forms', map: true, hidden: true, title: 'Presente', itemWord: 'form', itemWords: 'forms', items: FORM_ITEMS,
+    kind: 'forms', map: true, hidden: true, title: 'Present tense', itemWord: 'form', itemWords: 'forms', items: FORM_ITEMS,
     statsKeys: { 'en-it': 'presente-forme-stats-v1', 'it-en': 'presente-forme-stats-iten-v1', listen: 'presente-forme-stats-listen-v1' }, statsFormat: 'noun'
   };
   const formsOn = (s = subject) => !!SUBJECTS[s] && SUBJECTS[s].kind === 'verb' && verbMode === 'conjugations';   // a verb section's map, in Conjugations
@@ -4730,30 +4730,32 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // ===== The sections, in three families (Nov 2026): the banner picks a family, then one of its sections =====
   const FAMILIES = [   // Nov 2026: words, grammar, and putting them to use — as Il mio italiano counts them
-    { key: 'parole', name: 'Parole', en: 'words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'presente', 'participi', 'avverbi', 'numeri'],
-      folds: [{ key: 'verbi', name: 'Verbi', sections: ['presente', 'participi'] }] },   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbi row
-    { key: 'grammatica', name: 'Grammatica', en: 'grammar', color: 'var(--terracotta)', sections: ['possessives', 'determinanti', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
-    { key: 'racconti', name: 'Racconti', en: 'stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
+    { key: 'parole', name: 'Words', color: 'var(--olive)', sections: ['nouns', 'adjectives', 'presente', 'participi', 'avverbi', 'numeri'],
+      folds: [{ key: 'verbi', name: 'Verbs', sections: ['presente', 'participi'] }] },   // Dec 2026: no group headings (Nassim: they read as arbitrary); the tenses fold under one Verbs row
+    { key: 'grammatica', name: 'Grammar', color: 'var(--terracotta)', sections: ['possessives', 'determinanti', 'pronomi', 'prepositions', 'mipiace', 'sidice', 'phrases'] },
+    { key: 'racconti', name: 'Stories', color: 'var(--ink-soft)', sections: ['racconti'] },   // Nov 2026: a family of its own — one section, opened straight from its name
   ];
-  const SECTION_DESC = {   // a line on each section (Nov 2026): in the menus until Dec 9 2026 (names only now, Nassim); still the gloss slips' and the landing page's
+  const SECTION_DESC = {   // a line on each section (Nov 2026): in the menus until Dec 9 2026 (names only now, Nassim); still the landing page's
     nouns: 'Nouns, with their articles', adjectives: 'Gender and number', numeri: 'Counting, from zero to a million', avverbi: 'The little words: adverbs, linking words',
     possessives: 'Mio, tuo, suo — with their articles', determinanti: 'Questo, quello, tutto, nessuno — this, that, all, none', pronomi: 'Me, him, there, some — lo, gli, ci, ne', prepositions: 'Di, a, da, in — and with the article',
     verbs: 'Regular verbs: -are, -ere, -ire', irregular: 'Essere, avere, fare, andare…',
     presente: 'Parlo, prendo, sono, faccio — regular and irregular', participi: 'Ho mangiato, sono andato — the past participle', mipiace: 'Mi piace, mi manca, mi serve…', sidice: 'Ho fame, fa caldo — not the English verb',
     phrases: 'Everyday phrases', sentences: 'Put whole sentences together', dialoghi: 'Scenes from daily life', racconti: "Short stories — tap the words you don't know",
   };
-  const NAV_LABEL = { verbs: 'Verbi regolari', irregular: 'Verbi irregolari', mipiace: 'Al contrario' };   // the menus' and the section pill's names
-  const SECTION_SHORT = { nouns: 'Sostantivi', verbs: 'Verbi regolari', irregular: 'Verbi irregolari', presente: 'Presente', participi: 'Participi', mipiace: 'Al contrario', adjectives: 'Aggettivi', numeri: 'Numeri',
-                          avverbi: 'Avverbi', possessives: 'Possessivi', determinanti: 'Questo e quello', pronomi: 'Pronomi', prepositions: 'Preposizioni', sidice: 'Si dice così', phrases: 'Frasi', sentences: 'Scrittura', racconti: 'Racconti' };
+  // The sections' names are English everywhere since Dec 22 2026 (Nassim: the menus in English, and the pages with them);
+  // `title` is the whole name, this the short one (the hand's cards, a phone's round, the landing page)
+  const SECTION_SHORT = Object.fromEntries(Object.entries(SUBJECTS).filter(([, c]) => c.switchLabel).map(([s, c]) => [s, c.switchLabel]));
+  SECTION_SHORT.avverbi = 'Adverbs';
   // Sections that have left the menus (Dec 2026) open their successor: the two verb lists are Presente now (their
   // data and stores stay: Presente reads them)
   const RETIRED = { verbs: 'presente', irregular: 'presente' };
   const familyOf = s => FAMILIES.find(f => f.sections.includes(s));
-  const navLabel = s => NAV_LABEL[s] || SUBJECTS[s].switchLabel;
+  const navLabel = s => SUBJECTS[s].switchLabel;
 
   // ===== The app's own Italian, explained (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the Italian, explained",
   // Q165Da5tywscZsKCM7ENAe) =====
-  // The frame's Italian (Esci, La mia mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
+  // The sections' names, the menus and the round's menu are English (Dec 22 2026), so they carry no slip.
+  // The rest of the frame's Italian (Esci, La mia mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
   // under it). Hover it with a mouse, or press and hold it on a touch screen, and a paper slip (#gloss-slip) gives
   // the word, its meaning and what it does here. Not on the round's own working parts (Dec 11 2026, Nassim): the card's
   // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Salta carry none — the pointer rests on
@@ -4769,7 +4771,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const GLOSS = {
     'da fare': ['to do', 'What’s waiting for you: the day’s review, and any deck you saved or left part-way.'],
     'ripasso del giorno': ['the day’s review', 'Up to 30 words a day, from every section, each brought back just before you’d forget it.'],
-    'il mazzo salvato': ['the saved deck', 'A deck you kept with Salva, waiting where you left it.'],
+    'il mazzo salvato': ['the saved deck', 'A deck you kept with Save, waiting where you left it.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
     'le scene': ['the scenes', 'Pictures full of things to name. Click one and name it in Italian, with its article: each is a noun of your deck, and naming it counts as a review of its card.'],
@@ -4795,10 +4797,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'a spasso': ['out for a walk', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.'],
     esci: ['go out, leave', 'Back to your cards.'],
     ripetizioni: ['repeats', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
-    'questo giro': ['this round', 'How many cards, which way; shuffle, pick or save this deck.'],
     mescola: ['shuffle', 'Deal this deck again, in a new order.'],
-    scegli: ['choose', 'Pick which of this deck’s cards to practise.'],
-    salva: ['save it', 'Keep this exact deck, to pick up from Da fare next time. Once kept it says ✓ Salvato: saved.'],
     parla: ['speak', 'Say the answer in Italian instead of typing it (⇧ Enter).'],
     corretto: ['correct', 'Your answer was right.'],
     infinito: ['the infinitive', 'Each verb’s infinitive first, not scored, then kept above its forms.'],
@@ -4819,7 +4818,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     nota: ['note', 'Where the word comes from, English words that share it, and tips.'],
     ripassa: ['review it'],
     'i progressi': ['progress', 'How your words in this section are growing, over time.'],
-    segna: ['mark it', 'Keep this word: it becomes a card in Racconti, to practise.'],
+    segna: ['mark it', 'Keep this word: it becomes a card in Stories, to practise.'],
     togli: ['take it out', 'Unmark this word.'],
     leggi: ['read', 'Open the story.'],
     continua: ['carry on', 'Back to where you stopped reading.'],
@@ -4828,15 +4827,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'nuova prova': ['a new go', 'Write the story back again from the start, with a fresh score.'],
     'le mie parole': ['my words', 'The words you’ve marked in this story.'],
   };
-  {   // the sections, by the names their heading shows (not the menu: Nassim, no slips there)
-    const SECTION_EN = { nouns: 'nouns', adjectives: 'adjectives', presente: 'the present tense', participi: 'past participles',
-      avverbi: 'adverbs and conjunctions', numeri: 'numbers', possessives: 'possessives', determinanti: 'this and that', pronomi: 'pronouns', prepositions: 'prepositions',
-      mipiace: 'verbs the other way round', sidice: 'that’s how you say it', phrases: 'phrases', racconti: 'stories' };
-    for (const [s, en] of Object.entries(SECTION_EN)) GLOSS[glossKey(SUBJECTS[s].title)] = [en, SECTION_DESC[s]];
-  }
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
   // The section's name in the header, and the short one a phone's round shows beside the round's circle (Dec 2026, F3 of the
-  // canvas "Il Mazzo — where the round's menu button goes": Avverbi e congiunzioni → Avverbi; La mia mano stays whole)
+  // canvas "Il Mazzo — where the round's menu button goes": Adverbs and conjunctions → Adverbs; La mia mano stays whole)
   const TITLE_SHORT = { 'Ripasso del giorno': 'Ripasso' };
   function shortTitle(t) {
     const sect = Object.keys(SUBJECTS).find(k => SUBJECTS[k].title === t && SECTION_SHORT[k]);
@@ -6615,7 +6608,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </aside>
       `
   };
-  const CHART_TITLES = { plurale: 'Il plurale', presente: 'Il presente', participi: 'Il participio', numeri: 'Come si costruiscono', pronomi: 'I pronomi', endings: 'Le desinenze', irregular: 'Gli irregolari', agreement: 'Le concordanze', avverbi: 'Le parole piccole', possessives: 'I possessivi', determinanti: 'Questo e quello', prepositions: 'Le articolate', sidice: 'Si dice così', phrases: 'In pratica', mipiace: 'Come piacere' };
+  const CHART_TITLES = {   // the round's menu row (English, Dec 22 2026) and the sheet's label; the chart keeps its Italian heading
+    plurale: 'The plural', presente: 'The present', participi: 'The participle', numeri: 'How they’re built', pronomi: 'The pronouns', endings: 'The endings', irregular: 'The irregulars',
+    agreement: 'Agreement', avverbi: 'The little words', possessives: 'The possessives', determinanti: 'This and that', prepositions: 'Joined with the article', sidice: 'Set expressions',
+    phrases: 'In practice', mipiace: 'Verbs like piacere' };
   // The chart for the card on screen (in Ripasso, the card's own section)
   document.getElementById('rules-btn').addEventListener('click', openRules);
   // The heading's ⓘ (the whole key): a click anywhere else or Escape folds it away again
@@ -6638,7 +6634,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!btn) return;
     const k = chartKey();
     btn.hidden = !k;
-    if (k) btn.innerHTML = `<span class="chart-glyph" aria-hidden="true">▦</span><span class="band-name">${CHART_TITLES[k]}</span><span class="band-line">This card’s chart, as in Le regole</span>`;   // a row of the round's menu, as its others
+    if (k) btn.innerHTML = `<span class="chart-glyph" aria-hidden="true">▦</span><span class="band-name">${CHART_TITLES[k]}</span><span class="band-line">This card’s chart</span>`;   // a row of the round's menu, as its others
     syncPinnedChart();
   }
   // Pinned (Nov 2026): the drawer stays open beside the round instead of over it — no
@@ -6921,16 +6917,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function italianoPatterns(read) {
     const S = SUBJECTS, list = [];
     const add = (group, label, subj, keys) => { if (keys.length) list.push({ group, label, subj, keys }); };
-    for (const [end, label] of [['are', 'Verbi in -are'], ['ere', 'Verbi in -ere'], ['ire', 'Verbi in -ire']]) add('Verbi', label, 'verbs', S.verbs.items.filter(n => n.noun.endsWith(end)).map(n => n.noun));
-    add('Verbi', 'Irregolari', 'irregular', S.irregular.items.map(n => n.noun));
-    add('Verbi', 'Al contrario', 'mipiace', S.mipiace.items.map(n => n.noun));
-    for (const [ty, label] of [['4', 'In -o, -a, -i, -e'], ['2', 'In -e, -i'], ['inv', 'Invariabili']]) add('Aggettivi', label, 'adjectives', S.adjectives.items.filter(n => n.adj && n.adj.type === ty).map(n => n.noun));
-    for (const th of S.possessives.themes) add('Possessivi', th.label, 'possessives', th.nouns);
-    for (const th of S.determinanti.themes) add('Questo e quello', th.label, 'determinanti', th.nouns);
-    for (const th of S.pronomi.themes) add('Pronomi', th.label, 'pronomi', th.nouns);
-    for (const th of S.sidice.themes) add('Si dice così', th.label, 'sidice', th.nouns);
-    for (const [g, label] of PREP_GROUPS) add('Preposizioni', label, 'prepositions', [...new Set(S.prepositions.themes.filter(th => th.group === g).flatMap(th => th.nouns))]);   // once each: da + persona's rows sit inside it
-    for (const th of S.numeri.themes) add('Numeri', th.label, 'numeri', th.nouns);
+    for (const [end, label] of [['are', 'Verbi in -are'], ['ere', 'Verbi in -ere'], ['ire', 'Verbi in -ire']]) add('Verbs', label, 'verbs', S.verbs.items.filter(n => n.noun.endsWith(end)).map(n => n.noun));
+    add('Verbs', 'Irregolari', 'irregular', S.irregular.items.map(n => n.noun));
+    add('Verbs', 'Backwards verbs', 'mipiace', S.mipiace.items.map(n => n.noun));
+    for (const [ty, label] of [['4', 'In -o, -a, -i, -e'], ['2', 'In -e, -i'], ['inv', 'Invariabili']]) add('Adjectives', label, 'adjectives', S.adjectives.items.filter(n => n.adj && n.adj.type === ty).map(n => n.noun));
+    for (const th of S.possessives.themes) add('Possessives', th.label, 'possessives', th.nouns);
+    for (const th of S.determinanti.themes) add('This and that', th.label, 'determinanti', th.nouns);
+    for (const th of S.pronomi.themes) add('Pronouns', th.label, 'pronomi', th.nouns);
+    for (const th of S.sidice.themes) add('Set expressions', th.label, 'sidice', th.nouns);
+    for (const [g, label] of PREP_GROUPS) add('Prepositions', label, 'prepositions', [...new Set(S.prepositions.themes.filter(th => th.group === g).flatMap(th => th.nouns))]);   // once each: da + persona's rows sit inside it
+    for (const th of S.numeri.themes) add('Numbers', th.label, 'numeri', th.nouns);
     return list.map(pt => {
       const r = read(pt.subj, 'en-it'), known = pt.keys.filter(r.known).length;
       return { ...pt, known, total: pt.keys.length, state: known / pt.keys.length >= 0.8 ? 'solid' : known || pt.keys.some(r.seen) ? 'learning' : 'new' };
@@ -8402,7 +8398,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">italiano, una carta alla volta</div></div>
           <div class="mast-tools">
             <nav class="sections" aria-label="Sections">
-              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${sceneOn ? 'Le scene' : navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${sceneOn ? 'Le scene' : navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${sceneOn ? 'Scenes' : navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${sceneOn ? 'Scenes' : navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
               <div class="section-bar" id="section-bar" hidden>
                 <div class="family-row" id="subject-toggle" role="group" aria-label="Families">${FAMILIES.map(f => familyMenuHTML(f, sceneOn ? sceneFamily() : fam)).join('')}</div>
                 <button type="button" class="bar-close" id="section-bar-close" aria-label="Close the sections"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -10918,11 +10914,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const count = s => (SUBJECTS[s] && SUBJECTS[s].items ? SUBJECTS[s].items.length : 0).toLocaleString('en-GB');
     const COUNT = { numeri: '0 – 1,000,000', racconti: RACCONTI.length === 1 ? '1 story' : `${RACCONTI.length} stories` };
     const DESC = { adjectives: 'Gender and number, in all their forms', racconti: 'Short stories to read' };
-    const label = s => NAV_LABEL[s] || SECTION_SHORT[s] || SUBJECTS[s].title;
+    const label = s => SECTION_SHORT[s] || SUBJECTS[s].title;
     const sections = FAMILIES.reduce((n, f) => n + f.sections.length, 0);
     const families = FAMILIES.map(f => `
           <div class="landing-family">
-            <div class="landing-family-head"><span class="landing-dot" style="background: ${f.color}"></span><div class="landing-family-name"><h3>${escapeHTML(f.en.charAt(0).toUpperCase() + f.en.slice(1))}</h3><span class="landing-mono">${escapeHTML(f.name)}</span></div></div>
+            <div class="landing-family-head"><span class="landing-dot" style="background: ${f.color}"></span><div class="landing-family-name"><h3>${escapeHTML(f.name)}</h3></div></div>
             ${f.sections.map(s => `<div class="landing-row"><span class="landing-row-name">${escapeHTML(label(s))}</span><span class="landing-row-count">${COUNT[s] || count(s)}</span><span class="landing-row-desc">${escapeHTML(DESC[s] || SECTION_DESC[s] || '')}</span></div>`).join('')}
           </div>`).join('');
     const shade = ['var(--olive)', '#8a9a5b', '#c9a35a', 'var(--terracotta)'];
@@ -10954,11 +10950,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <p class="landing-note">Private for now — sign in with an invited Google account.</p>
       </div>
       <div class="landing-fan" role="img" aria-label="A hand of five cards: la casa, parlare, bello, ventuno, Che ore sono?">${[
-        card(-13, 21, 1, 'var(--olive)', 'Sostantivi', 'la casa', 'the house', 80, 'var(--olive)'),
-        card(-6.5, 10, 2, 'var(--terracotta)', 'Verbi', 'parlare', 'io parlo · tu parli', 45, 'var(--gold)'),
-        card(0, 0, 3, 'var(--olive)', 'Aggettivi', 'bello', 'bella · belli · belle', 62, 'var(--olive)'),
-        card(6.5, 10, 4, 'var(--olive)', 'Numeri', 'ventuno', '21', 30, 'var(--terracotta)'),
-        card(13, 21, 5, 'var(--gold)', 'Frasi', 'Che ore sono?', 'what time is it?', 55, 'var(--gold)', true)].join('')}
+        card(-13, 21, 1, 'var(--olive)', 'Nouns', 'la casa', 'the house', 80, 'var(--olive)'),
+        card(-6.5, 10, 2, 'var(--terracotta)', 'Verbs', 'parlare', 'io parlo · tu parli', 45, 'var(--gold)'),
+        card(0, 0, 3, 'var(--olive)', 'Adjectives', 'bello', 'bella · belli · belle', 62, 'var(--olive)'),
+        card(6.5, 10, 4, 'var(--olive)', 'Numbers', 'ventuno', '21', 30, 'var(--terracotta)'),
+        card(13, 21, 5, 'var(--gold)', 'Phrases', 'Che ore sono?', 'what time is it?', 55, 'var(--gold)', true)].join('')}
       </div>
     </section>
     <div class="landing-band" id="landing-how">
@@ -11000,7 +10996,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <div class="landing-legend"><span><span class="landing-sq" style="background: var(--olive)"></span>known</span><span><span class="landing-sq" style="background: #c9a35a"></span>learning</span><span><span class="landing-sq" style="background: var(--terracotta)"></span>often wrong</span><span><span class="landing-sq untried"></span>not tried</span></div>
         </div>
         <div class="landing-map" role="img" aria-label="An example map of the adjectives: the most common fifty mostly known, the next fifty half known, the next fifty barely started">
-          <div class="landing-map-head"><span class="landing-map-title">Aggettivi</span><span class="landing-mono">The map · English → Italian</span></div>
+          <div class="landing-map-head"><span class="landing-map-title">Adjectives</span><span class="landing-mono">The map · English → Italian</span></div>
           ${mapRow('1–50', 'the 50 most common', [31, 8, 6, 2])}${mapRow('51–100', 'the next 50', [14, 9, 7, 4])}${mapRow('101–150', 'the next 50', [3, 4, 2, 1])}
         </div>
       </section>
@@ -11263,7 +11259,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T01:21Z';
+  const BUILD = '2026-12-22T01:36Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12005,8 +12001,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     controlsEl.innerHTML = `
       <div class="band-row"><div class="game-trim" id="game-trim"></div></div>
       <div class="band-acts">
-        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn" data-gloss="scegli">${bandIcon('pick')}<span class="band-name">Scegli</span><span class="band-line">Pick which cards to practise</span></button>`}
-        <button type="button" class="band-btn" id="save-deck-btn" data-gloss="salva">${bandIcon('save')}<span class="band-name band-word">${savedLive ? '✓ Salvato' : 'Salva'}</span><span class="band-line">${savedLive ? SAVED_LINE : 'Keep this deck, on the home page next time'}</span></button>
+        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn">${bandIcon('pick')}<span class="band-name">Choose</span><span class="band-line">Pick which cards to practise</span></button>`}
+        <button type="button" class="band-btn" id="save-deck-btn">${bandIcon('save')}<span class="band-name band-word">${savedLive ? '✓ Saved' : 'Save'}</span><span class="band-line">${savedLive ? SAVED_LINE : 'Keep this deck, on the home page next time'}</span></button>
         <button type="button" class="band-btn chart-btn" id="chart-btn" hidden></button>
       </div>
     `;
@@ -12016,7 +12012,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       savedLive = true;
       const last = lastDeck();
       if (last && roundId && last.id === roundId) forgetLastDeck();   // this round is Il mazzo salvato now: not twice in Da fare
-      word.textContent = '✓ Salvato';
+      word.textContent = '✓ Saved';
       line.textContent = SAVED_LINE;
     });
     document.getElementById('chart-btn').addEventListener('click', openChart);

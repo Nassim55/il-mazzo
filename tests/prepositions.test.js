@@ -5,7 +5,7 @@ const { boot, ok, done } = require('./harness');
 const { w, d, ev, errors, warns } = boot({ 'flipcards-subject': 'prepositions' });
 ok(errors.length === 0 && warns.length === 0, 'loads cleanly: every word of every card is in the deck, a small word or a name');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(tabs.join('|') === 'Sostantivi|Aggettivi|Presente|Participi|Avverbi e congiunzioni|Numeri|Possessivi|Questo e quello|Pronomi|Preposizioni|Al contrario|Si dice così|Frasi|Racconti'
+ok(tabs.join('|') === 'Nouns|Adjectives|Present tense|Past participles|Adverbs and conjunctions|Numbers|Possessives|This and that|Pronouns|Prepositions|Backwards verbs|Set expressions|Phrases|Stories'
    && d.querySelector('#subject-toggle [data-subject="prepositions"]').classList.contains('active'), 'Preposizioni is a section of its own, in Grammatica after Pronomi');
 ok(ev('PREP_ITEMS.length') === 380 && ev('PREP_ITEMS.flatMap(cardsForItem).length') === 380 && ev("PREP_ITEMS.filter(n => n.number === 'pl').length") === 79 && ev('PREP_THEMES.length') === 30 && ev('PREP_GROUPS.length') === 6,
    '380 phrases, one card each — 79 of them the plurals of the articolate, items of their own (Dec 2026) — in 30 themes (da + persona and its three rows), six groups');
