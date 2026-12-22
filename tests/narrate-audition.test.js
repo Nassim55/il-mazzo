@@ -53,7 +53,8 @@ const run = async (args, g = google(), out = fs.mkdtempSync(path.join(os.tmpdir(
   const more = fs.readFileSync(r.index, 'utf8');
   ok(r.calls.length === said.length && r.calls[0].body.voice.name.endsWith('-Gacrux') && r.calls[0].body.audioConfig.speakingRate === 0.8, 'a named voice at another speed');
   ok(more.includes('Gacrux-0.8.wav') && more.includes(`${N.VOICES[0]}-${N.RATE}.wav`), 'joins the voices already there');
-  for (const bad of [['--rate', '3'], ['--rate'], ['--speed'], ['../x']]) {
+  ok(N.options(['Charon', '--rate', '0.4']).rate === 0.4, 'as slow as 0.4, for a slow version');
+  for (const bad of [['--rate', '3'], ['--rate', '0.2'], ['--rate'], ['--speed'], ['../x']]) {
     r = await run(bad);
     ok(r.error && r.calls.length === 0, `“${bad.join(' ')}” is refused before Google is asked`);
   }
