@@ -2932,21 +2932,93 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function raccontoSetMode(mode) {
     if (!raccontoState || raccontoState.mode === mode) return;
     raccontoHidePop(); raccontoStopSpeaking();
+    const seen = raccontoSeen(), turn = raccontoTurn();
     if (mode === 'en') {   // your place both ways: the paragraph you were writing if it's still in view, or where you've read to
       const w = raccontoState.wrote, el = w != null && gameArea.querySelector(`.rc-para[data-p="${w}"]`), r = el && el.getBoundingClientRect(), here = !!r && r.bottom >= 0 && r.top <= window.innerHeight;
       raccontoState.mode = 'en'; rcwBegin(here ? w : raccontoState.p, here);
     } else { raccontoState.mode = 'it'; raccontoState.wrote = rcw.p; rcwEnd(); }
     renderRaccontoReader();
-    rcwScrollTo(mode === 'en' ? rcw.p : raccontoState.wrote);
+    const p = mode === 'en' ? rcw.p : raccontoState.wrote, held = seen.has(p) ? p : mode === 'it' && seen.size ? [...seen.keys()][0] : null;
+    if (held === null) rcwScrollTo(p); else raccontoHold(held, seen.get(held));
+    turn();
     syncRoute();
   }
+  // From one language to the other (Dec 22 2026, Nassim: "a much more graceful transition"). The paragraph you're at keeps
+  // its height on the screen and the words change where they are: the old ones fade out as the new fade in, top to bottom,
+  // and the writing strip slides up from the foot, or back down. All of it is a picture over a page already redrawn: the new
+  // language is there, and can be used, at once. None with reduced motion.
+  function rcwRoom() {   // the room for the text: under the bar, over the strip (and keys) at the foot
+    const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
+    return { top: 76, foot: window.innerHeight - (strip ? strip.offsetHeight + (ownKb() && kb ? kb.offsetHeight : 0) : 0) };
+  }
+  function raccontoSeen() {   // the paragraphs on the screen: { its number: how far down it is }
+    const { top, foot } = rcwRoom();
+    return new Map([...gameArea.querySelectorAll('.rc-para')].map(el => [+el.dataset.p, el.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < foot).map(([p, r]) => [p, r.top]));
+  }
+  function raccontoHold(p, y) {   // paragraph p at the height it was; the one you're to write, clear of the bar and the strip
+    const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`), { top, foot } = rcwRoom();
+    if (!el) return;
+    const r = el.getBoundingClientRect(), at = rcw ? Math.max(top + 12, Math.min(y, foot - r.height - 20)) : y;
+    try { window.scrollTo(0, Math.max(0, window.scrollY + r.top - at)); } catch (e) { /* jsdom */ }
+  }
+  function raccontoTurn() {   // a picture of what's on the screen now; call what it returns once the other language is drawn
+    const old = gameArea.querySelector('.rc-reader'), still = document.hidden || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!old || still || typeof old.animate !== 'function') return () => {};
+    const BITS = '.rc-head .setup-eyebrow, .rc-tip, .rc-hear, .rc-para, .rc-break, .rc-fine', GLIDE = ['.rc-title', '.rc-mode'];
+    const shown = el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < window.innerHeight ? r : null; };
+    const ghost = document.createElement('div'), words = [], foot = [];
+    ghost.className = `${old.className} rc-ghost`;
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    const copy = (el, style) => {
+      const c = el.cloneNode(true);
+      [c, ...c.querySelectorAll('*')].forEach(x => [...x.attributes].forEach(a => { if (/^(id|role|tabindex|data-.*)$/.test(a.name)) x.removeAttribute(a.name); }));
+      Object.assign(c.style, style);
+      ghost.appendChild(c);
+      return c;
+    };
+    old.querySelectorAll(BITS).forEach(el => {
+      const r = shown(el);
+      if (r) words.push(copy(el, { position: 'absolute', margin: '0', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, ...(el.closest('.rc-head') ? { textAlign: 'center' } : {}) }));
+    });
+    const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
+    if (strip) {
+      foot.push(copy(strip, {}));
+      const ta = strip.querySelector('textarea');
+      if (ta) foot[0].querySelector('textarea').value = ta.value;
+      if (kb && kb.offsetHeight) foot.push(copy(kb, {}));
+    }
+    const was = GLIDE.map(q => { const el = old.querySelector(q); return el && shown(el); });
+    return () => {
+      const root = gameArea.querySelector('.rc-reader'), glide = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+      gameArea.appendChild(ghost);
+      const wave = i => Math.min(i * 20, 120);   // from the top of the screen down
+      const gone = words.map((el, i) => el.animate([{ opacity: 0 }], { duration: 150, delay: wave(i), easing: 'ease-out', fill: 'forwards' }));
+      [...root.querySelectorAll(BITS)].filter(shown).forEach((el, i) => el.animate([{ opacity: 0, offset: 0 }], { duration: 320, delay: 120 + wave(i), easing: 'ease-in-out', fill: 'backwards' }));
+      GLIDE.forEach((q, i) => {   // what both have stays, and moves over if its place has changed
+        const el = root.querySelector(q), r = el && was[i] && shown(el), dx = r ? was[i].right - r.right : 0, dy = r ? was[i].top - r.top : 0;
+        if (r && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) el.animate([{ transform: `translate(${dx}px, ${dy}px)`, offset: 0 }], { duration: 340, easing: glide });
+      });
+      const up = document.getElementById('rcw-strip');
+      if (up) {
+        const h = window.innerHeight - up.getBoundingClientRect().top, from = [{ transform: `translateY(${h}px)`, offset: 0 }];
+        up.animate(from, { duration: 380, easing: glide });
+        if (kb && kb.offsetHeight) kb.animate(from, { duration: 380, easing: glide });
+      }
+      if (strip) {
+        const h = Math.max(...foot.map(el => window.innerHeight - el.getBoundingClientRect().top));
+        gone.push(...foot.map(el => el.animate([{ transform: `translateY(${h}px)` }], { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.8, 0.4)', fill: 'forwards' })));
+      }
+      const off = () => ghost.remove();
+      Promise.all(gone.map(a => a.finished)).then(off, off);
+    };
+  }
   function rcwScrollTo(p) {   // the paragraph, in the room between the bar at the top and the strip (and keys) at the foot
-    const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`), strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
+    const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`);
     if (!el) return;
     try {
-      if (!strip) { el.scrollIntoView({ block: 'center' }); return; }
-      const r = el.getBoundingClientRect(), top = 76, foot = strip.offsetHeight + (ownKb() && kb ? kb.offsetHeight : 0);
-      const room = window.innerHeight - top - foot, y = window.scrollY + r.top - top - Math.max(0, (room - r.height) / 2);
+      if (!document.getElementById('rcw-strip')) { el.scrollIntoView({ block: 'center' }); return; }
+      const r = el.getBoundingClientRect(), { top, foot } = rcwRoom(), y = window.scrollY + r.top - top - Math.max(0, (foot - top - r.height) / 2);
       window.scrollTo(0, Math.max(0, y));
     } catch (e) { /* jsdom */ }
   }
@@ -11317,7 +11389,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T22:14Z';
+  const BUILD = '2026-12-22T23:29Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

@@ -3193,6 +3193,7 @@
     .rcw-wide { display: none; }
   }
   .rc-reader { position: relative; }
+  .rc-ghost { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }   /* the language you've just left, fading (raccontoTurn) */
   .rc-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 0; background: var(--cream); border-bottom: 1px solid rgba(28, 22, 17, 0.12); }
   .rc-back { min-height: 44px; }
   .rc-bar-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 20px; color: var(--ink-soft); }
@@ -3379,11 +3380,11 @@
   .rcw-remember .rcw-h { color: #6b4e18; }
   .rcw-sheet > .submit { width: auto; align-self: flex-start; min-height: 48px; padding: 0 20px; }
   /* a phone: Il Mazzo's own keyboard under the strip */
-  .container.own-kb[data-view="racconto"][data-writing="1"] .mz-kb {
+  .container.own-kb[data-view="racconto"][data-writing="1"] .mz-kb, .rc-ghost > .mz-kb {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 36; display: flex; flex-direction: column; gap: 6px;
     padding: 8px 3px calc(10px + env(safe-area-inset-bottom, 0px)); background: #e9dfca; border-top: 1px solid rgba(28, 22, 17, 0.12);
   }
-  .container.own-kb[data-writing="1"] .rcw-go { display: none; }
+  .container.own-kb[data-writing="1"] .rcw-go, .container.own-kb .rc-ghost .rcw-go { display: none; }
   .container.own-kb[data-writing="1"] .rcw-in { padding-bottom: 10px; }
   @media (max-width: 600px) {
     .rc-mode button { min-height: 36px; padding: 0 8px; font-size: 10px; letter-spacing: 0.08em; }

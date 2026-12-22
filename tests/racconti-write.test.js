@@ -195,6 +195,35 @@ ok(!strip() && d.querySelectorAll('.rc-w').length > 1000 && !d.querySelector('.c
 d.querySelector('.rc-mode [data-mode="en"]').click();
 ok(!!strip() && ev('rcw.p') === 5 && ev('rcw.provaId') === prova().id, 'English again: the paragraph you were at');
 
+// The change of language (Dec 22 2026): your paragraph keeps its height, the old words fade over a page already in the new
+// language, and nothing in that picture can be clicked, read out or found. (An English paragraph here is 140px, an Italian 100.)
+{
+  const P = w.HTMLElement.prototype, rect = P.getBoundingClientRect, was = Object.getOwnPropertyDescriptor(w, 'scrollY'), to = w.scrollTo;
+  let y = 700; const moves = [];
+  Object.defineProperty(w, 'scrollY', { configurable: true, get: () => y });
+  w.scrollTo = (a, b) => { y = typeof a === 'object' ? a.top : b; };
+  P.getBoundingClientRect = function () {
+    if (!this.classList.contains('rc-para') || !this.dataset.p) return rect.call(this);
+    const h = this.closest('.is-writing') ? 140 : 100, top = 300 + this.dataset.p * h - y; return { top, bottom: top + h, left: 0, right: 600, width: 600, height: h };
+  };
+  P.animate = function (k, o) { moves.push([this, k, o]); return { finished: { then: f => f() } }; };
+  const mode = m => d.querySelector(`.rc-mode [data-mode="${m}"]`).click(), down = p => d.querySelector(`.rc-para[data-p="${p}"]`).getBoundingClientRect().top, ghost = () => d.querySelector('.rc-ghost');
+  mode('it');
+  ok(down(5) === 300 && y === 500, 'Italiano: the paragraph you were writing keeps its height on the screen');
+  ok(!strip() && d.querySelectorAll('.rc-reader:not(.rc-ghost) .rc-w').length > 1000 && ghost().getAttribute('aria-hidden') === 'true' && /I walk to the station/.test(ghost().textContent)
+    && !ghost().querySelector('[id], [role], [tabindex], [data-p], [data-rcw-p]') && ghost().querySelector('.rcw-strip') && ghost().previousElementSibling.matches('.rc-reader'),
+    'the page is in Italian at once, under a picture of the English on its way out: no ids, buttons or paragraphs in it to find');
+  ok(moves.some(([el, k]) => ghost().contains(el) && k[0].opacity === 0) && moves.some(([el, k]) => el.dataset.p === '5' && k[0].opacity === 0 && k[0].offset === 0), 'the old words fade out, the new fade in');
+  mode('en'); moves.length = 0; y = 300 + 30 * 140 - 200;
+  mode('it');
+  ok(down(29) === 60, `scrolled away from the paragraph you were writing: the one at the top of the screen keeps its height (${down(29)})`);
+  moves.length = 0; w.matchMedia = q => ({ matches: /reduce/.test(q), addEventListener() {}, removeEventListener() {} });
+  mode('en');
+  ok(!ghost() && !moves.length && !!strip(), 'with reduced motion: the other language, and nothing moves');
+  delete w.matchMedia; delete P.animate; P.getBoundingClientRect = rect; w.scrollTo = to; if (was) Object.defineProperty(w, 'scrollY', was); else delete w.scrollY;
+  ev('rcwGoTo(5)');
+}
+
 // A tap on a paragraph to write it
 d.querySelector('[data-rcw-p="10"]').click();
 ok(ev('rcw.p') === 10 && /^I pay and go to platform four/.test(nowText()) && status() === '', 'a tap on any paragraph: that one now');
