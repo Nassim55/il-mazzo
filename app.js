@@ -1946,6 +1946,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return RACCONTI.reduce((best, s) => (at(s) > at(best) ? s : best), RACCONTI[0]);
   }
   const raccontoTheme = id => RACCONTI_THEMES.find(th => th.key === id);
+  // The stories under their level (Dec 2026, Nassim: the five in an A1 section, an A2 one to follow): a heading per
+  // level that has a story, in this order, so a story's own `level` is all a new section needs
+  const RACCONTI_LEVELS = [['A1', 'beginner'], ['A2', 'elementary']];
+  const raccontiLevelHTML = (level, en, n) => `<div class="map-group rc-level" data-level="${level}" role="heading" aria-level="3"><span class="map-group-name">${level}</span><span class="map-group-en">${en} · ${n} ${n === 1 ? 'story' : 'stories'}</span></div>`;
   function raccontoRowHTML(s, x, isOpen, wide) {
     const n = x.cells.length, inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, added = n > 0 && inDeck === n && topicInHand(x.t);
     const sq = c => `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${selectedNouns.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
@@ -1953,7 +1957,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="map-row rc-row${isOpen ? ' open' : ''}${x.done ? ' done' : ''}" data-story="${s.id}">
         <div class="map-line">
           <button type="button" class="map-head" data-rc-row="${s.id}" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${s.title}: ${n ? `${x.known} of ${n} words known (${x.pct}%)${inDeck ? `, ${inDeck} in your deck` : ''}` : 'no words marked yet'}`)}">
-            <span class="map-name"><span class="map-it" lang="it">${storyEsc(s.title)}</span><span class="map-en">${s.level} · ${s.minutes} min${n ? ` · ${n} word${n === 1 ? '' : 's'}` : ''}</span>${n ? mapNotesHTML(x) : ''}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
+            <span class="map-name"><span class="map-it" lang="it">${storyEsc(s.title)}</span><span class="map-en">${s.minutes} min${n ? ` · ${n} word${n === 1 ? '' : 's'}` : ''}</span>${n ? mapNotesHTML(x) : ''}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
             <span class="map-strip" aria-hidden="true">${n ? x.cells.map(sq).join('') : '<span class="rc-row-none">no words marked yet</span>'}</span>
             ${n ? mapScoreHTML(x) : '<span class="map-score untried"></span>'}
           </button>
@@ -2005,7 +2009,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="rc-home">
         <p class="vh map-dir">Le storie · ${DIR_LABELS[mapDir('racconti')].long}</p>
         <div class="map-layout">
-          <div class="map-rows">${rows.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')}</div>
+          <div class="map-rows">${RACCONTI_LEVELS.map(([level, en]) => [level, en, rows.filter(r => r.s.level === level)]).filter(([, , list]) => list.length)
+            .map(([level, en, list]) => raccontiLevelHTML(level, en, list.length) + list.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')).join('')}</div>
           <aside class="endings map-panel rc-panel" id="map-panel" data-panel-of="${cur ? escapeHTML(cur.s.id) : ''}" aria-label="${cur ? escapeHTML(cur.s.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur.s, cur.x) : ''}</aside>
         </div>
       </div>`;
@@ -2435,11 +2440,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const RCW_TAKEN = new Set(['treno', 'autobus', 'caffe', 'aereo', 'taxi', 'tram', 'metro', 'gelato', 'cappuccino']);
   const RCW_ART = new Set(['il', 'lo', 'la', "l'", 'i', 'gli', 'le', 'un', 'uno', 'una', "un'"]);
   const RCW_DAYS = new Set(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica']);
-  const RCW_TOWNS = new Set(['milano', 'varese', 'torino', 'londra', 'roma', 'napoli', 'firenze', 'venezia', 'bologna', 'parigi', 'boarezzo']);
-  const RCW_COUNTRIES = new Set(['italia', 'germania', 'francia', 'spagna', 'inghilterra', 'svizzera', 'america', 'lombardia', 'toscana', 'sicilia', 'sardegna']);
+  const RCW_TOWNS = new Set(['milano', 'varese', 'torino', 'londra', 'roma', 'napoli', 'firenze', 'venezia', 'bologna', 'parigi', 'boarezzo', 'genova']);
+  const RCW_COUNTRIES = new Set(['italia', 'germania', 'francia', 'spagna', 'inghilterra', 'svizzera', 'america', 'lombardia', 'toscana', 'sicilia', 'sardegna', 'liguria']);
   const RCW_IN_PLACES = new Set(['cucina', 'ufficio', 'montagna', 'citta', 'banca', 'piazza', 'campagna', 'centro', 'biblioteca', 'farmacia']);
   const RCW_A_PLACES = new Set(['casa', 'scuola', 'letto', 'teatro']);
   const RCW_JOBS = new Set(['ingegnere', 'medico', 'insegnante', 'avvocato', 'studente', 'studentessa', 'infermiere', 'infermiera', 'cuoco', 'cameriere', 'architetto', 'giornalista']);
+  const RCW_CALLED = { mi: ['chiamo'], ti: ['chiami'], si: ['chiama', 'chiamano'], ci: ['chiamiamo'], vi: ['chiamate'] };   // to call oneself: not Beppe mi chiama, he calls me
   let rcwNumSet = null;
   const rcwNum = x => { if (!rcwNumSet) rcwNumSet = new Set(Array.from({ length: 121 }, (_, i) => sentenceNorm(numeriWords(i)))); return rcwNumSet.has(x) || /^\d+$/.test(x); };
   const RCW_PATTERNS = [
@@ -2533,10 +2539,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       why: 'Italian says ‘I call myself’: <em>mi</em> is the ‘myself’. Without it, <em>chiamo Paolo</em> means you’re calling — or phoning — Paolo. <em>Il mio nome è Paolo</em> is right too, just stiffer, and it’s accepted.',
       family: '<em>mi chiamo</em> · <em>ti chiami</em> · <em>si chiama</em> he, she, or you (formal) · <em>Come ti chiami?</em>',
       remember: 'Your name: <em>mi chiamo</em>.',
-      find: n => n.flatMap((x, i) => (['mi', 'ti', 'si', 'ci', 'vi'].includes(x) && /^chiam/.test(n[i + 1] || '') ? [[i, i + 1]] : [])) },
+      find: n => n.flatMap((x, i) => ((RCW_CALLED[x] || []).includes(n[i + 1]) ? [[i, i + 1]] : [])) },
     { id: 'lei', kind: 'expr', name: '<em>Lei</em> — the polite you', plain: 'Lei — the polite you', gloss: 'are you going to Varese?', trap: [['Lei vai', 'Lei va']],
       short: '<em>Lei</em>, the polite you, takes the he/she form of the verb: <em>Lei va</em>, <em>Lei ha</em>, <em>Lei è</em>.',
-      why: '<em>Lei</em> is ‘she’ in grammar and ‘you’ in meaning, so the verb takes the he/she form: <em>Lei va</em>, <em>Lei ha fame?</em> Rosa and Paolo say <em>Lei</em> to each other all story long — they’re strangers, and she’s older. The English marks it: you (formal).',
+      why: '<em>Lei</em> is ‘she’ in grammar and ‘you’ in meaning, so the verb takes the he/she form: <em>Lei va</em>, <em>Lei ha fame?</em> Strangers say <em>Lei</em> to each other, as Rosa and Paolo do all story long. The English marks it: you (formal).',
       remember: 'Talking to <em>Lei</em>, conjugate as for <em>lei</em>.',
       find: (n, w, it) => w.flatMap((x, i) => {
         if (x.replace(/[^A-Za-z]/g, '') !== 'Lei' || (i === 0 && !/[«»]/.test(it))) return [];
@@ -4434,6 +4440,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (unknown.length) console.warn(`[mipiace] "${n.it}": words not in the deck:`, unknown);
     }
     if (new Set(MIPIACE_ITEMS.map(n => n.en.toLowerCase())).size !== MIPIACE_ITEMS.length) console.warn('[mipiace] two sentences share an English prompt');
+    const noLevel = RACCONTI.filter(s => !RACCONTI_LEVELS.some(([level]) => level === s.level)).map(s => s.id);
+    if (noLevel.length) console.warn('[racconti] no section for their level, so not on the contents:', noLevel);
     for (const s of RACCONTI) {   // every word of every story reads as something: a deck item, a small word, a name, or the story's own
       const unknown = [];
       for (const para of s.paragraphs) if (para !== '---') for (const sg of storySegments(s, para)) if (sg.unknown) unknown.push(sg.text);
@@ -11246,7 +11254,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T20:51Z';
+  const BUILD = '2026-12-22T21:13Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

@@ -50,6 +50,12 @@ const found2 = ev(`(() => { const s = raccontoById('lista'), c = {}; for (const 
 ok(['fare-prendere', 'ore', 'ce', 'a-in', 'lei', 'da-persona', 'stare', 'mi-piace', 'avere'].every(id => (found2[id] || []).length) && found2['da-persona'].every(x => /^dal fornaio/.test(x))
    && found2['mi-piace'].join() === 'gli piace' && found2['fare-prendere'].join() === 'prendo il treno,faccio la spesa',
    `La lista di Rosa meets nine of the patterns — dal fornaio is da + a person, as a shop named by its shopkeeper (${Object.keys(found2).join(', ')})`);
+// Dec 22, 2026, with the three new A1 stories: mi chiamo is only the verb about itself
+ok(ev("['Beppe mi chiama', 'Nessuno ti chiama', 'Mi chiamano tutti'].every(x => !rcwFind(rcwTokens(x), x).some(f => f.id === 'chiamarsi'))")
+   && ev("['Mi chiamo Marta', 'Come ti chiami', 'Si chiama Stella', 'Si chiamano Elio e Tino'].every(x => rcwFind(rcwTokens(x), x).some(f => f.id === 'chiamarsi'))"),
+   'Beppe mi chiama (he calls me) isn\'t put down to names; mi chiamo, ti chiami, si chiama and si chiamano are');
+ok(ev("['in Liguria', 'a Genova'].every(x => rcwFind(rcwTokens(x), x).some(f => f.id === 'a-in'))"), 'in Liguria and a Genova are A or in');
+ok(ev("RACCONTI.every(s => s.alts.every(([, ...alts]) => alts.every(a => rcwExpand(a).length < 64)))"), 'no set of choices is so long that some are cut off (64)');
 
 // ---- Checking a paragraph ----
 const check = (p, text) => ev(`(() => { const r = rcwCheckPara(RACCONTI[0], ${p}, ${JSON.stringify(text)}); return { right: r.right, of: r.of,

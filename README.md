@@ -1,6 +1,6 @@
 # Il Mazzo
 
-Italian flashcards for one learner: nouns, verbs, adjectives, small words, numbers, grammar drills and two short stories. Every word card shows where the word comes from and a short note. Progress is tracked word by word, reviewed on a spaced schedule and synced between devices.
+Italian flashcards for one learner: nouns, verbs, adjectives, small words, numbers, grammar drills and five short stories. Every word card shows where the word comes from and a short note. Progress is tracked word by word, reviewed on a spaced schedule and synced between devices.
 
 Live at **https://nassim55.github.io/il-mazzo/**. It is an installable web app that works offline once opened. Sign-in is with Google, for invited addresses only.
 
@@ -24,7 +24,7 @@ The menu has three families.
 | Prepositions | 380 cards · 30 topics | joined forms (*di + il libro* → *del libro*) and usage (*in treno, a piedi, dal medico*) |
 | Expressions | 144 phrases · 18 topics | where Italian uses another verb (*fa caldo, ho fame, sto bene*), and everyday phrases, with *tu* and *Lei* kept apart |
 | **Stories** | | |
-| Stories | 2 stories (A1) | *Il treno per Boarezzo* and *La lista di Rosa*: read, mark words, write them back |
+| Stories | 5 stories (A1) | *Il treno per Boarezzo*, *La lista di Rosa*, *Pronto, pizzeria?*, *L’ombrello giallo* and *L’ospite della camera sette*, under their level: read, mark words, write them back |
 
 Answers are lenient where it doesn't matter (accents, capitals, punctuation) and strict where it does (a noun's article, *tu* or *Lei*, a verb's person). In the grammar sections a wrong answer gets a **Why** line worked out from the deck's own data: the agreement, the helper, the preposition's rule.
 

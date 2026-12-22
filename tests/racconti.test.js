@@ -121,7 +121,7 @@ ok(d.querySelector('.container').dataset.view === 'racconto' && words().some(w =
 
 // ---- The second story (Dec 2026): La lista di Rosa ----
 ev('showSetup()');
-ok(d.querySelectorAll('.rc-row').length === 2 && /La lista di Rosa/.test(d.querySelectorAll('.rc-row .map-it')[1].textContent), 'two stories in the contents: Il treno per Boarezzo, then La lista di Rosa');
+ok(/La lista di Rosa/.test(d.querySelectorAll('.rc-row .map-it')[1].textContent), 'the second in the contents, after Il treno per Boarezzo');
 d.querySelector('[data-rc-row="lista"]').click();
 ok(/La lista di Rosa/.test(panel().querySelector('.endings-title').textContent) && /A1 · 9\d\d words · about 9 minutes/.test(panel().querySelector('.endings-sub').textContent),
    `its row opens it beside the list (${panel().querySelector('.endings-sub').textContent})`);
@@ -135,5 +135,40 @@ ok(/portare/.test(pop().textContent) && !/the port/.test(pop().textContent), 'lo
 d.body.click();
 tap('li');
 ok(/them/.test(pop().textContent), 'li (Il burro e il brodo li compro) reads as them');
-ok(B.errors.length === 0, 'no errors');
+
+// ---- The levels (Dec 2026, Nassim: three more stories, the five in an A1 section, an A2 one to follow) ----
+ev('showSetup()');
+const heads = () => [...d.querySelectorAll('.rc-home .map-rows .rc-level')];
+const titles = () => [...d.querySelectorAll('.rc-row .map-it')].map(x => x.textContent);
+ok(heads().length === 1 && heads()[0].textContent === 'A1beginner · 5 stories' && heads()[0].getAttribute('role') === 'heading' && d.querySelector('.rc-home .map-rows').firstElementChild === heads()[0]
+   && titles().join('|') === 'Il treno per Boarezzo|La lista di Rosa|Pronto, pizzeria?|L’ombrello giallo|L’ospite della camera sette',
+   `one section, A1, over the five stories (${titles().join(', ')}) — no empty A2`);
+ok([...d.querySelectorAll('.rc-row .map-en')].every(x => /^\d+ min/.test(x.textContent)), 'the heading says the level, so the rows don\'t repeat it');
+ok(ev("RACCONTI.map(s => s.n).join()") === 'I,II,III,IV,V' && ev('new Set(RACCONTI.map(s => s.id)).size') === 5, 'numbered in order, each with its own id');
+ev("RACCONTI[4].level = 'A2'; renderRaccontiHome();");
+ok(heads().map(h => h.textContent).join('|') === 'A1beginner · 4 stories|A2elementary · 1 story' && heads()[1].nextElementSibling.dataset.story === 'camera-sette' && titles().length === 5,
+   'a story marked A2 gets its own section under A1\'s, with nothing else to change');
+ev("RACCONTI[4].level = 'A1'; renderRaccontiHome();");
+
+// ---- The three new stories: each opens, and its words read as the story means them ----
+const reads = (id, checks) => {
+  ev('showSetup()');
+  d.querySelector(`[data-rc-row="${id}"]`).click();
+  const sub = panel().querySelector('.endings-sub').textContent;
+  panel().querySelector('[data-open]').click();
+  const seen = checks.map(([f, p, ref]) => { const w = [...d.querySelectorAll(`.rc-para[data-p="${p}"] .rc-w`)].find(x => x.dataset.f.toLowerCase() === f); return [f, w && w.dataset.ref, ref]; });
+  const wrong = seen.filter(([, got, want]) => got !== want);
+  ok(/^A1 · 9\d\d words · about 9 minutes/.test(sub) && d.querySelector('.container').dataset.view === 'racconto' && !!d.querySelector('.rc-break') && !wrong.length,
+     `${id} (${sub}): ${wrong.length ? `WRONG ${JSON.stringify(wrong)}` : seen.map(([f, got]) => `${f} → ${got}`).join(', ')}`);
+};
+// pronto on the phone is hello; il quarto piano is a floor, un quarto a quarter of an hour; signora Neri isn't black
+reads('pronto-pizzeria', [['pronto', 3, 'story:pronto-telefono'], ['piano', 0, 'nouns:piano'], ['quarto', 0, 'adjectives:quarto'], ['un quarto', 31, 'story:un-quarto'], ['da solo', 1, 'story:da-solo'],
+  ['solo', 16, 'avverbi:solo-avv'], ['neri', 39, 'name:neri'], ['più', 27, 'story:non-piu'], ['porta', 33, 'verbs:portare'], ['porta', 51, 'nouns:porta'], ['sei', 48, 'irregular:essere']]);
+// Bassi and Conti are surnames; neri here is black; fanno cambio is one thing
+reads('ombrello-giallo', [['bassi', 6, 'name:bassi'], ['conti', 20, 'name:conti'], ['neri', 45, 'adjectives:nero'], ['fanno cambio', 36, 'story:fare-cambio'], ['in ritardo', 5, 'story:in-ritardo'],
+  ['ha ragione', 40, 'story:avere-ragione'], ['da sola', 28, 'story:da-solo'], ['piove', 2, 'story:piovere'], ['vicino', 2, 'avverbi:vicino-avv']]);
+// gli porto la valigia is carrying, not the harbour; le racconto is telling, not a tale; cammina piano is slowly; tutto il resto isn't change
+reads('camera-sette', [['porto', 10, 'verbs:portare'], ['racconto', 27, 'verbs:raccontare'], ['piano', 30, 'avverbi:piano-avv'], ['tutto il resto', 1, 'story:tutto-il-resto'], ['viaggi', 3, 'nouns:viaggio'],
+  ['cucina', 2, 'nouns:cucina'], ['cucina', 16, 'verbs:cucinare'], ['più', 10, 'avverbi:più'], ['disegni', 37, 'nouns:disegno'], ['disegnare', 38, 'story:disegnare']]);
+ok(B.errors.length === 0 && B.warns.length === 0, `no errors, no warnings ${B.warns.join(' ')}`);
 done();
