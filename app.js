@@ -11246,7 +11246,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T20:36Z';
+  const BUILD = '2026-12-22T20:51Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -13094,6 +13094,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (len > 34) answer.classList.add('fb-longer'); else if (len > 16) answer.classList.add('fb-long');
     const speakBtn = body.querySelector(':scope > .speak-btn');   // right after the answer, or later after a sentence's comparison: it joins the head
     word.append(answer, ...inHead.slice(inHead.indexOf(answer) + 1).filter(n => n !== speakBtn));
+    const asked = fb.parentElement && fb.parentElement.querySelector(':scope > .prompt');   // what the card asked, last under the answer (Dec 22 2026): Mescola keeps its corner
+    if (asked && asked.textContent.trim() && !asked.querySelector('.listen-btn')) { const q = el('div', 'fb-q'); q.innerHTML = asked.innerHTML; word.append(q); }   // listening asks no words: its meaning shows on its own
     head.append(status, word);
     const sub = [...body.children].filter(n => n.matches(FB_SUB));
     if (sub.length) { const s = el('div', 'fb-sub'); s.append(...sub); head.append(s); }

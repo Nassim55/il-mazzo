@@ -86,6 +86,33 @@ d.getElementById('override-btn').click();
 ok(q('.fb-verdict')?.textContent === '✓ Counted as correct' && q('.fb-answer')?.textContent === 'the window' && q('.fb-lines'), 'I was right: the back laid out again, counted as correct');
 ev("direction = 'en-it'");
 
+// ---- what the card asked, under the answer (Dec 22 2026, Nassim: Mescola keeps the top-left corner, so the question left it) ----
+const askedLine = () => q('#feedback .fb-word > .fb-q');
+const shown = el => B.w.getComputedStyle(el).display !== 'none';
+for (const [subj, key, typed, how] of [['nouns', 'finestra', 'la finestra', 'right'], ['nouns', 'finestra', 'la finestre', 'a near miss'], ['nouns', 'finestra', null, 'a skip'], ['avverbi', 'poi', 'poi', 'an English hint']]) {
+  play(subj, key, typed);
+  ok(askedLine() && askedLine() === q('.fb-word').lastElementChild && before(q('.fb-answer'), askedLine()) && askedLine().textContent === d.getElementById('prompt').textContent && !shown(d.getElementById('prompt')),
+     `${how}: ${askedLine() && askedLine().textContent} under ${q('.fb-answer').textContent}, and not in the corner as well`);
+}
+play('adjectives', ev('ADJ_ITEMS[0].noun'), 'xyz');
+ok(askedLine() === q('.fb-word').lastElementChild && d.querySelectorAll('#feedback .fb-q').length === 1, 'an adjective: once, after its cue');
+ev("window.MAZZO_INFINITIVE_FIRST = false");
+play('presente', 'parlare', 'xyz');
+ok(q('.fb-word .pron') && before(q('.fb-word .pron'), askedLine()) && askedLine().textContent === d.getElementById('prompt').textContent, 'a verb: its pronunciation right under it, then the English');
+ev("direction = 'it-en'");
+play('nouns', 'finestra', 'the windoe');
+ok(askedLine().textContent === 'la finestra' && q('.fb-answer').textContent === 'the window', 'Italian → English: the Italian you were asked, under the English');
+d.getElementById('override-btn').click();
+ok(askedLine()?.textContent === 'la finestra' && d.querySelectorAll('#feedback .fb-q').length === 1, 'still there, once, after I was right');
+ev("showSetup(); clearHand(); selectedNouns = new Set(['finestra']); updateReadout(); direction = 'listen'");   // after the setup page, which turns listening off where there's no Italian voice (here)
+d.getElementById('start-btn').click();
+d.getElementById('answer').value = 'la finestra';
+d.getElementById('submit').click();
+ok(ev('direction') === 'listen' && q('#feedback.correct'), 'a listening round, answered');
+ok(!askedLine() && !q('#feedback .listen-btn') && /the window/.test(q('.fb-meaning').textContent) && !shown(d.getElementById('prompt')), 'listening: no second play button, the meaning under the answer as before');
+ev("showSetup(); direction = 'en-it'");
+play('nouns', 'finestra', 'la finestra');   // an answered card stays up for what follows
+
 // the marking itself
 const marks = (r, t) => ev(`letterMarksHTML(${JSON.stringify(r)}, ${JSON.stringify(t)})`);
 ok(marks('la città', 'la citta') === '' && /data-typed="e"[^>]*>à</.test(marks('la città', 'la citte')), 'an accent is never the mistake: citta is right; citte marks the à, e over it');

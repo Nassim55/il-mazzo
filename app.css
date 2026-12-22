@@ -2387,7 +2387,6 @@
      a long note scrolls inside the card. The height changes only with the screen — or with the keyboard (--vv-h, the height still visible) */
   .container[data-view="game"] #game-area > .card { height: clamp(428px, calc(100dvh - 290px), 618px); min-height: 0; }   /* taller for the back's index card (Dec 2026), as the window allows; 58px taller again for the synonyms' row (Dec 16 2026, Nassim: every card, synonyms or not), 40 of them where the window sets the height (the answer box stays clear of its foot) */
   .container[data-view="game"] #game-area > .card > .feedback:not(.hidden) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  .card:has(> .feedback:not(.hidden)) .streak-flag { top: auto; bottom: 18px; }   /* the question has the top corner on the back; the streak moves to the foot */
   @media (max-width: 600px) {
     .container[data-view="game"] #game-area > .card { height: 388px; }   /* 330px, and the synonyms' row (Dec 16 2026); a phone with its own keyboard fills what's left instead (own-kb) */
     .container.kb-open[data-view="game"] #game-area > .card { height: clamp(140px, calc(var(--vv-h, 510px) - 270px), 260px); }
@@ -4395,20 +4394,26 @@
   /* ===== Mescola in the card's corner (Dec 21 2026, F of the canvas *Il Mazzo — Mescola on the card screen*, with the round menu's
      circling arrows) =====
      Top left, opposite №, in the corner's own grey type: the mark and the word on a computer, the mark alone on a phone (the word
-     stays for screen readers). Not on the back, where the question takes that corner. A streak moves along to make room. */
+     stays for screen readers). A streak moves along to make room. On the back too since Dec 22 2026 (Nassim: top left, where it
+     always is), so the question left that corner for a line of its own under the answer (`.fb-q`, from shapeBack); A spasso's
+     card has no Mescola and keeps its question there. Not on a card peeked at. */
   .card-shuffle { top: 10px; left: 12px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 4px;
     background: none; color: var(--ink-faded); font: 500 10px/1 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
   .card-shuffle svg { width: 12px; height: 12px; flex: none; }
   .card-shuffle:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; color: var(--ink); }
   @media (hover: hover) { .card-shuffle:hover { color: var(--ink); background: rgba(28, 22, 17, 0.06); } }
-  .card.card-peek > .card-shuffle, .card:has(> .feedback:not(.hidden)) > .card-shuffle { display: none; }
+  .card.card-peek > .card-shuffle { display: none; }
   #game-area > .card > .streak-flag { left: 118px; }
-  #game-area > .card:has(> .feedback:not(.hidden)) > .streak-flag { left: 22px; }
+  #game-area > .card.card-peek > .streak-flag { left: 22px; }
+  .card:not(.passive-card):has(> .feedback:not(.hidden)) > .prompt { display: none; }
+  .card .feedback .fb-q { flex-basis: 100%; margin: 4px 0 2px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 21px; line-height: 1.25; color: var(--ink-soft); text-wrap: balance; }
+  .card .feedback .fb-q .en-hint { color: var(--ink-faded); }
   @media (max-width: 600px) {
     .card-shuffle { top: 4px; left: 6px; width: 40px; height: 40px; padding: 0; justify-content: center; }
     .card-shuffle svg { width: 15px; height: 15px; }
     .card-shuffle-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     #game-area > .card > .streak-flag { left: 50px; }
+    .card .feedback .fb-q { font-size: 17px; line-height: 1.2; }
   }
 
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====

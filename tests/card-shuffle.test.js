@@ -1,6 +1,7 @@
 // Mescola in the card's corner (Dec 21 2026, F of the canvas "Il Mazzo — Mescola on the card screen", with the round menu's
 // circling arrows): the card's top-left corner deals the same deck again from card 1, with a short cut of the deck as it goes;
-// it left the round's band. Hidden on the card's back; a streak moves along to make room.
+// it left the round's band. A streak moves along to make room. On the card's back too since Dec 22 2026 (Nassim: top left, where
+// it always is), so what the card asked goes under the answer instead of in that corner; only a card peeked at has none.
 const { boot, ok, done } = require('./harness');
 
 const B = boot({ 'flipcards-subject': 'nouns' });
@@ -37,11 +38,27 @@ const tap = new w.Event('pointerdown', { bubbles: true, cancelable: true });
 btn().dispatchEvent(tap);
 ok(tap.defaultPrevented, 'a tap on it leaves the answer box focused (a phone keeps its keyboard)');
 
-// ---- The back: not there ----
+// ---- The back: there too, in the same corner, the question under the answer ----
+const style = el => w.getComputedStyle(el);
+const at = () => ['top', 'left', 'bottom', 'right', 'display'].map(p => style(btn())[p]).join(), face = at();
+const streakAt = () => ['top', 'left', 'bottom'].map(p => style(d.getElementById('streak-display'))[p]).join(), streakFace = streakAt();
+const asked = d.getElementById('prompt').textContent;
 box().value = 'xyz';
 d.getElementById('submit').click();
-ok(!d.getElementById('feedback').classList.contains('hidden') && w.getComputedStyle(btn()).display === 'none', 'on the back (the question takes that corner) it is hidden');
-ok(w.getComputedStyle(d.getElementById('streak-display')).left === '22px', 'and a streak goes back to the corner, at the foot');
+ok(!d.getElementById('feedback').classList.contains('hidden') && at() === face && style(btn()).display !== 'none', `on the back it stays where it was (${at()})`);
+ok(streakAt() === streakFace, `and so does a streak (${streakAt()})`);
+ok(style(d.getElementById('prompt')).display === 'none' && d.querySelector('.fb-word > .fb-q').textContent === asked, 'the question has left the corner, for a line under the answer');
+ok(ev('mustRetype') === true, 'after a miss, the word waits to be typed again');
+btn().click();
+ok(ev('index') === 0 && ev('mustRetype') === false && d.getElementById('feedback').classList.contains('hidden') && !box().classList.contains('retype')
+   && !/right answer/.test(box().placeholder) && style(d.getElementById('prompt')).display !== 'none' && d.activeElement === box(),
+   'Mescola from there: card 1 of a new deal, nothing left to retype, its question back on the face');
+play();
+d.querySelector('[data-dot="0"]').click();
+const peek = d.querySelector('.card.card-peek');
+ok(peek && style(peek.querySelector('.card-shuffle')).display === 'none' && style(peek.querySelector('.streak-flag')).left === '22px' && peek.querySelector('.fb-q'),
+   'a card peeked at has no Mescola (it is only to read), so a streak takes the corner; its question is under its answer');
+d.querySelector('[data-dot="0"]').click();
 
 // ---- The cut of the deck: a copy of the old face over the new first card, only where cards can move ----
 ok(!d.querySelector('.card-ghost'), 'no animations (jsdom): no copy is made');
