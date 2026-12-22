@@ -61,7 +61,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Le regole.** Each section's rules on one sheet: endings, irregulars, the plural, the joined prepositions, how numbers are built. Open it from the book beside the section's name, or from the round's menu, where it can be pinned beside the card.
 
-**Stories.** Read a story in Italian and tap a word to see what it means; *Segna* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. Each attempt is a *Prova* with a score, and the patterns you keep slipping on are tracked.
+**Stories.** Read a story in Italian and tap a word to see what it means; *Segna* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. The score is how many of the story's paragraphs are correct: once one is, it stays correct, and you can write it again whenever you like.
 
 **Le scene.** A detailed picture to name, thing by thing: click the clock, type *l'orologio*. Each thing is a noun of the deck, and naming it counts as a review of its card (right first time, or back in tomorrow's Ripasso after a miss or *Salta*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; *Nomi* hides the tags, *Ricomincia* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture scrolls sideways and the card is a sheet over Il Mazzo's keyboard.
 
@@ -71,7 +71,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`, `#/scene/cucina` (a picture of Le scene). A link or bookmark opens there. Back leaves a round, A spasso, the reader or a picture, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
 
-The stories have recordings: *Listen* in a story's heading reads it to you, slowly, marking the paragraph as it goes, and keeps going with the phone locked. Cards are read in the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
+The stories have recordings: *Listen* in a story's heading reads it to you, slowly, marking the paragraph and moving the page with it, and keeps going with the phone locked. Cards are read in the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
 
 ## Signing in and syncing
 

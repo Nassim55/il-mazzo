@@ -87,9 +87,9 @@ ok(words().map(b => b.textContent).join() === 'From the English,In place of the 
 goTo('expressions');
 ok(!$('head-key').hidden && !$('rules-btn').hidden && sub().hidden && sub().innerHTML === '', 'Expressions (no switch): nothing under the name');
 
-// ---- Racconti: the key, no book ----
+// ---- Racconti: neither key nor book (Dec 22 2026: no squares, so nothing to explain) ----
 d.querySelector('#subject-toggle [data-go="racconti"]').click();
-ok(!$('head-key').hidden && $('rules-btn').hidden && d.querySelector('.rc-home .map-dir.vh') && !d.querySelector('.rc-home .map-key:not(.head-more-panel .map-key)'),
-   'Racconti: the key over its stories, no Le regole (it has no chart)');
+ok($('head-key').hidden && !$('head-key').innerHTML && $('rules-btn').hidden && d.querySelector('.rc-home .map-dir.vh') && !d.querySelector('.rc-home .map-key'),
+   'Racconti: just its name — no key, as it has no squares, and no Le regole, as it has no chart');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

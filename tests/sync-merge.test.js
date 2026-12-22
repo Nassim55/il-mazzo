@@ -54,6 +54,15 @@ ok(Object.keys(wr.fontanella.prove).sort().join() === 'p1,p2,p3' && wr.fontanell
 ok(p1.paras[0].ok === 1 && p1.paras[1].ok === 1 && p1.paras[1].at === 20 && p1.paras[4].ok === 1 && p1.end === 44 && p1.cur === 5,
    'within a prova each paragraph keeps its first go as the score (the earlier one), both sides\' paragraphs are kept, and a finish on either side stays');
 ok(p1.paras[1].goes.map(g => g.join(':')).join() === '20:1,30:0,35:1,38:0', 'and every go at a paragraph, from both devices, stays on its record');
+// Dec 22 2026: a correct paragraph stays correct — whichever device it was right on, and whatever the other one saved since
+const kept = [[['1:0'], ['2:1']], [['2:1'], ['1:0', '9:0']], [['1:1', '9:0'], ['5:0']]].map(([a, b]) => {
+  const side = gs => { const goes = gs.map(g => g.split(':').map(Number)); return { fontanella: { cur: 'p1', at: goes[goes.length - 1][0], prove: { p1: { id: 'p1', n: 1, start: 1, at: goes[goes.length - 1][0], end: 0, paras: { 0: { ok: goes[0][1], at: goes[0][0], goes } } } } } }; };
+  return ev(`(() => { localStorage.setItem('mazzo-racconti-write-v1', ${JSON.stringify(JSON.stringify(m('write', null, side(a), side(b))))}); return rcwCorrect(RACCONTI[0]).has(0); })()`);
+});
+d.defaultView.localStorage.removeItem('mazzo-racconti-write-v1');
+ok(kept.every(Boolean), 'a paragraph right on either device is correct after syncing, even with later misses on the other');
+const mk = m('latest', null, { 'binario@fontanella': { on: 1, at: 100, story: 'fontanella' } }, { 'binario@lista': { on: 1, at: 200, story: 'lista' }, 'binario@fontanella': { on: 0, at: 50, story: 'fontanella' } });
+ok(mk['binario@fontanella'].on === 1 && mk['binario@lista'].on === 1, 'the same word marked in two stories on two devices: both marks are kept');
 const pt = m('patterns', null,
   { ce: { t: [[1, 0, 'f:3:2'], [5, 1, 'f:4:0']], ex: [{ at: 1, you: 'ci è', right: "c' è", w: 'f:3:2' }] }, articolo: { t: [[7, 1, 'f:1:0'], [7, 1, 'f:1:0']] } },
   { ce: { t: [[1, 1, 'f:3:2'], [9, 0, 'f:8:1']], ex: [] }, ore: { t: [[3, 0, 'f:0:0']] } });

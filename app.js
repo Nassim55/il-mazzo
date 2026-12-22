@@ -1831,15 +1831,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return storyItemMaps[subj] ? storyItemMaps[subj].get(key) || null : null;
   }
-  const STORY_MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-  function storyDateLabel(iso) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
-    return m ? `${+m[3]} ${STORY_MONTHS[+m[2] - 1]} ${m[1]}` : '';
-  }
 
   // ===== Racconti (Nov 2026): short stories to read. Tap a word you don't know: it's marked at once (saved there and
   // → data.js: RACCONTI, RACCONTI_WORDS, RACCONTI_AUDIO
-  const RACCONTI_WORDS_KEY = 'mazzo-racconti-words-v1';   // { card key: { ref, story, p, f, on, at } } — every mark and unmark; the newer wins
+  const RACCONTI_WORDS_KEY = 'mazzo-racconti-words-v1';   // { `card key@story`: { ref, story, p, f, on, at } } — every mark and unmark; the newer wins (before Dec 22 2026, the card key alone)
   const RACCONTI_READ_KEY = 'mazzo-racconti-read-v1';     // { story: { p, done, at } } — where you were
   const RACCONTI_ITEMS = [], RACCONTI_ORDER = [];         // the section's deck: rebuilt from the marks (raccontiRebuild)
   const RACCONTI_THEMES = RACCONTI.map(s => ({ key: s.id, label: s.title, en: `Racconto ${s.n}`, nouns: [] }));
@@ -1893,23 +1888,26 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     RACCONTI_THEMES.forEach(th => { th.nouns.length = 0; });
     for (const rec of recs) {
       const item = raccontoItem(rec);
-      if (!item || RACCONTI_ITEMS.some(n => n.noun === item.noun)) continue;
-      RACCONTI_ITEMS.push(item); RACCONTI_ORDER.push(item.noun);
-      const th = RACCONTI_THEMES.find(x => x.key === rec.story);
-      if (th) th.nouns.push(item.noun);
+      if (!item) continue;
+      if (!RACCONTI_ITEMS.some(n => n.noun === item.noun)) { RACCONTI_ITEMS.push(item); RACCONTI_ORDER.push(item.noun); }   // marked in two stories: one card, among both stories' words
+      const th = raccontoTheme(rec.story);
+      if (!th.nouns.includes(item.noun)) th.nouns.push(item.noun);
     }
   }
-  const raccontoMarked = () => { const w = raccontiLoad(RACCONTI_WORDS_KEY); return new Set(Object.keys(w).filter(k => w[k] && w[k].on)); };
+  // A mark belongs to the story you made it in (Dec 22 2026, Nassim: a word marked in one was highlighted in all of them)
+  const raccontoMarks = storyId => Object.values(raccontiLoad(RACCONTI_WORDS_KEY)).filter(r => r && r.on && r.ref && r.story === storyId);
+  const raccontoMarked = storyId => new Set(raccontoMarks(storyId).map(r => raccontoKey(r.ref)));
   function raccontoMark(storyId, ref, form, p) {
     const words = raccontiLoad(RACCONTI_WORDS_KEY);
-    words[raccontoKey(ref)] = { ref, story: storyId, p, f: form, on: 1, at: Date.now() };
+    words[`${raccontoKey(ref)}@${storyId}`] = { ref, story: storyId, p, f: form, on: 1, at: Date.now() };
     raccontiSave(RACCONTI_WORDS_KEY, words);
     raccontiRebuild();
   }
-  function raccontoUnmark(key) {
+  function raccontoUnmark(key, storyId) {
     const words = raccontiLoad(RACCONTI_WORDS_KEY);
-    if (!words[key]) return;
-    words[key] = { ...words[key], on: 0, at: Date.now() };   // kept, switched off: so an older mark on another device doesn't bring it back
+    for (const [k, r] of Object.entries(words)) {   // kept, switched off: so an older mark on another device doesn't bring it back
+      if (r && r.on && r.ref && r.story === storyId && raccontoKey(r.ref) === key) words[k] = { ...r, on: 0, at: Date.now() };
+    }
     raccontiSave(RACCONTI_WORDS_KEY, words);
     raccontiRebuild();
   }
@@ -1933,11 +1931,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const strength = raccontoStrengths();
     return [...new Set(RACCONTI_THEMES.filter(th => !storyId || th.key === storyId).flatMap(th => th.nouns))].filter(k => strength(k) < 1);
   }
-  // ---- The contents (Dec 2026, option 2 of the canvas "Il Mazzo — Racconti, a simpler home", PXaroXJzrnU1vtmEodP1fH) ----
-  // Like La mappa: a row per story, a square per word you marked (the map's colours, in the hand's direction), ＋ Add
-  // puts the story's words in your hand. The open story sits beside the rows from 900px (under its row below that,
-  // drawn in one place only): read it, write it back, and its words as tiles — a tile opens the story at that word.
+  // ---- The contents (Dec 22 2026, B on the canvas "Il Mazzo — a quieter Racconti") ----
+  // A book's contents page: a line per story, its title, dots, and how many of its paragraphs are correct, with what it's
+  // about underneath. The open story sits beside the lines from 900px (under its own line below that, drawn in one place
+  // only): read it, write it back, the same score, and Le mie parole, folded, where its marked words go in your hand.
   let raccontiOpen = null;   // the story opened, this visit (null: the one you were last in; '' none, on a narrow screen)
+  let raccontiWordsOpen = false;   // Le mie parole, unfolded in the open story
   const raccontiWideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 900px)') : null;
   const raccontiWide = () => !raccontiWideQuery || raccontiWideQuery.matches;
   function raccontiLatest() {   // the story you were last in, reading or writing
@@ -1949,53 +1948,34 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The stories under their level (Dec 2026, Nassim: the five in an A1 section, an A2 one to follow): a heading per
   // level that has a story, in this order, so a story's own `level` is all a new section needs
   const RACCONTI_LEVELS = [['A1', 'beginner'], ['A2', 'elementary']];
-  const raccontiLevelHTML = (level, en, n) => `<div class="map-group rc-level" data-level="${level}" role="heading" aria-level="3"><span class="map-group-name">${level}</span><span class="map-group-en">${en} · ${n} ${n === 1 ? 'story' : 'stories'}</span></div>`;
-  function raccontoRowHTML(s, x, isOpen, wide) {
-    const n = x.cells.length, inDeck = x.cells.filter(c => selectedNouns.has(c.key)).length, added = n > 0 && inDeck === n && topicInHand(x.t);
-    const sq = c => `<i class="map-cell${c.seen ? '' : ' new'}${c.known ? ' known' : ''}${c.fade ? ' fading' : ''}${selectedNouns.has(c.key) ? ' in' : ''}"${c.seen ? ` style="${mapCellStyle(c)}"` : ''} title="${escapeHTML(mapCellTitle(c))}"></i>`;
+  const raccontiLevelHTML = (level, en, n) => `<div class="map-group rc-level" data-level="${level}" role="heading" aria-level="3"><span class="map-group-name">${level}</span><span class="map-group-en">${en} · ${n} ${n === 1 ? 'story' : 'stories'}</span><span class="rc-level-score" aria-hidden="true"><span class="rcw-wide">paragraphs </span>correct</span></div>`;
+  function raccontoRowHTML(s, isOpen, wide, byKey) {
     return `
-      <div class="map-row rc-row${isOpen ? ' open' : ''}${x.done ? ' done' : ''}" data-story="${s.id}">
-        <div class="map-line">
-          <button type="button" class="map-head" data-rc-row="${s.id}" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${s.title}: ${n ? `${x.known} of ${n} words known (${x.pct}%)${inDeck ? `, ${inDeck} in your deck` : ''}` : 'no words marked yet'}`)}">
-            <span class="map-name"><span class="map-it" lang="it">${storyEsc(s.title)}</span><span class="map-en">${s.minutes} min${n ? ` · ${n} word${n === 1 ? '' : 's'}` : ''}</span>${n ? mapNotesHTML(x) : ''}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
-            <span class="map-strip" aria-hidden="true">${n ? x.cells.map(sq).join('') : '<span class="rc-row-none">no words marked yet</span>'}</span>
-            ${n ? mapScoreHTML(x) : '<span class="map-score untried"></span>'}
-          </button>
-          ${n ? `<button type="button" class="map-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? `Take the words of ${escapeHTML(s.title)} out of your deck` : `Put all ${n} words of ${escapeHTML(s.title)} in your deck`}"><span class="map-card" data-n="${n}" aria-hidden="true"></span><span class="vh">${added ? '✓ In deck' : '＋ Add'}</span></button>` : ''}
-        </div>
-        ${isOpen && !wide ? `<div class="endings map-inline rc-panel">${raccontoPanelHTML(s, x)}</div>` : ''}
+      <div class="rc-row${isOpen ? ' open' : ''}" data-story="${s.id}">
+        <button type="button" class="rc-row-head" data-rc-row="${s.id}" aria-expanded="${isOpen}">
+          <span class="rc-row-line"><span class="rc-row-it" lang="it">${storyEsc(s.title)}</span><span class="rc-row-dots" aria-hidden="true"></span>${s.english ? `<span class="rc-row-score">${rcwCorrect(s).size} of ${rcwText(s).length}<span class="vh"> paragraphs correct</span></span>` : ''}</span>
+          <span class="rc-row-blurb">${storyEsc(s.blurb)}</span>
+        </button>
+        ${isOpen && !wide ? `<div class="endings map-inline rc-panel">${raccontoPanelHTML(s, byKey)}</div>` : ''}
       </div>`;
   }
   const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Continua picks up
-  function raccontoPanelHTML(s, x) {
-    const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, reads = +read.reads || 0, at = raccontoPlace(s.id);
-    const para = s.paragraphs.slice(0, at + 1).filter(p => p !== '---').length;
-    const open = s.english ? rcwOpenProva(s.id) : null, cur = open ? rcwTodo(s, open, open.cur) : null;
-    const write = !s.english ? ''
-      : open ? `<button type="button" class="submit secondary" data-rcw-resume="${s.id}">✎ Riprendi ${storyEsc(rcwProvaName(open))}${cur !== null ? ` · ¶ ${rcwScope(s, open).indexOf(cur) + 1}` : ''}</button>`
-      : `<button type="button" class="submit secondary" data-write="${s.id}" data-gloss="scrivi dall'inglese">✎ Scrivi dall’inglese</button>`;
-    const words = raccontiLoad(RACCONTI_WORDS_KEY), learning = raccontoLearning(s.id).length;
-    const tile = c => {
-      const sh = c.seen ? errorShade(c) : null;
-      return `<button type="button" class="map-tile rc-tile${sh ? ' shaded' : ''}" data-open="${s.id}" data-at="${(words[c.key] && words[c.key].p) || 0}" data-word="${c.key}"${sh ? ` style="--shade: ${sh.color}"` : ''}`
-        + ` title="${escapeHTML(`${c.seen ? `Right ${c.seen - c.wrong} of ${c.seen} · ${c.known ? 'known' : c.why}` : 'Not practised yet'} — open the story at this word`)}">`
-        + `<div class="verb-chip-italian" lang="it">${escapeHTML(c.it)}</div><div class="verb-chip-english">${escapeHTML(c.en)}</div></button>`;
-    };
-    const work = x.tried.filter(c => !c.known), good = x.tried.filter(c => c.known);
-    const groups = [['To work on', work], ['Known', good], ['Not tried yet', x.fresh]].filter(([, list]) => list.length);
-    const tiles = groups.map(([label, list]) => `${groups.length > 1 ? `<div class="rc-group">${label}</div>` : ''}<div class="map-tiles">${list.map(tile).join('')}</div>`).join('');
+  function raccontoPanelHTML(s, byKey) {
+    const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, at = raccontoPlace(s.id), th = raccontoTheme(s.id), n = th.nouns.length, right = rcwCorrect(s).size, total = rcwText(s).length;
+    const met = new Map(raccontoMarks(s.id).map(r => [raccontoKey(r.ref), r.p])), learning = raccontoLearning(s.id).length, added = n > 0 && topicComplete(th) && topicInHand(th);
+    const word = k => { const w = byKey.get(k); return `<button type="button" class="rc-word" data-open="${s.id}" data-at="${met.get(k) || 0}" data-word="${escapeHTML(k)}" title="Open the story at this word"><span class="rc-word-it" lang="it">${escapeHTML(w.it)}</span><span>${escapeHTML(w.en)}</span></button>`; };
     return `
       <h3 class="endings-title" lang="it">${storyEsc(s.title)}</h3>
-      <div class="endings-sub">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · about ${s.minutes} minutes${reads ? ` · read ${reads === 1 ? 'once' : `${reads} times`}` : ''}</div>
-      <p class="map-sum">${storyEsc(s.blurb)}</p>
-      <div class="map-actions">
-        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''} data-gloss="auto">${at > 0 ? `▶ Continua · ¶ ${para}` : read.done ? '▶ Rileggi' : '▶ Leggi'}</button>
-        ${write}
+      <div class="endings-sub">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · ${s.minutes} min</div>
+      <div class="rc-actions">
+        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''} data-gloss="auto">${at > 0 ? 'Continua' : read.done ? 'Rileggi' : 'Leggi'}</button>
+        ${s.english ? `<button type="button" class="submit secondary" data-write="${s.id}" data-gloss="scrivi dall'inglese">Scrivi dall’inglese</button>` : ''}
       </div>
-      ${s.english ? rcwHomeHTML(s) : ''}
-      <div class="endings-note rc-words">
-        <div class="rc-words-head"><span class="en-label" data-gloss="le mie parole">Le mie parole${x.cells.length ? ` · ${x.cells.length}` : ''}</span>${learning ? `<button type="button" class="ghost" data-practise="${s.id}" data-gloss="ripassa">▶ Ripassa · ${learning}</button>` : ''}</div>
-        ${x.cells.length ? tiles : `<p class="map-hint rc-empty">None yet: tap a word you don’t know as you read, and press <em>Segna</em>.</p>`}
+      ${s.english ? `<div class="rc-score">${rcwScoreHTML(right, total)}${rcwBarHTML(right, total)}</div>` : ''}
+      <button type="button" class="rc-fold" data-rc-fold aria-expanded="${raccontiWordsOpen}"><span class="rc-fold-name" lang="it" data-gloss="le mie parole">Le mie parole</span><span class="rc-fold-n">${n || 'none yet'}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button>
+      <div class="rc-words"${raccontiWordsOpen ? '' : ' hidden'}>
+        ${n ? `<div class="rc-words-do">${learning ? `<button type="button" class="submit secondary" data-practise="${s.id}" data-gloss="ripassa">Ripassa · ${learning}</button>` : ''}<button type="button" class="submit secondary rc-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? 'Take these words out of your deck' : 'Put these words in your deck'}">${added ? '✓ In deck' : `＋ Add ${n}`}</button></div>${th.nouns.map(word).join('')}`
+          : '<p class="rc-empty">Tap a word you don’t know as you read, and press <em lang="it">Segna</em>.</p>'}
       </div>`;
   }
   function renderRaccontiHome() {
@@ -2003,20 +1983,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const wide = raccontiWide();
     if (raccontiOpen === null || (raccontiOpen && !raccontoById(raccontiOpen))) raccontiOpen = raccontiLatest().id;
     const shown = raccontiOpen || (wide ? raccontiLatest().id : '');
-    const byKey = new Map(RACCONTI_ITEMS.map(n => [n.noun, n])), srs = loadSrs('racconti', mapDir('racconti')), st = readStats('racconti', mapDir('racconti')), back = mapBack('racconti');
-    const rows = RACCONTI.map(s => ({ s, x: mapTopic(raccontoTheme(s.id), byKey, srs, st, back, 'racconti') })), cur = rows.find(r => r.s.id === shown);
+    const byKey = new Map(RACCONTI_ITEMS.map(n => [n.noun, n])), cur = raccontoById(shown);
     gameArea.innerHTML = `
       <div class="rc-home">
         <p class="vh map-dir">Le storie · ${DIR_LABELS[mapDir('racconti')].long}</p>
         <div class="map-layout">
-          <div class="map-rows">${RACCONTI_LEVELS.map(([level, en]) => [level, en, rows.filter(r => r.s.level === level)]).filter(([, , list]) => list.length)
-            .map(([level, en, list]) => raccontiLevelHTML(level, en, list.length) + list.map(r => raccontoRowHTML(r.s, r.x, r.s.id === shown, wide)).join('')).join('')}</div>
-          <aside class="endings map-panel rc-panel" id="map-panel" data-panel-of="${cur ? escapeHTML(cur.s.id) : ''}" aria-label="${cur ? escapeHTML(cur.s.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur.s, cur.x) : ''}</aside>
+          <div class="map-rows">${RACCONTI_LEVELS.map(([level, en]) => [level, en, RACCONTI.filter(s => s.level === level)]).filter(([, , list]) => list.length)
+            .map(([level, en, list]) => raccontiLevelHTML(level, en, list.length) + list.map(s => raccontoRowHTML(s, s.id === shown, wide, byKey)).join('')).join('')}</div>
+          <aside class="endings map-panel rc-panel" id="map-panel" data-panel-of="${cur ? escapeHTML(cur.id) : ''}" aria-label="${cur ? escapeHTML(cur.title) : 'The story you open'}">${wide && cur ? raccontoPanelHTML(cur, byKey) : ''}</aside>
         </div>
       </div>`;
     const on = (sel, fn) => gameArea.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
     on('[data-rc-row]', b => {
       const id = b.dataset.rcRow, narrow = !raccontiWide();
+      if (id !== raccontiOpen) raccontiWordsOpen = false;
       raccontiOpen = narrow && raccontiOpen === id ? '' : id;   // on a narrow screen a second tap folds it away
       renderRaccontiHome();
       syncRoute();
@@ -2032,7 +2012,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     on('[data-open]', b => openRacconto(b.dataset.open, +(b.dataset.at || 0), b.dataset.word || null));
     on('[data-practise]', b => raccontoPractise(raccontoLearning(b.dataset.practise)));
-    rcwWireHome();
+    on('[data-write]', b => openRacconto(b.dataset.write, 0, null, 'en'));
+    on('[data-rc-fold]', b => { raccontiWordsOpen = b.nextElementSibling.hidden; b.nextElementSibling.hidden = !raccontiWordsOpen; b.setAttribute('aria-expanded', raccontiWordsOpen); });
     applyDockReach();
   }
   if (raccontiWideQuery) {   // across 900px the open story moves between the panel and its row
@@ -2061,7 +2042,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     syncRoute();
   }
   function renderRaccontoReader() {
-    const { s } = raccontoState, en = raccontoState.mode === 'en', marked = raccontoMarked(), strength = raccontoStrengths();
+    const { s } = raccontoState, en = raccontoState.mode === 'en', marked = raccontoMarked(s.id), strength = raccontoStrengths();
     let first = true;
     const paras = en ? rcwParasHTML() : s.paragraphs.map((text, i) => {
       if (text === '---') return `<div class="rc-break" aria-hidden="true">⁂</div>`;
@@ -2088,7 +2069,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         <header class="rc-head">
           <div class="setup-eyebrow">Racconto ${s.n} · ${s.level}${en ? ' · in English' : ''}</div>
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
-          <p class="rc-tip">${en ? 'Tap a paragraph and write it in Italian below — any paragraph, as often as you like.'
+          <p class="rc-tip">${en ? 'Tap a paragraph and write it in Italian below — any paragraph, as often as you like. Once it’s correct, it stays correct.'
             : 'Tap a word to see what it means. <em>Segna</em> marks one you don\'t know: it\'s saved at once, and becomes a card.'}</p>
           ${raccontoTape() ? `<button type="button" class="ghost rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : ''}
         </header>
@@ -2133,7 +2114,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontoShowPop(el);
   }
   function raccontoRepaint() {   // the marks and their fading, without redrawing the text
-    const marked = raccontoMarked(), strength = raccontoStrengths();
+    const marked = raccontoMarked(raccontoState.s.id), strength = raccontoStrengths();
     gameArea.querySelectorAll('.rc-w').forEach(w => {
       const key = raccontoKey(w.dataset.ref), on = marked.has(key), a = on ? strength(key) : 0;
       w.classList.toggle('is-marked', on && a < 1);
@@ -2147,8 +2128,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pop = document.getElementById('rc-pop'), s = raccontoState.s;
     const info = raccontoInfo(s, el.dataset.ref, el.dataset.f, el.dataset.persons ? el.dataset.persons.split(',') : null);
     if (!pop || !info) return;
-    const key = raccontoKey(el.dataset.ref), on = raccontoMarked().has(key), a = on ? raccontoStrengths()(key) : 0, form = el.dataset.f;
-    const status = info.name ? 'A name — not one for your deck' : !on ? 'Not in your words yet' : a >= 1 ? 'You know this one now' : added ? 'Marked — saved, and in your deck' : 'In your words — still learning';
+    const key = raccontoKey(el.dataset.ref), on = raccontoMarked(s.id).has(key), a = on ? raccontoStrengths()(key) : 0, form = el.dataset.f;
+    const status = info.name ? 'A name — not one for your deck' : !on ? (RACCONTI_ITEMS.some(n => n.noun === key) ? 'Marked in another story' : 'Not in your words yet') : a >= 1 ? 'You know this one now' : added ? 'Marked — saved, and in your deck' : 'In your words — still learning';
     const lemma = info.it && info.it.toLowerCase() !== form.toLowerCase() ? `<span class="rc-pop-lemma" lang="it">${storyEsc(info.it.replace(/'/g, '’'))}</span>` : '';
     const person = info.persons && info.persons.length ? `<p class="rc-pop-person"><span lang="it">${info.persons.map(q => `${RACCONTO_PERSON[q] || q} ${storyEsc(form.toLowerCase())}`).join(' · ')}</span></p>` : '';
     pop.innerHTML = `
@@ -2174,7 +2155,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const act = b.dataset.pop;
       if (act === 'say') speak(form);
       else if (act === 'close') raccontoHidePop();
-      else if (act === 'unmark') { raccontoUnmark(key); raccontoRepaint(); raccontoShowPop(el); }
+      else if (act === 'unmark') { raccontoUnmark(key, s.id); raccontoRepaint(); raccontoShowPop(el); }
       else if (act === 'mark') { raccontoMark(s.id, el.dataset.ref, form, +el.closest('.rc-para').dataset.p); raccontoRepaint(); raccontoShowPop(el, true); }
     }));
   }
@@ -2219,7 +2200,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ---- The story read to you (Dec 22 2026, Nassim: Charon, a Chirp 3 HD voice, at 0.65) ----
   // Each story is one recording, audio/<id>.m4a, made once by tools/narrate/record.js; RACCONTI_AUDIO says where each
   // paragraph starts. Listen, in the heading, reads it from the top; a paragraph's ▶ from there on. The paragraph being
-  // read is marked and kept on the screen, unless you've scrolled away from it. A word's box holds the reading till it's
+  // read is marked, and the page follows it (tapeFollow), unless you've scrolled away; any of the player's buttons brings it back. A word's box holds the reading till it's
   // closed. A recording is real audio, so it plays on with the phone locked, with the lock screen's buttons. A story with
   // no recording, or one that won't load, has the phone's voice, a paragraph at a time, as before.
   const TAPE_ICO = {
@@ -2254,11 +2235,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function tapeWire() {
     const strip = document.getElementById('rc-tape'), hear = document.getElementById('rc-hear');
     if (!strip || !hear) return;
-    const toggle = () => (tapeOn() ? tapePause() : tapePlay());
+    const toggle = () => (tapeOn() ? tapePause() : tapePlay(undefined, true));
     const acts = { prev: () => tapeSkip(-1), play: toggle, next: () => tapeSkip(1), close: () => { raccontoStopSpeaking(); } };
     hear.addEventListener('click', toggle);
     strip.querySelectorAll('[data-tape]').forEach(b => b.addEventListener('click', () => acts[b.dataset.tape]()));
-    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeSeek(+e.target.value); tapeTick(); } });
+    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeSeek(+e.target.value); tapeTick(true); } });
   }
   function tapeOpen() {   // the recording, loaded; the same one while the story's open
     const of = raccontoTape();
@@ -2285,13 +2266,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     t.seek = at;
   }
   const tapeNow = () => (tape.seek !== undefined ? tape.seek : tape.a.currentTime);
-  function tapePlay(i) {   // from paragraph i; with none, from where it was
+  function tapePlay(i, show) {   // from paragraph i; with none, from where it was; show: and bring it into view
     raccontoHush();
     tapeOpen().held = false;
     if (i !== undefined) tapeSeek(tape.of.marks[i]);
     const t = tape, going = t.a.play();
     if (going && going.catch) going.catch(() => { if (tape === t) tapeSync(); });   // refused, or stopped before it began
-    tapeTick();
+    tapeTick(show);
     tapeMark();
   }
   function tapePause() { if (tape) { tape.held = false; tape.a.pause(); tapeSync(); } }
@@ -2303,7 +2284,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     else if (now - marks[p] < 2) { do to--; while (to > 0 && !said(to)); }
     if (to >= marks.length) return;
     tapeSeek(marks[Math.max(0, to)]);
-    tapeTick();
+    tapeTick(true);
   }
   function tapeHold() { if (tapeOn()) { tape.held = true; tape.a.pause(); } }
   function tapeUnhold() { if (tape && tape.held) tapePlay(); }
@@ -2314,17 +2295,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     tapeMedia(false);
     try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { /* gone already */ }   // lets go of the file
   }
-  function tapeTick() {   // as it's read: the place, and the paragraph
+  function tapeTick(show) {   // as it's read: the place, and the paragraph; show: you moved it, so bring the paragraph into view
     if (!tape) return;
     const now = tapeNow(), at = document.getElementById('rc-tape-at'), t = document.getElementById('rc-tape-t'), shown = tapeClock(now);
     if (at) { at.value = Math.floor(now); at.setAttribute('aria-valuetext', `${shown} of ${tapeClock(tape.of.secs)}`); at.style.setProperty('--done', `${Math.min(100, now / tape.of.secs * 100).toFixed(1)}%`); }
     if (t && t.textContent !== shown) t.textContent = shown;
-    const p = tapeParaAt(now);
-    if (p === tape.p) return;
-    const was = tape.p;
-    tape.p = p;
-    tapeMark();
-    tapeFollow(was, p);
+    const p = tapeParaAt(now), was = tape.p;
+    if (p !== was) { tape.p = p; tapeMark(); }
+    if (show || p !== was) tapeFollow(was, p, show);
   }
   function tapeMark() {   // the paragraph being read, marked in the text
     gameArea.querySelectorAll('.rc-para.is-speaking').forEach(x => x.classList.remove('is-speaking'));
@@ -2332,13 +2310,22 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (para) para.classList.add('is-speaking');
     tapeSync();
   }
-  function tapeFollow(was, p) {   // kept on the screen; left alone if you'd scrolled away from the one before
-    const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`), old = was === null ? el : gameArea.querySelector(`.rc-para[data-p="${was}"]`), strip = document.getElementById('rc-tape');
+  // The page follows the reading (Dec 22 2026, Nassim: "can the screen follow the paragraph being read"): each new paragraph
+  // comes to the same height, about a quarter of the way down. Scrolled away from the one before, the page is left where you
+  // are; scrolling back to it, or any press that moves or starts the reading (always), picks it up. It used to move only
+  // for a paragraph that didn't fit, and Carry on listening, at the top of the page, left it at the top for good.
+  function tapeFollow(was, p, always) {
+    const at = i => gameArea.querySelector(`.rc-para[data-p="${i}"]`), el = at(p), old = was === null ? el : at(was), strip = document.getElementById('rc-tape');
     if (!el || !old) return;
-    const top = 76, foot = window.innerHeight - (strip ? strip.offsetHeight : 0), r = el.getBoundingClientRect(), o = old.getBoundingClientRect();
-    if (o.bottom < top || o.top > foot || (r.top >= top && r.bottom <= foot)) return;
-    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 34), behavior: still ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ }
+    const top = 76, foot = window.innerHeight - (strip ? strip.offsetHeight : 0), line = top + (foot - top) * 0.22, r = el.getBoundingClientRect(), o = old.getBoundingClientRect();
+    const now = window.scrollY, go = tape.go, going = !!go && Date.now() - go.at < 1500 && now >= Math.min(go.from, go.to) - 2 && now <= Math.max(go.from, go.to) + 2;   // its own scroll, still on the way: not you scrolling away
+    if (!always && !going && (o.bottom < top || o.top > foot)) return;
+    if (r.top >= top && r.top <= line && r.bottom <= foot) return;   // there already
+    const y = Math.max(top + 12, Math.min(line, foot - (r.bottom - r.top) - 16));   // a long one starts higher, so its end shows
+    const jump = document.hidden || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // hidden (the phone locked): no animation would run
+    const to = Math.max(0, now + r.top - y);
+    tape.go = { from: now, to, at: Date.now() };
+    try { window.scrollTo({ top: to, behavior: jump ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ }
   }
   function tapeSync() {   // every button says what it would do now
     const strip = document.getElementById('rc-tape'), hear = document.getElementById('rc-hear'), on = tapeOn() || !!(tape && tape.held);
@@ -2363,7 +2350,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const ms = navigator.mediaSession;
     if (!ms) return;
     const set = (action, fn) => { try { ms.setActionHandler(action, on ? fn : null); } catch (e) { /* not this one */ } };
-    set('play', () => tapePlay());
+    set('play', () => tapePlay(undefined, true));
     set('pause', () => tapePause());
     set('previoustrack', () => tapeSkip(-1));
     set('nexttrack', () => tapeSkip(1));
@@ -2374,7 +2361,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function raccontoSpeakPara(i) {   // a paragraph's ▶: the recording from there (again pauses it), else the phone's voice for that one (again stops it)
     if (raccontoTape() && !(tape && tape.failed)) {
-      if (tape && tape.p === i) { if (tapeOn()) tapePause(); else tapePlay(); } else tapePlay(i);
+      if (tape && tape.p === i) { if (tapeOn()) tapePause(); else tapePlay(undefined, true); } else tapePlay(i, true);
       return;
     }
     const was = raccontoSpeech;
@@ -2421,11 +2408,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // sentence with Scrittura's comparison and Why. Each slip is put down to a pattern: an expression the rules can't see
   // (RCW_PATTERNS with a finder — fa caldo, c'è, ho … anni…) or one of Why's rules (the article, joined prepositions,
   // agreement, the verb's person, possessives). Every pattern met is a try, right or missed, kept across every story
-  // (PATTERNS_KEY), so a slip that keeps coming back says so. Each pass through a story is a numbered prova, saved
-  // paragraph by paragraph (RACCONTI_WRITE_KEY): a paragraph is clean when every sentence is right first time; a
-  // prova's score is its clean paragraphs. (Sbircia, First letters and Salta went in Dec 2026, Nassim: clutter — any
-  // paragraph can be chosen, so there's nothing to skip; old records may still carry help or skip.) Go again as often as you like.
-  const RACCONTI_WRITE_KEY = 'mazzo-racconti-write-v1';   // { story: { cur, at, prove: { id: { id, n, label, only, start, at, cur, end, paras: { p: { ok, r, of, m, slips, at, u, goes } } } } } }
+  // (PATTERNS_KEY), so a slip that keeps coming back says so. One score (Dec 22 2026, Nassim): how many of the story's
+  // paragraphs are correct. A paragraph written with every sentence right is correct for good; it can be written again
+  // as often as you like, and a slip then takes nothing away. Every go is kept (RACCONTI_WRITE_KEY; the numbered prove it
+  // used to be scored by are now only where the goes are saved). (Sbircia, First letters and Salta went in Dec 2026, Nassim: clutter — any
+  // paragraph can be chosen, so there's nothing to skip; old records may still carry help or skip.)
+  const RACCONTI_WRITE_KEY = 'mazzo-racconti-write-v1';   // { story: { cur, at, prove: { id: { id, n, start, at, cur, end, paras: { p: { ok, r, of, m, slips, at, u, goes } } } } } }
   const PATTERNS_KEY = 'mazzo-patterns-v1';               // { pattern: { t: [[at, 1 | 0, where]…] (the last 40), ex: [{ at, you, right, w }] (the last 3) } }
   const rcwObj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const rcwEm = s => `<em>${storyEsc(String(s).replace(/'/g, '’'))}</em>`;
@@ -2814,7 +2802,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return { tries: t.length, misses: t.filter(x => !x[1]).length, slipping: t.length >= 3 && miss6 * 2 >= last6.length && !(last4.length === 4 && last4.every(x => x[1])),
              last: t.slice(-10).map(x => (x[1] ? 1 : 0)), miss5: last5.filter(x => !x[1]).length, of5: last5.length };
   }
-  const rcwSlipping = () => { const all = raccontiLoad(PATTERNS_KEY); return RCW_PATTERNS.filter(P => P.kind !== 'nudge' && patternState(P.id, all).slipping).map(P => P.id); };
   // Records a checked paragraph's tries; returns each pattern's tag for the strip
   function rcwRecord(story, p, res) {
     const all = raccontiLoad(PATTERNS_KEY), before = {}, tags = {};
@@ -2843,18 +2830,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontiSave(PATTERNS_KEY, all);
   }
 
-  // ----- Prove: each pass through a story, saved paragraph by paragraph -----
+  // ----- What you've written, saved paragraph by paragraph, and the score -----
   function rcwStoryRec(all, id) { const s = rcwObj(all[id]); s.prove = rcwObj(s.prove); all[id] = s; return s; }
   const rcwProve = id => Object.values(rcwObj(rcwObj(raccontiLoad(RACCONTI_WRITE_KEY)[id]).prove)).filter(x => x && x.id).sort((a, b) => (b.start || 0) - (a.start || 0));
-  const rcwScope = (s, pr) => (pr && Array.isArray(pr.only) ? pr.only : rcwText(s));
   function rcwOpenProva(storyId) {
     const rec = rcwObj(raccontiLoad(RACCONTI_WRITE_KEY)[storyId]), pr = rcwObj(rec.prove)[rec.cur];
     return pr && pr.id && !pr.end ? pr : null;
   }
-  function rcwStartProva(storyId, only, label) {
+  function rcwStartProva(storyId) {
     const all = raccontiLoad(RACCONTI_WRITE_KEY), rec = rcwStoryRec(all, storyId), now = Date.now(), id = `p${now}`;
-    const n = only ? 0 : Object.values(rec.prove).filter(x => x && !x.only).length + 1;
-    rec.prove[id] = { id, n, label: label || '', only: only || null, start: now, at: now, cur: (only || rcwText(raccontoById(storyId)))[0], end: 0, paras: {} };
+    rec.prove[id] = { id, n: Object.values(rec.prove).filter(x => x && !x.only).length + 1, start: now, at: now, cur: rcwText(raccontoById(storyId))[0], end: 0, paras: {} };
     rec.cur = id; rec.at = now;
     raccontiSave(RACCONTI_WRITE_KEY, all);
     return rec.prove[id];
@@ -2868,36 +2853,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontiSave(RACCONTI_WRITE_KEY, all);
     return pr;
   }
-  const rcwProvaName = pr => (pr.n ? `Prova ${pr.n}` : pr.label || 'Prova');
-  function rcwScore(s, pr) {
-    const scope = rcwScope(s, pr), done = scope.filter(p => rcwObj(pr.paras)[p]);
-    return { total: scope.length, done: done.length, clean: done.filter(p => pr.paras[p].ok).length, slips: done.filter(p => !pr.paras[p].ok).length };
-  }
-  function rcwTodo(s, pr, from) {   // the next paragraph of this prova still to write, from `from` on (then from the start)
-    const scope = rcwScope(s, pr), paras = rcwObj(pr && pr.paras), at = Math.max(0, scope.indexOf(from));
-    for (let k = 0; k < scope.length; k++) { const p = scope[(at + k) % scope.length]; if (!paras[p]) return p; }
-    return null;
-  }
-  // A paragraph's record (Nov 30, Nassim: "independent of the last go"): every go at it, in every prova — [at, 1 clean |
-  // 0 not] — so nine wrong and one right is 1 of 10, never "clean". A prova's own score keeps each paragraph's first go in it.
+  // Every go at a paragraph is kept: [at, 1 every sentence right | 0 not]
   const rcwGoes = r => (r && Array.isArray(r.goes) ? r.goes : r ? [[r.at || 0, r.ok ? 1 : 0]] : []);
-  function rcwRecordOf(storyId) {   // { p: { n, clean } } over every go, every prova
-    const out = {};
-    for (const pr of rcwProve(storyId)) for (const [p, r] of Object.entries(rcwObj(pr.paras))) {
-      const o = out[p] || (out[p] = { n: 0, clean: 0 });
-      for (const g of rcwGoes(r)) { o.n++; if (g[1]) o.clean++; }
-    }
-    return out;
+  // The paragraphs that are correct: right in any go, ever — so a later slip never takes one away
+  function rcwCorrect(s) {
+    const right = new Set(rcwProve(s.id).flatMap(pr => Object.entries(rcwObj(pr.paras)).filter(([, r]) => rcwGoes(r).some(g => g[1])).map(([p]) => +p)));
+    return new Set(rcwText(s).filter(p => right.has(p)));
   }
-  // Its colour: the edge as the map's squares (olive rarely wrong straight into terracotta wrong half the time or more), the tint as the grids
-  function rcwShade(rec) {
-    if (!rec || !rec.n) return null;
-    const rate = (rec.n - rec.clean) / rec.n;
-    return { edge: mapColor(rate), tint: shadeColor(Math.min(1, rate / 0.5), 0.4 + 0.6 * Math.min(1, (rec.n - 1) / 4)), rate,
-             title: `Clean first time in ${rec.clean} of ${rec.n} go${rec.n === 1 ? '' : 'es'}` };
+  function rcwTodo(s, right, k) {   // the first paragraph not yet correct, from the story's k-th on (then from the start); null: all are
+    const text = rcwText(s);
+    return [...text.slice(k), ...text.slice(0, k)].find(p => !right.has(p)) ?? null;
   }
-  // The ones to redo: wrong in a third or more of their goes
-  const rcwToRedo = s => { const rec = rcwRecordOf(s.id); return rcwText(s).filter(p => rec[p] && (rec[p].n - rec[p].clean) * 3 >= rec[p].n); };
+  const rcwScoreHTML = (n, total) => `<span class="rcw-count"><b>${n}</b> of ${total} paragraphs correct</span>`;
+  const rcwBarHTML = (n, total) => `<div class="rcw-bar" aria-hidden="true"><span style="width: ${(n / Math.max(1, total) * 100).toFixed(1)}%"></span></div>`;
   let rcwOccursCache = new Map();
   function rcwOccurs(s) {   // which of a story's paragraphs hold each pattern
     if (rcwOccursCache.has(s.id)) return rcwOccursCache.get(s.id);
@@ -2917,16 +2885,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   // ----- The reader, in English: the page and the strip at its foot -----
-  // rcw: { s, provaId, p, phase: 'type' | 'checked' | 'end', res, tags, typed, idle }
+  // rcw: { s, provaId, p, only, had, phase: 'type' | 'checked' | 'end', res, tags, typed, idle }
+  // only: just these paragraphs, from a pattern's Practise; had: how many were correct before the last check
   // Dec 2026 (Nassim): no typing the missed sentences again after checking — the marked paragraph, the whys, then Avanti
   // idle (Dec 2026, Nassim): a click off the paragraph puts it down — no card, the strip a slim bar — keeping where you were
   function rcwCurProva() { const x = rcw && rcw.provaId ? rcwObj(rcwObj(raccontiLoad(RACCONTI_WRITE_KEY)[rcw.s.id]).prove)[rcw.provaId] : null; return x && x.id ? x : null; }
   const rcwFresh = () => ({ phase: 'type', res: null, tags: {}, typed: '', idle: false });
-  function rcwBegin(from) {   // flipping to English keeps your place: the paragraph you were at, or your prova's next
+  function rcwBegin(from, back) {   // from this paragraph, or the next one not yet correct; back: exactly where you were writing
     const s = raccontoState.s, open = rcwOpenProva(s.id), text = rcwText(s);
     const start = text.includes(from) ? from : (text.find(p => p >= (from || 0)) ?? text[0]);
-    const p = open ? (rcwTodo(s, open, start) ?? start) : start;
-    rcw = { s, provaId: open ? open.id : null, p, ...rcwFresh() };
+    const p = back ? start : rcwTodo(s, rcwCorrect(s), text.indexOf(start)) ?? start;
+    rcw = { s, provaId: open ? open.id : null, p, only: null, had: 0, ...rcwFresh() };
     container.dataset.writing = '1';
     syncOwnKeyboard();
     rcwAwayOn();
@@ -2963,9 +2932,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function raccontoSetMode(mode) {
     if (!raccontoState || raccontoState.mode === mode) return;
     raccontoHidePop(); raccontoStopSpeaking();
-    if (mode === 'en') { raccontoState.mode = 'en'; rcwBegin(raccontoState.p); } else { raccontoState.mode = 'it'; rcwEnd(); }
+    if (mode === 'en') {   // your place both ways: the paragraph you were writing if it's still in view, or where you've read to
+      const w = raccontoState.wrote, el = w != null && gameArea.querySelector(`.rc-para[data-p="${w}"]`), r = el && el.getBoundingClientRect(), here = !!r && r.bottom >= 0 && r.top <= window.innerHeight;
+      raccontoState.mode = 'en'; rcwBegin(here ? w : raccontoState.p, here);
+    } else { raccontoState.mode = 'it'; raccontoState.wrote = rcw.p; rcwEnd(); }
     renderRaccontoReader();
-    rcwScrollTo(mode === 'en' ? rcw.p : raccontoState.p);
+    rcwScrollTo(mode === 'en' ? rcw.p : raccontoState.wrote);
     syncRoute();
   }
   function rcwScrollTo(p) {   // the paragraph, in the room between the bar at the top and the strip (and keys) at the foot
@@ -2982,31 +2954,30 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     renderRaccontoReader();
     if (rcw) rcwScrollTo(rcw.p);
   }
-  function rcwGoTo(p) {   // a tap on any paragraph: write that one now — one already written is written again, its new result replacing the old
+  function rcwGoTo(p) {   // a tap on any paragraph: write that one now, correct already or not
     if (!rcw) return;
     if (p === rcw.p) { if (rcw.idle) rcwPickUp(); return; }   // put down: back as it was
     Object.assign(rcw, { p, ...rcwFresh() });
     rcwRefresh();
   }
   const RCW_PEN = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  const RCW_TICK = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>';
   function rcwParasHTML() {
-    const { s, p: now } = rcw, pr = rcwCurProva(), scope = new Set(rcwScope(s, pr)), paras = rcwObj(pr && pr.paras), record = rcwRecordOf(s.id);
+    const { s, p: now, only } = rcw, right = rcwCorrect(s);
     // Nov 30 (Nassim): the page stays in English the whole time — neither the story's Italian nor yours ever stays on it,
     // so you can come back and write it all again. Dec 2026 (Nassim): laid out exactly as the Italian is — the same type,
     // the drop cap, nothing boxed or labelled. A pencil sits where the Italian's listen button does; the paragraph you're
-    // writing is softly highlighted with its pencil filled; a paragraph's record over every go is a thin bar in the margin
-    // (as the grids shade a word), full strength once written in this prova.
+    // writing is softly highlighted with its pencil filled. Dec 22 (Nassim): a correct paragraph has a tick in the pencil's place.
     let first = true;
     return s.paragraphs.map((text, i) => {
       if (text === '---') return `<div class="rc-break" aria-hidden="true">⁂</div>`;
       const en = storyEsc(s.english[i] || ''), pcls = `rc-p${first ? ' rc-first' : ''}`;
       first = false;
-      if (!scope.has(i)) return `<div class="rc-para rcw-ctx" data-p="${i}"><p class="${pcls}" lang="en">${en}</p></div>`;
-      const sh = rcwShade(record[i]), done = !!paras[i], cur = i === now && !rcw.idle;
-      const style = sh ? ` style="--rcw-edge: ${sh.edge}"` : '';
-      return `<div class="rc-para ${done ? 'rcw-done' : 'rcw-todo'}${sh ? ' rcw-has' : ''}${cur ? ' is-now' : ''}" data-p="${i}"${style}>`
-        + `<span class="rc-listen rcw-pen" aria-hidden="true" data-rcw-p="${i}">${RCW_PEN}</span>`
-        + `<p class="${pcls}" lang="en" role="button" tabindex="0" data-rcw-p="${i}"${cur ? ' aria-current="true"' : ''}${sh ? ` title="${sh.title}${done ? ' · done in this prova' : ''}"` : ''}>${en}</p></div>`;
+      if (only && !only.includes(i)) return `<div class="rc-para rcw-ctx" data-p="${i}"><p class="${pcls}" lang="en">${en}</p></div>`;
+      const ok = right.has(i), cur = i === now && !rcw.idle;
+      return `<div class="rc-para${ok ? ' rcw-ok' : ''}${cur ? ' is-now' : ''}" data-p="${i}">`
+        + `<span class="rc-listen rcw-pen" aria-hidden="true" data-rcw-p="${i}">${ok ? RCW_TICK : RCW_PEN}</span>`
+        + `<p class="${pcls}" lang="en" role="button" tabindex="0" data-rcw-p="${i}"${cur ? ' aria-current="true"' : ''}>${ok ? '<span class="vh">Correct. </span>' : ''}${en}</p></div>`;
     }).join('');
   }
   const rcwShortName = P => P.name.split(' — ')[0];   // the pattern's name without its gloss: the sheet has that
@@ -3042,43 +3013,25 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return html + goodHTML;
   }
   function rcwStripHTML() {
-    const { s, p, phase } = rcw, pr = rcwCurProva(), scope = rcwScope(s, pr);
-    const name = pr ? rcwProvaName(pr) : `Prova ${rcwProve(s.id).filter(x => !x.only).length + 1}`, sc = pr ? rcwScore(s, pr) : { done: 0, total: scope.length };
-    const bar = `<div class="rcw-bar" aria-hidden="true"><span style="width: ${(sc.done / Math.max(1, sc.total) * 100).toFixed(1)}%"></span></div>`;
-    if (rcw.idle) {
-      const end = phase === 'end' && pr;
-      return `${bar}<div class="rcw-in rcw-idle"><div class="rcw-head"><span class="rcw-lab">${storyEsc(name)} · ${end ? 'finished' : `¶ ${scope.indexOf(p) + 1} of ${scope.length}`}</span><button type="button" class="rcw-hint" id="rcw-resume">${end ? 'See the score' : 'Riprendi'} ›</button></div></div>`;
-    }
-    if (phase === 'end' && pr) return bar + rcwEndHTML(pr);
-    const again = phase === 'type' && pr && rcwObj(pr.paras)[p];
-    const lab = `<span class="rcw-lab">${storyEsc(name)} · ¶ ${scope.indexOf(p) + 1} of ${scope.length}${again ? ' · again' : ''}</span>`;
+    const { s, p, phase, only } = rcw, right = rcwCorrect(s), total = rcwText(s).length, bar = rcwBarHTML(right.size, total), score = rcwScoreHTML(right.size, total);
+    if (rcw.idle) return `${bar}<div class="rcw-in rcw-idle"><div class="rcw-head">${score}<button type="button" class="rcw-hint" id="rcw-resume"${phase === 'end' ? '' : ' data-gloss="riprendi"'}>${phase === 'end' ? 'Carry on' : 'Riprendi'} ›</button></div></div>`;
+    if (phase === 'end') return `${bar}<div class="rcw-in rcw-end">
+      <p class="rcw-score">${only ? `That was all ${only.length}` : `All ${total} paragraphs correct`}</p>
+      <p class="rcw-note">${only ? `${score} in the whole story.` : 'They stay correct. Write any of them again whenever you like.'}</p>
+      <div class="rcw-row rcw-end-actions"><button type="button" class="submit" id="rcw-again">${only ? 'Carry on with the story' : 'Write it again from the start'}</button><button type="button" class="ghost" id="rcw-home">Back to the stories</button></div>
+    </div>`;
     if (phase === 'type') {
       return `${bar}<div class="rcw-in">
-        <div class="rcw-head">${lab}</div>
+        <div class="rcw-head">${score}${right.has(p) ? '<span class="rcw-status">Correct already<span class="rcw-wide">. Write it again if you like.</span></span>' : ''}</div>
         <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
       </div>`;
     }
     const res = rcw.res, all = res.right === res.of;
-    const status = all ? `✓ ${res.of === 1 ? 'Right' : `All ${res.of} sentences right`}` : `${res.right} of ${res.of} sentences right`;
+    const status = all ? (res.of === 1 ? 'Right' : `All ${res.of} sentences right`) : `${res.right} of ${res.of} sentences right${right.has(p) ? '. Still counts as correct.' : ''}`;
     return `${bar}<div class="rcw-in">
-      <div class="rcw-head">${lab}<span class="rcw-lab ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
+      <div class="rcw-head">${score}<span class="rcw-status ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
       <div class="rcw-marked">${rcwFeedbackHTML(res)}</div>
       <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>
-    </div>`;
-  }
-  function rcwEndHTML(pr) {
-    const s = rcw.s, sc = rcwScore(s, pr);
-    const prev = pr.only ? null : rcwProve(s.id).find(x => !x.only && x.end && x.id !== pr.id && (x.start || 0) < (pr.start || 0));
-    const delta = prev ? sc.clean - rcwScore(s, prev).clean : null, slips = {};
-    for (const r of Object.values(rcwObj(pr.paras))) (r && Array.isArray(r.slips) ? r.slips : []).forEach(id => { slips[id] = (slips[id] || 0) + 1; });
-    const chips = Object.entries(slips).filter(([id]) => RCW_BY_ID.has(id)).sort((a, b) => b[1] - a[1])
-      .map(([id, n]) => `<button type="button" class="rcw-chip" data-rcw-sheet="${id}">${RCW_BY_ID.get(id).name} · ${n}</button>`).join('');
-    const redo = rcwScope(s, pr).filter(p => pr.paras[p] && !pr.paras[p].ok);
-    return `<div class="rcw-in rcw-end">
-      <span class="rcw-lab">${storyEsc(rcwProvaName(pr))} · finished</span>
-      <p class="rcw-score"><b>${sc.clean}</b> of ${sc.total} paragraph${sc.total === 1 ? '' : 's'} clean${delta !== null ? ` <span class="rcw-delta">${delta >= 0 ? '+' : '−'}${Math.abs(delta)} on ${storyEsc(rcwProvaName(prev))}</span>` : ''}</p>
-      ${chips ? `<div class="rcw-chips"><span class="rcw-lab">Where you slipped</span>${chips}</div>` : '<p class="rcw-note">Not one slip.</p>'}
-      <div class="rcw-row rcw-end-actions">${redo.length ? `<button type="button" class="submit" id="rcw-redo">Just the ${redo.length} to redo</button>` : ''}<button type="button" class="submit${redo.length ? ' secondary' : ''}" id="rcw-new" data-gloss="nuova prova">Nuova prova</button><button type="button" class="ghost" id="rcw-home">Back to the stories</button></div>
     </div>`;
   }
   function rcwAfterRender() {
@@ -3102,8 +3055,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (b.dataset.rcwSheet) { rcwOpenSheet(b.dataset.rcwSheet, b); return; }
       if (b.dataset.rcwMine) { rcwMine(+b.dataset.rcwMine); return; }
       if (b.id === 'rcw-go') rcwGo();
-      else if (b.id === 'rcw-redo') { const pr = rcwCurProva(), list = rcwScope(rcw.s, pr).filter(p => pr.paras[p] && !pr.paras[p].ok); rcwRestart(list, `The ${list.length} to redo`); }
-      else if (b.id === 'rcw-new') rcwRestart(null);
+      else if (b.id === 'rcw-again') {   // from the start again; or, after a pattern's paragraphs, back to the story where you were
+        const from = rcw.only ? (rcwOpenProva(rcw.s.id) || {}).cur || 0 : 0;
+        rcwBegin(from);
+        rcwRefresh();
+      }
       else if (b.id === 'rcw-home') raccontoClose();
       else if (b.id === 'rcw-resume') rcwPickUp();
     });
@@ -3125,7 +3081,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     } else if (rcw.phase === 'checked') rcwNext();
   }
   const rcwSlipsOf = res => [...new Set(res.sents.flatMap(x => (x.right ? [] : x.tries.filter(t => !t.v).map(t => t.id))))];
-  function rcwEnsureProva() { if (!rcwCurProva()) rcw.provaId = rcwStartProva(rcw.s.id, null).id; }   // the first paragraph checked starts a prova
+  function rcwEnsureProva() { if (!rcwCurProva()) rcw.provaId = rcwStartProva(rcw.s.id).id; }   // the first paragraph checked starts the story's record
   function rcwSubmit(raw) {
     const { s, p } = rcw, res = rcwCheckPara(s, p, raw);
     rcwEnsureProva();
@@ -3133,11 +3089,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const missed = res.sents.map((x, k) => (x.right ? -1 : k)).filter(k => k >= 0);
     const clean = missed.length ? 0 : 1;
     rcw.first = !rcwObj(rcwCurProva().paras)[p];
+    rcw.had = rcwCorrect(s).size;
     rcwUpdateProva(s.id, rcw.provaId, pr => {
       const was = pr.paras[p];
-      if (was) { was.goes = [...rcwGoes(was), [res.at, clean]]; was.u = res.at; }   // again: one more go on its record; the prova's score keeps the first
+      if (was) { was.goes = [...rcwGoes(was), [res.at, clean]]; was.u = res.at; }   // again: one more go on its record
       else pr.paras[p] = { ok: clean, r: res.right, of: res.of, m: missed, slips: rcwSlipsOf(res), at: res.at, u: res.at, goes: [[res.at, clean]] };
-      pr.cur = p;
+      if (!rcw.only) pr.cur = p;
     });
     Object.assign(rcw, { phase: 'checked', res, tags });
     rcwRefresh();
@@ -3157,28 +3114,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     rcwRefresh();
   }
-  function rcwNext() {
-    const { s } = rcw, pr = rcwCurProva(), next = pr ? rcwTodo(s, pr, rcw.p) : null;
-    if (pr && next === null) {   // the last one: the prova's done
-      rcwUpdateProva(s.id, pr.id, (x, rec) => {
-        x.end = Date.now();
-        if (rec.cur === x.id) { const open = Object.values(rec.prove).filter(y => y && !y.end && y.id !== x.id).sort((a, b) => (b.start || 0) - (a.start || 0))[0]; rec.cur = open ? open.id : null; }
-      });
-      rcw.phase = 'end';
-      rcwRefresh();
-      return;
-    }
-    if (next === null) return;
-    rcwUpdateProva(s.id, pr.id, x => { x.cur = next; });
+  function rcwNext() {   // the next paragraph not yet correct; once they all are, simply the next in the story
+    const { s, p, only } = rcw, text = rcwText(s), right = rcwCorrect(s), all = right.size === text.length, k = text.indexOf(p) + 1;
+    const next = only ? only[only.indexOf(p) + 1] ?? null : all ? (rcw.had < text.length ? null : text[k] ?? null) : rcwTodo(s, right, k);
+    if (!only) rcwUpdateProva(s.id, rcw.provaId, x => { x.cur = next ?? text[0]; });
+    if (next === null) { rcw.phase = 'end'; rcwRefresh(); return; }   // the last one correct, or the end of the story
     Object.assign(rcw, { p: next, ...rcwFresh() });
     renderRaccontoReader();
     rcwScrollTo(next);
-  }
-  function rcwRestart(only, label) {   // Nuova prova, or a short one of just some paragraphs
-    const pr = rcwStartProva(rcw.s.id, only, label);
-    Object.assign(rcw, { provaId: pr.id, p: rcwTodo(rcw.s, pr, pr.cur), ...rcwFresh() });
-    renderRaccontoReader();
-    rcwScrollTo(rcw.p);
   }
   function rcwKbType(ch) {   // Il Mazzo's own keys, in the strip
     if (!rcw || container.dataset.writing !== '1') return;
@@ -3232,10 +3175,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); rcwCloseSheet(); } });
     ov.querySelector('#rcw-sheet-x').addEventListener('click', rcwCloseSheet);
     const go = ov.querySelector('#rcw-sheet-go');
-    if (go) go.addEventListener('click', () => {   // a short prova of the story's paragraphs that use it
+    if (go) go.addEventListener('click', () => {   // just the story's paragraphs that use it, one after another
       rcwCloseSheet();
-      if (rcw && raccontoState && raccontoState.s.id === story.id) rcwRestart(occurs, P.plain);
-      else { rcwStartProva(story.id, occurs, P.plain); openRacconto(story.id, 0, null, 'en'); }
+      Object.assign(rcw, { only: occurs, p: occurs[0], ...rcwFresh() });
+      rcwRefresh();
     });
     try { ov.querySelector('#rcw-sheet-x').focus(); } catch (e) { /* jsdom */ }
   }
@@ -3246,48 +3189,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (rcwSheetFrom && rcwSheetFrom.isConnected) { try { rcwSheetFrom.focus(); } catch (e) { /* jsdom */ } }
     rcwSheetFrom = null;
   }
-  // ----- The stories' list: your prove, scored -----
-  const rcwDay = ts => { const d = new Date(ts); return storyDateLabel(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`).replace(/ \d{4}$/, ''); };
-  function rcwHomeHTML(s) {   // in the open story's panel: your prove, a square per paragraph, what's still slipping
-    const prove = rcwProve(s.id);
-    if (!prove.length) return '';
-    const open = rcwOpenProva(s.id), record = rcwRecordOf(s.id), text = rcwText(s), redo = rcwToRedo(s);
-    const rows = prove.slice(0, 3).map(pr => {
-      const sc = rcwScore(s, pr), prev = pr.only || !pr.end ? null : prove.find(x => !x.only && x.end && (x.start || 0) < (pr.start || 0));
-      const d = prev ? sc.clean - rcwScore(s, prev).clean : null, w = n => (n / Math.max(1, sc.total) * 100).toFixed(1);
-      return `<div class="rcw-prow"><span class="rcw-pname">${storyEsc(rcwProvaName(pr))}</span><span class="rcw-when">${pr.end ? rcwDay(pr.end) : 'in corso'}</span>
-        <span class="rcw-pbar" aria-hidden="true"><span style="width: ${w(sc.clean)}%"></span><span class="is-slip" style="width: ${w(sc.slips)}%"></span></span>
-        <span class="rcw-pscore">${pr.end ? `<b>${sc.clean}</b> of ${sc.total} clean` : `<b>${sc.clean}</b> clean of ${sc.done} so far`}${d !== null ? ` <span class="rcw-delta">${d >= 0 ? '+' : '−'}${Math.abs(d)}</span>` : ''}</span></div>`;
-    }).join('');
-    const cur = open ? rcwTodo(s, open, open.cur) : null;
-    let tried = 0;
-    const cells = text.map((p, k) => {
-      const sh = rcwShade(record[p]);
-      if (sh) tried++;
-      return `<span class="rcw-sq${sh ? ' has' : ''}${p === cur ? ' is-cur' : ''}"${sh ? ` style="background: ${sh.edge}"` : ''} title="¶ ${k + 1} — ${sh ? sh.title : 'not written yet'}"></span>`;
-    }).join('');
-    const occ = rcwOccurs(s), chips = rcwSlipping().filter(id => (occ.get(id) || []).length).map(id => {
-      const st = patternState(id);
-      return `<button type="button" class="rcw-chip is-bad" data-rcw-sheet="${id}">↻ ${RCW_BY_ID.get(id).name} · ${st.miss5} of ${st.of5}</button>`;
-    }).join('');
-    const links = [open ? `<button type="button" class="ghost" data-rcw-new="${s.id}" data-gloss="nuova prova">Nuova prova</button>` : '', redo.length ? `<button type="button" class="ghost" data-rcw-redo="${s.id}">Just the ${redo.length} to redo</button>` : ''].filter(Boolean);
-    return `<div class="endings-note rc-write">
-      <div class="en-label">Le tue prove</div>
-      <div class="rcw-prove">${rows}</div>
-      <div class="rcw-map" role="img" aria-label="${text.length} paragraphs, ${tried} written at least once, each shaded by how often it was clean">${cells}</div>
-      ${links.length ? `<div class="rc-write-links">${links.join('<span class="meta-sep">·</span>')}</div>` : ''}
-      ${chips ? `<div class="rc-group">Still slipping</div><div class="rcw-chips">${chips}</div>` : ''}
-    </div>`;
-  }
-  function rcwWireHome() {
-    const on = (sel, fn) => gameArea.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
-    on('[data-write]', b => openRacconto(b.dataset.write, 0, null, 'en'));
-    on('[data-rcw-resume]', b => openRacconto(b.dataset.rcwResume, 0, null, 'en'));
-    on('[data-rcw-new]', b => { rcwStartProva(b.dataset.rcwNew, null); openRacconto(b.dataset.rcwNew, 0, null, 'en'); });
-    on('[data-rcw-redo]', b => { const s = raccontoById(b.dataset.rcwRedo), list = rcwToRedo(s); rcwStartProva(s.id, list, `The ${list.length} to redo`); openRacconto(s.id, 0, null, 'en'); });
-    on('[data-rcw-sheet]', b => rcwOpenSheet(b.dataset.rcwSheet, b));
-  }
-
   // ===== The sentence engine (Dec 2026: Scrittura's own sentences have gone; what they were built on stays) =====
   // Whole sentences written in full and checked word by word — Al contrario, Si dice così, Possessivi,
   // Preposizioni and the Racconti's writing. Italian usually drops the subject pronoun, so it's optional.
@@ -5064,7 +4965,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     continua: ['carry on', 'Back to where you stopped reading.'],
     rileggi: ['read it again', 'The story again, from the start.'],
     "scrivi dall'inglese": ['write it from the English', 'The story in English, a paragraph at a time: you write the Italian back.'],
-    'nuova prova': ['a new go', 'Write the story back again from the start, with a fresh score.'],
+    riprendi: ['pick it up again', 'Back to the paragraph you were writing.'],
     'le mie parole': ['my words', 'The words you’ve marked in this story.'],
   };
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
@@ -6003,7 +5904,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // can press (The empty hand, Dec 2026): its label short, the longer hint its tooltip; handAddTap goes up there
     const slotText = { add: true,
       label: cfg.map ? 'Add a topic' : cfg.racconti ? 'Add a story' : cfg.themes && cfg.themes.length ? 'Add a group' : 'Add a topic',
-      hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add on a story above' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
+      hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add in a story’s Le mie parole' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(it.loose === 1 ? SUBJECTS[it.s].itemWord : SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
@@ -6159,6 +6060,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function handAddTap() {
     const area = document.getElementById('game-area'), cfg = SUBJECTS[subject];
     if (!area || !cfg) return;
+    if (cfg.racconti) {   // a story's ＋ Add is in Le mie parole, folded: open a story that has words to add
+      const s = [raccontoById(raccontiOpen), ...RACCONTI].find(x => x && raccontoTheme(x.id).nouns.length && !topicComplete(raccontoTheme(x.id)));
+      if (s) { raccontiOpen = s.id; raccontiWordsOpen = true; renderRaccontiHome(); syncRoute(); }
+    }
     const sel = cfg.map ? '[data-map-toggle]:not(.in)' : cfg.racconti ? '[data-rc-toggle]:not(.in)' : '#theme-chips [data-theme]';
     const adds = [...area.querySelectorAll(sel)].filter(b => !b.closest('[hidden]'));
     const first = adds[0];
@@ -8512,7 +8417,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       ? `<div class="head-switch" id="mode-toggle" role="group" aria-label="Practise">${modeOptions.map(([k, label]) => `<button type="button" class="mode-option${currentMode === k ? ' active' : ''}" data-mode="${k}" aria-pressed="${currentMode === k}"${glossAttr(label)}>${label}</button>`).join('')}</div>${cfg.headNote ? `<p class="head-note">${cfg.headNote}</p>` : ''}`
       : '';
     sub.hidden = !modeOptions;
-    const keyed = !!(cfg.map || cfg.racconti);
+    const keyed = !!cfg.map;
     key.innerHTML = keyed ? headKeyHTML(subject) : '';
     key.hidden = !keyed;
   }
@@ -9620,14 +9525,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // The whole key (and How it's scored): behind the heading's ⓘ since Dec 2026 (renderSectionHead); four of its samples show in the heading
   function mapFullKeyHTML(s) {
-    if (s === 'racconti') return `
-      <div class="shade-key map-key">
-        <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0)}, ${mapColor(0.25)}, ${mapColor(0.5)})"></span><span class="shade-key-end">often wrong</span></span>
-        <span class="mk"><i class="mk-cell mk-known" style="--c: ${mapColor(0)}"></i>known</span>
-        <span class="mk"><i class="mk-cell mk-new"></i>not tried</span>
-        <span class="mk"><i class="mk-cell mk-in" style="--c: ${mapColor(0.25)}"></i>in your deck</span>
-        ${mapKeyMoreHTML('racconti')}
-      </div>`;
     return `
       <div class="shade-key map-key">
         <span class="mk mk-scale"><span class="shade-key-end">rarely wrong</span><span class="shade-key-bar" style="background: linear-gradient(90deg, ${mapColor(0)}, ${mapColor(0.25)}, ${mapColor(0.5)})"></span><span class="shade-key-end">often wrong</span></span>
@@ -11420,7 +11317,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T21:42Z';
+  const BUILD = '2026-12-22T22:14Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

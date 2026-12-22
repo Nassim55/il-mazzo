@@ -3147,41 +3147,50 @@
   @media (max-width: 600px) { .feedback-example .ex-it { font-size: 19px; } }
 
   /* ===== Racconti (Nov 2026): the stories' contents, and a page made for reading ===== */
-  /* The contents (Dec 2026): La mappa's own rows and panel — a row per story, the open one beside them from 900px */
-  .rc-home .map-head { grid-template-columns: 210px minmax(0, 1fr) 52px; }
-  .rc-row-none { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--ink-faded); }
-  .rc-panel .map-actions { margin-bottom: 14px; }
-  .rc-words-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .rc-words-head .ghost { font-size: 12px; }
-  .rc-group { margin: 10px 0 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; color: var(--ink-faded); }
-  .rc-panel .map-tiles { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
-  .rc-empty { margin: 6px 0 4px; }
-  /* your prove, in the panel */
-  .rc-write { display: flex; flex-direction: column; }
-  .rcw-prow { display: grid; grid-template-columns: 64px 54px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(28, 22, 17, 0.08); }
-  .rcw-prow:last-child { border-bottom: 0; }
-  .rcw-pname { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rcw-when { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #6f6152; }
-  .rcw-pbar { display: flex; height: 6px; border-radius: 3px; background: rgba(28, 22, 17, 0.08); overflow: hidden; }
-  .rcw-pbar span { background: var(--olive); }
-  .rcw-pbar span.is-slip { background: var(--terracotta); }
-  .rcw-pscore { font-size: 12px; color: #3f352b; text-align: right; }
-  .rcw-pscore .rcw-delta { font-size: 12px; }
-  .rcw-map { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
-  .rcw-sq { display: inline-block; width: 12px; height: 12px; box-sizing: border-box; border-radius: 2px; border: 1px dashed rgba(28, 22, 17, 0.3); }
-  .rcw-sq.has { border: 0; }
-  .rcw-sq.is-cur { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
-  .rc-write-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 10px; }
-  .rc-write-links .meta-sep { color: var(--ink-faded); }
-  .rc-write .rcw-chips { gap: 6px; }
-  .rc-write .rcw-chip { min-height: 30px; font-size: 12px; }
+  /* The contents (Dec 22 2026, B on the canvas "Il Mazzo — a quieter Racconti"): a book's contents page, a line per story,
+     the open one on paper with its panel beside it from 900px. One figure anywhere: the paragraphs that are correct. */
+  .rc-level { padding: 18px 14px 9px; }
+  .rc-level-score { flex: none; margin-left: auto; font: 11px 'JetBrains Mono', monospace; color: var(--ink-soft); }
+  .rc-row { margin-bottom: 2px; }
+  .rc-row-head { display: flex; flex-direction: column; gap: 5px; width: 100%; box-sizing: border-box; padding: 13px 14px 14px; border: 0; border-radius: 3px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; transition: background-color 0.15s; }
+  @media (hover: hover) { .rc-row-head:hover { background: rgba(251, 246, 234, 0.6); } }
+  .rc-row.open > .rc-row-head { background: var(--paper); }
+  .rc-row-head:focus-visible, .rc-fold:focus-visible, .rc-word:focus-visible { outline: 2px solid var(--olive); outline-offset: 1px; }
+  .rc-row-line { display: flex; align-items: baseline; gap: 10px; }
+  .rc-row-it { min-width: 0; font: italic 600 22px/1.15 'Cormorant Garamond', serif; }
+  .rc-row-dots { flex: 1 1 20px; min-width: 12px; border-bottom: 1.5px dotted rgba(28, 22, 17, 0.28); }
+  .rc-row-score { position: relative; flex: none; font: 11.5px 'JetBrains Mono', monospace; color: var(--ink-soft); }
+  .rc-row-blurb { max-width: 640px; font: 13.5px/1.5 'DM Sans', sans-serif; color: var(--ink-soft); text-wrap: pretty; }
+  .rc-panel .endings-title { font-size: 27px; line-height: 1.05; }
+  .rc-panel .endings-sub { font-size: 10.5px; letter-spacing: 0.12em; color: #6f6152; }
+  .rc-actions { display: grid; gap: 8px; }
+  .rc-actions .submit { width: 100%; min-height: 46px; padding: 0 12px; letter-spacing: 0.14em; }
+  .rc-panel .submit.secondary { box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.45); }
+  .rc-score { margin: 18px 0 16px; }
+  .rc-score .rcw-bar { margin-top: 9px; }
+  .rcw-count { font-size: 14px; color: var(--ink-soft); }
+  .rcw-count b { font: 600 24px/1 'Cormorant Garamond', serif; font-variant-numeric: lining-nums; color: var(--ink); }
+  .rc-fold { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0; border: 0; border-top: 1px solid rgba(28, 22, 17, 0.12); background: none; color: var(--ink); text-align: left; cursor: pointer; }
+  .rc-fold-name { margin-right: auto; font: italic 600 18px 'Cormorant Garamond', serif; }
+  .rc-fold-n { font: 13px 'DM Sans', sans-serif; color: var(--ink-soft); }
+  .rc-fold svg { flex: none; color: #6f6152; transition: transform 0.15s; }
+  .rc-fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .rc-words { padding-bottom: 8px; }
+  .rc-words[hidden] { display: none; }
+  .rc-words-do { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .rc-words-do .submit { width: 100%; min-height: 44px; padding: 0 8px; font-size: 11.5px; letter-spacing: 0.1em; }
+  .rc-word { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 34px; padding: 5px 0; border: 0; background: none; font: 13px/1.35 'DM Sans', sans-serif; color: var(--ink-soft); text-align: right; cursor: pointer; }
+  .rc-word-it { font: italic 600 17px/1.2 'Cormorant Garamond', serif; color: var(--ink); text-align: left; }
+  @media (hover: hover) { .rc-word:hover .rc-word-it { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+  .rc-empty { margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
   @media (min-width: 900px) {
     .rc-home .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 22px; align-items: start; }
     .rc-home .map-panel { display: block; position: sticky; top: 12px; }   /* fixed in the setup view, as on the maps */
   }
   @media (max-width: 600px) {
-    .rc-home .map-head { grid-template-columns: minmax(0, 1fr) 52px; }
-    .rcw-prow { grid-template-columns: 60px minmax(0, 1fr) auto; }
+    .rc-level { padding: 16px 10px 8px; }
+    .rc-row-head { padding: 12px 10px 13px; }
+    .rcw-wide { display: none; }
   }
   .rc-reader { position: relative; }
   .rc-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 0; background: var(--cream); border-bottom: 1px solid rgba(28, 22, 17, 0.12); }
@@ -3268,8 +3277,7 @@
   .rc-write-end { width: auto; min-height: 48px; padding: 0 20px; }
   /* Dec 2026 (Nassim): the English laid out exactly as the Italian is — the same type and drop cap, nothing boxed or labelled.
      The pencil (.rcw-pen) is the listen button's twin; the paragraph being written gets a soft highlight drawn behind it
-     (no shift in the text) and its pencil filled; a paragraph's record is a thin bar in the margin, where the Italian
-     marks the paragraph being read aloud. */
+     (no shift in the text) and its pencil filled; a correct paragraph has a tick in the pencil's place. */
   .rc-reader.is-writing { padding-bottom: var(--rcw-h, 360px); }
   .rc-reader.is-writing [data-rcw-p] { cursor: pointer; }
   .rc-reader.is-writing .rc-p[data-rcw-p] { outline: none; }
@@ -3278,20 +3286,22 @@
   @media (hover: hover) { .rc-reader.is-writing .rc-para:not(.rcw-ctx):not(.is-now):hover::after { background-color: rgba(90, 107, 58, 0.06); } }
   .rc-reader.is-writing .rc-para:not(.rcw-ctx):has(> .rc-p:focus-visible)::after { box-shadow: 0 0 0 2px var(--olive); }
   .rc-reader.is-writing .rc-para.is-now::after { background-color: rgba(90, 107, 58, 0.11); }
+  .rc-reader.is-writing .rcw-ok .rcw-pen { opacity: 1; border-color: transparent; color: var(--olive); }
   .rc-reader.is-writing .rc-para.is-now .rcw-pen { opacity: 1; border-color: var(--olive); background: var(--olive); color: var(--paper); }
-  .rcw-has::before { content: ''; position: absolute; left: -14px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--rcw-edge); opacity: 0.4; }
-  .rcw-has.rcw-done::before { opacity: 1; }
   .rcw-ctx .rc-p { opacity: 0.55; }
   .rcw-strip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: flex; flex-direction: column; max-height: 66vh; background: var(--paper); border-top: 1px solid rgba(28, 22, 17, 0.14); box-shadow: 0 -18px 40px -20px rgba(28, 22, 17, 0.35); }
-  .rcw-bar { flex: none; height: 3px; background: rgba(28, 22, 17, 0.06); }
-  .rcw-bar span { display: block; height: 3px; background: var(--olive); }
+  .rcw-bar { flex: none; height: 4px; background: rgba(28, 22, 17, 0.09); }
+  .rcw-bar span { display: block; height: 4px; background: var(--olive); transition: width 0.3s; }
+  .rc-score .rcw-bar, .rc-score .rcw-bar span { border-radius: 2px; }
   .rcw-in { width: min(720px, 100%); box-sizing: border-box; margin: 0 auto; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
   .rcw-in > * { flex-shrink: 0; }   /* nothing squashed: only the list of whys scrolls when it's long */
   .rcw-in > .rcw-marked { flex-shrink: 1; min-height: 72px; overflow-y: auto; }
   .rcw-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
   .rcw-lab { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #6f6152; }
-  .rcw-lab.is-bad { color: var(--terracotta); }
   .rcw-lab.is-good { color: #4c5b30; }
+  .rcw-status { font-size: 14px; color: var(--ink-soft); }
+  .rcw-status.is-bad { color: var(--terracotta); }
+  .rcw-status.is-good { color: #4c5b30; }
   .rcw-hint, .rcw-more { min-height: 32px; padding: 0; border: 0; background: none; font: 13px 'DM Sans', sans-serif; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(28, 22, 17, 0.3); cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
   .rcw-more { color: var(--ink); font-weight: 500; }
   .rcw-row { display: flex; gap: 10px; align-items: flex-end; }
@@ -3336,12 +3346,7 @@
   .rcw-tag.t-good { border-color: var(--olive); color: #4c5b30; }
   .rcw-mine { display: inline-flex; align-items: center; min-height: 26px; margin: 0 2px 0 6px; padding: 0 9px; vertical-align: 2px; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 13px; background: transparent; font: 500 11.5px 'DM Sans', sans-serif; color: var(--ink-soft); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
   @media (hover: hover) { .rcw-mine:hover { border-color: var(--olive); color: #4c5b30; } }
-  .rcw-end .rcw-score { margin: 2px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.15; }
-  .rcw-delta { font-family: 'DM Sans', sans-serif; font-size: 14px; color: #4c5b30; }
-  .rcw-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .rcw-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1.5px solid var(--gold); border-radius: 17px; background: #fffaf0; font: 500 12.5px 'DM Sans', sans-serif; color: #6b4e18; cursor: pointer; }
-  .rcw-chip em { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; }
-  .rcw-chip.is-bad { border-color: var(--terracotta); color: var(--terracotta); }
+  .rcw-end .rcw-score { margin: 2px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.15; font-variant-numeric: lining-nums; }
   .rcw-end-actions { flex-wrap: wrap; align-items: center; }
   .rcw-end-actions .submit { width: auto; min-height: 46px; padding: 0 18px; }
   .rcw-note { margin: 0; font-size: 14px; color: var(--ink-soft); }
@@ -3385,7 +3390,6 @@
     .rc-reader.is-writing .rc-bar-title { display: none; }
     .rcw-in { padding: 10px 12px 12px; gap: 8px; }
     .rc-reader.is-writing .rc-para:not(.rcw-ctx)::after { inset: -6px -8px; border-radius: 8px; }
-    .rcw-has::before { left: -11px; }
     .rcw-input { min-height: 74px; font-size: 15px; padding: 9px 12px; }
     .rcw-s-it { font-size: 18px; }
     .rcw-s.is-right .rcw-s-it { font-size: 16.5px; }
@@ -3401,7 +3405,6 @@
     .rcw-sheet-title { font-size: 29px; }
     .rcw-tr { grid-template-columns: 84px minmax(0, 1fr); }
     .rcw-tr > span:nth-child(2) { display: none; }
-    .rcw-when { display: none; }
   }
 
   /* ===== The heading stays; the hand docks at the foot (Dec 2026, Nassim chose D1 of the canvas "Il Mazzo — the hand,

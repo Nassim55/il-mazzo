@@ -43,6 +43,42 @@ ok(audio().paused && now() === '1' && /Carry on listening/.test(hear().textConte
 hear().click();
 ok(!audio().paused && now() === '1' && audio().currentTime === 12, '…and it carries on from there, the paragraph still marked');
 
+// ---- The page follows (Dec 22 2026) ---- (each paragraph here is 200px tall, one under the other, in a 1000px window)
+let y = 0;
+Object.defineProperty(w, 'innerHeight', { configurable: true, value: 1000 });
+Object.defineProperty(w, 'scrollY', { configurable: true, get: () => y });
+w.scrollTo = o => { if (o && typeof o === 'object') y = o.top; };
+const rect = w.HTMLElement.prototype.getBoundingClientRect;
+w.HTMLElement.prototype.getBoundingClientRect = function () {
+  if (!this.classList.contains('rc-para')) return rect.call(this);
+  const top = 400 + this.dataset.p * 200 - y; return { top, bottom: top + 200, left: 0, right: 600, width: 600, height: 200 };
+};
+const height = p => 400 + p * 200 - y, held = p => height(p) > 76 && height(p) < 300;   // where paragraph p is on the screen
+at(22); const h2 = height(2); at(32); const h3 = height(3); at(42);
+ok(now() === '4' && held(4) && h2 === h3 && h3 === height(4), `each new paragraph comes to the same height (${Math.round(h2)}px down)`);
+y += 150; at(52);
+ok(held(5), 'nudged, but the paragraph still on the screen: the page goes on following');
+y = 6000; at(62);
+ok(y === 6000 && now() === '6', 'scrolled away from it: the page is left where you are');
+y = 400 + 6 * 200 - 500; at(72);
+ok(held(7), 'scrolled back to it: followed again');
+hear().click(); y = 0; hear().click();
+ok(held(7), 'Carry on listening, at the top of the page, comes down to where it was');
+at(82);
+ok(held(8), '…and follows from there');
+y = 0; press('next');
+ok(now() === '9' && held(9), 'the player’s ⏭ brings its paragraph into view');
+y = 0; press('prev'); ok(held(8), '⏮ too');
+y = 9000; $('rc-tape-at').value = 203; $('rc-tape-at').dispatchEvent(new w.Event('input'));
+ok(now() === '20' && held(20), 'and the slider');
+const land = w.scrollTo; let asked = null;
+y = 0; w.scrollTo = o => { asked = o.top; }; press('next'); y = asked / 2;   // the scroll there is still on its way
+w.scrollTo = land; at(222);
+ok(now() === '22' && held(22), 'a new paragraph while the page is still on its way: followed, not taken for scrolling away');
+word('treno').click(); y = 0; d.body.click();
+ok(y === 0 && !audio().paused, 'closing a word’s box goes on reading without moving the page');
+listen(1).click();
+
 // ---- About the story ----
 listen(5).click();
 ok(audio().currentTime === 50 && now() === '5' && !audio().paused, 'a paragraph’s ▶ reads from there');

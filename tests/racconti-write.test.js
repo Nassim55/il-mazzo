@@ -1,8 +1,8 @@
 // Racconti, written back (Nov 30, Nassim's pick C + 1 on the canvas "Il Mazzo — writing the story"): after reading a
 // story in Italian, flip the reader to English and write it back a paragraph at a time, in a strip at the foot of the
 // page. Each paragraph is checked sentence by sentence; each slip is put down to a pattern (fa caldo, c'è, joined
-// prepositions…), and every pattern met is a try, kept across stories. Each pass is a numbered prova, saved paragraph
-// by paragraph and scored by its clean paragraphs; go again as often as you like.
+// prepositions…), and every pattern met is a try, kept across stories. One score (Dec 22 2026, Nassim): the story's
+// paragraphs that are correct. Once correct, a paragraph stays correct, and can be written again as often as you like.
 const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'racconti' });
 const { d, ev, w } = B;
@@ -10,7 +10,9 @@ const store = k => JSON.parse(w.localStorage.getItem(k) || '{}');
 const writeRec = () => store('mazzo-racconti-write-v1').fontanella || {};
 const prova = () => { const r = writeRec(); return (r.prove || {})[r.cur] || null; };
 const strip = () => d.getElementById('rcw-strip');
-const status = () => d.querySelector('.rcw-head .rcw-lab:last-child').textContent;
+const status = () => { const x = d.querySelector('.rcw-head .rcw-status'); return x ? x.textContent : ''; };
+const score = () => d.querySelector('#rcw-strip .rcw-count').textContent;
+const ticked = () => [...d.querySelectorAll('.rcw-ok')].map(x => +x.dataset.p).join();
 const type = text => { const ta = d.getElementById('rcw-input'); ta.value = text; ta.dispatchEvent(new w.Event('input', { bubbles: true })); };
 const go = () => d.getElementById('rcw-go').click();
 const para = p => ev(`RACCONTI[0].paragraphs[${p}]`);
@@ -104,25 +106,25 @@ ok(ev("RCW_PATTERNS.filter(P => P.kind !== 'nudge').every(P => rcwStoryLines(RAC
    'every pattern but stare and mi piace (not in this story) shows lines from the story in its sheet');
 
 // ---- In the reader: Scrivi dall'inglese ----
-ok(!!d.querySelector('#map-panel [data-write="fontanella"]') && !d.querySelector('.rc-write'), 'the story\'s panel offers Scrivi dall’inglese; no prove yet');
+ok(!!d.querySelector('#map-panel [data-write="fontanella"]') && !d.querySelector('.rc-write'), 'the story\'s panel offers Scrivi dall’inglese');
 d.querySelector('[data-write="fontanella"]').click();
 ok(d.querySelector('.container').dataset.view === 'racconto' && d.querySelector('.container').dataset.writing === '1' && !!strip() && !!d.getElementById('rcw-input')
    && !/My name is Paolo/.test(strip().textContent) && d.querySelector('.rc-mode [data-mode="en"]').getAttribute('aria-pressed') === 'true',
    'the reader in English: the strip at its foot, a box for the Italian — the English not repeated in it');
-ok(d.querySelectorAll('.rcw-todo').length === 57 && /^My name is Paolo/.test(nowText()) && !d.querySelector('.rc-w')
+ok(d.querySelectorAll('.rc-para [role="button"]').length === 57 && /^My name is Paolo/.test(nowText()) && !d.querySelector('.rc-w')
    && d.querySelector('.rc-para[data-p="0"] .rc-p').classList.contains('rc-first') && d.querySelectorAll('.rcw-pen').length === 57
    && d.querySelector('.rc-para.is-now .rc-p').getAttribute('aria-current') === 'true',
    'the page laid out as the Italian is: every paragraph in English, the drop cap, a pencil by each, the one you\'re writing highlighted');
-ok(!prova(), 'nothing saved before the first paragraph is checked');
+ok(!prova() && score() === '0 of 57 paragraphs correct' && ticked() === '' && status() === '' && !/Prova|¶/.test(strip().textContent), 'nothing saved before the first paragraph is checked; one plain score at the foot, no Prova or ¶');
 type(para(0)); go();
-ok(/All 5 sentences right/.test(status()) && d.getElementById('rcw-go').textContent === 'Avanti →' && prova() && prova().n === 1 && prova().paras[0].ok === 1,
-   'right first time: All 5 sentences right — saved at once, Prova 1, ¶ 1 clean');
-ok(!/My name is Paolo/.test(strip().textContent) && /Mi chiamo Paolo/.test(d.querySelector('.rcw-marked').textContent) && /^My name is Paolo/.test(nowText()),
+ok(/All 5 sentences right/.test(status()) && d.getElementById('rcw-go').textContent === 'Avanti →' && prova() && prova().paras[0].ok === 1
+   && score() === '1 of 57 paragraphs correct' && ticked() === '0',
+   'all right: saved at once, 1 of 57 correct, and the paragraph gets its tick');
+ok(!/My name is Paolo/.test(strip().textContent) && /Mi chiamo Paolo/.test(d.querySelector('.rcw-marked').textContent) && /^(Correct\. )?My name is Paolo/.test(nowText()),
    'checked: your Italian in the strip; the English you wrote from stays on the page above it');
-ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-done') && d.querySelector('.rc-para[data-p="0"]').classList.contains('rcw-has') && d.querySelector('.rc-para[data-p="0"]').classList.contains('is-now')
-   && /--rcw-edge/.test(d.querySelector('.rc-para[data-p="0"]').getAttribute('style')) && /Clean first time in 1 of 1 go/.test(d.querySelector('.rc-para[data-p="0"] .rc-p').title)
+ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('is-now') && /^Correct\. /.test(d.querySelector('.rc-para[data-p="0"] .rc-p').textContent)
    && d.querySelector('.rc-para[data-p="0"] .rc-p').lang === 'en' && !/Mi chiamo/.test(d.querySelector('.rc-text').textContent),
-   'and the page stays in English — no Italian on it, neither the story\'s nor yours; the paragraph keeps its highlight, shaded by its record');
+   'and the page stays in English — no Italian on it, neither the story\'s nor yours; the paragraph keeps its highlight');
 go();
 ok(ev('rcw.p') === 1 && /^Every morning/.test(nowText()) && prova().cur === 1, 'Avanti: the next paragraph');
 
@@ -132,7 +134,7 @@ ok(!d.getElementById('rcw-peek') && !d.getElementById('rcw-letters') && !d.getEl
 // Only the first sentence: the rest missed — and straight on (Dec 2026, Nassim: no typing the missed sentences again)
 type(firstSentence(1)); go();
 const of1 = prova().paras[1].of;
-ok(of1 > 2 && status() === `1 of ${of1} sentences right` && prova().paras[1].ok === 0 && !d.querySelector('[data-rcw-mine]')
+ok(of1 > 2 && status() === `1 of ${of1} sentences right` && prova().paras[1].ok === 0 && score() === '1 of 57 paragraphs correct' && !d.querySelector('[data-rcw-mine]')
    && !d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →',
    'only the first sentence written: the rest missed, nothing to type again, Avanti — and no “mine was right” for a sentence not written at all');
 ok(d.querySelectorAll('.rcw-marked .rcw-s.is-none').length === 1 && d.querySelectorAll('.rcw-s.is-none .rcw-miss').length === of1 - 1
@@ -184,97 +186,108 @@ ok(store('mazzo-patterns-v1')['tempo-fare'].t.slice(-1)[0][1] === 1 && prova().p
 go();
 
 type(firstSentence(4)); go();
-ok(prova().paras[4].ok === 0 && !prova().paras[4].skip && !('help' in prova().paras[4]), 'another slip: not clean, and nothing kept about help or skipping');
+ok(prova().paras[4].ok === 0 && !prova().paras[4].skip && !('help' in prova().paras[4]), 'another slip: not correct, and nothing kept about help or skipping');
 go();
 
 // Back to Italian and back: your place, both ways
 d.querySelector('.rc-mode [data-mode="it"]').click();
 ok(!strip() && d.querySelectorAll('.rc-w').length > 1000 && !d.querySelector('.container').dataset.writing, 'Italiano: the reader as it was, words to tap');
 d.querySelector('.rc-mode [data-mode="en"]').click();
-ok(!!strip() && ev('rcw.p') === 5 && ev('rcw.provaId') === prova().id, 'English again: the same prova, at the next paragraph to write');
+ok(!!strip() && ev('rcw.p') === 5 && ev('rcw.provaId') === prova().id, 'English again: the paragraph you were at');
 
 // A tap on a paragraph to write it
-d.querySelector('.rcw-todo [data-rcw-p="10"]').click();
-ok(ev('rcw.p') === 10 && /^I pay and go to platform four/.test(nowText()), 'a tap on any paragraph still to write: that one now');
-d.querySelector('.rcw-done [data-rcw-p="2"]').click();
-ok(ev('rcw.p') === 2 && /· again/.test(d.querySelector('.rcw-lab').textContent) && /^But today is Saturday/.test(nowText()),
-   'a paragraph already written can be tapped and written again');
+d.querySelector('[data-rcw-p="10"]').click();
+ok(ev('rcw.p') === 10 && /^I pay and go to platform four/.test(nowText()) && status() === '', 'a tap on any paragraph: that one now');
+d.querySelector('[data-rcw-p="2"]').click();
 type(para(2)); go();
-ok(prova().paras[2].ok === 0 && prova().paras[2].goes.map(g => g[1]).join() === '0,1' && /Clean first time in 1 of 2 goes/.test(d.querySelector('.rc-para[data-p="2"] .rc-p').title),
-   'right this time: one more go on its record (1 of 2 clean) — the prova\'s score keeps its first go, a slip');
-const sh = n => ev(`rcwShade({ n: ${n}, clean: 1 })`);
-ok(sh(10).rate === 0.9 && /1 of 10 goes/.test(sh(10).title) && sh(10).edge === ev('mapColor(0.9)') && sh(10).edge !== ev('mapColor(0)'),
-   'nine wrong and one right: 1 of 10, shaded towards terracotta as the grids shade a word — never “clean”');
+ok(prova().paras[2].goes.map(g => g[1]).join() === '0,1' && score() === '2 of 57 paragraphs correct' && ticked() === '0,2', 'one missed before, right this time: correct — 2 of 57');
 go();
-ok(ev('rcw.p') === 5, 'Avanti: back to the next paragraph still to write');
+ok(ev('rcw.p') === 3, 'Avanti: the next paragraph not yet correct');
+
+// Correct stays correct (Dec 22 2026, Nassim) — and can be done again
+d.querySelector('[data-rcw-p="2"]').click();
+ok(ev('rcw.p') === 2 && /^Correct already/.test(status()) && d.getElementById('rcw-input').value === '', 'a correct one can be written again: it says it\'s correct already');
+type('Ma oggi è sabato. Oggi lavoro.'); go();
+ok(status() === '1 of 2 sentences right. Still counts as correct.' && score() === '2 of 57 paragraphs correct' && ticked() === '0,2' && prova().paras[2].goes.map(g => g[1]).join() === '0,1,0',
+   'a slip the next time is shown and saved, but the paragraph stays correct: still 2 of 57');
+go();
+ok(ev('rcw.p') === 3 && prova().cur === 3, 'and Avanti goes on to the next one not yet correct');
+d.querySelector('[data-rcw-p="5"]').click();
 
 // A click off the paragraph puts it down (Dec 2026): no card, the strip a slim bar, no keys; picked up again as it was
 type('Faccio colazione');
 d.querySelector('.rc-head').click();
-ok(ev('rcw.idle') === true && !d.querySelector('.rc-para.is-now') && !d.getElementById('rcw-input') && /¶ 6 of 57/.test(strip().textContent)
+ok(ev('rcw.idle') === true && !d.querySelector('.rc-para.is-now') && !d.getElementById('rcw-input') && score() === '2 of 57 paragraphs correct'
    && !!d.getElementById('rcw-resume') && d.querySelector('.container').dataset.writing === 'idle',
    'a click anywhere off it: the paragraph put down, the strip a slim bar with Riprendi');
 d.getElementById('rcw-resume').click();
 ok(!ev('rcw.idle') && ev('rcw.p') === 5 && d.getElementById('rcw-input').value === 'Faccio colazione' && !!d.querySelector('.rc-para.is-now[data-p="5"]')
    && d.querySelector('.container').dataset.writing === '1', 'Riprendi: the same paragraph, what you\'d typed still there');
-d.querySelector('.rcw-strip .rcw-lab').click(); d.querySelector('.rc-mode [data-mode="en"]').click();
+d.querySelector('.rcw-strip .rcw-count').click(); d.querySelector('.rc-mode [data-mode="en"]').click();
 ok(!ev('rcw.idle'), 'a click in the strip or on a control keeps it');
 d.getElementById('rcw-input').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(ev('rcw.idle') === true, 'Esc puts it down too');
 d.querySelector('[data-rcw-p="5"]').click();
 ok(!ev('rcw.idle') && ev('rcw.p') === 5 && d.getElementById('rcw-input').value === 'Faccio colazione', 'and a tap on the paragraph picks it up');
 
-// ---- Coming back: the stories' list, scored ----
+// ---- Coming back: the stories' list, with the same score ----
 ev('showSetup()');
-const row = d.querySelector('.rcw-prow');
-ok(!!d.querySelector('.rc-write') && /Prova 1/.test(row.textContent) && /in corso/.test(row.textContent) && /1 clean of 5 so far/.test(row.textContent)
-   && d.querySelectorAll('.rcw-map .rcw-sq').length === 57 && d.querySelectorAll('.rcw-map .rcw-sq.has').length === 5 && /1 of 2 goes/.test(d.querySelectorAll('.rcw-map .rcw-sq')[2].title),
-   `the list: ${row.textContent.replace(/\s+/g, ' ').trim()} — and a square per paragraph, its latest result`);
-ok(/Riprendi Prova 1/.test(d.querySelector('[data-rcw-resume]').textContent) && /Just the 4 to redo/.test(d.querySelector('[data-rcw-redo]').textContent),
-   'Riprendi, Nuova prova, and Just the 4 to redo — the paragraphs wrong in a third or more of their goes');
+ok(d.querySelector('.rc-row .rc-row-score').textContent === '2 of 57 paragraphs correct' && d.querySelector('#map-panel .rc-score').textContent.trim() === '2 of 57 paragraphs correct'
+   && !/Prova|prove|clean|redo|slipping|¶/i.test(d.querySelector('.rc-home').textContent) && !d.querySelector('.rc-home .rcw-chip, .rc-home .rcw-sq'),
+   'the list and the panel: 2 of 57 paragraphs correct, and nothing else to work out');
 
 // a fresh page: everything saved, from storage
 const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-write-v1': w.localStorage.getItem('mazzo-racconti-write-v1'), 'mazzo-patterns-v1': w.localStorage.getItem('mazzo-patterns-v1') });
-ok(C.d.querySelectorAll('.rcw-map .rcw-sq.has').length === 5 && !!C.d.querySelector('[data-rcw-resume]'), 'next time: it\'s all there');
-C.d.querySelector('[data-rcw-resume]').click();
-ok(C.ev('rcw.p') === 5 && C.d.querySelector('.container').dataset.writing === '1', 'Riprendi: back at the next paragraph to write');
-ok(C.d.querySelectorAll('.rcw-done').length === 5 && /0 of 1 go/.test(C.d.querySelector('.rc-para[data-p="3"] .rc-p').title) && /1 of 2 goes/.test(C.d.querySelector('.rc-para[data-p="2"] .rc-p').title)
-   && [...C.d.querySelectorAll('.rc-reader .rc-p')].every(x => x.lang === 'en'),
-   'the page you come back to is all English: what you wrote is gone, only its results stay, each paragraph shaded by its record');
+C.d.querySelector('[data-write="fontanella"]').click();
+ok(C.ev('rcw.p') === 3 && C.d.querySelector('.container').dataset.writing === '1' && C.d.querySelector('#rcw-strip .rcw-count').textContent === '2 of 57 paragraphs correct'
+   && [...C.d.querySelectorAll('.rcw-ok')].map(x => x.dataset.p).join() === '0,2' && [...C.d.querySelectorAll('.rc-reader .rc-p')].every(x => x.lang === 'en'),
+   'next time: Scrivi opens at the next paragraph not yet correct, the score and the ticks as they were, the page all English');
 
-// Just the ones to redo: a short prova, then its score
-d.querySelector('[data-rcw-redo]').click();
-const short = prova();
-ok(short && short.only && short.only.join() === '1,2,3,4' && short.label === 'The 4 to redo' && ev('rcw.p') === 1 && d.querySelectorAll('.rcw-ctx').length === 53
-   && [...d.querySelectorAll('.rcw-ctx .rc-p')].every(x => x.lang === 'en') && d.querySelectorAll('.rcw-done').length === 0,
-   'Just the 4 to redo: a short prova of those paragraphs — the rest of the story faded around them, still in English, and nothing written yet in this one');
-for (const p of [1, 2, 3, 4]) { type(para(p)); go(); go(); }
-ok(/The 4 to redo · finished/.test(strip().textContent) && /4 of 4 paragraphs clean/.test(strip().textContent) && !!d.getElementById('rcw-new'),
-   'all four clean: the short prova\'s score, and Nuova prova');
-ok(writeRec().cur === Object.values(writeRec().prove).find(x => x.n === 1).id, 'finished, it hands back to the full prova still open');
-d.getElementById('rcw-new').click();
-ok(prova().n === 2 && ev('rcw.p') === 0 && Object.keys(prova().paras).length === 0, 'Nuova prova: Prova 2, from the top, as often as you like');
+// what was written before the one score: any go that was right, in any prova, counts
+const old = ev(`(() => { const s = raccontoById('lista'), all = JSON.parse(localStorage.getItem('mazzo-racconti-write-v1'));
+  all.lista = { cur: null, at: 9, prove: { p1: { id: 'p1', n: 1, start: 1, at: 5, end: 5, paras: { 0: { ok: 1, at: 1 }, 1: { ok: 0, at: 2 }, 2: { ok: 0, at: 3, goes: [[3, 0], [4, 1]] }, 999: { ok: 1, at: 4 } } },
+    p2: { id: 'p2', n: 0, only: [1], label: 'The 1 to redo', start: 6, at: 9, end: 9, paras: { 0: { ok: 0, at: 7 }, 1: { ok: 1, at: 8 } } } } };
+  localStorage.setItem('mazzo-racconti-write-v1', JSON.stringify(all)); return [...rcwCorrect(s)].join(); })()`);
+ok(old === '0,1,2', 'what you\'d written before counts: right in any go of any old prova is correct, whatever came after (and a paragraph the story no longer has isn\'t)');
 
-// a finished full prova: its score against the last one
+// a pattern's Practise: just its paragraphs, then back to the story
+d.querySelector('[data-write="fontanella"]').click();
+ev("rcwOpenSheet('tempo-fare')");
+d.getElementById('rcw-sheet-go').click();
+const hots = ev("rcwOccurs(RACCONTI[0]).get('tempo-fare')");
+ok(hots.length === 3 && ev('rcw.p') === hots[0] && d.querySelectorAll('.rcw-ctx').length === 54 && [...d.querySelectorAll('.rcw-ctx .rc-p')].every(x => x.lang === 'en'),
+   'Practise · 3 paragraphs: those three, the rest of the story faded around them');
+for (const p of hots) { ok(ev('rcw.p') === p, `then ¶ ${p}`); type(para(p)); go(); go(); }
+ok(/That was all 3/.test(strip().textContent) && score() === '5 of 57 paragraphs correct' && prova().cur === 3, 'the three done, counted in the one score; your place in the story kept');
+d.getElementById('rcw-again').click();
+ok(!ev('rcw.only') && !d.querySelector('.rcw-ctx') && ev('rcw.p') === ev('rcwTodo(RACCONTI[0], rcwCorrect(RACCONTI[0]), 3)'), 'Carry on with the story: the whole of it again, at the next one not yet correct');
+
+// the last one correct: all 57, and the story can be written again
 ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-racconti-write-v1')), rec = all.fontanella, pr = rec.prove[rec.cur];
   for (const p of rcwText(RACCONTI[0]).slice(0, -1)) pr.paras[p] = { ok: 1, r: 1, of: 1, m: [], slips: [], at: 1 };
-  localStorage.setItem('mazzo-racconti-write-v1', JSON.stringify(all)); rcw.p = 57; renderRaccontoReader(); })()`);
-type(para(57)); go(); go();
-ok(/Prova 2 · finished/.test(strip().textContent) && /57 of 57 paragraphs clean/.test(strip().textContent), 'the end of a prova: 57 of 57 clean');
+  delete pr.paras[57]; localStorage.setItem('mazzo-racconti-write-v1', JSON.stringify(all)); rcw.p = 57; renderRaccontoReader(); })()`);
+type(firstSentence(57) + ' Ciao.'); go();
+const lastOne = ev('rcwText(RACCONTI[0]).length - rcwCorrect(RACCONTI[0]).size');
+if (lastOne) { go(); ok(ev('rcw.p') === 57 && ev('rcw.phase') === 'type', 'the only one left, missed: Avanti brings it back'); type(para(57)); go(); }
+go();
+ok(/All 57 paragraphs correct/.test(strip().textContent) && !!d.getElementById('rcw-again') && prova().cur === 0, 'the last one correct: All 57 paragraphs correct');
+d.getElementById('rcw-again').click();
+type('Ciao.'); go();
+ok(ev('rcw.p') === 0 && score() === '57 of 57 paragraphs correct' && /Still counts as correct/.test(status()), 'Write it again from the start: the first paragraph, and a miss takes nothing away');
+go();
+ok(ev('rcw.p') === 1 && ev('rcw.phase') === 'type', 'with all of them correct, Avanti simply goes through the story');
 
-// patterns that keep slipping: on the list, with their sheet
+// a pattern that keeps slipping: its sheet says so
 ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-patterns-v1')); all.ce = { t: [[1, 0, 'x'], [2, 0, 'x'], [3, 1, 'x'], [4, 0, 'x']], ex: [] }; localStorage.setItem('mazzo-patterns-v1', JSON.stringify(all)); })()`);
 ok(ev("patternState('ce').slipping") && !ev("patternState('ce', { ce: { t: [[1, 0], [2, 1], [3, 1], [4, 1], [5, 1]] } }).slipping"), 'keeps slipping: 3 or more tries, half the last 6 missed — gone after 4 right in a row');
-ev('showSetup()');
-const chip = d.querySelector('.rcw-chips [data-rcw-sheet="ce"]');
-ok(chip && /C’è \/ ci sono · 3 of 4/.test(chip.textContent), `Still slipping here: ${chip && chip.textContent}`);
-chip.click();
+ev("rcwOpenSheet('ce')");
 ok(/keeps slipping/.test(d.getElementById('rcw-sheet').textContent), 'its sheet says so');
 d.getElementById('rcw-sheet-x').click();
+ev('showSetup()');
 
 // ---- A phone: Il Mazzo's own keyboard under the strip ----
 ev('setOwnKeyboard(true)');
-d.querySelector('[data-rcw-resume], [data-write="fontanella"]').click();
+d.querySelector('[data-write="fontanella"]').click();
 const kb = d.getElementById('mz-kb'), key = k => kb.querySelector(`[data-k="${k}"]`).click();
 ok(d.querySelector('.container').classList.contains('own-kb') && d.getElementById('rcw-input').hasAttribute('readonly'), 'on a phone the box takes Il Mazzo\'s own keys (the phone\'s keyboard never opens)');
 ev('rcw.p = 2; renderRaccontoReader()');
@@ -292,6 +305,6 @@ w.dispatchEvent(new w.Event('scroll'));
 w.dispatchEvent(new w.Event('scroll'));
 ok(store('mazzo-racconti-read-v1').fontanella.reads === 1, 'reading to the end counts once per opening');
 ev('showSetup()');
-ok(/read once/.test(d.querySelector('#map-panel .endings-sub').textContent), `the story's panel says so: ${d.querySelector('#map-panel .endings-sub').textContent}`);
+ok(d.querySelector('#map-panel .rc-actions [data-open]').textContent === 'Rileggi', 'and the story\'s panel now says Rileggi');
 ok(B.errors.length === 0 && C.errors.length === 0, `no errors ${B.errors.join(' ')}`);
 done();
