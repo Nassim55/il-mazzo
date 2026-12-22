@@ -30,7 +30,7 @@ const brk = ev(`RACCONTI.find(s => s.id === 'lista').paragraphs.indexOf('---')`)
 
 // ---- From the top ----
 ev(`openRacconto('fontanella')`);
-ok(/Listen · 10 min/.test(hear().textContent) && strip().hidden, 'the heading offers it, with how long it is; no player till then');
+ok(/^Listen, 10 min$/.test(hear().textContent) && !!hear().closest('.rc-eyebrow') && strip().hidden, 'the line over the title offers it, with how long it is; no player till then');
 hear().click();
 ok(!audio().paused && /audio\/fontanella\.m4a\?v=abc$/.test(audio().src) && !strip().hidden, 'Listen plays the story’s own recording, and the player opens');
 ok(now() === '0' && /Pause/.test(hear().textContent) && strip().querySelector('[data-tape="play"]').getAttribute('aria-label') === 'Pause' && listen(0).getAttribute('aria-label') === 'Pause',
@@ -39,7 +39,7 @@ audio().__ready = 4; audio().dispatchEvent(new w.Event('loadedmetadata'));
 at(12);
 ok(now() === '1' && $('rc-tape-t').textContent === '0:12' && $('rc-tape-at').value === '12', 'on to the second as it’s read; the time and the slider with it');
 hear().click();
-ok(audio().paused && now() === '1' && /Carry on listening/.test(hear().textContent), 'a pause keeps the place');
+ok(audio().paused && now() === '1' && /^Carry on$/.test(hear().textContent), 'a pause keeps the place');
 hear().click();
 ok(!audio().paused && now() === '1' && audio().currentTime === 12, '…and it carries on from there, the paragraph still marked');
 
@@ -110,7 +110,7 @@ ok(playing && audio().paused, 'which work');
 
 // ---- The end, and leaving ----
 handlers.play(); audio().__on = false; audio().dispatchEvent(new w.Event('ended'));
-ok(now() === '' && audio().currentTime === 0 && /Listen ·/.test(hear().textContent), 'at the end nothing’s marked, and Listen starts it over');
+ok(now() === '' && audio().currentTime === 0 && /^Listen, /.test(hear().textContent), 'at the end nothing’s marked, and Listen starts it over');
 hear().click();
 const first = audio();
 press('close');

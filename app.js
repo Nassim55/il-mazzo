@@ -2037,8 +2037,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       try { if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
       if (word) gameArea.querySelectorAll('.rc-w').forEach(w => { if (raccontoKey(w.dataset.ref) === word) w.classList.add('is-flash'); });
     }
-    raccontoScroll = () => raccontoTrack();
+    raccontoScroll = () => { raccontoTrack(); raccontoHeading(); };
     window.addEventListener('scroll', raccontoScroll, { passive: true });
+    window.addEventListener('resize', raccontoScroll);
+    raccontoHeading();
     syncRoute();
   }
   function renderRaccontoReader() {
@@ -2061,26 +2063,52 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     gameArea.innerHTML = `
       <article class="rc-reader${en ? ' is-writing' : ''}" aria-labelledby="rc-title">
         <div class="rc-bar">
-          <button type="button" class="ghost rc-back" id="rc-back">‹ Indice</button>
-          <span class="rc-bar-title" lang="it">${storyEsc(s.title)}</span>
-          <div class="rc-mode" role="group" aria-label="Read it in Italian, or write it from the English"><button type="button" data-mode="it" aria-pressed="${!en}">Italiano</button><button type="button" data-mode="en" aria-pressed="${en}">English</button></div>
-          <button type="button" class="submit rc-bar-practise" id="rc-practise"${learning && !en ? '' : ' hidden'}>Ripassa · <span id="rc-count">${learning}</span></button>
+          <button type="button" class="ghost rc-back" id="rc-back" aria-label="Back to the stories">‹<span class="rc-back-word"> All stories</span></button>
+          <span class="rc-bar-title" lang="it" aria-hidden="true">${storyEsc(s.title)}</span>
+          <div class="rc-mode" role="group" aria-label="Read it in Italian, or write it from the English"><button type="button" data-mode="it" aria-pressed="${!en}">Italiano</button><button type="button" data-mode="en" aria-pressed="${en}">English</button><span class="rc-mode-line" aria-hidden="true"></span></div>
         </div>
         <header class="rc-head">
-          <div class="setup-eyebrow">Racconto ${s.n} · ${s.level}${en ? ' · in English' : ''}</div>
+          <div class="rc-eyebrow"><span class="rc-eyebrow-name">Racconto ${s.n} · ${s.level}</span>${raccontoTape() ? `<button type="button" class="rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : en ? '<span class="rc-eyebrow-en">in English</span>' : ''}</div>
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
-          <p class="rc-tip">${en ? 'Tap a paragraph and write it in Italian below — any paragraph, as often as you like. Once it’s correct, it stays correct.'
-            : 'Tap a word to see what it means. <em>Segna</em> marks one you don\'t know: it\'s saved at once, and becomes a card.'}</p>
-          ${raccontoTape() ? `<button type="button" class="ghost rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : ''}
         </header>
         <div class="rc-text">${paras}<p class="rc-fine" lang="it">Fine.</p></div>
-        <footer class="rc-foot">${en ? '' : '<button type="button" class="submit rc-write-end" id="rc-write-end">Now write it from the English →</button>'}<button type="button" class="story-read-btn" id="rc-back-end">‹ Back to the stories</button></footer>
+        <footer class="rc-foot">
+          ${en ? '' : '<button type="button" class="submit rc-write-end" id="rc-write-end">Now write it from the English →</button>'}
+          <button type="button" class="submit secondary rc-practise" id="rc-practise"${learning && !en ? '' : ' hidden'}>Ripassa · <span id="rc-count">${learning}</span></button>
+          <button type="button" class="ghost rc-back-end" id="rc-back-end">‹ Back to the stories</button>
+        </footer>
         <div class="rc-pop" id="rc-pop" role="dialog" aria-label="The word" hidden></div>
         ${raccontoTape() ? tapeStripHTML() : ''}
         ${en ? `<div class="rcw-strip" id="rcw-strip" role="region" aria-label="Write it in Italian">${rcwStripHTML()}</div>` : ''}
       </article>`;
     wireRaccontoReader();
     if (en) rcwAfterRender();
+    raccontoHeading();
+  }
+  // The title goes with you (Dec 22 2026, Nassim: "some nice animation for the title as the page scrolls down", like other
+  // reading pages): over the last stretch before it reaches the bar it gets smaller and moves over, and settles there as the
+  // bar's own title (.is-docked). Its rise is the page's own scroll and only its size and its side are set here, so it never
+  // judders. Two lines, or a title too long for the bar, change over by fading, one gone before the other comes. Reduced motion: no moving, only
+  // the change. The bar has a ground only while the text runs under it (.is-stuck).
+  function raccontoHeading() {
+    const root = gameArea.querySelector('.rc-reader'), h = root && root.querySelector('.rc-title');
+    if (!h || !h.offsetHeight) return;
+    const bar = root.querySelector('.rc-bar'), small = bar.querySelector('.rc-bar-title'), word = bar.querySelector('.rc-back-word'), eye = root.querySelector('.rc-eyebrow');
+    const box = root.getBoundingClientRect(), b = bar.getBoundingClientRect(), centre = h.offsetTop + h.offsetHeight / 2;
+    const left = box.top + centre - (b.top + b.height / 2), run = Math.max(1, Math.min(130, centre - b.height / 2)), p = Math.max(0, Math.min(1, 1 - left / run));   // left: how far the title has to go
+    root.classList.toggle('is-stuck', b.top - box.top > 0.5);
+    root.classList.toggle('is-docked', p === 1);
+    if (raccontoState.dock === p && (p === 0 || p === 1) && h.style.opacity !== '') return;
+    raccontoState.dock = p;
+    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const big = parseFloat(getComputedStyle(h).fontSize), k = parseFloat(getComputedStyle(small).fontSize) / big, e = p * p * (3 - 2 * p);
+    const fits = h.offsetHeight < big * 1.6 && small.scrollWidth <= small.clientWidth + 1, glide = fits && !still, part = (from, to) => Math.max(0, Math.min(1, (p - from) / (to - from)));
+    const dx = (small.getBoundingClientRect().left + h.offsetWidth * k / 2 - (box.left + h.offsetLeft + h.offsetWidth / 2)) * e;
+    h.style.transform = p === 0 || still ? '' : `translateX(${dx.toFixed(2)}px) scale(${(1 + (k - 1) * e).toFixed(4)})`;
+    h.style.opacity = glide ? +(p < 1) : 1 - part(0.4, 0.75);
+    small.style.opacity = glide ? +(p === 1) : part(0.75, 1);
+    word.style.setProperty('--gone', Math.min(1, p * 1.6));   // a phone's bar has no room for both
+    eye.style.opacity = Math.max(0, Math.min(1, (eye.getBoundingClientRect().bottom - 14 - b.bottom) / 26));   // gone before it's under the bar
   }
   function wireRaccontoReader() {
     const root = gameArea.querySelector('.rc-reader');
@@ -2195,7 +2223,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     read[raccontoState.s.id] = { ...next, reads: (+was.reads || 0) + (counted ? 1 : 0), at: Date.now() };
     raccontiSave(RACCONTI_READ_KEY, read);
   }
-  function raccontoDetach() { raccontoHidePop(); rcwEnd(); if (raccontoScroll) { window.removeEventListener('scroll', raccontoScroll); raccontoScroll = null; } }
+  function raccontoDetach() { raccontoHidePop(); rcwEnd(); if (raccontoScroll) { window.removeEventListener('scroll', raccontoScroll); window.removeEventListener('resize', raccontoScroll); raccontoScroll = null; } }
   function raccontoClose() { raccontoStopSpeaking(); raccontoDetach(); showSetup(); }
   // ---- The story read to you (Dec 22 2026, Nassim: Charon, a Chirp 3 HD voice, at 0.65) ----
   // Each story is one recording, audio/<id>.m4a, made once by tools/narrate/record.js; RACCONTI_AUDIO says where each
@@ -2216,7 +2244,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const tapeParaAt = t => tape.of.marks.reduce((p, m, i) => (m <= t + 0.05 && tape.s.paragraphs[i] !== '---' ? i : p), 0);
   function tapeHearHTML(on) {
     const of = raccontoTape(), begun = tape && tape.p !== null;
-    return on ? `${TAPE_ICO.pause}<span>Pause</span>` : `${TAPE_ICO.play}<span>${begun ? 'Carry on listening' : `Listen · ${Math.max(1, Math.round(of.secs / 60))} min`}</span>`;
+    return on ? `${TAPE_ICO.pause}<span>Pause</span>` : `${TAPE_ICO.play}<span>${begun ? 'Carry on' : `Listen, ${Math.max(1, Math.round(of.secs / 60))} min`}</span>`;
   }
   function tapeStripHTML() {
     const of = raccontoTape();
@@ -2313,7 +2341,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The page follows the reading (Dec 22 2026, Nassim: "can the screen follow the paragraph being read"): each new paragraph
   // comes to the same height, about a quarter of the way down. Scrolled away from the one before, the page is left where you
   // are; scrolling back to it, or any press that moves or starts the reading (always), picks it up. It used to move only
-  // for a paragraph that didn't fit, and Carry on listening, at the top of the page, left it at the top for good.
+  // for a paragraph that didn't fit, and Carry on, at the top of the page, left it at the top for good.
   function tapeFollow(was, p, always) {
     const at = i => gameArea.querySelector(`.rc-para[data-p="${i}"]`), el = at(p), old = was === null ? el : at(was), strip = document.getElementById('rc-tape');
     if (!el || !old) return;
@@ -2940,6 +2968,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     renderRaccontoReader();
     const p = mode === 'en' ? rcw.p : raccontoState.wrote, held = seen.has(p) ? p : mode === 'it' && seen.size ? [...seen.keys()][0] : null;
     if (held === null) rcwScrollTo(p); else raccontoHold(held, seen.get(held));
+    raccontoHeading();
     turn();
     syncRoute();
   }
@@ -2964,7 +2993,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function raccontoTurn() {   // a picture of what's on the screen now; call what it returns once the other language is drawn
     const old = gameArea.querySelector('.rc-reader'), still = document.hidden || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (!old || still || typeof old.animate !== 'function') return () => {};
-    const BITS = '.rc-head .setup-eyebrow, .rc-tip, .rc-hear, .rc-para, .rc-break, .rc-fine', GLIDE = ['.rc-title', '.rc-mode'];
+    const BITS = '.rc-hear, .rc-eyebrow-en, .rc-para, .rc-break, .rc-fine', GLIDE = ['.rc-title', '.rc-eyebrow-name', '.rc-mode-line'];
     const shown = el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < window.innerHeight ? r : null; };
     const ghost = document.createElement('div'), words = [], foot = [];
     ghost.className = `${old.className} rc-ghost`;
@@ -2979,7 +3008,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     };
     old.querySelectorAll(BITS).forEach(el => {
       const r = shown(el);
-      if (r) words.push(copy(el, { position: 'absolute', margin: '0', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, ...(el.closest('.rc-head') ? { textAlign: 'center' } : {}) }));
+      if (r) words.push(copy(el, { position: 'absolute', margin: '0', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` }));
     });
     const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
     if (strip) {
@@ -2997,7 +3026,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       [...root.querySelectorAll(BITS)].filter(shown).forEach((el, i) => el.animate([{ opacity: 0, offset: 0 }], { duration: 320, delay: 120 + wave(i), easing: 'ease-in-out', fill: 'backwards' }));
       GLIDE.forEach((q, i) => {   // what both have stays, and moves over if its place has changed
         const el = root.querySelector(q), r = el && was[i] && shown(el), dx = r ? was[i].right - r.right : 0, dy = r ? was[i].top - r.top : 0;
-        if (r && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) el.animate([{ transform: `translate(${dx}px, ${dy}px)`, offset: 0 }], { duration: 340, easing: glide });
+        if (r && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) el.animate([{ translate: `${dx}px ${dy}px`, offset: 0 }], { duration: 340, easing: glide });   // translate, not transform: the title may have one of its own
       });
       const up = document.getElementById('rcw-strip');
       if (up) {
@@ -11389,7 +11418,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T23:29Z';
+  const BUILD = '2026-12-22T23:45Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

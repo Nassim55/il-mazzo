@@ -149,7 +149,7 @@ ok(status() === '1 of 2 sentences right' && /Oggi <s class="rcw-wrong">|<mark cl
    && d.querySelectorAll('.rcw-marked [data-rcw-mine]').length === 1 && d.querySelector('[data-rcw-mine]').dataset.rcwMine === '1'
    && prova().paras[2].ok === 0 && JSON.stringify(prova().paras[2].m) === '[1]',
    'a slip: 1 of 2 right, the missing word marked in your sentence, a “mine was right” beside it — nothing to type again, saved as a slip in sentence 2');
-d.querySelector('.rc-tip').click();
+d.querySelector('.rc-eyebrow-name').click();
 ok(ev('rcw.idle') === true && !d.querySelector('.rc-para.is-now'), 'a click off puts the paragraph down, checked or not');
 d.querySelector('[data-rcw-p="2"]').click();
 ok(!ev('rcw.idle') && ev('rcw.p') === 2 && ev('rcw.phase') === 'checked' && status() === '1 of 2 sentences right', 'and a tap on it brings it back as it was, checked');

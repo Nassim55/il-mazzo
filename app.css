@@ -1668,8 +1668,6 @@
 
   .map-hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; fill: #a23e2c; opacity: 0.75; }
 
-  .story-read-btn{ background: var(--ink); color: var(--paper); border: none; border-radius: 3px; padding: 9px 16px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
-  .story-read-btn:hover{ background: var(--terracotta); }
 
   /* The reader */
 
@@ -3194,13 +3192,18 @@
   }
   .rc-reader { position: relative; }
   .rc-ghost { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }   /* the language you've just left, fading (raccontoTurn) */
-  .rc-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 0; background: var(--cream); border-bottom: 1px solid rgba(28, 22, 17, 0.12); }
-  .rc-back { min-height: 44px; }
-  .rc-bar-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 20px; color: var(--ink-soft); }
-  .rc-bar-practise { width: auto; min-height: 44px; padding: 0 16px; }
-  .rc-reader .rc-head { display: block; margin: 0; padding: 40px 0 6px; border: 0; background: none; text-align: center; }   /* not the app's page-header row */
-  .rc-title { margin: 8px 0 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 54px; line-height: 1.02; color: var(--ink); }
-  .rc-tip { margin: 14px auto 0; max-width: 30em; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+  /* The reader's top (Dec 22 2026, 3 on the canvas "Il Mazzo — where Listen goes"): a bar of plain words with no box; the
+     text runs under it on a ground the width of the window, there only while it does (.is-stuck). Listen is in the line
+     over the title, and the title goes into the bar as you scroll (raccontoHeading). */
+  .rc-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; display: flex; align-items: center; gap: 16px; padding: 5px 0; }
+  .rc-bar::before { content: ''; position: absolute; z-index: -1; top: calc(-1 * env(safe-area-inset-top, 0px)); bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: rgba(240, 231, 213, 0.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(28, 22, 17, 0.12); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+  .rc-reader.is-stuck .rc-bar::before { opacity: 1; }
+  .rc-back { flex: none; min-width: 44px; min-height: 44px; font-size: 14px; text-align: left; text-decoration: none; white-space: nowrap; }
+  .rc-bar-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 600 20px/1.3 'Cormorant Garamond', serif; color: var(--ink); opacity: 0; pointer-events: none; }
+  .rc-reader .rc-head { display: block; margin: 0; padding: 26px 0 12px; border: 0; background: none; text-align: center; }   /* not the app's page-header row */
+  .rc-eyebrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; min-height: 44px; font: 11.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #8a6420; }
+  .rc-eyebrow > :not(:first-child)::before { content: '·'; margin-right: 10px; color: #8a6420; }
+  .rc-title { position: relative; z-index: 31; width: fit-content; max-width: 100%; margin: 2px auto 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 54px; line-height: 1.02; color: var(--ink); text-wrap: balance; pointer-events: none; }
   .rc-text { max-width: 640px; margin: 26px auto 0; }
   .rc-para { position: relative; }
   .rc-p { margin: 0 0 1.05em; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 22.5px; line-height: 1.66; color: var(--ink); overflow-wrap: break-word; }
@@ -3218,10 +3221,11 @@
   @media (hover: none) { .rc-listen { opacity: 0.55; } }
   .rc-break { margin: 0.6em 0 1.4em; text-align: center; font-size: 22px; letter-spacing: 0.5em; color: var(--gold); }
   /* The story read to you (Dec 22 2026): Listen in the heading, and the player at the foot while it's open */
-  .rc-hear { display: inline-flex; align-items: center; gap: 9px; width: auto; min-height: 44px; margin-top: 18px; padding: 0 20px 0 17px; border: 1px solid rgba(28, 22, 17, 0.22); border-radius: 22px; background: var(--paper); color: var(--ink); text-decoration: none; }
-  .rc-hear span { border: 0; text-decoration: none; }
-  @media (hover: hover) { .rc-hear:hover { border-color: var(--olive); color: var(--ink); } }
-  .rc-hear svg { color: var(--olive); }
+  .rc-hear { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: #4c5b30; cursor: pointer; }
+  .rc-hear svg { flex: none; margin-right: 7px; }
+  .rc-hear span { border-bottom: 1px solid rgba(90, 107, 58, 0.45); }
+  @media (hover: hover) { .rc-hear:hover span { border-bottom-color: currentColor; } }
+  .rc-hear:focus-visible { outline: 2px solid var(--olive); outline-offset: -4px; border-radius: 6px; }
   .rc-tape { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid rgba(28, 22, 17, 0.14); box-shadow: 0 -18px 40px -20px rgba(28, 22, 17, 0.35); }
   .rc-tape[hidden] { display: none; }
   .rc-tape-in { display: flex; align-items: center; gap: 6px; max-width: 640px; margin: 0 auto; }
@@ -3260,9 +3264,11 @@
   }
   @media (max-width: 600px) {
     .rc-title { font-size: 40px; }
-    .rc-reader .rc-head { padding-top: 26px; }
+    .rc-reader .rc-head { padding-top: 14px; }
     .rc-p { font-size: 20.5px; line-height: 1.62; }
-    .rc-bar-title { font-size: 17px; }
+    .rc-bar-title { position: absolute; left: 16px; right: 156px; font-size: 18px; }   /* in the back link's place, its ‹ kept */
+    .rc-back-word { opacity: calc(1 - var(--gone, 0)); }
+    .rc-reader.is-docked .rc-back { width: 44px; overflow: hidden; }
     .rc-tape { padding-left: 8px; padding-right: 8px; }
     .rc-tape-in { flex-wrap: wrap; gap: 0 4px; }
     .rc-tape-at { order: -1; flex: 1 0 calc(100% - 16px); height: 30px; margin: 0 8px; }   /* a row of its own: beside the buttons it's too short to use */
@@ -3271,11 +3277,21 @@
   }
 
   /* ===== Racconti, written back (Nov 30, C + 1 on the canvas "Il Mazzo — writing the story") ===== */
-  .rc-mode { display: flex; gap: 3px; padding: 3px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.15); border-radius: 3px; flex: none; }
-  .rc-mode button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 2px; background: transparent; font: 500 11px 'DM Sans', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #6f6152; cursor: pointer; }
-  .rc-mode button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
-  .rc-foot { gap: 12px; flex-wrap: wrap; }
-  .rc-write-end { width: auto; min-height: 48px; padding: 0 20px; }
+  .rc-mode { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; margin-left: auto; }
+  .rc-mode button { width: 86px; min-height: 44px; padding: 0; border: 0; background: none; font: 14px 'DM Sans', sans-serif; color: #6f6152; cursor: pointer; }
+  .rc-mode button[aria-pressed="true"] { color: var(--ink); }
+  @media (hover: hover) { .rc-mode button:hover { color: var(--ink); } }
+  .rc-mode button:focus-visible { outline: 2px solid var(--olive); outline-offset: -4px; border-radius: 6px; }
+  .rc-mode-line { position: absolute; left: 11px; bottom: 7px; width: calc(50% - 22px); height: 2px; border-radius: 1px; background: var(--ink); }
+  .rc-mode button[data-mode="en"][aria-pressed="true"] ~ .rc-mode-line { left: calc(50% + 11px); }
+  .rc-foot { gap: 12px; flex-wrap: wrap; align-items: center; }
+  .rc-write-end, .rc-practise { width: auto; max-width: 100%; min-height: 48px; padding: 0 20px; }
+  @media (max-width: 374px) {   /* the line over the title stays one line, and the end's button inside the column */
+    .rc-eyebrow { gap: 0 6px; letter-spacing: 0.04em; }
+    .rc-eyebrow > :not(:first-child)::before { margin-right: 6px; }
+    .rc-write-end { padding: 0 12px; letter-spacing: 0.06em; }
+  }
+  .rc-back-end { flex: 1 0 100%; min-height: 44px; font-size: 14px; }
   /* Dec 2026 (Nassim): the English laid out exactly as the Italian is — the same type and drop cap, nothing boxed or labelled.
      The pencil (.rcw-pen) is the listen button's twin; the paragraph being written gets a soft highlight drawn behind it
      (no shift in the text) and its pencil filled; a correct paragraph has a tick in the pencil's place. */
@@ -3387,8 +3403,9 @@
   .container.own-kb[data-writing="1"] .rcw-go, .container.own-kb .rc-ghost .rcw-go { display: none; }
   .container.own-kb[data-writing="1"] .rcw-in { padding-bottom: 10px; }
   @media (max-width: 600px) {
-    .rc-mode button { min-height: 36px; padding: 0 8px; font-size: 10px; letter-spacing: 0.08em; }
-    .rc-reader.is-writing .rc-bar-title { display: none; }
+    .rc-mode button { width: 72px; }
+    .rc-mode-line { left: 8px; width: calc(50% - 16px); }
+    .rc-mode button[data-mode="en"][aria-pressed="true"] ~ .rc-mode-line { left: calc(50% + 8px); }
     .rcw-in { padding: 10px 12px 12px; gap: 8px; }
     .rc-reader.is-writing .rc-para:not(.rcw-ctx)::after { inset: -6px -8px; border-radius: 8px; }
     .rcw-input { min-height: 74px; font-size: 15px; padding: 9px 12px; }

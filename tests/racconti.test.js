@@ -69,7 +69,7 @@ const verb = ev("RACCONTI_ITEMS.find(n => n.noun === 'prendere')");
 ok(verb && verb.it === 'prendere' && verb.exampleWord === 'prendo' && /io prendo/.test(d.getElementById('rc-pop').textContent), `a verb: prendo → its card is prendere, the example bolding prendo; the meaning shows “io prendo”`);
 tap('Rosa');
 ok(!mark1('rosa') && !mark1('name-rosa') && /A name/.test(pop().textContent) && !pop().querySelector('[data-pop="mark"]'), 'a name (Rosa) shows what it is — with no Segna: it never goes into your deck');
-ok(d.getElementById('rc-count').textContent === '3' && !d.getElementById('rc-practise').hidden, 'Ripassa · 3 in the bar');
+ok(d.getElementById('rc-count').textContent === '3' && !d.getElementById('rc-practise').hidden, 'Ripassa · 3 at the story\'s end');
 
 // ---- Taking a mark off ----
 tap('treno');
@@ -198,5 +198,38 @@ reads('ombrello-giallo', [['bassi', 6, 'name:bassi'], ['conti', 20, 'name:conti'
 // gli porto la valigia is carrying, not the harbour; le racconto is telling, not a tale; cammina piano is slowly; tutto il resto isn't change
 reads('camera-sette', [['porto', 10, 'verbs:portare'], ['racconto', 27, 'verbs:raccontare'], ['piano', 30, 'avverbi:piano-avv'], ['tutto il resto', 1, 'story:tutto-il-resto'], ['viaggi', 3, 'nouns:viaggio'],
   ['cucina', 2, 'nouns:cucina'], ['cucina', 16, 'verbs:cucinare'], ['più', 10, 'avverbi:più'], ['disegni', 37, 'nouns:disegno'], ['disegnare', 38, 'story:disegnare']]);
+
+// ---- The reader's top (Dec 22 2026, 3 on the canvas "Il Mazzo — where Listen goes"): plain words, and the title that goes into the bar ----
+{
+  const w = B.w, $ = s => d.querySelector(s);
+  ev("openRacconto('camera-sette')");
+  ok($('h1').textContent.trim() === 'Stories' && !$('.rc-tip') && !/Tap a/.test($('.rc-head').textContent) && !$('.rc-bar #rc-practise') && !!$('.rc-foot #rc-practise') && $('.rc-bar-title').getAttribute('aria-hidden') === 'true'
+    && [...d.querySelectorAll('.rc-mode button')].map(b => b.textContent + b.getAttribute('aria-pressed')).join() === 'Italianotrue,Englishfalse',
+    'the page keeps its Stories heading; no line about tapping, Ripassa at the end of the story, and the title is read out once');
+  // The page at a scroll of y: the reader starts at 120, the bar (54 high) sticks at 0, the title is 60 high and 110 down the reader
+  let y = 0, tall = 60, room = 500;
+  const fake = (el, top, left, width, height, more) => { el.getBoundingClientRect = () => ({ top: top(), bottom: top() + height, left, right: left + width, width, height });
+    for (const [k, v] of Object.entries(more || {})) Object.defineProperty(el, k, { configurable: true, get: v }); };
+  const set = () => {
+    fake($('.rc-reader'), () => 120 - y, 0, 900, 5000); fake($('.rc-bar'), () => Math.max(0, 120 - y), 0, 900, 54);
+    fake($('.rc-title'), () => 230 - y, 250, 400, 60, { offsetTop: () => 110, offsetHeight: () => tall, offsetLeft: () => 250, offsetWidth: () => 400 });
+    fake($('.rc-bar-title'), () => Math.max(0, 120 - y) + 14, 107, room, 26, { scrollWidth: () => 150, clientWidth: () => room }); fake($('.rc-eyebrow'), () => 186 - y, 0, 900, 44);
+  };
+  const at = v => { y = v; w.dispatchEvent(new w.Event('scroll')); const h = $('.rc-title').style, r = $('.rc-reader').classList;
+    return { move: h.transform, big: +h.opacity, small: +$('.rc-bar-title').style.opacity, stuck: r.contains('is-stuck'), docked: r.contains('is-docked'), eye: +$('.rc-eyebrow').style.opacity }; };
+  const x = m => +/translateX\((-?[\d.]+)px/.exec(m)[1], k = m => +/scale\(([\d.]+)/.exec(m)[1];
+  set();
+  const top = at(0), half = at(170), end = at(233), past = at(900), back = at(0);
+  ok(!top.move && top.big === 1 && top.small === 0 && !top.stuck && !top.docked && top.eye === 1, 'at the top of the page: the big title as it is, nothing behind the bar');
+  ok(half.stuck && !half.docked && half.big === 1 && half.small === 0 && x(half.move) < 0 && k(half.move) < 1 && k(half.move) > k(end.move), `on its way: smaller, and over to the bar's place (${half.move})`);
+  ok(end.docked && end.big === 0 && end.small === 1 && Math.abs(k(end.move) - 20 / 54) < 0.001 && Math.abs(250 + 200 + x(end.move) - 200 * 20 / 54 - 107) < 0.1 && end.eye === 0,
+    `there: exactly the size and the place of the bar's own title, which takes over (${end.move}); the line above it gone`);
+  ok(past.docked && past.small === 1 && !back.move && back.big === 1 && back.small === 0 && !back.docked, 'it stays in the bar as you read on, and comes back out at the top');
+  tall = 120; at(1); const mid = at(212);
+  ok(mid.big + mid.small < 1 && [150, 190, 200, 205, 215, 225].every(v => { const s = at(v); return !(s.big > 0 && s.small > 0); }) && at(400).small === 1, 'a title on two lines: one fades out before the other fades in');
+  tall = 60; at(0); w.matchMedia = q => ({ matches: /reduce/.test(q), addEventListener() {}, removeEventListener() {} });
+  ok([100, 170, 200].every(v => !at(v).move) && at(400).small === 1 && at(400).big === 0, 'with reduced motion the title changes over without moving');
+  delete w.matchMedia; at(0);
+}
 ok(B.errors.length === 0 && B.warns.length === 0, `no errors, no warnings ${B.warns.join(' ')}`);
 done();
