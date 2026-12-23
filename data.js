@@ -7269,7 +7269,7 @@
   // The cards' recordings (Dec 2026), written by tools/narrate/cards.js — never by hand: for each language, the speeds
   // recorded and the folder each is in, audio/cards/<folder>/, a file a line (cardClipFile). They're all A spasso has to play
   const CARD_AUDIO = {
-    "it": {"0.9":"it-IT-Neural2-A-0.9"},
+    "it": {"0.9":"it-IT-Neural2-A-0.9","0.7":"it-IT-Neural2-A-0.7"},
     "en": {"0.95":"en-GB-Neural2-B-0.95"},
   };
 
