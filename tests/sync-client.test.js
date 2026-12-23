@@ -79,9 +79,16 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   const fetched = () => net.paths.filter(p => p === 'GET /v1/progress').length, fetched0 = fetched();
   net.beforePut = async () => { for (let i = 0; i < 500 && fetched() < fetched0 + 2; i++) await new Promise(r => setTimeout(r, 2)); };
   const both = await Promise.all([A.ev('syncNow()'), B.ev('syncNow()')]);
-  await A.ev('syncNow()');
+  await A.ev('syncNow()'); await B.ev('syncNow()');   // the one that saved first hears of the other's at its next sync, and either may be first
   ok(both.every(r => r === 'ok') && net.statuses.includes(409), 'syncing at the same instant: one device is told to merge again, and both succeed');
   ok(seen(A, 'casa') === 9 && seen(B, 'casa') === 9 && seen(A, 'cane') === 1 && serverSeen('casa') === 9, 'every answer from both devices is kept (casa 4 + 3 + 2 = 9)');
+  practise(A, 'luna', 3); practise(B, 'luna', 2);
+  net.statuses = [];
+  net.beforePut = async () => { for (let i = 0; i < 500 && net.statuses.length < 3; i++) await new Promise(r => setTimeout(r, 2)); };   // two fetches and the other device's save
+  await Promise.all([A.ev('syncNow()'), B.ev('syncNow()')]);
+  ok(net.statuses[2] === 200 && net.statuses.includes(409) && serverSeen('luna') === 5, 'the first to save held up until the other has: the server has every answer all the same');
+  await A.ev('syncNow()'); await B.ev('syncNow()');
+  ok(seen(A, 'luna') === 5 && seen(B, 'luna') === 5, '…and so do both devices, once each has synced again');
 
   // ---- Never mid-round; an answer saved mid-sync; offline ----
   const before = net.paths.length;
