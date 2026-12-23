@@ -193,6 +193,8 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   ok(B.ev("spokenEnglish('to know (facts, how to)')") === 'to know' && B.ev("spokenEnglish('Good morning! What you take (formal)?')") === 'Good morning! What you take?'
      && B.ev("spokenEnglish('Do you like it? (tu) I do!')") === 'Do you like it? I do!' && B.ev("spokenEnglish('the wall (of a room)')") === 'the wall',
      'nothing in brackets is read out: "to know (facts, how to)" is said "to know"');
+  ok(B.ev("spokenEnglish('5.700')") === '5,700' && B.ev("spokenEnglish('1.000.000')") === '1,000,000' && B.ev("spokenEnglish('It costs 3.50.')") === 'It costs 3.50.' && B.ev("sayText({ italian: 'ci vuole / ci vogliono' })") === 'ci vuole, ci vogliono',
+     'an Italian 5.700 is said as five thousand seven hundred, not five point seven; and no slash is read out in Italian');
   const per = B.ev('passive.cards.length');
   B.d.getElementById('passive-end').click(); await wait(B);
   start(B, ['parlare', 'abitare', 'ascoltare', 'arrivare', 'aspettare']);

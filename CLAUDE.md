@@ -18,7 +18,8 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 | `worker/` | The sync server (Cloudflare Worker + D1) |
 | `tools/billing-kill-switch/` | A Cloud Run function that unlinks the Text-to-Speech project's billing at its budget; Nassim deploys it from the console (its README). Not published |
 | `audio/` | The Racconti's recordings, two a story (`<id>.m4a`, and `<id>-slow.m4a` for the player's Slow), made by `node tools/narrate/record.js` with `RACCONTI_AUDIO` in `data.js` — never edit either by hand |
-| `tools/narrate/` | `record.js` records the stories (and, with `words.js`, times each word: no key needed for that part), `audition.js` a story's opening in other voices; Nassim runs them (they ask for his key). Not published |
+| `audio/cards/` | What A spasso says of every card, an MP3 a line, made by `node tools/narrate/cards.js` with `CARD_AUDIO` in `data.js` — never by hand either. A line with none is asked of the Worker |
+| `tools/narrate/` | `record.js` records the stories (and, with `words.js`, times each word: no key needed for that part), `cards.js` the cards' lines, `audition.js` a story's opening in other voices; Nassim runs them (they ask for his key). Not published |
 | `tests/` | jsdom suites; `tests/harness.js` boots the page |
 | `native/` | The iPhone app (trial): the site's files in a Capacitor shell, its own `package.json`; see `native/README.md`. Not published or tested by CI |
 
@@ -51,6 +52,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - Answers are lenient where it doesn't matter (accents, punctuation, capitals) and strict where it does (articles for nouns, *tu*/*Lei* in phrases, pronouns for verbs).
 - Card notes: one to three short plain sentences — Italian and source words in `<em>`, English words cited as words in `<b>`, no quote marks, no colons inside sentences, no `<br>` (the sentences run on, the tip too); never repeat what the origin line shows. Facts only: the origin where established, *probably*/*perhaps* where disputed, false friends flagged, never folk etymology. Every noun has a note and an `ORIGINS_TEXT` line (`notes-style`, `noun-notes`, `origins` suites).
 - New nouns: note, `ORIGINS_TEXT` line, a place in `NOUN_FREQUENCY_ORDER` by the same score, at least one topic, an `IT_WEIGHTS` entry; English prompts unique (bracket to disambiguate). Adding words can change how story and sentence words resolve: compare every resolution before and after, and pin senses where needed.
+- Adding or changing a card's Italian or English: ask Nassim to run `node tools/narrate/cards.js` when convenient (it records only what's new). Nothing waits for it: until then the Worker makes the line. What a card says aloud is `sayText` and `spokenEnglish`: changing either can change thousands of lines (`--list` counts them).
 - Verb pronunciations: the syllabifier marks stress by rule; verbs with early or unusual stress need a `pronMap` entry.
 - Frequency rankings blend written (wordfreq) and spoken (OpenSubtitles) counts, weighted by part-of-speech share in the Italian UD treebanks; method notes sit beside each data block. The adjectives' first 100 are the user's original game: keep them first and unchanged.
 - Layout must work from desktop down to 320px phones with no sideways scroll.
@@ -90,7 +92,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `srsAnswer`, `knowState`, `dueList`, `RIPASSO_SECTIONS` — spaced repetition and what counts as known.
 - `nounMapParts`, `mapTopic`, `mapProgressHTML` — La mappa and I progressi.
 - `SECTION_CHARTS`, `CHART_TITLES` — Le regole.
-- `startPassive`, `spassoTrack` — A spasso.
+- `startPassive`, `spassoTrack`, `speechClip` — A spasso.
 - `renderRaccontiHome`, `rcwCheckPara` — Racconti, read and written back.
 - `syncMergeAll`, `syncedKeys`, `storageKeys`, `buildBackup` — sync and backup.
 - `parseRoute`, `routeOfState`, `syncRoute`, `applyRoute`, `routeStart` — the address (`#/sostantivi/in-citta`) and the Back button. A new view or full-screen sheet calls `syncRoute()` when it opens and closes, and gets a route (`routing` suite).

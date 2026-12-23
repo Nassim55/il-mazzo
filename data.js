@@ -7266,6 +7266,11 @@
     ferrari: 'Ferrari — a surname, one of the commonest in Italy (a blacksmith: ferro, iron)'
   };
 
+  // The cards' recordings (Dec 2026), written by tools/narrate/cards.js — never by hand: for each language, the speeds
+  // recorded and the folder each is in, audio/cards/<folder>/, a file a line (cardClipFile). Empty until they're made
+  const CARD_AUDIO = {
+  };
+
   // The stories' recordings (Dec 2026), written by tools/narrate/record.js — never by hand. v: the file's own mark, for its
   // address (audio/<id>.m4a?v=…); text: the Italian's, so the tests can ask for a new recording when it changes; secs: how
   // long it is; marks: where each paragraph starts, in seconds; words: for each paragraph, where each of its words starts (a

@@ -10127,7 +10127,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // What a card says aloud: the Italian answer, with the pronoun for a conjugation
   function sayText(card) {
     const base = (isVerbSubject() && card.person) ? `${card.pronounLabel.split(' / ')[0]} ${card.italian}` : card.italian;
-    return String(base).replace(/…/g, '').trim();
+    return String(base).replace(/…/g, '').replace(/\s+\/\s+/g, ', ').trim();   // ci vuole, ci vogliono: no slash read out
   }
   // ===== A spasso: out and about — listen only (Oct 2026) =====
   // Each card is read aloud, the Italian and then the English, five times over (the
@@ -10166,6 +10166,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       .replace(/\s*\([^)]*\)/g, '')
       .replace(/\b(he|she)\/(she|he)\b/gi, '$1 or $2')
       .replace(/\s+\/\s+/g, ', or ').replace(/\//g, ' or ')
+      .replace(/\b\d{1,3}(\.\d{3})+\b/g, n => n.replace(/\./g, ','))   // 5.700 is Italian for 5,700: an English voice would say five point seven
       .replace(/\s*·\s*/g, ', ').replace(/…/g, '')
       .replace(/\s+([.,!?;:])/g, '$1')
       .replace(/\s{2,}/g, ' ').trim();
@@ -10191,28 +10192,58 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
 
   // ===== A spasso, recorded (Dec 2026) =====
-  // Phones stop the browser's voice when the screen locks, but play real audio on. So when
-  // you're signed in and the sync server can make recordings (Google Cloud Text-to-Speech),
-  // each line is fetched once as MP3 — kept on this device too (Cache Storage) — and the round
-  // is joined into one continuous track, pauses and all: a locked iPhone won't start a new
+  // Phones stop the browser's voice when the screen locks, but play real audio on. So each line
+  // is an MP3, fetched once — kept on this device too (Cache Storage) — from the site's own
+  // recordings (audio/cards/, made beforehand by tools/narrate/cards.js; Dec 23 2026) or, for a
+  // line they haven't got, from the sync server when you're signed in and it can make recordings
+  // (Google Cloud Text-to-Speech). The round is joined into one continuous track, pauses and all: a locked iPhone won't start a new
   // track, so there's never a next one to start. The track holds whole rounds (reshuffled)
   // until SPASSO.min seconds, never more than SPASSO.max, then loops. The lock screen shows the
-  // card, with play, pause, previous and next (Media Session). Without recordings — signed
-  // out, no key on the server, offline with lines never fetched — the phone's own voice, as
-  // before; the tap primes it, so it can take over without another.
+  // card, with play, pause, previous and next (Media Session). When a line can't be had —
+  // offline and never fetched; not recorded, and signed out or no key on the server — the
+  // phone's own voice, as before; the tap primes it, so it can take over without another.
   const SPEECH_CACHE = 'mazzo-speech-v1';   // the lines, filed by language, speed and words (bump to fetch them afresh, say after a voice change)
   const SPASSO = { min: 45 * 60, max: 60 * 60, atOnce: 6, look: 8, enRate: 0.95, waits: 30, waitMs: 5000, repsWait: 900 };   // repsWait: after the last tap on the loop, the wait before the track is made again (taps from 4 to 7 make it once)   // waits: how often to wait out Google's per-minute limit (429) for one line, waitMs apart — 2½ minutes, past a whole minute's window even at a low limit
   const speechMem = new Map();   // this page's copies of the lines
-  let speechOff = false;   // the server has no recordings (or refused): this page uses the phone's voice
+  let speechOff = false;   // the server has no recordings (or refused): this page doesn't ask it again
   let speechBusy = 0, spassoAudio = null, spassoPrimeURL = null;
   const speechQueue = [];
+  // A recorded line's file: its words, to be read by a person, and a mark (FNV-1a) telling apart those that read alike (e, è)
+  function cardClipFile(text) {
+    let h = 0x811C9DC5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    const words = text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-|-$/g, '');
+    return `${words}-${(h >>> 0).toString(36).padStart(7, '0')}.mp3`;
+  }
+  const cardClips = (lang, rate) => (CARD_AUDIO[lang] || {})[rate] || null;   // the folder of that language's recordings at that speed
+  const speechServer = () => !speechOff && !!syncMeta().session;
   function speechReady() {
-    return !speechOff && !!syncMeta().session && typeof window.fetch === 'function' && typeof window.Blob === 'function'
+    return (speechServer() || !!(cardClips('it', audioPrefs.rate) && cardClips('en', SPASSO.enRate))) && typeof window.fetch === 'function' && typeof window.Blob === 'function'
       && !!(window.URL && URL.createObjectURL) && typeof window.HTMLMediaElement === 'function';
   }
   const speechSlot = () => new Promise(r => { if (speechBusy < SPASSO.atOnce) { speechBusy++; r(); } else speechQueue.push(r); });
   const speechFree = () => { const next = speechQueue.shift(); if (next) next(); else speechBusy--; };
-  // One line as MP3 bytes: this page's copy, the device's, or the server's (asked twice if it
+  // A fetch given up on after 20 seconds
+  async function speechFetch(url, opts) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+    try { return await window.fetch(url, { ...opts, signal: ctrl ? ctrl.signal : undefined }); } finally { if (timer) clearTimeout(timer); }
+  }
+  // The site's own recording of a line (asked twice if it stumbles), or null
+  async function recordedClip(lang, text, rate) {
+    const dir = cardClips(lang, rate);
+    for (let tries = 0; dir && tries < 2; tries++) {
+      await speechSlot();
+      try {
+        const res = await speechFetch(`audio/cards/${dir}/${cardClipFile(text)}`);
+        const b = res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+        if (b && mp3Frames(b).frames.length) return b;
+        if (res.status < 500) return null;   // a line added since they were made
+      } catch (e) { /* no connection */ } finally { speechFree(); }
+    }
+    return null;
+  }
+  // One line as MP3 bytes: this page's copy, the device's, the site's recording, or the server's (asked twice if it
   // stumbles; over Google's per-minute limit, asked again after a wait, up to SPASSO.waits
   // times); null for a line the server won't say (the track goes on without it)
   async function speechClip(lang, text, rate) {
@@ -10227,21 +10258,24 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (hit) { const b = new Uint8Array(await hit.arrayBuffer()); if (mp3Frames(b).frames.length) { speechMem.set(key, b); return b; } }
       } catch (e) { /* not kept */ }
     }
-    if (speechOff) throw new Error('no-speech');
+    const keep = async b => {
+      speechMem.set(key, b);
+      if (store) { try { await store.put(url, new Response(b, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) { /* storage full: this page keeps it */ } }
+      return b;
+    };
+    const recorded = await recordedClip(lang, text, rate);
+    if (recorded) return keep(recorded);
+    if (!speechServer()) throw new Error('no-speech');
     let res = null;
     for (let fails = 0, waits = 0; ;) {
       let err = null;
       await speechSlot();
       try {
-        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
-        try {
-          res = await window.fetch(`${SYNC_URL}/v1/speech`, {
-            method: 'POST', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined,
-            headers: { Authorization: `Bearer ${syncMeta().session}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lang, text, rate })
-          });
-        } finally { if (timer) clearTimeout(timer); }
+        res = await speechFetch(`${SYNC_URL}/v1/speech`, {
+          method: 'POST', cache: 'no-store',
+          headers: { Authorization: `Bearer ${syncMeta().session}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang, text, rate })
+        });
       } catch (e) { err = e; res = null; }
       finally { speechFree(); }
       if (res && res.status === 429 && waits++ < SPASSO.waits) { await new Promise(r => setTimeout(r, SPASSO.waitMs)); continue; }   // the slot is free meanwhile
@@ -10254,9 +10288,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!res.ok) throw new Error(`speech ${res.status}`);
     const b = new Uint8Array(await res.arrayBuffer());
     if (!mp3Frames(b).frames.length) throw new Error('speech: not MP3');
-    speechMem.set(key, b);
-    if (store) { try { await store.put(url, new Response(b, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) { /* storage full: this page keeps it */ } }
-    return b;
+    return keep(b);
   }
 
   // MP3, frame by frame (MPEG audio Layer III): enough to join lines into one track, time
@@ -11727,7 +11759,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T01:47Z';
+  const BUILD = '2026-12-23T10:23Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
