@@ -3210,7 +3210,7 @@
   .rc-first::first-letter { float: left; padding: 7px 9px 0 0; font-size: 3.5em; font-weight: 600; line-height: 0.82; color: var(--terracotta); }
   .rc-w { border-radius: 3px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 0.3s; }
   @media (hover: hover) { .rc-w:hover { background-color: rgba(90, 107, 58, 0.12); } }   /* a mouse's hint only: a phone would keep it after a tap, like a mark */
-  .rc-w.is-marked { background-color: rgba(214, 171, 95, var(--a, 0.6)); }
+  .rc-w.is-marked { background-color: rgba(255, 226, 110, 0.27); }   /* one pale wash until the word is known */
   .rc-w.is-name { cursor: help; }
   .rc-w.is-flash { box-shadow: 0 0 0 2px var(--olive); }
   .rc-w:focus-visible { outline: 2px solid var(--olive); outline-offset: 1px; }

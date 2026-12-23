@@ -1911,25 +1911,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontiSave(RACCONTI_WORDS_KEY, words);
     raccontiRebuild();
   }
-  // How well you know a marked word, 0 (new) → 1 (known): its card's record in either direction, by the maps' own rule
-  function raccontoStrengths() {
+  // Is a marked word known yet? By its card's record in either direction, on the maps' own rule. Until then it keeps its
+  // pale wash, always the same one (Dec 23 2026: it used to be a strong orange that faded as you learnt)
+  function raccontoKnown() {
     const dirs = ['en-it', 'it-en'].map(d => ({ srs: loadSrs('racconti', d), st: readStats('racconti', d) }));
-    return key => {
-      let best = 0;
-      for (const { srs, st } of dirs) {
-        const r = srs[key], s = st[key];
-        if (knowState(r, s).known) return 1;
-        const last = String((r && r.h) || '').slice(-10), right = (last.match(/1/g) || []).length;
-        best = Math.max(best, Math.min(0.9, (right / 8) * 0.65 + Math.min(1, ((r && r.rd) || 0) / 3) * 0.25));
-      }
-      return best;
-    };
+    return key => dirs.some(({ srs, st }) => knowState(srs[key], st[key]).known);
   }
-  const raccontoAlpha = a => (0.1 + 0.55 * (1 - a)).toFixed(2);   // the mark's highlight: strong when new, fading as you learn
   const raccontoWords = s => s.paragraphs.filter(x => x !== '---').reduce((n, x) => n + (x.match(STORY_WORD_RE) || []).length, 0);
   function raccontoLearning(storyId) {   // marked words not yet known — a story's, or every story's
-    const strength = raccontoStrengths();
-    return [...new Set(RACCONTI_THEMES.filter(th => !storyId || th.key === storyId).flatMap(th => th.nouns))].filter(k => strength(k) < 1);
+    const known = raccontoKnown();
+    return [...new Set(RACCONTI_THEMES.filter(th => !storyId || th.key === storyId).flatMap(th => th.nouns))].filter(k => !known(k));
   }
   // ---- The contents (Dec 22 2026, B on the canvas "Il Mazzo — a quieter Racconti") ----
   // A book's contents page: a line per story, its title, dots, and how many of its paragraphs are correct, with what it's
@@ -2041,16 +2032,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     syncRoute();
   }
   function renderRaccontoReader() {
-    const { s } = raccontoState, en = raccontoState.mode === 'en', marked = raccontoMarked(s.id), strength = raccontoStrengths();
+    const { s } = raccontoState, en = raccontoState.mode === 'en', marked = raccontoMarked(s.id), known = raccontoKnown();
     let first = true;
     const paras = en ? rcwParasHTML() : s.paragraphs.map((text, i) => {
       if (text === '---') return `<div class="rc-break" aria-hidden="true">⁂</div>`;
       const body = storySegments(s, text).map(sg => {
         const shown = storyEsc(sg.text.replace(/'/g, '’'));
         if (!sg.ref) return shown;
-        const key = raccontoKey(sg.ref), on = marked.has(key), a = on ? strength(key) : 0, name = sg.ref.startsWith('name:');
-        const cls = `rc-w${name ? ' is-name' : ''}${on ? (a >= 1 ? ' is-learnt' : ' is-marked') : ''}`;
-        return `<span class="${cls}" role="button" tabindex="0" data-ref="${storyEsc(sg.ref)}" data-f="${storyEsc(sg.text)}"${sg.persons ? ` data-persons="${sg.persons.join(',')}"` : ''}${on && a < 1 ? ` style="--a: ${raccontoAlpha(a)}"` : ''}>${shown}</span>`;
+        const key = raccontoKey(sg.ref), on = marked.has(key), name = sg.ref.startsWith('name:');
+        const cls = `rc-w${name ? ' is-name' : ''}${on ? (known(key) ? ' is-learnt' : ' is-marked') : ''}`;
+        return `<span class="${cls}" role="button" tabindex="0" data-ref="${storyEsc(sg.ref)}" data-f="${storyEsc(sg.text)}"${sg.persons ? ` data-persons="${sg.persons.join(',')}"` : ''}>${shown}</span>`;
       }).join('');
       const cls = `rc-p${first ? ' rc-first' : ''}${/^«/.test(text) ? ' rc-said' : ''}`;
       first = false;
@@ -2139,13 +2130,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     gameArea.querySelectorAll('.rc-w.is-flash').forEach(w => w.classList.remove('is-flash'));
     raccontoShowPop(el);
   }
-  function raccontoRepaint() {   // the marks and their fading, without redrawing the text
-    const marked = raccontoMarked(raccontoState.s.id), strength = raccontoStrengths();
+  function raccontoRepaint() {   // the marks, without redrawing the text
+    const marked = raccontoMarked(raccontoState.s.id), known = raccontoKnown();
     gameArea.querySelectorAll('.rc-w').forEach(w => {
-      const key = raccontoKey(w.dataset.ref), on = marked.has(key), a = on ? strength(key) : 0;
-      w.classList.toggle('is-marked', on && a < 1);
-      w.classList.toggle('is-learnt', on && a >= 1);
-      if (on && a < 1) w.style.setProperty('--a', raccontoAlpha(a)); else w.style.removeProperty('--a');
+      const key = raccontoKey(w.dataset.ref), on = marked.has(key), learnt = on && known(key);
+      w.classList.toggle('is-marked', on && !learnt);
+      w.classList.toggle('is-learnt', learnt);
     });
     const n = raccontoLearning(raccontoState.s.id).length, btn = document.getElementById('rc-practise');
     if (btn) { btn.hidden = !n; document.getElementById('rc-count').textContent = n; }
@@ -2154,14 +2144,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pop = document.getElementById('rc-pop'), s = raccontoState.s;
     const info = raccontoInfo(s, el.dataset.ref, el.dataset.f, el.dataset.persons ? el.dataset.persons.split(',') : null);
     if (!pop || !info) return;
-    const key = raccontoKey(el.dataset.ref), on = raccontoMarked(s.id).has(key), a = on ? raccontoStrengths()(key) : 0, form = el.dataset.f;
-    const status = info.name ? 'A name — not one for your deck' : !on ? (RACCONTI_ITEMS.some(n => n.noun === key) ? 'Marked in another story' : 'Not in your words yet') : a >= 1 ? 'You know this one now' : added ? 'Marked — saved, and in your deck' : 'In your words — still learning';
+    const key = raccontoKey(el.dataset.ref), on = raccontoMarked(s.id).has(key), learnt = on && raccontoKnown()(key), form = el.dataset.f;
+    const status = info.name ? 'A name — not one for your deck' : !on ? (RACCONTI_ITEMS.some(n => n.noun === key) ? 'Marked in another story' : 'Not in your words yet') : learnt ? 'You know this one now' : added ? 'Marked — saved, and in your deck' : 'In your words — still learning';
     const lemma = info.it && info.it.toLowerCase() !== form.toLowerCase() ? `<span class="rc-pop-lemma" lang="it">${storyEsc(info.it.replace(/'/g, '’'))}</span>` : '';
     const person = info.persons && info.persons.length ? `<p class="rc-pop-person"><span lang="it">${info.persons.map(q => `${RACCONTO_PERSON[q] || q} ${storyEsc(form.toLowerCase())}`).join(' · ')}</span></p>` : '';
     pop.innerHTML = `
       <div class="rc-pop-head"><span class="rc-pop-form" lang="it">${storyEsc(form.replace(/'/g, '’'))}</span>${lemma}</div>
       <p class="rc-pop-en">${storyEsc(info.en)}</p>${person}
-      <p class="rc-pop-status${on && a < 1 ? ' is-on' : ''}">${status}</p>
+      <p class="rc-pop-status${on && !learnt ? ' is-on' : ''}">${status}</p>
       <div class="rc-pop-actions">
         ${info.name ? '' : on ? `<button type="button" class="ghost" data-pop="unmark" data-gloss="togli">Togli</button>` : `<button type="button" class="submit rc-pop-mark" data-pop="mark" data-gloss="segna">Segna</button>`}
         <button type="button" class="ghost" data-pop="say"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ascolta</button>
@@ -11429,7 +11419,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T00:05Z';
+  const BUILD = '2026-12-23T00:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

@@ -1,7 +1,7 @@
 // Racconti (Nov 2026): a family of its own, with an Indice of stories. In the reader, a tap on a word you don't know
 // marks it at once — saved there and then, no button, no wait — shows its meaning and makes it a card (its dictionary
 // form, the story's sentence as its example). Nov 25: a tap only shows the meaning; Segna, in the word's box, marks it.
-// A tap anywhere else closes the box. Marks fade as the card is learnt, and are gone once it's known. A
+// A tap anywhere else closes the box. A mark is one pale wash (Dec 23 2026), gone once the card is known. A
 // marked deck word keeps the deck's key, so practising it anywhere counts (ripasso-anywhere tests that).
 const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'racconti' });
@@ -79,17 +79,18 @@ ok(mark1('treno').on === 0 && !ev("RACCONTI_ITEMS.some(n => n.noun === 'treno')"
 const merged = ev(`syncMergeLatest(null, { treno: { on: 0, at: 200 } }, { treno: { on: 1, at: 100 }, cane: { on: 1, at: 150 } })`);
 ok(merged.treno.on === 0 && merged.cane.on === 1, 'syncing: each word keeps its newer mark or unmark, from either device');
 
-// ---- Fading as you learn ----
+// ---- One pale wash until it's known (Nassim, Dec 23 2026: always the paler one, no fading as you learn) ----
 const learnt = (key, h, rd) => ev(`(() => { const k = SUBJECTS.racconti.statsKeys['it-en'], st = JSON.parse(localStorage.getItem(k) || '{}'), srs = JSON.parse(localStorage.getItem(k + ':srs') || '{}');
   st[${JSON.stringify(key)}] = { seen: ${h.length}, wrong: ${(h.match(/0/g) || []).length} }; srs[${JSON.stringify(key)}] = { h: ${JSON.stringify(h)}, b: 3, rd: ${rd} };
   localStorage.setItem(k, JSON.stringify(st)); localStorage.setItem(k + ':srs', JSON.stringify(srs)); })()`);
-const alpha = f => parseFloat(word(f).style.getPropertyValue('--a') || '0');
-const fresh = alpha('prendo');
+const wash = f => d.defaultView.getComputedStyle(word(f)).backgroundColor;
+const fresh = wash('prendo');
 learnt('binario', '11011', 1);
 learnt('prendere', '1111111111', 3);
 ev('raccontoRepaint()');
-ok(word('binario').classList.contains('is-marked') && alpha('binario') < fresh && alpha('binario') > 0, `half learnt: binario's mark fades (${fresh} → ${alpha('binario')})`);
-ok(word('prendo').classList.contains('is-learnt') && !word('prendo').classList.contains('is-marked') && !word('prendo').style.getPropertyValue('--a'),
+ok(/^rgba\(255, 226, 110, 0\.\d+\)$/.test(fresh) && word('binario').classList.contains('is-marked') && wash('binario') === fresh && !word('binario').getAttribute('style'),
+   `half learnt: binario keeps the same pale wash as a new word (${fresh}, ${wash('binario')})`);
+ok(word('prendo').classList.contains('is-learnt') && !word('prendo').classList.contains('is-marked') && wash('prendo') !== fresh,
    'known: prendo\'s mark is gone');
 ok(d.getElementById('rc-count').textContent === '1', 'and Ripassa counts only what you\'re still learning');
 
