@@ -71,7 +71,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`, `#/scene/cucina` (a picture of Le scene). A link or bookmark opens there. Back leaves a round, A spasso, the reader or a picture, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
 
-The stories have recordings: *Listen* in a story's heading reads it to you, slowly, marking the paragraph and moving the page with it, and keeps going with the phone locked. Cards are read in the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
+The stories have recordings: *Listen* in a story's heading reads it to you, slowly, marking the paragraph and the word being said and moving the page with it, a cassette turning in the player, and keeps going with the phone locked. Cards are read in the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
 
 ## Signing in and syncing
 

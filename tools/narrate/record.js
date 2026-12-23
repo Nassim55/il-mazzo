@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The Racconti, narrated in full (Dec 2026): Charon, one of Google's Chirp 3 HD voices, at 0.65 (Nassim's pick from
 // the audition). Each story becomes one file, audio/<id>.m4a, which the site publishes and the reader plays; where each
-// paragraph starts goes into data.js (RACCONTI_AUDIO). Run by hand on a Mac (it uses afconvert) after a story is added
+// paragraph starts, and each word, goes into data.js (RACCONTI_AUDIO). Run by hand on a Mac (it uses afconvert, and words.js the Mac's voices) after a story is added
 // or its Italian changes, then commit audio/ and data.js.
 //
 //   node tools/narrate/record.js              every story
@@ -10,7 +10,7 @@
 // It asks for the Text-to-Speech API key, as audition.js does; the Chirp 3 HD quota has to be above 0. Google is asked
 // only for what it hasn't said before: each take is kept in tools/narrate/takes/ (git-ignored), by voice, speed and words.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
-const { parts, speak, askKey, samples, wavFile, HZ, GAP } = require('./audition.js');
+const { parts, speak, askKey, samples, wavFile, HZ, GAP } = require('./audition.js'), { storyWords } = require('./words.js');
 
 const VOICE = 'Charon', RATE = 0.65;
 const REST = 1.2;       // seconds more at a scene break
@@ -90,8 +90,9 @@ function writeBlock(src, audio) {
 }
 
 const afconvert = (wav, m4a) => execFileSync('/usr/bin/afconvert', ['-f', 'm4af', '-d', 'aac', '-b', String(BITS), wav, m4a]);
+const decoded = (m4a, wav) => { execFileSync('/usr/bin/afconvert', ['-f', 'WAVE', '-d', `LEI16@${HZ}`, '-c', '1', m4a, wav]); return samples(fs.readFileSync(wav)); };
 
-async function record(ids, { key, root = ROOT, takesDir = path.join(__dirname, 'takes'), encode = afconvert, fetch = globalThis.fetch, log = console.log, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
+async function record(ids, { key, root = ROOT, takesDir = path.join(__dirname, 'takes'), encode = afconvert, decode = decoded, words = storyWords, fetch = globalThis.fetch, log = console.log, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
   const dataFile = path.join(root, 'data.js');
   const all = require('vm').runInNewContext(fs.readFileSync(dataFile, 'utf8') + '\n;RACCONTI');
   const unknown = ids.find(id => !all.some(s => s.id === id));
@@ -100,9 +101,18 @@ async function record(ids, { key, root = ROOT, takesDir = path.join(__dirname, '
   fs.mkdirSync(path.join(root, 'audio'), { recursive: true });
   for (const s of all.filter(x => !ids.length || ids.includes(x.id))) {
     const paragraphs = [...s.paragraphs], said = parts(paragraphs), takes = [], m4a = path.join(root, 'audio', `${s.id}.m4a`);
+    const time = async () => {   // where each word is said; done after the recording's kept, so if it fails the recording isn't lost, and the next run does only this
+      log('  finding where each word is said');
+      const wav = path.join(takesDir, `${s.id}.words.wav`), found = await words(paragraphs, readBlock(fs.readFileSync(dataFile, 'utf8'))[s.id].marks, decode(m4a, wav), HZ);
+      fs.rmSync(wav, { force: true });
+      const src = fs.readFileSync(dataFile, 'utf8'), audio = readBlock(src);
+      audio[s.id].words = found;
+      fs.writeFileSync(dataFile, writeBlock(src, audio));
+    };
     const had = readBlock(fs.readFileSync(dataFile, 'utf8'))[s.id];
     if (had && had.text === textMark(paragraphs) && fs.existsSync(m4a) && sha(fs.readFileSync(m4a)).slice(0, 8) === had.v) {
       log(`${s.title}: recorded already`);   // left alone: encoded again it would differ (the file has its date in it), for git to keep twice
+      if (!had.words) await time();
       continue;
     }
     log(`${s.title}: ${said.length} takes`);
@@ -125,6 +135,7 @@ async function record(ids, { key, root = ROOT, takesDir = path.join(__dirname, '
     audio[s.id] = { v: sha(bytes).slice(0, 8), text: textMark(paragraphs), secs, marks };
     fs.writeFileSync(dataFile, writeBlock(src, audio));
     log(`  audio/${s.id}.m4a: ${Math.floor(secs / 60)} min ${Math.round(secs % 60)} s, ${(bytes.length / 1e6).toFixed(1)} MB`);
+    await time();
   }
 }
 

@@ -1,7 +1,7 @@
 // Racconti (Nov 2026): a family of its own, with an Indice of stories. In the reader, a tap on a word you don't know
 // marks it at once — saved there and then, no button, no wait — shows its meaning and makes it a card (its dictionary
 // form, the story's sentence as its example). Nov 25: a tap only shows the meaning; Segna, in the word's box, marks it.
-// A tap anywhere else closes the box. Marks fade as the card is learnt, and are gone once it's known. A
+// A tap anywhere else closes the box. A mark is one pale wash (Dec 23 2026), gone once the card is known. A
 // marked deck word keeps the deck's key, so practising it anywhere counts (ripasso-anywhere tests that).
 const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'racconti' });
@@ -19,7 +19,7 @@ ok(ev("RACCONTI.every(s => s.paragraphs.every(p => p === '---' || storySegments(
 // ---- The contents (Dec 22 2026, B on the canvas "a quieter Racconti"): a line per story, one score, the open one in the panel ----
 const panel = () => d.getElementById('map-panel');
 ok(!!d.querySelector('.rc-home') && d.querySelectorAll('.rc-row').length === ev('RACCONTI.length') && /Il treno per Boarezzo/.test(d.querySelector('.rc-row .rc-row-it').textContent)
-   && /^A1 · 1,1\d\d words · 10 min$/.test(panel().querySelector('.endings-sub').textContent) && panel().querySelector('.rc-actions [data-open]').textContent === 'Leggi'
+   && /^A1 · 1,1\d\d words · 10 min$/.test(panel().querySelector('.endings-sub').textContent) && panel().querySelector('.rc-actions').textContent.trim() === 'Read'
    && /none yet/.test(panel().querySelector('.rc-fold').textContent) && !d.querySelector('[data-rc-toggle]'),
    `the contents: a line per story, the open one beside them (${panel().querySelector('.endings-sub').textContent}) — no words yet, so nothing to add to your hand`);
 ok([...d.querySelectorAll('.rc-row-score')].map(x => x.textContent).join('|') === '57,50,52,48,51'.split(',').map(n => `0 of ${n} paragraphs correct`).join('|')
@@ -69,7 +69,7 @@ const verb = ev("RACCONTI_ITEMS.find(n => n.noun === 'prendere')");
 ok(verb && verb.it === 'prendere' && verb.exampleWord === 'prendo' && /io prendo/.test(d.getElementById('rc-pop').textContent), `a verb: prendo → its card is prendere, the example bolding prendo; the meaning shows “io prendo”`);
 tap('Rosa');
 ok(!mark1('rosa') && !mark1('name-rosa') && /A name/.test(pop().textContent) && !pop().querySelector('[data-pop="mark"]'), 'a name (Rosa) shows what it is — with no Segna: it never goes into your deck');
-ok(d.getElementById('rc-count').textContent === '3' && !d.getElementById('rc-practise').hidden, 'Ripassa · 3 at the story\'s end');
+ok(d.getElementById('rc-count').textContent === '3' && !d.getElementById('rc-practise').hidden, 'Practise · 3 at the story\'s end');
 
 // ---- Taking a mark off ----
 tap('treno');
@@ -79,17 +79,18 @@ ok(mark1('treno').on === 0 && !ev("RACCONTI_ITEMS.some(n => n.noun === 'treno')"
 const merged = ev(`syncMergeLatest(null, { treno: { on: 0, at: 200 } }, { treno: { on: 1, at: 100 }, cane: { on: 1, at: 150 } })`);
 ok(merged.treno.on === 0 && merged.cane.on === 1, 'syncing: each word keeps its newer mark or unmark, from either device');
 
-// ---- Fading as you learn ----
+// ---- One pale wash until it's known (Nassim, Dec 23 2026: always the paler one, no fading as you learn) ----
 const learnt = (key, h, rd) => ev(`(() => { const k = SUBJECTS.racconti.statsKeys['it-en'], st = JSON.parse(localStorage.getItem(k) || '{}'), srs = JSON.parse(localStorage.getItem(k + ':srs') || '{}');
   st[${JSON.stringify(key)}] = { seen: ${h.length}, wrong: ${(h.match(/0/g) || []).length} }; srs[${JSON.stringify(key)}] = { h: ${JSON.stringify(h)}, b: 3, rd: ${rd} };
   localStorage.setItem(k, JSON.stringify(st)); localStorage.setItem(k + ':srs', JSON.stringify(srs)); })()`);
-const alpha = f => parseFloat(word(f).style.getPropertyValue('--a') || '0');
-const fresh = alpha('prendo');
+const wash = f => d.defaultView.getComputedStyle(word(f)).backgroundColor;
+const fresh = wash('prendo');
 learnt('binario', '11011', 1);
 learnt('prendere', '1111111111', 3);
 ev('raccontoRepaint()');
-ok(word('binario').classList.contains('is-marked') && alpha('binario') < fresh && alpha('binario') > 0, `half learnt: binario's mark fades (${fresh} → ${alpha('binario')})`);
-ok(word('prendo').classList.contains('is-learnt') && !word('prendo').classList.contains('is-marked') && !word('prendo').style.getPropertyValue('--a'),
+ok(/^rgba\(255, 226, 110, 0\.\d+\)$/.test(fresh) && word('binario').classList.contains('is-marked') && wash('binario') === fresh && !word('binario').getAttribute('style'),
+   `half learnt: binario keeps the same pale wash as a new word (${fresh}, ${wash('binario')})`);
+ok(word('prendo').classList.contains('is-learnt') && !word('prendo').classList.contains('is-marked') && wash('prendo') !== fresh,
    'known: prendo\'s mark is gone');
 ok(d.getElementById('rc-count').textContent === '1', 'and Ripassa counts only what you\'re still learning');
 
@@ -105,15 +106,15 @@ ok(d.querySelector('#feedback') !== null && ev('deck[index].example[0]') === 'Pa
 // ---- The contents, afterwards: the words in the story's row and panel ----
 ev('showSetup()');
 const words1 = () => [...panel().querySelectorAll('.rc-word')], fold = () => panel().querySelector('[data-rc-fold]');
-ok(fold().getAttribute('aria-expanded') === 'false' && panel().querySelector('.rc-words').hidden && /Le mie parole2/.test(fold().textContent), 'Le mie parole: folded, saying only how many');
+ok(fold().getAttribute('aria-expanded') === 'false' && panel().querySelector('.rc-words').hidden && /My words2/.test(fold().textContent) && !panel().querySelector('[data-gloss]'), 'My words, in English like the rest of the card: folded, saying only how many');
 fold().click();
 ok(fold().getAttribute('aria-expanded') === 'true' && !panel().querySelector('.rc-words').hidden
-   && words1().map(t => t.querySelector('.rc-word-it').textContent).sort().join() === 'il binario,prendere' && /Ripassa · 1/.test(panel().querySelector('[data-practise]').textContent),
+   && words1().map(t => t.querySelector('.rc-word-it').textContent).sort().join() === 'il binario,prendere' && /Practise · 1/.test(panel().querySelector('[data-practise]').textContent),
    `unfolded: ${words1().map(t => t.textContent).join(', ')} — Ripassa counts only the one still being learnt`);
 
 // ---- ＋ Add: the story's words in your hand ----
 const toggle = () => d.querySelector('[data-rc-toggle="fontanella"]');
-ok(toggle() && /Add 2/.test(toggle().textContent) && d.querySelector('#hand-fan [data-hand-add]').textContent === '＋Add a story' && d.querySelector('#hand-fan [data-hand-add]').title === 'Tap ＋ Add in a story’s Le mie parole', 'the hand says where to add from');
+ok(toggle() && /Add 2/.test(toggle().textContent) && d.querySelector('#hand-fan [data-hand-add]').textContent === '＋Add a story' && d.querySelector('#hand-fan [data-hand-add]').title === 'Tap ＋ Add in a story’s My words', 'the hand says where to add from');
 toggle().click();
 ok(ev('[...selectedNouns].sort().join()') === 'binario,prendere' && /In deck/.test(toggle().textContent) && !panel().querySelector('.rc-words').hidden
    && !!d.querySelector('#hand-fan .hand-card[data-section="racconti"][data-topic="fontanella"]') && ev('handSections().join()') === 'racconti',

@@ -1919,32 +1919,23 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontiSave(RACCONTI_WORDS_KEY, words);
     raccontiRebuild();
   }
-  // How well you know a marked word, 0 (new) → 1 (known): its card's record in either direction, by the maps' own rule
-  function raccontoStrengths() {
+  // Is a marked word known yet? By its card's record in either direction, on the maps' own rule. Until then it keeps its
+  // pale wash, always the same one (Dec 23 2026: it used to be a strong orange that faded as you learnt)
+  function raccontoKnown() {
     const dirs = ['en-it', 'it-en'].map(d => ({ srs: loadSrs('racconti', d), st: readStats('racconti', d) }));
-    return key => {
-      let best = 0;
-      for (const { srs, st } of dirs) {
-        const r = srs[key], s = st[key];
-        if (knowState(r, s).known) return 1;
-        const last = String((r && r.h) || '').slice(-10), right = (last.match(/1/g) || []).length;
-        best = Math.max(best, Math.min(0.9, (right / 8) * 0.65 + Math.min(1, ((r && r.rd) || 0) / 3) * 0.25));
-      }
-      return best;
-    };
+    return key => dirs.some(({ srs, st }) => knowState(srs[key], st[key]).known);
   }
-  const raccontoAlpha = a => (0.1 + 0.55 * (1 - a)).toFixed(2);   // the mark's highlight: strong when new, fading as you learn
   const raccontoWords = s => s.paragraphs.filter(x => x !== '---').reduce((n, x) => n + (x.match(STORY_WORD_RE) || []).length, 0);
   function raccontoLearning(storyId) {   // marked words not yet known — a story's, or every story's
-    const strength = raccontoStrengths();
-    return [...new Set(RACCONTI_THEMES.filter(th => !storyId || th.key === storyId).flatMap(th => th.nouns))].filter(k => strength(k) < 1);
+    const known = raccontoKnown();
+    return [...new Set(RACCONTI_THEMES.filter(th => !storyId || th.key === storyId).flatMap(th => th.nouns))].filter(k => !known(k));
   }
   // ---- The contents (Dec 22 2026, B on the canvas "Il Mazzo — a quieter Racconti") ----
   // A book's contents page: a line per story, its title, dots, and how many of its paragraphs are correct, with what it's
   // about underneath. The open story sits beside the lines from 900px (under its own line below that, drawn in one place
-  // only): read it, write it back, the same score, and Le mie parole, folded, where its marked words go in your hand.
+  // only): one button into it (in Italian; English is inside, Dec 23 2026), the same score, and My words, folded, where its marked words go in your hand.
   let raccontiOpen = null;   // the story opened, this visit (null: the one you were last in; '' none, on a narrow screen)
-  let raccontiWordsOpen = false;   // Le mie parole, unfolded in the open story
+  let raccontiWordsOpen = false;   // My words, unfolded in the open story
   const raccontiWideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 900px)') : null;
   const raccontiWide = () => !raccontiWideQuery || raccontiWideQuery.matches;
   function raccontiLatest() {   // the story you were last in, reading or writing
@@ -1967,22 +1958,21 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ${isOpen && !wide ? `<div class="endings map-inline rc-panel">${raccontoPanelHTML(s, byKey)}</div>` : ''}
       </div>`;
   }
-  const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Continua picks up
+  const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Read picks the story up
   function raccontoPanelHTML(s, byKey) {
-    const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, at = raccontoPlace(s.id), th = raccontoTheme(s.id), n = th.nouns.length, right = rcwCorrect(s).size, total = rcwText(s).length;
+    const at = raccontoPlace(s.id), th = raccontoTheme(s.id), n = th.nouns.length, right = rcwCorrect(s).size, total = rcwText(s).length;
     const met = new Map(raccontoMarks(s.id).map(r => [raccontoKey(r.ref), r.p])), learning = raccontoLearning(s.id).length, added = n > 0 && topicComplete(th) && topicInHand(th);
     const word = k => { const w = byKey.get(k); return `<button type="button" class="rc-word" data-open="${s.id}" data-at="${met.get(k) || 0}" data-word="${escapeHTML(k)}" title="Open the story at this word"><span class="rc-word-it" lang="it">${escapeHTML(w.it)}</span><span>${escapeHTML(w.en)}</span></button>`; };
     return `
       <h3 class="endings-title" lang="it">${storyEsc(s.title)}</h3>
       <div class="endings-sub">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · ${s.minutes} min</div>
       <div class="rc-actions">
-        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''} data-gloss="auto">${at > 0 ? 'Continua' : read.done ? 'Rileggi' : 'Leggi'}</button>
-        ${s.english ? `<button type="button" class="submit secondary" data-write="${s.id}" data-gloss="scrivi dall'inglese">Scrivi dall’inglese</button>` : ''}
+        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''}>Read</button>
       </div>
       ${s.english ? `<div class="rc-score">${rcwScoreHTML(right, total)}${rcwBarHTML(right, total)}</div>` : ''}
-      <button type="button" class="rc-fold" data-rc-fold aria-expanded="${raccontiWordsOpen}"><span class="rc-fold-name" lang="it" data-gloss="le mie parole">Le mie parole</span><span class="rc-fold-n">${n || 'none yet'}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button>
+      <button type="button" class="rc-fold" data-rc-fold aria-expanded="${raccontiWordsOpen}"><span class="rc-fold-name">My words</span><span class="rc-fold-n">${n || 'none yet'}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button>
       <div class="rc-words"${raccontiWordsOpen ? '' : ' hidden'}>
-        ${n ? `<div class="rc-words-do">${learning ? `<button type="button" class="submit secondary" data-practise="${s.id}" data-gloss="ripassa">Ripassa · ${learning}</button>` : ''}<button type="button" class="submit secondary rc-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? 'Take these words out of your deck' : 'Put these words in your deck'}">${added ? '✓ In deck' : `＋ Add ${n}`}</button></div>${th.nouns.map(word).join('')}`
+        ${n ? `<div class="rc-words-do">${learning ? `<button type="button" class="submit secondary" data-practise="${s.id}">Practise · ${learning}</button>` : ''}<button type="button" class="submit secondary rc-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? 'Take these words out of your deck' : 'Put these words in your deck'}">${added ? '✓ In deck' : `＋ Add ${n}`}</button></div>${th.nouns.map(word).join('')}`
           : '<p class="rc-empty">Tap a word you don’t know as you read, and press <em lang="it">Segna</em>.</p>'}
       </div>`;
   }
@@ -2020,7 +2010,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     on('[data-open]', b => openRacconto(b.dataset.open, +(b.dataset.at || 0), b.dataset.word || null));
     on('[data-practise]', b => raccontoPractise(raccontoLearning(b.dataset.practise)));
-    on('[data-write]', b => openRacconto(b.dataset.write, 0, null, 'en'));
     on('[data-rc-fold]', b => { raccontiWordsOpen = b.nextElementSibling.hidden; b.nextElementSibling.hidden = !raccontiWordsOpen; b.setAttribute('aria-expanded', raccontiWordsOpen); });
     applyDockReach();
   }
@@ -2037,57 +2026,57 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontoDetach();
     container.dataset.view = 'racconto'; syncPinnedChart();
     raccontoState = { s, p: at || 0, mode: 'it', counted: false };
-    if (mode === 'en') { raccontoState.mode = 'en'; rcwBegin(at || (rcwOpenProva(id) || {}).cur || 0); }
+    if (mode === 'en') { raccontoState.mode = 'en'; rcwBegin(); }
     renderRaccontoReader();
-    if (mode === 'en') rcwScrollTo(rcw.p);
-    else {
-      const target = at ? gameArea.querySelector(`.rc-para[data-p="${at}"]`) : null;
+    {
+      const target = at && mode !== 'en' ? gameArea.querySelector(`.rc-para[data-p="${at}"]`) : null;
       try { if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
       if (word) gameArea.querySelectorAll('.rc-w').forEach(w => { if (raccontoKey(w.dataset.ref) === word) w.classList.add('is-flash'); });
     }
-    raccontoScroll = () => { raccontoTrack(); raccontoHeading(); };
+    raccontoScroll = e => { raccontoTrack(); raccontoHeading(); if (e && e.type === 'resize') tapeVeil(); };
     window.addEventListener('scroll', raccontoScroll, { passive: true });
     window.addEventListener('resize', raccontoScroll);
     raccontoHeading();
     syncRoute();
   }
   function renderRaccontoReader() {
-    const { s } = raccontoState, en = raccontoState.mode === 'en', marked = raccontoMarked(s.id), strength = raccontoStrengths();
+    const { s } = raccontoState, en = raccontoState.mode === 'en', marked = raccontoMarked(s.id), known = raccontoKnown();
     let first = true;
     const paras = en ? rcwParasHTML() : s.paragraphs.map((text, i) => {
       if (text === '---') return `<div class="rc-break" aria-hidden="true">⁂</div>`;
       const body = storySegments(s, text).map(sg => {
         const shown = storyEsc(sg.text.replace(/'/g, '’'));
         if (!sg.ref) return shown;
-        const key = raccontoKey(sg.ref), on = marked.has(key), a = on ? strength(key) : 0, name = sg.ref.startsWith('name:');
-        const cls = `rc-w${name ? ' is-name' : ''}${on ? (a >= 1 ? ' is-learnt' : ' is-marked') : ''}`;
-        return `<span class="${cls}" role="button" tabindex="0" data-ref="${storyEsc(sg.ref)}" data-f="${storyEsc(sg.text)}"${sg.persons ? ` data-persons="${sg.persons.join(',')}"` : ''}${on && a < 1 ? ` style="--a: ${raccontoAlpha(a)}"` : ''}>${shown}</span>`;
+        const key = raccontoKey(sg.ref), on = marked.has(key), name = sg.ref.startsWith('name:');
+        const cls = `rc-w${name ? ' is-name' : ''}${on ? (known(key) ? ' is-learnt' : ' is-marked') : ''}`;
+        return `<span class="${cls}" role="button" tabindex="0" data-ref="${storyEsc(sg.ref)}" data-f="${storyEsc(sg.text)}"${sg.persons ? ` data-persons="${sg.persons.join(',')}"` : ''}>${shown}</span>`;
       }).join('');
       const cls = `rc-p${first ? ' rc-first' : ''}${/^«/.test(text) ? ' rc-said' : ''}`;
       first = false;
       return `<div class="rc-para" data-p="${i}"><button type="button" class="rc-listen" data-listen="${i}" aria-label="${raccontoTape() ? 'Listen from here' : 'Listen to this paragraph'}">${TAPE_ICO.play}</button><p class="${cls}" lang="it">${body}</p></div>`;
     }).join('');
-    const learning = raccontoLearning(s.id).length;
+    const learning = raccontoLearning(s.id).length, old = gameArea.querySelector('.rc-reader');
+    const stuck = old && old.classList.contains('is-stuck') ? ' is-stuck' : '';   // the bar's ground stays through a redraw, or it would fade in again each time
     gameArea.innerHTML = `
-      <article class="rc-reader${en ? ' is-writing' : ''}" aria-labelledby="rc-title">
+      <article class="rc-reader${en ? ' is-writing' : ''}${stuck}" aria-labelledby="rc-title">
         <div class="rc-bar">
           <button type="button" class="ghost rc-back" id="rc-back" aria-label="Back to the stories">‹<span class="rc-back-word"> All stories</span></button>
           <span class="rc-bar-title" lang="it" aria-hidden="true">${storyEsc(s.title)}</span>
           <div class="rc-mode" role="group" aria-label="Read it in Italian, or write it from the English"><button type="button" data-mode="it" aria-pressed="${!en}">Italiano</button><button type="button" data-mode="en" aria-pressed="${en}">English</button><span class="rc-mode-line" aria-hidden="true"></span></div>
         </div>
         <header class="rc-head">
-          <div class="rc-eyebrow"><span class="rc-eyebrow-name">Racconto ${s.n} · ${s.level}</span>${raccontoTape() ? `<button type="button" class="rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : en ? '<span class="rc-eyebrow-en">in English</span>' : ''}</div>
+          <div class="rc-eyebrow"><span class="rc-eyebrow-name">Racconto ${s.n} · ${s.level}</span>${raccontoTape() ? `<button type="button" class="rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : en ? `<span class="rc-eyebrow-en" id="rc-score">${rcwCorrect(s).size} of ${rcwText(s).length}<span class="vh"> paragraphs</span> correct</span>` : ''}</div>
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
         </header>
         <div class="rc-text">${paras}<p class="rc-fine" lang="it">Fine.</p></div>
         <footer class="rc-foot">
           ${en ? '' : '<button type="button" class="submit rc-write-end" id="rc-write-end">Now write it from the English →</button>'}
-          <button type="button" class="submit secondary rc-practise" id="rc-practise"${learning && !en ? '' : ' hidden'}>Ripassa · <span id="rc-count">${learning}</span></button>
+          <button type="button" class="submit secondary rc-practise" id="rc-practise"${learning && !en ? '' : ' hidden'}>Practise · <span id="rc-count">${learning}</span></button>
           <button type="button" class="ghost rc-back-end" id="rc-back-end">‹ Back to the stories</button>
         </footer>
         <div class="rc-pop" id="rc-pop" role="dialog" aria-label="The word" hidden></div>
         ${raccontoTape() ? tapeStripHTML() : ''}
-        ${en ? `<div class="rcw-strip" id="rcw-strip" role="region" aria-label="Write it in Italian">${rcwStripHTML()}</div>` : ''}
+        ${en && !rcw.idle ? `<div class="rcw-strip" id="rcw-strip" role="region" aria-label="Write it in Italian">${rcwStripHTML()}</div>` : ''}
       </article>`;
     wireRaccontoReader();
     if (en) rcwAfterRender();
@@ -2149,13 +2138,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     gameArea.querySelectorAll('.rc-w.is-flash').forEach(w => w.classList.remove('is-flash'));
     raccontoShowPop(el);
   }
-  function raccontoRepaint() {   // the marks and their fading, without redrawing the text
-    const marked = raccontoMarked(raccontoState.s.id), strength = raccontoStrengths();
+  function raccontoRepaint() {   // the marks, without redrawing the text
+    const marked = raccontoMarked(raccontoState.s.id), known = raccontoKnown();
     gameArea.querySelectorAll('.rc-w').forEach(w => {
-      const key = raccontoKey(w.dataset.ref), on = marked.has(key), a = on ? strength(key) : 0;
-      w.classList.toggle('is-marked', on && a < 1);
-      w.classList.toggle('is-learnt', on && a >= 1);
-      if (on && a < 1) w.style.setProperty('--a', raccontoAlpha(a)); else w.style.removeProperty('--a');
+      const key = raccontoKey(w.dataset.ref), on = marked.has(key), learnt = on && known(key);
+      w.classList.toggle('is-marked', on && !learnt);
+      w.classList.toggle('is-learnt', learnt);
     });
     const n = raccontoLearning(raccontoState.s.id).length, btn = document.getElementById('rc-practise');
     if (btn) { btn.hidden = !n; document.getElementById('rc-count').textContent = n; }
@@ -2164,14 +2152,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const pop = document.getElementById('rc-pop'), s = raccontoState.s;
     const info = raccontoInfo(s, el.dataset.ref, el.dataset.f, el.dataset.persons ? el.dataset.persons.split(',') : null);
     if (!pop || !info) return;
-    const key = raccontoKey(el.dataset.ref), on = raccontoMarked(s.id).has(key), a = on ? raccontoStrengths()(key) : 0, form = el.dataset.f;
-    const status = info.name ? 'A name — not one for your deck' : !on ? (RACCONTI_ITEMS.some(n => n.noun === key) ? 'Marked in another story' : 'Not in your words yet') : a >= 1 ? 'You know this one now' : added ? 'Marked — saved, and in your deck' : 'In your words — still learning';
+    const key = raccontoKey(el.dataset.ref), on = raccontoMarked(s.id).has(key), learnt = on && raccontoKnown()(key), form = el.dataset.f;
+    const status = info.name ? 'A name — not one for your deck' : !on ? (RACCONTI_ITEMS.some(n => n.noun === key) ? 'Marked in another story' : 'Not in your words yet') : learnt ? 'You know this one now' : added ? 'Marked — saved, and in your deck' : 'In your words — still learning';
     const lemma = info.it && info.it.toLowerCase() !== form.toLowerCase() ? `<span class="rc-pop-lemma" lang="it">${storyEsc(info.it.replace(/'/g, '’'))}</span>` : '';
     const person = info.persons && info.persons.length ? `<p class="rc-pop-person"><span lang="it">${info.persons.map(q => `${RACCONTO_PERSON[q] || q} ${storyEsc(form.toLowerCase())}`).join(' · ')}</span></p>` : '';
     pop.innerHTML = `
       <div class="rc-pop-head"><span class="rc-pop-form" lang="it">${storyEsc(form.replace(/'/g, '’'))}</span>${lemma}</div>
       <p class="rc-pop-en">${storyEsc(info.en)}</p>${person}
-      <p class="rc-pop-status${on && a < 1 ? ' is-on' : ''}">${status}</p>
+      <p class="rc-pop-status${on && !learnt ? ' is-on' : ''}">${status}</p>
       <div class="rc-pop-actions">
         ${info.name ? '' : on ? `<button type="button" class="ghost" data-pop="unmark" data-gloss="togli">Togli</button>` : `<button type="button" class="submit rc-pop-mark" data-pop="mark" data-gloss="segna">Segna</button>`}
         <button type="button" class="ghost" data-pop="say"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ascolta</button>
@@ -2236,7 +2224,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ---- The story read to you (Dec 22 2026, Nassim: Charon, a Chirp 3 HD voice, at 0.65) ----
   // Each story is one recording, audio/<id>.m4a, made once by tools/narrate/record.js; RACCONTI_AUDIO says where each
   // paragraph starts. Listen, in the heading, reads it from the top; a paragraph's ▶ from there on. The paragraph being
-  // read is marked, and the page follows it (tapeFollow), unless you've scrolled away; any of the player's buttons brings it back. A word's box holds the reading till it's
+  // read lies on a sheet of paper and the word being said is under a green veil (tapeWord); a cassette turns in the player
+  // (tapeSpin). The page follows it (tapeFollow), unless you've scrolled away; any of the player's buttons brings it back. A word's box holds the reading till it's
   // closed. A recording is real audio, so it plays on with the phone locked, with the lock screen's buttons. A story with
   // no recording, or one that won't load, has the phone's voice, a paragraph at a time, as before.
   const TAPE_ICO = {
@@ -2254,16 +2243,26 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const of = raccontoTape(), begun = tape && tape.p !== null;
     return on ? `${TAPE_ICO.pause}<span>Pause</span>` : `${TAPE_ICO.play}<span>${begun ? 'Carry on' : `Listen, ${Math.max(1, Math.round(of.secs / 60))} min`}</span>`;
   }
+  // The cassette in the player (Dec 23 2026, C7 on the canvas "Il Mazzo — listening, with a cassette"): it's behind its own
+  // label, whose window shows the reels. TAPE_R: how full a reel is when all the tape is on it, and when none is
+  const TAPE_R = { full: 28, bare: 28 * 0.42 };
+  function tapeCassetteHTML() {
+    const hole = 'M45.5 28a12.5 12.5 0 0 0 0 25h49a12.5 12.5 0 0 0 0-25z', teeth = [0, 60, 120, 180, 240, 300].map(a => `<rect x="-1.2" y="-7.2" width="2.4" height="3.6" fill="#fbf6ea" transform="rotate(${a})"/>`).join('');
+    const pack = x => `<circle class="rc-pack" cx="${x}" cy="40.5" r="${x < 70 ? TAPE_R.full : TAPE_R.bare}" fill="#5b3f30" stroke="#7d5b45"/>`;
+    const hub = x => `<g class="rc-hub" transform="translate(${x} 40.5)"><circle r="10" fill="#fbf6ea"/><circle r="6.6" fill="#15100c"/>${teeth}</g>`;
+    return `<svg class="rc-cassette" aria-hidden="true" viewBox="0 0 140 88"><rect x="30" y="25" width="80" height="31" fill="#15100c"/>${pack(47)}${pack(93)}${hub(47)}${hub(93)}<path fill="#2b241d" fill-rule="evenodd" d="M8 0h124a8 8 0 0 1 8 8v72a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z${hole}"/><path fill="#fbf6ea" fill-rule="evenodd" d="M8 21h124v39a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z${hole}"/><path fill="#5a6b3a" d="M10 8h120a2 2 0 0 1 2 2v3H8v-3a2 2 0 0 1 2-2z"/><path fill="#c79a4f" d="M8 13h124v4H8z"/><path fill="#a23e2c" d="M8 17h124v4H8z"/><path fill="#4a3f33" d="M27 88l5-17h76l5 17z"/></svg>`;
+  }
   function tapeStripHTML() {
     const of = raccontoTape();
     return `<div class="rc-tape" id="rc-tape" role="region" aria-label="The story, read to you" hidden>
           <div class="rc-tape-in">
-            <button type="button" class="rc-tape-b" data-tape="prev" aria-label="Back a paragraph">${TAPE_ICO.prev}</button>
+            ${tapeCassetteHTML()}
+            <button type="button" class="rc-tape-b rc-tape-prev" data-tape="prev" aria-label="Back a paragraph">${TAPE_ICO.prev}</button>
             <button type="button" class="rc-tape-b rc-tape-play" data-tape="play" aria-label="Play">${TAPE_ICO.play}</button>
-            <button type="button" class="rc-tape-b" data-tape="next" aria-label="On a paragraph">${TAPE_ICO.next}</button>
+            <button type="button" class="rc-tape-b rc-tape-next" data-tape="next" aria-label="On a paragraph">${TAPE_ICO.next}</button>
             <input type="range" class="rc-tape-at" id="rc-tape-at" min="0" max="${Math.floor(of.secs)}" step="1" value="0" aria-label="Where you are in the story">
             <span class="rc-tape-t"><span id="rc-tape-t">0:00</span> / ${tapeClock(of.secs)}</span>
-            <button type="button" class="rc-tape-b" data-tape="close" aria-label="Stop listening">×</button>
+            <button type="button" class="rc-tape-b rc-tape-close" data-tape="close" aria-label="Stop listening">×</button>
           </div>
           <p class="rc-tape-msg" id="rc-tape-msg" role="status" hidden></p>
         </div>`;
@@ -2275,14 +2274,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const acts = { prev: () => tapeSkip(-1), play: toggle, next: () => tapeSkip(1), close: () => { raccontoStopSpeaking(); } };
     hear.addEventListener('click', toggle);
     strip.querySelectorAll('[data-tape]').forEach(b => b.addEventListener('click', () => acts[b.dataset.tape]()));
-    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeSeek(+e.target.value); tapeTick(true); } });
+    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeWind(+e.target.value); tapeSeek(+e.target.value); tapeTick(true); } });
   }
   function tapeOpen() {   // the recording, loaded; the same one while the story's open
     const of = raccontoTape();
     if (tape && !tape.failed && tape.of === of) return tape;
     const from = tape && tape.p !== null ? of.marks[tape.p] : 0;   // one that failed: again, from where it was
     tapeClose();
-    const a = document.createElement('audio'), t = tape = { a, of, s: raccontoState.s, p: null, held: false, failed: false };
+    const a = document.createElement('audio'), t = tape = { a, of, s: raccontoState.s, p: null, w: null, held: false, failed: false };
     const mine = fn => () => { if (tape === t) fn(); };
     a.preload = 'auto';
     a.addEventListener('timeupdate', mine(tapeTick));
@@ -2305,7 +2304,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function tapePlay(i, show) {   // from paragraph i; with none, from where it was; show: and bring it into view
     raccontoHush();
     tapeOpen().held = false;
-    if (i !== undefined) tapeSeek(tape.of.marks[i]);
+    if (i !== undefined) { tapeWind(tape.of.marks[i]); tapeSeek(tape.of.marks[i]); }
     const t = tape, going = t.a.play();
     if (going && going.catch) going.catch(() => { if (tape === t) tapeSync(); });   // refused, or stopped before it began
     tapeTick(show);
@@ -2319,6 +2318,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (by > 0) { do to++; while (to < marks.length && !said(to)); }
     else if (now - marks[p] < 2) { do to--; while (to > 0 && !said(to)); }
     if (to >= marks.length) return;
+    tapeWind(marks[Math.max(0, to)]);
     tapeSeek(marks[Math.max(0, to)]);
     tapeTick(true);
   }
@@ -2338,13 +2338,87 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (t && t.textContent !== shown) t.textContent = shown;
     const p = tapeParaAt(now), was = tape.p;
     if (p !== was) { tape.p = p; tapeMark(); }
+    tapeWord(now);
+    tapeSpin();
     if (show || p !== was) tapeFollow(was, p, show);
   }
   function tapeMark() {   // the paragraph being read, marked in the text
     gameArea.querySelectorAll('.rc-para.is-speaking').forEach(x => x.classList.remove('is-speaking'));
     const para = tape && tape.p !== null ? gameArea.querySelector(`.rc-para[data-p="${tape.p}"]`) : null;
     if (para) para.classList.add('is-speaking');
+    if (!para) tapeVeil();
     tapeSync();
+  }
+  // The word being said (Dec 23 2026): RACCONTI_AUDIO's `words` has where each word of a paragraph starts, a word being what
+  // stands between two spaces, in hundredths of a second, each from the one before (tools/narrate/words.js). The veil lies
+  // over the text, so the words themselves and their marks are left as they are; it stays on a word till the next one's said.
+  function tapeWord(now) {
+    const { p, of } = tape;
+    let w = null;
+    if (p !== null && of.words) {
+      let t = of.marks[p] - 0.04;   // the eye likes it a touch early
+      w = 0;
+      for (const [k, by] of of.words[p].entries()) { t += by / 100; if (t > now) break; w = k; }
+    }
+    if (tape.w && tape.w[0] === p && tape.w[1] === w) return;
+    tape.w = w === null ? null : [p, w];
+    tapeVeil();
+  }
+  function tapeVeil() {   // over the word at tape.w, wherever it is on the page now; none, and it's taken away
+    gameArea.querySelectorAll('.rc-veil').forEach(x => x.remove());
+    const [p, w] = (tape && tape.w) || [], para = p === undefined || p !== tape.p ? null : gameArea.querySelector(`.rc-para[data-p="${p}"]`), text = para && para.querySelector('.rc-p');
+    if (!text) return;
+    const word = [...text.textContent.matchAll(/\S+/g)][w], core = word && word[0].match(/[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/u);   // without its commas and quote marks
+    if (!core) return;
+    const from = word.index + core.index, to = from + core[0].length, range = document.createRange(), walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    for (let at = 0, n = walk.nextNode(); n; at += n.length, n = walk.nextNode()) {
+      if (from >= at && from < at + n.length) range.setStart(n, from - at);
+      if (to > at && to <= at + n.length) { range.setEnd(n, to - at); break; }
+    }
+    const lines = [], rects = range.getClientRects ? [...range.getClientRects()].filter(r => r.width) : [], least = Math.min(...rects.map(r => r.height));
+    for (const r of rects) {   // one piece a line, though a word can be several (d’ and acqua); a big first letter is left out, unless it's the whole word
+      if (r.height > least * 1.5) continue;
+      const l = lines.find(x => Math.abs(x.top - r.top) < r.height / 2);
+      if (l) { l.left = Math.min(l.left, r.left); l.right = Math.max(l.right, r.right); } else lines.push({ top: r.top, left: r.left, right: r.right, height: r.height });
+    }
+    const box = para.getBoundingClientRect();
+    for (const l of lines) {
+      const v = document.createElement('span');
+      v.className = 'rc-veil';
+      v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = `left: ${(l.left - box.left - 1).toFixed(1)}px; top: ${(l.top - box.top - 1).toFixed(1)}px; width: ${(l.right - l.left + 2).toFixed(1)}px; height: ${(l.height + 2).toFixed(1)}px`;
+      para.appendChild(v);
+    }
+  }
+  // The reels: the tape goes from the left one to the right as the story's read, the emptier one turning faster, as in a real
+  // cassette. They wind on when you move, and slow to a stop when it's paused. Reduced motion: they fill and empty, but
+  // don't turn. The same loop keeps the word in time (timeupdate comes only four times a second); it stops when they do.
+  const tapeReel = { on: 0, wind: 0, turn: [0, 0], last: 0, going: false };
+  function tapeWind(to) { if (tape && Number.isFinite(tapeNow())) tapeReel.wind += Math.max(-60, Math.min(60, (to - tapeNow()) * 0.35)); }
+  function tapeSpin() {
+    if (tapeReel.going || !tape || typeof window.requestAnimationFrame !== 'function') return;
+    tapeReel.going = true;
+    tapeReel.last = 0;
+    window.requestAnimationFrame(tapeFrame);
+  }
+  function tapeFrame(at) {
+    const R = tapeReel, strip = document.getElementById('rc-tape'), dt = R.last ? Math.min(0.1, (at - R.last) / 1000) : 0.016;
+    R.going = false;
+    if (!tape || !strip) { R.on = R.wind = 0; return; }
+    const on = tapeOn(), ease = 1 - Math.exp(-dt * 7), still = !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, now = tapeNow(), wind = R.wind * ease;
+    R.on += ((on ? 1 : 0) - R.on) * ease;
+    R.wind -= wind;
+    if (on) { if (tapeParaAt(now) !== tape.p) tapeTick(); else tapeWord(now); }
+    const done = Math.max(0, Math.min(1, now / tape.of.secs)), q = (TAPE_R.bare / TAPE_R.full) ** 2, full = [1 - done, done].map(x => Math.sqrt(q + (1 - q) * x));
+    strip.querySelectorAll('.rc-pack').forEach((c, i) => { const r = (TAPE_R.full * full[i]).toFixed(1); if (c.getAttribute('r') !== r) c.setAttribute('r', r); });
+    if (!still) strip.querySelectorAll('.rc-hub').forEach((g, i) => {
+      R.turn[i] = (R.turn[i] - (R.on * dt * 112 + wind * 57) / full[i]) % 360;
+      g.setAttribute('transform', `translate(${i ? 93 : 47} 40.5) rotate(${R.turn[i].toFixed(1)})`);
+    });
+    if (!on && R.on < 0.01 && Math.abs(R.wind) < 0.05) { R.on = R.wind = 0; return; }
+    R.last = at;
+    R.going = true;
+    window.requestAnimationFrame(tapeFrame);
   }
   // The page follows the reading (Dec 22 2026, Nassim: "can the screen follow the paragraph being read"): each new paragraph
   // comes to the same height, about a quarter of the way down. Scrolled away from the one before, the page is left where you
@@ -2353,7 +2427,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function tapeFollow(was, p, always) {
     const at = i => gameArea.querySelector(`.rc-para[data-p="${i}"]`), el = at(p), old = was === null ? el : at(was), strip = document.getElementById('rc-tape');
     if (!el || !old) return;
-    const top = 76, foot = window.innerHeight - (strip ? strip.offsetHeight : 0), line = top + (foot - top) * 0.22, r = el.getBoundingClientRect(), o = old.getBoundingClientRect();
+    const top = 76, foot = window.innerHeight - (strip ? strip.offsetHeight + 22 : 0), line = top + (foot - top) * 0.22, r = el.getBoundingClientRect(), o = old.getBoundingClientRect();
     const now = window.scrollY, go = tape.go, going = !!go && Date.now() - go.at < 1500 && now >= Math.min(go.from, go.to) - 2 && now <= Math.max(go.from, go.to) + 2;   // its own scroll, still on the way: not you scrolling away
     if (!always && !going && (o.bottom < top || o.top > foot)) return;
     if (r.top >= top && r.top <= line && r.bottom <= foot) return;   // there already
@@ -2368,6 +2442,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!strip || !hear) return;
     strip.hidden = !tape;
     gameArea.querySelector('.rc-reader').classList.toggle('has-tape', !!tape);
+    gameArea.querySelector('.rc-reader').classList.toggle('is-reading', on && tape.p !== null);   // the rest of the page steps back
     hear.innerHTML = tapeHearHTML(on);
     const play = strip.querySelector('[data-tape="play"]'), msg = document.getElementById('rc-tape-msg'), failed = !!(tape && tape.failed);
     play.innerHTML = on ? TAPE_ICO.pause : TAPE_ICO.play;
@@ -2412,7 +2487,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     para.classList.add('is-speaking');
     try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { raccontoHush(); }
   }
-  function raccontoStopSpeaking() { tapeClose(); raccontoHush(); tapeSync(); }   // the recording and the phone's voice both
+  function raccontoStopSpeaking() { tapeClose(); raccontoHush(); tapeVeil(); tapeSync(); }   // the recording and the phone's voice both
   function raccontoHush() {   // the phone's voice
     if (raccontoSpeech !== null) { try { window.speechSynthesis.cancel(); } catch (e) { /* none */ } }
     raccontoSpeech = null;
@@ -2924,15 +2999,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // rcw: { s, provaId, p, only, had, phase: 'type' | 'checked' | 'end', res, tags, typed, idle }
   // only: just these paragraphs, from a pattern's Practise; had: how many were correct before the last check
   // Dec 2026 (Nassim): no typing the missed sentences again after checking — the marked paragraph, the whys, then Avanti
-  // idle (Dec 2026, Nassim): a click off the paragraph puts it down — no card, the strip a slim bar — keeping where you were
+  // idle (Dec 2026, Nassim): nothing picked up — as it opens (p null), or after a click off the paragraph — and no strip
   function rcwCurProva() { const x = rcw && rcw.provaId ? rcwObj(rcwObj(raccontiLoad(RACCONTI_WRITE_KEY)[rcw.s.id]).prove)[rcw.provaId] : null; return x && x.id ? x : null; }
   const rcwFresh = () => ({ phase: 'type', res: null, tags: {}, typed: '', idle: false });
-  function rcwBegin(from, back) {   // from this paragraph, or the next one not yet correct; back: exactly where you were writing
-    const s = raccontoState.s, open = rcwOpenProva(s.id), text = rcwText(s);
-    const start = text.includes(from) ? from : (text.find(p => p >= (from || 0)) ?? text[0]);
-    const p = back ? start : rcwTodo(s, rcwCorrect(s), text.indexOf(start)) ?? start;
-    rcw = { s, provaId: open ? open.id : null, p, only: null, had: 0, ...rcwFresh() };
-    container.dataset.writing = '1';
+  // Dec 23 2026 (Nassim: it should never open with a paragraph already chosen): the English opens with nothing picked up, and
+  // so nothing at its foot. p: the paragraph to start on, only when you asked to go on (the end's buttons)
+  function rcwBegin(p = null) {
+    const s = raccontoState.s, open = rcwOpenProva(s.id);
+    rcw = { s, provaId: open ? open.id : null, p, only: null, had: 0, ...rcwFresh(), idle: p === null };
     syncOwnKeyboard();
     rcwAwayOn();
   }
@@ -2943,7 +3017,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (rcwAway) { rcwAway(); rcwAway = null; }
   }
   // A click anywhere off the paragraph — not on another paragraph, the strip, the keys, the sheet or a button — puts it
-  // down (Dec 2026, Nassim); so does Esc. Tapping it again, or Riprendi in the slim bar, picks it up as it was.
+  // down (Dec 2026, Nassim); so does Esc. Tapping it again picks it up as it was.
   let rcwAway = null;
   function rcwAwayOn() {
     if (rcwAway) return;
@@ -2960,30 +3034,38 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.addEventListener('keydown', onKey);
     rcwAway = () => { document.removeEventListener('click', onClick, true); document.removeEventListener('keydown', onKey); };
   }
-  function rcwPutDown() {   // the page stays where it is
+  function rcwPutDown() {   // the page stays where it is, and the strip goes back down
+    const turn = raccontoTurn(true), root = gameArea.querySelector('.rc-reader'), room = root.style.getPropertyValue('--rcw-h'), y = window.scrollY;
+    if (rcw.phase === 'end') Object.assign(rcw, { p: null, only: null, ...rcwFresh() });   // done: the whole story again
     rcw.idle = true;
     renderRaccontoReader();
+    if (window.scrollY < y - 1) {   // the last paragraphs: the room the strip had stays, or the page would jump
+      gameArea.querySelector('.rc-reader').style.setProperty('--rcw-h', room);
+      window.scrollTo(0, y);
+    }
+    turn();
   }
-  function rcwPickUp() { rcw.idle = false; rcwRefresh(); }
   function raccontoSetMode(mode) {
     if (!raccontoState || raccontoState.mode === mode) return;
     raccontoHidePop(); raccontoStopSpeaking();
-    const seen = raccontoSeen(), turn = raccontoTurn();
-    if (mode === 'en') {   // your place both ways: the paragraph you were writing if it's still in view, or where you've read to
-      const w = raccontoState.wrote, el = w != null && gameArea.querySelector(`.rc-para[data-p="${w}"]`), r = el && el.getBoundingClientRect(), here = !!r && r.bottom >= 0 && r.top <= window.innerHeight;
-      raccontoState.mode = 'en'; rcwBegin(here ? w : raccontoState.p, here);
-    } else { raccontoState.mode = 'it'; raccontoState.wrote = rcw.p; rcwEnd(); }
+    const seen = raccontoSeen(), turn = raccontoTurn(), first = seen.size ? [...seen.entries()][0] : null;
+    let hold = null;   // [paragraph, how far down the screen]: the one that keeps its height
+    if (mode === 'en') { raccontoState.mode = 'en'; raccontoState.left = first; rcwBegin(); }   // from the top of the page
+    else {   // the paragraph you were writing, or the one at the top of the screen; straight back again: where you'd read to
+      hold = rcw.p === null && window.scrollY < 10 ? raccontoState.left || null : seen.has(rcw.p) ? [rcw.p, seen.get(rcw.p)] : first;
+      raccontoState.mode = 'it'; rcwEnd();
+    }
     renderRaccontoReader();
-    const p = mode === 'en' ? rcw.p : raccontoState.wrote, held = seen.has(p) ? p : mode === 'it' && seen.size ? [...seen.keys()][0] : null;
-    if (held === null) rcwScrollTo(p); else raccontoHold(held, seen.get(held));
+    if (mode === 'en') { try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ } } else if (hold) raccontoHold(...hold);
     raccontoHeading();
     turn();
     syncRoute();
   }
-  // From one language to the other (Dec 22 2026, Nassim: "a much more graceful transition"). The paragraph you're at keeps
-  // its height on the screen and the words change where they are: the old ones fade out as the new fade in, top to bottom,
-  // and the writing strip slides up from the foot, or back down. All of it is a picture over a page already redrawn: the new
-  // language is there, and can be used, at once. None with reduced motion.
+  // From one language to the other (Dec 22 2026, Nassim: "a much more graceful transition"): the old words fade out as the
+  // new fade in, top to bottom. To Italian, the paragraph you're at keeps its height on the screen; to English is from the
+  // top of the page, and where that moves the page its heading fades in with it. The writing strip slides up from the foot
+  // when you pick a paragraph up, and back down (foot: only that). All of it is a picture over a page already redrawn: the
+  // new page is there, and can be used, at once. None with reduced motion.
   function rcwRoom() {   // the room for the text: under the bar, over the strip (and keys) at the foot
     const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
     return { top: 76, foot: window.innerHeight - (strip ? strip.offsetHeight + (ownKb() && kb ? kb.offsetHeight : 0) : 0) };
@@ -2992,18 +3074,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const { top, foot } = rcwRoom();
     return new Map([...gameArea.querySelectorAll('.rc-para')].map(el => [+el.dataset.p, el.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < foot).map(([p, r]) => [p, r.top]));
   }
-  function raccontoHold(p, y) {   // paragraph p at the height it was; the one you're to write, clear of the bar and the strip
+  function raccontoHold(p, y, smooth) {   // paragraph p at the height it was; the one you're to write, clear of the bar and the strip
     const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`), { top, foot } = rcwRoom();
     if (!el) return;
     const r = el.getBoundingClientRect(), at = rcw ? Math.max(top + 12, Math.min(y, foot - r.height - 20)) : y;
-    try { window.scrollTo(0, Math.max(0, window.scrollY + r.top - at)); } catch (e) { /* jsdom */ }
+    if (Math.abs(r.top - at) < 1) return;
+    try { window.scrollTo({ top: Math.max(0, window.scrollY + r.top - at), behavior: smooth && !rcwStill() ? 'smooth' : 'instant' }); } catch (e) { /* jsdom */ }
   }
-  function raccontoTurn() {   // a picture of what's on the screen now; call what it returns once the other language is drawn
-    const old = gameArea.querySelector('.rc-reader'), still = document.hidden || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (!old || still || typeof old.animate !== 'function') return () => {};
-    const BITS = '.rc-hear, .rc-eyebrow-en, .rc-para, .rc-break, .rc-fine', GLIDE = ['.rc-title', '.rc-eyebrow-name', '.rc-mode-line'];
+  const rcwStill = () => document.hidden || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function raccontoTurn(footOnly) {   // a picture of what's on the screen now; call what it returns once the new page is drawn
+    const old = gameArea.querySelector('.rc-reader');
+    if (!old || rcwStill() || typeof old.animate !== 'function') return () => {};
+    const BITS = '.rc-hear, .rc-eyebrow-en, .rc-para, .rc-break, .rc-fine', GLIDE = ['.rc-title', '.rc-eyebrow-name', '.rc-mode-line'], TOP = '.rc-bar, .rc-title, .rc-eyebrow-name', y = window.scrollY;
     const shown = el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < window.innerHeight ? r : null; };
-    const ghost = document.createElement('div'), words = [], foot = [];
+    const ghost = document.createElement('div'), words = [], foot = [], top = [];
     ghost.className = `${old.className} rc-ghost`;
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
@@ -3014,10 +3098,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       ghost.appendChild(c);
       return c;
     };
-    old.querySelectorAll(BITS).forEach(el => {
-      const r = shown(el);
-      if (r) words.push(copy(el, { position: 'absolute', margin: '0', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` }));
-    });
+    const at = r => ({ position: 'absolute', margin: '0', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+    if (!footOnly) {
+      old.querySelectorAll(BITS).forEach(el => { const r = shown(el); if (r) words.push(copy(el, at(r))); });
+      old.querySelectorAll(TOP).forEach(el => {
+        const was = el.style.transform;   // the title's own: the copy keeps it, so its place is the one without
+        el.style.transform = '';
+        const r = shown(el);
+        el.style.transform = was;
+        if (r) top.push(copy(el, at(r)));
+      });
+    }
     const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
     if (strip) {
       foot.push(copy(strip, {}));
@@ -3025,24 +3116,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (ta) foot[0].querySelector('textarea').value = ta.value;
       if (kb && kb.offsetHeight) foot.push(copy(kb, {}));
     }
-    const was = GLIDE.map(q => { const el = old.querySelector(q); return el && shown(el); });
+    const was = footOnly ? [] : GLIDE.map(q => { const el = old.querySelector(q); return el && shown(el); });
     return () => {
+      const moved = Math.abs(window.scrollY - y) > 1;   // the page is somewhere else: its top changes with the words
+      if (moved) words.push(...top); else top.forEach(el => el.remove());
       const root = gameArea.querySelector('.rc-reader'), glide = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
       gameArea.appendChild(ghost);
       const wave = i => Math.min(i * 20, 120);   // from the top of the screen down
       const gone = words.map((el, i) => el.animate([{ opacity: 0 }], { duration: 150, delay: wave(i), easing: 'ease-out', fill: 'forwards' }));
-      [...root.querySelectorAll(BITS)].filter(shown).forEach((el, i) => el.animate([{ opacity: 0, offset: 0 }], { duration: 320, delay: 120 + wave(i), easing: 'ease-in-out', fill: 'backwards' }));
-      GLIDE.forEach((q, i) => {   // what both have stays, and moves over if its place has changed
+      const head = moved ? [container.querySelector(':scope > header'), ...root.querySelectorAll(TOP)].filter(el => el && shown(el)) : [];
+      const fresh = footOnly ? [] : [...head, ...[...root.querySelectorAll(BITS)].filter(shown)];
+      fresh.forEach((el, i) => el.animate([{ opacity: 0, offset: 0 }], { duration: 320, delay: 120 + wave(i), easing: 'ease-in-out', fill: 'backwards' }));
+      if (!moved && !footOnly) GLIDE.forEach((q, i) => {   // what both have stays, and moves over if its place has changed
         const el = root.querySelector(q), r = el && was[i] && shown(el), dx = r ? was[i].right - r.right : 0, dy = r ? was[i].top - r.top : 0;
         if (r && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) el.animate([{ translate: `${dx}px ${dy}px`, offset: 0 }], { duration: 340, easing: glide });   // translate, not transform: the title may have one of its own
       });
       const up = document.getElementById('rcw-strip');
-      if (up) {
+      if (up && !strip) {
         const h = window.innerHeight - up.getBoundingClientRect().top, from = [{ transform: `translateY(${h}px)`, offset: 0 }];
         up.animate(from, { duration: 380, easing: glide });
         if (kb && kb.offsetHeight) kb.animate(from, { duration: 380, easing: glide });
       }
-      if (strip) {
+      if (strip && !up) {
         const h = Math.max(...foot.map(el => window.innerHeight - el.getBoundingClientRect().top));
         gone.push(...foot.map(el => el.animate([{ transform: `translateY(${h}px)` }], { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.8, 0.4)', fill: 'forwards' })));
       }
@@ -3064,10 +3159,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (rcw) rcwScrollTo(rcw.p);
   }
   function rcwGoTo(p) {   // a tap on any paragraph: write that one now, correct already or not
-    if (!rcw) return;
-    if (p === rcw.p) { if (rcw.idle) rcwPickUp(); return; }   // put down: back as it was
-    Object.assign(rcw, { p, ...rcwFresh() });
-    rcwRefresh();
+    if (!rcw || (p === rcw.p && !rcw.idle)) return;
+    const y = raccontoSeen().get(p), turn = document.getElementById('rcw-strip') ? null : raccontoTurn(true);
+    if (p === rcw.p) rcw.idle = false; else Object.assign(rcw, { p, ...rcwFresh() });   // put down: back as it was
+    renderRaccontoReader();
+    if (y === undefined) rcwScrollTo(p); else raccontoHold(p, y, true);   // it stays where you tapped it, unless the strip would cover it
+    if (turn) turn();
   }
   const RCW_PEN = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const RCW_TICK = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>';
@@ -3121,32 +3218,31 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const goodHTML = good.length ? `<div class="rcw-good"><span class="rcw-lab is-good">Right this time</span>${good.map(id => `<button type="button" class="rcw-tag t-good" data-rcw-sheet="${id}" title="Spiegami">${rcwShortName(RCW_BY_ID.get(id))} ✓</button>`).join('')}</div>` : '';
     return html + goodHTML;
   }
-  function rcwStripHTML() {
-    const { s, p, phase, only } = rcw, right = rcwCorrect(s), total = rcwText(s).length, bar = rcwBarHTML(right.size, total), score = rcwScoreHTML(right.size, total);
-    if (rcw.idle) return `${bar}<div class="rcw-in rcw-idle"><div class="rcw-head">${score}<button type="button" class="rcw-hint" id="rcw-resume"${phase === 'end' ? '' : ' data-gloss="riprendi"'}>${phase === 'end' ? 'Carry on' : 'Riprendi'} ›</button></div></div>`;
-    if (phase === 'end') return `${bar}<div class="rcw-in rcw-end">
+  function rcwStripHTML() {   // Dec 23 2026 (Nassim): there only while you're writing a paragraph; the score is over the title
+    const { s, phase, only } = rcw, right = rcwCorrect(s), total = rcwText(s).length;
+    if (phase === 'end') return `<div class="rcw-in rcw-end">
       <p class="rcw-score">${only ? `That was all ${only.length}` : `All ${total} paragraphs correct`}</p>
-      <p class="rcw-note">${only ? `${score} in the whole story.` : 'They stay correct. Write any of them again whenever you like.'}</p>
+      <p class="rcw-note">${only ? `${rcwScoreHTML(right.size, total)} in the whole story.` : 'They stay correct. Write any of them again whenever you like.'}</p>
       <div class="rcw-row rcw-end-actions"><button type="button" class="submit" id="rcw-again">${only ? 'Carry on with the story' : 'Write it again from the start'}</button><button type="button" class="ghost" id="rcw-home">Back to the stories</button></div>
     </div>`;
     if (phase === 'type') {
-      return `${bar}<div class="rcw-in">
-        <div class="rcw-head">${score}${right.has(p) ? '<span class="rcw-status">Correct already<span class="rcw-wide">. Write it again if you like.</span></span>' : ''}</div>
+      return `<div class="rcw-in">
         <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
       </div>`;
     }
     const res = rcw.res, all = res.right === res.of;
-    const status = all ? (res.of === 1 ? 'Right' : `All ${res.of} sentences right`) : `${res.right} of ${res.of} sentences right${right.has(p) ? '. Still counts as correct.' : ''}`;
-    return `${bar}<div class="rcw-in">
-      <div class="rcw-head">${score}<span class="rcw-status ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
+    const status = all ? (res.of === 1 ? 'Right' : `All ${res.of} sentences right`) : `${res.right} of ${res.of} sentences right`;
+    return `<div class="rcw-in">
+      <div class="rcw-head"><span class="rcw-status ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
       <div class="rcw-marked">${rcwFeedbackHTML(res)}</div>
       <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>
     </div>`;
   }
   function rcwAfterRender() {
     const strip = document.getElementById('rcw-strip'), root = gameArea.querySelector('.rc-reader');
-    if (!strip || !root || !rcw) return;
-    container.dataset.writing = rcw.idle ? 'idle' : rcw.phase === 'type' ? '1' : 'done';   // put down, or nothing to type: Il Mazzo's keys go
+    if (!root || !rcw) return;
+    container.dataset.writing = rcw.idle ? 'idle' : rcw.phase === 'type' ? '1' : 'done';   // nothing picked up, or nothing to type: Il Mazzo's keys go
+    if (!strip) return;
     const kb = document.getElementById('mz-kb'), own = ownKb() && container.dataset.writing === '1';
     strip.style.bottom = own && kb ? `${kb.offsetHeight}px` : '';
     root.style.setProperty('--rcw-h', `${strip.offsetHeight + (own && kb ? kb.offsetHeight : 0) + 24}px`);
@@ -3165,12 +3261,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (b.dataset.rcwMine) { rcwMine(+b.dataset.rcwMine); return; }
       if (b.id === 'rcw-go') rcwGo();
       else if (b.id === 'rcw-again') {   // from the start again; or, after a pattern's paragraphs, back to the story where you were
-        const from = rcw.only ? (rcwOpenProva(rcw.s.id) || {}).cur || 0 : 0;
-        rcwBegin(from);
+        const s = rcw.s, text = rcwText(s), from = rcw.only ? Math.max(0, text.indexOf((rcwOpenProva(s.id) || {}).cur)) : 0;
+        rcwBegin(rcwTodo(s, rcwCorrect(s), from) ?? text[from]);
         rcwRefresh();
       }
       else if (b.id === 'rcw-home') raccontoClose();
-      else if (b.id === 'rcw-resume') rcwPickUp();
     });
     strip.addEventListener('input', e => { if (e.target.id === 'rcw-input' && rcw) rcw.typed = e.target.value; });
     strip.addEventListener('keydown', e => {
@@ -5014,9 +5109,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Salta carry none — the pointer rests on
   // them after a click, and the slip came up. Keys are the label's own words as glossKey() reads them (lower case, no
   // symbols, up to a ' · ' or ' — '): glossAttr(text) writes the attribute into a template only when there's an entry,
-  // glossMark(el) does the same for an element whose words were just set, and data-gloss="auto" (buttons whose words
-  // change: Racconti's Leggi / Continua / Rileggi) looks its words up when asked; data-gloss="own" (a synonym's chip)
-  // carries its English itself, in data-gloss-en, and the slip shows its words and that. An entry is [English, what it does,
+  // glossMark(el) does the same for an element whose words were just set; data-gloss="own" (a synonym's chip) carries its
+  // English itself, in data-gloss-en, and the slip shows its words and that. An entry is [English, what it does,
   // the word shown]; with no `does` the slip reads the element's title, if it has one. While the slip is up, the title
   // is set aside (data-gloss-title) so the browser's own tooltip doesn't show as well.
   const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
@@ -5073,12 +5167,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'i progressi': ['progress', 'How your words in this section are growing, over time.'],
     segna: ['mark it', 'Keep this word: it becomes a card in Stories, to practise.'],
     togli: ['take it out', 'Unmark this word.'],
-    leggi: ['read', 'Open the story.'],
-    continua: ['carry on', 'Back to where you stopped reading.'],
-    rileggi: ['read it again', 'The story again, from the start.'],
-    "scrivi dall'inglese": ['write it from the English', 'The story in English, a paragraph at a time: you write the Italian back.'],
-    riprendi: ['pick it up again', 'Back to the paragraph you were writing.'],
-    'le mie parole': ['my words', 'The words you’ve marked in this story.'],
   };
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
   // The section's name in the header, and the short one a phone's round shows beside the round's circle (Dec 2026, F3 of the
@@ -5102,7 +5190,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const glossTitled = el => [el, el.closest('button')].filter((x, i, a) => x && a.indexOf(x) === i);
   function glossEntry(el) {
     if (el.dataset.gloss === 'own') return el.dataset.glossEn ? { it: el.textContent.trim().replace(/'/g, '’'), en: el.dataset.glossEn, does: '' } : null;
-    const k = el.dataset.gloss === 'auto' ? glossKey(el.textContent) : el.dataset.gloss, g = GLOSS[k];
+    const k = el.dataset.gloss, g = GLOSS[k];
     if (!g) return null;
     const titled = glossTitled(el).find(x => x.hasAttribute('title') || x.dataset.glossTitle);
     const title = titled ? titled.getAttribute('title') || titled.dataset.glossTitle || '' : '';
@@ -6016,7 +6104,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // can press (The empty hand, Dec 2026): its label short, the longer hint its tooltip; handAddTap goes up there
     const slotText = { add: true,
       label: cfg.map ? 'Add a topic' : cfg.racconti ? 'Add a story' : cfg.themes && cfg.themes.length ? 'Add a group' : 'Add a topic',
-      hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add in a story’s Le mie parole' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
+      hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add in a story’s My words' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(it.loose === 1 ? SUBJECTS[it.s].itemWord : SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
@@ -6172,7 +6260,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function handAddTap() {
     const area = document.getElementById('game-area'), cfg = SUBJECTS[subject];
     if (!area || !cfg) return;
-    if (cfg.racconti) {   // a story's ＋ Add is in Le mie parole, folded: open a story that has words to add
+    if (cfg.racconti) {   // a story's ＋ Add is in My words, folded: open a story that has words to add
       const s = [raccontoById(raccontiOpen), ...RACCONTI].find(x => x && raccontoTheme(x.id).nouns.length && !topicComplete(raccontoTheme(x.id)));
       if (s) { raccontiOpen = s.id; raccontiWordsOpen = true; renderRaccontiHome(); syncRoute(); }
     }
@@ -11553,7 +11641,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T01:27Z';
+  const BUILD = '2026-12-23T01:40Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
