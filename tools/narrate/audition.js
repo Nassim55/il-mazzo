@@ -119,7 +119,7 @@ function options(args) {
     else if (/^[A-Za-z]+$/.test(args[i])) o.voices.push(args[i][0].toUpperCase() + args[i].slice(1).toLowerCase());
     else throw new Error(`I don’t know “${args[i]}”. Give voice names, and --rate 0.8 for another speed.`);
   }
-  if (!(o.rate >= 0.5 && o.rate <= 1.5)) throw new Error('--rate takes a number from 0.5 to 1.5.');
+  if (!(o.rate >= 0.25 && o.rate <= 1.5)) throw new Error('--rate takes a number from 0.25 (Google’s slowest) to 1.5.');
   if (!o.voices.length) o.voices = VOICES;
   return o;
 }

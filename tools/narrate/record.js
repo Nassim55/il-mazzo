@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // The Racconti, narrated in full (Dec 2026): Charon, one of Google's Chirp 3 HD voices, at 0.65 (Nassim's pick from
-// the audition). Each story becomes one file, audio/<id>.m4a, which the site publishes and the reader plays; where each
-// paragraph starts, and each word, goes into data.js (RACCONTI_AUDIO). Run by hand on a Mac (it uses afconvert, and words.js the Mac's voices) after a story is added
-// or its Italian changes, then commit audio/ and data.js.
+// the audition), and again slowly, at 0.5, for the player's Slow. Each reading becomes one file, audio/<id>.m4a and
+// audio/<id>-slow.m4a, which the site publishes and the reader plays; where each paragraph starts, and each word, goes into
+// data.js (RACCONTI_AUDIO, the slow one under its story's `slow`). Run by hand on a Mac (it uses afconvert, and words.js the
+// Mac's voices) after a story is added or its Italian changes, then commit audio/ and data.js.
 //
-//   node tools/narrate/record.js              every story
+//   node tools/narrate/record.js              every story, both ways
 //   node tools/narrate/record.js lista        one
 //
 // It asks for the Text-to-Speech API key, as audition.js does; the Chirp 3 HD quota has to be above 0. Google is asked
@@ -12,13 +13,14 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const { parts, speak, askKey, samples, wavFile, HZ, GAP } = require('./audition.js'), { storyWords } = require('./words.js');
 
-const VOICE = 'Charon', RATE = 0.65;
+const VOICE = 'Charon', RATE = 0.65, SLOW = 0.5;
+const READINGS = [{ rate: RATE, tail: '', name: '' }, { rate: SLOW, tail: '-slow', name: ', slowly' }];
 const REST = 1.2;       // seconds more at a scene break
 const TAIL = 0.6;       // and of silence at the very end
 const BITS = 48000;     // AAC, mono: about 6 KB a second
 const ROOT = path.join(__dirname, '..', '..');
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
-const textMark = paragraphs => sha([VOICE, RATE, ...paragraphs].join('\n')).slice(0, 8);   // changes when the Italian does (or the voice, or the speed): the tests ask for a new recording
+const textMark = (paragraphs, rate = RATE) => sha([VOICE, rate, ...paragraphs].join('\n')).slice(0, 8);   // changes when the Italian does (or the voice, or the speed): the tests ask for a new recording
 const silence = secs => Buffer.alloc(Math.round(HZ * secs) * 2);
 const seconds = pcm => pcm.length / 2 / HZ;
 
@@ -99,47 +101,52 @@ async function record(ids, { key, root = ROOT, takesDir = path.join(__dirname, '
   if (unknown) throw new Error(`There’s no story “${unknown}”. There’s ${all.map(s => s.id).join(', ')}.`);
   fs.mkdirSync(takesDir, { recursive: true });
   fs.mkdirSync(path.join(root, 'audio'), { recursive: true });
-  for (const s of all.filter(x => !ids.length || ids.includes(x.id))) {
-    const paragraphs = [...s.paragraphs], said = parts(paragraphs), takes = [], m4a = path.join(root, 'audio', `${s.id}.m4a`);
+  const read = () => readBlock(fs.readFileSync(dataFile, 'utf8'));
+  // Each reading's own record: the story's, or its `slow`. Saving one keeps the other
+  const entry = (audio, id, slow) => (slow ? (audio[id] || {}).slow : audio[id]);
+  const save = (id, slow, a) => {
+    const src = fs.readFileSync(dataFile, 'utf8'), audio = readBlock(src), was = audio[id] || {};
+    audio[id] = slow ? { ...was, slow: a } : { ...a, ...(was.slow ? { slow: was.slow } : {}) };
+    fs.writeFileSync(dataFile, writeBlock(src, audio));
+  };
+  for (const s of all.filter(x => !ids.length || ids.includes(x.id))) for (const { rate, tail, name } of READINGS) {
+    const paragraphs = [...s.paragraphs], said = parts(paragraphs), takes = [], file = `${s.id}${tail}`, m4a = path.join(root, 'audio', `${file}.m4a`), slow = rate === SLOW, text = textMark(paragraphs, rate);
     const time = async () => {   // where each word is said; done after the recording's kept, so if it fails the recording isn't lost, and the next run does only this
       log('  finding where each word is said');
-      const wav = path.join(takesDir, `${s.id}.words.wav`), found = await words(paragraphs, readBlock(fs.readFileSync(dataFile, 'utf8'))[s.id].marks, decode(m4a, wav), HZ);
+      const wav = path.join(takesDir, `${file}.words.wav`), found = await words(paragraphs, entry(read(), s.id, slow).marks, decode(m4a, wav), HZ);
       fs.rmSync(wav, { force: true });
-      const src = fs.readFileSync(dataFile, 'utf8'), audio = readBlock(src);
-      audio[s.id].words = found;
-      fs.writeFileSync(dataFile, writeBlock(src, audio));
+      save(s.id, slow, { ...entry(read(), s.id, slow), words: found });
     };
-    const had = readBlock(fs.readFileSync(dataFile, 'utf8'))[s.id];
-    if (had && had.text === textMark(paragraphs) && fs.existsSync(m4a) && sha(fs.readFileSync(m4a)).slice(0, 8) === had.v) {
-      log(`${s.title}: recorded already`);   // left alone: encoded again it would differ (the file has its date in it), for git to keep twice
+    const had = entry(read(), s.id, slow);
+    if (had && had.text === text && fs.existsSync(m4a) && sha(fs.readFileSync(m4a)).slice(0, 8) === had.v) {
+      log(`${s.title}${name}: recorded already`);   // left alone: encoded again it would differ (the file has its date in it), for git to keep twice
       if (!had.words) await time();
       continue;
     }
-    log(`${s.title}: ${said.length} takes`);
+    log(`${s.title}${name}: ${said.length} takes`);
     for (const [n, part] of said.entries()) {
-      const file = path.join(takesDir, `${sha(`${VOICE}|${RATE}|${part.markup}`).slice(0, 24)}.wav`);
-      if (!fs.existsSync(file)) {
-        const pcm = await speak(part.markup, VOICE, { key: await key(), rate: RATE, fetch, wait, log });
-        fs.writeFileSync(`${file}.part`, wavFile(pcm));   // whole or not at all: a half-written take would be kept for good
-        fs.renameSync(`${file}.part`, file);
+      const take = path.join(takesDir, `${sha(`${VOICE}|${rate}|${part.markup}`).slice(0, 24)}.wav`);
+      if (!fs.existsSync(take)) {
+        const pcm = await speak(part.markup, VOICE, { key: await key(), rate, fetch, wait, log });
+        fs.writeFileSync(`${take}.part`, wavFile(pcm));   // whole or not at all: a half-written take would be kept for good
+        fs.renameSync(`${take}.part`, take);
       }
-      takes.push(samples(fs.readFileSync(file)));
+      takes.push(samples(fs.readFileSync(take)));
       if ((n + 1) % 10 === 0) log(`  ${n + 1} of ${said.length}`);
     }
     const { pcm, marks, secs } = assemble(paragraphs, said, takes);
-    const wav = path.join(takesDir, `${s.id}.whole.wav`);
+    const wav = path.join(takesDir, `${file}.whole.wav`);
     fs.writeFileSync(wav, wavFile(pcm));
     encode(wav, m4a);
     fs.rmSync(wav);
-    const bytes = fs.readFileSync(m4a), src = fs.readFileSync(dataFile, 'utf8'), audio = readBlock(src);
-    audio[s.id] = { v: sha(bytes).slice(0, 8), text: textMark(paragraphs), secs, marks };
-    fs.writeFileSync(dataFile, writeBlock(src, audio));
-    log(`  audio/${s.id}.m4a: ${Math.floor(secs / 60)} min ${Math.round(secs % 60)} s, ${(bytes.length / 1e6).toFixed(1)} MB`);
+    const bytes = fs.readFileSync(m4a);
+    save(s.id, slow, { v: sha(bytes).slice(0, 8), text, secs, marks });
+    log(`  audio/${file}.m4a: ${Math.floor(secs / 60)} min ${Math.round(secs % 60)} s, ${(bytes.length / 1e6).toFixed(1)} MB`);
     await time();
   }
 }
 
-module.exports = { record, assemble, lineStarts, quiets, readBlock, writeBlock, textMark, VOICE, RATE, REST, TAIL };
+module.exports = { record, assemble, lineStarts, quiets, readBlock, writeBlock, textMark, VOICE, RATE, SLOW, READINGS, REST, TAIL };
 
 if (require.main === module) {
   let typed;
