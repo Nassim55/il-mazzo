@@ -1950,16 +1950,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ${isOpen && !wide ? `<div class="endings map-inline rc-panel">${raccontoPanelHTML(s, byKey)}</div>` : ''}
       </div>`;
   }
-  const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Carry on reading picks up
+  const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Read picks the story up
   function raccontoPanelHTML(s, byKey) {
-    const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, at = raccontoPlace(s.id), th = raccontoTheme(s.id), n = th.nouns.length, right = rcwCorrect(s).size, total = rcwText(s).length;
+    const at = raccontoPlace(s.id), th = raccontoTheme(s.id), n = th.nouns.length, right = rcwCorrect(s).size, total = rcwText(s).length;
     const met = new Map(raccontoMarks(s.id).map(r => [raccontoKey(r.ref), r.p])), learning = raccontoLearning(s.id).length, added = n > 0 && topicComplete(th) && topicInHand(th);
     const word = k => { const w = byKey.get(k); return `<button type="button" class="rc-word" data-open="${s.id}" data-at="${met.get(k) || 0}" data-word="${escapeHTML(k)}" title="Open the story at this word"><span class="rc-word-it" lang="it">${escapeHTML(w.it)}</span><span>${escapeHTML(w.en)}</span></button>`; };
     return `
       <h3 class="endings-title" lang="it">${storyEsc(s.title)}</h3>
       <div class="endings-sub">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · ${s.minutes} min</div>
       <div class="rc-actions">
-        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''}>${at > 0 ? 'Carry on reading' : read.done ? 'Read it again' : 'Read'}</button>
+        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''}>Read</button>
       </div>
       ${s.english ? `<div class="rc-score">${rcwScoreHTML(right, total)}${rcwBarHTML(right, total)}</div>` : ''}
       <button type="button" class="rc-fold" data-rc-fold aria-expanded="${raccontiWordsOpen}"><span class="rc-fold-name">My words</span><span class="rc-fold-n">${n || 'none yet'}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button>
@@ -11506,7 +11506,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T00:44Z';
+  const BUILD = '2026-12-23T00:56Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
