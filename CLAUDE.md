@@ -17,7 +17,7 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 | `version.json`, `tools/stamp.sh` | The release stamp |
 | `worker/` | The sync server (Cloudflare Worker + D1) |
 | `tools/billing-kill-switch/` | A Cloud Run function that unlinks the Text-to-Speech project's billing at its budget; Nassim deploys it from the console (its README). Not published |
-| `audio/` | The Racconti's recordings, one a story, made by `node tools/narrate/record.js` with `RACCONTI_AUDIO` in `data.js` — never edit either by hand |
+| `audio/` | The Racconti's recordings, two a story (`<id>.m4a`, and `<id>-slow.m4a` for the player's Slow), made by `node tools/narrate/record.js` with `RACCONTI_AUDIO` in `data.js` — never edit either by hand |
 | `tools/narrate/` | `record.js` records the stories (and, with `words.js`, times each word: no key needed for that part), `audition.js` a story's opening in other voices; Nassim runs them (they ask for his key). Not published |
 | `tests/` | jsdom suites; `tests/harness.js` boots the page |
 | `native/` | The iPhone app (trial): the site's files in a Capacitor shell, its own `package.json`; see `native/README.md`. Not published or tested by CI |

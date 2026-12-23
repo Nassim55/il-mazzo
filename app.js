@@ -2220,16 +2220,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // (tapeSpin). The page follows it (tapeFollow), unless you've scrolled away; any of the player's buttons brings it back. A word's box holds the reading till it's
   // closed. A recording is real audio, so it plays on with the phone locked, with the lock screen's buttons. A story with
   // no recording, or one that won't load, has the phone's voice, a paragraph at a time, as before.
+  // Slow and Loop (Dec 23 2026, A on the canvas "Il Mazzo — where Slow goes"): two icons in the player, kept for every story
+  // on this device. Slow is a second recording, audio/<id>-slow.m4a, read at 0.5 (its record is the story's `slow`); it takes
+  // over from the word being said (tapeSlow). Loop: at the end the tape winds back and the story starts again (tapeAround).
   const TAPE_ICO = {
     play: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
     pause: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
     prev: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2.4v14H5zM19 5v14L8.5 12z"/></svg>',
-    next: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5H19v14h-2.4zM5 5v14l10.5-7z"/></svg>'
+    next: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5H19v14h-2.4zM5 5v14l10.5-7z"/></svg>',
+    slow: '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.3h5"/><circle cx="12" cy="14" r="7.7"/><path d="M12 14l3.2-3.2"/></svg>',
+    loop: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1.5l4 4-4 4"/><path d="M3 11.5v-2a4 4 0 0 1 4-4h14"/><path d="M7 22.5l-4-4 4-4"/><path d="M21 12.5v2a4 4 0 0 1-4 4H3"/></svg>'
   };
-  let tape = null;   // the recording that's open: { a (its audio), of (its RACCONTI_AUDIO), s (the story), p (the paragraph being read, or null), held, failed }
-  function raccontoTape() { return (raccontoState && raccontoState.mode !== 'en' && RACCONTI_AUDIO[raccontoState.s.id]) || null; }   // not while writing it: it would say the answers
+  const RACCONTI_LISTEN_KEY = 'mazzo-racconti-listen-v1';   // { slow, loop }: this device's, like the voice settings (in backups, not synced)
+  const tapeWish = () => raccontiLoad(RACCONTI_LISTEN_KEY);
+  function tapeWished(k) { try { localStorage.setItem(RACCONTI_LISTEN_KEY, JSON.stringify({ ...tapeWish(), [k]: !tapeWish()[k] })); } catch (e) { /* storage full */ } }
+  const TAPE_BACK = 1500;   // how long the tape takes to wind back, in ms
+  let tape = null;   // the recording that's open: { a (its audio), of (its RACCONTI_AUDIO), s (the story), p (the paragraph being read, or null), held, failed, back (when it began to wind back, while it does) }
+  function raccontoTape() {   // the story's recording, or its slow one; none while writing it: it would say the answers
+    const of = (raccontoState && raccontoState.mode !== 'en' && RACCONTI_AUDIO[raccontoState.s.id]) || null;
+    return (of && tapeWish().slow && of.slow) || of;
+  }
   const tapeClock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  const tapeOn = () => !!tape && !tape.failed && !tape.a.paused;
+  const tapeOn = () => !!tape && !tape.failed && (!!tape.back || !tape.a.paused);
   const tapeParaAt = t => tape.of.marks.reduce((p, m, i) => (m <= t + 0.05 && tape.s.paragraphs[i] !== '---' ? i : p), 0);
   function tapeHearHTML(on) {
     const of = raccontoTape(), begun = tape && tape.p !== null;
@@ -2245,7 +2257,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `<svg class="rc-cassette" aria-hidden="true" viewBox="0 0 140 88"><rect x="30" y="25" width="80" height="31" fill="#15100c"/>${pack(47)}${pack(93)}${hub(47)}${hub(93)}<path fill="#2b241d" fill-rule="evenodd" d="M8 0h124a8 8 0 0 1 8 8v72a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z${hole}"/><path fill="#fbf6ea" fill-rule="evenodd" d="M8 21h124v39a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z${hole}"/><path fill="#5a6b3a" d="M10 8h120a2 2 0 0 1 2 2v3H8v-3a2 2 0 0 1 2-2z"/><path fill="#c79a4f" d="M8 13h124v4H8z"/><path fill="#a23e2c" d="M8 17h124v4H8z"/><path fill="#4a3f33" d="M27 88l5-17h76l5 17z"/></svg>`;
   }
   function tapeStripHTML() {
-    const of = raccontoTape();
+    const of = raccontoTape(), both = !!RACCONTI_AUDIO[raccontoState.s.id].slow;
     return `<div class="rc-tape" id="rc-tape" role="region" aria-label="The story, read to you" hidden>
           <div class="rc-tape-in">
             ${tapeCassetteHTML()}
@@ -2253,8 +2265,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             <button type="button" class="rc-tape-b rc-tape-play" data-tape="play" aria-label="Play">${TAPE_ICO.play}</button>
             <button type="button" class="rc-tape-b rc-tape-next" data-tape="next" aria-label="On a paragraph">${TAPE_ICO.next}</button>
             <input type="range" class="rc-tape-at" id="rc-tape-at" min="0" max="${Math.floor(of.secs)}" step="1" value="0" aria-label="Where you are in the story">
-            <span class="rc-tape-t"><span id="rc-tape-t">0:00</span> / ${tapeClock(of.secs)}</span>
-            <button type="button" class="rc-tape-b rc-tape-close" data-tape="close" aria-label="Stop listening">×</button>
+            <span class="rc-tape-t"><span id="rc-tape-t">0:00</span> / <span id="rc-tape-of">${tapeClock(of.secs)}</span></span>
+            ${both ? `<button type="button" class="rc-tape-b rc-tape-wish rc-tape-slow" data-tape="slow" aria-pressed="false" aria-label="Slow" title="Slow">${TAPE_ICO.slow}</button>` : ''}
+            <button type="button" class="rc-tape-b rc-tape-wish rc-tape-loop" data-tape="loop" aria-pressed="false" aria-label="Loop: start again at the end" title="Loop">${TAPE_ICO.loop}</button>
+            <button type="button" class="rc-tape-b rc-tape-close" data-tape="close" aria-label="Stop listening"><span>×</span></button>
           </div>
           <p class="rc-tape-msg" id="rc-tape-msg" role="status" hidden></p>
         </div>`;
@@ -2263,25 +2277,48 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const strip = document.getElementById('rc-tape'), hear = document.getElementById('rc-hear');
     if (!strip || !hear) return;
     const toggle = () => (tapeOn() ? tapePause() : tapePlay(undefined, true));
-    const acts = { prev: () => tapeSkip(-1), play: toggle, next: () => tapeSkip(1), close: () => { raccontoStopSpeaking(); } };
+    const acts = { prev: () => tapeSkip(-1), play: toggle, next: () => tapeSkip(1), slow: tapeSlow, loop: tapeLoop, close: () => { raccontoStopSpeaking(); } };
     hear.addEventListener('click', toggle);
     strip.querySelectorAll('[data-tape]').forEach(b => b.addEventListener('click', () => acts[b.dataset.tape]()));
-    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeWind(+e.target.value); tapeSeek(+e.target.value); tapeTick(true); } });
+    document.getElementById('rc-tape-at').addEventListener('input', e => {
+      const to = +e.target.value;
+      if (!tape) return;
+      if (tape.back) tapePlay(0);
+      tapeWind(to); tapeSeek(to); tapeTick(true);
+    });
+    tapePull(strip);
+    tapeSync();
+  }
+  // On a phone there's no ×: the player is pulled down to put it away, or its handle pressed (the handle is the × button)
+  function tapePull(strip) {
+    let from = null, by = 0, pulled = false;
+    const move = y => { by = Math.max(0, y); strip.style.transform = by > 6 ? `translateY(${by}px)` : ''; };
+    strip.addEventListener('pointerdown', e => { pulled = false; from = window.innerWidth <= 600 && e.isPrimary !== false && !e.target.closest('input') ? e.clientY : null; });
+    strip.addEventListener('pointermove', e => {
+      if (from === null) return;
+      move(e.clientY - from);
+      if (by > 6 && !pulled) { pulled = true; try { strip.setPointerCapture(e.pointerId); } catch (x) { /* let go already */ } }
+    });
+    const end = away => { if (from === null) return; from = null; const gone = away && by > 40; move(0); if (gone) raccontoStopSpeaking(); };
+    strip.addEventListener('pointerup', () => end(true));
+    strip.addEventListener('pointercancel', () => end(false));
+    strip.addEventListener('click', e => { if (pulled) { pulled = false; e.stopPropagation(); e.preventDefault(); } }, true);   // the end of a pull isn't a press of the button it began on
   }
   function tapeOpen() {   // the recording, loaded; the same one while the story's open
     const of = raccontoTape();
     if (tape && !tape.failed && tape.of === of) return tape;
-    const from = tape && tape.p !== null ? of.marks[tape.p] : 0;   // one that failed: again, from where it was
+    const from = tape && tape.p !== null ? tapePlace(of) : 0;   // one that failed, or the other reading: from where it was
     tapeClose();
     const a = document.createElement('audio'), t = tape = { a, of, s: raccontoState.s, p: null, w: null, held: false, failed: false };
     const mine = fn => () => { if (tape === t) fn(); };
     a.preload = 'auto';
-    a.addEventListener('timeupdate', mine(tapeTick));
+    a.addEventListener('timeupdate', mine(() => { if (!t.back && (t.p !== null || !a.paused)) tapeTick(); }));   // not at rest at the start: going back there says so too, and would mark the first paragraph
     a.addEventListener('play', mine(tapeSync));
     a.addEventListener('pause', mine(tapeSync));
-    a.addEventListener('ended', mine(() => { tape.p = null; tapeSeek(0); tapeMark(); tapeSync(); }));
+    a.addEventListener('ended', mine(() => (tapeWish().loop ? tapeAround() : tapeRest())));
     a.addEventListener('error', mine(() => { tape.failed = true; tape.held = false; tapeSync(); }));
-    a.src = `audio/${encodeURIComponent(raccontoState.s.id)}.m4a?v=${of.v}`;
+    a.src = `audio/${encodeURIComponent(t.s.id)}${of === RACCONTI_AUDIO[t.s.id] ? '' : '-slow'}.m4a?v=${of.v}`;
+    tapeRound();
     if (from) tapeSeek(from);
     tapeMedia(true);
     return t;
@@ -2292,19 +2329,60 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (t.seek === undefined) a.addEventListener('loadedmetadata', () => { a.currentTime = t.seek; delete t.seek; }, { once: true });
     t.seek = at;
   }
-  const tapeNow = () => (tape.seek !== undefined ? tape.seek : tape.a.currentTime);
+  const tapeNow = () => (tape.back ? tapeBackAt() : tape.seek !== undefined ? tape.seek : tape.a.currentTime);
+  function tapePlace(of) {   // the word being said, in another reading of the story: where it starts there (one that failed: its paragraph)
+    const { p, w, failed } = tape, words = !failed && w && w[0] === p && of.words && of.words[p];
+    return of.marks[p] + (words ? words.slice(0, w[1] + 1).reduce((a, b) => a + b, 0) / 100 : 0);
+  }
+  function tapeSlow() {   // the other reading, from the word being said, playing on if it was
+    const on = tapeOn(), held = !!(tape && tape.held), p = tape ? tape.p : null;
+    tapeWished('slow');
+    if (!tape) { tapeSync(); return; }
+    tapeOpen();
+    if (on) tapePlay(); else if (p !== null) tapeTick(); else tapeShow(0);
+    tape.held = held;
+    tapeSync();
+  }
+  function tapeLoop() {
+    tapeWished('loop');
+    tapeRound();
+    if (tape && tape.back && !tapeWish().loop) tapeRest(); else tapeSync();
+  }
+  // Loop, at the end: the tape winds back, the page goes up with it, and the story starts again. With the phone locked no
+  // script can be counted on to do it, so the browser is told to loop the recording itself (tapeRound)
+  function tapeAround() {
+    const t = tape, last = t.p, back = { at: Date.now() };
+    t.p = null;
+    tapeSeek(0);
+    t.back = back;
+    tapeMark();
+    tapeFollow(last, 0);
+    if (document.hidden || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { tapePlay(0); return; }
+    tapeSpin();
+    setTimeout(() => { if (tape === t && t.back === back) tapePlay(0); }, TAPE_BACK);
+  }
+  function tapeBackAt() { const x = Math.min(1, (Date.now() - tape.back.at) / TAPE_BACK); return tape.of.secs * (1 - x * x * (3 - 2 * x)); }
+  function tapeRound() {
+    if (!tape) return;
+    tape.a.loop = document.hidden && !!tapeWish().loop;
+    if (document.hidden && tape.back) tapePlay(0);
+  }
+  document.addEventListener('visibilitychange', tapeRound);
+  function tapeRest() { tape.back = null; tape.p = null; tapeSeek(0); tapeShow(0); tapeMark(); }   // at the start, nothing marked
   function tapePlay(i, show) {   // from paragraph i; with none, from where it was; show: and bring it into view
     raccontoHush();
     tapeOpen().held = false;
+    tape.back = null;
     if (i !== undefined) { tapeWind(tape.of.marks[i]); tapeSeek(tape.of.marks[i]); }
     const t = tape, going = t.a.play();
     if (going && going.catch) going.catch(() => { if (tape === t) tapeSync(); });   // refused, or stopped before it began
     tapeTick(show);
     tapeMark();
   }
-  function tapePause() { if (tape) { tape.held = false; tape.a.pause(); tapeSync(); } }
+  function tapePause() { if (tape) { tape.held = false; if (tape.back) { tapeRest(); return; } tape.a.pause(); tapeSync(); } }
   function tapeSkip(by) {   // a paragraph on, or back to this one's start and then the one before
     if (!tape || tape.failed) return;
+    if (tape.back) tapePlay(0);
     const { marks } = tape.of, now = tapeNow(), p = tapeParaAt(now), said = i => tape.s.paragraphs[i] !== '---';
     let to = p;
     if (by > 0) { do to++; while (to < marks.length && !said(to)); }
@@ -2314,7 +2392,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     tapeSeek(marks[Math.max(0, to)]);
     tapeTick(true);
   }
-  function tapeHold() { if (tapeOn()) { tape.held = true; tape.a.pause(); } }
+  function tapeHold() { if (tapeOn()) { tape.held = true; tape.back = null; tape.a.pause(); } }
   function tapeUnhold() { if (tape && tape.held) tapePlay(); }
   function tapeClose() {
     if (!tape) return;
@@ -2325,14 +2403,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function tapeTick(show) {   // as it's read: the place, and the paragraph; show: you moved it, so bring the paragraph into view
     if (!tape) return;
-    const now = tapeNow(), at = document.getElementById('rc-tape-at'), t = document.getElementById('rc-tape-t'), shown = tapeClock(now);
-    if (at) { at.value = Math.floor(now); at.setAttribute('aria-valuetext', `${shown} of ${tapeClock(tape.of.secs)}`); at.style.setProperty('--done', `${Math.min(100, now / tape.of.secs * 100).toFixed(1)}%`); }
-    if (t && t.textContent !== shown) t.textContent = shown;
+    const now = tapeNow();
+    tapeShow(now);
     const p = tapeParaAt(now), was = tape.p;
     if (p !== was) { tape.p = p; tapeMark(); }
     tapeWord(now);
     tapeSpin();
     if (show || p !== was) tapeFollow(was, p, show);
+  }
+  function tapeShow(now) {   // the time and the slider, of the reading that's open
+    const at = document.getElementById('rc-tape-at'), t = document.getElementById('rc-tape-t'), all = document.getElementById('rc-tape-of'), shown = tapeClock(now), whole = tapeClock(tape.of.secs);
+    if (at) { at.max = Math.floor(tape.of.secs); at.value = Math.floor(now); at.setAttribute('aria-valuetext', `${shown} of ${whole}`); at.style.setProperty('--done', `${Math.min(100, now / tape.of.secs * 100).toFixed(1)}%`); }
+    if (t && t.textContent !== shown) t.textContent = shown;
+    if (all && all.textContent !== whole) all.textContent = whole;
   }
   function tapeMark() {   // the paragraph being read, marked in the text
     gameArea.querySelectorAll('.rc-para.is-speaking').forEach(x => x.classList.remove('is-speaking'));
@@ -2398,16 +2481,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     R.going = false;
     if (!tape || !strip) { R.on = R.wind = 0; return; }
     const on = tapeOn(), ease = 1 - Math.exp(-dt * 7), still = !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, now = tapeNow(), wind = R.wind * ease;
-    R.on += ((on ? 1 : 0) - R.on) * ease;
+    R.on += ((tape.back ? -5 : on ? 1 : 0) - R.on) * ease;
     R.wind -= wind;
-    if (on) { if (tapeParaAt(now) !== tape.p) tapeTick(); else tapeWord(now); }
+    if (tape.back) tapeShow(now);
+    else if (on) { if (tapeParaAt(now) !== tape.p) tapeTick(); else tapeWord(now); }
     const done = Math.max(0, Math.min(1, now / tape.of.secs)), q = (TAPE_R.bare / TAPE_R.full) ** 2, full = [1 - done, done].map(x => Math.sqrt(q + (1 - q) * x));
     strip.querySelectorAll('.rc-pack').forEach((c, i) => { const r = (TAPE_R.full * full[i]).toFixed(1); if (c.getAttribute('r') !== r) c.setAttribute('r', r); });
     if (!still) strip.querySelectorAll('.rc-hub').forEach((g, i) => {
       R.turn[i] = (R.turn[i] - (R.on * dt * 112 + wind * 57) / full[i]) % 360;
       g.setAttribute('transform', `translate(${i ? 93 : 47} 40.5) rotate(${R.turn[i].toFixed(1)})`);
     });
-    if (!on && R.on < 0.01 && Math.abs(R.wind) < 0.05) { R.on = R.wind = 0; return; }
+    if (!on && Math.abs(R.on) < 0.01 && Math.abs(R.wind) < 0.05) { R.on = R.wind = 0; return; }
     R.last = at;
     R.going = true;
     window.requestAnimationFrame(tapeFrame);
@@ -2439,6 +2523,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const play = strip.querySelector('[data-tape="play"]'), msg = document.getElementById('rc-tape-msg'), failed = !!(tape && tape.failed);
     play.innerHTML = on ? TAPE_ICO.pause : TAPE_ICO.play;
     play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    ['slow', 'loop'].forEach(k => { const b = strip.querySelector(`[data-tape="${k}"]`); if (b) b.setAttribute('aria-pressed', String(!!tapeWish()[k])); });
     msg.hidden = !failed;
     msg.textContent = failed ? `The recording won’t load. Are you offline?${chosenVoice() ? ' A paragraph’s own ▶ uses this device’s voice meanwhile.' : ''}` : '';
     gameArea.querySelectorAll('.rc-listen').forEach(b => {
@@ -10705,7 +10790,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const BACKUP_APP = 'il-mazzo';
 
   function storageKeys() {
-    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_KEY, FREE_LOOK_KEY, SCENE_KEY]);
+    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, RACCONTI_LISTEN_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_KEY, FREE_LOOK_KEY, SCENE_KEY]);
     for (const s of Object.values(SUBJECTS)) {
       if (!s.statsKeys) continue;   // Presente: its parts' stores
       Object.values(s.statsKeys).forEach(k => { keys.add(k); keys.add(`${k}:srs`); if (s.map) keys.add(`${k}:hist`); });
@@ -11506,7 +11591,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T00:56Z';
+  const BUILD = '2026-12-23T01:44Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

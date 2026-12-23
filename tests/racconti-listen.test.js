@@ -186,6 +186,78 @@ ok(!hear() && !strip() && listen(2).getAttribute('aria-label') === 'Listen to th
 listen(3).click();
 ok(spoken.length === 2 && now() === '3', 'and the device’s voice, a paragraph at a time, as before');
 
+// ---- Slow and Loop (Dec 23 2026) ---- the slow reading: every place in it twice as late
+$('rc-back').click();
+ev(`{ const a = RACCONTI_AUDIO.fontanella; a.slow = { v: 'lento', text: '', secs: a.secs * 2, marks: a.marks.map(m => m * 2), words: a.words.map(p => p.map(x => x * 2)) }; delete a.slow.slow; }`);
+ev(`openRacconto('camera-sette')`);
+ok(!strip().querySelector('[data-tape="slow"]') && !!strip().querySelector('[data-tape="loop"]'), 'a story with no slow reading has no Slow, only Loop');
+$('rc-back').click(); ev(`openRacconto('fontanella')`);
+const button = k => strip().querySelector(`[data-tape="${k}"]`), lit = k => button(k).getAttribute('aria-pressed') === 'true';
+const ready = () => { w.__audio = ev('tape.a'); audio().__ready = 4; audio().dispatchEvent(new w.Event('loadedmetadata')); };
+const whole = ev('RACCONTI_AUDIO.fontanella.secs'), clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+hear().click(); ready(); at(51.2);
+const normal = audio(), wordThen = veiled[veiled.length - 1];
+ok(!lit('slow') && !lit('loop') && button('slow').getAttribute('aria-label') === 'Slow', 'both are off till you ask');
+press('slow');
+ok(audio() !== normal && normal.paused && !audio().paused && /audio\/fontanella-slow\.m4a\?v=lento$/.test(audio().src) && lit('slow'), 'Slow plays the slow recording in its place');
+ready();
+ok(audio().currentTime === 102 && now() === '5' && veiled[veiled.length - 1] === wordThen, `…from the start of the word being said (${wordThen})`);
+ok($('rc-tape-of').textContent === clock(whole * 2) && +$('rc-tape-at').max === whole * 2 && $('rc-tape-at').value === '102', 'the time and the slider are the slow one’s');
+press('play'); press('slow'); ready();
+ok(audio().paused && audio().currentTime === 51 && now() === '5' && !lit('slow') && /^Carry on$/.test(hear().textContent), 'off again while it’s paused: the same word, and still paused');
+press('slow'); press('close');
+$('rc-back').click(); ev(`openRacconto('fontanella')`);
+ok(lit('slow') && hear().textContent === `Listen, ${Math.round(whole * 2 / 60)} min`, 'it’s remembered for the next time, and Listen says how long that is');
+ok(ev(`storageKeys().includes('mazzo-racconti-listen-v1') && !syncedKeys().has('mazzo-racconti-listen-v1')`), 'in backups, kept per device (not synced)');
+word('treno').click(); d.body.click();
+hear().click(); ready(); at(100); word('treno').click(); press('slow'); d.body.click(); ready();
+ok(!audio().paused && now() === '5' && !lit('slow'), 'pressed while a word’s box holds it: it goes on in the other one');
+
+const end = () => { audio().__on = false; audio().__t = whole; audio().dispatchEvent(new w.Event('pause')); audio().dispatchEvent(new w.Event('ended')); audio().dispatchEvent(new w.Event('timeupdate')); };
+end();
+ok(audio().paused && now() === '' && $('rc-tape-t').textContent === '0:00' && /^Listen, /.test(hear().textContent), 'Loop off: at the end it stops, nothing marked, though going back to the start says so too');
+const until = async (f, ms = 4000) => { for (const t0 = Date.now(); !f() && Date.now() - t0 < ms;) await new Promise(z => setTimeout(z, 20)); return f(); };
+(async () => {
+  await new Promise(z => setTimeout(z, 100));   // the Back button's steps, from all the opening and closing above, arrive now
+  if (!strip()) ev(`openRacconto('fontanella')`);
+  if (strip().hidden) { hear().click(); ready(); end(); }
+  press('loop');
+  ok(lit('loop') && !audio().loop, 'Loop on');
+  hear().click(); at(whole - 2); y = 400 + now() * 200 - 300; end();
+  ok(audio().paused && now() === '' && /Pause/.test(hear().textContent) && y < 400, 'at the end the tape winds back, and the page goes up to the start');
+  const back = +$('rc-tape-at').value, wound = await until(() => $('rc-tape-at').value > 0 && +$('rc-tape-at').value < whole * 0.8);
+  ok(wound, `…the slider with it (${back}, then ${$('rc-tape-at').value})`);
+  ok(await until(() => !audio().paused) && audio().currentTime === 0 && now() === '0', 'and the story starts again');
+  at(whole - 2); end(); press('play');
+  ok(audio().paused && now() === '' && /^Listen, /.test(hear().textContent), 'pause while it winds back stops it at the start');
+  await new Promise(z => setTimeout(z, 1700));
+  ok(audio().paused, '…for good');
+  hear().click(); at(whole - 2); end(); press('next');
+  ok(!audio().paused && now() === '1', '⏭ while it winds back: on from the start at once');
+  at(whole - 2); end(); press('loop');
+  ok(audio().paused && now() === '' && !lit('loop'), 'Loop off while it winds back: it stops');
+  press('loop'); hear().click();
+  Object.defineProperty(d, 'hidden', { configurable: true, get: () => true }); d.dispatchEvent(new w.Event('visibilitychange'));
+  ok(audio().loop, 'the phone locked: the browser loops the recording itself');
+  delete d.hidden; d.dispatchEvent(new w.Event('visibilitychange'));
+  ok(!audio().loop, '…and the tape winds back again once you’re looking');
+
+  // ---- Pulled down, on a phone ----
+  const pointer = (type, clientY, on = strip()) => { const e = new w.MouseEvent(type, { bubbles: true, cancelable: true, clientY }); e.pointerId = 1; on.dispatchEvent(e); };
+  Object.defineProperty(w, 'innerWidth', { configurable: true, value: 390 });
+  pointer('pointerdown', 700, button('play')); pointer('pointermove', 720); pointer('pointerup', 720); button('play').click();
+  ok(!strip().hidden && !audio().paused && strip().style.transform === '', 'pulled a little, it goes back up, and the button under the finger isn’t pressed');
+  pointer('pointerdown', 700, button('play')); pointer('pointerup', 700); button('play').click();
+  ok(audio().paused, 'a press is still a press');
+  pointer('pointerdown', 700, $('rc-tape-at')); pointer('pointermove', 780); pointer('pointerup', 780);
+  ok(!strip().hidden, 'nor does the slider pull it');
+  pointer('pointerdown', 700); pointer('pointermove', 760); pointer('pointerup', 760);
+  ok(strip().hidden, 'pulled down, it’s put away');
+  Object.defineProperty(w, 'innerWidth', { configurable: true, value: 1024 });
+  hear().click(); pointer('pointerdown', 700); pointer('pointermove', 760); pointer('pointerup', 760);
+  ok(!strip().hidden, 'but not on a laptop, which has its ×');
+  press('close');
+
 // ---- Offline worker, and the deploy ----
 const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 let answered = false; const on = {};
@@ -195,3 +267,4 @@ ok(!answered, 'the offline worker leaves recordings to the browser, which asks f
 ok(fs.readFileSync(path.join(__dirname, '..', 'site-files.txt'), 'utf8').split('\n').includes('audio'), 'and they are published');
 ok(B.errors.length === 0, 'no errors');
 done();
+})();

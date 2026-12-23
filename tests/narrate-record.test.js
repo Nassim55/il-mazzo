@@ -56,21 +56,23 @@ const near = (a, b, by = 0.06) => Math.abs(a - b) <= by;
   };
   await R.record([], opts);
   let src = fs.readFileSync(path.join(root, 'data.js'), 'utf8'), audio = R.readBlock(src);
-  ok(asked === 3 && calls.every(c => c.voice.name === `it-IT-Chirp3-HD-${R.VOICE}` && c.audioConfig.speakingRate === R.RATE), 'both stories, in the voice and at the speed he chose');
+  ok(asked === 6 && calls.every(c => c.voice.name === `it-IT-Chirp3-HD-${R.VOICE}`) && calls.map(c => c.audioConfig.speakingRate).join() === [R.RATE, R.RATE, R.SLOW, R.SLOW, R.RATE, R.SLOW].join(), 'both stories, in the voice he chose, at his two speeds');
   ok(audio.uno.marks.length === 3 && audio.due.marks.length === 1 && fs.existsSync(path.join(root, 'audio', 'uno.m4a')), 'a file and its marks for each');
+  ok(audio.uno.slow.marks.length === 3 && audio.uno.slow.text === R.textMark(['Vado.', '«Ciao.»', '«Ciao!»'], R.SLOW) && audio.uno.slow.text !== audio.uno.text && fs.existsSync(path.join(root, 'audio', 'uno-slow.m4a')), '…and for the slow reading, under its story');
   ok(src.replace(/(RACCONTI_AUDIO = \{\n)[\s\S]*?(\};)/, '$1$2') === site && vm.runInNewContext(src + ';RACCONTI_AUDIO').uno.v === audio.uno.v, 'data.js still runs, and nothing else in it moved');
-  ok(timed === 2 && audio.uno.words.length === 3 && audio.due.words.length === 1, 'and where each word is said');
+  ok(timed === 4 && audio.uno.words.length === 3 && audio.due.words.length === 1 && audio.uno.slow.words.length === 3, 'and where each word is said');
   await R.record([], { ...opts, key: async () => { throw new Error('asked for the key'); } });
-  ok(timed === 2 && asked === 3 && encoded === 2 && fs.readFileSync(path.join(root, 'data.js'), 'utf8') === src, 'again, with nothing new to say: no key, no request, and the files left as they are');
+  ok(timed === 4 && asked === 6 && encoded === 4 && fs.readFileSync(path.join(root, 'data.js'), 'utf8') === src, 'again, with nothing new to say: no key, no request, and the files left as they are');
   fs.rmSync(path.join(root, 'audio', 'uno.m4a'));
   await R.record([], { ...opts, key: async () => { throw new Error('asked for the key'); } });
-  ok(asked === 3 && encoded === 3 && fs.existsSync(path.join(root, 'audio', 'uno.m4a')), 'a file gone missing is made again from the takes, with no key');
+  ok(asked === 6 && encoded === 5 && fs.existsSync(path.join(root, 'audio', 'uno.m4a')), 'a file gone missing is made again from the takes, with no key');
+  ok(R.readBlock(fs.readFileSync(path.join(root, 'data.js'), 'utf8')).uno.slow.v === audio.uno.slow.v, '…and the slow one’s record is kept as it was');
   src = fs.readFileSync(path.join(root, 'data.js'), 'utf8');
   fs.writeFileSync(path.join(root, 'data.js'), src.replace('Torno.', 'Torno a casa.'));
   await R.record(['due'], opts);
   audio = R.readBlock(fs.readFileSync(path.join(root, 'data.js'), 'utf8'));
-  ok(asked === 4 && audio.due.text === R.textMark(['Torno a casa.']) && audio.uno.marks.length === 3, 'a changed paragraph is said again, and only that');
-  ok(timed === 4 && audio.due.words[0].length === 3, 'its words timed again too');   // one of the four: the file that had gone missing
+  ok(asked === 8 && audio.due.text === R.textMark(['Torno a casa.']) && audio.due.slow.text === R.textMark(['Torno a casa.'], R.SLOW) && audio.uno.marks.length === 3, 'a changed paragraph is said again both ways, and only that');
+  ok(timed === 7 && audio.due.words[0].length === 3, 'its words timed again too');   // one of the seven: the file that had gone missing
   const { words: gone, ...without } = audio.due;
   src = fs.readFileSync(path.join(root, 'data.js'), 'utf8');
   fs.writeFileSync(path.join(root, 'data.js'), R.writeBlock(src, { ...audio, due: without }));
@@ -79,20 +81,22 @@ const near = (a, b, by = 0.06) => Math.abs(a - b) <= by;
   ok(R.readBlock(fs.readFileSync(path.join(root, 'data.js'), 'utf8')).due.v === audio.due.v, 'if the words can’t be timed, the recording is kept…');
   deaf = false;
   await R.record(['due'], { ...opts, key: async () => { throw new Error('asked for the key'); } });
-  ok(asked === 4 && JSON.stringify(R.readBlock(fs.readFileSync(path.join(root, 'data.js'), 'utf8')).due.words) === JSON.stringify(gone), '…and the next run does only them, with no key');
+  ok(asked === 8 && JSON.stringify(R.readBlock(fs.readFileSync(path.join(root, 'data.js'), 'utf8')).due.words) === JSON.stringify(gone), '…and the next run does only them, with no key');
   let error;
   try { await R.record(['tre'], opts); } catch (e) { error = e; }
   ok(error && /no story “tre”. There’s uno, due/.test(error.message), 'a story that isn’t there is refused, with the ones that are');
 
   // ---- What the site publishes ----
   const data = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + '\n;({ RACCONTI, RACCONTI_AUDIO })');
-  for (const [id, a] of Object.entries(data.RACCONTI_AUDIO)) {
-    const story = data.RACCONTI.find(x => x.id === id), file = path.join(ROOT, 'audio', `${id}.m4a`);
-    ok(story && a.text === R.textMark([...story.paragraphs]), `${id}: the recording says the story’s Italian (if not: node tools/narrate/record.js ${id})`);
-    ok(story && a.marks.length === story.paragraphs.length && a.marks.every((m, i) => m >= (i ? a.marks[i - 1] : 0) && m <= a.secs), `${id}: every paragraph has its place, in order`);
+  for (const [id, both] of Object.entries(data.RACCONTI_AUDIO)) for (const { rate, tail, name } of R.READINGS) {
+    const story = data.RACCONTI.find(x => x.id === id), a = tail ? both.slow : both, file = path.join(ROOT, 'audio', `${id}${tail}.m4a`);
+    ok(!!a, `${id}: read${name} (if not: node tools/narrate/record.js ${id})`);
+    if (!a) continue;
+    ok(story && a.text === R.textMark([...story.paragraphs], rate), `${id}${name}: the recording says the story’s Italian (if not: node tools/narrate/record.js ${id})`);
+    ok(story && a.marks.length === story.paragraphs.length && a.marks.every((m, i) => m >= (i ? a.marks[i - 1] : 0) && m <= a.secs), `${id}${name}: every paragraph has its place, in order`);
     const late = story && a.words ? story.paragraphs.findIndex((p, i) => { const w = a.words[i], next = a.marks.slice(i + 1).find(m => m > a.marks[i]) || a.secs; return !w || w.length !== (p === '---' ? 0 : W.tokens(p).length) || w.some(x => !(x >= 0)) || a.marks[i] + w.reduce((x, y) => x + y, 0) / 100 > next; }) : 0;
-    ok(late === -1, `${id}: every word has its place, before the next paragraph starts${late > -1 ? ` (not paragraph ${late})` : ''}`);
-    ok(fs.existsSync(file) && require('crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 8) === a.v, `${id}: its file is there, and is the one the marks were made from`);
+    ok(late === -1, `${id}${name}: every word has its place, before the next paragraph starts${late > -1 ? ` (not paragraph ${late})` : ''}`);
+    ok(fs.existsSync(file) && require('crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 8) === a.v, `${id}${name}: its file is there, and is the one the marks were made from`);
   }
   done();
 })();
