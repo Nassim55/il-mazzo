@@ -67,7 +67,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **On a phone.** A round fills the screen exactly: a slim header, the card, then Il Mazzo's own keyboard (accents, letters and a check key; a number pad for digits). The phone's keyboard never opens and nothing scrolls.
 
-**Parla.** The microphone in the answer box takes a spoken answer, using the browser's speech recognition in Italian (on-device where Chrome offers it). Shift+Enter turns it on and off.
+**Parla.** The microphone in the answer box takes a spoken answer, using the browser's speech recognition in Italian (on-device where Chrome offers it). It stays on from card to card until you press it again; Shift+Enter turns it on and off too.
 
 **Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`, `#/scene/cucina` (a picture of Le scene). A link or bookmark opens there. Back leaves a round, A spasso, the reader or a picture, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
 

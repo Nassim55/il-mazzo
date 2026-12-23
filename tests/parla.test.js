@@ -4,8 +4,9 @@ const { boot, ok, done } = require('./harness');
 
 let recs = [];
 const withMic = w => {
+  const mine = recs;   // this window's own: an earlier one, its microphone still on, goes on listening behind it
   w.SpeechRecognition = class {
-    constructor() { recs.push(this); this.started = false; this.aborted = false; this.processLocally = false; }
+    constructor() { mine.push(this); this.started = false; this.aborted = false; this.processLocally = false; }
     start() { this.started = true; }
     stop() { if (this.onend) this.onend(); }
     abort() { this.aborted = true; }
@@ -16,6 +17,9 @@ const withMic = w => {
 };
 const last = () => recs[recs.length - 1];
 const say = (alts, final = true) => last().onresult({ results: [Object.assign(alts.map(t => ({ transcript: t })), { isFinal: final })] });
+const until = async (f, ms = 4000) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise(r => setTimeout(r, 10)); return !!f(); };
+const again = was => until(() => last() !== was && last().started);   // it listens again by itself: a new recogniser, no press
+const quiet = () => new Promise(r => setTimeout(r, 400));   // well past the wait before it would listen again
 const round = (subj, keys, dir = 'en-it', mic = true) => {
   recs = [];
   const B = boot({ 'flipcards-subject': subj }, mic ? withMic : null);
@@ -48,23 +52,26 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   ok(d.getElementById('feedback').classList.contains('correct') && /Said aloud/.test(d.getElementById('feedback').textContent)
      && ev(`JSON.stringify(stats[${JSON.stringify(c0.noun)}])`) === '{"seen":1,"wrong":0}' && s0 === 'null', 'any of its guesses right (checked as leniently as typing): a right answer, marked Said aloud');
   await B.flush();
+  const r0 = last();
   ok(mic().hidden, 'once the answer is out, there is nothing to say: the button steps aside');
 
   // ---- A mishearing marks nothing ----
   d.getElementById('submit').click();   // Avanti
   await B.flush();
   const c1 = ev('deck[1]'), st1 = ev(`JSON.stringify(stats[${JSON.stringify(c1.noun)}] || null)`);
-  ok(!mic().hidden, 'the next card offers it again');
-  mic().click(); await B.flush();
+  ok(!mic().hidden && await again(r0) && mic().classList.contains('listening'), 'the next card: the microphone is still on, and listens again with no press');
+  const r1st = last();
   say(['qualcosa', 'qualche cosa']);
   ok(!ev('answered') && d.getElementById('feedback').classList.contains('hidden') && d.getElementById('answer').value === 'qualcosa'
      && /Heard “qualcosa” — say it again, fix it, or press Controlla/.test(d.getElementById('speak-hint').textContent) && ev(`JSON.stringify(stats[${JSON.stringify(c1.noun)}] || null)`) === st1,
      'no guess right: nothing is marked — what was heard stays in the box, to say again, fix, or check');
+  ok(await again(r1st) && /Heard “qualcosa”/.test(d.getElementById('speak-hint').textContent), '…and it listens again by itself, what it heard still said under the box');
+  const r2nd = last();
   d.getElementById('submit').click();
+  ok(r2nd.aborted, 'an answer checked by hand ends that listening: the rest of a phrase never lands on the retype');
   ok(d.getElementById('submit').textContent === 'Riscrivi →' && ev(`stats[${JSON.stringify(c1.noun)}].wrong`) === 1, 'checked by choice, it counts like any answer (and asks for the retype)');
   await B.flush();
-  ok(!mic().hidden, 'the retype can be said too');
-  mic().click(); await B.flush();
+  ok(!mic().hidden && await again(r2nd), 'the retype can be said too, with no press');
   say([c1.italian]);
   ok(ev('index') === 2 && ev(`stats[${JSON.stringify(c1.noun)}].wrong`) === 1, 'saying it right moves on — the retype still changes nothing');
 
@@ -78,7 +85,7 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   ok(B.d.documentElement.lang === pageLang0 && !B.ev('answered')
      && /came back in English/.test(B.d.getElementById('speak-hint').textContent) && /In Chrome, add Italian under Settings → Languages/.test(B.d.getElementById('speak-hint').textContent),
      'a reply in English ("Young John" for il giorno) says so, with the fix for this browser (Chrome: Settings → Languages) — and the page language is put back');
-  B.d.getElementById('mic-btn').click(); await B.flush();
+  await again(last());
   say(['la cassa']);
   ok(/Heard “la cassa” — say it again/.test(B.d.getElementById('speak-hint').textContent), 'an Italian mishearing still just asks to say it again');
 
@@ -117,8 +124,9 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   ok(JSON.stringify(B.w.installed) === JSON.stringify({ langs: ['it-IT'], processLocally: true }) && last().processLocally === false && last().lang === 'it-IT',
      'where Italian can be downloaded: the download starts, and meanwhile it listens online, in Italian');
   finishInstall(true); await B.flush();
+  const online = last();
   say(['qualcosa']);
-  B.d.getElementById('mic-btn').click(); await B.flush();
+  await again(online);
   ok(last().processLocally === true, 'once downloaded, it listens on the device');
   B = fresh(onDevice('available'));
   await B.flush();
@@ -143,9 +151,10 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   B = round('nouns', ['casa', 'pane']);
   await B.flush();
   B.d.getElementById('mic-btn').click(); await B.flush();
-  last().onerror({ error: 'no-speech' });
-  ok(/Didn't catch anything/.test(B.d.getElementById('speak-hint').textContent) && !B.d.getElementById('mic-btn').hidden, "silence: Didn't catch anything — try again");
-  B.d.getElementById('mic-btn').click(); await B.flush();
+  const silent = last();
+  silent.onerror({ error: 'no-speech' });
+  ok(B.d.getElementById('mic-btn').getAttribute('aria-pressed') === 'true' && await again(silent), 'silence: the microphone stays on, and listens again');
+  B.d.getElementById('mic-btn').click(); B.d.getElementById('mic-btn').click(); await B.flush();   // off, and on by a press
   last().onerror({ error: 'not-allowed' });
   await B.flush();
   ok(/microphone is blocked/.test(B.d.getElementById('speak-hint').textContent) && B.d.getElementById('mic-btn').hidden, 'a blocked microphone: says so, and the button goes for the session');
@@ -168,6 +177,7 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   ok(r1.aborted && !B.d.getElementById('mic-btn').classList.contains('listening') && B.d.getElementById('speak-hint').textContent === '', 'pressed again while listening: it stops');
   B.d.getElementById('mic-btn').click(); await B.flush();
   const r2 = last();
+  ok(r2 !== r1, 'and pressed once more, it starts again');
   B.d.getElementById('answer').value = 'xyz'; B.d.getElementById('skip-btn').click();
   B.d.getElementById('answer').value = B.ev('deck[0].italian'); B.d.getElementById('submit').click();
   ok(r2.aborted, 'a new card stops any listening');
@@ -177,5 +187,93 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   const r3 = last();
   B.d.getElementById('chart-btn').click();
   ok(r3.aborted, 'so does opening the chart');
+  await quiet();
+  ok(last() === r3, '…and it waits while the chart is open');
+  B.ev('closeChart()');
+  ok(await again(r3), '…then listens again once it closes');
+
+  // ---- On until it's pressed again (Dec 23 2026) ----
+  B = round('nouns', ['casa', 'pane', 'libro']);
+  await B.flush();
+  const btn = () => B.d.getElementById('mic-btn'), box = () => B.d.getElementById('answer'), next = () => B.d.getElementById('submit').click();
+  const type = t => { box().value = t; box().dispatchEvent(new B.w.Event('input', { bubbles: true })); };
+  await quiet();
+  ok(recs.length === 0, 'never pressed: it never listens');
+  btn().click(); await B.flush();
+  let r = last();
+  r.onend();   // the browser ends a listening by itself (Chrome, after a silence)
+  ok(btn().classList.contains('on') && btn().getAttribute('aria-pressed') === 'true' && await again(r), "a listening the browser ends by itself: the button stays lit and it's followed by another");
+  r = last();
+  btn().click();
+  await quiet();
+  ok(r.aborted && last() === r && !btn().classList.contains('on') && btn().getAttribute('aria-pressed') === 'false', 'pressed again: off, and it stays off');
+  box().value = B.ev('deck[0].italian'); next(); next();   // right, then the next card
+  await quiet();
+  ok(B.ev('index') === 1 && last() === r, '…on the next card too');
+
+  btn().click(); await B.flush();
+  type('il p');
+  say(['qualcosa'], false);
+  const before = box().value;
+  r = last();
+  say(['qualcosa']);
+  ok(before === 'il p' && box().value === 'il p' && !B.ev('answered') && await again(r), 'what you type is never written over by what it hears, on the way or at the end');
+  r = last();
+  say([B.ev('deck[1].italian')]);
+  ok(B.ev('answered') && B.d.getElementById('feedback').classList.contains('correct'), '…though the right answer said still counts');
+  await quiet();
+  ok(last() === r, 'the answer out, it rests: nothing to say');
+  next();
+  ok(await again(r), 'and picks up on the next card');
+
+  // Not while you're elsewhere
+  const other = B.d.createElement('input'); other.type = 'text'; B.d.body.append(other); other.focus();
+  r = last();
+  say(['qualcosa']);
+  await quiet();
+  ok(box().value === '' && r.aborted && last() === r && B.d.activeElement === other, 'typing somewhere else (an association): what it hears is left alone, and the cursor stays put');
+  other.remove(); box().focus();
+  ok(await again(r), '…back at the answer, it listens again');
+  let vis = 'hidden';
+  Object.defineProperty(B.d, 'visibilityState', { configurable: true, get: () => vis });
+  r = last();
+  B.d.dispatchEvent(new B.w.Event('visibilitychange'));
+  await quiet();
+  ok(r.aborted && last() === r, 'the page out of sight: the microphone rests');
+  vis = 'visible';
+  ok(await again(r), '…and comes back with the page');
+
+  // The end of the round, and another
+  say([B.ev('deck[2].italian')]); r = last(); next();
+  await quiet();
+  ok(B.d.querySelector('.container').dataset.view === 'complete' && last() === r, 'the round over: it rests');
+  B.d.getElementById('play-again').click();
+  ok(await again(r) && btn().classList.contains('on'), 'another round: still on');
+
+  // A browser that won't start without a press; one that ends at once, every time
+  last().onerror({ error: 'not-allowed' });
+  ok(!btn().hidden && !btn().classList.contains('on') && /press it to go on/.test(B.d.getElementById('speak-hint').textContent), 'refused without a press: it turns off and says so, and the button is still there to press');
+  btn().click(); await B.flush();
+  const n = recs.length;
+  for (let i = 0; i < 5; i++) { r = last(); r.onend(); if (i < 4) await again(r); }
+  await quiet();
+  ok(recs.length === n + 4 && !btn().classList.contains('on') && /Couldn't listen just now/.test(B.d.getElementById('speak-hint').textContent), 'ending as soon as it starts, five times running: it gives up and says so, never a loop');
+
+  // Never its own voice
+  recs = [];
+  B = boot({ 'flipcards-subject': 'nouns' }, w => {
+    withMic(w);
+    Object.assign(w.speechSynthesis, { speaking: false, speak() { this.speaking = true; }, getVoices: () => [{ lang: 'it-IT', name: 'Alice', voiceURI: 'alice', localService: true }] });
+  });
+  B.ev("direction = 'listen'; selectedNouns = new Set(['casa', 'pane']); updateReadout();"); B.d.getElementById('start-btn').click();
+  B.flush = () => new Promise(res => B.w.setTimeout(res, 5));
+  await B.flush();
+  btn().click(); await B.flush();
+  r = last();
+  B.d.getElementById('listen-btn').click();   // hear it again
+  await quiet();
+  ok(r.aborted && last() === r && B.w.speechSynthesis.speaking && btn().classList.contains('on') && !btn().classList.contains('listening'), 'the app speaks: the microphone waits, still on, so it never answers for you');
+  B.w.speechSynthesis.speaking = false;
+  ok(await again(r) && btn().classList.contains('listening'), '…and listens once it has finished');
   done();
 })();

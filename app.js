@@ -5230,7 +5230,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     esci: ['go out, leave', 'Back to your cards.'],
     ripetizioni: ['repeats', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
     mescola: ['shuffle', 'Deal this deck again, in a new order.'],
-    parla: ['speak', 'Say the answer in Italian instead of typing it (⇧ Enter).'],
+    parla: ['speak', 'Say the answer in Italian instead of typing it (⇧ Enter). It stays on until you press it again.'],
     corretto: ['correct', 'Your answer was right.'],
     infinito: ['the infinitive', 'Each verb’s infinitive first, not scored, then kept above its forms.'],
     'ascolta di nuovo': ['listen again', 'Hear the Italian again.'],
@@ -10088,6 +10088,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function speak(text) {
     const v = chosenVoice();
     if (!v || !text) return false;
+    micMakeWay();
     try {
       window.speechSynthesis.cancel();   // never queue up behind an earlier card
       const u = new window.SpeechSynthesisUtterance(text);
@@ -10102,6 +10103,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function speakSeq(texts) {
     const v = chosenVoice(), list = texts.filter(Boolean);
     if (!v || !list.length) return false;
+    micMakeWay();
     try {
       window.speechSynthesis.cancel();
       for (const text of list) {
@@ -11718,7 +11720,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T17:17Z';
+  const BUILD = '2026-12-23T17:45Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12936,7 +12938,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
     document.getElementById('submit').addEventListener('click', handleSubmit);
     document.getElementById('skip-btn').addEventListener('click', () => handleSubmit(true));
-    document.getElementById('mic-btn').addEventListener('click', startListening);
+    document.getElementById('mic-btn').addEventListener('click', toggleMic);
 
     render();
   }
@@ -13086,6 +13088,49 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // check. Only where the browser can listen (Chrome, Edge, Safari).
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   let rec = null, listening = false, micBlocked = false, saidAloud = false;
+  // The microphone stays on until it's pressed again (Dec 23 2026, Nassim: tapping it for every answer was tedious).
+  // `micOn` is that choice; `listening` is whether a recogniser is running now. A recogniser hears one phrase, so while
+  // micOn is set a new one starts by itself (micSoon) wherever there's something to say: after a mishearing, a silence,
+  // on the next card, for the retype. It waits (micBusy) while the app is speaking, the page is hidden, or you're
+  // elsewhere — the chart, an earlier card, typing an association. Kept for the visit only: a reload starts with it off.
+  const MIC_GAP = 150, MIC_TRIES = 5;   // ms before listening again (doubled after each one that ends at once); how many such before giving up
+  let micOn = false, micTimer = null, micShort = 0;
+  let micText = '';     // what Parla last wrote in the box: anything else there was typed, and is never written over
+  let voiceFrom = 0;    // when the app last began to speak
+  function micMakeWay() { voiceFrom = Date.now(); if (listening) stopListening(); }   // the app is about to speak: never hear itself
+  function appSpeaking() {
+    const s = window.speechSynthesis;
+    return !!s && (s.speaking || s.pending) && Date.now() - voiceFrom < 20000;   // (some browsers leave `speaking` set for good)
+  }
+  function micBusy() {
+    const chart = document.getElementById('chart-overlay'), modal = document.getElementById('focus-modal'), at = document.activeElement;
+    return document.visibilityState === 'hidden' || appSpeaking() || !!gameArea.querySelector('.card-peek')
+      || !!(chart && !chart.hidden && !chart.classList.contains('pinned')) || !!(modal && !modal.hidden)
+      || !!(at && at.id !== 'answer' && at.matches('textarea, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])'));
+  }
+  function micSoon() {
+    clearTimeout(micTimer);
+    micTimer = setTimeout(() => {
+      if (!micOn || listening || !micAvailable()) return;   // nothing to say here: the next card's updateMicBtn asks again
+      if (micBusy()) micSoon(); else startListening();
+    }, MIC_GAP << micShort);
+  }
+  function toggleMic() {   // the button, and ⇧ Enter
+    if (micOn) { micOff(); return; }
+    if (!micAvailable()) return;
+    micOn = true;
+    micShort = 0;
+    micText = document.getElementById('answer').value;   // pressed with words in the box: saying it replaces them
+    updateMicBtn();
+    startListening(true);
+  }
+  function micOff(why) {
+    micOn = false;
+    clearTimeout(micTimer);
+    stopListening();
+    if (why) speakHint(why);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && listening) stopListening(); });
   function micAvailable() {
     return !!SpeechRec && !micBlocked && direction !== 'it-en' && container.dataset.view === 'game' && !!deck[index] && (!answered || mustRetype);
   }
@@ -13093,11 +13138,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const b = document.getElementById('mic-btn');
     if (!b) return;
     b.hidden = !micAvailable();
+    b.classList.toggle('on', micOn);
     b.classList.toggle('listening', listening);
-    b.setAttribute('aria-pressed', String(listening));
-    b.setAttribute('aria-label', listening ? 'Listening — press to stop' : 'Parla — say the answer in Italian');
+    b.setAttribute('aria-pressed', String(micOn));
+    b.setAttribute('aria-label', micOn ? 'The microphone is on — press to turn it off' : 'Parla — say the answer in Italian');
     const wrap = document.getElementById('answer-wrap');
     if (wrap) wrap.classList.toggle('has-mic', !b.hidden);
+    if (micOn && !listening && !b.hidden) micSoon();
   }
   function speakHint(text) {
     const h = document.getElementById('speak-hint');
@@ -13111,7 +13158,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (on) { if (pageLang === null) pageLang = html.lang; html.lang = 'it-IT'; }
     else if (pageLang !== null) { html.lang = pageLang; pageLang = null; }
   }
-  function stopListening() {
+  function stopListening() {   // for now: with micOn set, it listens again where there's next something to say
     italianPage(false);
     if (listening && /^Listening/.test((document.getElementById('speak-hint') || {}).textContent || '')) speakHint('');
     if (rec) {
@@ -13134,9 +13181,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { return await SpeechRec.available({ langs: ['it-IT'], processLocally: true }); } catch (e) { return 'unavailable'; }
   }
   let askingLocal = false;
-  async function startListening() {
-    if (listening) { stopListening(); return; }   // pressed again: stop
-    if (!micAvailable() || askingLocal) return;   // (a second press while the first is still asking)
+  async function startListening(pressed) {
+    if (listening || !micAvailable() || askingLocal) return;
     if (localItalian === null) {
       askingLocal = true;
       try { localItalian = await askLocalItalian(); } finally { askingLocal = false; }
@@ -13144,70 +13190,72 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         localItalian = 'downloading';   // a one-off, in the background; online until it's done
         SpeechRec.install({ langs: ['it-IT'], processLocally: true }).then(done => { localItalian = done ? 'available' : 'unavailable'; }, () => { localItalian = 'unavailable'; });
       }
-      if (!micAvailable() || listening) return;   // the card moved on while we asked
+      if (!micOn || !micAvailable() || listening) return;   // turned off, or the card moved on, while we asked
     }
-    listenNow(localItalian === 'available');
+    listenNow(localItalian === 'available', pressed === true);
   }
-  function listenNow(onDevice) {
+  function listenNow(onDevice, pressed) {
     try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }   // never hear itself
     const ans = document.getElementById('answer');
+    const typed = () => !!ans.value.trim() && ans.value !== micText, from = Date.now();
     const me = rec = new SpeechRec();   // each listening acts only on its own events (a late end can't stop the next)
     rec.lang = 'it-IT';
     if (onDevice && 'processLocally' in rec) rec.processLocally = true;   // Italian, on the device
-    try { console.info(`[Parla] listening in it-IT, ${rec.processLocally === true ? 'on the device' : 'online'} (Italian on the device: ${localItalian})`); } catch (e) { /* no console */ }
+    if (pressed) try { console.info(`[Parla] listening in it-IT, ${rec.processLocally === true ? 'on the device' : 'online'} (Italian on the device: ${localItalian})`); } catch (e) { /* no console */ }
     rec.interimResults = true;
     rec.maxAlternatives = 5;
     rec.continuous = false;
     listening = true;
     italianPage(true);
-    speakHint('Listening — say it in Italian…');
+    if (pressed) speakHint('Listening — say it in Italian…');   // after that the button says so, and the card stays still
     updateMicBtn();
-    rec.onresult = e => {
-      if (rec !== me) return;
-      const res = e.results[e.results.length - 1];
-      const alts = Array.from({ length: res.length }, (_, k) => String(res[k].transcript || '').trim()).filter(Boolean);
-      if (!res.isFinal) { if (alts[0]) { ans.value = alts[0]; ans.classList.add('interim'); speakHint(''); } return; }
-      ans.classList.remove('interim');
-      rec = null;          // a final result ends this listening
+    const over = () => {   // this recogniser is done
+      rec = null;
       listening = false;
       italianPage(false);
+      ans.classList.remove('interim');
+    };
+    const ended = () => {   // it heard nothing: listen again, unless it keeps ending as soon as it starts
+      over();
+      micShort = Date.now() - from < 1000 ? micShort + 1 : 0;
+      if (micShort >= MIC_TRIES) micOff("Couldn't listen just now — press the microphone to try again.");
+      else updateMicBtn();
+    };
+    rec.onresult = e => {
+      if (rec !== me) return;
+      if (micBusy()) { stopListening(); return; }   // not said to this card
+      const res = e.results[e.results.length - 1];
+      const alts = Array.from({ length: res.length }, (_, k) => String(res[k].transcript || '').trim()).filter(Boolean);
+      micShort = 0;
+      if (!res.isFinal) { if (alts[0] && !typed()) { ans.value = micText = alts[0]; ans.classList.add('interim'); speakHint(''); } return; }
+      const keep = typed();
+      over();          // a final result ends this listening
       updateMicBtn();
-      heard(alts);
+      heard(alts, keep);
     };
     rec.onerror = e => {
       if (rec !== me) return;
-      rec = null;
-      listening = false;
-      italianPage(false);
       if (onDevice && (e.error === 'language-not-supported' || e.error === 'service-not-allowed')) {
+        over();
         localItalian = 'unavailable';
-        listenNow(false);
+        listenNow(false, pressed);
         return;
       }
-      ans.classList.remove('interim');
+      if (e.error === 'no-speech' || e.error === 'aborted') { ended(); return; }
+      over();
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        micBlocked = true;
-        speakHint('The microphone is blocked — allow it for this site to use Parla.');
-      } else if (e.error === 'no-speech') speakHint("Didn't catch anything — press Parla and try again.");
-      else if (e.error === 'network') speakHint('Listening needs an internet connection.');
-      else if (e.error !== 'aborted') speakHint("Couldn't listen just now — try again.");
-      updateMicBtn();
+        if (pressed) { micBlocked = true; micOff('The microphone is blocked — allow it for this site to use Parla.'); }
+        else micOff('The microphone turned off — press it to go on.');   // a browser that wants a press each time
+      } else if (e.error === 'network') micOff('Listening needs an internet connection.');
+      else micOff("Couldn't listen just now — press the microphone to try again.");
     };
-    rec.onend = () => {
-      if (rec !== me) return;
-      rec = null;
-      listening = false;
-      italianPage(false);
-      ans.classList.remove('interim');
-      if (/^Listening/.test(document.getElementById('speak-hint').textContent)) speakHint('');
-      updateMicBtn();
-    };
-    try { rec.start(); } catch (e) { listening = false; rec = null; italianPage(false); updateMicBtn(); }
+    rec.onend = () => { if (rec === me) ended(); };
+    try { rec.start(); } catch (e) { ended(); }
   }
-  function heard(alts) {
+  function heard(alts, keep) {   // keep: what's in the box was typed, so only a right answer replaces it
     const ans = document.getElementById('answer'), card = currentCard();
     if (!card) return;
-    if (!alts.length) { speakHint("Didn't catch anything — press Parla and try again."); return; }
+    if (!alts.length) { speakHint("Didn't catch that — say it again."); return; }
     const right = alts.find(a => checkCard(a, card, direction === 'it-en').correct);
     if (right) {
       ans.value = right;
@@ -13217,7 +13265,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       saidAloud = false;
       return;
     }
-    ans.value = alts[0];
+    if (!keep) ans.value = micText = alts[0];
     if (soundsEnglish(alts)) speakHint(`Heard “${alts[0]}” — that came back in English: your browser is listening in English, not Italian. ${isSafari()
       ? 'In Safari, add Italian under System Settings → Keyboard → Dictation → Languages, then reload.'
       : "In Chrome, add Italian under Settings → Languages (so Chrome can listen in Italian on your computer), then reload."}`);
@@ -13267,7 +13315,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (ans) { lockAnswer(ans, true); ans.classList.remove('retype', 'retype-miss'); }
     if (hint) hint.remove();
     document.getElementById('submit').textContent = 'Avanti →';
-    updateMicBtn();
+    stopListening();
     syncBackFull();
   }
   // On a phone the retyped word opens the whole back the moment it matches, without the check key (Dec 2026, M2 of the
@@ -13340,7 +13388,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     setTimeout(() => ans.focus(), 30);
     }
     speakHint('');
-    updateMicBtn();
+    stopListening();   // what's still being said was for the answer: the retype gets a listening of its own
     syncBackFull();
   }
 
@@ -13514,7 +13562,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     setTimeout(() => ans.focus(), 30);
     }
     speakHint('');
-    updateMicBtn();
+    stopListening();   // what's still being said was for the answer: the retype gets a listening of its own
     syncBackFull();   // a phone: right, the whole back with Avanti; wrong, the keys stay for the retype
   }
 
@@ -14026,7 +14074,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (container.dataset.view === 'passive') return;   // A spasso: nothing to submit
     if (e.key === 'Enter' && e.shiftKey && container.dataset.view === 'game' && (listening || micAvailable())) {   // ⇧ Enter: say it (again to stop)
       e.preventDefault();
-      startListening();
+      toggleMic();
       return;
     }
     if (e.key !== 'Enter') return;
@@ -14200,7 +14248,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       showGameControls();
       document.getElementById('submit').addEventListener('click', handleSubmit);
     document.getElementById('skip-btn').addEventListener('click', () => handleSubmit(true));
-    document.getElementById('mic-btn').addEventListener('click', startListening);
+    document.getElementById('mic-btn').addEventListener('click', toggleMic);
       render();
     }
     closeFocusModal();

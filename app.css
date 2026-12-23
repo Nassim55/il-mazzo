@@ -1833,7 +1833,8 @@
   button.mic-btn[hidden] { display: none; }
   .mic-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .mic-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  button.mic-btn.listening { color: var(--terracotta); background: rgba(160, 82, 45, 0.1); animation: mic-pulse 1.2s ease-in-out infinite; }
+  button.mic-btn.on { color: var(--terracotta); background: rgba(160, 82, 45, 0.1); }   /* on until pressed again; the pulse is when it's listening */
+  button.mic-btn.listening { animation: mic-pulse 1.2s ease-in-out infinite; }
   @keyframes mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(160, 82, 45, 0.35); } 50% { box-shadow: 0 0 0 7px rgba(160, 82, 45, 0); } }
   @media (prefers-reduced-motion: reduce) { button.mic-btn.listening { animation: none; } }
   input.answer.interim { color: var(--ink-faded); font-style: italic; }
