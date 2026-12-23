@@ -29,15 +29,6 @@
 //   PUT    /v1/progress   ← { baseVersion, items: { key: { v, e } } } → { version }
 //   DELETE /v1/sessions   → sign out everywhere: every device's session for this account
 //   DELETE /v1/space      → delete everything stored for this account
-//   POST   /v1/speech     ← { lang: 'it' | 'en', text, rate } → the line spoken, as MP3
-//
-// Speech (Dec 2026): A spasso plays real recordings, which phones keep playing with the
-// screen locked (the browser's own voice stops). Each line is made once by Google Cloud
-// Text-to-Speech with the GOOGLE_TTS_KEY secret (an API key for that service alone; with
-// none set, 503 and the app uses the phone's voice) and kept in the speech table. The
-// voices are TTS_VOICE_IT / TTS_VOICE_EN; one Google doesn't know falls back to its default.
-// New lines cost money, so an account may have SPEECH_DAY characters of them made a day
-// (Dec 2026); past that, 503 as with no key, and the app turns to the phone's voice.
 //
 // Limits (Dec 2026, the security review): https only; a body is read no further than its route
 // allows; a save's JSON may only nest so deep; an account keeps MAX_KEPT stores and MAX_SPACE
@@ -49,7 +40,7 @@ const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const TOKEN_RE = /^[A-Za-z0-9_-]{24,128}$/;
 const STORE_RE = /^[a-z0-9][a-z0-9:_-]{0,79}$/;   // so never __proto__
 const MAX_BODY = 1_500_000;   // bytes; all of a heavy user's progress is far smaller
-const MAX_SMALL_BODY = 16_384;   // bytes: a sign-in (a Google token is about 1 KB) or a line to speak
+const MAX_SMALL_BODY = 16_384;   // bytes: a sign-in (a Google token is about 1 KB)
 const MAX_STORES = 200;   // in one save
 const MAX_KEPT = 1000;   // stores an account may have in all: Il Mazzo has about 170, and Bo Bai keeps its own here too
 const MAX_SPACE = 12_000_000;   // characters of progress in all
@@ -62,11 +53,6 @@ const DAY = 86400000;
 const CLOCK_SKEW = 300;   // seconds a token's own times may be ahead of ours
 const GOOGLE_JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const GOOGLE_ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
-const TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize';
-const TTS_VOICES = { it: ['it-IT', 'it-IT-Neural2-A'], en: ['en-GB', 'en-GB-Neural2-B'] };   // [language, default voice]
-const TTS_MAX_TEXT = 400;   // characters: a card's line is far shorter
-const SPEECH_DAY = 60_000;   // characters of new lines an account may have made in a day: over three hours' worth at Google's 20 lines a minute
-const TTS_RATE = 24000;   // Hz, every line alike, so the app can join them into one track
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
@@ -214,49 +200,12 @@ async function signIn(request, env) {
   const spaceId = await sha256(`google:${claims.sub}`), hash = await sha256(token);
   await db.batch([
     db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now),
-    db.prepare('DELETE FROM speech_use WHERE day < ?').bind(Math.floor(now / DAY) - 7),
+    db.prepare('DELETE FROM speech_use WHERE day < ?').bind(Math.floor(now / DAY) - 7),   // left from when the server made A spasso's lines (until Dec 23 2026)
     db.prepare('INSERT OR IGNORE INTO spaces (id, version, created_at, updated_at) VALUES (?, 0, ?, ?)').bind(spaceId, now, now),
     db.prepare('INSERT INTO sessions (token_hash, space_id, email, created_at, expires_at) VALUES (?, ?, ?, ?, ?)').bind(hash, spaceId, claims.email, now, expiresAt),
     db.prepare('DELETE FROM sessions WHERE space_id = ? AND token_hash <> ? AND token_hash NOT IN (SELECT token_hash FROM sessions WHERE space_id = ? AND token_hash <> ? ORDER BY expires_at DESC, created_at DESC, rowid DESC LIMIT ?)').bind(spaceId, hash, spaceId, hash, MAX_SESSIONS - 1)   // never the one just made
   ]);
   return json(request, 200, { token, email: claims.email, accountType: accountTypeOf(env, claims.email), expiresAt });
-}
-
-// One spoken line: from the table if it was made before, else from Google (then kept)
-const b64Bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function speech(request, env, spaceId) {
-  const { body, tooLarge } = await readBody(request, MAX_SMALL_BODY);
-  if (tooLarge) return json(request, 413, { error: 'too-large' });
-  const lang = body && body.lang, text = body && typeof body.text === 'string' ? body.text.trim() : '';
-  const rate = body && Math.round(+body.rate * 100) / 100;
-  if (typeof lang !== 'string' || !Object.hasOwn(TTS_VOICES, lang) || !text || text.length > TTS_MAX_TEXT || !(rate >= 0.5 && rate <= 2)) return json(request, 400, { error: 'bad-request' });
-  if (!env.GOOGLE_TTS_KEY) return json(request, 503, { error: 'no-speech' });
-  const [languageCode, fallback] = TTS_VOICES[lang];
-  const name = (lang === 'it' ? env.TTS_VOICE_IT : env.TTS_VOICE_EN) || fallback;
-  const id = await sha256(`${name}|${rate}|${text}`);
-  let audio = (await env.DB.prepare('SELECT audio FROM speech WHERE id = ?').bind(id).first() || {}).audio;
-  if (!audio) {
-    // The day's allowance, counted before Google is asked (so requests at once can't slip past) and given back if it says nothing
-    const day = Math.floor(Date.now() / DAY);
-    const count = n => env.DB.prepare('INSERT INTO speech_use (space_id, day, chars) VALUES (?, ?, ?) ON CONFLICT (space_id, day) DO UPDATE SET chars = chars + excluded.chars RETURNING chars').bind(spaceId, day, n).first();
-    const refuse = async (status, error, more) => { await count(-text.length); return json(request, status, { error, ...more }); };
-    if ((await count(text.length)).chars > SPEECH_DAY) return refuse(503, 'speech-limit');   // the app uses the phone's voice
-    const ask = voice => fetch(TTS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_TTS_KEY },
-      body: JSON.stringify({ input: { text }, voice, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: TTS_RATE, speakingRate: rate } })
-    });
-    let res = await ask({ languageCode, name });
-    if (res.status === 400) res = await ask({ languageCode });   // a voice Google doesn't know: its default for the language
-    if (res.status === 429) return refuse(429, 'speech-busy');   // over the per-minute quota: the app waits and asks again
-    if (!res.ok) return refuse(502, 'speech-failed', { status: res.status });
-    audio = (await res.json()).audioContent;
-    if (typeof audio !== 'string' || !audio) return refuse(502, 'speech-failed');
-    await env.DB.prepare('INSERT OR IGNORE INTO speech (id, audio, created_at) VALUES (?, ?, ?)').bind(id, audio, Date.now()).run();
-  }
-  return new Response(b64Bytes(audio), {
-    status: 200, headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, max-age=31536000, immutable', ...SAFE_HEADERS, ...corsHeaders(request) }
-  });
 }
 
 async function handle(request, env) {
@@ -266,12 +215,11 @@ async function handle(request, env) {
   const route = `${request.method} ${url.pathname}`;
   if (route === 'GET /v1/config') return json(request, 200, { googleClientId: env.GOOGLE_CLIENT_ID || null });
   if (route === 'POST /v1/session') return signIn(request, env);
-  if (!['DELETE /v1/session', 'DELETE /v1/sessions', 'GET /v1/progress', 'PUT /v1/progress', 'DELETE /v1/space', 'POST /v1/speech'].includes(route)) {
+  if (!['DELETE /v1/session', 'DELETE /v1/sessions', 'GET /v1/progress', 'PUT /v1/progress', 'DELETE /v1/space'].includes(route)) {
     return json(request, 404, { error: 'not-found' });
   }
   const s = await session(request, env);
   if (!s) return json(request, 401, { error: 'signed-out' });
-  if (route === 'POST /v1/speech') return speech(request, env, s.spaceId);
   const db = env.DB, id = s.spaceId, now = Date.now();
 
   if (route === 'DELETE /v1/session') {

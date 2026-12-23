@@ -57,7 +57,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Il mio italiano.** A strip under the masthead counts words, not cards, across every section: words you understand, words you can say, how much of everyday Italian they cover, this week's gain and grammar patterns learnt. Each tile opens a fuller view.
 
-**A spasso.** Listening only, for walks. Choose up to ten words from your hand; it reads each in Italian then English, a set number of times, and loops. The lines are recorded voices (Google text-to-speech), joined into one track, so it keeps playing with the screen locked: the site's own recordings, or, for a line not recorded yet, the sync server's when you're signed in. A line heard is kept on the device. When one can't be had, it uses the device's own voice.
+**A spasso.** Listening only, for walks. Choose any words from your hand; it reads each in Italian then English, a set number of times, and loops. The lines are recorded voices (Google text-to-speech), joined into one track of up to two hours, so it keeps playing with the screen locked. They're made beforehand and published with the site, so listening asks nothing of Google, signed in or out. A line heard is kept on the device. When one can't be had, it uses the device's own voice.
 
 **Le regole.** Each section's rules on one sheet: endings, irregulars, the plural, the joined prepositions, how numbers are built. Open it from the book beside the section's name, or from the round's menu, where it can be pinned beside the card.
 
@@ -123,7 +123,7 @@ Push to `main`. GitHub Actions runs every suite. If they all pass, it publishes 
 
 - Run `tools/stamp.sh` before packaging a release, so open pages learn a new version is out.
 - Bump `CACHE` in `sw.js` when the files it caches change.
-- The Worker's deploy needs these repository settings (Settings → Secrets and variables → Actions): the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `ALLOWED_EMAILS`, and the variables `D1_DATABASE_ID` and `GOOGLE_CLIENT_ID`. Without them the job skips. The `GOOGLE_TTS_KEY` secret lets it make the lines of A spasso that aren't recorded in `audio/cards/`.
+- The Worker's deploy needs these repository settings (Settings → Secrets and variables → Actions): the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `ALLOWED_EMAILS`, and the variables `D1_DATABASE_ID` and `GOOGLE_CLIENT_ID`. Without them the job skips.
 - Dev accounts are the emails in the optional `DEV_EMAILS` secret (comma-separated, and in `ALLOWED_EMAILS` too). Every other account is a user account. A change counts from the next deploy.
 
 ## Data

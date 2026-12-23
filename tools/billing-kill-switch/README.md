@@ -16,7 +16,7 @@ Tests: `tests/billing-kill-switch.test.js`.
 | Not a hard cap | Google's cost figures lag use by hours, so spend in that gap is still billed. |
 | What bounds the gap | The Text-to-Speech quotas: 20 requests a minute, every voice but Neural2 at 0. At most 20 × 5,000 characters a minute, about 6M an hour, roughly $100 an hour at Neural2's list price ($16 per million). |
 | What stops | Every paid service on the project, free-tier use too, and this function. Google warns that resources left without billing may be deleted. |
-| A spasso meanwhile | Lines already made still play (kept in D1). A round that needs new lines falls back to the phone's voice. |
+| A spasso meanwhile | Nothing changes: its lines are recorded beforehand and published with the site (since Dec 23 2026). Only recording new ones (`tools/narrate/cards.js`) needs billing. |
 | Turning it back on | Relink billing (step 8). Raise the budget first, or the next budget message unlinks it again within hours. |
 
 ## Set it up

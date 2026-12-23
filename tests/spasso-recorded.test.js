@@ -1,14 +1,11 @@
 // A spasso, recorded (Dec 2026): phones stop the browser's voice when the screen locks, but
-// play real audio on. Signed in, each line is fetched once from the sync server (the real
-// Worker here, on real SQLite, with a stand-in Google Text-to-Speech making tiny MP3s), kept on
-// the device, and the round joined into one continuous track — pauses and all — that loops.
-// The lock screen gets the card and its buttons; without recordings, the phone's own voice.
-// Since Dec 23 2026 the site has recordings of its own (audio/cards/, tools/narrate/cards.js), asked
-// first, signed in or out; the suite starts without them (the server's part), then gives the app some.
+// play real audio on. Each line is one of the site's own recordings (audio/cards/, made beforehand
+// by tools/narrate/cards.js; tiny MP3s here), fetched once, kept on the device, and the round joined
+// into one continuous track — pauses and all — that loops. The lock screen gets the card and its
+// buttons; when a line can't be had, the phone's own voice. Nothing asks Google or the sync server
+// (Dec 23 2026; until then the server had each line made as it was wanted).
 const { boot, ok, done } = require('./harness');
 const path = require('path');
-const { makeD1 } = require('./d1-fixture');
-const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
 
 // Tiny MP3s: MPEG-2 Layer III, 32 kbps, 24 kHz, mono — 96-byte frames of 24 ms. Each line's
 // frames carry its number (byte 20), so the track can be read back; silence carries zeros.
@@ -20,41 +17,26 @@ function fakeMp3(id, text) {
   const xing = frame(0); xing.write('Xing', 4 + 9);   // the encoder's info frame
   return Buffer.concat([id3, xing, ...Array.from({ length: framesFor(text) }, () => frame(id)), Buffer.from('TAG')]);
 }
-const TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize';
 const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService: true }, { name: 'Daniel', lang: 'en-GB', voiceURI: 'daniel', localService: true }];
 
 (async () => {
-  const google = await makeGoogle();
-  google.install();
-  const signInFetch = globalThis.fetch, ids = new Map(), tts = { calls: 0, busy: 0 };
-  globalThis.fetch = async (url, init) => {
-    if (String(url) !== TTS_URL) return signInFetch(url, init);
-    if (tts.busy > 0) { tts.busy--; return new Response('{}', { status: 429 }); }   // over the per-minute quota
-    const b = JSON.parse(init.body), k = `${b.voice.languageCode}|${b.audioConfig.speakingRate}|${b.input.text}`;
-    if (!ids.has(k)) ids.set(k, ids.size + 1);
-    tts.calls++;
-    return new Response(JSON.stringify({ audioContent: fakeMp3(ids.get(k), b.input.text).toString('base64') }));
-  };
-  const lineId = (lang, rate, text) => ids.get(`${lang === 'it' ? 'it-IT' : 'en-GB'}|${rate}|${text}`);
-  const worker = (await import(path.join(__dirname, '..', 'worker', 'src', 'index.js'))).default;
-  const env = { DB: makeD1(), GOOGLE_CLIENT_ID: CLIENT_ID, ALLOWED_EMAILS: ME, GOOGLE_TTS_KEY: 'tts-key' };
-  const ORIGIN = 'https://nassim55.github.io';
-  const T = await (await worker.fetch(new Request('https://il-mazzo-sync.il-mazzo.workers.dev/v1/session', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: await google.token() }) }), env)).json();
-
-  const net = { online: true, speech: [], env, site: new Map(), files: [], siteDown: 0 };   // site: the recordings the site has, by address
+  // The site: every noun's lines, by address. A line gets its number the first time it's asked for
+  const CLIPS = { it: { 0.9: 'it-voice-0.9' }, en: { 0.95: 'en-voice-0.95' } }, site = new Map(), ids = new Map();
+  const net = { online: true, files: [], other: [], gone: new Set(), down: 0, status: 503 };   // files: the recordings asked for; other: anything else but Sign in with Google's settings; gone: not on the site
+  const lineId = (lang, text) => ids.get(`${lang}|${text}`);
   const shelf = new Map();   // the device's Cache Storage, kept between visits
-  const device = (signedIn = true, voices = VOICES, clips = {}) => { const B = open(signedIn, voices); B.ev(`for (const k in CARD_AUDIO) delete CARD_AUDIO[k]; Object.assign(CARD_AUDIO, ${JSON.stringify(clips)})`); return B; };
-  const open = (signedIn, voices) => boot({ 'flipcards-subject': 'nouns', ...(signedIn ? { 'mazzo-sync-meta-v1': JSON.stringify({ session: T.token, epochs: {} }) } : {}) }, w => {
-    w.fetch = async (url, opts = {}) => {
+  const device = (signedIn = false, voices = VOICES, clips = CLIPS) => { const B = open(signedIn, voices); B.ev(`for (const k in CARD_AUDIO) delete CARD_AUDIO[k]; Object.assign(CARD_AUDIO, ${JSON.stringify(clips)})`); return B; };
+  const open = (signedIn, voices) => boot({ 'flipcards-subject': 'nouns', ...(signedIn ? { 'mazzo-sync-meta-v1': JSON.stringify({ session: 'a'.repeat(43), epochs: {} }) } : {}) }, w => {
+    w.fetch = async url => {
       if (!net.online) throw new TypeError('Failed to fetch');
-      if (/^audio\/cards\//.test(url)) {
-        net.files.push(url);
-        if (net.siteDown > 0) { net.siteDown--; return new Response('', { status: 503 }); }
-        return net.site.has(url) ? new Response(net.site.get(url)) : new Response('', { status: 404 });
-      }
-      const u = new URL(url);
-      if (u.pathname === '/v1/speech') net.speech.push({ auth: opts.headers.Authorization, ...JSON.parse(opts.body) });
-      return worker.fetch(new Request(url, { method: opts.method || 'GET', headers: { ...(opts.headers || {}), Origin: ORIGIN }, body: opts.body }), net.env);
+      if (!/^audio\/cards\//.test(url)) { if (!/\/v1\/config$/.test(url)) net.other.push(String(url)); return new Response('{}', { status: 503 }); }
+      net.files.push(url);
+      if (net.down > 0) { net.down--; return new Response('', { status: net.status }); }
+      const l = site.get(url);
+      if (!l || net.gone.has(l.text)) return new Response('', { status: 404 });
+      const k = `${l.lang}|${l.text}`;
+      if (!ids.has(k)) ids.set(k, ids.size + 1);
+      return new Response(fakeMp3(ids.get(k), l.text));
     };
     w.Response = Response;
     w.caches = { open: async name => ({
@@ -99,20 +81,22 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
     return out;
   };
   const start = (B, keys) => B.ev(`selectedNouns = new Set(${JSON.stringify(keys)}); updateReadout(); startPassiveHand();`);
-  const tune = B => B.ev(`Object.assign(PASSIVE_GAPS, { itEn: ${2 * MS}, again: ${3 * MS}, next: ${5 * MS} }); SPASSO.min = 0; SPASSO.repsWait = 20; passivePrefs.reps = 2;`);
+  const tune = B => B.ev(`Object.assign(PASSIVE_GAPS, { itEn: ${2 * MS}, again: ${3 * MS}, next: ${5 * MS} }); SPASSO.min = 0; SPASSO.repsWait = 20; SPASSO.waitMs = 5; passivePrefs.reps = 2;`);
 
   // ---- The pieces: MP3 frames and silence ----
-  let B = device(false);
+  let B = device(false, VOICES, {});
+  for (const [lang, text, file] of B.ev(`NOUN_ITEMS.flatMap(n => cardsForItem(n)).flatMap(c => [['it', sayText(c)], ['en', spokenEnglish(c.english)]]).map(([l, t]) => [l, t, cardClipFile(t)])`))
+    site.set(`audio/cards/${lang === 'it' ? CLIPS.it[0.9] : CLIPS.en[0.95]}/${file}`, { lang, text });
   const clip = [...fakeMp3(9, 'la casa')];
   ok(B.ev(`(() => { const m = mp3Frames(Uint8Array.from(${JSON.stringify(clip)})); return m.frames.length === ${framesFor('la casa')} && Math.abs(m.secs - ${framesFor('la casa') * MS / 1000}) < 1e-9 && m.hz === 24000 && m.head.join() === '${HEAD.join()}'; })()`),
      'an MP3 read frame by frame: the tag in front, the encoder\'s info frame and the tag at the end left out; timed to the frame');
   ok(B.ev(`(() => { const s = mp3Silence(Uint8Array.of(0xFF, 0xF2, 0x46, 0xC4), 0.1); return s.bytes.length === 4 * ${FRAME} && Math.abs(s.secs - 0.096) < 1e-9 && s.bytes[1] === 0xF3 && s.bytes[2] === 0x44 && s.bytes.slice(4, ${FRAME}).every(x => x === 0); })()`),
      'silence made to match: whole frames to the nearest (0.1 s → four of 24 ms), no checksum or padding, no data');
-  ok(B.ev('speechReady()') === false, 'signed out: no recordings (the phone\'s voice, as before)');
+  ok(B.ev('speechReady()') === false, 'no recordings published: the phone\'s voice');
   const sw = require('fs').readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
   ok(/keys\.filter\(k => k\.startsWith\('il-mazzo-'\) && k !== CACHE\)/.test(sw) && B.ev('SPEECH_CACHE').startsWith('mazzo-speech-'), 'the service worker\'s clean-up leaves the recordings on the device alone');
 
-  // ---- Signed in: the round as one track ----
+  // ---- The round as one track ----
   B = device();
   await wait(B, 30);
   tune(B);
@@ -124,8 +108,9 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
      'the tap itself plays a moment of silence (so the track may play later) and primes the phone\'s voice silently (so it can take over)');
   await until(B, '!!(passive && passive.track)');
   const cards = B.ev('passive.cards.map(c => ({ it: sayText(c), en: spokenEnglish(c.english) }))');
-  ok(net.speech.length === 4 && net.speech.every(s => s.auth === `Bearer ${T.token}`) && cards.every(c => net.speech.some(s => s.lang === 'it' && s.text === c.it && s.rate === 0.9) && net.speech.some(s => s.lang === 'en' && s.text === c.en && s.rate === 0.95)),
-     'each line asked for once, signed in: the Italian at the usual speed, the English at 0.95');
+  const fileOf = (B, lang, text) => `audio/cards/${lang === 'it' ? CLIPS.it[0.9] : CLIPS.en[0.95]}/${B.ev(`cardClipFile(${JSON.stringify(text)})`)}`;
+  ok(net.files.length === 4 && cards.every(c => net.files.includes(fileOf(B, 'it', c.it)) && net.files.includes(fileOf(B, 'en', c.en))) && !net.other.length,
+     'signed out: a file of the site\'s for each line, asked for once — the Italian at the usual speed, the English at 0.95 — and nothing else');
   const track = B.ev('passive.track.url');
   ok(audio(B).src === track && audio(B).loop === true && B.w.__plays[B.w.__plays.length - 1] === track && playLbl(B) === 'Pause',
      'then the track plays, on a loop');
@@ -133,7 +118,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(!B.d.getElementById('passive-lock') && !B.d.getElementById('passive-note'), 'no pocket lock and no note: the card alone');
   const want = [];
   for (const c of cards) for (let r = 0; r < 2; r++) {
-    want.push([lineId('it', 0.9, c.it), framesFor(c.it)], [0, 2], [lineId('en', 0.95, c.en), framesFor(c.en)], [0, r === 0 ? 3 : 5]);
+    want.push([lineId('it', c.it), framesFor(c.it)], [0, 2], [lineId('en', c.en), framesFor(c.en)], [0, r === 0 ? 3 : 5]);
   }
   const got = runs(await bytesOf(B, track));
   ok(JSON.stringify(got) === JSON.stringify(want), 'the track: each card\'s Italian, a pause, its English, a pause — twice — then the next card, the silences to the frame');
@@ -176,23 +161,24 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(!audio(B).paused && B.w.__wakes.every(l => l.released), '…and back on, it doesn\'t keep the screen on again');
 
   // ---- Repeats and speed: the track made again ----
-  const asked = net.speech.length, old = track, builds = B.ev('passive.build');
+  const asked = net.files.length, old = track, builds = B.ev('passive.build');
   tapLoopTo(B, 1);   // 2 → 3 … 10 → 1: nine taps
   ok(txt(B, 'passive-reps') === '1' && B.ev('passive.build') === builds && B.ev('passive.track.url') === old, 'the loop tapped round to 1: the count follows at once, the track waits for the taps to stop');
   await until(B, `passive.track && passive.track.url !== ${JSON.stringify(old)}`);
   ok(B.ev('passive.build') === builds + 1, '…then is made again once, not once a tap');
-  ok(B.ev('passive.track.marks.length') === 4 && net.speech.length === asked && B.w.__revoked.includes(old) && audio(B).src === B.ev('passive.track.url') && !audio(B).paused,
+  ok(B.ev('passive.track.marks.length') === 4 && net.files.length === asked && B.w.__revoked.includes(old) && audio(B).src === B.ev('passive.track.url') && !audio(B).paused,
      'fewer repeats: the track made again at once from the lines it has, the old one let go, still playing');
-  ok(!B.d.getElementById('passive-speed') && net.speech.length && net.speech.every(s => s.rate === (s.lang === 'it' ? 0.9 : 0.95)), 'no Lento: each line at its one speed, so a deck\'s lines are made once');
-  ok(await B.ev("speechClip('it', 'x'.repeat(401), 0.9)") === null && B.ev('speechReady()'), 'a line the server won\'t say (too long): left out, the recordings carry on');
-  B.ev('SPASSO.waitMs = 5');
-  tts.busy = 3;
-  const gotBusy = await B.ev("speechClip('it', 'la tazza', 0.9).then(b => b && mp3Frames(b).frames.length)");
-  ok(gotBusy === framesFor('la tazza') && tts.busy === 0 && B.ev('speechReady()'), 'over Google\'s per-minute limit: it waits and asks again, and the line comes');
-  tts.busy = 100;
-  const gaveUp = await B.ev("speechClip('it', 'il piatto', 0.9).then(() => 'came', () => 'gave up')");
-  ok(gaveUp === 'gave up' && B.ev('speechReady()'), '…but not for ever: after 30 waits (2½ minutes in real life) it gives up on the line, and the round falls back to the phone\'s voice');
-  tts.busy = 0;
+  ok(!B.d.getElementById('passive-speed'), 'no Lento');
+  const clipOf = (B, text, rate = 0.9) => B.ev(`speechClip('it', ${JSON.stringify(text)}, ${rate}).then(b => mp3Frames(b).frames.length, () => 'none')`);
+  let n = net.files.length;
+  net.down = 2;
+  ok(await clipOf(B, 'il mare') === framesFor('il mare') && net.files.length === n + 3, 'the site stumbles, twice: asked again after a wait, and the line comes');
+  net.down = 1; net.status = 429; n = net.files.length;
+  ok(await clipOf(B, 'il sole') === framesFor('il sole') && net.files.length === n + 2, '…or is asked too much of');
+  net.down = 100; net.status = 503; n = net.files.length;
+  ok(await clipOf(B, 'la luna') === 'none' && net.files.length === n + 3, '…but not for ever: three times in all, then the round falls back to the phone\'s voice');
+  net.down = 0; n = net.files.length;
+  ok(await clipOf(B, 'il mare', 0.7) === 'none' && net.files.length === n, 'a speed that isn\'t recorded: not asked for');
 
   // ---- Long enough: whole rounds, reshuffled, then the loop ----
   const one = B.ev('passive.track.secs');
@@ -207,6 +193,19 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(B.ev('passive.track.marks.filter(m => m.rep === 0 && m.phase === "it").length') === 1, 'and a track never runs past its longest: here, one card');
   B.ev('SPASSO.max = 5400');
 
+  // ---- A big hand: no limit on the cards ----
+  B.ev('stopPassive()');
+  const many = B.ev('NOUN_ITEMS.slice(0, 120).map(n => n.noun)');
+  B.ev('passivePrefs.reps = 1');
+  start(B, many);
+  const told = [];
+  for (let k = 0; k < 400 && !B.ev('!!passive.track'); k++) { told.push(B.ev('passive.prepMsg || ""')); await wait(B, 2); }
+  const played = B.ev('passive.track.marks.filter(m => m.rep === 0 && m.phase === "it").map(m => m.card.noun)');
+  ok(played.length === many.length && new Set(played).size === many.length, '120 cards chosen: all 120 in the track, each once a round');
+  const pcts = told.map(x => +(/(\d+)%/.exec(x) || [0, 0])[1]);
+  ok(pcts.every((x, i) => !i || x >= pcts[i - 1]) && Math.max(...pcts) <= 99, 'and the count of how much is ready only goes up');
+  ok(B.ev('passiveDeck().length') === many.length, 'the hand isn\'t cut to a few');
+
   // ---- Fine ----
   const last = B.ev('passive.track.url');
   B.d.getElementById('passive-end').click(); await wait(B);
@@ -215,19 +214,20 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(B.errors.length === 0 && B.warns.length === 0, 'no errors along the way');
 
   // ---- Another visit: the lines are on the device ----
-  const asked2 = net.speech.length;
+  const asked2 = net.files.length;
   net.online = false;
   B = device();
   tune(B);
   B.w.__lockDelay = 40;
   start(B, ['casa', 'pane']);
   await until(B, '!!(passive && passive.track)');
-  ok(net.speech.length === asked2 && B.ev('passive.mode') === 'rec', 'next time, even offline, the lines come from the device: nothing fetched');
+  ok(net.files.length === asked2 && B.ev('passive.mode') === 'rec', 'next time, even offline, the lines come from the device: nothing fetched');
   await until(B, 'window.__wakes.length > 0');
   await wait(B, 5);
   ok(B.w.__wakes.length >= 1 && B.w.__wakes.every(l => l.released), '…and the screen is let go even when the track is ready before the screen lock is granted');
 
   // ---- No recordings: the phone's voice takes over, with no tap ----
+  shelf.clear();
   start(B, ['sole']);
   await until(B, 'passive && passive.mode === "voice"');
   const sole = B.ev('sayText(passive.cards[0])');
@@ -235,74 +235,38 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
      'a line never fetched and no connection: the phone\'s voice carries on from the same card');
   net.online = true;
   B.ev('stopPassive()');
-  net.env = { ...env, GOOGLE_TTS_KEY: '' };
+  const luna = B.ev("sayText(cardsForItem(NOUN_ITEMS.find(n => n.noun === 'luna'))[0])");
+  net.gone.add(luna);
   B = device();
   tune(B);
   start(B, ['luna']);
   await until(B, 'passive && passive.mode === "voice"');
-  const fetched = net.speech.length;
-  B.ev('stopPassive()');
-  start(B, ['luna']);
-  ok(net.speech.length === fetched && B.ev('passive.mode') === 'voice' && B.w.__said[B.w.__said.length - 1].text === B.ev('sayText(passive.cards[0])'),
-     'a server without recordings: the phone\'s voice, and this page doesn\'t ask again');
-  net.env = env;
+  ok(B.w.__said[B.w.__said.length - 1].text === luna && net.files.filter(f => f === fileOf(B, 'it', luna)).length <= 4 && B.ev('speechReady()'),
+     'a line the site hasn\'t got: the phone\'s voice for that round, not asked for again and again, and the recordings still there for the next');
+  net.gone.clear();
 
   // ---- No Italian voice on the device, but recordings ----
-  B = device(true, [VOICES[1]]);
+  B = device(false, [VOICES[1]]);
   tune(B);
   start(B, ['casa']);
   await until(B, '!!(passive && passive.track)');
   ok(B.ev('passive.mode') === 'rec' && !B.w.__said.length, 'no Italian voice on the device: the recordings play all the same');
   ok(B.errors.length === 0 && B.warns.length === 0, 'no errors');
 
-  // ---- The site's own recordings (Dec 23 2026) ----
-  const CLIPS = { it: { 0.9: 'it-voice-0.9' }, en: { 0.95: 'en-voice-0.95' } };
-  const record = (B, lang, text, id) => net.site.set(`audio/cards/${CLIPS[lang][lang === 'it' ? 0.9 : 0.95]}/${B.ev(`cardClipFile(${JSON.stringify(text)})`)}`, fakeMp3(id, text));
-  const linesOf = (B, key) => B.ev(`(() => { const c = cardsForItem(NOUN_ITEMS.find(n => n.noun === ${JSON.stringify(key)}))[0]; return { it: sayText(c), en: spokenEnglish(c.english) }; })()`);
+  // ---- Signed in, it's the same ----
   shelf.clear();
-  B = device(false, VOICES, CLIPS);
+  B = device(true);
   tune(B);
-  ok(B.ev('speechReady()'), 'the cards recorded: signed out, there are recordings all the same');
-  const [mare, monte] = ['mare', 'montagna'].map(k => linesOf(B, k));
-  record(B, 'it', mare.it, 201); record(B, 'en', mare.en, 202); record(B, 'it', monte.it, 203); record(B, 'en', monte.en, 204);
-  let posts = net.speech.length, googled = tts.calls;
-  start(B, ['mare', 'montagna']);
-  await until(B, '!!(passive && passive.track)');
-  const first = B.ev('sayText(passive.cards[0])') === mare.it ? [[mare.it, 201], [mare.en, 202]] : [[monte.it, 203], [monte.en, 204]];
-  const heard = runs(await bytesOf(B, B.ev('passive.track.url')));
-  ok(B.ev('passive.mode') === 'rec' && JSON.stringify(heard.slice(0, 4)) === JSON.stringify([[first[0][1], framesFor(first[0][0])], [0, 2], [first[1][1], framesFor(first[1][0])], [0, 3]]),
-     'the site\'s files joined into the track, Google\'s own bytes, with the same pauses');
-  ok(net.files.length === 4 && net.speech.length === posts && tts.calls === googled, 'a file a line, and neither the server nor Google asked');
-  B.ev('stopPassive()');
-  net.online = false;
-  B = device(false, VOICES, CLIPS);
-  tune(B);
-  start(B, ['mare']);
-  await until(B, '!!(passive && passive.track)');
-  ok(B.ev('passive.mode') === 'rec' && net.files.length === 4, 'heard once, they\'re on the device: offline too');
-  net.online = true;
-
-  // a word added since they were made
-  B = device(true, VOICES, CLIPS);
-  tune(B);
+  await wait(B, 30);
+  net.other.length = 0; n = net.files.length;
   start(B, ['mare', 'stella']);
   await until(B, '!!(passive && passive.track)');
-  const stella = linesOf(B, 'stella');
-  ok(B.ev('passive.mode') === 'rec' && net.speech.length === posts + 2 && net.speech.slice(posts).map(s => s.text).sort().join() === [stella.it, stella.en].sort().join(), 'a line not recorded yet: the server is asked for that one, signed in');
+  ok(B.ev('passive.mode') === 'rec' && net.files.length === n + 4 && !net.other.length, 'signed in: the same files, and the server asked for nothing');
   B.ev('stopPassive()');
-  B = device(false, VOICES, CLIPS);
-  tune(B);
-  start(B, ['fiore']);
-  await until(B, 'passive && passive.mode === "voice"');
-  ok(B.w.__said[B.w.__said.length - 1].text === linesOf(B, 'fiore').it && B.ev('speechReady()'), '…signed out, the phone\'s voice for that round, and the recordings are still there for the next');
-  B.ev('stopPassive()');
-  shelf.clear();
-  net.siteDown = 1; posts = net.speech.length;
-  B = device(true, VOICES, CLIPS);
-  ok(await B.ev(`speechClip('it', ${JSON.stringify(mare.it)}, 0.9).then(b => mp3Frames(b).frames.length)`) === framesFor(mare.it) && net.speech.length === posts, 'the site stumbles: asked again');
-  const files = net.files.length;
-  await B.ev(`speechClip('it', ${JSON.stringify(mare.it)}, 0.7)`);
-  ok(net.files.length === files && net.speech.length === posts + 1 && net.speech[posts].rate === 0.7, 'a speed that isn\'t recorded (slow): the server, without asking the site');
+  const code = ['app.js', 'data.js', 'index.html', 'sw.js', 'worker/src/index.js', 'worker/wrangler.toml', '.github/workflows/tests.yml'].map(f => require('fs').readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  ok(!/texttospeech|GOOGLE_TTS|\/v1\/speech['`]/.test(code), 'neither the app, the server nor its deploy can ask Google for speech: it costs money, and only the recorder does it, by hand');
+  B = device(false, VOICES, { it: CLIPS.it });
+  ok(!B.ev('speechReady()'), 'one language recorded and not the other: the phone\'s voice for both');
   ok(B.errors.length === 0 && B.warns.length === 0, 'no errors');
   done();
 })().catch(e => { console.error(e); process.exit(1); });

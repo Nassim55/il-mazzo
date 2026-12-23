@@ -5977,11 +5977,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const parts = handSections();
     if (!parts.length) return;
     if (parts.length === 1 && parts[0] === subject) { startPassive(); return; }
-    startPassive(inPlayOrder(passiveCut(shuffleDeck(handCards()))));   // at most PASSIVE_MAX, from every section at random
+    startPassive(inPlayOrder(shuffleDeck(handCards())));   // every section's cards, in a random order
   }
   // A spasso, chosen (Dec 2026, Nassim: the headphones open a pop-out, like the lock's, to pick the words): #spasso-pop,
-  // fixed on the body over the button. A row per word of the hand (a verb's forms are one word, costing its cards), up to
-  // PASSIVE_MAX cards in all; it opens with nothing chosen (Dec 2026, Nassim: I always choose the words myself). ▶ plays them.
+  // fixed on the body over the button. A row per word of the hand (a verb's forms are one word, counted as its cards), as many
+  // as you like (10 cards at most until Dec 23 2026, when the lines were all recorded); it opens with nothing chosen
+  // (Dec 2026, Nassim: I always choose the words myself). All takes the lot, Random 10 a small deck. ▶ plays them.
+  const SPASSO_RANDOM = 10;
   let spassoPop = null;   // the open pop-out's { words, sel }
   const ARTICLE_RE = /^(?:il|lo|la|i|gli|le|un|uno|una)\s+|^(?:l|un|dell|all|nell|sull)['’]\s*/i;
   function spassoWords() {   // the hand's words, a section at a time (in the hand's order), each A to Z (Numeri by value)
@@ -6000,26 +6002,27 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       || (a.cards[0].num != null && b.cards[0].num != null ? a.cards[0].num - b.cards[0].num : bare(a).localeCompare(bare(b), 'it')));
   }
   const spassoCount = (words, sel) => words.reduce((n, w) => n + (sel.has(w.id) ? w.cards.length : 0), 0);
-  function spassoFill(words, sel, from) {   // add words from `from` while they fit
-    let n = spassoCount(words, sel);
-    from.forEach(w => { if (!sel.has(w.id) && n + w.cards.length <= PASSIVE_MAX) { sel.add(w.id); n += w.cards.length; } });
+  function spassoRandom(words) {   // SPASSO_RANDOM cards of them, never part of a verb
+    const sel = new Set();
+    let n = 0;
+    shuffle(words).forEach(w => { if (n + w.cards.length <= SPASSO_RANDOM) { sel.add(w.id); n += w.cards.length; } });
     return sel;
   }
   function spassoPopHTML() {
-    const { words, sel } = spassoPop, n = spassoCount(words, sel), multi = new Set(words.map(w => w.s)).size > 1;
+    const { words, sel } = spassoPop, n = spassoCount(words, sel), all = words.reduce((t, w) => t + w.cards.length, 0), multi = new Set(words.map(w => w.s)).size > 1;
     let sect = '';
     const rows = words.map(w => {
-      const on = sel.has(w.id), off = !on && n + w.cards.length > PASSIVE_MAX;
+      const on = sel.has(w.id);
       const head = multi && w.s !== sect ? `<div class="sp-sect">${escapeHTML(SECTION_SHORT[w.s] || SUBJECTS[w.s].title)}</div>` : '';
       sect = w.s;
-      return `${head}<button type="button" class="sp-word${on ? ' on' : ''}" data-sp-word="${escapeHTML(w.id)}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''}>`
+      return `${head}<button type="button" class="sp-word${on ? ' on' : ''}" data-sp-word="${escapeHTML(w.id)}" aria-pressed="${on}">`
         + `<span class="sp-box" aria-hidden="true"></span><span class="sp-it" lang="it">${escapeHTML(w.label)}</span>`
         + `<span class="sp-en">${escapeHTML(w.en)}${w.cards.length > 1 ? ` · ${w.cards.length} forms` : ''}</span></button>`;
     }).join('');
     return `<div class="lp-head sp-head">${SPASSO_ICO}A spasso</div>`
-      + `<p class="lp-sub">Choose up to ${PASSIVE_MAX} cards to hear, each the Italian then the English.</p>`
-      + `<div class="sp-tools"><span class="sp-n" aria-live="polite">${n} of ${PASSIVE_MAX}</span>`
-      + `<button type="button" class="sp-link" data-sp="random">Random</button><button type="button" class="sp-link" data-sp="none">Clear</button></div>`
+      + `<p class="lp-sub">Choose the cards to hear, each the Italian then the English.</p>`
+      + `<div class="sp-tools"><span class="sp-n" aria-live="polite">${n} of ${all}</span>`
+      + `<button type="button" class="sp-link" data-sp="all">All</button>${all > SPASSO_RANDOM ? `<button type="button" class="sp-link" data-sp="random">Random ${SPASSO_RANDOM}</button>` : ''}<button type="button" class="sp-link" data-sp="none">Clear</button></div>`
       + `<div class="sp-list">${rows}</div>`
       + `<button type="button" class="submit sp-play" data-sp="play"${n ? '' : ' disabled'}>▶ Play ${n} card${n === 1 ? '' : 's'}</button>`;
   }
@@ -6066,9 +6069,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (t.dataset.spWord) {
       const w = words.find(x => x.id === t.dataset.spWord);
       if (!w) return;
-      if (sel.has(w.id)) sel.delete(w.id);
-      else if (spassoCount(words, sel) + w.cards.length <= PASSIVE_MAX) sel.add(w.id);
-      else return;   // no room: take one out first
+      if (sel.has(w.id)) sel.delete(w.id); else sel.add(w.id);
       drawSpassoPop(w.id);
       return;
     }
@@ -6078,7 +6079,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (cards.length) startPassive(inPlayOrder(shuffleDeck(cards)));
       return;
     }
-    spassoPop.sel = t.dataset.sp === 'random' ? spassoFill(words, new Set(), shuffle(words)) : new Set();
+    spassoPop.sel = t.dataset.sp === 'random' ? spassoRandom(words) : new Set(t.dataset.sp === 'all' ? words.map(w => w.id) : []);
     drawSpassoPop(t.dataset.sp);
   }
   document.addEventListener('click', e => { if (spassoPop && !(e.target.closest && e.target.closest('#spasso-pop, #spasso-btn'))) hideSpassoPop(); }, true);
@@ -8803,7 +8804,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
                 <button type="button" class="submit start-btn" id="start-btn">▶ Start</button>
-                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" data-gloss="a spasso" aria-haspopup="dialog" aria-expanded="false" title="A spasso — out and about: choose up to ${PASSIVE_MAX} of your cards, each read the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
+                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" data-gloss="a spasso" aria-haspopup="dialog" aria-expanded="false" title="A spasso — out and about: choose which of your cards to hear, each read the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
                 <p class="passive-msg passive-msg-setup" id="passive-msg" aria-live="polite"></p>
               </div>
             </section>
@@ -9083,8 +9084,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (spasso) {   // beside Start, always there (Dec 2026, Nassim); with nothing to hear, faded and a tap does nothing
       const none = h.cards === 0;
       if (none) { spasso.setAttribute('aria-disabled', 'true'); hideSpassoPop(); } else spasso.removeAttribute('aria-disabled');
-      spasso.setAttribute('aria-label', none ? 'A spasso · add some cards to hear them' : h.cards > PASSIVE_MAX ? `A spasso · choose up to ${PASSIVE_MAX} of your ${h.cards} cards to hear, nothing to type`
-        : `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: hear them, nothing to type`);
+      spasso.setAttribute('aria-label', none ? 'A spasso · add some cards to hear them' : `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: choose which to hear, nothing to type`);
     }
     syncDirChip();
     renderTableTabs();
@@ -10172,40 +10172,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       .replace(/\s{2,}/g, ' ').trim();
   }
   // The same cards a round would deal: the selection, the number, at random or most common first.
-  // With max (A spasso), no more than that many, never splitting a verb's forms or a pair.
-  function passiveDeck(max) {
+  function passiveDeck() {
     if (playableKeys().size === 0) return [];
-    const pool = buildDeck(), cap = Math.min(effectiveDeckSize(), max || Infinity), take = max ? passiveCut : takeCards;
-    if (capMode === 'frequent' && cap < pool.length) return inPlayOrder(shuffleDeck(take([...pool].sort((a, b) => compareFrequency(a.noun, b.noun)), cap)));
-    return inPlayOrder(take(shuffleDeck(pool), cap));
-  }
-  // A spasso plays a small deck (Dec 2026, Nassim: it works better that way): at most
-  // PASSIVE_MAX cards of the hand, at random — the first n, cut back to the end of a verb's
-  // forms or a pair rather than through one (unless that would leave nothing)
-  const PASSIVE_MAX = 10;
-  function passiveCut(cards, n = PASSIVE_MAX) {
-    const group = c => conjPerson(c) ? `v|${c.subject || subject}|${c.noun}` : (SUBJECTS[c.subject || subject] || {}).keepPairs ? `p|${pairOf(c)}` : null;
-    const most = Math.min(n, cards.length);
-    let k = most;
-    while (k > 0 && k < cards.length && group(cards[k]) && group(cards[k]) === group(cards[k - 1])) k--;
-    return cards.slice(0, k || most);
+    const pool = buildDeck(), cap = effectiveDeckSize();
+    if (capMode === 'frequent' && cap < pool.length) return inPlayOrder(shuffleDeck(takeCards([...pool].sort((a, b) => compareFrequency(a.noun, b.noun)), cap)));
+    return inPlayOrder(takeCards(shuffleDeck(pool), cap));
   }
 
   // ===== A spasso, recorded (Dec 2026) =====
   // Phones stop the browser's voice when the screen locks, but play real audio on. So each line
-  // is an MP3, fetched once — kept on this device too (Cache Storage) — from the site's own
-  // recordings (audio/cards/, made beforehand by tools/narrate/cards.js; Dec 23 2026) or, for a
-  // line they haven't got, from the sync server when you're signed in and it can make recordings
-  // (Google Cloud Text-to-Speech). The round is joined into one continuous track, pauses and all: a locked iPhone won't start a new
+  // is an MP3 of the site's own (audio/cards/, made beforehand by tools/narrate/cards.js; Dec 23 2026),
+  // fetched once and kept on this device too (Cache Storage). Nothing here asks Google or the sync
+  // server, signed in or out: until Dec 23 2026 the server had each line made as it was wanted. The
+  // round is joined into one continuous track, pauses and all: a locked iPhone won't start a new
   // track, so there's never a next one to start. The track holds whole rounds (reshuffled)
   // until SPASSO.min seconds, never more than SPASSO.max, then loops. The lock screen shows the
   // card, with play, pause, previous and next (Media Session). When a line can't be had —
-  // offline and never fetched; not recorded, and signed out or no key on the server — the
-  // phone's own voice, as before; the tap primes it, so it can take over without another.
+  // offline and never fetched, or a speed that isn't recorded — the phone's own voice, as
+  // before; the tap primes it, so it can take over without another.
   const SPEECH_CACHE = 'mazzo-speech-v1';   // the lines, filed by language, speed and words (bump to fetch them afresh, say after a voice change)
-  const SPASSO = { min: 45 * 60, max: 60 * 60, atOnce: 6, look: 8, enRate: 0.95, waits: 30, waitMs: 5000, repsWait: 900 };   // repsWait: after the last tap on the loop, the wait before the track is made again (taps from 4 to 7 make it once)   // waits: how often to wait out Google's per-minute limit (429) for one line, waitMs apart — 2½ minutes, past a whole minute's window even at a low limit
+  // max: two hours is about 58 MB at the recordings' 64 kbps, and some 300 cards at five repeats. waits: how often to ask again for a line the site stumbled on, waitMs (then twice that…) apart.
+  // repsWait: after the last tap on the loop, the wait before the track is made again (taps from 4 to 7 make it once)
+  const SPASSO = { min: 45 * 60, max: 2 * 60 * 60, atOnce: 12, look: 12, enRate: 0.95, waits: 2, waitMs: 1000, repsWait: 900 };
   const speechMem = new Map();   // this page's copies of the lines
-  let speechOff = false;   // the server has no recordings (or refused): this page doesn't ask it again
   let speechBusy = 0, spassoAudio = null, spassoPrimeURL = null;
   const speechQueue = [];
   // A recorded line's file: its words, to be read by a person, and a mark (FNV-1a) telling apart those that read alike (e, è)
@@ -10216,79 +10205,49 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return `${words}-${(h >>> 0).toString(36).padStart(7, '0')}.mp3`;
   }
   const cardClips = (lang, rate) => (CARD_AUDIO[lang] || {})[rate] || null;   // the folder of that language's recordings at that speed
-  const speechServer = () => !speechOff && !!syncMeta().session;
   function speechReady() {
-    return (speechServer() || !!(cardClips('it', audioPrefs.rate) && cardClips('en', SPASSO.enRate))) && typeof window.fetch === 'function' && typeof window.Blob === 'function'
+    return !!(cardClips('it', audioPrefs.rate) && cardClips('en', SPASSO.enRate)) && typeof window.fetch === 'function' && typeof window.Blob === 'function'
       && !!(window.URL && URL.createObjectURL) && typeof window.HTMLMediaElement === 'function';
   }
   const speechSlot = () => new Promise(r => { if (speechBusy < SPASSO.atOnce) { speechBusy++; r(); } else speechQueue.push(r); });
   const speechFree = () => { const next = speechQueue.shift(); if (next) next(); else speechBusy--; };
-  // A fetch given up on after 20 seconds
-  async function speechFetch(url, opts) {
+  // A recording's bytes, given up on after 20 seconds
+  async function clipFetch(url) {
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
-    try { return await window.fetch(url, { ...opts, signal: ctrl ? ctrl.signal : undefined }); } finally { if (timer) clearTimeout(timer); }
+    try {
+      const res = await window.fetch(url, { signal: ctrl ? ctrl.signal : undefined });
+      return { status: res.status, bytes: res.ok ? new Uint8Array(await res.arrayBuffer()) : null };
+    } finally { if (timer) clearTimeout(timer); }
   }
-  // The site's own recording of a line (asked twice if it stumbles), or null
-  async function recordedClip(lang, text, rate) {
-    const dir = cardClips(lang, rate);
-    for (let tries = 0; dir && tries < 2; tries++) {
-      await speechSlot();
-      try {
-        const res = await speechFetch(`audio/cards/${dir}/${cardClipFile(text)}`);
-        const b = res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
-        if (b && mp3Frames(b).frames.length) return b;
-        if (res.status < 500) return null;   // a line added since they were made
-      } catch (e) { /* no connection */ } finally { speechFree(); }
-    }
-    return null;
-  }
-  // One line as MP3 bytes: this page's copy, the device's, the site's recording, or the server's (asked twice if it
-  // stumbles; over Google's per-minute limit, asked again after a wait, up to SPASSO.waits
-  // times); null for a line the server won't say (the track goes on without it)
+  // One line as MP3 bytes: this page's copy, the device's, or the site's recording (asked for again
+  // if it stumbles); throws when it can't be had
   async function speechClip(lang, text, rate) {
     const key = `${lang}|${rate}|${text}`;
     if (speechMem.has(key)) return speechMem.get(key);
-    const url = `${SYNC_URL}/v1/speech/${lang}/${rate}/${encodeURIComponent(text)}`;   // the cache's own address for the line
+    const shelf = `${SYNC_URL}/v1/speech/${lang}/${rate}/${encodeURIComponent(text)}`;   // only the line's name in the device's cache, never fetched: the address lines had when the server made them, so those already on a device still count
     let store = null;
     try { store = window.caches ? await window.caches.open(SPEECH_CACHE) : null; } catch (e) { store = null; }
     if (store) {
       try {
-        const hit = await store.match(url);
+        const hit = await store.match(shelf);
         if (hit) { const b = new Uint8Array(await hit.arrayBuffer()); if (mp3Frames(b).frames.length) { speechMem.set(key, b); return b; } }
       } catch (e) { /* not kept */ }
     }
-    const keep = async b => {
-      speechMem.set(key, b);
-      if (store) { try { await store.put(url, new Response(b, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) { /* storage full: this page keeps it */ } }
-      return b;
-    };
-    const recorded = await recordedClip(lang, text, rate);
-    if (recorded) return keep(recorded);
-    if (!speechServer()) throw new Error('no-speech');
-    let res = null;
-    for (let fails = 0, waits = 0; ;) {
-      let err = null;
+    const dir = cardClips(lang, rate);
+    if (!dir) throw new Error('no-speech');
+    for (let tries = 1; ; tries++) {
+      let got = null;
       await speechSlot();
-      try {
-        res = await speechFetch(`${SYNC_URL}/v1/speech`, {
-          method: 'POST', cache: 'no-store',
-          headers: { Authorization: `Bearer ${syncMeta().session}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lang, text, rate })
-        });
-      } catch (e) { err = e; res = null; }
-      finally { speechFree(); }
-      if (res && res.status === 429 && waits++ < SPASSO.waits) { await new Promise(r => setTimeout(r, SPASSO.waitMs)); continue; }   // the slot is free meanwhile
-      if ((err || res.status >= 500) && ++fails < 2) continue;
-      if (err) throw err;
-      break;
+      try { got = await clipFetch(`audio/cards/${dir}/${cardClipFile(text)}`); } catch (e) { /* no connection */ } finally { speechFree(); }
+      if (got && got.bytes && mp3Frames(got.bytes).frames.length) {
+        speechMem.set(key, got.bytes);
+        if (store) { try { await store.put(shelf, new Response(got.bytes, { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) { /* storage full: this page keeps it */ } }
+        return got.bytes;
+      }
+      if ((got && got.status < 500 && got.status !== 429) || tries > SPASSO.waits || navigator.onLine === false) throw new Error('no-speech');
+      await new Promise(r => setTimeout(r, SPASSO.waitMs * tries));   // the slot is free meanwhile
     }
-    if ([401, 403, 404, 503].includes(res.status)) { speechOff = true; throw new Error('no-speech'); }
-    if (res.status === 400) return null;
-    if (!res.ok) throw new Error(`speech ${res.status}`);
-    const b = new Uint8Array(await res.arrayBuffer());
-    if (!mp3Frames(b).frames.length) throw new Error('speech: not MP3');
-    return keep(b);
   }
 
   // MP3, frame by frame (MPEG audio Layer III): enough to join lines into one track, time
@@ -10446,7 +10405,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
             parts.push(g.bytes); t += g.secs;
           }
         }
-        p.prepMsg = `Preparing the audio · ${Math.min(99, Math.floor(100 * Math.max(t / SPASSO.min, heard.size / p.cards.length)))}%`;
+        p.prepMsg = `Preparing the audio · ${Math.min(99, Math.floor(100 * Math.max(t / SPASSO.max, Math.min(t / SPASSO.min, heard.size / p.cards.length))))}%`;
         if (p.preparing) passiveShow();
         if (t >= SPASSO.max) break;
       }
@@ -10545,7 +10504,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function startPassive(mixed) {
     const msg = document.getElementById('passive-msg'), rec = speechReady();
     if (!rec && !chosenVoice()) { if (msg) msg.textContent = 'There’s no Italian voice on this device yet — see the note on voices below.'; return; }
-    const cards = Array.isArray(mixed) ? mixed : passiveDeck(PASSIVE_MAX);
+    const cards = Array.isArray(mixed) ? mixed : passiveDeck();
     if (!cards.length) return;
     if (Array.isArray(mixed)) {   // the whole hand: back to this section afterwards, as after a mixed round
       Object.assign(subjectState[subject], { selected: selectedNouns, topics: deckTopics, capValue, capMode, direction });
@@ -11759,7 +11718,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T10:23Z';
+  const BUILD = '2026-12-23T17:03Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

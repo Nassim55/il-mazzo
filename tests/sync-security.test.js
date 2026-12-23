@@ -1,5 +1,5 @@
 // Attacks on the sync server (Dec 2026, the security review). Each of these worked, or was worth trying, before
-// the Worker was hardened: a session that outlives its welcome, bodies without end, the speech key run up, stores
+// the Worker was hardened: a session that outlives its welcome, bodies without end, stores
 // with names of their own, JSON nested without end, plain http, tokens from the future.
 const { ok, done } = require('./harness');
 const path = require('path'), crypto = require('crypto');
@@ -10,7 +10,7 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   const google = await makeGoogle();
   google.install();
   const worker = (await import(path.join(__dirname, '..', 'worker', 'src', 'index.js'))).default;
-  const env = { DB: makeD1(), GOOGLE_CLIENT_ID: CLIENT_ID, ALLOWED_EMAILS: ME, GOOGLE_TTS_KEY: 'a-key' }, raw = env.DB.raw;
+  const env = { DB: makeD1(), GOOGLE_CLIENT_ID: CLIENT_ID, ALLOWED_EMAILS: ME }, raw = env.DB.raw;
   const API = 'https://il-mazzo-sync.il-mazzo.workers.dev', DAY = 86400000, S = Math.floor(Date.now() / 1000);
   const hash = t => crypto.createHash('sha256').update(t).digest('hex');
   const call = async (method, p, { auth, body, e = env, base = API, more = {} } = {}) => {
@@ -26,8 +26,8 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   // ---- A session ends when it should ----
   const T = await enter();
   const off = { ...env, ALLOWED_EMAILS: 'someone.else@example.com' };
-  ok((await call('GET', '/v1/progress', { auth: T, e: off })).status === 401 && (await call('POST', '/v1/speech', { auth: T, e: off, body: { lang: 'it', text: 'ciao', rate: 1 } })).status === 401,
-     'an email taken off the allow-list: its open sessions stop at once, progress and speech alike');
+  ok((await call('GET', '/v1/progress', { auth: T, e: off })).status === 401 && (await call('PUT', '/v1/progress', { auth: T, e: off, body: { baseVersion: 0, items: {} } })).status === 401,
+     'an email taken off the allow-list: its open sessions stop at once, reading and saving alike');
   ok((await call('GET', '/v1/progress', { auth: T })).status === 401, '…for good: that session is deleted, not just refused');
   const old = await enter(), when = raw.prepare('UPDATE sessions SET created_at = ?, expires_at = ? WHERE token_hash = ?');
   when.run(Date.now() - 300 * DAY, Date.now() + DAY, hash(old));
@@ -85,30 +85,20 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   for (let n = 0; n < 12; n++) { last = await call('PUT', '/v1/progress', { auth, body: { baseVersion: version, items: { [`junk-0-${n}`]: { v: { s: 'x'.repeat(1_400_000) }, e: 0 } } } }); if (last.status !== 200) break; version++; }
   ok(last.status === 413, 'nor past 12 million characters');
 
-  // ---- The speech key ----
-  let asked = 0, down = false;
+  // ---- Speech, gone (Dec 23 2026) ----
+  // The server made A spasso's lines with a paid Google key; now they're all recorded beforehand, and it can't be asked
+  let asked = 0;
   const real = globalThis.fetch;
-  globalThis.fetch = async (url, opts) => { if (!String(url).includes('texttospeech')) return real(url, opts); if (down) return new Response('', { status: 500 }); asked += JSON.parse(opts.body).input.text.length; return new Response(JSON.stringify({ audioContent: 'SUQz' }), { status: 200 }); };
-  const say = (text, lang = 'it') => call('POST', '/v1/speech', { auth, body: { lang, text, rate: 1 } });
-  const line = i => `${i} `.padEnd(400, 'a');
-  down = true;
-  for (let i = 0; i < 160; i++) await say(line(`f${i}`));
-  ok(raw.prepare('SELECT COALESCE(SUM(chars), 0) AS n FROM speech_use').get().n === 0, "lines Google couldn't make don't count towards the day");
-  down = false;
-  const all = await Promise.all(Array.from({ length: 200 }, (_, i) => say(line(i))));
-  ok(asked === 60000 && all.filter(x => x.status === 200).length === 150 && all.filter(x => x.status === 503).length === 50, `200 long lines at once: ${asked} characters bought, a day's worth, then no more (the app uses the phone's voice)`);
-  ok((await say(line(3))).status === 200 && asked === 60000, '…and a line made before still plays, bought once');
-  raw.prepare('UPDATE speech_use SET day = day - 1').run();
-  ok((await say('domani')).status === 200, 'the next day starts afresh');
-  const odd = await Promise.all(['constructor', '__proto__', 'toString', ['it'], null].map(l => call('POST', '/v1/speech', { auth, body: { lang: l, text: 'ciao', rate: 1 } })));
-  ok(odd.every(x => x.status === 400), 'a language called constructor is a bad request, not a crash');
+  globalThis.fetch = async (url, opts) => { if (String(url).includes('texttospeech')) asked++; return real(url, opts); };
+  const speech = await call('POST', '/v1/speech', { auth, body: { lang: 'it', text: 'ciao', rate: 1 }, e: { ...env, GOOGLE_TTS_KEY: 'a-key' } });
   globalThis.fetch = real;
+  ok(speech.status === 404 && asked === 0, 'a line to speak: no such thing here, even signed in and with the old key still set, and Google is never asked');
 
   // ---- On the wire ----
   ok((await call('GET', '/v1/progress', { auth, base: API.replace('https', 'http') })).status === 403 && (await call('GET', '/v1/config', { base: 'http://localhost:8787' })).status === 200, 'plain http is refused, except on your own machine');
-  const answers = [await call('GET', '/v1/config'), await call('GET', '/v1/progress'), await call('GET', '/nowhere'), await call('OPTIONS', '/v1/progress'), await call('POST', '/v1/speech', { auth, body: { lang: 'it', text: 'domani', rate: 1 } })];
+  const answers = [await call('GET', '/v1/config'), await call('GET', '/v1/progress'), await call('GET', '/nowhere'), await call('OPTIONS', '/v1/progress'), await call('GET', '/v1/progress', { auth })];
   ok(answers.every(x => x.headers.get('X-Content-Type-Options') === 'nosniff' && /max-age=31536000/.test(x.headers.get('Strict-Transport-Security')) && /default-src 'none'/.test(x.headers.get('Content-Security-Policy'))),
-     'every answer, refusals and sound included, carries the safety headers');
+     'every answer, refusals included, carries the safety headers');
   ok(answers.map(x => x.status).join() === '200,401,404,204,200', '(and they are the answers expected)');
   await call('DELETE', '/v1/space', { auth });
   ok(['items', 'sessions', 'speech_use', 'spaces'].every(t => raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n === 0), 'deleting an account leaves nothing of it');

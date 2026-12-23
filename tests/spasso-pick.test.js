@@ -1,6 +1,7 @@
-// A spasso, chosen (Dec 2026, Nassim: the headphones open a pop-out, like the lock's, to pick up to 10 of the hand's
-// words). A row per word — a verb's forms are one word, costing its cards — 10 cards at most; it opens with nothing
-// chosen (Nassim: I always choose the words myself); ▶ plays just those. A click elsewhere or Escape closes it.
+// A spasso, chosen (Dec 2026, Nassim: the headphones open a pop-out, like the lock's, to pick from the hand's
+// words). A row per word — a verb's forms are one word, counted as its cards — and as many as you like (10 cards at most
+// until every line was recorded, Dec 23 2026); it opens with nothing chosen (Nassim: I always choose the words myself);
+// All and Random 10 are quick ways to; ▶ plays just those. A click elsewhere or Escape closes it.
 const { boot, ok, done } = require('./harness');
 
 const fakes = w => {
@@ -22,7 +23,7 @@ const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
   const view = () => d.getElementById('container').dataset.view;
   B.ev("chosenVoice = () => ({ name: 'Alice', lang: 'it-IT' }); Object.assign(PASSIVE_GAPS, { watchdogBase: 100000, watchdogPerChar: 0 });");
 
-  // ---- A hand bigger than 10 ----
+  // ---- A hand of many ----
   B.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
   const tempo = B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns");
   ok(btn.getAttribute('aria-haspopup') === 'dialog' && btn.getAttribute('aria-expanded') === 'false' && !pop(), 'the headphones say they open a choice; nothing open yet');
@@ -32,24 +33,26 @@ const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
      && rows().every(b => tempo.includes(b.dataset.spWord.replace('nouns:', '')) && b.querySelector('.sp-en').textContent),
      'a tap: the pop-out over the button, a row per word of the hand, Italian over English');
   ok(bare.join() === [...bare].sort((a, b) => a.localeCompare(b, 'it')).join(), 'A to Z, the article aside');
-  ok(on().length === 0 && n() === '0 of 10' && play().disabled && d.activeElement === rows()[0], 'nothing chosen to start, ▶ waits, the focus on the first word');
-  d.querySelector('#spasso-pop [data-sp="random"]').click();
-  ok(on().length === 10 && n() === '10 of 10' && play().textContent === '▶ Play 10 cards', 'Random: 10 chosen');
-  ok(rows().filter(b => b.getAttribute('aria-pressed') === 'false').every(b => b.getAttribute('aria-disabled') === 'true'), 'with 10 chosen, the rest wait');
-  const out = rows().find(b => b.getAttribute('aria-pressed') === 'false').dataset.spWord;
-  row(out).click();
-  ok(on().length === 10 && !on().includes(out), 'a full choice: another word can\'t come in');
-  const drop = on()[0];
-  row(drop).click();
-  ok(on().length === 9 && n() === '9 of 10' && !rows().some(b => b.getAttribute('aria-disabled')) && d.activeElement === row(drop), 'take one out: 9, every other word can come in, the focus where it was');
-  row(out).click();
-  ok(on().length === 10 && on().includes(out), '…and another in');
-  d.querySelector('#spasso-pop [data-sp="none"]').click();
-  ok(on().length === 0 && n() === '0 of 10' && play().disabled, 'Clear: nothing chosen, ▶ waits');
-  d.querySelector('#spasso-pop [data-sp="random"]').click();
-  const r1 = on().sort().join();
-  ok(on().length === 10, 'Random: 10 again');
-  d.querySelector('#spasso-pop [data-sp="none"]').click();
+  const all = rows().length, tool = k => d.querySelector(`#spasso-pop [data-sp="${k}"]`);
+  ok(on().length === 0 && n() === `0 of ${all}` && play().disabled && d.activeElement === rows()[0], 'nothing chosen to start, ▶ waits, the focus on the first word');
+  tool('random').click();
+  const r1 = on();
+  ok(tool('random').textContent === 'Random 10' && r1.length === 10 && n() === `10 of ${all}` && play().textContent === '▶ Play 10 cards', 'Random 10: 10 chosen');
+  const more = rows().find(b => b.getAttribute('aria-pressed') === 'false').dataset.spWord;
+  ok(!rows().some(b => b.getAttribute('aria-disabled')), 'the rest can still come in');
+  row(more).click();
+  ok(on().length === 11 && on().includes(more) && n() === `11 of ${all}` && d.activeElement === row(more), 'an eleventh: no limit, the focus where it was');
+  row(r1[0]).click();
+  ok(on().length === 10 && !on().includes(r1[0]), 'a word taken out again');
+  tool('all').click();
+  ok(on().length === all && n() === `${all} of ${all}` && play().textContent === `▶ Play ${all} cards`, 'All: every word of the hand');
+  play().click(); await wait(B);
+  ok(view() === 'passive' && B.ev('passive.cards.length') === all, '▶ plays them all');
+  B.ev('stopPassive()'); await wait(B);
+  d.getElementById('spasso-btn').click();
+  tool('random').click();
+  tool('none').click();
+  ok(on().length === 0 && n() === `0 of ${all}` && play().disabled, 'Clear: nothing chosen, ▶ waits');
   const three = rows().slice(2, 5).map(b => b.dataset.spWord);
   three.forEach(id => row(id).click());
   play().click(); await wait(B);
@@ -72,14 +75,13 @@ const wait = (B, ms = 15) => new Promise(r => B.w.setTimeout(r, ms));
   // ---- A hand of a few, verbs and a second section ----
   B.ev("clearHand(); selectedNouns = new Set(['casa', 'pane']); deckTopics = null; updateReadout();");
   d.getElementById('spasso-btn').click();
-  ok(rows().length === 2 && on().length === 0 && n() === '0 of 10', 'a hand of two: both listed, neither chosen');
+  ok(rows().length === 2 && on().length === 0 && n() === '0 of 2' && !tool('random') && tool('all'), 'a hand of two: both listed, neither chosen, and no Random 10');
   d.body.dispatchEvent(new B.w.MouseEvent('click', { bubbles: true }));
   B.ev("clearHand(); applySubject('presente'); selectedNouns = new Set(['parlare', 'abitare', 'ascoltare']); deckTopics = null; updateReadout();");
   d.getElementById('spasso-btn').click();
   row('presente:parlare').click();
-  ok(rows().length === 3 && rows().every(b => / · 6 forms$/.test(b.querySelector('.sp-en').textContent)) && on().length === 1 && n() === '6 of 10'
-     && rows().filter(b => b.getAttribute('aria-pressed') === 'false').every(b => b.getAttribute('aria-disabled') === 'true'),
-     'verbs: one row a verb (its six forms), one verb fills 6 of 10, the others have no room');
+  ok(rows().length === 3 && rows().every(b => / · 6 forms$/.test(b.querySelector('.sp-en').textContent)) && on().length === 1 && n() === '6 of 18',
+     'verbs: one row a verb, counted as its six forms');
   ok(rows().map(b => b.querySelector('.sp-it').textContent).join() === 'abitare,ascoltare,parlare', 'a verb by its infinitive');
   play().click(); await wait(B);
   const counts = {};

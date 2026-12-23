@@ -1,7 +1,7 @@
 // The cards' lines recorded beforehand (tools/narrate/cards.js, Dec 2026): every line A spasso can say is on the list, each
 // is asked for once and kept, and data.js tells the app when they're all there. Google is stood in for; nothing leaves the
-// machine. Last, what the site publishes: the recordings there are fit the cards (a few not made yet are only mentioned:
-// the app asks the sync server for those).
+// machine. Last, what the site publishes: every line is recorded, since the app has nothing else to play (Dec 23 2026,
+// Nassim: a new card is recorded before it's added).
 const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm');
 const { boot, ok, done } = require('./harness');
 const C = require('../tools/narrate/cards.js');
@@ -47,9 +47,7 @@ const failed = p => p.then(() => null, e => e.message);
 
   // ---- The whole of it, in a copy of the site with five lines ----
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mazzo-cards-')), site = 'const BEFORE = 1;\n  const CARD_AUDIO = {\n  };\nconst AFTER = 2;\n';
-  fs.mkdirSync(path.join(root, 'worker'));
   fs.writeFileSync(path.join(root, 'data.js'), site);
-  fs.copyFileSync(path.join(ROOT, 'worker', 'wrangler.toml'), path.join(root, 'worker', 'wrangler.toml'));
   const small = { ...app, said: { it: ['la casa', 'è', 'e'], en: ['the house', 'it is'] } };
   const dataNow = () => fs.readFileSync(path.join(root, 'data.js'), 'utf8'), audioNow = () => C.readBlock(dataNow());
   const folder = dir => { const d = path.join(root, 'audio', 'cards', dir); return fs.existsSync(d) ? fs.readdirSync(d).sort() : []; };
@@ -74,7 +72,7 @@ const failed = p => p.then(() => null, e => e.message);
   answer = null; asked = [];
   await C.record({}, opts);
   ok(asked.length === 5 - before && folder(IT).join() === small.said.it.map(app.fileOf).sort().join() && folder(EN).join() === small.said.en.map(app.fileOf).sort().join(), 'the next run makes only the rest: a file a line');
-  ok(asked.every(a => a.key === 'test-key' && a.audioConfig.audioEncoding === 'MP3' && a.audioConfig.sampleRateHertz === 24000), 'as the server asks: MP3, 24 kHz');
+  ok(asked.every(a => a.key === 'test-key' && a.audioConfig.audioEncoding === 'MP3' && a.audioConfig.sampleRateHertz === 24000), 'as MP3, 24 kHz');
   ok(fs.readFileSync(path.join(root, 'audio', 'cards', IT, app.fileOf('la casa'))).equals(mp3('la casa')), 'the bytes kept are Google’s own, not made again');
   ok(JSON.stringify(audioNow()) === JSON.stringify({ it: { 0.9: IT }, en: { 0.95: EN } }) && dataNow().replace(/(CARD_AUDIO = \{\n)[\s\S]*?( *\};)/, '$1$2') === site && vm.runInNewContext(`${dataNow()};CARD_AUDIO`).it['0.9'] === IT,
      'both whole: data.js tells the app where they are, and nothing else in it moved');
@@ -108,18 +106,18 @@ const failed = p => p.then(() => null, e => e.message);
   answer = () => new Response(JSON.stringify({ audioContent: Buffer.from('not sound').toString('base64') }));
   ok(/isn’t a 24000 Hz MP3/.test(await failed(C.record({}, opts))) && !folder(IT).includes(app.fileOf('la nebbia')) && !folder(IT).some(f => /\.part$/.test(f)), 'what isn’t an MP3 is never kept');
   answer = null;
-  fs.writeFileSync(path.join(root, 'worker', 'wrangler.toml'), 'TTS_VOICE_IT = "it-IT-Neural2-F"\nTTS_VOICE_EN = "en-GB-Neural2-B"\n');
-  await C.record({}, opts);
-  ok(audioNow().it['0.9'] === 'it-IT-Neural2-F-0.9' && folder('it-IT-Neural2-F-0.9').length === 8 && !folder(IT).length && folder(EN).length === 2, 'another voice on the server: the Italian is made again in it, and the old voice’s goes');
+  await C.record({}, { ...opts, voices: { it: 'it-IT-Neural2-F', en: 'en-GB-Neural2-B' } });
+  ok(audioNow().it['0.9'] === 'it-IT-Neural2-F-0.9' && folder('it-IT-Neural2-F-0.9').length === 8 && !folder(IT).length && folder(EN).length === 2, 'another voice chosen: the Italian is made again in it, and the old voice’s goes');
   fs.rmSync(root, { recursive: true, force: true });
 
   // ---- What the site publishes ----
   const audio = C.readBlock(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8')), cards = path.join(ROOT, 'audio', 'cards');
   const told = Object.entries(audio).flatMap(([lang, speeds]) => Object.entries(speeds).map(([rate, dir]) => ({ lang, rate, dir })));
-  ok(!told.length || (audio.it && audio.it[app.rates.it] && audio.en && audio.en[app.rates.en]), told.length ? 'the cards are recorded in both languages' : 'the cards aren’t recorded yet (node tools/narrate/cards.js): the app asks the sync server');
+  ok(audio.it && audio.it[app.rates.it] && audio.en && audio.en[app.rates.en], 'the cards are recorded in both languages');
   for (const { lang, dir } of told) {
     const have = new Set(fs.existsSync(path.join(cards, dir)) ? fs.readdirSync(path.join(cards, dir)) : []), lines = app.said[lang], missing = lines.filter(t => !have.has(app.fileOf(t)));
-    ok(missing.length <= lines.length / 10, `${dir}: ${lines.length - missing.length} of ${lines.length} lines recorded${missing.length ? ` (not ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? '…' : ''}: node tools/narrate/cards.js)` : ''}`);
+    ok(!missing.length, `${dir}: every line recorded, ${lines.length}${missing.length ? ` (${missing.length} not: ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? '…' : ''}. Run node tools/narrate/cards.js before publishing)` : ''}`);
+    ok(have.size === lines.length, `${dir}: and nothing else there`);
     const some = [...have].filter((f, i) => i % 200 === 0);
     ok(some.every(f => app.sound(fs.readFileSync(path.join(cards, dir, f)))), `${dir}: they’re 24 kHz MP3s (${some.length} looked at)`);
   }

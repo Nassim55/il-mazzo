@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Every card's lines, recorded (Dec 2026): what A spasso says of each card, the Italian and the English, a small MP3 a
-// line, made exactly as the sync server makes them (the same Google voices, from worker/wrangler.toml, speeds and format).
-// The site publishes them (audio/cards/) and the app joins them into its track, so Google isn't asked while you listen.
+// line, in Google's voices (VOICES). The site publishes them (audio/cards/) and the app joins them into its track: they're
+// all it has, so a new or changed card is recorded before it's published (tests/narrate-cards.test.js fails otherwise).
 // Run by hand, after `npm ci` (it opens the app, as the tests do, to ask it what it says), then commit audio/ and data.js.
 //
 //   node tools/narrate/cards.js --list             how many lines there are, and how many aren't recorded; asks for nothing
@@ -16,7 +16,8 @@ const fs = require('fs'), path = require('path');
 const { askKey } = require('./audition.js');
 
 const TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize';
-const HZ = 24000;                       // as the Worker's TTS_RATE: every line alike, or they couldn't be joined
+const HZ = 24000;                       // every line alike, or they couldn't be joined
+const VOICES = { it: 'it-IT-Neural2-A', en: 'en-GB-Neural2-B' };   // changing one records its language afresh
 const SLOW = 0.7;                       // the Speed setting's *slow* (renderAudioRow)
 const PER_MINUTE = 20;                  // Google's quota for the project, as Nassim set it
 const AT_ONCE = 8;
@@ -70,18 +71,8 @@ function writeBlock(src, audio) {
   return src.replace(BLOCK, (all, open, old, close) => open + lines + close);
 }
 
-// The voices the server uses
-function voices(root) {
-  const toml = fs.readFileSync(path.join(root, 'worker', 'wrangler.toml'), 'utf8');
-  return Object.fromEntries([['it', 'TTS_VOICE_IT'], ['en', 'TTS_VOICE_EN']].map(([lang, name]) => {
-    const m = toml.match(new RegExp(`^${name} = "([\\w-]+)"`, 'm'));
-    if (!m) throw new Error(`worker/wrangler.toml has no ${name}.`);
-    return [lang, m[1]];
-  }));
-}
 // What there is to record: for each language and speed, its folder, and each line's file there
-function sets(app, root, slow) {
-  const v = voices(root);
+function sets(app, root, slow, v = VOICES) {
   return [['it', app.rates.it], ['en', app.rates.en], ...(slow ? [['it', SLOW]] : [])].map(([lang, rate]) => {
     const dir = `${v[lang]}-${rate}`, lines = app.said[lang].map(text => ({ text, file: app.fileOf(text) }));
     const names = new Map();
@@ -110,9 +101,9 @@ const count = n => n.toLocaleString('en-GB');
 const characters = lines => lines.reduce((n, l) => n + l.text.length, 0);
 const howLong = mins => (mins < 1.5 ? 'about a minute' : mins < 90 ? `about ${Math.round(mins)} minutes` : `about ${Math.round(mins / 60)} hours`);
 
-async function record({ list = false, slow = false, perMinute = PER_MINUTE } = {}, { key, app = openApp(), root = ROOT, fetch = globalThis.fetch, log = console.log, now = Date.now, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
+async function record({ list = false, slow = false, perMinute = PER_MINUTE } = {}, { key, app = openApp(), root = ROOT, voices = VOICES, fetch = globalThis.fetch, log = console.log, now = Date.now, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
   const file = path.join(root, 'data.js'), was = readBlock(fs.readFileSync(file, 'utf8'));
-  const all = sets(app, root, slow || !!(was.it && was.it[SLOW])), todo =   // the slow ones once recorded are kept up like the rest
+  const all = sets(app, root, slow || !!(was.it && was.it[SLOW]), voices), todo =   // the slow ones once recorded are kept up like the rest
     all.flatMap(s => s.missing.map(l => ({ ...l, set: s })));
   for (const s of all) log(`${s.lang === 'it' ? 'Italian' : 'English'} at ${s.rate}: ${count(s.lines.length)} lines, ${s.missing.length ? `${count(s.missing.length)} to record (${count(characters(s.missing))} characters)` : 'all recorded'}`);
   if (list) return;
