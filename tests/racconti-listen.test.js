@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { boot, ok, done } = require('./harness');
 
-const spoken = [], handlers = {};
+const spoken = [], handlers = {}, veiled = [];
 const B = boot({ 'flipcards-subject': 'racconti' }, w => {
   const P = w.HTMLMediaElement.prototype, get = (k, f) => Object.defineProperty(P, k, { configurable: true, ...f });
   get('paused', { get() { return this.__on !== true; } });
@@ -14,6 +14,7 @@ const B = boot({ 'flipcards-subject': 'racconti' }, w => {
   P.load = function () { w.__freed = this; };
   w.SpeechSynthesisUtterance = function (t) { this.text = t; };
   w.speechSynthesis = { getVoices: () => [{ lang: 'it-IT', name: 'Alice', voiceURI: 'a', localService: true }], speak: u => spoken.push(u.text), cancel() {}, addEventListener() {} };
+  w.Range.prototype.getClientRects = function () { veiled.push(this.toString()); return [{ left: 30, right: 80, top: 500, width: 50, height: 25 }]; };   // jsdom lays nothing out
   w.MediaMetadata = function (m) { Object.assign(this, m); };
   Object.defineProperty(w.navigator, 'mediaSession', { configurable: true, value: { metadata: null, setActionHandler: (k, f) => { handlers[k] = f; } } });
 });
@@ -24,8 +25,8 @@ const press = k => strip().querySelector(`[data-tape="${k}"]`).click();
 const at = t => { audio().__t = t; audio().dispatchEvent(new w.Event('timeupdate')); };
 const word = f => [...d.querySelectorAll('.rc-w')].find(x => x.dataset.f === f);
 
-// a recording that puts each paragraph ten seconds after the last; lista's scene break takes no time
-ev(`for (const s of RACCONTI) { let t = -10; const marks = s.paragraphs.map((p, i) => (i && s.paragraphs[i - 1] === '---' ? t : (t += 10))); RACCONTI_AUDIO[s.id] = { v: 'abc', text: '', secs: t + 10, marks }; }`);
+// a recording that puts each paragraph ten seconds after the last, and its words half a second apart; lista's scene break takes no time
+ev(`for (const s of RACCONTI) { let t = -10; const marks = s.paragraphs.map((p, i) => (i && s.paragraphs[i - 1] === '---' ? t : (t += 10))); RACCONTI_AUDIO[s.id] = { v: 'abc', text: '', secs: t + 10, marks, words: s.paragraphs.map(p => (p === '---' ? [] : p.match(/\\S+/g).map((x, k) => (k ? 50 : 0)))) }; }`);
 const brk = ev(`RACCONTI.find(s => s.id === 'lista').paragraphs.indexOf('---')`);
 
 // ---- From the top ----
@@ -42,6 +43,34 @@ hear().click();
 ok(audio().paused && now() === '1' && /^Carry on$/.test(hear().textContent), 'a pause keeps the place');
 hear().click();
 ok(!audio().paused && now() === '1' && audio().currentTime === 12, '…and it carries on from there, the paragraph still marked');
+
+// ---- The word being said, the sheet and the cassette (Dec 23 2026) ----
+const veil = () => [...d.querySelectorAll('.rc-veil')], root = () => d.querySelector('.rc-reader'), text = i => ev(`RACCONTI.find(s => s.id === 'fontanella').paragraphs[${i}]`);
+const bare = x => x.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').replace(/'/g, '’'), wordsOf = i => text(i).split(/\s+/).map(bare);
+at(10);
+ok(veil().length === 1 && veil()[0].parentElement.dataset.p === '1' && veiled[veiled.length - 1] === wordsOf(1)[0] && veil()[0].getAttribute('aria-hidden') === 'true', `the veil is over the word being said (${wordsOf(1)[0]})`);
+const said = [0, 1, 2, 3, 4, 5, 6, 7].map(k => { at(10 + k / 2); return veiled[veiled.length - 1]; });
+ok(said.join(' ') === wordsOf(1).slice(0, 8).join(' '), `…and goes from word to word, without their commas and quote marks (${said.join(' ')})`);
+const drawn = veiled.length; at(13.6); at(13.8);
+ok(veiled.length === drawn && veil().length === 1, 'it stays, untouched, till the next word');
+ok(d.querySelector('.rc-para[data-p="1"] .rc-p').textContent === text(1).replace(/'/g, '’'), 'the text itself is as it was');
+ok(root().classList.contains('is-reading'), 'the other paragraphs step back while it’s read');
+hear().click();
+ok(!root().classList.contains('is-reading') && now() === '1' && veil().length === 1, 'paused, they come back, and your place is still marked');
+hear().click();
+const packs = () => [...d.querySelectorAll('.rc-cassette .rc-pack')].map(c => +c.getAttribute('r')), hubs = () => [...d.querySelectorAll('.rc-cassette .rc-hub')].map(g => g.getAttribute('transform')).join();
+ok(packs().length === 2 && !!d.querySelector('.rc-tape .rc-cassette[aria-hidden="true"]'), 'a cassette stands in the player');
+{ const f = ev('tapeFrame'), clock = 5000; ev('tapeReel').going = false; ev('tapeReel').last = 0;
+  f(clock); const was = hubs(), full = packs(); f(clock + 50); f(clock + 100);
+  ok(hubs() !== was && full[0] > full[1], 'its reels turn while it plays, the tape on the left one at first');
+  const t = audio().__t; audio().__t = ev(`RACCONTI_AUDIO.fontanella.secs`) - 1; f(clock + 150);
+  ok(packs()[1] > packs()[0], '…and on the right one by the end');
+  audio().__t = t; ev('tapeTick()');
+  hear().click(); for (let k = 0; k < 60; k++) f(clock + 200 + k * 100);
+  const stopped = hubs(); f(clock + 9000);
+  ok(hubs() === stopped, 'paused, they slow to a stop');
+  hear().click(); }
+at(12);
 
 // ---- The page follows (Dec 22 2026) ---- (each paragraph here is 200px tall, one under the other, in a 1000px window)
 let y = 0;
@@ -114,6 +143,7 @@ ok(now() === '' && audio().currentTime === 0 && /^Listen, /.test(hear().textCont
 hear().click();
 const first = audio();
 press('close');
+ok(veil().length === 0 && !root().classList.contains('is-reading'), '× takes the veil away, and the page is itself again');
 ok(first.paused && w.__freed === first && strip().hidden && now() === '' && w.navigator.mediaSession.metadata === null && handlers.play === null, '× stops it, puts the player away and lets the lock screen go');
 hear().click(); const second = audio();
 d.querySelector('.rc-mode [data-mode="en"]').click();
@@ -142,6 +172,12 @@ ok(spoken.length === 1 && spoken[0] === ev(`RACCONTI.find(s => s.id === 'lista')
 const failed = audio();
 press('play');
 ok(audio() !== failed && !audio().paused && $('rc-tape-msg').hidden, '▶ in the player tries the recording again');
+
+// ---- A recording whose words aren't timed ----
+$('rc-back').click();
+ev(`delete RACCONTI_AUDIO.lista.words; openRacconto('lista')`);
+hear().click(); audio().__ready = 4; at(12);
+ok(now() === '1' && veil().length === 0, 'a recording whose words aren’t timed still marks the paragraph, with no veil');
 
 // ---- A story with none ----
 $('rc-back').click();

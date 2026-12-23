@@ -2025,7 +2025,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       try { if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
       if (word) gameArea.querySelectorAll('.rc-w').forEach(w => { if (raccontoKey(w.dataset.ref) === word) w.classList.add('is-flash'); });
     }
-    raccontoScroll = () => { raccontoTrack(); raccontoHeading(); };
+    raccontoScroll = e => { raccontoTrack(); raccontoHeading(); if (e && e.type === 'resize') tapeVeil(); };
     window.addEventListener('scroll', raccontoScroll, { passive: true });
     window.addEventListener('resize', raccontoScroll);
     raccontoHeading();
@@ -2216,7 +2216,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ---- The story read to you (Dec 22 2026, Nassim: Charon, a Chirp 3 HD voice, at 0.65) ----
   // Each story is one recording, audio/<id>.m4a, made once by tools/narrate/record.js; RACCONTI_AUDIO says where each
   // paragraph starts. Listen, in the heading, reads it from the top; a paragraph's ▶ from there on. The paragraph being
-  // read is marked, and the page follows it (tapeFollow), unless you've scrolled away; any of the player's buttons brings it back. A word's box holds the reading till it's
+  // read lies on a sheet of paper and the word being said is under a green veil (tapeWord); a cassette turns in the player
+  // (tapeSpin). The page follows it (tapeFollow), unless you've scrolled away; any of the player's buttons brings it back. A word's box holds the reading till it's
   // closed. A recording is real audio, so it plays on with the phone locked, with the lock screen's buttons. A story with
   // no recording, or one that won't load, has the phone's voice, a paragraph at a time, as before.
   const TAPE_ICO = {
@@ -2234,16 +2235,26 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const of = raccontoTape(), begun = tape && tape.p !== null;
     return on ? `${TAPE_ICO.pause}<span>Pause</span>` : `${TAPE_ICO.play}<span>${begun ? 'Carry on' : `Listen, ${Math.max(1, Math.round(of.secs / 60))} min`}</span>`;
   }
+  // The cassette in the player (Dec 23 2026, C7 on the canvas "Il Mazzo — listening, with a cassette"): it's behind its own
+  // label, whose window shows the reels. TAPE_R: how full a reel is when all the tape is on it, and when none is
+  const TAPE_R = { full: 28, bare: 28 * 0.42 };
+  function tapeCassetteHTML() {
+    const hole = 'M45.5 28a12.5 12.5 0 0 0 0 25h49a12.5 12.5 0 0 0 0-25z', teeth = [0, 60, 120, 180, 240, 300].map(a => `<rect x="-1.2" y="-7.2" width="2.4" height="3.6" fill="#fbf6ea" transform="rotate(${a})"/>`).join('');
+    const pack = x => `<circle class="rc-pack" cx="${x}" cy="40.5" r="${x < 70 ? TAPE_R.full : TAPE_R.bare}" fill="#5b3f30" stroke="#7d5b45"/>`;
+    const hub = x => `<g class="rc-hub" transform="translate(${x} 40.5)"><circle r="10" fill="#fbf6ea"/><circle r="6.6" fill="#15100c"/>${teeth}</g>`;
+    return `<svg class="rc-cassette" aria-hidden="true" viewBox="0 0 140 88"><rect x="30" y="25" width="80" height="31" fill="#15100c"/>${pack(47)}${pack(93)}${hub(47)}${hub(93)}<path fill="#2b241d" fill-rule="evenodd" d="M8 0h124a8 8 0 0 1 8 8v72a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z${hole}"/><path fill="#fbf6ea" fill-rule="evenodd" d="M8 21h124v39a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z${hole}"/><path fill="#5a6b3a" d="M10 8h120a2 2 0 0 1 2 2v3H8v-3a2 2 0 0 1 2-2z"/><path fill="#c79a4f" d="M8 13h124v4H8z"/><path fill="#a23e2c" d="M8 17h124v4H8z"/><path fill="#4a3f33" d="M27 88l5-17h76l5 17z"/></svg>`;
+  }
   function tapeStripHTML() {
     const of = raccontoTape();
     return `<div class="rc-tape" id="rc-tape" role="region" aria-label="The story, read to you" hidden>
           <div class="rc-tape-in">
-            <button type="button" class="rc-tape-b" data-tape="prev" aria-label="Back a paragraph">${TAPE_ICO.prev}</button>
+            ${tapeCassetteHTML()}
+            <button type="button" class="rc-tape-b rc-tape-prev" data-tape="prev" aria-label="Back a paragraph">${TAPE_ICO.prev}</button>
             <button type="button" class="rc-tape-b rc-tape-play" data-tape="play" aria-label="Play">${TAPE_ICO.play}</button>
-            <button type="button" class="rc-tape-b" data-tape="next" aria-label="On a paragraph">${TAPE_ICO.next}</button>
+            <button type="button" class="rc-tape-b rc-tape-next" data-tape="next" aria-label="On a paragraph">${TAPE_ICO.next}</button>
             <input type="range" class="rc-tape-at" id="rc-tape-at" min="0" max="${Math.floor(of.secs)}" step="1" value="0" aria-label="Where you are in the story">
             <span class="rc-tape-t"><span id="rc-tape-t">0:00</span> / ${tapeClock(of.secs)}</span>
-            <button type="button" class="rc-tape-b" data-tape="close" aria-label="Stop listening">×</button>
+            <button type="button" class="rc-tape-b rc-tape-close" data-tape="close" aria-label="Stop listening">×</button>
           </div>
           <p class="rc-tape-msg" id="rc-tape-msg" role="status" hidden></p>
         </div>`;
@@ -2255,14 +2266,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const acts = { prev: () => tapeSkip(-1), play: toggle, next: () => tapeSkip(1), close: () => { raccontoStopSpeaking(); } };
     hear.addEventListener('click', toggle);
     strip.querySelectorAll('[data-tape]').forEach(b => b.addEventListener('click', () => acts[b.dataset.tape]()));
-    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeSeek(+e.target.value); tapeTick(true); } });
+    document.getElementById('rc-tape-at').addEventListener('input', e => { if (tape) { tapeWind(+e.target.value); tapeSeek(+e.target.value); tapeTick(true); } });
   }
   function tapeOpen() {   // the recording, loaded; the same one while the story's open
     const of = raccontoTape();
     if (tape && !tape.failed && tape.of === of) return tape;
     const from = tape && tape.p !== null ? of.marks[tape.p] : 0;   // one that failed: again, from where it was
     tapeClose();
-    const a = document.createElement('audio'), t = tape = { a, of, s: raccontoState.s, p: null, held: false, failed: false };
+    const a = document.createElement('audio'), t = tape = { a, of, s: raccontoState.s, p: null, w: null, held: false, failed: false };
     const mine = fn => () => { if (tape === t) fn(); };
     a.preload = 'auto';
     a.addEventListener('timeupdate', mine(tapeTick));
@@ -2285,7 +2296,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function tapePlay(i, show) {   // from paragraph i; with none, from where it was; show: and bring it into view
     raccontoHush();
     tapeOpen().held = false;
-    if (i !== undefined) tapeSeek(tape.of.marks[i]);
+    if (i !== undefined) { tapeWind(tape.of.marks[i]); tapeSeek(tape.of.marks[i]); }
     const t = tape, going = t.a.play();
     if (going && going.catch) going.catch(() => { if (tape === t) tapeSync(); });   // refused, or stopped before it began
     tapeTick(show);
@@ -2299,6 +2310,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (by > 0) { do to++; while (to < marks.length && !said(to)); }
     else if (now - marks[p] < 2) { do to--; while (to > 0 && !said(to)); }
     if (to >= marks.length) return;
+    tapeWind(marks[Math.max(0, to)]);
     tapeSeek(marks[Math.max(0, to)]);
     tapeTick(true);
   }
@@ -2318,13 +2330,87 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (t && t.textContent !== shown) t.textContent = shown;
     const p = tapeParaAt(now), was = tape.p;
     if (p !== was) { tape.p = p; tapeMark(); }
+    tapeWord(now);
+    tapeSpin();
     if (show || p !== was) tapeFollow(was, p, show);
   }
   function tapeMark() {   // the paragraph being read, marked in the text
     gameArea.querySelectorAll('.rc-para.is-speaking').forEach(x => x.classList.remove('is-speaking'));
     const para = tape && tape.p !== null ? gameArea.querySelector(`.rc-para[data-p="${tape.p}"]`) : null;
     if (para) para.classList.add('is-speaking');
+    if (!para) tapeVeil();
     tapeSync();
+  }
+  // The word being said (Dec 23 2026): RACCONTI_AUDIO's `words` has where each word of a paragraph starts, a word being what
+  // stands between two spaces, in hundredths of a second, each from the one before (tools/narrate/words.js). The veil lies
+  // over the text, so the words themselves and their marks are left as they are; it stays on a word till the next one's said.
+  function tapeWord(now) {
+    const { p, of } = tape;
+    let w = null;
+    if (p !== null && of.words) {
+      let t = of.marks[p] - 0.04;   // the eye likes it a touch early
+      w = 0;
+      for (const [k, by] of of.words[p].entries()) { t += by / 100; if (t > now) break; w = k; }
+    }
+    if (tape.w && tape.w[0] === p && tape.w[1] === w) return;
+    tape.w = w === null ? null : [p, w];
+    tapeVeil();
+  }
+  function tapeVeil() {   // over the word at tape.w, wherever it is on the page now; none, and it's taken away
+    gameArea.querySelectorAll('.rc-veil').forEach(x => x.remove());
+    const [p, w] = (tape && tape.w) || [], para = p === undefined || p !== tape.p ? null : gameArea.querySelector(`.rc-para[data-p="${p}"]`), text = para && para.querySelector('.rc-p');
+    if (!text) return;
+    const word = [...text.textContent.matchAll(/\S+/g)][w], core = word && word[0].match(/[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/u);   // without its commas and quote marks
+    if (!core) return;
+    const from = word.index + core.index, to = from + core[0].length, range = document.createRange(), walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    for (let at = 0, n = walk.nextNode(); n; at += n.length, n = walk.nextNode()) {
+      if (from >= at && from < at + n.length) range.setStart(n, from - at);
+      if (to > at && to <= at + n.length) { range.setEnd(n, to - at); break; }
+    }
+    const lines = [], rects = range.getClientRects ? [...range.getClientRects()].filter(r => r.width) : [], least = Math.min(...rects.map(r => r.height));
+    for (const r of rects) {   // one piece a line, though a word can be several (d’ and acqua); a big first letter is left out, unless it's the whole word
+      if (r.height > least * 1.5) continue;
+      const l = lines.find(x => Math.abs(x.top - r.top) < r.height / 2);
+      if (l) { l.left = Math.min(l.left, r.left); l.right = Math.max(l.right, r.right); } else lines.push({ top: r.top, left: r.left, right: r.right, height: r.height });
+    }
+    const box = para.getBoundingClientRect();
+    for (const l of lines) {
+      const v = document.createElement('span');
+      v.className = 'rc-veil';
+      v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = `left: ${(l.left - box.left - 1).toFixed(1)}px; top: ${(l.top - box.top - 1).toFixed(1)}px; width: ${(l.right - l.left + 2).toFixed(1)}px; height: ${(l.height + 2).toFixed(1)}px`;
+      para.appendChild(v);
+    }
+  }
+  // The reels: the tape goes from the left one to the right as the story's read, the emptier one turning faster, as in a real
+  // cassette. They wind on when you move, and slow to a stop when it's paused. Reduced motion: they fill and empty, but
+  // don't turn. The same loop keeps the word in time (timeupdate comes only four times a second); it stops when they do.
+  const tapeReel = { on: 0, wind: 0, turn: [0, 0], last: 0, going: false };
+  function tapeWind(to) { if (tape && Number.isFinite(tapeNow())) tapeReel.wind += Math.max(-60, Math.min(60, (to - tapeNow()) * 0.35)); }
+  function tapeSpin() {
+    if (tapeReel.going || !tape || typeof window.requestAnimationFrame !== 'function') return;
+    tapeReel.going = true;
+    tapeReel.last = 0;
+    window.requestAnimationFrame(tapeFrame);
+  }
+  function tapeFrame(at) {
+    const R = tapeReel, strip = document.getElementById('rc-tape'), dt = R.last ? Math.min(0.1, (at - R.last) / 1000) : 0.016;
+    R.going = false;
+    if (!tape || !strip) { R.on = R.wind = 0; return; }
+    const on = tapeOn(), ease = 1 - Math.exp(-dt * 7), still = !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, now = tapeNow(), wind = R.wind * ease;
+    R.on += ((on ? 1 : 0) - R.on) * ease;
+    R.wind -= wind;
+    if (on) { if (tapeParaAt(now) !== tape.p) tapeTick(); else tapeWord(now); }
+    const done = Math.max(0, Math.min(1, now / tape.of.secs)), q = (TAPE_R.bare / TAPE_R.full) ** 2, full = [1 - done, done].map(x => Math.sqrt(q + (1 - q) * x));
+    strip.querySelectorAll('.rc-pack').forEach((c, i) => { const r = (TAPE_R.full * full[i]).toFixed(1); if (c.getAttribute('r') !== r) c.setAttribute('r', r); });
+    if (!still) strip.querySelectorAll('.rc-hub').forEach((g, i) => {
+      R.turn[i] = (R.turn[i] - (R.on * dt * 112 + wind * 57) / full[i]) % 360;
+      g.setAttribute('transform', `translate(${i ? 93 : 47} 40.5) rotate(${R.turn[i].toFixed(1)})`);
+    });
+    if (!on && R.on < 0.01 && Math.abs(R.wind) < 0.05) { R.on = R.wind = 0; return; }
+    R.last = at;
+    R.going = true;
+    window.requestAnimationFrame(tapeFrame);
   }
   // The page follows the reading (Dec 22 2026, Nassim: "can the screen follow the paragraph being read"): each new paragraph
   // comes to the same height, about a quarter of the way down. Scrolled away from the one before, the page is left where you
@@ -2333,7 +2419,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function tapeFollow(was, p, always) {
     const at = i => gameArea.querySelector(`.rc-para[data-p="${i}"]`), el = at(p), old = was === null ? el : at(was), strip = document.getElementById('rc-tape');
     if (!el || !old) return;
-    const top = 76, foot = window.innerHeight - (strip ? strip.offsetHeight : 0), line = top + (foot - top) * 0.22, r = el.getBoundingClientRect(), o = old.getBoundingClientRect();
+    const top = 76, foot = window.innerHeight - (strip ? strip.offsetHeight + 22 : 0), line = top + (foot - top) * 0.22, r = el.getBoundingClientRect(), o = old.getBoundingClientRect();
     const now = window.scrollY, go = tape.go, going = !!go && Date.now() - go.at < 1500 && now >= Math.min(go.from, go.to) - 2 && now <= Math.max(go.from, go.to) + 2;   // its own scroll, still on the way: not you scrolling away
     if (!always && !going && (o.bottom < top || o.top > foot)) return;
     if (r.top >= top && r.top <= line && r.bottom <= foot) return;   // there already
@@ -2348,6 +2434,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!strip || !hear) return;
     strip.hidden = !tape;
     gameArea.querySelector('.rc-reader').classList.toggle('has-tape', !!tape);
+    gameArea.querySelector('.rc-reader').classList.toggle('is-reading', on && tape.p !== null);   // the rest of the page steps back
     hear.innerHTML = tapeHearHTML(on);
     const play = strip.querySelector('[data-tape="play"]'), msg = document.getElementById('rc-tape-msg'), failed = !!(tape && tape.failed);
     play.innerHTML = on ? TAPE_ICO.pause : TAPE_ICO.play;
@@ -2392,7 +2479,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     para.classList.add('is-speaking');
     try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { raccontoHush(); }
   }
-  function raccontoStopSpeaking() { tapeClose(); raccontoHush(); tapeSync(); }   // the recording and the phone's voice both
+  function raccontoStopSpeaking() { tapeClose(); raccontoHush(); tapeVeil(); tapeSync(); }   // the recording and the phone's voice both
   function raccontoHush() {   // the phone's voice
     if (raccontoSpeech !== null) { try { window.speechSynthesis.cancel(); } catch (e) { /* none */ } }
     raccontoSpeech = null;
@@ -11419,7 +11506,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T00:26Z';
+  const BUILD = '2026-12-23T00:44Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
