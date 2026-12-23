@@ -102,7 +102,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
      'silence made to match: whole frames to the nearest (0.1 s → four of 24 ms), no checksum or padding, no data');
   ok(B.ev('speechReady()') === false, 'signed out: no recordings (the phone\'s voice, as before)');
   const sw = require('fs').readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  ok(/!k\.startsWith\('mazzo-speech-'\)/.test(sw) && B.ev('SPEECH_CACHE').startsWith('mazzo-speech-'), 'the service worker\'s clean-up leaves the recordings on the device alone');
+  ok(/keys\.filter\(k => k\.startsWith\('il-mazzo-'\) && k !== CACHE\)/.test(sw) && B.ev('SPEECH_CACHE').startsWith('mazzo-speech-'), 'the service worker\'s clean-up leaves the recordings on the device alone');
 
   // ---- Signed in: the round as one track ----
   B = device();

@@ -25,8 +25,7 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
       if (!net.online) throw new TypeError('Failed to fetch');
       if (opts.method === 'PUT' && net.beforePut) { const f = net.beforePut; net.beforePut = null; await f(); }
       net.paths.push(`${opts.method || 'GET'} ${new URL(url).pathname}`);
-      const target = net.target || { worker, env };
-      const res = await target.worker.fetch(new Request(url, { method: opts.method || 'GET', headers: { ...(opts.headers || {}), Origin: 'https://nassim55.github.io' }, body: opts.body }), target.env);
+      const res = await worker.fetch(new Request(url, { method: opts.method || 'GET', headers: { ...(opts.headers || {}), Origin: 'https://nassim55.github.io' }, body: opts.body }), env);
       net.statuses.push(res.status);
       return res;
     };
@@ -46,12 +45,6 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   const visibleText = dev => { const c = dev.d.body.cloneNode(true); c.querySelectorAll('script, style').forEach(e => e.remove()); return c.textContent; };
   const invisible = dev => !dev.d.querySelector('[id*="sync"], [class*="sync"]') && !/\b(sync|synced|syncing|offline)\b/i.test(visibleText(dev));
 
-  // The old built-in key's copy on the server, from before sign-in existed
-  const LEGACY = 'lRdadfl9fkeJDf3Jz5LUlmAhwmSFphz6';
-  const legacyId = crypto.createHash('sha256').update(LEGACY).digest('hex');
-  raw.prepare('INSERT INTO spaces (id, version, created_at, updated_at) VALUES (?, 7, 1, 1)').run(legacyId);
-  raw.prepare('INSERT INTO items (space_id, key, value, epoch, updated_at) VALUES (?, ?, ?, 0, 1)').run(legacyId, 'sostantivi-stats-v1', JSON.stringify({ sole: { seen: 5, wrong: 0 } }));
-
   // ---- First visit on a device: the sign-in screen ----
   const A = device({ 'sostantivi-stats-v1': JSON.stringify({ casa: { seen: 4, wrong: 1 } }), 'flipcards-subject': 'nouns' });
   await settle(A);
@@ -65,8 +58,7 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   ok(await signIn(S, { email: 'stranger@example.com', sub: '900000000000000000009' }) === false && gate(S) && /private/.test(gateMsg(S)) && !S.ev('syncKey()'), "someone else's Google account is turned away: \"This Il Mazzo is private\"");
   ok(await signIn(S, {}, { impostor: true }) === false && gate(S) && !S.ev('syncKey()'), 'a forged token is turned away too');
   ok(await signIn(A) === true && !gate(A) && /^[A-Za-z0-9_-]{43}$/.test(A.ev('syncKey()')), 'your Google account gets in, and the screen goes');
-  ok(serverSeen('casa') === 4 && serverSeen('sole') === 5 && seen(A, 'sole') === 5 && !raw.prepare('SELECT 1 FROM spaces WHERE id = ?').get(legacyId),
-     "the old built-in key's progress moves to your account, this device's progress merges in, and the old copy is deleted");
+  ok(serverSeen('casa') === 4, "this device's progress merges into your account");
   ok(invisible(A) && A.ev('syncState.status') === 'ok', 'once signed in, recording is automatic and nothing about it is shown');
   ok(!JSON.stringify(A.ev('buildBackup()')).includes(A.ev('syncKey()')), 'the sign-in never goes into backups');
 
@@ -74,7 +66,7 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   const B = device({ 'sostantivi-stats-v1': JSON.stringify({ casa: { seen: 4, wrong: 1 }, gatto: { seen: 2, wrong: 0 } }), 'mazzo-sync-meta-v1': JSON.stringify({ epochs: { 'sostantivi-stats-v1': 3 } }), 'flipcards-subject': 'nouns' });
   await settle(B);
   await signIn(B);
-  ok(seen(B, 'casa') === 4 && seen(B, 'gatto') === 2 && seen(B, 'sole') === 5 && serverSeen('gatto') === 2 && serverSeen('casa') === 4,
+  ok(seen(B, 'casa') === 4 && seen(B, 'gatto') === 2 && serverSeen('gatto') === 2 && serverSeen('casa') === 4,
      "signing in on another device merges it in: a shared backup isn't counted twice, and an old reset doesn't wipe anything");
   await A.ev('syncNow()');
   ok(seen(A, 'gatto') === 2, 'the first device picks that up at its next sync');
@@ -127,27 +119,9 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   await settle(D);
   ok(gate(D), '…and offers sign-in once it can reach the server');
 
-  // ---- The changeover: while the live server predates sign-in, the old key keeps working ----
-  const oldWorker = (await import(path.join(__dirname, 'fixtures', 'worker-v1.mjs'))).default;
-  const envOld = { DB: makeD1() };
-  const seenIn = (db, word) => { const r = db.raw.prepare("SELECT value FROM items WHERE key = 'sostantivi-stats-v1'").get(); return r ? (JSON.parse(r.value)[word] || {}).seen || 0 : 0; };
-  net.target = { worker: oldWorker, env: envOld };
-  const L = device({ 'sostantivi-stats-v1': JSON.stringify({ luna: { seen: 2, wrong: 0 } }), 'flipcards-subject': 'nouns' });
-  await settle(L);
-  ok(!gate(L) && L.ev('syncState.legacy') === true && seenIn(envOld.DB, 'luna') === 2 && invisible(L),
-     'while the old server (before sign-in) is still live, the app keeps syncing as before, with no sign-in screen');
-  practise(L, 'luna', 1);
-  ok(await L.ev('syncNow()') === 'ok' && seenIn(envOld.DB, 'luna') === 3, '…and keeps recording');
-  net.target = { worker, env: { DB: envOld.DB, GOOGLE_CLIENT_ID: CLIENT_ID, ALLOWED_EMAILS: ME } };   // the new server goes live
-  ok(await L.ev('syncNow()') === 'signed-out', '(the server upgrades, on the same database)');
-  await settle(L);
-  ok(gate(L) && !L.ev('syncState.legacy'), 'once the new server is live, the old key stops working and the sign-in screen appears');
-  await signIn(L);
-  ok(!gate(L) && seenIn(envOld.DB, 'luna') === 3 && seen(L, 'luna') === 3 && envOld.DB.raw.prepare('SELECT COUNT(*) AS n FROM spaces').get().n === 1,
-     'signing in brings that progress across to your account, and the old copy is gone');
   // ---- Your account, and signing out (Nov 2026) ----
 {
-  net.online = true; net.target = null;
+  net.online = true;
   const P = device({ 'sostantivi-stats-v1': JSON.stringify({ pane: { seen: 3, wrong: 0 } }), 'flipcards-subject': 'nouns' });
   const Q = device({ 'flipcards-subject': 'nouns' });
   await settle(P); await settle(Q);
@@ -163,8 +137,13 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   ok(P.ev("localStorage.getItem('sostantivi-stats-v1')") === null, "…this device's progress is cleared");
   ok(P.ev("localStorage.getItem('mazzo-sync-meta-v1')") === null, '…and its sign-in with it');
   ok(serverSeen('pane') >= 3, `…while your progress is safe in your account (the server has pane seen ${serverSeen('pane')})`);
-  const R = device({ 'flipcards-subject': 'nouns' });
-  await settle(R); await signIn(R);
+  // Dec 2026: Google signed the same account straight back in as the page reloaded
+  ok(P.ev("localStorage.getItem('mazzo-signin-ask')") === '1', '…and this device will wait for the button next time');
+  const R = device({ 'flipcards-subject': 'nouns', 'mazzo-signin-ask': '1' }), N = device({ 'flipcards-subject': 'nouns' });
+  await settle(R); await settle(N);
+  ok(gate(R) && R.ev('__gis.auto_select') === false && N.ev('__gis.auto_select') === true, 'after a sign-out nobody is signed back in without pressing it; a device that never signed out may be');
+  await signIn(R);
+  ok(!gate(R) && R.ev("localStorage.getItem('mazzo-signin-ask')") === null && !R.ev('storageKeys()').includes('mazzo-signin-ask') && !R.ev("syncedKeys().has('mazzo-signin-ask')"), 'once it is pressed that is over (and it is never in backups or synced)');
   R.ev('appReload = () => { window.__reloaded = true; }');
   net.paths.length = 0;
   R.d.getElementById('signout-everywhere').click();
@@ -172,6 +151,38 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   ok(net.paths.includes('DELETE /v1/sessions'), 'Sign out everywhere: every session for your account ends');
   practise(Q, 'gatto', 1); await Q.ev('syncNow()'); await settle(Q);
   ok(gate(Q) && !Q.ev('syncKey()'), 'and your other device is asked to sign in again');
+}
+  // ---- A session that ends under a device in use (Dec 2026, the security review: sessions now end) ----
+{
+  const revoke = dev => raw.prepare('DELETE FROM sessions WHERE token_hash = ?').run(crypto.createHash('sha256').update(dev.ev('syncKey()')).digest('hex'));
+  const U = device({ 'flipcards-subject': 'nouns' }), OTHER = { email: 'other@example.com', sub: '300000000000000000003' };
+  await settle(U); await signIn(U);
+  U.ev("syncMarkReset(['sostantivi-stats-v1'])"); practise(U, 'mela', 5);   // a section once reset: its epoch is raised
+  await U.ev('syncNow()');
+  practise(U, 'mela', 3); revoke(U);
+  ok(await U.ev('syncNow()') === 'signed-out' && serverSeen('mela') === 5, '(practice not yet sent when the session ends)');
+  await settle(U); await signIn(U);
+  ok(seen(U, 'mela') === 8 && serverSeen('mela') === 8, 'the same account signed in again goes on from where it was: nothing unsent is lost, even in a section once reset');
+  practise(U, 'mela', 1); revoke(U); await U.ev('syncNow()'); await settle(U);
+  env.ALLOWED_EMAILS = `${ME},${OTHER.email}`;
+  await signIn(U, OTHER);
+  ok(U.ev('syncMeta().last') === undefined && U.ev('syncMeta().email') === OTHER.email && JSON.stringify(U.ev('syncMeta().epochs')) === '{}', 'another account signed in there begins afresh');
+  env.ALLOWED_EMAILS = ME;
+}
+  // ---- A record damaged on a device (Dec 2026) ----
+{
+  const V = device({ 'flipcards-subject': 'nouns' });
+  await settle(V); await signIn(V);
+  V.ev("localStorage.setItem('sostantivi-assoc-v1', JSON.stringify({ casa: 'my house', cane: 'my dog' })); syncDirty = true");
+  await V.ev('syncNow()'); await settle(V);
+  const kept = Object.fromEntries(Array.from({ length: V.w.localStorage.length }, (_, i) => V.w.localStorage.key(i)).map(k => [k, V.w.localStorage.getItem(k)]));
+  const assoc = () => raw.prepare("SELECT value FROM items WHERE key = 'sostantivi-assoc-v1' AND value LIKE '%my dog%'").get();
+  for (const [what, text] of [['one record', '{"casa":null,"cane":"my dog"}'], ['the whole store', '[]'], ['unreadable', '{"casa":']]) {
+    const X = device({ ...kept, 'sostantivi-assoc-v1': text });
+    await settle(X); await X.ev('syncNow()'); await settle(X);
+    const now = JSON.parse(X.w.localStorage.getItem('sostantivi-assoc-v1') || '{}');
+    ok(now.casa === 'my house' && now.cane === 'my dog' && /my house/.test(assoc().value), `damaged on a device (${what}): the account's good copy comes back, and isn't deleted as if you had`);
+  }
 }
   // ---- Account types: dev and user (Dec 2026) ----
 {

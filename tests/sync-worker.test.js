@@ -1,7 +1,7 @@
 // Sync, part 2: the Worker (worker/src/index.js) against real SQLite — D1 is SQLite —
 // with a stand-in Google. Covers sign-in (and every way a token can be wrong), sessions,
-// the version check (including two saves at the same instant), validation, deleting,
-// and the one-time move from the old built-in key.
+// the version check (including two saves at the same instant), validation and deleting.
+// Attacks on it are in sync-security.test.js.
 const { ok, done } = require('./harness');
 const path = require('path');
 const { makeD1 } = require('./d1-fixture');
@@ -90,14 +90,14 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   ok((await call('DELETE', '/v1/space', { auth: T4 })).status === 200 && (await call('GET', '/v1/progress', { auth: T4 })).status === 401
      && raw.prepare("SELECT COUNT(*) AS n FROM items WHERE value LIKE '%casa%'").get().n === 0, 'deleting an account\'s space removes its progress and signs it out everywhere');
 
-  // ---- The one-time move from the old built-in key ----
+  // ---- The old built-in key (its one-time move ended in Dec 2026: the key is in this public repository) ----
   const legacyId = require('crypto').createHash('sha256').update(LEGACY).digest('hex');
   raw.prepare('INSERT INTO spaces (id, version, created_at, updated_at) VALUES (?, 5, 1, 1)').run(legacyId);
   raw.prepare('INSERT INTO items (space_id, key, value, epoch, updated_at) VALUES (?, ?, ?, 0, 1)').run(legacyId, 'sostantivi-stats-v1', JSON.stringify({ sole: { seen: 5, wrong: 0 } }));
   const T5 = (await signIn({}, {}, { legacyKey: LEGACY })).data.token;
   r = await call('GET', '/v1/progress', { auth: T5 });
-  ok(r.data.items['sostantivi-stats-v1'].v.sole.seen === 5 && !raw.prepare('SELECT 1 FROM spaces WHERE id = ?').get(legacyId), "the first sign-in brings the old built-in key's progress across, then deletes that copy");
-  ok((await signIn({}, {}, { legacyKey: LEGACY })).status === 200, 'later sign-ins with the old key are harmless');
+  ok(r.status === 200 && !r.data.items['sostantivi-stats-v1'] && raw.prepare('SELECT COUNT(*) AS n FROM items WHERE space_id = ?').get(legacyId).n === 1,
+     'a sign-in that names the old built-in key still works (Bo Bai sends it), and neither reads nor deletes the copy it once opened');
   // ---- Sessions: 90 days, renewed while in use; sign out everywhere (Nov 2026) ----
 {
   const DAY = 86400000;

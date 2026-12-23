@@ -1,6 +1,14 @@
 // Il Mazzo's code. index.html loads data.js first (the word data, notes, origins and stories), then this
 // file; a "→ data.js: NAME" line marks where a block of data sat before the split (Dec 2026).
 
+  // Never inside another site's page (Dec 2026, the security review): a frame could lay its own buttons over these.
+  // GitHub Pages sends no headers of ours, and a page can't say frame-ancestors for itself, so the app doesn't start.
+  if (window.top !== window.self) {
+    let own = false;
+    try { own = window.top.location.origin === window.location.origin; } catch (e) { /* another site's */ }
+    if (!own) { document.documentElement.textContent = ''; throw new Error('Il Mazzo only opens in a window of its own.'); }
+  }
+
   // → data.js: NOUN_ITEMS
 
   // ===== Notes for every noun (Nov 2026, in batches, most common first) =====
@@ -4985,7 +4993,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // Sections that have left the menus (Dec 2026) open their successor: the two verb lists are Presente now (their
   // data and stores stay: Presente reads them)
   // — and, since Dec 22 2026, six grammar sections are three
-  const RETIRED = { verbs: 'presente', irregular: 'presente', possessives: 'determiners', determinanti: 'determiners', pronomi: 'pronouns', mipiace: 'pronouns', sidice: 'expressions', phrases: 'expressions' };
+  // Names from outside (an address, saved data, a backup) are looked up in these: with no prototype, 'constructor' or
+  // '__proto__' finds nothing (Dec 2026: a link to #/constructor stopped the app opening)
+  for (const table of [SUBJECTS, DIR_LABELS]) Object.setPrototypeOf(table, null);
+  const RETIRED = { __proto__: null, verbs: 'presente', irregular: 'presente', possessives: 'determiners', determinanti: 'determiners', pronomi: 'pronouns', mipiace: 'pronouns', sidice: 'expressions', phrases: 'expressions' };
   for (const s of ['determiners', 'pronouns', 'expressions']) {   // the joined sections: every card of their parts, in a row; every row in a group, once
     const c = SUBJECTS[s], keys = c.themes.map(t => t.key), groups = new Set(c.themeGroups.map(g => g[0])), have = new Set(c.items.map(n => n.noun)), rows = new Set(c.themes.flatMap(t => t.nouns));
     const lost = c.parts.flatMap(p => SUBJECTS[p].items).map(n => n.noun).filter(k => !have.has(k) || !rows.has(k) || !c.frequency.includes(k));
@@ -6121,7 +6132,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       waiting++;
       rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="saved-resume">`
         + `<span class="todo-icon saved" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name" data-gloss="il mazzo salvato">Il mazzo salvato</span><span class="todo-line">${escapeHTML(what)} · ${where}</span></span>${go(sv.done ? 'Play it again' : 'Riprendi')}</button>`
+        + `<span class="todo-text"><span class="todo-name" data-gloss="il mazzo salvato">Il mazzo salvato</span><span class="todo-line">${escapeHTML(what)} · ${escapeHTML(where)}</span></span>${go(sv.done ? 'Play it again' : 'Riprendi')}</button>`
         + `<div class="todo-more">${sv.done || !sv.index ? '' : '<button type="button" class="ghost" id="saved-restart">from the start</button>'}<button type="button" class="ghost" id="saved-forget">forget it</button></div></div>`);
     }
     const last = lastDeck();   // L'ultimo mazzo: the round you played last, saved as you went (not when it is the saved deck)
@@ -6129,7 +6140,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (last.index && !last.done) waiting++;   // left mid-round: waiting; finished or never begun: just there to go back to
       rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="last-resume">`
         + `<span class="todo-icon last" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name" data-gloss="l'ultimo mazzo">L’ultimo mazzo</span><span class="todo-line">${escapeHTML(deckWhat(last))} · ${deckWhere(last)}</span></span>${go(last.done ? 'Play it again' : 'Riprendi')}</button>`
+        + `<span class="todo-text"><span class="todo-name" data-gloss="l'ultimo mazzo">L’ultimo mazzo</span><span class="todo-line">${escapeHTML(deckWhat(last))} · ${escapeHTML(deckWhere(last))}</span></span>${go(last.done ? 'Play it again' : 'Riprendi')}</button>`
         + `<div class="todo-more">${last.done || !last.index ? '' : '<button type="button" class="ghost" id="last-restart">from the start</button>'}<button type="button" class="ghost" id="last-forget">forget it</button></div></div>`);
     }
     let note = '';
@@ -7235,6 +7246,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const itSigned = n => `${n >= 0 ? '+' : ''}${itFmt(n)}`;
   const itShare = x => `${(x * 100).toFixed(x >= 0.01 ? 1 : 2)}%`;
   const IT_VIEW_HTML = {
+    __proto__: null,   // looked up with an address's words
     'en-it': s => `
       <div class="it-big"><span class="it-num">${itFmt(s.say)}</span><span>words you know English → Italian, of ${itFmt(s.total)} in Il Mazzo</span></div>
       <p class="it-line">Given the English, you bring the Italian yourself — the harder way round. A word counts once, however many sections teach it.</p>
@@ -7729,6 +7741,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   const pcInf = (inf, end) => `<div class="pc-inf-eg"><span lang="it">${inf.slice(0, -end.length)}<b>${end}</b></span><span>${escapeHTML(PC_VERB.get(inf).verb.en)}</span></div>`;
   const PC_LESSONS = {
+    __proto__: null,   // looked up with an address's words
     regolari: { topic: 'Il presente', steps: [
       { t: 'The infinitive', h: () => `
         <p>Every Italian verb is listed by its infinitive, the form that means <b>to</b> do something. It ends in <em>-are</em>, <em>-ere</em> or <em>-ire</em>, and that ending says how the verb changes.</p>
@@ -8346,7 +8359,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // under it. Tests: tests/routing.test.js.
   const ROUTE_SLUG = { nouns: 'sostantivi', adjectives: 'aggettivi', presente: 'presente', participi: 'participi', avverbi: 'avverbi', numeri: 'numeri',
     possessives: 'possessivi', determinanti: 'questo-e-quello', determiners: 'mio-questo-alcuni', pronouns: 'pronomi', expressions: 'espressioni', prepositions: 'preposizioni', mipiace: 'al-contrario', sidice: 'si-dice-cosi', phrases: 'frasi', racconti: 'racconti' };
-  const ROUTE_SECTION = Object.fromEntries(Object.entries(ROUTE_SLUG).map(([s, slug]) => [slug, s]));
+  const ROUTE_SECTION = { __proto__: null, ...Object.fromEntries(Object.entries(ROUTE_SLUG).map(([s, slug]) => [slug, s])) };
   const ROUTE_PAGES = ['giro', 'a-spasso', 'regole', 'leggi', 'scrivi'];   // never a topic's key or a story's id (the routing suite checks)
   let routeReady = false, routeQuiet = 0, routeSeen = null, routeBack = null, routeBackTimer = null;
   const routeKind = r => !r ? 'none' : r.page === 'leggi' || r.page === 'scrivi' ? 'read' : r.page === 'scene' && r.view ? 'scena' : r.page || 'setup';
@@ -8356,13 +8369,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (r.page === 'scene') return `#/scene${r.view ? `/${encodeURIComponent(r.view)}` : ''}`;
     return '#/' + [ROUTE_SLUG[r.s] || r.s, r.item, r.page].filter(Boolean).map(encodeURIComponent).join('/');
   }
+  const opens = s => typeof s === 'string' && own(subjectState, s) && !!SUBJECTS[s];   // a section with a page of its own (forme, the conjugations' records, has none)
   function parseRoute(hash) {   // null: no address, or one that names nothing here
     const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
     if (!parts.length) return null;
     if (parts[0] === 'italiano') return { page: 'italiano', view: IT_VIEW_HTML[parts[1]] ? parts[1] : null };
     if (parts[0] === 'scene') return { page: 'scene', view: sceneById(parts[1]) ? parts[1] : null };
     if (parts[0] === 'percorso') { const view = PC_STAGES.some(s => s.key === parts[1]) ? parts[1] : null; return { page: 'percorso', view, lesson: !!(view && PC_LESSONS[view] && parts[2] === 'lezione') }; }
-    let s = ROUTE_SECTION[parts[0].toLowerCase()] || (SUBJECTS[parts[0]] ? parts[0] : null);
+    let s = ROUTE_SECTION[parts[0].toLowerCase()] || (opens(parts[0]) ? parts[0] : null);
     if (!s) return null;
     if (RETIRED[s]) s = RETIRED[s];
     const cfg = SUBJECTS[s];
@@ -9872,7 +9886,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // so every speak() call below happens synchronously inside an event handler.
   const AUDIO_KEY = 'mazzo-audio-v1';
   const audioPrefs = { auto: true, voiceURI: null, rate: 0.9 };
-  try { Object.assign(audioPrefs, JSON.parse(localStorage.getItem(AUDIO_KEY) || '{}')); } catch (e) { /* defaults */ }
+  try {   // each only if it's what it should be
+    const o = JSON.parse(localStorage.getItem(AUDIO_KEY) || '{}') || {};
+    if (typeof o.auto === 'boolean') audioPrefs.auto = o.auto;
+    if (typeof o.voiceURI === 'string') audioPrefs.voiceURI = o.voiceURI;
+    if (o.rate >= 0.5 && o.rate <= 2) audioPrefs.rate = Number(o.rate);
+  } catch (e) { /* defaults */ }
   function saveAudioPrefs() {
     try { localStorage.setItem(AUDIO_KEY, JSON.stringify(audioPrefs)); } catch (e) { /* ignore */ }
   }
@@ -9946,8 +9965,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // recorded*, below). The screen is the card's back (see renderPassive).
   const PASSIVE_KEY = 'mazzo-passive-v1';   // { reps, slow } — this device only
   const passivePrefs = { reps: 5 };
-  try { Object.assign(passivePrefs, JSON.parse(localStorage.getItem(PASSIVE_KEY) || '{}')); } catch (e) { /* defaults */ }
-  delete passivePrefs.slow;   // Lento went in Dec 2026 (Nassim): one speed, so a deck's lines are made once
+  try { const o = JSON.parse(localStorage.getItem(PASSIVE_KEY) || '{}'); if (o && Number.isInteger(o.reps) && o.reps >= 1 && o.reps <= 10) passivePrefs.reps = o.reps; } catch (e) { /* defaults */ }   // (slow, Lento, went in Dec 2026: Nassim, one speed, so a deck's lines are made once)
   function savePassivePrefs() {
     try { localStorage.setItem(PASSIVE_KEY, JSON.stringify(passivePrefs)); } catch (e) { /* ignore */ }
   }
@@ -10663,6 +10681,126 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     input.click();
   }
 
+  // ===== Saved data, checked before it's used (Dec 2026, the security review) =====
+  // Progress comes from outside this code: the browser's storage (every site on nassim55.github.io shares it), a backup
+  // file, the server. One damaged or made-up record used to stop the app opening — on every device, once synced — or put
+  // its own markup on the page. cleanStore(key, value) takes out what can't be right and leaves the rest exactly as it
+  // was, fields it doesn't know included (a newer version's, from another device): a record that isn't one goes, a count
+  // that isn't a number is 0, a deck without cards goes. It returns undefined when nothing is usable. It runs over
+  // everything at start-up (cleanSaved), the server's copy before a merge (cleanItems), and a backup (restoreFromText).
+  // A new store, or a new field the app relies on, gets its rule here. Tests: tests/saved-data.test.js.
+  let cleanedAny = false;   // whether the last clean took anything out
+  const isNum = (v, min = 0, max = 1e15) => typeof v === 'number' && v >= min && v <= max;   // never NaN or Infinity
+  const isText = v => typeof v === 'string', isFlag = v => typeof v === 'boolean' || v === 0 || v === 1;
+  function keepEach(o, good) {   // the entries that pass; good may tidy one as it looks
+    for (const k of Object.keys(o)) if (k === '__proto__' || !good(o[k], k)) { delete o[k]; cleanedAny = true; }
+    return o;
+  }
+  function tidy(o, rules) {   // { field: [test, what it becomes when it fails (nothing: it goes)] }; always true
+    for (const [f, [test, instead]] of Object.entries(rules)) {
+      if (!own(o, f) || test(o[f])) continue;
+      if (instead === undefined) delete o[f]; else o[f] = instead;
+      cleanedAny = true;
+    }
+    return true;
+  }
+  function keepItems(list, good) {   // an array's good items (not an array: none)
+    if (!Array.isArray(list)) { cleanedAny = true; return []; }
+    const kept = list.filter(x => good(x));   // the item alone: filter's index would be isNum's least
+    if (kept.length !== list.length) cleanedAny = true;
+    return kept;
+  }
+  const COUNT = [isNum, 0], TIME = [isNum, 0], isCardKey = v => isText(v) || isNum(v);
+  const CLEAN = {
+    counters: r => syncIsObj(r) && tidy(r, { seen: COUNT, wrong: COUNT, attempts: COUNT, wrongs: COUNT }),
+    schedule: r => syncIsObj(r) && Number.isInteger(r.b) && isNum(r.b, 0, SRS_MAX_BOX) && (r.d === undefined || isNum(r.d, 0, 1e6))   // else it goes, and is worked out afresh from the counts
+      && tidy(r, { l: [v => v === null || isNum(v, 0, 1e6), null], h: [v => isText(v) && /^[01]*$/.test(v)], rd: [isNum], rl: [v => isNum(v, 0, 1e6)], kd: [v => isNum(v, 0, 1e6)] }),
+    history: (r, day) => /^\d{1,6}$/.test(day) && syncIsObj(r) && tidy(r, { n: COUNT, r: COUNT, k: [isNum], p: [isNum] }),
+    assoc: isText,
+    persons: v => typeof v === 'boolean' || (Array.isArray(v) && v.every(isText)),
+    words: r => syncIsObj(r) && isText(r.ref) && isText(r.story) && tidy(r, { f: [isText, ''], p: COUNT, on: [isFlag, 0], at: TIME }),
+    read: r => syncIsObj(r) && tidy(r, { p: COUNT, done: [isFlag, false], reads: COUNT, at: TIME }),
+    free: r => syncIsObj(r) && tidy(r, { at: TIME }),
+    scene: r => syncIsObj(r) && tidy(r, { r: TIME, n: [syncIsObj, {}] }) && !!keepEach(syncObj(r.n), v => Array.isArray(v) && (v[0] === 1 || v[0] === 2) && isNum(v[1])),
+    patterns: r => {
+      if (!syncIsObj(r)) return false;
+      if (own(r, 't')) r.t = keepItems(r.t, t => Array.isArray(t) && isNum(t[0]) && isFlag(t[1]) && (t[2] === undefined || isText(t[2])));
+      if (own(r, 'ex')) r.ex = keepItems(r.ex, x => syncIsObj(x) && isText(x.you) && isNum(x.at) && (x.right === undefined || isText(x.right)));
+      return true;
+    },
+    write: r => syncIsObj(r) && tidy(r, { cur: [v => v === null || isText(v)], at: TIME, prove: [syncIsObj, {}] }) && !!keepEach(syncObj(r.prove), pr =>
+      syncIsObj(pr) && tidy(pr, { id: [isText], n: COUNT, start: TIME, at: TIME, cur: [isNum], end: TIME, paras: [syncIsObj, {}] }) && !!keepEach(syncObj(pr.paras), x => {
+        if (!syncIsObj(x)) return false;
+        for (const [f, good] of [['m', isNum], ['slips', isText], ['goes', g => Array.isArray(g) && isNum(g[0])]]) if (own(x, f)) x[f] = keepItems(x[f], good);
+        return tidy(x, { ok: [isFlag, 0], r: COUNT, of: COUNT, at: TIME, u: TIME });
+      })),
+    deck: (d, slot) => {
+      if (slot !== 'deck') return true;
+      if (!syncIsObj(d) || !Array.isArray(d.cards) || !Array.isArray(d.deck)) return false;
+      d.cards = keepItems(d.cards, c => syncIsObj(c) && isCardKey(c.key) && isCardKey(c.noun) && (c.subject === undefined || isText(c.subject)));
+      for (const f of ['deck', 'pool', 'max', 'missed']) if (own(d, f)) d[f] = keepItems(d[f], isCardKey);
+      if (!d.cards.length || !d.deck.length) return false;
+      tidy(d, { index: [v => Number.isInteger(v) && isNum(v, 0, d.deck.length), 0], score: COUNT, streak: COUNT, best: COUNT, at: TIME, id: [isText],
+        subject: [v => v === null || isText(v), null], ret: [v => v === null || isText(v), null], pickMode: [isText], direction: [v => !!DIR_LABELS[v]],
+        verbMode: [v => v === 'conjugations' || v === 'infinitives'], adjMode: [v => v === 'dictionary' || v === 'forms'], ppMode: [v => v === 'participio' || v === 'coniugazioni'],
+        labels: [v => v === null || (syncIsObj(v) && isText(v.title) && isText(v.subtitle) && isText(v.doc)), null] });
+      return true;
+    },
+    hand: (v, k) => (k === 'sections' ? syncIsObj(v) && !!keepEach(v, x => { if (!syncIsObj(x)) return false; x.w = keepItems(x.w, isCardKey); if (x.t !== null) x.t = Array.isArray(x.t) ? keepItems(x.t, isText) : null; return true; })
+      : k === 'seq' ? Array.isArray(v) && !!v.splice(0, v.length, ...keepItems(v, isText)) : true),
+    meta: (v, k) => (k === 'epochs' ? syncIsObj(v) && !!keepEach(v, e => Number.isInteger(e) && isNum(e, 0, SYNC_MAX_EPOCH)) : k === 'session' ? isText(v) && /^[A-Za-z0-9_-]{24,128}$/.test(v)
+      : k === 'email' || k === 'accountType' ? isText(v) : true),
+    any: () => true
+  };
+  const SYNC_MAX_EPOCH = 1e9;   // as the server allows: a wild one would win every merge for good
+  let cleanKinds = null;
+  function cleanKind(key) {
+    if (!cleanKinds) {
+      cleanKinds = syncedKeys();
+      for (const [k, kind] of [[VERB_PERSONS_KEY, 'persons'], [RACCONTI_WORDS_KEY, 'words'], [RACCONTI_READ_KEY, 'read'], [FREE_LOOK_KEY, 'free'], [SAVED_DECK_KEY, 'deck'], [LAST_DECK_KEY, 'deck'],
+        [HAND_KEY, 'hand'], [SYNC_META_KEY, 'meta'], [AUDIO_KEY, 'any'], [MAP_KEY, 'any'], [FAMILY_LAST_KEY, 'any'], [PASSIVE_KEY, 'any']]) cleanKinds.set(k, kind);
+    }
+    return cleanKinds.get(key);
+  }
+  function cleanStore(key, value) {
+    const kind = cleanKind(key);
+    cleanedAny = false;
+    if (!kind || !syncIsObj(value)) return undefined;
+    return keepEach(value, CLEAN[kind]);
+  }
+  function cleanSaved() {   // at start-up: only a store with something wrong in it is written again
+    cleanKind('');
+    for (const key of cleanKinds.keys()) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) continue;
+        let v;
+        try { v = JSON.parse(raw); } catch (e) { cleanForget(key); continue; }   // unreadable: every reader starts afresh from one
+        const good = cleanStore(key, v);
+        if (good === undefined) { localStorage.removeItem(key); cleanForget(key); }
+        else if (cleanedAny) { localStorage.setItem(key, JSON.stringify(good)); cleanForget(key, JSON.parse(raw), good); }
+      } catch (e) { /* storage unavailable or full */ }
+    }
+  }
+  // What was damaged here isn't what you deleted: the last copy agreed with the server forgets it, or the next sync would
+  // take it out of your account too. With no agreed copy, the server's good one comes back.
+  function cleanForget(key, was, good) {
+    const base = syncObj(syncReadJSON(SYNC_BASE_KEY, {}));
+    if (!own(base, key)) return;
+    if (good && syncIsObj(syncObj(base[key]).v)) { for (const k of Object.keys(was)) if (!own(good, k) || !syncSame(was[k], good[k])) delete base[key].v[k]; } else delete base[key];
+    localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(base));
+  }
+  function cleanItems(items) {   // the server's copy: { store: { v, e } }, only the stores this app syncs
+    const out = {};
+    for (const key of syncedKeys().keys()) {
+      const x = syncIsObj(items) && own(items, key) ? items[key] : null;
+      if (!syncIsObj(x)) continue;
+      const v = x.v === null ? null : cleanStore(key, x.v);
+      if (v !== undefined) out[key] = { v, e: Number.isInteger(x.e) && isNum(x.e, 0, SYNC_MAX_EPOCH) ? x.e : 0 };
+    }
+    return out;
+  }
+
   // ===== Sync, part 1: what counts as progress, and how two copies of it merge =====
   // Each device keeps working from its own storage; syncing exchanges copies with a
   // small server. Merging is three-way: `base` is the copy both sides last agreed on,
@@ -10864,23 +11002,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // ===== Sync, part 2: recording to the server, signed in with Google =====
   // Invisible to the player once signed in — no status, no settings. Each device signs
-  // in with Google once (the server checks the Google token and keeps a year-long
+  // in with Google once (the server checks the Google token and keeps a 90-day
   // session); after that it syncs when the app opens, when the setup screen comes back
   // after practice, and when the tab is hidden — never in the middle of a round. Each
   // sync fetches the server's copy, merges (part 1), sends only what changed, and
   // retries if another device saved in between. Progress saved here while a sync was
   // in flight is layered on top of the merged copy, so no answer is lost or counted twice.
   const SYNC_URL = 'https://il-mazzo-sync.il-mazzo.workers.dev';
-  // The built-in key used before sign-in existed: sent once at sign-in so the server
-  // can move its progress to your account, after which it opens nothing
-  const SYNC_LEGACY_KEY = 'lRdadfl9fkeJDf3Jz5LUlmAhwmSFphz6';
   const GIS_SRC = 'https://accounts.google.com/gsi/client';
-  const syncState = { status: 'idle', detail: '', busy: false, pending: false, timer: null, legacy: false };
+  const syncState = { status: 'idle', detail: '', busy: false, pending: false, timer: null };
   let syncDirty = false;
 
-  // A session — or, while the live server is still the one from before sign-in
-  // existed, the old built-in key, so nothing stops syncing during the changeover
-  function syncKey() { return syncMeta().session || (syncState.legacy ? SYNC_LEGACY_KEY : null); }
+  function syncKey() { return syncMeta().session || null; }
   async function syncRequest(method, path, key, body) {
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
@@ -10920,16 +11053,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       for (let attempt = 0; attempt < 5; attempt++) {
         const local = syncLocalSnapshot(), stamp = syncStable(local);
         const got = await syncRequest('GET', '/v1/progress', key);
-        if (got.status === 404 && syncState.legacy && !syncMeta().session) {   // old server, nothing there yet
-          const made = await syncRequest('POST', '/v1/space', key);
-          if (made.status !== 201 && made.status !== 409) throw new Error(`create ${made.status}`);
-          continue;
-        }
         if (got.status === 401 || got.status === 404) { syncSignedOut(); return 'signed-out'; }
         if (got.status !== 200 || !got.data) throw new Error(`fetch ${got.status}`);
-        const remote = got.data.items || {};
-        const merged = syncMergeAll(syncReadJSON(SYNC_BASE_KEY, {}), local, remote);
-        const changes = syncChanges(merged, remote);
+        const held = JSON.stringify(syncObj(got.data.items)), remote = cleanItems(got.data.items);
+        const afresh = got.data.version < (syncMeta().version || 0);   // the account was emptied and begun again: nothing agreed before counts
+        const merged = syncMergeAll(afresh ? {} : syncReadJSON(SYNC_BASE_KEY, {}), local, remote);
+        const changes = syncChanges(merged, JSON.parse(held));   // against what it really holds, so anything damaged there is put right
         let version = got.data.version;
         if (Object.keys(changes).length) {
           const put = await syncRequest('PUT', '/v1/progress', key, { baseVersion: version, items: changes });
@@ -10944,7 +11073,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         const final = late ? syncMergeAll(local, now, merged) : merged;
         try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(merged)); } catch (e) { /* storage full */ }
         if (!syncSame(final, now)) syncApply(final);
-        syncSaveMeta({ ...syncMeta(), version, accountType: got.data.accountType, lastSync: Date.now(), ...(syncState.legacy ? { joined: true } : {}) });
+        syncSaveMeta({ ...syncMeta(), version, accountType: got.data.accountType, lastSync: Date.now() });
         syncDirty = late;
         syncSetStatus('ok');
         return 'ok';
@@ -10990,27 +11119,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (syncKey()) return;
     let r = null;
     try { r = await syncRequest('GET', '/v1/config'); } catch (e) { /* offline */ }
-    if (r && r.status === 404 && !syncKey()) { syncLegacyStart(); return; }
     if (!r || r.status !== 200 || !r.data || !r.data.googleClientId || syncKey()) return;
     renderSigninGate(r.data.googleClientId, message);
   }
-  // The live server predates sign-in: sync with the old built-in key, as before. A
-  // device's first sync merges its progress in, ignoring resets made before joining.
-  function syncLegacyStart() {
-    syncState.legacy = true;
-    const meta = syncMeta();
-    if (!meta.joined) {
-      syncSaveMeta({ ...meta, epochs: {} });
-      try { localStorage.removeItem(SYNC_BASE_KEY); } catch (e) { /* ignore */ }
-    }
-    syncNow();
-  }
   function syncSignedOut() {
-    syncState.legacy = false;   // the server now expects a sign-in
     const meta = syncMeta();
+    if (meta.email) meta.last = meta.email;   // whose copy this device still holds
     delete meta.session; delete meta.email; delete meta.accountType;
     syncSaveMeta(meta);
     syncSetStatus('signed-out');
+    askNextTime();
     signinOffer('Please sign in again.');
   }
   // Account types (Dec 2026): the server says which this account is, at sign-in and at every sync; it's kept
@@ -11037,6 +11155,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // Signing out: anything not yet in your account goes first (if it can't, you're asked), then the session
   // ends — on this device, or on every device — and this device's copy is cleared: it's safe in your account
   // and comes back when you sign in again, and the next person on this browser starts clean.
+  // Google would otherwise sign the same account straight back in as the page reloads, with nobody pressing anything
+  // (Dec 2026): after a sign-out, here or everywhere, the button has to be pressed. This device only; gone at sign-in.
+  const ASK_KEY = 'mazzo-signin-ask';
+  function askNextTime() { try { localStorage.setItem(ASK_KEY, '1'); } catch (e) { /* ignore */ } }
   function appReload() { try { location.reload(); } catch (e) { /* not in a browser */ } }
   async function syncSignOut(everywhere) {
     const token = syncMeta().session;
@@ -11046,6 +11168,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { await syncRequest('DELETE', everywhere ? '/v1/sessions' : '/v1/session', token); } catch (e) { /* no connection: the session lapses on its own; this device forgets it now */ }
     for (const k of syncedKeys().keys()) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }   // a Map: store → its kind
     [SYNC_META_KEY, SYNC_BASE_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+    askNextTime();
     appReload();
   }
   function loadGoogleSignIn() {
@@ -11207,7 +11330,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     signinMessage(message);
     loadGoogleSignIn().then(() => {
-      google.accounts.id.initialize({ client_id: clientId, callback: signinWithGoogle, auto_select: true, cancel_on_tap_outside: false });
+      let ask = false;
+      try { ask = localStorage.getItem(ASK_KEY) === '1'; } catch (e) { /* ignore */ }
+      google.accounts.id.initialize({ client_id: clientId, callback: signinWithGoogle, auto_select: !ask, cancel_on_tap_outside: false });
+      if (ask && google.accounts.id.disableAutoSelect) google.accounts.id.disableAutoSelect();
       for (const id of ['signin-button', 'signin-button-end']) {
         const el = document.getElementById(id);
         if (el) google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 260 });
@@ -11225,16 +11351,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   async function signinWithGoogle(response) {
     signinMessage('Signing in…');
     let r = null;
-    try { r = await syncRequest('POST', '/v1/session', null, { credential: response && response.credential, legacyKey: SYNC_LEGACY_KEY }); } catch (e) { /* offline */ }   // the old key, only for the one-time move: once moved, the server deletes that copy and the key opens nothing
+    try { r = await syncRequest('POST', '/v1/session', null, { credential: response && response.credential }); } catch (e) { /* offline */ }
     if (!r) { signinMessage("Couldn't reach the server — check your connection and try again."); return false; }
     if (r.status === 403) { signinMessage('This Il Mazzo is private.'); return false; }
     if (r.status !== 200 || !r.data || !r.data.token) { signinMessage("Sign-in didn't work — please try again."); return false; }
     // A first sign-in on this device: its progress is merged in (keeping the larger
     // counts, so a shared backup isn't counted twice), and earlier resets don't count
-    const meta = syncMeta();
-    delete meta.key; delete meta.joined;
-    syncSaveMeta({ ...meta, session: r.data.token, email: r.data.email, accountType: r.data.accountType, epochs: {} });
-    try { localStorage.removeItem(SYNC_BASE_KEY); } catch (e) { /* ignore */ }
+    // — but the same account signing in again after its session ended goes on from where it was: begun afresh, a section
+    // once reset (or restored) would lose here whatever hadn't been sent yet (Dec 2026)
+    const { last, key, joined, ...meta } = syncMeta(), again = !!last && last === r.data.email;
+    if (!again) { meta.epochs = {}; delete meta.version; }
+    syncSaveMeta({ ...meta, session: r.data.token, email: r.data.email, accountType: r.data.accountType });
+    try { if (!again) localStorage.removeItem(SYNC_BASE_KEY); localStorage.removeItem(ASK_KEY); } catch (e) { /* ignore */ }
     syncDirty = true;
     closeSigninGate();
     renderTableTabs();   // the account line, at the foot of Da fare
@@ -11253,21 +11381,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const known = new Set(storageKeys());
     const valid = (k, v) => {
       if (!known.has(k) || typeof v !== 'string') return false;
-      if (k === SUBJECT_KEY) return !!SUBJECTS[v];
+      if (k === SUBJECT_KEY) return opens(v);
       if (k === RIPASSO_DIR_KEY) return !!DIR_LABELS[v];
-      try { const o = JSON.parse(v); return !!o && typeof o === 'object'; } catch (e) { return false; }
+      try { return syncIsObj(JSON.parse(v)); } catch (e) { return false; }
     };
-    const entries = Object.entries(payload.data).filter(([k, v]) => valid(k, v));
+    const checked = (k, v) => {   // what's wrong in it left out; what's right, exactly as it was
+      if (k === SUBJECT_KEY || k === RIPASSO_DIR_KEY) return v;
+      const good = cleanStore(k, JSON.parse(v));
+      return cleanedAny ? JSON.stringify(good) : v;
+    };
+    const entries = Object.entries(payload.data).filter(([k, v]) => valid(k, v)).map(([k, v]) => [k, checked(k, v)]);
     if (!entries.length) {
       alert('That backup has nothing in it to restore.');
       return false;
     }
     const when = payload.savedAt ? new Date(payload.savedAt).toLocaleString() : 'an earlier session';
     if (!confirm(`Restore the progress and associations saved on ${when}? This replaces what's saved here now.`)) return false;
+    const before = [...known].map(k => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null);
     try {
       for (const k of known) localStorage.removeItem(k);
       for (const [k, v] of entries) localStorage.setItem(k, v);
-    } catch (e) {
+    } catch (e) {   // no room, say: what was here goes back
+      try { for (const k of known) localStorage.removeItem(k); for (const [k, v] of before) localStorage.setItem(k, v); } catch (err) { /* storage unavailable */ }
       alert('Your browser blocked saving the restored data.');
       return false;
     }
@@ -11277,7 +11412,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { saved = localStorage.getItem(SUBJECT_KEY); } catch (e) { /* ignore */ }
     raccontiRebuild();
     loadHand();   // the backup's hand, if it has one
-    applySubject(SUBJECTS[saved] ? saved : subject);
+    applySubject(opens(saved) ? saved : subject);
     showSetup();
     return true;
   }
@@ -11418,7 +11553,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T23:45Z';
+  const BUILD = '2026-12-23T01:27Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12482,22 +12617,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     try { localStorage.removeItem(SAVED_DECK_KEY); syncTouched(); } catch (e) { /* ignore */ }
   }
   // A card as the game has it now: its words and note from today's data, so a word reworded since the deck was
-  // saved comes back reworded (Dec 2026: più kept its old prompt); the snapshot's key and section stay
+  // saved comes back reworded (Dec 2026: più kept its old prompt); the snapshot's key and section stay. Nothing else of
+  // the snapshot's is used (Dec 2026, the security review): a card's note and rules are written into the page as HTML, and
+  // a snapshot can come from a file. One the game no longer makes (a person since turned off) is kept as plain words.
   function savedCurrent(c, s) {
-    const subj = c.subject || s.subject, cfg = SUBJECTS[subj];
-    if (!cfg) return c;
+    const subj = c.subject || s.subject, cfg = opens(subj) && SUBJECTS[subj];
+    if (!cfg) return plainCard(c);
     try {
       const n = cfg.items.find(x => x.noun === c.noun);
-      if (!n) return c;
+      if (!n) return plainCard(c);
       if (c.subject) setCardContext(c.subject);
       const fresh = cardsForItem(n).find(x => (c.subject ? `${subj}:${x.key}` : x.key) === c.key);
-      return fresh ? { ...c, ...fresh, key: c.key } : c;
-    } catch (e) { return c; }
+      return fresh ? { ...fresh, key: c.key, ...(c.subject ? { subject: c.subject } : {}) } : plainCard(c);
+    } catch (e) { return plainCard(c); }
+  }
+  function plainCard(c) {   // its text with no markup in it
+    const plain = v => typeof v === 'string' ? v.replace(/<[^>]*>?/g, '').replace(/[<>"]/g, '')
+      : Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)])) : v;
+    return plain(c);
   }
   function resumeSavedDeck(fromStart) { resumeDeck(savedDeck(), fromStart, true); }
   function resumeLastDeck(fromStart) { resumeDeck(lastDeck(), fromStart, false); }
   function resumeDeck(s, fromStart, live) {   // live: the saved deck, which keeps its own snapshot current
-    if (!s || !s.deck.length || (!s.review && !SUBJECTS[s.subject])) return;
+    if (!s || !s.deck.length || (!s.review && !opens(s.subject))) return;
     unflip();
     flipsOff = !!s.noFlips;
     if (s.review) {   // a Ripasso round: as Ripasso starts one, remembering where we were
@@ -12513,7 +12655,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     adjMode = s.adjMode || adjMode;
     ppMode = s.ppMode || ppMode;
     if (!s.review) stats = loadStats();
-    const byKey = new Map(s.cards.filter(c => !c.subject || SUBJECTS[c.subject]).map(c => [c.key, savedCurrent(c, s)]));   // a section since deleted: its cards left out
+    const byKey = new Map(s.cards.filter(c => !c.subject || opens(c.subject)).map(c => [c.key, savedCurrent(c, s)]));   // a section since deleted: its cards left out
     const pick = keys => (keys || []).map(k => byKey.get(k)).filter(Boolean);
     sessionPool = pick(s.pool);
     sessionMaxDeck = pick(s.max);
@@ -12553,7 +12695,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="hand-side">
         <div class="hand-head"><h2 class="hand-title">Il mazzo salvato</h2><div class="hand-sub">${DIR_LABELS[s.direction] ? DIR_LABELS[s.direction].short : ''} · saved ${savedWhen(s.at)}</div></div>
         <div class="deck-readout hand-count"><strong class="hand-big">${n}</strong> <span class="hand-unit">card${n === 1 ? '' : 's'}</span></div>
-        <p class="table-deck-line"><strong>${escapeHTML(what)}</strong> · ${where}</p>
+        <p class="table-deck-line"><strong>${escapeHTML(what)}</strong> · ${escapeHTML(where)}</p>
         <button type="button" class="submit start-btn" id="saved-resume">▶ ${s.done ? 'Play it again' : 'Riprendi'}</button>
         <div class="saved-more">${s.done || !s.index ? '' : '<button type="button" class="ghost" id="saved-restart">from the start</button>'}<button type="button" class="ghost" id="saved-forget" title="Forget the saved deck">forget it</button></div>
       </div>`;
@@ -13830,8 +13972,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         const stat = stats[n.noun] || { seen: 0, wrong: 0 };
         let statText;
         if (stat.seen === 0) statText = 'mai visto';
-        else if (stat.wrong === 0) statText = `${stat.seen} ✓`;
-        else statText = `${stat.wrong}/${stat.seen} err · ${Math.round(stat.wrong / stat.seen * 100)}%`;
+        else if (stat.wrong === 0) statText = `${+stat.seen} ✓`;
+        else statText = `${+stat.wrong}/${+stat.seen} err · ${Math.round(stat.wrong / stat.seen * 100)}%`;
         const checked = focusChecked.has(n.noun) ? ' checked' : '';
         return `<label class="focus-item"><input type="checkbox" data-noun="${n.noun}"${checked}/><span class="focus-en">${n.en}</span><span class="focus-it">${n.it}</span><span class="focus-rank" title="Frequency rank among the deck's nouns">#${Number.isFinite(rankOf(n.noun)) ? rankOf(n.noun) : '–'}</span><span class="focus-stat">${statText}</span></label>`;
       }).join('');
@@ -13968,11 +14110,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (e.target.id === 'focus-modal') closeFocusModal();
   });
 
+  cleanSaved();   // before anything reads the progress
   // Initial mount: reopen whichever subject was used last
   let initialSubject = 'nouns';
   try {
     const saved = localStorage.getItem(SUBJECT_KEY);
-    if (SUBJECTS[saved]) initialSubject = saved;
+    if (opens(saved)) initialSubject = saved;
   } catch (e) { /* storage unavailable */ }
   const startRoute = parseRoute(location.hash);   // a link to somewhere (Dec 2026): its section wins
   if (startRoute && startRoute.s) initialSubject = startRoute.s;

@@ -18,11 +18,11 @@ on:
         required: false
         default: ''
 
+# Every job may read the repository and nothing else, unless it says so itself (Dec 2026): the tests run
+# npm's packages, so they hold no token that could write. Actions are pinned to a commit, since a tag can be
+# moved to other code; the packages' install scripts don't run. tests/ci-safety.test.js checks all of it.
 permissions:
-  contents: write   # promote: push the merge to main
-  actions: write    # promote: start the main run that publishes
-  pages: write      # deploy
-  id-token: write   # deploy
+  contents: read
 
 jobs:
   # The suites run side by side, one per core (tests/run-all.js). A newer push to the same branch
@@ -37,14 +37,16 @@ jobs:
       - name: Already tested
         if: inputs.tested != '' && inputs.tested == github.sha
         run: echo "::notice::${{ github.sha }} passed its tests on its branch and main fast-forwarded to it — publishing without testing it again."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         if: inputs.tested != github.sha
-      - uses: actions/setup-node@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4
         if: inputs.tested != github.sha
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
         if: inputs.tested != github.sha
       - run: npm test
         if: inputs.tested != github.sha
@@ -53,11 +55,14 @@ jobs:
     needs: test
     if: startsWith(github.ref_name, 'claude/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the merge to main
+      actions: write    # start the main run that publishes
     concurrency:
       group: promote-to-main
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
           fetch-depth: 0
       - name: Merge the tested branch into main
@@ -84,6 +89,10 @@ jobs:
     needs: test
     if: github.ref_name == 'main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     concurrency:
       group: pages
       cancel-in-progress: true
@@ -91,7 +100,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
       - name: Prepare the site
         # Exactly the files in site-files.txt (the page, its service worker, version.json, the manifest, the
         # icons); a missing one stops the deploy. The list is printed so the log shows what went live.
@@ -100,20 +111,20 @@ jobs:
           mapfile -t files < <(grep -vE '^[[:space:]]*(#|$)' site-files.txt)
           cp -R "${files[@]}" _site/
           find _site -type f | sort
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b   # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3
         with:
           path: _site
       # GitHub sometimes can't see the site it has just uploaded ("Fetching artifact metadata failed"; 5 of 30
       # runs in Dec 2026, tests green each time): wait, then try once more before failing the run
       - id: first
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4
         continue-on-error: true
       - if: steps.first.outcome == 'failure'
         run: sleep 30
       - id: second
         if: steps.first.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4
       - id: deployment
         run: echo "page_url=${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}" >> "$GITHUB_OUTPUT"
 
@@ -125,7 +136,9 @@ jobs:
       group: sync-deploy
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
       - name: Check the Cloudflare settings
         id: cf
         env:
@@ -152,7 +165,7 @@ jobs:
       # Database changes first, so the new code never runs against an old schema
       - name: Apply database migrations
         if: steps.cf.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd   # v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -161,7 +174,7 @@ jobs:
           command: d1 migrations apply il-mazzo --remote
       - name: Deploy the sync API
         if: steps.cf.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd   # v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -187,7 +200,7 @@ jobs:
           if [ -n "$KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::A spasso uses the phone's voice: add the GOOGLE_TTS_KEY secret for recordings."; fi
       - name: Give the sync API the speech key
         if: steps.cf.outputs.ready == 'true' && steps.tts.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd   # v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

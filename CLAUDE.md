@@ -40,7 +40,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 
 - **Never rename saved-data keys.** Progress lives in each browser's localStorage under keys such as `sostantivi-stats-v1`, `mazzo-scene-v1` (Le scene), `verbi-regolari-stats` (old `{attempts, wrongs}` format — keep it), `aggettivi-stats-v1`, `frasi-stats-v1`, their `-iten` / `-listen` variants, the `:srs` review schedules, the `:hist` histories, the `*-assoc-v1` association keys, the Racconti's `racconti-stats-*` and `mazzo-racconti-*` keys, Participi's `participi-*`, `flipcards-subject`, `mazzo-audio-v1` and `mazzo-ripasso-dir`. Renaming any of them silently wipes the user's history. Presente has no stores of its own: it routes to `verbs`' and `irregular`'s (`partOf`), as `determiners`, `pronouns` and `expressions` do to the six grammar sections they joined; its conjugations' own records are `presente-forme-*` (the hidden `forme` section).
 - Keys are slugs of the Italian for sentence cards (`sentenceKey`): editing a sentence's Italian starts its history afresh.
-- New saved data goes in new keys, and must be added to `storageKeys()` so backups include it. New *progress* data must also be added to `syncedKeys()` with a merge rule (and a test in `sync-merge`). Any code that saves progress calls `syncTouched()` after writing.
+- New saved data goes in new keys, and must be added to `storageKeys()` so backups include it. New *progress* data must also be added to `syncedKeys()` with a merge rule (and a test in `sync-merge`). Any code that saves progress calls `syncTouched()` after writing. A new store or field also needs its rule in `CLEAN` (`cleanKind`), which must pass everything the app has ever written there: what fails it is deleted (`saved-data`).
 - `mazzo-sync-meta-v1` and `mazzo-sync-base-v1` are per-device sync bookkeeping: never in backups, never synced.
 - `tests/fixtures/original-*.html` are the user's original standalone games, used to prove the ports haven't drifted. Never edit them.
 
@@ -55,7 +55,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - Frequency rankings blend written (wordfreq) and spoken (OpenSubtitles) counts, weighted by part-of-speech share in the Italian UD treebanks; method notes sit beside each data block. The adjectives' first 100 are the user's original game: keep them first and unchanged.
 - Layout must work from desktop down to 320px phones with no sideways scroll.
 - Syncing is invisible by the user's choice: no status, panel or wording about it in the UI (`sync-client` checks).
-- Security policy: scripts come only from the site's own files and Google's sign-in. Never add an inline `<script>` or an `on…=` handler (`csp` checks).
+- Security policy: scripts come only from the site's own files and Google's sign-in. Never add an inline `<script>` or an `on…=` handler (`csp` checks). Saved data, backups, links and the server's copy are outside input: escape them on the way to the page.
 
 ## Traps worth knowing
 
