@@ -1934,9 +1934,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ---- The contents (Dec 22 2026, B on the canvas "Il Mazzo — a quieter Racconti") ----
   // A book's contents page: a line per story, its title, dots, and how many of its paragraphs are correct, with what it's
   // about underneath. The open story sits beside the lines from 900px (under its own line below that, drawn in one place
-  // only): read it, write it back, the same score, and Le mie parole, folded, where its marked words go in your hand.
+  // only): one button into it (in Italian; English is inside, Dec 23 2026), the same score, and My words, folded, where its marked words go in your hand.
   let raccontiOpen = null;   // the story opened, this visit (null: the one you were last in; '' none, on a narrow screen)
-  let raccontiWordsOpen = false;   // Le mie parole, unfolded in the open story
+  let raccontiWordsOpen = false;   // My words, unfolded in the open story
   const raccontiWideQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 900px)') : null;
   const raccontiWide = () => !raccontiWideQuery || raccontiWideQuery.matches;
   function raccontiLatest() {   // the story you were last in, reading or writing
@@ -1959,7 +1959,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         ${isOpen && !wide ? `<div class="endings map-inline rc-panel">${raccontoPanelHTML(s, byKey)}</div>` : ''}
       </div>`;
   }
-  const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Continua picks up
+  const raccontoPlace = id => { const read = raccontiLoad(RACCONTI_READ_KEY)[id] || {}; return read.p > 0 ? read.p : 0; };   // where Carry on reading picks up
   function raccontoPanelHTML(s, byKey) {
     const read = raccontiLoad(RACCONTI_READ_KEY)[s.id] || {}, at = raccontoPlace(s.id), th = raccontoTheme(s.id), n = th.nouns.length, right = rcwCorrect(s).size, total = rcwText(s).length;
     const met = new Map(raccontoMarks(s.id).map(r => [raccontoKey(r.ref), r.p])), learning = raccontoLearning(s.id).length, added = n > 0 && topicComplete(th) && topicInHand(th);
@@ -1968,13 +1968,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <h3 class="endings-title" lang="it">${storyEsc(s.title)}</h3>
       <div class="endings-sub">${s.level} · ${raccontoWords(s).toLocaleString('en-GB')} words · ${s.minutes} min</div>
       <div class="rc-actions">
-        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''} data-gloss="auto">${at > 0 ? 'Continua' : read.done ? 'Rileggi' : 'Leggi'}</button>
-        ${s.english ? `<button type="button" class="submit secondary" data-write="${s.id}" data-gloss="scrivi dall'inglese">Scrivi dall’inglese</button>` : ''}
+        <button type="button" class="submit" data-open="${s.id}"${at > 0 ? ` data-at="${at}"` : ''}>${at > 0 ? 'Carry on reading' : read.done ? 'Read it again' : 'Read'}</button>
       </div>
       ${s.english ? `<div class="rc-score">${rcwScoreHTML(right, total)}${rcwBarHTML(right, total)}</div>` : ''}
-      <button type="button" class="rc-fold" data-rc-fold aria-expanded="${raccontiWordsOpen}"><span class="rc-fold-name" lang="it" data-gloss="le mie parole">Le mie parole</span><span class="rc-fold-n">${n || 'none yet'}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button>
+      <button type="button" class="rc-fold" data-rc-fold aria-expanded="${raccontiWordsOpen}"><span class="rc-fold-name">My words</span><span class="rc-fold-n">${n || 'none yet'}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button>
       <div class="rc-words"${raccontiWordsOpen ? '' : ' hidden'}>
-        ${n ? `<div class="rc-words-do">${learning ? `<button type="button" class="submit secondary" data-practise="${s.id}" data-gloss="ripassa">Ripassa · ${learning}</button>` : ''}<button type="button" class="submit secondary rc-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? 'Take these words out of your deck' : 'Put these words in your deck'}">${added ? '✓ In deck' : `＋ Add ${n}`}</button></div>${th.nouns.map(word).join('')}`
+        ${n ? `<div class="rc-words-do">${learning ? `<button type="button" class="submit secondary" data-practise="${s.id}">Practise · ${learning}</button>` : ''}<button type="button" class="submit secondary rc-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? 'Take these words out of your deck' : 'Put these words in your deck'}">${added ? '✓ In deck' : `＋ Add ${n}`}</button></div>${th.nouns.map(word).join('')}`
           : '<p class="rc-empty">Tap a word you don’t know as you read, and press <em lang="it">Segna</em>.</p>'}
       </div>`;
   }
@@ -2012,7 +2011,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     on('[data-open]', b => openRacconto(b.dataset.open, +(b.dataset.at || 0), b.dataset.word || null));
     on('[data-practise]', b => raccontoPractise(raccontoLearning(b.dataset.practise)));
-    on('[data-write]', b => openRacconto(b.dataset.write, 0, null, 'en'));
     on('[data-rc-fold]', b => { raccontiWordsOpen = b.nextElementSibling.hidden; b.nextElementSibling.hidden = !raccontiWordsOpen; b.setAttribute('aria-expanded', raccontiWordsOpen); });
     applyDockReach();
   }
@@ -2029,11 +2027,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     raccontoDetach();
     container.dataset.view = 'racconto'; syncPinnedChart();
     raccontoState = { s, p: at || 0, mode: 'it', counted: false };
-    if (mode === 'en') { raccontoState.mode = 'en'; rcwBegin(at || (rcwOpenProva(id) || {}).cur || 0); }
+    if (mode === 'en') { raccontoState.mode = 'en'; rcwBegin(); }
     renderRaccontoReader();
-    if (mode === 'en') rcwScrollTo(rcw.p);
-    else {
-      const target = at ? gameArea.querySelector(`.rc-para[data-p="${at}"]`) : null;
+    {
+      const target = at && mode !== 'en' ? gameArea.querySelector(`.rc-para[data-p="${at}"]`) : null;
       try { if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
       if (word) gameArea.querySelectorAll('.rc-w').forEach(w => { if (raccontoKey(w.dataset.ref) === word) w.classList.add('is-flash'); });
     }
@@ -2059,27 +2056,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       first = false;
       return `<div class="rc-para" data-p="${i}"><button type="button" class="rc-listen" data-listen="${i}" aria-label="${raccontoTape() ? 'Listen from here' : 'Listen to this paragraph'}">${TAPE_ICO.play}</button><p class="${cls}" lang="it">${body}</p></div>`;
     }).join('');
-    const learning = raccontoLearning(s.id).length;
+    const learning = raccontoLearning(s.id).length, old = gameArea.querySelector('.rc-reader');
+    const stuck = old && old.classList.contains('is-stuck') ? ' is-stuck' : '';   // the bar's ground stays through a redraw, or it would fade in again each time
     gameArea.innerHTML = `
-      <article class="rc-reader${en ? ' is-writing' : ''}" aria-labelledby="rc-title">
+      <article class="rc-reader${en ? ' is-writing' : ''}${stuck}" aria-labelledby="rc-title">
         <div class="rc-bar">
           <button type="button" class="ghost rc-back" id="rc-back" aria-label="Back to the stories">‹<span class="rc-back-word"> All stories</span></button>
           <span class="rc-bar-title" lang="it" aria-hidden="true">${storyEsc(s.title)}</span>
           <div class="rc-mode" role="group" aria-label="Read it in Italian, or write it from the English"><button type="button" data-mode="it" aria-pressed="${!en}">Italiano</button><button type="button" data-mode="en" aria-pressed="${en}">English</button><span class="rc-mode-line" aria-hidden="true"></span></div>
         </div>
         <header class="rc-head">
-          <div class="rc-eyebrow"><span class="rc-eyebrow-name">Racconto ${s.n} · ${s.level}</span>${raccontoTape() ? `<button type="button" class="rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : en ? '<span class="rc-eyebrow-en">in English</span>' : ''}</div>
+          <div class="rc-eyebrow"><span class="rc-eyebrow-name">Racconto ${s.n} · ${s.level}</span>${raccontoTape() ? `<button type="button" class="rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : en ? `<span class="rc-eyebrow-en" id="rc-score">${rcwCorrect(s).size} of ${rcwText(s).length}<span class="vh"> paragraphs</span> correct</span>` : ''}</div>
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
         </header>
         <div class="rc-text">${paras}<p class="rc-fine" lang="it">Fine.</p></div>
         <footer class="rc-foot">
           ${en ? '' : '<button type="button" class="submit rc-write-end" id="rc-write-end">Now write it from the English →</button>'}
-          <button type="button" class="submit secondary rc-practise" id="rc-practise"${learning && !en ? '' : ' hidden'}>Ripassa · <span id="rc-count">${learning}</span></button>
+          <button type="button" class="submit secondary rc-practise" id="rc-practise"${learning && !en ? '' : ' hidden'}>Practise · <span id="rc-count">${learning}</span></button>
           <button type="button" class="ghost rc-back-end" id="rc-back-end">‹ Back to the stories</button>
         </footer>
         <div class="rc-pop" id="rc-pop" role="dialog" aria-label="The word" hidden></div>
         ${raccontoTape() ? tapeStripHTML() : ''}
-        ${en ? `<div class="rcw-strip" id="rcw-strip" role="region" aria-label="Write it in Italian">${rcwStripHTML()}</div>` : ''}
+        ${en && !rcw.idle ? `<div class="rcw-strip" id="rcw-strip" role="region" aria-label="Write it in Italian">${rcwStripHTML()}</div>` : ''}
       </article>`;
     wireRaccontoReader();
     if (en) rcwAfterRender();
@@ -2916,15 +2914,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // rcw: { s, provaId, p, only, had, phase: 'type' | 'checked' | 'end', res, tags, typed, idle }
   // only: just these paragraphs, from a pattern's Practise; had: how many were correct before the last check
   // Dec 2026 (Nassim): no typing the missed sentences again after checking — the marked paragraph, the whys, then Avanti
-  // idle (Dec 2026, Nassim): a click off the paragraph puts it down — no card, the strip a slim bar — keeping where you were
+  // idle (Dec 2026, Nassim): nothing picked up — as it opens (p null), or after a click off the paragraph — and no strip
   function rcwCurProva() { const x = rcw && rcw.provaId ? rcwObj(rcwObj(raccontiLoad(RACCONTI_WRITE_KEY)[rcw.s.id]).prove)[rcw.provaId] : null; return x && x.id ? x : null; }
   const rcwFresh = () => ({ phase: 'type', res: null, tags: {}, typed: '', idle: false });
-  function rcwBegin(from, back) {   // from this paragraph, or the next one not yet correct; back: exactly where you were writing
-    const s = raccontoState.s, open = rcwOpenProva(s.id), text = rcwText(s);
-    const start = text.includes(from) ? from : (text.find(p => p >= (from || 0)) ?? text[0]);
-    const p = back ? start : rcwTodo(s, rcwCorrect(s), text.indexOf(start)) ?? start;
-    rcw = { s, provaId: open ? open.id : null, p, only: null, had: 0, ...rcwFresh() };
-    container.dataset.writing = '1';
+  // Dec 23 2026 (Nassim: it should never open with a paragraph already chosen): the English opens with nothing picked up, and
+  // so nothing at its foot. p: the paragraph to start on, only when you asked to go on (the end's buttons)
+  function rcwBegin(p = null) {
+    const s = raccontoState.s, open = rcwOpenProva(s.id);
+    rcw = { s, provaId: open ? open.id : null, p, only: null, had: 0, ...rcwFresh(), idle: p === null };
     syncOwnKeyboard();
     rcwAwayOn();
   }
@@ -2935,7 +2932,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (rcwAway) { rcwAway(); rcwAway = null; }
   }
   // A click anywhere off the paragraph — not on another paragraph, the strip, the keys, the sheet or a button — puts it
-  // down (Dec 2026, Nassim); so does Esc. Tapping it again, or Riprendi in the slim bar, picks it up as it was.
+  // down (Dec 2026, Nassim); so does Esc. Tapping it again picks it up as it was.
   let rcwAway = null;
   function rcwAwayOn() {
     if (rcwAway) return;
@@ -2952,30 +2949,38 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.addEventListener('keydown', onKey);
     rcwAway = () => { document.removeEventListener('click', onClick, true); document.removeEventListener('keydown', onKey); };
   }
-  function rcwPutDown() {   // the page stays where it is
+  function rcwPutDown() {   // the page stays where it is, and the strip goes back down
+    const turn = raccontoTurn(true), root = gameArea.querySelector('.rc-reader'), room = root.style.getPropertyValue('--rcw-h'), y = window.scrollY;
+    if (rcw.phase === 'end') Object.assign(rcw, { p: null, only: null, ...rcwFresh() });   // done: the whole story again
     rcw.idle = true;
     renderRaccontoReader();
+    if (window.scrollY < y - 1) {   // the last paragraphs: the room the strip had stays, or the page would jump
+      gameArea.querySelector('.rc-reader').style.setProperty('--rcw-h', room);
+      window.scrollTo(0, y);
+    }
+    turn();
   }
-  function rcwPickUp() { rcw.idle = false; rcwRefresh(); }
   function raccontoSetMode(mode) {
     if (!raccontoState || raccontoState.mode === mode) return;
     raccontoHidePop(); raccontoStopSpeaking();
-    const seen = raccontoSeen(), turn = raccontoTurn();
-    if (mode === 'en') {   // your place both ways: the paragraph you were writing if it's still in view, or where you've read to
-      const w = raccontoState.wrote, el = w != null && gameArea.querySelector(`.rc-para[data-p="${w}"]`), r = el && el.getBoundingClientRect(), here = !!r && r.bottom >= 0 && r.top <= window.innerHeight;
-      raccontoState.mode = 'en'; rcwBegin(here ? w : raccontoState.p, here);
-    } else { raccontoState.mode = 'it'; raccontoState.wrote = rcw.p; rcwEnd(); }
+    const seen = raccontoSeen(), turn = raccontoTurn(), first = seen.size ? [...seen.entries()][0] : null;
+    let hold = null;   // [paragraph, how far down the screen]: the one that keeps its height
+    if (mode === 'en') { raccontoState.mode = 'en'; raccontoState.left = first; rcwBegin(); }   // from the top of the page
+    else {   // the paragraph you were writing, or the one at the top of the screen; straight back again: where you'd read to
+      hold = rcw.p === null && window.scrollY < 10 ? raccontoState.left || null : seen.has(rcw.p) ? [rcw.p, seen.get(rcw.p)] : first;
+      raccontoState.mode = 'it'; rcwEnd();
+    }
     renderRaccontoReader();
-    const p = mode === 'en' ? rcw.p : raccontoState.wrote, held = seen.has(p) ? p : mode === 'it' && seen.size ? [...seen.keys()][0] : null;
-    if (held === null) rcwScrollTo(p); else raccontoHold(held, seen.get(held));
+    if (mode === 'en') { try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ } } else if (hold) raccontoHold(...hold);
     raccontoHeading();
     turn();
     syncRoute();
   }
-  // From one language to the other (Dec 22 2026, Nassim: "a much more graceful transition"). The paragraph you're at keeps
-  // its height on the screen and the words change where they are: the old ones fade out as the new fade in, top to bottom,
-  // and the writing strip slides up from the foot, or back down. All of it is a picture over a page already redrawn: the new
-  // language is there, and can be used, at once. None with reduced motion.
+  // From one language to the other (Dec 22 2026, Nassim: "a much more graceful transition"): the old words fade out as the
+  // new fade in, top to bottom. To Italian, the paragraph you're at keeps its height on the screen; to English is from the
+  // top of the page, and where that moves the page its heading fades in with it. The writing strip slides up from the foot
+  // when you pick a paragraph up, and back down (foot: only that). All of it is a picture over a page already redrawn: the
+  // new page is there, and can be used, at once. None with reduced motion.
   function rcwRoom() {   // the room for the text: under the bar, over the strip (and keys) at the foot
     const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
     return { top: 76, foot: window.innerHeight - (strip ? strip.offsetHeight + (ownKb() && kb ? kb.offsetHeight : 0) : 0) };
@@ -2984,18 +2989,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const { top, foot } = rcwRoom();
     return new Map([...gameArea.querySelectorAll('.rc-para')].map(el => [+el.dataset.p, el.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < foot).map(([p, r]) => [p, r.top]));
   }
-  function raccontoHold(p, y) {   // paragraph p at the height it was; the one you're to write, clear of the bar and the strip
+  function raccontoHold(p, y, smooth) {   // paragraph p at the height it was; the one you're to write, clear of the bar and the strip
     const el = gameArea.querySelector(`.rc-para[data-p="${p}"]`), { top, foot } = rcwRoom();
     if (!el) return;
     const r = el.getBoundingClientRect(), at = rcw ? Math.max(top + 12, Math.min(y, foot - r.height - 20)) : y;
-    try { window.scrollTo(0, Math.max(0, window.scrollY + r.top - at)); } catch (e) { /* jsdom */ }
+    if (Math.abs(r.top - at) < 1) return;
+    try { window.scrollTo({ top: Math.max(0, window.scrollY + r.top - at), behavior: smooth && !rcwStill() ? 'smooth' : 'instant' }); } catch (e) { /* jsdom */ }
   }
-  function raccontoTurn() {   // a picture of what's on the screen now; call what it returns once the other language is drawn
-    const old = gameArea.querySelector('.rc-reader'), still = document.hidden || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (!old || still || typeof old.animate !== 'function') return () => {};
-    const BITS = '.rc-hear, .rc-eyebrow-en, .rc-para, .rc-break, .rc-fine', GLIDE = ['.rc-title', '.rc-eyebrow-name', '.rc-mode-line'];
+  const rcwStill = () => document.hidden || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function raccontoTurn(footOnly) {   // a picture of what's on the screen now; call what it returns once the new page is drawn
+    const old = gameArea.querySelector('.rc-reader');
+    if (!old || rcwStill() || typeof old.animate !== 'function') return () => {};
+    const BITS = '.rc-hear, .rc-eyebrow-en, .rc-para, .rc-break, .rc-fine', GLIDE = ['.rc-title', '.rc-eyebrow-name', '.rc-mode-line'], TOP = '.rc-bar, .rc-title, .rc-eyebrow-name', y = window.scrollY;
     const shown = el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < window.innerHeight ? r : null; };
-    const ghost = document.createElement('div'), words = [], foot = [];
+    const ghost = document.createElement('div'), words = [], foot = [], top = [];
     ghost.className = `${old.className} rc-ghost`;
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
@@ -3006,10 +3013,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       ghost.appendChild(c);
       return c;
     };
-    old.querySelectorAll(BITS).forEach(el => {
-      const r = shown(el);
-      if (r) words.push(copy(el, { position: 'absolute', margin: '0', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` }));
-    });
+    const at = r => ({ position: 'absolute', margin: '0', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+    if (!footOnly) {
+      old.querySelectorAll(BITS).forEach(el => { const r = shown(el); if (r) words.push(copy(el, at(r))); });
+      old.querySelectorAll(TOP).forEach(el => {
+        const was = el.style.transform;   // the title's own: the copy keeps it, so its place is the one without
+        el.style.transform = '';
+        const r = shown(el);
+        el.style.transform = was;
+        if (r) top.push(copy(el, at(r)));
+      });
+    }
     const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
     if (strip) {
       foot.push(copy(strip, {}));
@@ -3017,24 +3031,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (ta) foot[0].querySelector('textarea').value = ta.value;
       if (kb && kb.offsetHeight) foot.push(copy(kb, {}));
     }
-    const was = GLIDE.map(q => { const el = old.querySelector(q); return el && shown(el); });
+    const was = footOnly ? [] : GLIDE.map(q => { const el = old.querySelector(q); return el && shown(el); });
     return () => {
+      const moved = Math.abs(window.scrollY - y) > 1;   // the page is somewhere else: its top changes with the words
+      if (moved) words.push(...top); else top.forEach(el => el.remove());
       const root = gameArea.querySelector('.rc-reader'), glide = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
       gameArea.appendChild(ghost);
       const wave = i => Math.min(i * 20, 120);   // from the top of the screen down
       const gone = words.map((el, i) => el.animate([{ opacity: 0 }], { duration: 150, delay: wave(i), easing: 'ease-out', fill: 'forwards' }));
-      [...root.querySelectorAll(BITS)].filter(shown).forEach((el, i) => el.animate([{ opacity: 0, offset: 0 }], { duration: 320, delay: 120 + wave(i), easing: 'ease-in-out', fill: 'backwards' }));
-      GLIDE.forEach((q, i) => {   // what both have stays, and moves over if its place has changed
+      const head = moved ? [container.querySelector(':scope > header'), ...root.querySelectorAll(TOP)].filter(el => el && shown(el)) : [];
+      const fresh = footOnly ? [] : [...head, ...[...root.querySelectorAll(BITS)].filter(shown)];
+      fresh.forEach((el, i) => el.animate([{ opacity: 0, offset: 0 }], { duration: 320, delay: 120 + wave(i), easing: 'ease-in-out', fill: 'backwards' }));
+      if (!moved && !footOnly) GLIDE.forEach((q, i) => {   // what both have stays, and moves over if its place has changed
         const el = root.querySelector(q), r = el && was[i] && shown(el), dx = r ? was[i].right - r.right : 0, dy = r ? was[i].top - r.top : 0;
         if (r && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) el.animate([{ translate: `${dx}px ${dy}px`, offset: 0 }], { duration: 340, easing: glide });   // translate, not transform: the title may have one of its own
       });
       const up = document.getElementById('rcw-strip');
-      if (up) {
+      if (up && !strip) {
         const h = window.innerHeight - up.getBoundingClientRect().top, from = [{ transform: `translateY(${h}px)`, offset: 0 }];
         up.animate(from, { duration: 380, easing: glide });
         if (kb && kb.offsetHeight) kb.animate(from, { duration: 380, easing: glide });
       }
-      if (strip) {
+      if (strip && !up) {
         const h = Math.max(...foot.map(el => window.innerHeight - el.getBoundingClientRect().top));
         gone.push(...foot.map(el => el.animate([{ transform: `translateY(${h}px)` }], { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.8, 0.4)', fill: 'forwards' })));
       }
@@ -3056,10 +3074,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (rcw) rcwScrollTo(rcw.p);
   }
   function rcwGoTo(p) {   // a tap on any paragraph: write that one now, correct already or not
-    if (!rcw) return;
-    if (p === rcw.p) { if (rcw.idle) rcwPickUp(); return; }   // put down: back as it was
-    Object.assign(rcw, { p, ...rcwFresh() });
-    rcwRefresh();
+    if (!rcw || (p === rcw.p && !rcw.idle)) return;
+    const y = raccontoSeen().get(p), turn = document.getElementById('rcw-strip') ? null : raccontoTurn(true);
+    if (p === rcw.p) rcw.idle = false; else Object.assign(rcw, { p, ...rcwFresh() });   // put down: back as it was
+    renderRaccontoReader();
+    if (y === undefined) rcwScrollTo(p); else raccontoHold(p, y, true);   // it stays where you tapped it, unless the strip would cover it
+    if (turn) turn();
   }
   const RCW_PEN = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const RCW_TICK = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>';
@@ -3113,32 +3133,31 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const goodHTML = good.length ? `<div class="rcw-good"><span class="rcw-lab is-good">Right this time</span>${good.map(id => `<button type="button" class="rcw-tag t-good" data-rcw-sheet="${id}" title="Spiegami">${rcwShortName(RCW_BY_ID.get(id))} ✓</button>`).join('')}</div>` : '';
     return html + goodHTML;
   }
-  function rcwStripHTML() {
-    const { s, p, phase, only } = rcw, right = rcwCorrect(s), total = rcwText(s).length, bar = rcwBarHTML(right.size, total), score = rcwScoreHTML(right.size, total);
-    if (rcw.idle) return `${bar}<div class="rcw-in rcw-idle"><div class="rcw-head">${score}<button type="button" class="rcw-hint" id="rcw-resume"${phase === 'end' ? '' : ' data-gloss="riprendi"'}>${phase === 'end' ? 'Carry on' : 'Riprendi'} ›</button></div></div>`;
-    if (phase === 'end') return `${bar}<div class="rcw-in rcw-end">
+  function rcwStripHTML() {   // Dec 23 2026 (Nassim): there only while you're writing a paragraph; the score is over the title
+    const { s, phase, only } = rcw, right = rcwCorrect(s), total = rcwText(s).length;
+    if (phase === 'end') return `<div class="rcw-in rcw-end">
       <p class="rcw-score">${only ? `That was all ${only.length}` : `All ${total} paragraphs correct`}</p>
-      <p class="rcw-note">${only ? `${score} in the whole story.` : 'They stay correct. Write any of them again whenever you like.'}</p>
+      <p class="rcw-note">${only ? `${rcwScoreHTML(right.size, total)} in the whole story.` : 'They stay correct. Write any of them again whenever you like.'}</p>
       <div class="rcw-row rcw-end-actions"><button type="button" class="submit" id="rcw-again">${only ? 'Carry on with the story' : 'Write it again from the start'}</button><button type="button" class="ghost" id="rcw-home">Back to the stories</button></div>
     </div>`;
     if (phase === 'type') {
-      return `${bar}<div class="rcw-in">
-        <div class="rcw-head">${score}${right.has(p) ? '<span class="rcw-status">Correct already<span class="rcw-wide">. Write it again if you like.</span></span>' : ''}</div>
+      return `<div class="rcw-in">
         <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
       </div>`;
     }
     const res = rcw.res, all = res.right === res.of;
-    const status = all ? (res.of === 1 ? 'Right' : `All ${res.of} sentences right`) : `${res.right} of ${res.of} sentences right${right.has(p) ? '. Still counts as correct.' : ''}`;
-    return `${bar}<div class="rcw-in">
-      <div class="rcw-head">${score}<span class="rcw-status ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
+    const status = all ? (res.of === 1 ? 'Right' : `All ${res.of} sentences right`) : `${res.right} of ${res.of} sentences right`;
+    return `<div class="rcw-in">
+      <div class="rcw-head"><span class="rcw-status ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
       <div class="rcw-marked">${rcwFeedbackHTML(res)}</div>
       <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>
     </div>`;
   }
   function rcwAfterRender() {
     const strip = document.getElementById('rcw-strip'), root = gameArea.querySelector('.rc-reader');
-    if (!strip || !root || !rcw) return;
-    container.dataset.writing = rcw.idle ? 'idle' : rcw.phase === 'type' ? '1' : 'done';   // put down, or nothing to type: Il Mazzo's keys go
+    if (!root || !rcw) return;
+    container.dataset.writing = rcw.idle ? 'idle' : rcw.phase === 'type' ? '1' : 'done';   // nothing picked up, or nothing to type: Il Mazzo's keys go
+    if (!strip) return;
     const kb = document.getElementById('mz-kb'), own = ownKb() && container.dataset.writing === '1';
     strip.style.bottom = own && kb ? `${kb.offsetHeight}px` : '';
     root.style.setProperty('--rcw-h', `${strip.offsetHeight + (own && kb ? kb.offsetHeight : 0) + 24}px`);
@@ -3157,12 +3176,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (b.dataset.rcwMine) { rcwMine(+b.dataset.rcwMine); return; }
       if (b.id === 'rcw-go') rcwGo();
       else if (b.id === 'rcw-again') {   // from the start again; or, after a pattern's paragraphs, back to the story where you were
-        const from = rcw.only ? (rcwOpenProva(rcw.s.id) || {}).cur || 0 : 0;
-        rcwBegin(from);
+        const s = rcw.s, text = rcwText(s), from = rcw.only ? Math.max(0, text.indexOf((rcwOpenProva(s.id) || {}).cur)) : 0;
+        rcwBegin(rcwTodo(s, rcwCorrect(s), from) ?? text[from]);
         rcwRefresh();
       }
       else if (b.id === 'rcw-home') raccontoClose();
-      else if (b.id === 'rcw-resume') rcwPickUp();
     });
     strip.addEventListener('input', e => { if (e.target.id === 'rcw-input' && rcw) rcw.typed = e.target.value; });
     strip.addEventListener('keydown', e => {
@@ -5003,9 +5021,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Salta carry none — the pointer rests on
   // them after a click, and the slip came up. Keys are the label's own words as glossKey() reads them (lower case, no
   // symbols, up to a ' · ' or ' — '): glossAttr(text) writes the attribute into a template only when there's an entry,
-  // glossMark(el) does the same for an element whose words were just set, and data-gloss="auto" (buttons whose words
-  // change: Racconti's Leggi / Continua / Rileggi) looks its words up when asked; data-gloss="own" (a synonym's chip)
-  // carries its English itself, in data-gloss-en, and the slip shows its words and that. An entry is [English, what it does,
+  // glossMark(el) does the same for an element whose words were just set; data-gloss="own" (a synonym's chip) carries its
+  // English itself, in data-gloss-en, and the slip shows its words and that. An entry is [English, what it does,
   // the word shown]; with no `does` the slip reads the element's title, if it has one. While the slip is up, the title
   // is set aside (data-gloss-title) so the browser's own tooltip doesn't show as well.
   const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
@@ -5062,12 +5079,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'i progressi': ['progress', 'How your words in this section are growing, over time.'],
     segna: ['mark it', 'Keep this word: it becomes a card in Stories, to practise.'],
     togli: ['take it out', 'Unmark this word.'],
-    leggi: ['read', 'Open the story.'],
-    continua: ['carry on', 'Back to where you stopped reading.'],
-    rileggi: ['read it again', 'The story again, from the start.'],
-    "scrivi dall'inglese": ['write it from the English', 'The story in English, a paragraph at a time: you write the Italian back.'],
-    riprendi: ['pick it up again', 'Back to the paragraph you were writing.'],
-    'le mie parole': ['my words', 'The words you’ve marked in this story.'],
   };
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
   // The section's name in the header, and the short one a phone's round shows beside the round's circle (Dec 2026, F3 of the
@@ -5091,7 +5102,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const glossTitled = el => [el, el.closest('button')].filter((x, i, a) => x && a.indexOf(x) === i);
   function glossEntry(el) {
     if (el.dataset.gloss === 'own') return el.dataset.glossEn ? { it: el.textContent.trim().replace(/'/g, '’'), en: el.dataset.glossEn, does: '' } : null;
-    const k = el.dataset.gloss === 'auto' ? glossKey(el.textContent) : el.dataset.gloss, g = GLOSS[k];
+    const k = el.dataset.gloss, g = GLOSS[k];
     if (!g) return null;
     const titled = glossTitled(el).find(x => x.hasAttribute('title') || x.dataset.glossTitle);
     const title = titled ? titled.getAttribute('title') || titled.dataset.glossTitle || '' : '';
@@ -6005,7 +6016,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // can press (The empty hand, Dec 2026): its label short, the longer hint its tooltip; handAddTap goes up there
     const slotText = { add: true,
       label: cfg.map ? 'Add a topic' : cfg.racconti ? 'Add a story' : cfg.themes && cfg.themes.length ? 'Add a group' : 'Add a topic',
-      hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add in a story’s Le mie parole' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
+      hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add in a story’s My words' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
       ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(it.loose === 1 ? SUBJECTS[it.s].itemWord : SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
@@ -6161,7 +6172,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function handAddTap() {
     const area = document.getElementById('game-area'), cfg = SUBJECTS[subject];
     if (!area || !cfg) return;
-    if (cfg.racconti) {   // a story's ＋ Add is in Le mie parole, folded: open a story that has words to add
+    if (cfg.racconti) {   // a story's ＋ Add is in My words, folded: open a story that has words to add
       const s = [raccontoById(raccontiOpen), ...RACCONTI].find(x => x && raccontoTheme(x.id).nouns.length && !topicComplete(raccontoTheme(x.id)));
       if (s) { raccontiOpen = s.id; raccontiWordsOpen = true; renderRaccontiHome(); syncRoute(); }
     }
@@ -11418,7 +11429,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-22T23:45Z';
+  const BUILD = '2026-12-23T00:05Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

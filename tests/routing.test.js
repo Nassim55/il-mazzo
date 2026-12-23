@@ -169,7 +169,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   L = boot({ 'flipcards-subject': 'adjectives', 'mazzo-racconti-read-v1': JSON.stringify({ [first]: { p: 3, at: 1 } }) }, at(`#/racconti/${first}/leggi`));
   ok(L.ev('raccontoState.p') === 3, 'reading opens where Continua would (¶ 3)');
   L = boot({ 'flipcards-subject': 'nouns' }, at(`#/racconti/${first}/scrivi`));
-  ok(view(L) === 'racconto' && L.ev('raccontoState.mode') === 'en' && L.d.getElementById('rcw-strip'), 'a link to write it back: the English, the strip to type in');
+  ok(view(L) === 'racconto' && L.ev('raccontoState.mode') === 'en' && !L.d.querySelector('#rcw-strip, .is-now'), 'a link to write it back: the English, nothing chosen');
   L = boot({ 'flipcards-subject': 'nouns' }, at('#/sostantivi/casa/regole'));
   ok(!L.d.getElementById('chart-overlay').hidden && L.ev('mapOpen') === 'casa' && hash(L) === '#/sostantivi/casa/regole' && len(L) === 2, 'a link to Le regole: open, over its topic');
   L = boot({ 'flipcards-subject': 'racconti' }, at('#/racconti/regole'));

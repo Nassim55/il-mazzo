@@ -3295,7 +3295,7 @@
   /* Dec 2026 (Nassim): the English laid out exactly as the Italian is — the same type and drop cap, nothing boxed or labelled.
      The pencil (.rcw-pen) is the listen button's twin; the paragraph being written gets a soft highlight drawn behind it
      (no shift in the text) and its pencil filled; a correct paragraph has a tick in the pencil's place. */
-  .rc-reader.is-writing { padding-bottom: var(--rcw-h, 360px); }
+  .rc-reader.is-writing { padding-bottom: var(--rcw-h, 0); }
   .rc-reader.is-writing [data-rcw-p] { cursor: pointer; }
   .rc-reader.is-writing .rc-p[data-rcw-p] { outline: none; }
   .rc-reader.is-writing .rc-para:not(.rcw-ctx) { isolation: isolate; }
