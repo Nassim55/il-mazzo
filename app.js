@@ -2030,7 +2030,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     renderRaccontoReader();
     {
       const target = at && mode !== 'en' ? gameArea.querySelector(`.rc-para[data-p="${at}"]`) : null;
-      try { if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
+      try { window.scrollTo(0, target ? Math.max(0, window.scrollY + target.getBoundingClientRect().top - raccontoEdge() - 12) : 0); } catch (e) { /* jsdom */ }
       if (word) gameArea.querySelectorAll('.rc-w').forEach(w => { if (raccontoKey(w.dataset.ref) === word) w.classList.add('is-flash'); });
     }
     raccontoScroll = e => { raccontoTrack(); raccontoHeading(); if (e && e.type === 'resize') tapeVeil(); };
@@ -2205,10 +2205,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (raccontoAway) { raccontoAway(); raccontoAway = null; }
     tapeUnhold();
   }
-  function raccontoTrack() {   // where you are: the first paragraph still on the screen, saved as you go (reading, not writing)
+  // Where the story's text starts on the screen: under its bar. A story opens with your paragraph just there, and your place
+  // is the first one with a line still showing below it (Dec 24 2026: it opened under the bar and the place was read from 120px
+  // down, so a short paragraph was past already, and a story moved on by itself each time it was opened).
+  function raccontoEdge() {
+    const bar = gameArea.querySelector('.rc-bar'), h = bar ? bar.offsetHeight : 0;
+    return h ? h + (parseFloat(getComputedStyle(bar).top) || 0) : 0;
+  }
+  function raccontoTrack() {   // where you are, saved as you go (reading, not writing)
     if (!raccontoState || container.dataset.view !== 'racconto' || raccontoState.mode === 'en') return;
-    const paras = [...gameArea.querySelectorAll('.rc-para')];
-    const cur = paras.find(x => x.getBoundingClientRect().bottom > 120);
+    const paras = [...gameArea.querySelectorAll('.rc-para')], from = raccontoEdge() + 24;
+    const cur = paras.find(x => x.getBoundingClientRect().bottom > from);
     const p = cur ? +cur.dataset.p : 0, atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
     raccontoState.p = p;
     const read = raccontiLoad(RACCONTI_READ_KEY), was = read[raccontoState.s.id] || {};
@@ -3153,7 +3160,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // new page is there, and can be used, at once. None with reduced motion.
   function rcwRoom() {   // the room for the text: under the bar, over the strip (and keys) at the foot
     const strip = document.getElementById('rcw-strip'), kb = document.getElementById('mz-kb');
-    return { top: 76, foot: window.innerHeight - (strip ? strip.offsetHeight + (ownKb() && kb ? kb.offsetHeight : 0) : 0) };
+    return { top: ownKb() ? raccontoEdge() : 76, foot: window.innerHeight - (strip ? strip.offsetHeight + (ownKb() && kb ? kb.offsetHeight : 0) : 0) };
   }
   function raccontoSeen() {   // the paragraphs on the screen: { its number: how far down it is }
     const { top, foot } = rcwRoom();
@@ -3312,7 +3319,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     </div>`;
     if (phase === 'type') {
       return `<div class="rcw-in">
-        <div class="rcw-row"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
+        <div class="rcw-row"><div class="rcw-box"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><div class="rcw-mirror" id="rcw-mirror" aria-hidden="true"></div></div><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
       </div>`;
     }
     const res = rcw.res, all = res.right === res.of;
@@ -3332,7 +3339,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     strip.style.bottom = own && kb ? `${kb.offsetHeight}px` : '';
     root.style.setProperty('--rcw-h', `${strip.offsetHeight + (own && kb ? kb.offsetHeight : 0) + 24}px`);
     const ta = document.getElementById('rcw-input');
-    if (own) { if (ta) { ta.setAttribute('readonly', ''); ta.setAttribute('inputmode', 'none'); ta.setAttribute('tabindex', '-1'); } return; }
+    if (own) { if (ta) { ta.setAttribute('readonly', ''); ta.setAttribute('inputmode', 'none'); ta.setAttribute('tabindex', '-1'); rcwMirror(); } return; }
     const focus = ta || document.getElementById('rcw-go');
     try { if (focus) focus.focus({ preventScroll: true }); } catch (e) { /* jsdom */ }
   }
@@ -3367,7 +3374,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const raw = rcw.typed.trim();
       if (!raw) { shake(ta); return; }
       rcwSubmit(raw);
-    } else if (rcw.phase === 'checked') rcwNext();
+    } else if (rcw.phase === 'checked' && Date.now() - kbGoAt >= KB_TWICE) rcwNext();   // not the second tap of the → key that checked it
   }
   const rcwSlipsOf = res => [...new Set(res.sents.flatMap(x => (x.right ? [] : x.tries.filter(t => !t.v).map(t => t.id))))];
   function rcwEnsureProva() { if (!rcwCurProva()) rcw.provaId = rcwStartProva(rcw.s.id).id; }   // the first paragraph checked starts the story's record
@@ -3412,12 +3419,21 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     renderRaccontoReader();
     rcwScrollTo(next);
   }
+  // With Il Mazzo's keys the box never has the focus, so it neither showed a cursor nor kept up with you: past its third line
+  // you typed out of sight (Dec 24 2026). #rcw-mirror, over it, shows the text with a cursor, its end in view; it scrolls back.
+  function rcwMirror() {
+    const m = document.getElementById('rcw-mirror'), ta = document.getElementById('rcw-input');
+    if (!m || !ta) return;
+    m.innerHTML = `${escapeHTML(ta.value)}<span class="kb-caret"></span>`;
+    m.scrollTop = m.scrollHeight;
+  }
   function rcwKbType(ch) {   // Il Mazzo's own keys, in the strip
     if (!rcw || container.dataset.writing !== '1') return;
     const el = rcw.phase === 'type' ? document.getElementById('rcw-input') : null;
     if (!el) return;
     el.value = ch === 'del' ? el.value.slice(0, -1) : el.value + ch;
     el.dispatchEvent(new Event('input', { bubbles: true }));
+    rcwMirror();
   }
   // ----- A pattern, explained: its sheet -----
   function rcwStoryLines(s, P) {   // sentences of the story that use the pattern, its words in bold
@@ -5968,9 +5984,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function handLabels(parts) {
     return { title: 'La mia mano', subtitle: `Il Mazzo · ${parts.map(s => SECTION_SHORT[s] || SUBJECTS[s].title).join(' · ')}`, doc: 'Il Mazzo · La mia mano' };
   }
+  // Start carries on (Dec 24 2026: it dealt the hand afresh, and the round you'd left at card 6 of 396 was gone). Left part-way,
+  // and made of just this hand's cards, the same way round: Start goes back to it, and says so. Mescola on its card begins it
+  // again; a hand or a direction changed since is a new round. MAZZO_CARRY_ON = false (the tests' harness): a new round each time.
+  function handRound(h) {
+    if (window.MAZZO_CARRY_ON === false || !h.words) return null;
+    const r = lastDeck();
+    if (!r || r.done || !Number.isInteger(r.index) || r.index < 1 || !Array.isArray(r.deck) || r.index >= r.deck.length || !Array.isArray(r.pool)) return null;
+    const alone = h.sections.length === 1 && h.sections[0] === subject;   // one section's round, or the hand's across sections (startHand)
+    if (alone ? r.review || r.subject !== subject : !r.review) return null;
+    if (r.pool.length !== (alone ? h.pool : h.cards) || (r.direction && r.direction !== direction)) return null;
+    const cards = new Map(r.cards.map(c => [c.key, c])), words = new Set();
+    for (const k of r.pool) {
+      const c = cards.get(k), s = c && (alone ? subject : c.subject), sel = s === subject ? selectedNouns : subjectState[s] && subjectState[s].selected;
+      if (!c || !sel || !sel.has(c.noun) || (c.person && !activePersons(s).includes(c.person))) return null;
+      words.add(`${s}:${c.noun}`);
+    }
+    return words.size === h.words ? r : null;
+  }
   function startHand() {
     const parts = handSections();
     if (!parts.length) return;
+    if (handRound(handTotals())) { resumeLastDeck(false); return; }
     if (parts.length === 1 && parts[0] === subject) { startGame(); return; }   // just this section: a round as before
     const cards = handCards();
     if (!cards.length) return;
@@ -6050,6 +6085,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       pop.id = 'spasso-pop'; pop.className = 'lock-pop spasso-pop';
       pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'A spasso: choose the cards to hear');
       pop.addEventListener('click', spassoPopClick);
+      tapBeside(pop, () => hideSpassoPop());
       document.body.appendChild(pop);
     }
     pop.hidden = false;
@@ -6997,6 +7033,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const more = document.querySelector('#head-key .head-more[open]');
     if (more && !more.contains(e.target)) more.open = false;
   });
+  document.addEventListener('toggle', e => {
+    const more = e.target;
+    if (more && more.classList && more.classList.contains('head-more') && more.open) tapBeside(more.querySelector('.head-more-panel'), () => { more.open = false; });
+  }, true);
   document.addEventListener('keydown', e => {
     const more = e.key === 'Escape' && document.querySelector('#head-key .head-more[open]');
     if (more) { more.open = false; more.querySelector('summary').focus(); }
@@ -7022,6 +7062,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // round. Remembered on this device; × closes it and unpins it.
   const CHART_PIN_KEY = 'mazzo-chart-pinned-v1';
   let chartPinned = (() => { try { return localStorage.getItem(CHART_PIN_KEY) === '1'; } catch (e) { return false; } })();
+  // Never on a phone (Dec 24 2026): with no room beside the card it lay over the round and its keys, card after card. No Pin
+  // there, and a pin kept from a wider screen waits for one.
+  const pinnedHere = () => chartPinned && !ownKb();
   function chartOverlay() {
     let ov = document.getElementById('chart-overlay');
     if (!ov) {
@@ -7050,13 +7093,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function showPinnedState(ov) {
     const sheet = ov.querySelector('.chart-sheet'), pin = document.getElementById('chart-pin');
-    ov.classList.toggle('pinned', chartPinned);
-    sheet.setAttribute('role', chartPinned ? 'complementary' : 'dialog');
-    if (chartPinned) sheet.removeAttribute('aria-modal'); else sheet.setAttribute('aria-modal', 'true');
-    pin.setAttribute('aria-pressed', String(chartPinned));
-    pin.textContent = chartPinned ? '📌 Pinned' : '📌 Pin';
-    pin.title = chartPinned ? 'Unpin: the chart opens over the round again' : 'Keep the chart open beside the round';
-    document.body.classList.toggle('chart-docked', chartPinned && !ov.hidden);
+    const on = pinnedHere();
+    ov.classList.toggle('pinned', on);
+    sheet.setAttribute('role', on ? 'complementary' : 'dialog');
+    if (on) sheet.removeAttribute('aria-modal'); else sheet.setAttribute('aria-modal', 'true');
+    pin.hidden = ownKb();
+    pin.setAttribute('aria-pressed', String(on));
+    pin.textContent = on ? '📌 Pinned' : '📌 Pin';
+    pin.title = on ? 'Unpin: the chart opens over the round again' : 'Keep the chart open beside the round';
+    document.body.classList.toggle('chart-docked', on && !ov.hidden);
   }
   // Le regole (Nov 2026): a section's reference panel opens from the button by its title, in the round's
   // chart sheet — from the right on a computer, a sheet from the bottom on a phone. No pin here (that's for
@@ -7085,7 +7130,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ov.classList.remove('from-setup');
     ov.hidden = false;
     showPinnedState(ov);
-    if (chartPinned) backToCard();
+    if (pinnedHere()) backToCard();
     else document.getElementById('chart-close').focus();
   }
   function backToCard() {
@@ -7103,7 +7148,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // A pinned chart shows in a round whose section has one, and steps aside anywhere else
   function syncPinnedChart() {
-    if (!chartPinned) return;
+    if (!pinnedHere()) return;
     const container = document.querySelector('.container'), k = chartKey();
     const show = !!(k && container && container.dataset.view === 'game');
     const ov = show ? chartOverlay() : document.getElementById('chart-overlay');
@@ -7127,7 +7172,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       return;
     }
     ov.hidden = true;
-    if (chartPinned && !(opts && opts.keepPin)) setChartPinned(false);   // × on a pinned chart: closed, and unpinned
+    if (pinnedHere() && !(opts && opts.keepPin)) setChartPinned(false);   // × on a pinned chart: closed, and unpinned
     showPinnedState(ov);
     if (!(opts && opts.keepPin)) backToCard();
   }
@@ -7153,6 +7198,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!bar) return;
     closeTodo();
     bar.hidden = false;
+    tapBeside(bar, () => closeSectionBar());
     bar.closest('.sections').classList.add('open');
     if (pill) pill.setAttribute('aria-expanded', 'true');
     const fam = familyOf(subject) || FAMILIES[0], menu = document.querySelector(`.family-menu[data-family-menu="${fam.key}"]`);
@@ -7170,12 +7216,27 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (pill) { pill.setAttribute('aria-expanded', 'false'); if (focusPill) pill.focus(); }
     redrawSetupLater();
   }
+  // A tap beside an open menu only closes it (Dec 24 2026: with Da fare open, a ＋ behind it still added its 77 words; and
+  // iOS sends no click for a tap on blank page, so there the menu stayed). On a phone an open menu lays a clear sheet over
+  // the rest of the page (its ::before, in app.css), so the tap lands on the menu itself, outside its box.
+  function tapBeside(menu, close) {
+    if (!menu || menu.dataset.beside) return;
+    menu.dataset.beside = '1';
+    menu.addEventListener('click', e => {
+      if (e.target !== menu) return;
+      const r = menu.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;   // on its own paper
+      e.stopPropagation();
+      close();
+    });
+  }
   function openTodo() {
     const todo = document.getElementById('todo'), bell = document.getElementById('bell');
     if (!todo || !bell) return;
     closeSectionBar();
     renderTableTabs();
     todo.hidden = false;
+    tapBeside(todo, () => closeTodo());
     bell.setAttribute('aria-expanded', 'true');
   }
   function closeTodo(focusBell) {
@@ -7196,6 +7257,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const todo = document.getElementById('todo');
     if (todo && !todo.hidden) closeTodo(true);
   });
+  const pageTop = () => { try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ } };   // a section opens at its top (Dec 24 2026: it kept the last one's scroll, its heading under the figures)
   function wireSubjectToggle() {
     const pill = document.getElementById('section-pill'), barClose = document.getElementById('section-bar-close');
     if (pill) pill.addEventListener('click', e => {
@@ -7212,7 +7274,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (btn.dataset.go) {   // a family of one section (Racconti): its name opens it
         btn.addEventListener('click', () => {
           closeSectionBar();
-          if (btn.dataset.go !== subject || percorsoLesson || sceneOn) { raccontoStopSpeaking(); leavePercorso(); leaveScenes(); applySubject(btn.dataset.go); showSetup(); }
+          if (btn.dataset.go !== subject || percorsoLesson || sceneOn) { raccontoStopSpeaking(); leavePercorso(); leaveScenes(); applySubject(btn.dataset.go); showSetup(); pageTop(); }
           const p = document.getElementById('section-pill');
           if (p) p.focus();
         });
@@ -7247,6 +7309,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           leaveScenes();
           applySubject(btn.dataset.subject);
           showSetup();
+          pageTop();
         }
         const p = document.getElementById('section-pill');   // back to the pill, now on the section chosen
         if (p) p.focus();
@@ -8685,6 +8748,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       routeQuiet--;
     }
   }
+  // Something open over a round or a story: its chart, Choose, a pattern's Spiegami. Back closes that and you stay where you
+  // are (Dec 24 2026: it left the round). Le regole has an address of its own; a pinned chart is beside the round, not over it.
+  function overPage() {
+    const chart = document.getElementById('chart-overlay'), choose = document.getElementById('focus-modal');
+    if (chart && !chart.hidden && !chart.classList.contains('from-setup') && !chart.classList.contains('pinned')) return () => closeChart();
+    if (choose && !choose.hidden) return closeFocusModal;
+    return document.getElementById('rcw-sheet') ? rcwCloseSheet : null;
+  }
   function routeOnPop() {
     if (!routeReady || location.hash === routeSeen) return;   // seen already (a popstate and its hashchange)
     routeSeen = location.hash;
@@ -8694,7 +8765,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       syncRoute();
       return;
     }
-    const r = parseRoute(location.hash);
+    const r = parseRoute(location.hash), close = overPage(), here = close && routeOfState();
+    if (here && r && routeKind(r) === 'setup' && r.s === here.s) {   // a step back to the page under it: the step forward again, with only the top sheet gone
+      close();
+      routeWrite('push', routeHash(here), location.hash);
+      return;
+    }
     if (r) { applyRoute(r); syncRoute(); return; }   // then the address as the app took it (a round can't be rebuilt: its page instead)
     const now = routeOfState();   // an address that names nothing here: you stay where you are, and the address says so
     if (now) routeWrite('replace', routeHash(now), history.state && history.state.mazzoParent);
@@ -9105,11 +9181,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     syncHandLock(lock);
     const start = document.getElementById('start-btn');
     start.disabled = h.cards === 0;
+    const left = handRound(h);   // the round you left, to carry on with
     start.innerHTML = h.cards === 0   // the count in its own span: the dock on a narrow screen says just Start (Dec 2026)
       ? escapeHTML(`Add some ${cfg.itemWords || 'words'} to start`)
+      : left ? `▶ Carry on<span class="start-n"> · ${left.index + 1} of ${left.deck.length}</span>`
       : `▶ Start<span class="start-n"> · ${h.cards}${h.sections.length === 1 && h.frequent ? ' most common' : ''} card${h.cards === 1 ? '' : 's'}</span>`;
     // Start as wide as its label with three of the widest digit, so it doesn't grow as the count does (::after)
-    start.dataset.size = h.cards === 0 ? ''
+    start.dataset.size = h.cards === 0 ? '' : left ? `▶ Carry on · ${'0'.repeat(2 * String(left.deck.length).length)} of `
       : `▶ Start · ${'0'.repeat(Math.max(3, String(h.cards).length))}${h.sections.length === 1 && h.frequent ? ' most common' : ''} cards`;
     const spasso = document.getElementById('spasso-btn');
     if (spasso) {   // beside Start, always there (Dec 2026, Nassim); with nothing to hear, faded and a tap does nothing
@@ -9317,6 +9395,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const mapDir = (s, dir = direction) => bothWays(s) && dir === 'it-en' ? 'en-it' : dir;   // the direction a section's % reads
   // its Italian → English schedule and stats: for fading, and for completo (Dec 2026, Nassim: completo means known both ways)
   const mapBack = (s, dir = mapDir(s)) => bothWays(s) && dir === 'en-it' ? { srs: loadSrs(s, 'it-en'), st: readStats(s, 'it-en') } : null;
+  // A verb is asked by its forms in Ripasso and in Conjugations, and a form's right answer is dated on the form: its verb's own
+  // square stayed pale (Dec 24 2026). So a verb is as fresh as the last of its forms got right, either way round.
+  function formsLastRight() {
+    const out = new Map();
+    for (const dir of ['en-it', 'it-en']) {
+      for (const [k, r] of Object.entries(loadSrs('forme', dir))) {
+        if (!r || typeof r.rl !== 'number') continue;
+        const v = formVerb(k);
+        if (!(out.get(v) >= r.rl)) out.set(v, r.rl);
+      }
+    }
+    return out;
+  }
   const lastRightOf = (srs, back, k) => { const a = mapLastRight(srs[k]), b = back ? mapLastRight(back.srs[k]) : null; return a === null ? b : b === null ? a : Math.max(a, b); };
   const ALL_KEYS = { has: () => true };
   function openKeys(s) {   // the words Italian → English plays that way: every word of a topic 80% known English → Italian
@@ -9342,9 +9433,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       return { forms: true, s, byKey: formByKey(), srs: loadSrs('forme', dir), st: readStats('forme', dir), back: mapBack('forme'), s0: 'forme',
                keys: t => t.nouns.flatMap(v => pick.map(p => formKey(v, p))) };
     }
-    return { forms: false, s, byKey: new Map(SUBJECTS[s].items.map(n => [n.noun, n])), srs: loadSrs(s, dir), st: readStats(s, dir), back: mapBack(s), s0: s, keys: t => t.nouns };
+    return { forms: false, s, byKey: new Map(SUBJECTS[s].items.map(n => [n.noun, n])), srs: loadSrs(s, dir), st: readStats(s, dir), back: mapBack(s), s0: s, keys: t => t.nouns,
+             asked: SUBJECTS[s].kind === 'verb' ? formsLastRight() : null };
   }
-  const scopeTopic = (sc, t) => mapTopic(t, sc.byKey, sc.srs, sc.st, sc.back, sc.s0, sc.keys(t));
+  const scopeTopic = (sc, t) => mapTopic(t, sc.byKey, sc.srs, sc.st, sc.back, sc.s0, sc.keys(t), sc.asked);
   function formVerbGroups(x) {   // a band's form squares, verb by verb: each verb's forms in person order; most forms known first
     const by = new Map(x.t.nouns.map(v => [v, []])), at = Object.fromEntries(personOrder.map((p, i) => [p, i]));
     for (const c of x.cells) { const g = by.get(formVerb(c.key)); if (g) g.push(c); }
@@ -9378,11 +9470,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ways: 'open' (80% known: half the known words come Italian → English), 'locked', or null (Numeri, Pronomi);
   // done: every word known — both ways where both apply (backKnown: how many Italian → English) — and none fading:
   // completo, per ora, till freshTill (the day the first would start to fade).
-  function mapTopic(t, byKey, srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject), s0 = subject, keys = t.nouns) {
+  function mapTopic(t, byKey, srs = loadSrs(subject, mapDir(subject)), st = readStats(subject, mapDir(subject)), back = mapBack(subject), s0 = subject, keys = t.nouns, asked = null) {   // asked: when each verb's forms were last right (formsLastRight)
     const now = today();
+    const lastOf = k => { const a = lastRightOf(srs, back, k), b = asked ? asked.get(k) : undefined; return b === undefined ? a : a === null ? b : Math.max(a, b); };
     const cells = keys.map(k => {
       const n = byKey.get(k), s = st[k], seen = s && s.seen > 0 ? s.seen : 0, wrong = seen ? Math.min(s.wrong || 0, seen) : 0;
-      const ks = knowState(srs[k], s), last = lastRightOf(srs, back, k), age = last === null ? 0 : Math.max(0, now - last);
+      const ks = knowState(srs[k], s), last = lastOf(k), age = last === null ? 0 : Math.max(0, now - last);
       return { key: k, it: n ? n.it : k, en: n ? n.en : '', seen, wrong, rate: seen ? wrong / seen : null, kpct: ks.pct, known: ks.known, why: ks.why,
                knownBack: back ? knowState(back.srs[k], back.st[k]).known : null, triedBack: back ? !!(back.st[k] && back.st[k].seen > 0) : null,
                last, age, fade: ks.known && seen ? mapFade(age) : 0 };
@@ -10708,7 +10801,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           </div>
         </div>
         <p class="vh" id="passive-where"></p>
-        <p class="passive-msg" id="passive-msg" aria-live="polite"></p>
+        <p class="passive-msg" id="spasso-msg" aria-live="polite"></p>
       </div>`;
     document.getElementById('passive-end').addEventListener('click', stopPassive);
     document.getElementById('passive-play').addEventListener('click', () => { if (passive.playing) passivePause(); else passiveResume(); });
@@ -10774,7 +10867,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       play.title = label;
     }
     play.disabled = waiting;
-    el('passive-msg').textContent = msg || (passive.preparing ? passive.prepMsg || '' : '');
+    el('spasso-msg').textContent = msg || (passive.preparing ? passive.prepMsg || '' : '');
   }
 
   const SPEAK_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
@@ -11717,7 +11810,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T18:43Z';
+  const BUILD = '2026-12-24T19:01Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11882,6 +11975,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // check key, which stay the key first touched); slid well off the keyboard, the lift types nothing. F: ⌫ works on the
   // touch and, held, keeps going: letters, then whole words. The click that follows a finger's lift is ignored; a click with
   // no finger (the tests, a hardware key) still presses.
+  const KB_TWICE = 300;   // a second tap on the check key this soon is the same tap (Dec 24 2026: a double tap checked the answer and went on, the back never seen)
+  let kbGoAt = 0;
   const KB_LEAN = 4, KB_HOLD = 420, KB_REPEAT = 75, KB_WORDS_AFTER = 8, KB_WORD_REPEAT = 220;
   let kbTouch = null, kbPointerAt = 0, kbRepeat = null;
   const kbIsLetter = b => !['del', 'space', 'go'].includes(b.dataset.k);
@@ -11917,6 +12012,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (t.b) releaseKey(t.b);
     if (!t.b || t.off) return;
     if (t.b.dataset.k === 'del') { kbStopRepeat(); return; }   // ⌫ worked on the touch
+    const now = Date.now(), go = t.b.dataset.k === 'go', twice = go && now - kbGoAt < KB_TWICE;
+    kbGoAt = go ? now : 0;
+    if (twice) return;
     kbPress(t.b.dataset.k);
   }
   (() => {
@@ -12416,6 +12514,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const chip = document.getElementById('dir-chip'), group = document.getElementById('direction-toggle');
     if (!chip || !group) return;
     group.classList.toggle('dir-open', open);
+    if (open) tapBeside(group, () => setDirChip(false));
     chip.setAttribute('aria-expanded', String(open));
     if (open) { const a = group.querySelector('.mode-option.active') || group.querySelector('.mode-option'); if (a) a.focus(); }
   }
@@ -12767,8 +12866,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // deck: saving another replaces it. Synced between devices, the newer one winning.
   const SAVED_DECK_KEY = 'mazzo-saved-deck-v1';
   let savedLive = false;   // this round is the saved one: keep its snapshot current
+  const deckRead = new Map();   // each slot as last read (a hand's worth of cards, asked for at every change to the hand): parsed again only once it's changed. Its readers never write to it
   function readDeck(key) {
-    try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v && v.deck && Array.isArray(v.deck.cards) ? v.deck : null; } catch (e) { return null; }
+    try {
+      const raw = localStorage.getItem(key), was = deckRead.get(key);
+      if (was && was.raw === raw) return was.deck;
+      const v = JSON.parse(raw || 'null'), deck = v && v.deck && Array.isArray(v.deck.cards) ? v.deck : null;
+      deckRead.set(key, { raw, deck });
+      return deck;
+    } catch (e) { return null; }
   }
   function savedDeck() { return readDeck(SAVED_DECK_KEY); }
   // L'ultimo mazzo (Dec 2026, Nassim: the deck I'm playing saves itself, so I can always go back to it): the same
@@ -13777,7 +13883,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (editing) {
       box.innerHTML = `
         <div class="assoc-edit-row">
-          <input type="text" id="assoc-input" maxlength="200" autocomplete="off" spellcheck="false" placeholder="a word, image or phrase that helps you remember…">
+          <input type="text" id="assoc-input" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="a word, image or phrase that helps you remember…">
           <button type="button" class="ghost" id="assoc-save">Save</button>
           <button type="button" class="ghost" id="assoc-cancel">Cancel</button>
         </div>`;
@@ -13785,7 +13891,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       input.value = text;
       document.getElementById('assoc-save').addEventListener('click', saveAssociation);
       document.getElementById('assoc-cancel').addEventListener('click', cancelAssociationEdit);
-      setTimeout(() => { input.focus(); input.select(); }, 0);
+      input.focus();   // in the tap itself: a phone opens its keyboard for nothing later
+      input.select();
     } else if (text) {
       box.innerHTML = `<span class="assoc-text">${escapeHTML(text)}</span><button type="button" class="ghost assoc-action assoc-pencil" id="assoc-edit" aria-label="Edit the association" title="Edit the association">${PENCIL_SVG}</button>`;
       document.getElementById('assoc-edit').addEventListener('click', () => renderAssociation(card, true));

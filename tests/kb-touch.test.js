@@ -128,6 +128,7 @@ const mid = b => [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
   ok(B.w.getComputedStyle(mirror.querySelector('.kb-caret')).display === 'none', 'answered: no cursor');
   tap(...mid(box.space));
   ok(B.ev('index') === 0, "the whole back: a tap where spazio was isn't Avanti");
+  B.ev('kbGoAt = 0');   // some time later: a second tap at once is a double tap, and does nothing (phone-faults)
   tap(...mid(box.go));
   ok(B.ev('index') === 1 && ans().value === '' && mirror.querySelector('.kb-caret'), 'Avanti on its lift: the next card, the cursor back');
 

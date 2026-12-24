@@ -137,7 +137,9 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   await finish(B); const u2 = last(B); if (u2.onstart) u2.onstart(); await wait(B, 80);
   ok(B.w.__said.length > n1 + 2 && last(B) !== u2, 'a line that starts but never says it ended: carried on regardless');
   await wait(B, 80);
-  ok(playLbl(B) === 'Carry on' && /didn’t start/.test(txt(B, 'passive-msg')), 'a line that never starts at all: it pauses, and says how to carry on');
+  ok(playLbl(B) === 'Carry on' && /didn’t start/.test(txt(B, 'spasso-msg')), 'a line that never starts at all: it pauses, and says how to carry on');
+  ok(B.d.querySelector('#game-area #spasso-msg') && B.d.querySelectorAll('[id="passive-msg"]').length === 1 && !txt(B, 'passive-msg'),
+     'and says it in the player: the setup page has a line of its own (Dec 24 2026: both had one id, so the player\'s words went to the hidden page)');
 
   // ---- Fine ----
   B.ev('Object.assign(PASSIVE_GAPS, { watchdogBase: 100000 })');

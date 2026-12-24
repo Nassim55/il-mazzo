@@ -192,6 +192,35 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   ok(!L.d.getElementById('chart-overlay').hidden && parent(L) === '#/aggettivi' && len(L) === 1, 'a reload on Le regole: its step back is still there, none added');
   ok(L.errors.length === 0 && L.warns.length === 0, 'no errors or warnings');
 
+  // ---- Something open over a round or a story: Back closes it, and you stay (Dec 24 2026: it left the round) ----
+  const O = boot({ 'flipcards-subject': 'nouns' }), shown = id => { const el = O.d.getElementById(id); return !!el && !el.hidden; };
+  O.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
+  O.d.getElementById('start-btn').click();
+  O.d.getElementById('answer').value = O.ev('deck[0].italian');
+  O.d.getElementById('submit').click(); O.d.getElementById('submit').click();
+  const steps = len(O);
+  O.d.getElementById('chart-btn').click();
+  ok(shown('chart-overlay'), 'a round, its chart open over it');
+  await back(O);
+  ok(!shown('chart-overlay') && view(O) === 'game' && O.ev('index') === 1 && hash(O) === '#/sostantivi/giro' && parent(O) === '#/sostantivi' && len(O) === steps,
+     'Back closes the chart: still in the round, on the same card, its step back still there');
+  O.ev("openFocusModal('game')");
+  await back(O);
+  ok(!shown('focus-modal') && view(O) === 'game' && O.ev('index') === 1, 'Choose: the same');
+  await back(O);
+  ok(view(O) === 'setup' && hash(O) === '#/sostantivi', 'with nothing open, Back leaves the round');
+  O.ev("applySubject('racconti'); showSetup(); openRacconto('lista', 0, null, 'en'); rcwOpenSheet([...rcwOccurs(raccontoById('lista')).keys()][0])");
+  ok(shown('rcw-sheet') && hash(O) === '#/racconti/lista/scrivi', 'writing a story, a pattern explained over it');
+  await back(O);
+  ok(!shown('rcw-sheet') && view(O) === 'racconto' && hash(O) === '#/racconti/lista/scrivi', 'Back closes the explanation, not the story');
+  ok(O.errors.length === 0, 'no errors');
+  const N = boot({ 'flipcards-subject': 'prepositions', 'mazzo-chart-pinned-v1': '1' });
+  N.ev("clearHand(); selectedNouns = new Set(['vado-a-roma', 'parlo-del-libro']); updateReadout();");
+  N.d.getElementById('start-btn').click();
+  ok(N.d.getElementById('chart-overlay').classList.contains('pinned') && view(N) === 'game', 'a chart pinned beside the round');
+  await back(N);
+  ok(view(N) === 'setup' && hash(N) === '#/preposizioni', 'is part of the round: Back leaves it');
+
   // ---- A spasso (a stand-in voice) ----
   const voice = w => {
     w.SpeechSynthesisUtterance = function (text) { this.text = text; };

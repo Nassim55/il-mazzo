@@ -3664,7 +3664,7 @@
   .container[data-view="setup"][data-map="1"] > header, .container[data-view="setup"]:has(.rc-home) > header { margin-bottom: 0; }
   .container[data-view="setup"] > header .title-block { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 48px; column-gap: 12px; align-items: end; padding: 0 6px 9px 8px; }
   /* the last column is the map's button column (its 44px card, the row's gaps, less this grid's gap), so the key ends where the squares do; one more card while a topic fades */
-  .container[data-view="setup"]:has(.map-rows.has-ripassa) > header .title-block { grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 100px; }
+  @media (min-width: 601px) { .container[data-view="setup"]:has(.map-rows.has-ripassa) > header .title-block { grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 52px 100px; } }   /* never on a phone: it beat the phone's two columns and pushed ⓘ key off the screen (Dec 24 2026) */
   .container[data-view="setup"] > header .title { font-size: 24px; line-height: 1.05; vertical-align: middle; }
   .container[data-view="setup"] > header .subtitle { display: none; }
   .container[data-view="setup"] > header .head-name { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
@@ -4110,7 +4110,7 @@
   .pc-sqs { display: flex; flex: none; gap: 3px; }
   .pc-sqs .pc-sq { width: 9px; height: 9px; border-radius: 2px; }
   /* narrower: the ring in the corner, and the deck as a sheet from the foot */
-  .pc-ring-btn { position: fixed; z-index: 40; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(var(--dock-h, 0px) + 16px); width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: 0 10px 22px -8px rgba(50, 35, 20, 0.65); cursor: pointer; }
+  .pc-ring-btn { position: fixed; z-index: 15; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(var(--dock-h, 0px) + 16px); width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: 0 10px 22px -8px rgba(50, 35, 20, 0.65); cursor: pointer; }
   .pc-dial-ring { width: 62px; height: 62px; }
   .pc-dial-ring > span { inset: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: #fbf6ea; }
   .pc-dial-ring b { font: italic 600 20px/1 'Cormorant Garamond', serif; color: var(--ink); }
@@ -4478,6 +4478,35 @@
     .skip-btn { min-width: 0; padding: 0 9px; }
   }
   @media (max-width: 350px) { .tool, .tool-deck .trim-value { font-size: 10px; } }
+
+  /* ===== A phone's faults, put right (Dec 24 2026; the page Broken now of the canvas Il Mazzo — the phone, redesigned) ===== */
+  /* Nothing you type in is under 16px on a touch screen: iOS zooms the page in to a smaller field, and a round stayed zoomed after an association */
+  @media (pointer: coarse) {
+    .assoc-edit-row input, .focus-toolbar input[type=search], .focus-toolbar select, .focus-top input, .deck-cap select, .audio-row select { font-size: 16px; }
+  }
+  .mz-key svg { pointer-events: none; }   /* a tap on a key's own mark is a tap on the key: Safari sent its lift to the mark, and the → key ignored it */
+  /* An open menu lays a clear sheet over the rest of the page, so the tap that closes it does nothing else (tapBeside) */
+  @media (max-width: 600px) {
+    .todo:not([hidden])::before, .section-bar:not([hidden])::before, .head-more[open] > .head-more-panel::before, #table #direction-toggle.dir-open::before, .spasso-pop:not([hidden])::before { content: ''; position: fixed; z-index: -1; inset: 0; }
+  }
+  /* The update notice: the page's width on a phone (hung from the middle it had half of it), and never over a round, a story, a picture or A spasso: it waits for the page after */
+  @media (max-width: 600px) {
+    .update-banner { left: 12px; right: 12px; max-width: none; transform: none; border-radius: 16px; }
+    .update-banner > span { flex: 1; }
+    body:has(.container:is([data-view="game"], [data-view="racconto"], [data-view="passive"], [data-view="scena"])) .update-banner { display: none; }
+  }
+  @media (display-mode: standalone) and (orientation: portrait) and (max-width: 600px) { .update-banner { top: var(--band-top); } }   /* clear of the clock */
+  /* Writing a story with Il Mazzo's keys: what you type, its end in view, with a cursor (rcwMirror) */
+  .rcw-box { position: relative; flex: 1; min-width: 0; display: flex; }
+  .rcw-mirror { display: none; }
+  .container.own-kb[data-writing="1"] .rcw-input { color: transparent; }
+  .container.own-kb[data-writing="1"] .rcw-input::placeholder { color: var(--ink-faded); opacity: 1; }
+  .container.own-kb[data-writing="1"] .rcw-mirror { display: block; position: absolute; inset: 1px; padding: 8px 12px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: break-word; font: 15px/1.55 'JetBrains Mono', monospace; color: var(--ink); }
+  /* A phone on its side: the page scrolls whole, heading and all (stuck, it and the hand left 35px of map) */
+  @media (max-height: 500px) and (pointer: coarse) {
+    .container[data-view="setup"] .setup-top { position: static; }
+    #setup-top .it-strip { display: none; }
+  }
 
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====
      A plain face with no frame (Nassim dropped C1's linen, whose crossed lines read as little squares, then both of its

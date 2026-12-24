@@ -157,6 +157,23 @@ CLAUDE.md; it moved here so CLAUDE.md can stay short. Search it before changing 
 - Every word must resolve: use `senses` for plurals and two-way words (a verb form that is also a noun), `context` when a card's meaning is wider than this use (*paese*: country, here a village). Read through every word's resolution before committing — a tap that teaches the wrong meaning is worse than none.
 - Each chapter gets three multiple-choice questions and one *Trova la parola*, a drawing in `STORY_ART` (SVG drawn in code, in the app's palette, gentle animation that `prefers-reduced-motion` turns off) and a pin in `STORY_PINS`.
 
+## The phone, redesigned (Dec 24 2026)
+
+Nassim asked for the phone's experience to be "vastly improved". The canvas *Il Mazzo — the phone, redesigned* (84063c85-8572-48f6-90ca-7ee230f13a7c) has nineteen areas with options (1A to 19A) and a page of what was broken. His phone is an iPhone 13 Pro with the app on its home screen (a page 390 × 797).
+
+- **Broken now, put right** (he asked for all of it; tests: `phone-faults`, and `passive`, `routing`, `kb-touch`, `setup-glitches`):
+  - **Start carries on.** It dealt the hand afresh, and the round left at card 6 of 396 was gone. With L'ultimo mazzo left part-way and made of just this hand's cards, the same way round (`handRound`: the pool's words and count, the persons, the direction), Start reads *▶ Carry on · 6 of 396* and goes back to it, on a computer too. Mescola on the card begins it again; a changed hand is a new round. The suites get a new round each time (`MAZZO_CARRY_ON = false`).
+  - **The → key.** A tap on its own arrow did nothing (Safari sends the lift to the mark: `.mz-key svg` takes no touches now). A second tap within 300 ms is the same tap, so a double tap no longer skips the answer (`KB_TWICE`).
+  - **A chart is never pinned on a phone** (`pinnedHere`): it lay over the round, card after card. A pin set on the computer is kept for there.
+  - **A tap beside an open menu only closes it** (`tapBeside`): the menu's `::before` is a clear sheet over the page. With Da fare open, a ＋ behind it used to add its words, and a tap on blank page did nothing.
+  - **Back closes what's open over the page first** (`overPage`: a round's chart, Choose, a story's Spiegami), with no step in the history of its own: the step forward is taken again.
+  - **A section chosen from the menu opens at its top** (`pageTop`).
+  - **A story keeps your place.** It opened with the paragraph under the bar and read the place from 120px down, so a short one was past already and the place moved on at every opening. Both go by the bar's own foot now (`raccontoEdge`).
+  - **A verb is as fresh as the last of its forms got right** (`formsLastRight`): Ripasso asks a verb by its forms, which are dated on the form, so its square stayed pale.
+  - **Writing a story**: `#rcw-mirror` shows what's typed with a cursor, its end in view; past three lines it ran out of sight.
+  - Fields are 16px on a touch screen (iOS zooms in to a smaller one, and the round stayed zoomed after an association); the ⓘ key is back on the screen while a topic fades; Il percorso's ring goes under the hand and the menus; the update notice is the page's width and waits for the round to end; A spasso's messages show in its player (`#spasso-msg`: two elements had one id); on its side, the heading scrolls with the page.
+  - Not checked: whether the keys' tick still works. It's said to have gone with iOS 26.5, and only a real iPhone can tell.
+
 ## The iPhone app (Dec 2026, a trial)
 
 - Wrap, not rewrite (Dec 15 2026; Nassim may put Il Mazzo on the App Store someday and keep the website too. He weighed a native rewrite, native screens on a shared core, and two codebases — ruled out, as answer checking, the reviews and the sync merge would drift apart — and chose a Capacitor wrap: one codebase and one test suite, and screens can still go native one at a time later): `native/` (its own `package.json`, so the site's CI is untouched) holds Capacitor 9 with Swift Package Manager, and the haptics, status-bar and filesystem plugins. `build-www.js` copies `site-files.txt` into `www/` and adds `native.js` before `data.js`; the website never loads that file. Bundle id `io.github.nassim55.ilmazzo`, iOS 16 and up.
