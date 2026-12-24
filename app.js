@@ -11843,7 +11843,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T19:33Z';
+  const BUILD = '2026-12-24T19:37Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -13937,6 +13937,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       document.getElementById('assoc-cancel').addEventListener('click', cancelAssociationEdit);
       input.focus();   // in the tap itself: a phone opens its keyboard for nothing later
       input.select();
+      if (ownKb() && input.scrollIntoView) input.scrollIntoView({ block: 'center' });   // the whole box, clear of the fade at the card's foot
     } else if (text) {
       box.innerHTML = `<span class="assoc-text">${escapeHTML(text)}</span><button type="button" class="ghost assoc-action assoc-pencil" id="assoc-edit" aria-label="Edit the association" title="Edit the association">${PENCIL_SVG}</button>`;
       document.getElementById('assoc-edit').addEventListener('click', () => renderAssociation(card, true));
