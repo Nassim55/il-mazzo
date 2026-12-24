@@ -5989,10 +5989,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // again; a hand or a direction changed since is a new round. MAZZO_CARRY_ON = false (the tests' harness): a new round each time.
   function handRound(h) {
     if (window.MAZZO_CARRY_ON === false || !h.words) return null;
-    return [lastDeck(), readDeck(HAND_ROUND_KEY)].find(r => isHandRound(r, h)) || null;
+    const kept = readDeck(HAND_ROUND_KEY), last = lastDeck(), one = !!(kept && last && kept.id && kept.id === last.id);   // the same round twice: how it stood last
+    return [kept, last].filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, one ? 1 : 2)
+      .find(r => !r.done && Number.isInteger(r.index) && r.index > 0 && Array.isArray(r.deck) && r.index < r.deck.length && sameHand(r, h)) || null;
   }
-  function isHandRound(r, h) {
-    if (!r || r.done || !Number.isInteger(r.index) || r.index < 1 || !Array.isArray(r.deck) || r.index >= r.deck.length || !Array.isArray(r.pool)) return false;
+  function sameHand(r, h) {   // a kept round made of just this hand's cards
+    if (!Array.isArray(r.pool)) return false;
     const alone = h.sections.length === 1 && h.sections[0] === subject;   // one section's round, or the hand's across sections (startHand)
     if (alone ? r.review || r.subject !== subject : !r.review) return false;
     if (r.pool.length !== (alone ? h.pool : h.cards) || (r.direction && r.direction !== direction)) return false;
@@ -6008,9 +6010,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const parts = handSections();
     if (!parts.length) return;
     const left = fresh ? null : handRound(handTotals());
-    if (left) { resumeDeck(left, false, false); return; }
     handStarting = true;
     try {
+      if (left) { resumeDeck(left, false, false); return; }
       if (parts.length === 1 && parts[0] === subject) { startGame(); return; }   // just this section: a round as before
       const cards = handCards();
       if (!cards.length) return;
@@ -11063,7 +11065,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       d.cards = keepItems(d.cards, c => syncIsObj(c) && isCardKey(c.key) && isCardKey(c.noun) && (c.subject === undefined || isText(c.subject)));
       for (const f of ['deck', 'pool', 'max', 'missed']) if (own(d, f)) d[f] = keepItems(d[f], isCardKey);
       if (!d.cards.length || !d.deck.length) return false;
-      tidy(d, { index: [v => Number.isInteger(v) && isNum(v, 0, d.deck.length), 0], score: COUNT, streak: COUNT, best: COUNT, at: TIME, id: [isText], hand: [isFlag],
+      tidy(d, { index: [v => Number.isInteger(v) && isNum(v, 0, d.deck.length), 0], score: COUNT, streak: COUNT, best: COUNT, at: TIME, id: [isText],
         subject: [v => v === null || isText(v), null], ret: [v => v === null || isText(v), null], pickMode: [isText], direction: [v => !!DIR_LABELS[v]],
         verbMode: [v => v === 'conjugations' || v === 'infinitives'], adjMode: [v => v === 'dictionary' || v === 'forms'], ppMode: [v => v === 'participio' || v === 'coniugazioni'],
         labels: [v => v === null || (syncIsObj(v) && isText(v.title) && isText(v.subtitle) && isText(v.doc)), null] });
@@ -11843,7 +11845,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T19:37Z';
+  const BUILD = '2026-12-24T20:26Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12917,24 +12919,39 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // and a quick round of the missed (the round it came from is the one to go back to). Each new deck gets a round
   // id: saving this round as Il mazzo salvato takes it out of here, so the two never show the same deck.
   const LAST_DECK_KEY = 'mazzo-last-deck-v1';
-  let roundId = '', roundIsHand = false, handStarting = false;   // roundIsHand: Start's round, your whole hand (handStarting: Start has just been pressed)
-  function newRoundId() { roundId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; roundIsHand = handStarting; }
-  // Your hand's round, set aside (Dec 24 2026): L'ultimo mazzo is whatever you played last, so a topic's words, or your palest,
-  // took the place of the hand left at card 6 of 396. Now that round waits here meanwhile, and Start carries on with it (handRound). On this device, like the hand.
-  const HAND_ROUND_KEY = 'mazzo-hand-round-v1';
+  let roundId = '', roundIsHand = false, handStarting = false;   // roundIsHand: a round Start began or went back to, your whole hand (handStarting: Start has just been pressed)
+  function newRoundId() {
+    roundId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+    roundIsHand = handStarting;
+    if (roundIsHand) dropHandRound();   // a new one, in the place of any left before
+  }
+  // Your hand's round, kept (Dec 24 2026): L'ultimo mazzo is whatever was played last, on any device, so a topic's words, or your
+  // palest, took the place of the hand left at card 6 of 396. A copy of the hand's own round is kept here as you leave it, and
+  // Start carries on with it (handRound). On this device only, like the hand. Never at the cost of your progress: a very large
+  // hand's (HAND_ROUND_MAX characters, some 1,500 cards), or one that would bring all that's saved near a browser's 5 MB
+  // (STORE_MAX; a character can be two bytes), isn't kept, and Start deals it afresh once something else has been played.
+  const HAND_ROUND_KEY = 'mazzo-hand-round-v1', HAND_ROUND_MAX = 400000, STORE_MAX = 1800000;
+  function dropHandRound() { try { localStorage.removeItem(HAND_ROUND_KEY); } catch (e) { /* ignore */ } }
+  function keepHandRound(d) {   // d: the round's snapshot
+    dropHandRound();
+    const raw = JSON.stringify({ deck: d });
+    if (d.done || raw.length > HAND_ROUND_MAX) return;
+    try {
+      let all = raw.length;
+      for (let i = 0; i < localStorage.length; i++) all += (localStorage.getItem(localStorage.key(i)) || '').length;
+      if (all <= STORE_MAX) localStorage.setItem(HAND_ROUND_KEY, raw);
+    } catch (e) { /* storage full: it isn't kept */ }
+  }
   function lastDeck() { return readDeck(LAST_DECK_KEY); }
   const lastDeckLive = () => !savedLive && !detour && !flipsOff && deck.length > 0 && container.dataset.view === 'game';
-  function saveLastDeck(fresh) {
-    try {
-      const was = lastDeck();
-      if (was && was.hand && was.id !== roundId && !was.done && was.index > 0) localStorage.setItem(HAND_ROUND_KEY, localStorage.getItem(LAST_DECK_KEY));
-      if (roundIsHand) localStorage.removeItem(HAND_ROUND_KEY);   // it's this one again, or a new one in its place
-      localStorage.setItem(LAST_DECK_KEY, JSON.stringify({ deck: deckSnapshot(fresh) }));
-      syncTouched();
-      return true;
-    } catch (e) { return false; }   // storage full
+  function saveLastDeck(fresh) {   // fresh: a new card has just come up; without it you're leaving the round, or the app
+    const d = deckSnapshot(fresh);
+    if (roundIsHand && (d.done || !fresh)) keepHandRound(d);
+    try { localStorage.setItem(LAST_DECK_KEY, JSON.stringify({ deck: d })); syncTouched(); return true; } catch (e) { return false; }   // storage full
   }
-  function forgetLastDeck() {
+  function forgetLastDeck() {   // forgotten, or saved as Il mazzo salvato: the hand's copy of the same round goes with it
+    const last = lastDeck(), kept = readDeck(HAND_ROUND_KEY);
+    if (last && kept && last.id === kept.id) dropHandRound();
     try { localStorage.removeItem(LAST_DECK_KEY); syncTouched(); } catch (e) { /* ignore */ }
   }
   function deckSnapshot(fresh) {   // fresh: the card at index is a new one, not yet answered
@@ -12944,7 +12961,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     const at = Math.min(deck.length, !fresh && (answered || mustRetype) ? index + 1 : index);   // an answered card counts as done
     return {
-      v: 1, at: Date.now(), id: roundId, ...(roundIsHand ? { hand: true } : {}),
+      v: 1, at: Date.now(), id: roundId,
       subject: reviewMode ? null : subject, review: reviewMode, ret: reviewMode ? reviewReturn : null,
       labels: reviewMode ? { title: document.getElementById('app-title').textContent, subtitle: document.getElementById('app-subtitle').textContent, doc: document.title } : null,
       direction: flipBase || direction, verbMode, adjMode, ppMode, noFlips: flipsOff,
@@ -13015,7 +13032,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       document.title = s.labels.doc;
     }
     savedLive = live;
-    if (s.id) { roundId = s.id; roundIsHand = !!s.hand; } else newRoundId();
+    if (s.id) { roundId = s.id; roundIsHand = handStarting; } else newRoundId();
     startGame({ resumeRound: true, index: fromStart || s.done ? 0 : s.index, score: fromStart || s.done ? 0 : s.score,
                 streak: fromStart || s.done ? 0 : s.streak, best: fromStart || s.done ? 0 : s.best, missed: fromStart || s.done ? [] : pick(s.missed) });
   }
@@ -14669,7 +14686,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       : `<section class="ph-card ph-pale"><h2>Your first words</h2><p class="ph-say">Il percorso starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="ph-go" data-ph="percorso">Begin</button></section>`;
     const rows = [], left = handRound(h);
     rows.push(phRow(h.words ? 'hand-go' : 'tab-cards', phTic(h.words ? 'play' : 'plus'), 'La mia mano', left ? `Carry on from card ${left.index + 1} of ${left.deck.length}` : h.words ? `${phCount(h.cards, 'card')}, not begun` : 'Empty: choose a topic', { gloss: 'la mia mano' }));
-    const saved = savedDeck(), last = lastDeck(), lastRow = last && !(saved && last.id && saved.id === last.id) && !(left && left.id === last.id) && !(last.hand && last.done);
+    const saved = savedDeck(), last = lastDeck(), lastRow = last && !(saved && last.id && saved.id === last.id) && !(left && left.id === last.id) && !(last.done && sameHand(last, h));
     if (lastRow && !last.done) rows.push(phDeckRow('last', last, 'play', 'L’ultimo mazzo', "l'ultimo mazzo"));
     if (saved) rows.push(phDeckRow('saved', saved, 'save', 'Il mazzo salvato', 'il mazzo salvato'));
     const stages = pcStates(), cur = stages.find(s => !s.passed);

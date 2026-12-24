@@ -130,12 +130,35 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   ok(text('.ph-sheet-foot') === `RestartCarry on · 3 of ${size}`, `in your hand: ${text('.ph-sheet-foot')}`);
   ok(/"mazzo-hand-round-v1"/.test(JSON.stringify(B.ev('buildBackup()').data)) && B.ev("cleanKind('mazzo-hand-round-v1')") === 'deck' && !B.ev("[...syncedKeys().keys()].includes('mazzo-hand-round-v1')"), 'the round set aside is in backups, checked as a deck is, and stays on this device');
   tap('.ph-sheet-foot [data-ph="hand-go"]');
-  ok(B.ev('index') === 2 && B.ev('deck.length') === size && !B.w.localStorage.getItem('mazzo-hand-round-v1'), 'Carry on: at that card, and it’s the last deck again');
+  ok(B.ev('index') === 2 && B.ev('deck.length') === size, 'Carry on: at that card');
+  answer();
+  await settle(() => tap('#change-btn'));
+  const kept = () => { const v = B.w.localStorage.getItem('mazzo-hand-round-v1'); return v ? JSON.parse(v).deck : null; };
+  ok(kept().index === 3 && B.ev('handRound(handTotals()).index') === 3, 'left again: kept as it stands now');
+  // another device's round takes L'ultimo mazzo's place at a sync, and its hand isn't this one's
+  B.ev(`{ const d = JSON.parse(localStorage.getItem(LAST_DECK_KEY)); d.deck.id = 'elsewhere'; d.deck.at = Date.now() + 5; d.deck.pool = d.deck.pool.slice(0, 40); localStorage.setItem(LAST_DECK_KEY, JSON.stringify(d)); renderPhone(); }`);
+  ok(B.ev('handRound(handTotals()).index') === 3, 'a round played on another device doesn’t take its place');
+  B.ev('resumeLastDeck(false)'); answer();
+  await settle(() => tap('#change-btn'));
+  ok(kept().index === 3 && kept().id !== 'elsewhere', 'nor does going on with that one here');
+  // never at the cost of your progress
+  B.ev("startHand()");
+  B.ev("localStorage.setItem('someone-else', 'x'.repeat(STORE_MAX))"); B.ev('saveLastDeck()');
+  ok(!kept() && B.ev('lastDeck().index') === 3, 'with the browser’s storage nearly full it isn’t kept, so your answers still have room');
+  B.ev("localStorage.removeItem('someone-else')"); B.ev('saveLastDeck()');
+  ok(kept().index === 3, 'with room again, it is');
   await settle(() => tap('#change-btn'));
   tap('#ph-tabs .ph-hand');
   tap('[data-ph="hand-restart"]');
-  ok(B.ev('index') === 0 && B.ev('score') === 0 && B.ev('deck.length') === size, 'Restart: from the first card');
+  ok(B.ev('index') === 0 && B.ev('score') === 0 && B.ev('deck.length') === size && !kept(), 'Restart: from the first card, the round before let go');
   await settle(() => tap('#change-btn'));
+  tap('#ph-tabs .ph-hand');
+  B.key(B.d.body, 'Escape');
+  B.ev('startHand()'); answer();
+  B.d.getElementById('save-deck-btn').click();
+  await settle(() => tap('#change-btn'));
+  ok(!kept() && !B.ev('handRound(handTotals())') && B.ev('savedDeck().index') === 1, 'saved as Il mazzo salvato: that deck’s row carries on with it, and Start is a new round');
+  B.ev('forgetSavedDeck()');
   tap('#ph-tabs .ph-hand');
   tap('[data-ph="hand-clear"]');
   ok(/Nothing in it yet/.test(text('.ph-sheet-body')) && text('.ph-sheet-foot') === 'Choose a topic', 'Clear: empty, and the way to fill it');
