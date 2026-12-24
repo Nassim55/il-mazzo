@@ -3,7 +3,7 @@
 // it on a touch screen, brings up a slip (#gloss-slip): the word, its English, and what it does here. A long press never
 // presses the button underneath; a plain tap still does. The button's title is set aside while the slip shows (no
 // second tooltip) and put back after. The round's own working parts carry none (Dec 11 2026, Nassim): the card's hint,
-// Controlla / Avanti / Riscrivi and Salta.
+// Controlla / Avanti / Riscrivi and Skip.
 const { boot, ok, done } = require('./harness');
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -71,12 +71,12 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   own.remove();
 
   // ---- A round: Esci and Questo giro explained; the round's own working parts not (Dec 11 2026, Nassim: the pointer
-  // rests on the card's hint, Controlla or Salta after a click — restarting a round, answering — and the slip came up) ----
+  // rests on the card's hint, Controlla or Skip after a click — restarting a round, answering — and the slip came up) ----
   ev(`direction = 'en-it'; selectedNouns = new Set(['casa', 'pane']); updateReadout();`);
   d.getElementById('start-btn').click();
-  ok(d.getElementById('change-btn').dataset.gloss === 'esci' && !d.querySelector('#round-menu-btn[data-gloss], #controls [data-gloss]'), 'in a round: Esci is marked; the round’s menu, English, is not');
+  ok(d.getElementById('change-btn').dataset.gloss === 'esci' && d.getElementById('round-tools') && !d.querySelector('#round-tools [data-gloss]'), 'in a round: Esci is marked; the round’s tools, English, are not');
   const quiet = ['pronoun-hint', 'submit', 'skip-btn', 'skip-top'];
-  ok(quiet.every(id => !d.getElementById(id).hasAttribute('data-gloss')), 'the hint (+ articolo), Controlla and Salta (both) are not');
+  ok(quiet.every(id => !d.getElementById(id).hasAttribute('data-gloss')), 'the hint (+ articolo), Controlla and Skip (both) are not');
   ok(!ev(`'articolo' in GLOSS || 'controlla' in GLOSS || 'salta' in GLOSS`), 'and their entries are gone');
   const noSlip = async (id, what) => {
     pointer(B, d.getElementById(id), 'pointerover', 'mouse');
@@ -85,8 +85,8 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   };
   await noSlip('pronoun-hint', '+ articolo');
   await noSlip('submit', 'Controlla');
-  await noSlip('skip-btn', 'Salta');
-  await noSlip('skip-top', 'the header’s Salta');
+  await noSlip('skip-btn', 'Skip');
+  await noSlip('skip-top', 'the header’s Skip');
   const esci = d.getElementById('change-btn'), esciTitle = esci.getAttribute('title');
   pointer(B, esci, 'pointerover', 'mouse');
   await wait(470);
@@ -125,11 +125,11 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   ok(!shown(d) && out.hasAttribute('title'), 'the next touch anywhere puts it away');
   pointer(B, d.body, 'pointerup', 'touch');
 
-  // Salta held: no slip, and letting go is a press like any other
+  // Skip held: no slip, and letting go is a press like any other
   const top = d.getElementById('skip-top');
   pointer(B, top, 'pointerdown', 'touch');
   await wait(560);
-  ok(!shown(d), 'Salta held: no slip');
+  ok(!shown(d), 'Skip held: no slip');
   pointer(B, top, 'pointerup', 'touch');
   top.click();
   ok(!d.getElementById('feedback').classList.contains('hidden'), 'letting go presses it: the card is skipped');

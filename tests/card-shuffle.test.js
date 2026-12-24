@@ -15,8 +15,8 @@ d.getElementById('start-btn').click();
 ok(btn() && btn().tagName === 'BUTTON' && btn().type === 'button' && btn().parentElement === card() && btn().classList.contains('card-corner'),
    'Mescola is a button in the round card’s corner');
 ok(btn().textContent.trim() === 'Mescola' && btn().dataset.gloss === 'mescola' && btn().querySelector('svg[aria-hidden="true"] path[d^="M3 12a9 9 0 0 1 15.4-6.4"]'),
-   'its word (a phone hides it but a screen reader keeps it), the gloss slip, and the circling arrows the band used');
-ok(!d.getElementById('controls').querySelector('#reshuffle-btn, [data-gloss="mescola"]'), 'gone from the round’s band');
+   'its word (a phone hides it but a screen reader keeps it), the gloss slip, and the circling arrows');
+ok(!d.getElementById('round-tools').querySelector('#reshuffle-btn, [data-gloss="mescola"]'), 'not among the round’s tools');
 ok(w.getComputedStyle(btn()).display !== 'none' && w.getComputedStyle(d.getElementById('streak-display')).left === '118px', 'on the face it shows, and a streak sits after it');
 
 // ---- What it does: the same cards, from card 1 ----

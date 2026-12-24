@@ -17,7 +17,7 @@ const order = B.ev('deck.map(c => c.key)');
 B.d.getElementById('save-deck-btn').click();
 let s = snap();
 ok(s && s.subject === 'nouns' && s.direction === 'en-it' && JSON.stringify(s.deck) === JSON.stringify(order) && s.index === 2 && s.score === 1 && s.missed.length === 1
-   && /✓ Saved/.test(B.d.getElementById('save-deck-btn').textContent), 'Save deck: the exact deck in its order, your place (card 3), the score and the card you missed');
+   && B.d.getElementById('save-deck-btn').textContent.trim() === 'Saved' && B.d.getElementById('save-deck-btn').getAttribute('aria-pressed') === 'true', 'Save deck: the exact deck in its order, your place (card 3), the score and the card you missed');
 ok(s.cards.every(c => !('note' in c)) && s.cards.length === 6, 'each card stored once, the notes left out (they come back from the game itself)');
 
 // ---- On the home page, and next visit ----

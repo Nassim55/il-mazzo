@@ -63,7 +63,7 @@ ok(onScreen(B).person === 'io' && B.ev('index') === 0 && B.ev('score') === 0 && 
    '…typed right, the forms begin — nothing recorded, nothing in the missed list');
 B = deal('verbs', ['vedere']);
 el(B, 'skip-btn').click();
-ok(/Skipped — the infinitive is vedere/.test(txt(B, 'feedback')) && el(B, 'submit').textContent === 'Riscrivi →' && JSON.stringify(B.ev('stats')) === '{}', 'Salta: shown, then typed — still not counted');
+ok(/Skipped — the infinitive is vedere/.test(txt(B, 'feedback')) && el(B, 'submit').textContent === 'Riscrivi →' && JSON.stringify(B.ev('stats')) === '{}', 'Skip: shown, then typed — still not counted');
 
 // ---- Rounds, directions, modes, sections ----
 B = deal('verbs', ['parlare']);

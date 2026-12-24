@@ -66,7 +66,7 @@ d.getElementById('card-speak').click();
 ok(last().text === 'noi capiamo', 'it plays the Italian prompt before you answer');
 // ---- Listening ----
 ev("setDirection('listen')");   // Listen is set from the setup page now (the round has only EN → IT and IT → EN)
-ok(ev('direction') === 'listen' && !d.querySelector('#controls [data-dir]'), 'Listen still works in a round (chosen on the setup page; the round menu has no direction)');
+ok(ev('direction') === 'listen' && d.getElementById('round-tools') && !d.querySelector('#round-tools [data-dir]'), 'Listen still works in a round (chosen on the setup page; the round’s tools have no direction)');
 const c0 = ev('deck[index]');
 ok(last().text === `${c0.pronounLabel.split(' / ')[0]} ${c0.italian}` && !!d.getElementById('listen-btn') && !d.getElementById('prompt').textContent.includes(c0.italian), 'listening: the card speaks the Italian and shows no text');
 ok(d.getElementById('pronoun-hint').textContent === 'type what you hear' && d.getElementById('verb-meta').style.display === 'none', 'no meaning or person shown — just "type what you hear"');

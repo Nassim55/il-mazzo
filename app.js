@@ -5191,7 +5191,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The rest of the frame's Italian (Esci, La mia mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
   // under it). Hover it with a mouse, or press and hold it on a touch screen, and a paper slip (#gloss-slip) gives
   // the word, its meaning and what it does here. Not on the round's own working parts (Dec 11 2026, Nassim): the card's
-  // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Salta carry none — the pointer rests on
+  // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Skip carry none — the pointer rests on
   // them after a click, and the slip came up. Keys are the label's own words as glossKey() reads them (lower case, no
   // symbols, up to a ' · ' or ' — '): glossAttr(text) writes the attribute into a template only when there's an entry,
   // glossMark(el) does the same for an element whose words were just set; data-gloss="own" (a synonym's chip) carries its
@@ -5210,7 +5210,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     nomi: ['names', 'The tags on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
     ricomincia: ['start again', 'Takes every tag off this picture so you can name it all again. Your cards keep their reviews.'],
     'al primo colpo': ['at the first go', 'Named right the first time.'],
-    'da ripassare': ['to go over again', 'Named after a miss or Salta: those cards are back in tomorrow’s Ripasso.'],
+    'da ripassare': ['to go over again', 'Named after a miss or Skip: those cards are back in tomorrow’s Ripasso.'],
     'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian, and that opens the next.'],
     'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. It opens when the one before it is passed.'],
     'la lezione': ['the lesson', 'A few short steps that explain the stage before its cards. Read it again any time.'],
@@ -5635,7 +5635,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== DOM refs =====
   const container = document.getElementById('container');
   const gameArea = document.getElementById('game-area');
-  const controlsEl = document.getElementById('controls');
   const scoreEl = document.getElementById('score');
   const currentEl = document.getElementById('current');
   const totalEl = document.getElementById('total');
@@ -6982,7 +6981,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       </aside>
       `
   };
-  const CHART_TITLES = {   // the round's menu row (English, Dec 22 2026) and the sheet's label; the chart keeps its Italian heading
+  const CHART_TITLES = {   // which chart the round's Chart button opens (its tooltip and name), and the sheet's label (English, Dec 22 2026); the chart keeps its Italian heading
     plurale: 'The plural', presente: 'The present', participi: 'The participle', numeri: 'How they’re built', pronomi: 'The pronouns', endings: 'The endings', irregular: 'The irregulars',
     agreement: 'Agreement', avverbi: 'The little words', possessives: 'The possessives', determinanti: 'This and that', prepositions: 'Joined with the article', sidice: 'Set expressions',
     phrases: 'In practice', mipiace: 'Verbs like piacere', determiners: 'My, this, some', pronouns: 'The pronouns', expressions: 'Expressions' };
@@ -7008,7 +7007,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!btn) return;
     const k = chartKey();
     btn.hidden = !k;
-    if (k) btn.innerHTML = `<span class="chart-glyph" aria-hidden="true">▦</span><span class="band-name">${CHART_TITLES[k]}</span><span class="band-line">This card’s chart</span>`;   // a row of the round's menu, as its others
+    if (k) { btn.title = `This card’s chart: ${CHART_TITLES[k]}`; btn.setAttribute('aria-label', `Chart: ${CHART_TITLES[k]}`); }   // which one is in its name; the button only says Chart
     syncPinnedChart();
   }
   // Pinned (Nov 2026): the drawer stays open beside the round instead of over it — no
@@ -8070,7 +8069,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // A picture full of things (SCENES, in scenes.js, built by tools/scenes/build.js): click one and name it in Italian, with
   // its article; named, it keeps a little tag, so a finished picture reads like a picture dictionary. Every thing is a noun
   // of the deck, and naming it is a review of its card (Sostantivi, English → Italian; sceneReview): right first time
-  // counts as right, a miss or Salta as wrong, and then the word is typed before the card closes and its tag is
+  // counts as right, a miss or Skip as wrong, and then the word is typed before the card closes and its tag is
   // terracotta, back in tomorrow's Ripasso. Lenient as the deck is (accents, capitals) and strict on the article — but a
   // missing article is a hint (+ articolo), not a miss, as on the canvas; the picture's other names (il muro for la
   // parete) and its plurals, where it shows several, are right too. Le scene is a page in a section's place, like Il
@@ -8255,11 +8254,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           <input type="text" class="sc-input" id="sc-answer" lang="it" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="il… la… lo… l’…" aria-label="Its name in Italian, with its article">
           <div class="sc-hint" id="sc-hint" aria-live="polite"></div>
           <div class="sc-card-keys">${['à', 'è', 'é', 'ì', 'ò', 'ù'].map(ch => `<button type="button" class="sc-key" data-sc-key="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>
-          <div class="sc-card-foot"><button type="button" class="sc-skip" id="sc-skip">Salta</button><span class="sc-retype-note">Type it to go on</span><button type="button" class="submit sc-go" id="sc-go">Controlla ↵</button></div>
+          <div class="sc-card-foot"><button type="button" class="sc-skip" id="sc-skip">Skip</button><span class="sc-retype-note">Type it to go on</span><button type="button" class="submit sc-go" id="sc-go">Controlla ↵</button></div>
         </div>
         <div class="sc-foot">
           <span class="sc-key-row"><i class="sc-dot"></i>Named first time</span>
-          <span class="sc-key-row"><i class="sc-dot is-miss"></i>Named after a miss or <span lang="it">Salta</span>: back in tomorrow’s Ripasso</span>
+          <span class="sc-key-row"><i class="sc-dot is-miss"></i>Named after a miss or Skip: back in tomorrow’s Ripasso</span>
           <span>Each thing is a noun of your deck: naming it counts as a review of its card.</span>
         </div>
       </div>`;
@@ -8479,7 +8478,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sceneMiss(k, res.reason === 'article' ? 'mind the article' : '');
   }
   function sceneSkip() { if (scenePlay && scenePlay.sel && scenePlay.phase === 'ask') sceneMiss(scenePlay.sel, ''); }
-  function sceneMiss(k, why) {   // a wrong answer or Salta: a wrong review (once a visit), and the word to type
+  function sceneMiss(k, why) {   // a wrong answer or Skip: a wrong review (once a visit), and the word to type
     if (!scenePlay.missed.has(k)) { sceneReview(k, false); scenePlay.missed.add(k); }
     scenePlay.phase = 'retype';
     scenePlay.why = why;
@@ -8723,7 +8722,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function showSetup() {
     if (lastDeckLive()) saveLastDeck();   // leaving a round: L'ultimo mazzo, an answered card counted as done
     setupDraws++;
-    closeRoundMenu();
     hideLockPop();
     hideSpassoPop();
     unflip();   // a round left on a card that came Italian → English: the round's own direction back
@@ -11610,14 +11608,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     </div>
     <div class="answer-extras">
       <div class="accent-keys" role="group" aria-label="Accented letters"><button type="button" class="accent-key" data-ch="à" aria-label="Type à">à</button><button type="button" class="accent-key" data-ch="è" aria-label="Type è">è</button><button type="button" class="accent-key" data-ch="é" aria-label="Type é">é</button><button type="button" class="accent-key" data-ch="ì" aria-label="Type ì">ì</button><button type="button" class="accent-key" data-ch="ò" aria-label="Type ò">ò</button><button type="button" class="accent-key" data-ch="ù" aria-label="Type ù">ù</button><button type="button" class="accent-key" data-ch="'" aria-label="Type an apostrophe">’</button></div>
-      <button type="button" class="ghost skip-btn" id="skip-btn">Salta</button>
+      <div class="round-tools" id="round-tools" role="group" aria-label="This round"></div>
+      <button type="button" class="skip-btn" id="skip-btn">Skip</button>
     </div>
     <div class="speak-hint" id="speak-hint" aria-live="polite"></div>
   `;
 
   // ===== On a phone (Nov 2026) =====
-  // The round's controls live behind ⋯ (a drawer; a sheet on a phone). Accent keys type into the
-  // answer; taps on them, on Controlla and on Salta keep the keyboard up. With the keyboard up the
+  // Accent keys type into the answer; taps on them, on Controlla, on Skip and on the round's tools keep the keyboard up. With the keyboard up the
   // round gets compact (kb-open). The setup page's hand bar follows you once the table scrolls away.
   function lockAnswer(ans, on) {   // instead of disabled, which drops the focus — and with it a phone's keyboard
     if (!ans) return;
@@ -11653,41 +11651,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     scrollWatched = card;
     if (card) scrollObserver.observe(card, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   }
-  // The band lies over the round (Dec 2026): it hangs from the header's rule and the veil dims everything below, so the card
-  // never moves. Both read the header's place; each property is set on its own element, and only when it changes.
-  const roundVeil = document.getElementById('round-veil');
-  function placeRoundMenu() {
-    const head = container.querySelector(':scope > header');
-    if (!head) return;
-    const set = (el, name, v) => { if (el.style.getPropertyValue(name) !== v) el.style.setProperty(name, v); };
-    set(controlsEl, '--band-top', `${head.offsetTop + head.offsetHeight}px`);
-    set(roundVeil, '--veil-top', `${Math.max(0, Math.round(head.getBoundingClientRect().bottom))}px`);
-    const kb = container.classList.contains('own-kb') ? document.getElementById('mz-kb') : null;   // a phone's sheet covers the whole keyboard
-    set(controlsEl, '--sheet-h', `${kb ? kb.offsetHeight : 0}px`);
-  }
-  function openRoundMenu() {   // typing carries on with it open: its buttons leave the answer box focused
-    if (container.dataset.round !== '1' || container.dataset.view !== 'game') return;
-    placeRoundMenu();
-    container.classList.add('menu-open');
-    document.getElementById('round-menu-btn').setAttribute('aria-expanded', 'true');
-  }
-  function closeRoundMenu() {
-    if (!container.classList.contains('menu-open')) return;
-    container.classList.remove('menu-open');
-    document.getElementById('round-menu-btn').setAttribute('aria-expanded', 'false');
-    const ans = document.getElementById('answer');
-    if (container.dataset.view === 'game' && ans) ans.focus();   // straight back to typing
-  }
-  document.getElementById('round-menu-btn').addEventListener('click', () => (container.classList.contains('menu-open') ? closeRoundMenu() : openRoundMenu()));
   document.getElementById('change-btn').addEventListener('click', showSetup);   // Esci: back to your cards
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && container.classList.contains('menu-open')) { e.preventDefault(); closeRoundMenu(); } });
-  roundVeil.addEventListener('click', closeRoundMenu);   // a tap on the dimmed round folds the band away
-  const keepRoundMenuPlaced = () => { if (container.classList.contains('menu-open')) placeRoundMenu(); };
-  window.addEventListener('resize', keepRoundMenuPlaced);
-  window.addEventListener('scroll', keepRoundMenuPlaced, { passive: true });
-  controlsEl.addEventListener('pointerdown', e => {   // a tap on the band's buttons leaves the answer box focused (the slider still takes it, to drag)
-    if (document.activeElement && document.activeElement.id === 'answer' && e.target.closest('button')) e.preventDefault();
-  });
   gameArea.addEventListener('pointerdown', e => {   // keep the keyboard up: taps in the round leave the answer box focused — only other text boxes take it
     if (!document.activeElement || document.activeElement.id !== 'answer') return;
     if (e.target.closest('input, textarea, select, a, [contenteditable="true"]')) return;
@@ -11720,7 +11684,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-23T17:45Z';
+  const BUILD = '2026-12-24T01:20Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12318,13 +12282,13 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     ], timing);
   }
   gameArea.addEventListener('click', e => { if (e.target.closest && e.target.closest('#reshuffle-btn')) shuffleRound(); });
-  document.addEventListener('click', e => {   // the header's Salta (phones)
+  document.addEventListener('click', e => {   // the header's Skip (phones)
     if (e.target.closest && e.target.closest('#skip-top')) {
       const s = document.getElementById('skip-btn');
-      if (s && !s.hidden && !s.disabled && container.dataset.view === 'game') s.click();   // only when Salta is there to press
+      if (s && !s.hidden && !s.disabled && container.dataset.view === 'game') s.click();   // only when Skip is there to press
     }
   });
-  document.addEventListener('pointerdown', e => {   // keep the answer box focused (and a phone's keyboard up) when Salta is tapped up top
+  document.addEventListener('pointerdown', e => {   // keep the answer box focused (and a phone's keyboard up) when Skip is tapped up top
     if (e.target.closest && e.target.closest('#skip-top') && document.activeElement && document.activeElement.id === 'answer') e.preventDefault();
   });
   // The installable app (Nov 2026): on the hosted site, a service worker keeps Il Mazzo working
@@ -12445,36 +12409,38 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
     handBarObserver.observe(table);
   }
-  // The round's band (Dec 2026, Nassim chose A·3·2 of the canvas "Il Mazzo — a simpler round menu", Yaf2dwGCmWqhnr8sycj6Xk):
-  // under the header, opened by the sliders mark — how many cards, then the things to do. The way out is Esci, in the header.
-  // A menu since Dec 19 2026 (D of the canvas "Il Mazzo — the round menu without the direction", 6dEHKLKRBDgVHhUN3REXzB):
-  // no EN → IT switch (the way is chosen on the setup page), and each action a row with a line on what it does.
-  // Mescola left it on Dec 21 2026 for the card's top-left corner (`shuffleRound`).
-  const BAND_ICONS = {
-    pick: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
-    save: '<path d="M7 3h10v18l-5-4-5 4z"/>',
+  // The round's tools (Dec 24 2026, Nassim chose E2 of the canvas "Il Mazzo — the card screen without its menu",
+  // 8LCzxZ5Q1BG77FSZ4rm7si): the round's menu is gone, and what it held sits on the answer's line, between the accents and
+  // Skip — Save, Chart, Choose (his order), each a sign with its name under it, then the deck size. On a phone they wait for the
+  // card's back, beside Avanti, so the front stays the card, the answer and the keys. They're in cardHTML, drawn again with it.
+  const TOOL_ICONS = {
+    save: '<path d="M5 3.5h11l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5zM8 3.5V8h7V3.5M7.5 20.5v-7h9v7"/>',
+    chart: '<path d="M12 6.5c-2-1.5-5-2-8.5-1.5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5zM12 6.5V20"/>',
+    choose: '<path d="M6 8h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM8.5 4H18a2 2 0 0 1 2 2v11M6.9 14.7l2 2 3.4-4.2"/>',
   };
-  const SAVED_LINE = 'Kept for next time, on the home page';
-  const bandIcon = k => `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${BAND_ICONS[k]}</svg>`;
+  const toolBtn = (k, id, name, title, attrs = '') => `<button type="button" class="tool" id="${id}" title="${title}"${attrs}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TOOL_ICONS[k]}</svg><span class="tool-name">${name}</span></button>`;
+  const SAVE_LINE = 'Keep this deck, on the home page next time', SAVED_LINE = 'Kept for next time, on the home page';
+  function showSaved(name) {   // Save, Saved, or that it couldn't be
+    const btn = document.getElementById('save-deck-btn');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(savedLive));
+    btn.title = savedLive ? SAVED_LINE : SAVE_LINE;
+    btn.querySelector('.tool-name').textContent = name || (savedLive ? 'Saved' : 'Save');
+  }
   function showGameControls() {
     hideLockPop();
     container.dataset.round = '1';
-    controlsEl.innerHTML = `
-      <div class="band-row"><div class="game-trim" id="game-trim"></div></div>
-      <div class="band-acts">
-        ${reviewMode ? '' : `<button type="button" class="band-btn" id="game-focus-btn">${bandIcon('pick')}<span class="band-name">Choose</span><span class="band-line">Pick which cards to practise</span></button>`}
-        <button type="button" class="band-btn" id="save-deck-btn">${bandIcon('save')}<span class="band-name band-word">${savedLive ? '✓ Saved' : 'Save'}</span><span class="band-line">${savedLive ? SAVED_LINE : 'Keep this deck, on the home page next time'}</span></button>
-        <button type="button" class="band-btn chart-btn" id="chart-btn" hidden></button>
-      </div>
-    `;
-    document.getElementById('save-deck-btn').addEventListener('click', e => {
-      const word = e.currentTarget.querySelector('.band-word'), line = e.currentTarget.querySelector('.band-line');
-      if (!saveDeckNow()) { word.textContent = 'Couldn\'t save'; return; }
+    document.getElementById('round-tools').innerHTML = toolBtn('save', 'save-deck-btn', 'Save', SAVE_LINE)
+      + toolBtn('chart', 'chart-btn', 'Chart', 'This card’s chart', ' hidden')
+      + (reviewMode ? '' : toolBtn('choose', 'game-focus-btn', 'Choose', 'Pick which cards to practise'))
+      + '<div class="game-trim" id="game-trim"></div>';
+    showSaved();
+    document.getElementById('save-deck-btn').addEventListener('click', () => {
+      if (!saveDeckNow()) { showSaved('Not saved'); return; }
       savedLive = true;
       const last = lastDeck();
       if (last && roundId && last.id === roundId) forgetLastDeck();   // this round is Il mazzo salvato now: not twice in Da fare
-      word.textContent = '✓ Saved';
-      line.textContent = SAVED_LINE;
+      showSaved();
     });
     document.getElementById('chart-btn').addEventListener('click', openChart);
     updateChartBtn();
@@ -12490,7 +12456,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== Deck size: sliders =====
   // One slider for the deck size, from 1 to the whole session pool. After "Practise
   // the ones I missed" (or a mid-game Focus) the deck has two groups — those cards and
-  // the rest of the pool — so there are two sliders, one per group. Growing adds the
+  // the rest of the pool — so the end card has two sliders, one per group; a round has room
+  // for one (Dec 24 2026), which sizes the two together (resizeFocusedDeck). Growing adds the
   // group's unplayed cards (the rest in the session's pick order: random, or the most
   // common next); shrinking trims from the end of the play order. With two sliders a
   // group can't drop below the cards already played from it, and the deck never empties.
@@ -12503,6 +12470,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <span class="trim-name">${name}</span>
       <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${value} of ${max}">
       <output class="trim-value" id="${id}-value" for="${id}">${value} / ${max}</output>
+    </label>`;
+  }
+  const deckCount = n => `${n} card${+n === 1 ? '' : 's'}`;
+  // A round's slider, among its tools: the count is its name (24 cards), as the others have theirs
+  function roundSliderHTML(value, min, max, step = 1) {
+    return `<label class="trim-slider tool-deck" title="Deck size, out of ${max}">
+      <input type="range" id="game-trim-input" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="Deck size" aria-valuetext="${value} of ${max}">
+      <output class="trim-value" id="game-trim-input-value" for="game-trim-input">${deckCount(value)}</output>
     </label>`;
   }
   // Whole verbs (Dec 2026, Nassim): in a conjugation round where every verb brings the same forms — io and tu,
@@ -12521,28 +12496,34 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function refreshDeckSliders() {
     const box = document.getElementById('game-trim');
     if (!box || !sessionPool) return;
-    const P = sessionPool.length;
+    const P = sessionPool.length, inRound = container.dataset.view !== 'complete';
     if (!sessionFocused) {
       const k = verbStep(sessionPool), step = k > 1 && verbStep(deck) === k ? k : 1;
-      box.innerHTML = trimSliderHTML('game-trim-input', 'Deck size', deck.length, step, P, '', step);
+      box.innerHTML = inRound ? roundSliderHTML(deck.length, step, P, step) : trimSliderHTML('game-trim-input', 'Deck size', deck.length, step, P, '', step);
+    } else if (inRound) {   // never below the cards already played
+      box.innerHTML = roundSliderHTML(deck.length, Math.min(deck.length, Math.max(1, index)), P);
     } else {
       const focusKeys = new Set(sessionMaxDeck.map(c => c.key));
       const F = sessionMaxDeck.length, R = P - F;
       const inFocus = deck.filter(c => focusKeys.has(c.key)).length;
-      const at = container.dataset.view === 'complete' ? 0 : index;   // at the end of a round: sizing the next one, none of it played
-      const playedFocus = deck.slice(0, at).filter(c => focusKeys.has(c.key)).length;
-      const playedRest = Math.min(at, deck.length) - playedFocus;
-      box.innerHTML = trimSliderHTML('game-trim-focus', sessionIsReview ? 'Missed' : 'Focus', inFocus, playedFocus, F, ' is-focus')
-        + (R > 0 ? trimSliderHTML('game-trim-rest', 'The rest', deck.length - inFocus, playedRest, R) : '');
+      box.innerHTML = trimSliderHTML('game-trim-focus', sessionIsReview ? 'Missed' : 'Focus', inFocus, 0, F, ' is-focus')   // sizing the next round: none of it played
+        + (R > 0 ? trimSliderHTML('game-trim-rest', 'The rest', deck.length - inFocus, 0, R) : '');
     }
     box.querySelectorAll('input[type="range"]').forEach(input => {
       trimFill(input);
       input.addEventListener('input', () => {
         trimFill(input);
-        document.getElementById(`${input.id}-value`).textContent = `${input.value} / ${input.max}`;
+        document.getElementById(`${input.id}-value`).textContent = inRound ? deckCount(input.value) : `${input.value} / ${input.max}`;
         input.setAttribute('aria-valuetext', `${input.value} of ${input.max}`);
       });
-      input.addEventListener('change', () => (input.id === 'game-trim-input' ? handleGameResize() : handleGameResizeParts(input)));
+      input.addEventListener('pointerdown', () => { input.dataset.dragged = '1'; });
+      input.addEventListener('change', () => {
+        if (input.id === 'game-trim-input') handleGameResize(); else handleGameResizeParts(input);
+        if (!inRound || container.dataset.view !== 'game') return;
+        // the slider is drawn again: dragged, back to typing; moved with the arrow keys, the new one takes the focus
+        const next = document.getElementById(input.dataset.dragged ? 'answer' : 'game-trim-input');
+        if (next && !(input.dataset.dragged && ownKb())) next.focus();
+      });
     });
   }
   function afterResize(currentKey) {
@@ -12565,6 +12546,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (container.dataset.view === 'complete') index = 0;   // the end of a round: sizing the next one, none of it played yet
     const step = +input.step || 1, newSize = Math.max(step, Math.round(parseInt(input.value, 10) / step) * step);   // whole verbs, whatever the browser sends
     if (!Number.isFinite(newSize) || newSize <= 0 || newSize === deck.length) return;
+    if (sessionFocused && container.dataset.view !== 'complete') { resizeFocusedDeck(newSize); return; }
     const currentKey = deck[index] && deck[index].key;
     if (newSize < deck.length) {
       deck = deck.slice(0, newSize);
@@ -12585,6 +12567,20 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     afterResize(currentKey);
   }
 
+  // One slider over the two groups, in a round of the missed (or a Focus pick): fewer cards takes from the rest first, more
+  // brings back the missed ones first
+  function resizeFocusedDeck(size) {
+    const focusKeys = new Set(sessionMaxDeck.map(c => c.key)), isFocus = c => focusKeys.has(c.key);
+    const played = deck.slice(0, index), playedF = played.filter(isFocus).length, playedR = played.length - playedF;
+    const f = deck.filter(isFocus).length, r = deck.length - f;
+    if (size < deck.length) {
+      const rWant = Math.max(playedR, r - (deck.length - size));
+      resizeDeckParts(Math.max(playedF, size - rWant), rWant);
+    } else {
+      const fWant = Math.min(sessionMaxDeck.length, f + size - deck.length);
+      resizeDeckParts(fWant, size - fWant);
+    }
+  }
   // Two groups: the missed (or Focus) cards, and the rest of the pool
   function handleGameResizeParts(changed) {
     const focusEl = document.getElementById('game-trim-focus'), restEl = document.getElementById('game-trim-rest');
@@ -12878,7 +12874,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; if (savedLive && container.dataset.view === 'game') saveDeckNow(); else if (lastDeckLive()) saveLastDeck(); });
 
   function startGame(resume) {
-    closeRoundMenu();
     unflip();
     if (!(resume && resume.resumeRound)) resume = null;   // a click passes its event: only a saved round resumes
     hideConjPop();
@@ -12969,8 +12964,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     mustRetype = false;
     stopListening();
     speakHint('');
-    const skipReset = document.getElementById('skip-btn');
-    if (skipReset) skipReset.hidden = false;
+    showSkip(true);
     const ansReset = document.getElementById('answer');
     if (ansReset) {
       ansReset.classList.remove('retype', 'retype-miss');
@@ -12981,7 +12975,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (SUBJECTS[subject].parts) updateChartBtn();   // Presente: a regular verb's chart, or an irregular one's
     verbGate = wantsInfinitive(card) ? infinitiveCard(card) : null;
     if (verbGate) card = verbGate;   // the verb's infinitive first
-    cardFresh = !verbGate && freshCard(card);   // never answered: says so, and its Salta is free
+    cardFresh = !verbGate && freshCard(card);   // never answered: says so, and its Skip is free
     const newTag = document.getElementById('card-new');
     if (newTag) { newTag.hidden = !cardFresh; newTag.textContent = cardFresh ? `new ${cardSection(card).itemWord}` : ''; }
     setSkipLabels(cardFresh);
@@ -13361,8 +13355,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function infinitiveAnswered(skipped) {
     const ans = document.getElementById('answer'), sub = document.getElementById('submit'), fb = document.getElementById('feedback');
     const card = verbGate, result = skipped ? { correct: false } : checkCard(ans.value, card, false);
-    const skipBtn = document.getElementById('skip-btn');
-    if (skipBtn) skipBtn.hidden = true;
+    showSkip(false);
     answered = true;
     lockAnswer(ans, true);
     sub.textContent = 'Avanti →';
@@ -13406,12 +13399,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // ===== A new word's first look (Dec 2026, Nassim: a word you've never answered should say so the first time, and you
   // can type it as usual or take one free skip) =====
   // A card whose word has no answer yet, in any direction, shows a quiet "new noun" (verb, phrase…) above its prompt, and
-  // its Salta reads "Salta · free": the answer shows and is typed out as after any skip, but nothing is counted — no score,
+  // its Skip reads "Skip · free": the answer shows and is typed out as after any skip, but nothing is counted — no score,
   // the streak kept, no history, no review, not among the missed. Once per word: the free look is kept (FREE_LOOK_KEY,
   // synced, in backups), so the word's next card is an ordinary one, though the map shows it "not tried" until it's answered.
   // Typing an answer instead counts as it always has. Not the infinitive card (it counts for nothing anyway).
   const FREE_LOOK_KEY = 'mazzo-free-look-v1';   // { "<section>:<word key>": { at } } — Presente's words under their part (verbs, irregular)
-  const newWordsOn = () => window.MAZZO_NEW_WORDS !== false;   // the test harness turns it off: its suites press Salta for a miss
+  const newWordsOn = () => window.MAZZO_NEW_WORDS !== false;   // the test harness turns it off: its suites press Skip for a miss
   const freeLookId = (s, key) => `${partOf(s, key)}:${key}`;
   let cardFresh = false;   // the card on screen is a new word's, its free look not yet taken
   function freeLooks() {
@@ -13434,16 +13427,21 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     all[freeLookId(card.subject || subject, card.noun)] = { at: Date.now() };
     try { localStorage.setItem(FREE_LOOK_KEY, JSON.stringify(all)); syncTouched(); } catch (e) { /* storage full */ }
   }
-  function setSkipLabels(free) {   // no tooltip on Salta (Dec 11 2026, Nassim): its words say it
+  function showSkip(on) {   // gone once the card is answered; the header's (a phone's) keeps its room, so nothing up there moves
+    const b = document.getElementById('skip-btn'), top = document.getElementById('skip-top');
+    if (b) b.hidden = !on;
+    if (top) top.style.visibility = on ? '' : 'hidden';
+  }
+  function setSkipLabels(free) {   // no tooltip on Skip (Dec 11 2026, Nassim): its words say it
     for (const id of ['skip-btn', 'skip-top']) {
       const b = document.getElementById(id);
       if (!b) continue;
-      b.textContent = free ? 'Salta · free' : 'Salta';
+      b.textContent = free ? 'Skip · free' : 'Skip';
       b.classList.toggle('free', free);
     }
   }
 
-  // skip === true only from Salta (as a click handler this gets the click event)
+  // skip === true only from Skip (as a click handler this gets the click event)
   function handleSubmit(skip) {
     const skipped = skip === true;
     if (skipped && answered) return;
@@ -13460,15 +13458,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const itToEn = answersEnglish(deck[index]);
     const result = skipped ? { correct: false } : checkCard(raw, card, itToEn);
     const freeLook = skipped && cardFresh;   // a new word's one free skip
-    const skipBtn = document.getElementById('skip-btn');
-    if (skipBtn) skipBtn.hidden = true;   // until the next card
+    showSkip(false);   // until the next card
     const prevStreak = streak;
 
     answered = true;
     lockAnswer(ans, true);
     sub.textContent = 'Avanti →';
 
-    // A typed answer or a skip (Salta) — both count; an empty Enter never gets here. A new word's free look counts for nothing.
+    // A typed answer or a skip (Skip) — both count; an empty Enter never gets here. A new word's free look counts for nothing.
     if (freeLook) { takeFreeLook(card); cardFresh = false; }
     else {
       noteRoundBefore(card);   // for the end card: was it known before this round?
@@ -14034,10 +14031,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>
       </div>
     `;
-    controlsEl.innerHTML = '';
     delete container.dataset.round;
-    closeRoundMenu();
-    refreshDeckSliders();   // the next round's size, on the end card (the round menu is empty now)
+    refreshDeckSliders();   // the next round's size, on the end card (the round's own slider went with its card)
     if (left.length) {
       document.getElementById('practise-missed').addEventListener('click', () => practiseMissed(left));
       document.getElementById('missed-quick').addEventListener('click', () => quickRound(left));
@@ -14086,8 +14081,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       return;
     }
     if (container.dataset.view !== 'game') return;
-    // the band (the slider, its buttons) and the header's buttons keep their own Enter
-    if (e.target && e.target.closest && e.target.closest('#controls, #round-menu-btn, #change-btn')) return;
+    // the round's tools (the slider, its buttons), Skip and the header's buttons keep their own Enter
+    if (e.target && e.target.closest && e.target.closest('#round-tools, #skip-btn, #skip-top, #change-btn')) return;
     e.preventDefault();
     handleSubmit();
   });

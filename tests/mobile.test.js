@@ -16,45 +16,28 @@ ok(bar.innerHTML && /La mia mano · Tempo/.test(bar.textContent) && new RegExp(`
    'the hand bar: La mia mano · Tempo, all its nouns as cards, one button — Start');
 ok(bar.hidden, '…waiting out of sight until the table scrolls away');
 
-// ---- The round: the sliders mark, Esci, and the band ----
+// ---- The round: Esci in the header, the round's tools on the answer's line (Dec 24 2026, E2 of the canvas "Il Mazzo — the
+// card screen without its menu"): the menu, its mark and its veil are gone ----
 bar.querySelector('[data-bar="start"]').click();
 ok(c.dataset.view === 'game' && c.dataset.round === '1', 'the bar\'s Start starts the round');
-const menuBtn = d.getElementById('round-menu-btn'), controls = d.getElementById('controls'), exit = d.getElementById('change-btn');
-ok(menuBtn && exit && exit.getAttribute('aria-label') === 'Esci' && exit.closest('header') && !controls.contains(exit), 'Esci, the way out, sits in the header — not in the band');
+const tools = d.getElementById('round-tools'), exit = d.getElementById('change-btn'), extras = d.querySelector('.answer-extras');
+ok(!d.querySelector('#round-menu-btn, #controls, #round-veil, .band-btn') && !B.ev("typeof openRoundMenu !== 'undefined'"), 'no menu to open: its mark, its band and its veil are gone');
+ok(exit && exit.getAttribute('aria-label') === 'Esci' && exit.closest('header') && exit.parentElement.lastElementChild === exit, 'Esci, the way out, is the header\'s last button');
 ok(!exit.textContent.trim() && exit.querySelector('svg path[d="M6 6l12 12M18 6L6 18"]') && exit.dataset.gloss === 'esci', 'Esci is a × (Dec 18 2026), its name kept for a screen reader and the gloss slip');
-// The round's circle (Dec 2026, F3 of the canvas "Il Mazzo — where the round's menu button goes"): the sliders mark sits by the
-// section's name, as Le regole's circle does on the setup page; a phone's round shows the short name beside it
 const shortName = d.getElementById('app-title-short');
-ok(menuBtn.nextElementSibling === exit && menuBtn.parentElement === exit.parentElement && !menuBtn.closest('.head-name') && !menuBtn.closest('.stats'), 'the sliders mark sits beside Esci, at the right (G1, Dec 18 2026)');
 ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.textContent === 'Nouns' && d.getElementById('app-title').textContent === 'Nouns',
    'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
 ok(ev("shortTitle('Adverbs and conjunctions')") === 'Adverbs' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
    'short names: Adverbs and conjunctions → Adverbs, Ripasso del giorno → Ripasso; La mia mano stays whole');
-ok(['save-deck-btn', 'game-focus-btn', 'chart-btn'].every(id => controls.contains(d.getElementById(id))) && controls.querySelector('#game-trim') && !controls.querySelector('.direction-toggle, [data-dir]'),
-   'the band holds the deck size, Choose, Save and the chart — no direction (Dec 19 2026: chosen on the setup page)');
-ok(d.getElementById('reshuffle-btn') && !controls.contains(d.getElementById('reshuffle-btn')) && d.getElementById('reshuffle-btn').closest('#game-area > .card'),
-   'Mescola is in the card’s corner, not the band (Dec 21 2026)');
-// D of the canvas "Il Mazzo — the round menu without the direction": a menu, each action a row with a line on what it does
-const rows = [...controls.querySelectorAll('.band-acts > .band-btn:not([hidden])')];
-ok(rows.map(b => b.querySelector('.band-name').textContent).join('|') === `Choose|Save|${ev('CHART_TITLES[chartKey()]')}`
-   && rows.every(b => b.querySelector('.band-line').textContent.length > 10 && !b.hasAttribute('title')),
-   `three rows, each its name and a line saying what it does: ${rows.map(b => b.textContent).join(' · ')}`);
-ok(!controls.querySelector('#game-spasso-btn, .kbd-hints, .round-menu-head, [data-answer-mode-btn]') && !d.getElementById('round-menu-backdrop'), 'no A spasso, keyboard hints, heading, Scrivi / Gira or the old drawer\'s backdrop');
-menuBtn.click();
-ok(c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'true', 'the sliders mark opens the band');
-d.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-ok(!c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'false', 'Esc folds it away');
-menuBtn.click(); menuBtn.click();
-ok(!c.classList.contains('menu-open'), '…and so does the mark again');
-// Over the round, not in it (Dec 2026): the band lies over the card, the round under it dims, a tap there closes it
-const veil = d.getElementById('round-veil');
-ok(veil && veil.parentElement === c && veil.getAttribute('aria-hidden') === 'true', 'the veil sits in the round, out of a screen reader\'s way');
-ok(B.w.getComputedStyle(controls).position === 'absolute', 'the band is out of the round\'s flow, so opening it never moves the card');
-menuBtn.click();
-ok(controls.style.getPropertyValue('--band-top') && veil.style.getPropertyValue('--veil-top'), 'opening it hangs the band from the header, and the veil starts there too');
-veil.click();
-ok(!c.classList.contains('menu-open') && menuBtn.getAttribute('aria-expanded') === 'false' && d.activeElement === d.getElementById('answer'),
-   'a tap on the dimmed round folds it away, straight back to typing');
+ok([...extras.children].map(x => x.id || x.className).join() === 'accent-keys,round-tools,skip-btn' && extras.previousElementSibling.classList.contains('input-row'),
+   'under the answer: the accents, the tools, then Skip');
+const buttons = [...tools.querySelectorAll('.tool:not([hidden])')];
+ok(buttons.map(b => b.id).join() === 'save-deck-btn,chart-btn,game-focus-btn' && buttons.map(b => b.querySelector('.tool-name').textContent).join(' · ') === 'Save · Chart · Choose',
+   'Save, Chart, Choose, in that order (Nassim), each with its name under its sign');
+ok(buttons.every(b => b.type === 'button' && b.title && b.querySelector('svg[aria-hidden="true"]')) && buttons[2].querySelector('path[d*="M6.9 14.7l2 2 3.4-4.2"]'),
+   'each says what it does when pointed at; Choose\'s sign is the cards with one ticked');
+ok(tools.lastElementChild.id === 'game-trim' && d.getElementById('game-trim-input-value').textContent === `${ev('deck.length')} cards`, 'then the deck size, its count for a name');
+ok(!tools.querySelector('.direction-toggle, [data-dir], #reshuffle-btn') && d.getElementById('reshuffle-btn').closest('#game-area > .card'), 'no direction (chosen on the setup page), and Mescola stays in the card’s corner');
 
 // ---- Typing: the answer box, accent keys ----
 const a = d.getElementById('answer');
@@ -81,7 +64,7 @@ ok(buzz === 1, 'and the phone buzzes once');
 
 // ---- After the round ----
 d.getElementById('change-btn').click();
-ok(c.dataset.view === 'setup' && c.dataset.round === undefined && !c.classList.contains('menu-open'), 'back at the setup: no ⋯, no open panel');
+ok(c.dataset.view === 'setup' && c.dataset.round === undefined && !d.getElementById('round-tools'), 'back at the setup: no round’s tools');
 ok(B.errors.length === 0, 'no errors along the way');
 // ---- The card's back: what you wrote; the right answer's dash set apart; a skip ----
 const B2 = boot({ 'flipcards-subject': 'nouns' });
@@ -147,29 +130,21 @@ enter();
 ok(!box().dataset.locked && d5.activeElement === box() && /Type it below to go on/.test(d5.getElementById('retype-hint').textContent)
    && !d5.querySelector('.card-foot') && d5.querySelector('#game-area > .card > .card-stamp'),
    'wrong: open for retyping, focused; the retype hint is for screen readers only (no footer line, Dec 2026), and the stamp is the card’s own, outside its scrolling note');
-d5.getElementById('round-menu-btn').click();
-const bandTap = new B5.w.Event('pointerdown', { bubbles: true, cancelable: true });
-d5.getElementById('save-deck-btn').dispatchEvent(bandTap);
-ok(bandTap.defaultPrevented, 'a tap on the band\'s buttons leaves the answer box focused');
-d5.getElementById('round-menu-btn').focus();
-d5.getElementById('round-menu-btn').click();
-ok(d5.activeElement === box() && B5.errors.length === 0, 'folding the band away: straight back to typing');
-// ---- The band: no direction (Dec 19 2026) ----
-const B6 = boot({ 'flipcards-subject': 'nouns' });
-B6.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
-B6.d.getElementById('start-btn').click();
-B6.d.getElementById('round-menu-btn').click();
-const sheet = B6.d.getElementById('controls');
-ok(!sheet.querySelector('[data-dir]') && B6.errors.length === 0, 'the band: no direction at all, not even on a phone');
-// ---- A phone's round: Salta up top ----
+const toolTap = new B5.w.Event('pointerdown', { bubbles: true, cancelable: true });
+d5.getElementById('save-deck-btn').dispatchEvent(toolTap);
+ok(toolTap.defaultPrevented && d5.activeElement === box() && B5.errors.length === 0, 'a tap on the round\'s tools leaves the answer box focused');
+// ---- A phone's round: Skip up top ----
 const B7 = boot({ 'flipcards-subject': 'nouns' });
 B7.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 B7.d.getElementById('start-btn').click();
 B7.d.getElementById('skip-top').click();
-ok(!B7.d.getElementById('feedback').classList.contains('hidden') && /answer is/i.test(B7.d.getElementById('feedback').textContent), 'Salta up top: the card shows its answer, as the old Salta did');
+ok(!B7.d.getElementById('feedback').classList.contains('hidden') && /answer is/i.test(B7.d.getElementById('feedback').textContent), 'Skip up top: the card shows its answer');
+ok(B7.d.getElementById('skip-top').textContent === 'Skip' && B7.d.getElementById('skip-top').style.visibility === 'hidden', 'answered, there is nothing to skip: it goes, keeping its room');
 const at = B7.ev('index');
 B7.d.getElementById('skip-top').click();
 ok(B7.ev('index') === at && B7.errors.length === 0, 'and pressed again while the answer shows, it does nothing (no skipping ahead)');
+B7.d.getElementById('answer').value = B7.ev('deck[index].italian'); B7.d.getElementById('submit').click(); B7.d.getElementById('submit').click();
+ok(B7.ev('index') === at + 1 && B7.d.getElementById('skip-top').style.visibility === '', 'the next card has it back');
 // ---- Il Mazzo's own keyboard on a phone ----
 const B8 = boot({ 'flipcards-subject': 'nouns' });
 B8.ev("clearHand(); topicsIn(['tempo']); updateReadout();");

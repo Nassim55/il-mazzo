@@ -1,6 +1,7 @@
-// Deck size as sliders: one normally; two (the missed cards, and the rest) after
-// "Practise the ones I missed" — live labels, growing and shrinking each group,
-// played cards kept, never an empty deck, and the game's keys left alone.
+// Deck size as sliders: one in a round, always (Dec 24 2026: it sits among the round's tools, with room for one) —
+// after "Practise the ones I missed" it sizes the missed cards and the rest together, the rest first to go and the
+// missed first back; two on the end card (next-round.test.js). Live labels, played cards kept, never an empty deck,
+// and the game's keys left alone.
 const { boot, ok, done } = require('./harness');
 const { w, d, ev, errors, warns } = boot();
 ok(errors.length === 0 && warns.length === 0, 'loads cleanly');
@@ -15,42 +16,60 @@ ev(`selectedNouns = new Set(${JSON.stringify(nouns)}); capValue = '4'; updateRea
 ev("capValue = '4'; updateReadout();");
 el('start-btn').click();
 const n0 = ev('deck.length');
-ok(el('game-trim-input').type === 'range' && +el('game-trim-input').min === 1 && +el('game-trim-input').max === 6 && +el('game-trim-input').value === n0 && label('game-trim-input') === `${n0} / 6`,
-   `a round shows one slider: Deck size, from 1 to all 6 (now ${n0})`);
+ok(el('game-trim-input').type === 'range' && +el('game-trim-input').min === 1 && +el('game-trim-input').max === 6 && +el('game-trim-input').value === n0 && label('game-trim-input') === `${n0} cards` && el('game-trim-input').getAttribute('aria-label') === 'Deck size',
+   `a round shows one slider: the deck size, from 1 to all 6 (now ${n0}), its count for a name`);
 set('game-trim-input', 5, 'input');
-ok(label('game-trim-input') === '5 / 6' && ev('deck.length') === n0 && /%/.test(el('game-trim-input').style.getPropertyValue('--fill')), 'dragging updates the number as you go; the deck changes when you let go');
+ok(label('game-trim-input') === '5 cards' && ev('deck.length') === n0 && /%/.test(el('game-trim-input').style.getPropertyValue('--fill')), 'dragging updates the number as you go; the deck changes when you let go');
 set('game-trim-input', 5);
 ok(ev('deck.length') === 5 && el('total').textContent === '5', 'letting go at 5: five cards');
 set('game-trim-input', 2);
-ok(ev('deck.length') === 2 && label('game-trim-input') === '2 / 6', 'and down to 2');
+ok(ev('deck.length') === 2 && label('game-trim-input') === '2 cards', 'and down to 2');
+set('game-trim-input', 1, 'input');
+ok(label('game-trim-input') === '1 card', 'one card, not 1 cards');
 set('game-trim-input', 6);
 
-// ---- Two sliders after missing some ----
+// ---- Let go: back to typing; moved with the arrow keys, the slider keeps the focus ----
+el('game-trim-input').dispatchEvent(new w.Event('pointerdown', { bubbles: true })); el('game-trim-input').focus();
+set('game-trim-input', 5);
+ok(d.activeElement === el('answer'), 'dragged and let go: straight back to typing');
+el('game-trim-input').focus();
+set('game-trim-input', 6);
+ok(d.activeElement === el('game-trim-input') && ev('deck.length') === 6, 'moved with the arrow keys: the slider, drawn again, keeps the focus');
+
+// ---- After missing some: still one, over the missed cards and the rest ----
 for (const n of ['pane', 'casa', 'libro']) answer(n, 'sbagliato');   // three misses (an empty answer wouldn't count)
 for (const n of ['acqua', 'gatto', 'cane']) answer(n, ev(`deck.find(c => c.noun === ${JSON.stringify(n)}).italian`));
 ev('index = deck.length; render();');
 el('practise-missed').click();
 const missedKeys = ev('sessionMaxDeck.map(c => c.key)');
-ok(!el('game-trim-input') && +el('game-trim-focus').value === 3 && +el('game-trim-focus').max === 3 && +el('game-trim-rest').value === 0 && +el('game-trim-rest').max === 3,
-   'after missing 3: two sliders — Missed 3 of 3, The rest 0 of 3');
-set('game-trim-rest', 2);
+const missedIn = () => ev(`deck.filter(c => ${JSON.stringify(missedKeys)}.includes(c.key)).length`);
+ok(!el('game-trim-focus') && !el('game-trim-rest') && +el('game-trim-input').value === 3 && +el('game-trim-input').min === 1 && +el('game-trim-input').max === 6 && label('game-trim-input') === '3 cards',
+   'after missing 3: one slider, at the 3 missed of all 6');
+set('game-trim-input', 5);
 ok(ev('deck.length') === 5 && ev(`deck.slice(0, 3).every(c => ${JSON.stringify(missedKeys)}.includes(c.key))`) && ev(`deck.slice(3).every(c => !${JSON.stringify(missedKeys)}.includes(c.key))`),
-   'adding 2 of the rest: the missed 3 stay first, then 2 others');
-set('game-trim-focus', 1);
-ok(ev('deck.length') === 3 && ev(`deck.filter(c => ${JSON.stringify(missedKeys)}.includes(c.key)).length`) === 1 && +el('game-trim-rest').value === 2, 'down to 1 missed: the others are untouched');
-set('game-trim-rest', 0);
-set('game-trim-focus', 0);
-ok(ev('deck.length') === 1 && +el('game-trim-focus').value === 1, 'both at 0 would empty the deck, so one card stays');
-set('game-trim-focus', 3); set('game-trim-rest', 3);
-answer(ev('deck[0].noun'), ev('deck[0].italian'));
-const playedMissed = ev(`deck.slice(0, index).filter(c => ${JSON.stringify(missedKeys)}.includes(c.key)).length`);
-ok(+el('game-trim-focus').min === playedMissed && +el('game-trim-rest').min === ev('index') - playedMissed, "a slider can't go below the cards already played from its group");
+   'up to 5: the missed 3 stay first, then 2 others');
+set('game-trim-input', 4);
+ok(ev('deck.length') === 4 && missedIn() === 3, 'down to 4: one of the others goes, the missed stay');
+set('game-trim-input', 2);
+ok(ev('deck.length') === 2 && missedIn() === 2, 'down to 2: the others are gone, then a missed one');
+set('game-trim-input', 4);
+ok(ev('deck.length') === 4 && missedIn() === 3, 'back to 4: the missed one comes back before any other');
+set('game-trim-input', 1);
+ok(ev('deck.length') === 1 && +el('game-trim-input').value === 1, 'never an empty deck');
+set('game-trim-input', 6);
+answer(ev('deck[0].noun'), ev('deck[0].italian')); el('submit').click();
+answer(ev('deck[1].noun'), ev('deck[1].italian')); el('submit').click();
+const playedKeys = ev('deck.slice(0, index).map(c => c.key)');
+ok(ev('index') === 2 && +el('game-trim-input').max === 6, '(two cards played)');
+set('game-trim-input', 3);
+ok(+el('game-trim-input').min === 2 && ev('deck.length') === 3 && JSON.stringify(ev('deck.slice(0, 2).map(c => c.key)')) === JSON.stringify(playedKeys), "it can't go below the cards already played, and they stay");
+set('game-trim-input', 6);
 
 // ---- The game's keys ----
 const before = ev('index');
-el('game-trim-rest').focus();
-el('game-trim-rest').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-ok(ev('index') === before, "keys pressed on a slider don't move the game on");
+el('game-trim-input').focus();
+el('game-trim-input').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+ok(ev('index') === before && !ev('answered'), "keys pressed on the slider don't move the game on");
 
 // ---- Conjugations: whole verbs (Dec 2026) ----
 const VERBS = ['parlare', 'mangiare', 'vedere', 'essere'];

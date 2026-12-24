@@ -33,8 +33,8 @@ ok(!!card.querySelector('.complete-actions #game-trim + #play-again'), 'the deck
 btn().click();
 ok(ev('container.dataset.view') === 'game' && JSON.stringify(ev('deck.map(c => c.noun).sort()')) === JSON.stringify(['casa', 'pane']) && d.getElementById('total').textContent === '2', 'review round: the 2 missed cards in play');
 ok(ev('sessionPool.length') === 4, 'the pool is still the full original set of 4 (a filter, not a new deck)');
-ok(!d.getElementById('game-trim-input') && slider('game-trim-focus').name === 'Missed' && slider('game-trim-focus').value === 2 && slider('game-trim-focus').max === 2
-   && slider('game-trim-rest').name === 'The rest' && slider('game-trim-rest').value === 0 && slider('game-trim-rest').max === 2, 'Deck size becomes two sliders: Missed 2 of 2, and The rest 0 of 2');
+const size = () => d.getElementById('game-trim-input');
+ok(!d.getElementById('game-trim-focus') && +size().value === 2 && +size().max === 4, 'the deck size: 2 cards, up to all 4 (one slider in a round since Dec 24 2026; the end card has the two)');
 d.getElementById('game-focus-btn').click();
 ok(d.getElementById('focus-total').textContent === '4' && JSON.stringify(ev('[...focusChecked].sort()')) === JSON.stringify(['casa', 'pane']), 'Focus lists all 4, with only the missed 2 ticked');
 d.getElementById('focus-cancel') ? d.getElementById('focus-cancel').click() : ev('closeFocusModal()');
@@ -74,12 +74,12 @@ finish();
 ok(JSON.stringify(missedShown().sort()) === JSON.stringify(['io capisco', 'noi capiamo']), `verbs: just the missed forms, with their pronoun (${missedShown().join(', ')})`);
 btn().click();
 ok(JSON.stringify(ev('deck.map(c => c.key).sort()')) === JSON.stringify(['capire|io', 'capire|noi']), 'verb review round: capire|io and capire|noi only');
-ok(slider('game-trim-focus').value === 2 && slider('game-trim-focus').max === 2 && slider('game-trim-rest').max === 4, 'verbs: Missed 2 of 2, with the other 4 forms of capire as The rest');
-setSlider('game-trim-rest', 4);
+ok(+size().value === 2 && +size().max === 6, 'verbs: the 2 missed, up to all 6 forms of capire');
+setSlider('game-trim-input', 6);
 ok(ev('deck.length') === 6 && new Set(ev('deck.map(c => c.key)')).size === 6 && ev("deck.map(c => c.person).join()") === 'io,tu,lui,noi,voi,loro', 'growing to all brings back the other 4 forms, and the six play in order, io to loro');
 d.getElementById('game-focus-btn').click();
 ev("focusChecked = new Set(['capire']); applyFocus();");
-ok(!ev('sessionIsReview') && slider('game-trim-focus').name === 'Focus' && !d.getElementById('game-trim-rest'), 'applying your own Focus pick ends the review (the slider says Focus; nothing is left over)');
+ok(!ev('sessionIsReview') && ev('sessionFocused') && +size().value === 6 && +size().max === 6, 'applying your own Focus pick ends the review (nothing is left over)');
 d.getElementById('change-btn').click();
 // ---- Adjectives (All forms) and phrases ----
 d.querySelector('#subject-toggle [data-subject="adjectives"]').click();

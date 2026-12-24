@@ -1379,7 +1379,6 @@
   .container[data-side="0"][data-view="setup"] #game-area { max-width: none; }
   .container[data-view="setup"] .stats,
   .container[data-view="setup"] .progress-bar,
-  .container[data-view="setup"] #controls { display: none; }
   .container[data-side="1"] .setup-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 372px;
@@ -1660,7 +1659,6 @@
   .container[data-view="racconto"] { max-width: 860px; }
   .container[data-view="racconto"] .stats,
   .container[data-view="racconto"] .progress-bar,
-  .container[data-view="racconto"] #controls { display: none; }
 
   .story-hero { text-align: center; max-width: 640px; margin: 0 auto 22px; }
   .story-title { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 52px; line-height: 1.05; margin: 6px 0 12px; color: var(--ink); }
@@ -1849,7 +1847,6 @@
   .container[data-view="passive"] { max-width: 720px; }
   .container[data-view="passive"] .stats,
   .container[data-view="passive"] .progress-bar,
-  .container[data-view="passive"] #controls { display: none; }
 
   /* An irregular verb's present, in a popout over its tile */
   .conj-pop { position: absolute; z-index: 150; min-width: 220px; max-width: 300px; padding: 14px 18px 12px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.18);
@@ -2102,77 +2099,24 @@
   /* ===== On a phone (Nov 2026) ===== */
   body { padding: calc(32px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }   /* the page's own padding, clear of a notch and the home bar */
   button, a, input, select, label, summary, .verb-chip, .map-row { touch-action: manipulation; }
-  /* the round's band (Dec 2026, A·3·2 of the canvas "Il Mazzo — a simpler round menu", Yaf2dwGCmWqhnr8sycj6Xk): the sliders mark
-     folds a slim band down under the header — how many cards, which way, Mescola · Scegli · Salva · the chart — and Esci leaves
-     (since Dec 2026 it lies over the card: see below) */
-  .round-menu-btn, .exit-btn { display: none; }
-  /* the round's two circles (Dec 18 2026, G1 of the canvas "Il Mazzo — where the round's menu button goes"): the sliders mark and Esci,
-     a ×, side by side at the right in the outline Le regole wears beside the name on the setup page; first the sliders sat by the name
-     (F3, Dec 17) and Esci was an ink pill. They sit where the name's lowercase does (Dec 17, Nassim: the circle rode high), not on the
-     header's middle: 5.5px up at 36px. Esci's name stays for a screen reader (aria-label) and the gloss slip */
-  .container[data-round="1"][data-view="game"] .round-menu-btn,
+  .exit-btn { display: none; }
+  /* Esci, a × in the outline Le regole wears beside the name on the setup page (Dec 18 2026, G1 of the canvas "Il Mazzo — where the
+     round's menu button goes"), the header's one button since the round's menu went (Dec 24 2026). It sits where the name's lowercase
+     does (Dec 17, Nassim: the circle rode high), not on the header's middle: 5.5px up at 36px. Its name stays for a screen reader
+     (aria-label) and the gloss slip */
   .container[data-round="1"][data-view="game"] .exit-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; align-self: center; width: 30px; height: 30px;
-    position: relative; top: -5.5px; margin-left: 8px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
-  .container[data-round="1"][data-view="game"] .round-menu-btn { margin-left: 32px; }
-  .container[data-round="1"][data-view="game"] > header .stats { margin-left: auto; }   /* the score and count just before the pair, which stays together */
-  .container[data-round="1"][data-view="game"] .round-menu-btn:hover, .container[data-round="1"][data-view="game"] .exit-btn:hover { border-color: var(--ink); }
-  .container[data-round="1"][data-view="game"] .round-menu-btn[aria-expanded="true"] { border-color: var(--ink); background: rgba(28, 22, 17, 0.08); }
+    position: relative; top: -5.5px; margin-left: 32px; padding: 0; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+  .container[data-round="1"][data-view="game"] > header .stats { margin-left: auto; }   /* the score and count just before it */
+  .container[data-round="1"][data-view="game"] .exit-btn:hover { border-color: var(--ink); }
   .title-short { display: none; }
-  /* Over the round, not in it (Dec 2026, C + D of the canvas "Il Mazzo — the round menu over the card", AC4qXhPSeu2D3PaKks2ppm):
-     the band hangs from the header's rule (--band-top, set by placeRoundMenu) over the card, which never moves, and everything
-     under the header dims (.round-veil, from --veil-top down; a tap on it folds the band away). On a phone: a sheet from the bottom. */
-  #controls { display: none; }
-  .container[data-round="1"][data-view="game"] #controls { display: flex; flex-direction: column; gap: 10px; position: absolute; z-index: 41;
-    top: var(--band-top, 0px); left: -20px; right: -20px; margin: 0; padding: 16px 20px 18px; background: var(--paper);
-    border: 1px solid rgba(28, 22, 17, 0.16); border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 24px 30px -18px rgba(28, 22, 17, 0.45);
-    font-size: 13px; color: var(--ink-soft);
-    visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity 0.16s ease, transform 0.2s ease, visibility 0s 0.2s; }
-  .container.menu-open[data-round="1"][data-view="game"] #controls { visibility: visible; opacity: 1; transform: none; transition: opacity 0.16s ease, transform 0.2s ease; }
-  .round-veil { display: none; }
-  .container[data-round="1"][data-view="game"] .round-veil { display: block; position: fixed; z-index: 40; top: var(--veil-top, 0px); left: 0; right: 0; bottom: 0;
-    background: rgba(28, 22, 17, 0.34); visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0s 0.2s; cursor: pointer; }
-  .container.menu-open[data-round="1"][data-view="game"] .round-veil { visibility: visible; opacity: 1; transition: opacity 0.2s ease; }
-  #controls .band-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
-  #controls .game-trim { display: flex; flex: 1 1 260px; flex-direction: column; align-items: stretch; gap: 6px; }
-  #controls .trim-slider { display: flex; align-items: center; gap: 10px; }
-  #controls .trim-slider input[type="range"] { flex: 1; width: auto; min-width: 80px; }
-  #controls .trim-name { font: 500 10px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6f6152; }
-  #controls .trim-value { font: 500 12px 'JetBrains Mono', monospace; }
-  /* The things to do, a menu (Dec 19 2026, D of the canvas "Il Mazzo — the round menu without the direction"): a row each,
-     its name and a line on what it does, between hairlines */
-  #controls .band-acts { display: flex; flex-direction: column; margin: 0 -8px; }
-  .band-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-top: 1px solid rgba(28, 22, 17, 0.1);
-    background: none; color: var(--ink); text-align: left; cursor: pointer; }
-  .band-btn:hover { background: rgba(28, 22, 17, 0.04); }
-  .band-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-  .band-btn[hidden] { display: none; }
-  .band-btn > svg, .band-btn .chart-glyph { flex: none; width: 17px; }
-  .band-btn .chart-glyph { font-style: normal; font-size: 16px; line-height: 1; text-align: center; }
-  .band-name { flex: none; width: 150px; font: italic 600 18px/1.1 'Cormorant Garamond', serif; }
-  .band-line { min-width: 0; font: 13px/1.35 'DM Sans', sans-serif; color: var(--ink-soft); }
   @media (max-width: 600px) {
     /* a phone's round: the short name (Avverbi); the whole name stays the page's heading for a screen reader */
     .container[data-view="game"] > header .head-name { display: flex; align-items: center; min-width: 0; }
     .container[data-view="game"] > header .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .container[data-view="game"] > header .title-short { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       font: italic 600 21px/1.1 'Cormorant Garamond', serif; letter-spacing: -0.01em; }
-    .container[data-round="1"][data-view="game"] .round-menu-btn,
-    .container[data-round="1"][data-view="game"] .exit-btn { top: 2px; width: 36px; height: 36px; margin-left: 4px; }   /* on the short name's lowercase */
-    .container[data-round="1"][data-view="game"] .exit-btn { margin-left: 0; }   /* the header's own gap between the pair: 10px, the computer's 8 at this size */
-    /* the sheet: up from the bottom, over Il Mazzo's keyboard (D of the same canvas); the handle is only a mark */
-    .container[data-round="1"][data-view="game"] #controls { position: fixed; top: auto; left: 0; right: 0; bottom: 0; gap: 12px;
-      padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -16px 30px -14px rgba(28, 22, 17, 0.45);
-      opacity: 1; transform: translateY(105%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.3s; }
-    .container.menu-open[data-round="1"][data-view="game"] #controls { transform: none; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .container.own-kb[data-round="1"][data-view="game"] #controls { box-sizing: border-box; min-height: var(--sheet-h, 0px); gap: 16px; }
-    .container[data-round="1"][data-view="game"] #controls::before { content: ''; align-self: center; flex: none; width: 36px; height: 4px; border-radius: 2px; background: rgba(28, 22, 17, 0.22); }
-    #controls .band-acts { margin: -4px -6px 0; }
-    #controls .band-btn { display: grid; grid-template-columns: 17px minmax(0, 1fr); align-content: center; gap: 3px 12px; min-height: 52px; padding: 4px 8px; }
-    #controls .band-btn > svg, #controls .band-btn .chart-glyph { grid-row: 1 / span 2; align-self: center; }
-    #controls .band-name { width: auto; font-size: 17px; }
-    #controls .band-line { font-size: 12px; }
+    .container[data-round="1"][data-view="game"] .exit-btn { top: 2px; width: 36px; height: 36px; margin-left: 0; }   /* on the short name's lowercase; the header's own gap beside it */
   }
-  @media (prefers-reduced-motion: reduce) { .container[data-round="1"][data-view="game"] #controls, .container[data-round="1"][data-view="game"] .round-veil { transition: none; } }
   /* the card turns over to show its feedback */
   /* the card's back (Nov 2026; laid out Dec 2026 as B3a·1 of the canvas "Il Mazzo — the card's back, redesigned", KYD4LK6SF4o21FhKa54Pou):
      a coloured edge along the top — olive right, terracotta not — and the question small in its corner; then an index card.
@@ -2384,7 +2328,7 @@
   @media (max-width: 600px) { .card .feedback { --fade-h: 80px; } }   /* a phone's card is shorter */
   /* constant-size cards (Nov 2026): the round's card keeps one height from front to back, so the answer box below never moves;
      a long note scrolls inside the card. The height changes only with the screen — or with the keyboard (--vv-h, the height still visible) */
-  .container[data-view="game"] #game-area > .card { height: clamp(428px, calc(100dvh - 290px), 618px); min-height: 0; }   /* taller for the back's index card (Dec 2026), as the window allows; 58px taller again for the synonyms' row (Dec 16 2026, Nassim: every card, synonyms or not), 40 of them where the window sets the height (the answer box stays clear of its foot) */
+  .container[data-view="game"] #game-area > .card { height: clamp(428px, calc(100dvh - 322px), 618px); min-height: 0; }   /* 32px less than it was where the window sets it (Dec 24 2026), so the round's tools under the answer show without scrolling; taller for the back's index card (Dec 2026), as the window allows; 58px taller again for the synonyms' row (Dec 16 2026, Nassim: every card, synonyms or not), 40 of them where the window sets the height (the answer box stays clear of its foot) */
   .container[data-view="game"] #game-area > .card > .feedback:not(.hidden) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   @media (max-width: 600px) {
     .container[data-view="game"] #game-area > .card { height: 388px; }   /* 330px, and the synonyms' row (Dec 16 2026); a phone with its own keyboard fills what's left instead (own-kb) */
@@ -2404,14 +2348,13 @@
     .card .feedback:not(.hidden), .card:has(> .feedback:not(.hidden)) .prompt, .card .feedback:not(.hidden) .fb-answer,
     .card > .card-stamp { animation: none !important; }
   }
-  /* the answer row: accent keys, and Salta beside them */
+  /* the answer row: accent keys, the round's tools (at the end of the stylesheet) and Skip */
   .answer-extras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; }
   .accent-keys { display: flex; flex-wrap: wrap; gap: 5px; }
   .container[data-answer-lang="en"] .accent-keys { visibility: hidden; }
   .accent-key { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 0; border: 0; border-radius: 5px; cursor: pointer;
     background: var(--paper); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.16); font-family: 'DM Sans', sans-serif; font-size: 18px; color: var(--ink); }
   .accent-key:hover { box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.4); }
-  .answer-extras .skip-btn { margin-left: auto; min-height: 40px; padding: 0 10px; font-size: 13.5px; }
   /* the setup's hand bar: Start, once the table has scrolled away */
   .start-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; width: min(1100px, calc(100% - 32px)); box-sizing: border-box;
     display: flex; align-items: center; gap: 10px 16px; padding: 10px 12px 10px 6px; background: var(--paper); border-radius: 6px;
@@ -2450,7 +2393,6 @@
     .accent-key { width: 36px; height: 38px; }
     .accent-keys, .answer-extras { gap: 4px; }
     .answer-extras { margin-top: -2px; flex-wrap: nowrap; }
-    .answer-extras .skip-btn { padding: 0 4px; }
     .start-bar { left: 0; right: 0; bottom: 0; width: auto; transform: none; border-radius: 14px 14px 0 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); animation: none; }
     .hand-bar-n { display: none; }
   }
@@ -2460,7 +2402,7 @@
     .container[data-view="game"] header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 6px; padding-bottom: 6px; }
     .container[data-view="game"] .subtitle, .container[data-view="game"] .stat-label { display: none; }
     .container[data-view="game"] .title { font-size: 22px; white-space: nowrap; }
-    .container[data-round="1"][data-view="game"] .round-menu-btn, .container[data-round="1"][data-view="game"] .exit-btn { top: 2px; }   /* the smaller name: its lowercase sits less far down */
+    .container[data-round="1"][data-view="game"] .exit-btn { top: 2px; }   /* the smaller name: its lowercase sits less far down */
     .container[data-view="game"] .stats { width: auto; margin-left: auto; flex: none; gap: 12px; }
     .container[data-view="game"] .stat-value { font-size: 16px; }
     .container[data-view="game"] .progress-bar { margin-bottom: 10px; }
@@ -2472,8 +2414,6 @@
     .container[data-view="game"] #submit::after { content: '→'; font-size: 21px; letter-spacing: 0; }
     .accent-key { width: 34px; height: 36px; font-size: 17px; }
     .accent-keys, .answer-extras { gap: 4px; }
-    .answer-extras { flex-wrap: nowrap; }
-    .answer-extras .skip-btn { padding: 0 4px; }
   }
   /* the answer box, answered: locked (it keeps its focus), looking as it did when disabled */
   .answer.locked { opacity: 0.55; cursor: default; caret-color: transparent; }
@@ -2716,7 +2656,7 @@
   @media (max-width: 600px) { .setup-top .hand-fan { padding-left: 28px; } }
 
   /* ===== A phone's round, just the card and the answer (Nov 2026) =====
-     One slim header row (the section small, the score, the card count, Salta, ⋯); no rule beneath it but the
+     One slim header row (the section small, the score, the card count, Skip, ×); no rule beneath it but the
      progress line; no accent keys (a phone's keyboard gives accents on a long press);
      the card takes the space. On a computer, nothing changes. */
   .skip-top { display: none; }
@@ -2726,8 +2666,6 @@
     .container[data-view="game"] > header .subtitle { display: none; }
     .container[data-view="game"] > header .stats { gap: 12px; }
     .container[data-view="game"] > header .stat-value { font-size: 17px; }
-    .container[data-view="game"] .skip-top { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; font-size: 14px; }
-    .container[data-view="game"] .answer-extras { display: none; }
     .container[data-view="game"] #game-area > .card { margin-top: 6px; }
     .container.kb-open[data-view="game"] #game-area > .card { height: clamp(160px, calc(var(--vv-h, 510px) - 160px), 360px); }
   }
@@ -2765,10 +2703,10 @@
   .container.own-kb[data-view="game"] > * { flex: none; }
   .container.own-kb[data-view="game"] > header { min-height: 40px; margin: 0; }
   .container.own-kb[data-view="game"] > header { justify-content: flex-start; }
-  .container.own-kb[data-view="game"] > header .stats { margin-left: 0; margin-right: auto; }   /* the score and count on the left; Salta and ⋯ on the right */
+  .container.own-kb[data-view="game"] > header .stats { margin-left: 0; margin-right: auto; }   /* the score and count on the left; Skip and × on the right */
   .container.own-kb[data-view="game"] > .progress-bar { margin-bottom: 0; }
   .container.own-kb[data-view="game"] > header > div:first-child { flex: 0 1 auto; }   /* the short name (Dec 2026); it was hidden before */
-  @media (max-width: 360px) {   /* the narrowest phones: no name, so the score, Salta and the two circles keep their room */
+  @media (max-width: 360px) {   /* the narrowest phones: no name, so the score, Skip and × keep their room */
     .container[data-view="game"] > header .title-short { display: none; }
   }
   .container[data-view="game"] .skip-top { white-space: nowrap; }
@@ -3912,13 +3850,12 @@
   @media (hover: hover) { .spasso-pop .sp-word:not([aria-disabled="true"]):hover .sp-it { color: var(--terracotta); } }
   .spasso-pop .sp-play { flex: none; width: 100%; height: 44px; margin: 0; }
   .spasso-pop .sp-play:disabled { opacity: 0.45; cursor: default; }
-  /* a new word's first look (Dec 2026): a gold tag above the prompt, Salta marked free; a free look's back in gold, stamped ✦ */
+  /* a new word's first look (Dec 2026): a gold tag above the prompt, Skip marked free; a free look's back in gold, stamped ✦ */
   .card-new { align-self: center; margin: 0 0 16px; padding: 3px 11px 3px 9px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: 999px;
     background: color-mix(in srgb, var(--gold) 9%, transparent); font: 500 10.5px/1.5 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase;
     color: color-mix(in srgb, var(--gold) 78%, var(--ink)); }
   .card-new::before { content: '✦ '; }
   .card-new[hidden], .card:has(> .feedback:not(.hidden)) .card-new { display: none; }
-  .skip-btn.free, .skip-top.free { color: color-mix(in srgb, var(--gold) 78%, var(--ink)); }
   .card:has(> .feedback.fresh:not(.hidden)) { --fb-accent: var(--gold); }
   .card:has(> .feedback.fresh:not(.hidden)) > .card-stamp { display: grid; position: absolute; top: 34px; right: 20px; z-index: 3; place-items: center; width: 40px; height: 40px;
     box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; font: 600 17px/1 'DM Sans', sans-serif; transform: rotate(-14deg); pointer-events: none;
@@ -4277,8 +4214,7 @@
 
   /* a picture, played */
   .container[data-view="scena"] { max-width: 1500px; }
-  .container[data-view="scena"] > header, .container[data-view="scena"] .progress-bar, .container[data-view="scena"] #controls,
-  .container[data-view="scena"] .round-veil { display: none !important; }
+  .container[data-view="scena"] > header, .container[data-view="scena"] .progress-bar { display: none !important; }
   .sc-play { position: relative; display: flex; flex-direction: column; gap: 14px; --sc-head: 92px; }
   .sc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 28px; padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
   .sc-titles { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -4486,6 +4422,56 @@
     #game-area > .card > .streak-flag { left: 50px; }
     .card .feedback .fb-q { font-size: 17px; line-height: 1.2; }
   }
+
+  /* ===== The round's tools (Dec 24 2026, E2 of the canvas *Il Mazzo — the card screen without its menu*) =====
+     On the answer's line, between the accents and Skip: Save, Chart and Choose, each a sign with its name under it, and the deck size,
+     whose name is its count (24 cards). The row wraps where it has to (a narrow window, a phone on its side). */
+  .round-tools { display: flex; align-items: center; margin-left: 10px; min-width: 0; }
+  .tool { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 44px; height: 38px; padding: 0; border: 0; border-radius: 5px; background: none;
+    color: var(--ink-soft); font: 500 11px/12px 'DM Sans', sans-serif; cursor: pointer; }
+  .tool[hidden] { display: none; }
+  .tool-name { white-space: nowrap; }
+  .tool[aria-pressed="true"] { color: var(--terracotta); }
+  .tool:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  @media (hover: hover) { .tool:hover { background: rgba(28, 22, 17, 0.06); color: var(--ink); } .tool[aria-pressed="true"]:hover { color: var(--terracotta); } }
+  .round-tools .game-trim { margin-left: 12px; min-width: 0; }
+  .tool-deck { flex-direction: column; justify-content: center; gap: 0; height: 38px; }
+  .tool-deck input[type="range"] { width: 76px; min-width: 0; height: 22px; }
+  .tool-deck .trim-value { min-width: 0; font: 500 11px/12px 'DM Sans', sans-serif; letter-spacing: 0; color: var(--ink-soft); white-space: nowrap; }
+  /* Skip, a button of its own (Dec 24 2026, S2 of the same canvas; it was Salta, a word underlined): a key like the accents beside it, as
+     wide whether or not it's free, so nothing in the row moves from card to card; a new word's free one is written in gold. On a phone
+     it's in the header, a key like Il Mazzo's own, the height of × */
+  .skip-btn, .skip-top { flex: none; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 5px; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.16);
+    color: var(--ink); font: 600 13.5px/1 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; }
+  .skip-btn { min-width: 100px; height: 38px; margin-left: auto; }
+  .skip-btn:focus-visible, .skip-top:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (hover: hover) { .skip-btn:hover, .skip-top:hover { box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.4); } }
+  .skip-btn.free, .skip-top.free { color: color-mix(in srgb, var(--gold) 65%, var(--ink)); }
+  @media (max-width: 600px) {
+    .container[data-view="game"] .skip-top { display: inline-flex; align-items: center; justify-content: center; height: 36px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.14), 0 1px 0 rgba(28, 22, 17, 0.14); }
+    /* no accents here (the keys have them), and Skip is up top: the tools alone */
+    .container[data-view="game"] .answer-extras > .accent-keys, .container[data-view="game"] .answer-extras > .skip-btn { display: none; }
+    .round-tools { margin-left: 0; }
+    /* with Il Mazzo's own keys, only on the back (M1 of the canvas; Nassim: they made the front noisy), at the left of Avanti, where the page is empty */
+    .container.own-kb[data-view="game"] .answer-extras { display: none; }
+    .container.own-kb.back-full[data-view="game"] #game-area > .answer-extras { display: flex; position: absolute; z-index: 31; left: -6px; right: 132px; top: calc(100% + 4px); height: 54px; margin: 0; }   /* the game area ends where the keys' row begins */
+    .container.own-kb.back-full[data-view="game"] .round-tools { flex: 1 1 auto; }
+    .container.own-kb.back-full[data-view="game"] .round-tools .game-trim { flex: 1 1 auto; margin: 0 0 0 8px; }
+    .container.own-kb.back-full[data-view="game"] .tool { flex: 0 1 44px; min-width: 38px; height: 48px; }
+    .container.own-kb.back-full[data-view="game"] .tool-deck { flex: 1 1 auto; min-width: 0; height: 48px; }
+    .container.own-kb.back-full[data-view="game"] .tool-deck input[type="range"] { width: 100%; max-width: 90px; height: 26px; }
+  }
+  @media (min-width: 601px) and (max-width: 700px) {   /* a narrow window: all of it a little smaller, on one line */
+    .answer-extras .accent-key { width: 32px; } .answer-extras .accent-keys { gap: 3px; }
+    .round-tools { margin-left: 4px; } .round-tools .tool { width: 41px; } .round-tools .game-trim { margin-left: 8px; } .tool-deck input[type="range"] { width: 58px; }
+    .skip-btn { min-width: 88px; padding: 0 8px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {   /* a phone on its side: the accents, then the tools and Skip under them */
+    .answer-extras .accent-keys { flex: 0 0 100%; } .answer-extras .accent-key { width: 34px; }
+    .round-tools { flex: 1 1 0; margin-left: 0; } .round-tools .tool { width: 42px; } .round-tools .game-trim { flex: 1 1 0; margin-left: 6px; } .tool-deck input[type="range"] { width: 100%; max-width: 76px; }
+    .skip-btn { min-width: 0; padding: 0 9px; }
+  }
+  @media (max-width: 350px) { .tool, .tool-deck .trim-value { font-size: 10px; } }
 
   /* ===== The card as a playing card (Dec 13 2026, Nassim chose C1 of the canvas *Il Mazzo — the card as real card*) =====
      A plain face with no frame (Nassim dropped C1's linen, whose crossed lines read as little squares, then both of its

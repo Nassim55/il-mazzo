@@ -122,7 +122,7 @@ ok(ev('deck.length') > 0 && ev('deck.every(c => cardDir(c) === "en-it")'), 'a ro
 for (let i = 0; i < Math.min(5, ev('deck.length')); i++) { ev(`index = ${i}; render();`); if (ev('direction') !== 'en-it') break; }
 ok(ev('direction') === 'en-it', 'no card turns round by itself');
 // the round menu has no direction switch (Dec 19 2026): the way is chosen on the setup page, where the lock is
-ok(!d.querySelector('#controls [data-dir], #controls .lock-bar'), 'in the round: no IT → EN to tap, locked or not');
+ok(d.getElementById('round-tools') && !d.querySelector('#round-tools [data-dir], #round-tools .lock-bar'), 'in the round: no IT → EN to tap, locked or not');
 ev('showSetup()');
 
 // ---- Tempo (100%) with Persone (three short): locked ----

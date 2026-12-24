@@ -1,5 +1,5 @@
 // A new word's first look (Dec 2026, Nassim): a card whose word has never been answered, in any direction,
-// says so ("new noun", "new verb"…) and its Salta is free — the answer shows and is typed out, but nothing is
+// says so ("new noun", "new verb"…) and its Skip is free — the answer shows and is typed out, but nothing is
 // counted (score, streak, history, review, missed list). Once per word: the free look is kept, synced and
 // backed up, so the word's next card is an ordinary one. Typing an answer instead counts as it always has.
 const { boot, ok, done } = require('./harness');
@@ -15,14 +15,14 @@ const tag = d => d.getElementById('card-new');
 const skip = d => d.getElementById('skip-btn');
 const fbText = d => d.getElementById('feedback').textContent.replace(/’/g, "'");
 
-// ---- A never-answered noun: the tag, and Salta · free ----
+// ---- A never-answered noun: the tag, and Skip · free ----
 let B = round('nouns', ['casa']);
 let { d, ev } = B;
 const card = ev('deck[0]');
 ok(!tag(d).hidden && tag(d).textContent === 'new noun', 'a never-answered noun says so above its prompt: new noun');
-ok(skip(d).textContent === 'Salta · free' && skip(d).classList.contains('free')
-   && d.getElementById('skip-top').textContent === 'Salta · free', 'its Salta reads Salta · free (the phone\'s Salta up top too)');
-ok(!skip(d).hasAttribute('title') && !d.getElementById('skip-top').hasAttribute('title'), 'no tooltip on either Salta (Dec 11 2026, Nassim)');
+ok(skip(d).textContent === 'Skip · free' && skip(d).classList.contains('free')
+   && d.getElementById('skip-top').textContent === 'Skip · free', 'its Skip reads Skip · free (the phone\'s Skip up top too)');
+ok(!skip(d).hasAttribute('title') && !d.getElementById('skip-top').hasAttribute('title'), 'no tooltip on either Skip (Dec 11 2026, Nassim)');
 ev('streak = 4; score = 2;');
 skip(d).click();
 const fb = d.getElementById('feedback');
@@ -40,7 +40,7 @@ ok(ev('index') === 1 && B.errors.length === 0, 'typed out: on to the next card')
 // ---- The same word next time: an ordinary card ----
 const kept = { 'mazzo-free-look-v1': ev(`localStorage.getItem('mazzo-free-look-v1')`) };
 ({ d, ev } = B = round('nouns', ['casa'], { storage: kept }));
-ok(tag(d).hidden && skip(d).textContent === 'Salta' && !skip(d).classList.contains('free'), 'next time, its free look taken: no tag, the ordinary Salta');
+ok(tag(d).hidden && skip(d).textContent === 'Skip' && !skip(d).classList.contains('free'), 'next time, its free look taken: no tag, the ordinary Skip');
 skip(d).click();
 ok(d.getElementById('feedback').classList.contains('incorrect') && /Skipped — the answer is/.test(fbText(d)) && ev(`stats.casa.wrong`) === 1,
    'and a skip counts as wrong again');
@@ -51,11 +51,11 @@ d.getElementById('answer').value = 'il pan'; d.getElementById('submit').click();
 ok(d.getElementById('feedback').classList.contains('incorrect') && ev('stats.pane.wrong') === 1 && ev("roundMissed.has(deck[0].key)"), 'a new word typed wrong counts as any miss');
 const typed = { 'sostantivi-stats-v1': ev(`localStorage.getItem('sostantivi-stats-v1')`) };
 ({ d, ev } = round('nouns', ['pane'], { storage: typed }));
-ok(tag(d).hidden && skip(d).textContent === 'Salta', 'once answered, it is no longer new');
+ok(tag(d).hidden && skip(d).textContent === 'Skip', 'once answered, it is no longer new');
 
 // ---- Answered in another direction: not new ----
 ({ d, ev } = round('nouns', ['libro'], { storage: { 'sostantivi-stats-iten-v1': JSON.stringify({ libro: { seen: 1, wrong: 0 } }) } }));
-ok(tag(d).hidden && skip(d).textContent === 'Salta', 'a word answered only Italian → English is not new English → Italian');
+ok(tag(d).hidden && skip(d).textContent === 'Skip', 'a word answered only Italian → English is not new English → Italian');
 
 // ---- Presente: under the verb's own part; the infinitive card isn't tagged ----
 ({ d, ev } = round('presente', ['parlare']));
@@ -63,10 +63,10 @@ ok(!tag(d).hidden && tag(d).textContent === 'new verb', 'Presente: new verb');
 skip(d).click();
 ok(/New verb — the answer is/.test(fbText(d)) && ev(`!!freeLooks()['verbs:parlare']`), 'its free look is kept under its part (verbs:parlare)');
 ({ d, ev } = round('presente', ['parlare'], { setup: w => { fresh(w); w.MAZZO_INFINITIVE_FIRST = true; } }));
-ok(!!ev('verbGate') && tag(d).hidden && skip(d).textContent === 'Salta', 'the infinitive card (it counts for nothing anyway) has no tag');
+ok(!!ev('verbGate') && tag(d).hidden && skip(d).textContent === 'Skip', 'the infinitive card (it counts for nothing anyway) has no tag');
 d.getElementById('answer').value = 'parlare'; d.getElementById('submit').click();
 d.getElementById('submit').click();   // Avanti: on to its forms
-ok(!ev('verbGate') && !tag(d).hidden && skip(d).textContent === 'Salta · free', 'its first form is the new word\'s first card');
+ok(!ev('verbGate') && !tag(d).hidden && skip(d).textContent === 'Skip · free', 'its first form is the new word\'s first card');
 
 // ---- A sentence section ----
 ({ d, ev } = round('mipiace', ['mi-manca-l-italia']));
@@ -79,6 +79,6 @@ ok(ev("storageKeys().includes('mazzo-free-look-v1')") && ev("syncedKeys().get('m
 
 // ---- The other suites: off ----
 ({ d, ev } = round('nouns', ['casa'], { setup: null }));
-ok(tag(d).hidden && skip(d).textContent === 'Salta', 'with the harness\'s MAZZO_NEW_WORDS = false, no tag and the ordinary Salta');
+ok(tag(d).hidden && skip(d).textContent === 'Skip', 'with the harness\'s MAZZO_NEW_WORDS = false, no tag and the ordinary Skip');
 
 done();

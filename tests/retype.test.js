@@ -50,19 +50,20 @@ d.getElementById('answer').value = 'sbagliato'; d.getElementById('submit').click
 d.getElementById('answer').value = card0.italian; d.getElementById('submit').click();
 ok(ev('index') === 1 && d.getElementById('answer').placeholder === ph, 'after a nudge and a miss, the next card gets its own placeholder back');
 
-// ---- Salta: a skip counts as wrong, shows the answer, then it's typed out ----
+// ---- Skip: a skip counts as wrong, shows the answer, then it's typed out ----
 ({ d, ev } = round('nouns', ['casa', 'pane']));
 const skipCard = ev('deck[0]'), skipBtn = () => d.getElementById('skip-btn');
 const skipStats0 = ev(`JSON.parse(JSON.stringify(stats[${JSON.stringify(skipCard.noun)}] || { seen: 0, wrong: 0 }))`);
-ok(skipBtn() && !skipBtn().hidden && skipBtn().textContent === 'Salta' && skipBtn().closest('.answer-extras') && d.querySelector('.answer-extras').previousElementSibling.classList.contains('input-row'), 'Salta sits under the answer box, beside the accent keys, on every new card');
+ok(skipBtn() && !skipBtn().hidden && skipBtn().textContent === 'Skip' && !skipBtn().classList.contains('ghost') && skipBtn().closest('.answer-extras') && d.querySelector('.answer-extras').previousElementSibling.classList.contains('input-row'), 'Skip is a button under the answer box, on the accent keys’ line, on every new card');
+ok(['backgroundColor', 'boxShadow', 'borderRadius', 'height'].every(k => d.defaultView.getComputedStyle(skipBtn())[k] === d.defaultView.getComputedStyle(d.querySelector('.accent-key'))[k]), 'a key like the accents beside it (S2)');
 skipBtn().click();
 const skipStats1 = ev(`stats[${JSON.stringify(skipCard.noun)}]`);
 ok(new RegExp('Skipped — the answer is ' + skipCard.italian).test(d.getElementById('feedback').textContent) && d.getElementById('feedback').classList.contains('incorrect')
    && skipStats1.seen === skipStats0.seen + 1 && skipStats1.wrong === (skipStats0.wrong || 0) + 1 && ev('score') === 0 && ev(`roundMissed.has(${JSON.stringify(skipCard.key)})`),
-   'Salta: "Skipped — the answer is …", and it counts as wrong (history, missed list)');
+   'Skip: "Skipped — the answer is …", and it counts as wrong (history, missed list)');
 ok(d.getElementById('submit').textContent === 'Riscrivi →' && !d.getElementById('answer').disabled && skipBtn().hidden, 'then the answer is to be typed out, as after any miss (Salta out of the way)');
 d.getElementById('answer').value = skipCard.italian; d.getElementById('submit').click();
-ok(ev('index') === 1 && !skipBtn().hidden, 'typed out: on to the next card, which offers Salta again');
+ok(ev('index') === 1 && !skipBtn().hidden, 'typed out: on to the next card, which offers Skip again');
 d.getElementById('answer').value = ev('deck[1].italian'); d.getElementById('submit').click();
 ok(d.getElementById('feedback').classList.contains('correct'), 'Controlla is never taken for a skip (it gets a click event, not true)');
 ({ d, ev } = round('presente', ['parlare']));

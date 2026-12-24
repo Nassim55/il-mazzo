@@ -1,7 +1,7 @@
 // Le scene (Dec 12 2026, Nassim chose A, Cartellini, of the canvas "Il Mazzo — Le scene, name everything in the picture"):
 // a picture full of things — La cucina has 133 — to click and name in Italian, with the article. Each thing is a noun of
 // the deck, and naming it is a review of its card (Sostantivi, English → Italian): right first time counts right; a miss
-// or Salta counts wrong, and the word is typed before the card closes. A named thing keeps a tag: gold pin first time,
+// or Skip counts wrong, and the word is typed before the card closes. A named thing keeps a tag: gold pin first time,
 // terracotta after a miss. The picture's other names (il muro for la parete) and its plurals are right too; a missing
 // article is a hint, not a miss. Saved in mazzo-scene-v1, backed up and synced. The 28 nouns the kitchen needed are new.
 const { boot, ok, done } = require('./harness');
@@ -118,8 +118,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(named().ciabatta[0] === 1, 'le pantofole for the slippers');
 
   tap('pentola');
+  ok(d.getElementById('sc-skip').textContent === 'Skip', 'the way past a name you don’t know: Skip, in English as in a round');
   d.getElementById('sc-skip').click();
-  ok(card().classList.contains('is-retype') && stats('pentola').wrong === 1 && d.getElementById('sc-card-it').textContent === 'la pentola', 'Salta: the answer, to type — a wrong review');
+  ok(card().classList.contains('is-retype') && stats('pentola').wrong === 1 && d.getElementById('sc-card-it').textContent === 'la pentola', 'Skip: the answer, to type — a wrong review');
   d.getElementById('sc-close').click();
   ok(card().hidden && !named().pentola && !d.querySelector('[data-thing="pentola"].is-sel'), '× closes the card; the pot is still to name');
   tap('pentola');

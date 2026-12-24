@@ -57,7 +57,7 @@ ev("selectedNouns = new Set(['parlare', 'essere']); saveVerbPersons('presente', 
 d.getElementById('start-btn').click();
 const charts = [];
 for (let i = 0; i < 2; i++) {
-  charts.push(`${ev('deck[index].noun')}:${d.querySelector('#chart-btn .band-name').textContent}`);
+  charts.push(`${ev('deck[index].noun')}:${d.getElementById('chart-btn').getAttribute('aria-label').replace(/^Chart: /, '')}`);
   d.getElementById('answer').value = ev('deck[index].italian');
   d.getElementById('submit').click(); d.getElementById('submit').click();
 }

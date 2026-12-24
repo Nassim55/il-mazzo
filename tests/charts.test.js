@@ -14,8 +14,8 @@ const key = (d, k) => d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown',
 // ---- Preposizioni: Le articolate ----
 const P = startRound('prepositions', ['parlo-del-libro', 'vado-a-roma']);
 const pd = P.d, btn = pd.getElementById('chart-btn');
-const chartLabel = b => `${b.querySelector('.chart-glyph').textContent} ${b.querySelector('.band-name').textContent}`;   // the row's ▦ and name (its line under it says what it does)
-ok(btn && !btn.hidden && chartLabel(btn) === '▦ Joined with the article' && /chart/.test(btn.querySelector('.band-line').textContent), 'in a Preposizioni round: ▦ Joined with the article, beside the other controls');
+const chartLabel = b => (b.textContent.trim() === 'Chart' ? b.getAttribute('aria-label') : `? ${b.textContent}`);   // the button only says Chart (Dec 24 2026); which one is in its name, and its tooltip
+ok(btn && !btn.hidden && chartLabel(btn) === 'Chart: Joined with the article' && btn.title === 'This card’s chart: Joined with the article', 'in a Preposizioni round: Chart, named Joined with the article, beside the other tools');
 pd.getElementById('answer').value = 'del';
 btn.click();
 const ov = () => pd.getElementById('chart-overlay');
@@ -53,11 +53,11 @@ const label = (subj, keyName) => {
   const title = (B.d.querySelector('#chart-body .endings-title') || {}).textContent;
   return `${chartLabel(b)} → ${title}`;
 };
-ok(label('presente', 'parlare') === '▦ The endings → Le desinenze', 'Presente, a regular verb: Le desinenze');
-ok(label('presente', 'essere') === '▦ The irregulars → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
-ok(label('adjectives', 'grande') === '▦ Agreement → Le concordanze', 'Aggettivi: Le concordanze');
-ok(label('phrases', 'grazie') === '▦ In practice → In pratica', 'Frasi: In pratica');
-ok(label('nouns', 'casa') === '▦ The plural → Il plurale', 'Sostantivi: Il plurale');
+ok(label('presente', 'parlare') === 'Chart: The endings → Le desinenze', 'Presente, a regular verb: Le desinenze');
+ok(label('presente', 'essere') === 'Chart: The irregulars → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
+ok(label('adjectives', 'grande') === 'Chart: Agreement → Le concordanze', 'Aggettivi: Le concordanze');
+ok(label('phrases', 'grazie') === 'Chart: In practice → In pratica', 'Frasi: In pratica');
+ok(label('nouns', 'casa') === 'Chart: The plural → Il plurale', 'Sostantivi: Il plurale');
 {
   const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-words-v1': JSON.stringify({ cestino: { ref: 'nouns:cestino', story: 'fontanella', p: 11, f: 'cestino', on: 1, at: 1 } }) });   // a word marked in a story
   C.ev("selectedNouns = new Set(['cestino']); updateReadout();");
@@ -97,7 +97,7 @@ for (let k = 0; k < R.ev('deck.length'); k++) {
   R.d.getElementById('submit').click();
   R.d.getElementById('submit').click();
 }
-ok(seen.includes('adjectives:▦ Agreement') && seen.includes('presente:▦ The endings') && seen.includes('presente:▦ The irregulars') && seen.includes('nouns:▦ The plural'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
+ok(seen.includes('adjectives:Chart: Agreement') && seen.includes('presente:Chart: The endings') && seen.includes('presente:Chart: The irregulars') && seen.includes('nouns:Chart: The plural'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
 
 // ---- Laid out for skimming (Dec 2026): a title, then each section a card that opens with its heading ----
 {
