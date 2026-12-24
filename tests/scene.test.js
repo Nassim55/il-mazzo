@@ -97,14 +97,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   input().value = 'l'; input().dispatchEvent(new w.Event('input', { bubbles: true }));
   ok(hint() === '', 'the hint goes with the next letter');
   type('il orologio');
-  ok(phase() === 'retype' && d.querySelector('.sc-word').textContent === 'l’orologio' && /✗ Not quite · mind the article/.test(say()) && /the clock/.test(say()) && d.querySelector('#sc-say s').textContent === 'il orologio'
-     && go() === 'Riscrivi →' && input().classList.contains('retype') && /now type the right answer/.test(input().placeholder), 'the wrong article: Not quite, as on a card — the answer, its English, what you wrote struck out, “mind the article”, and Riscrivi');
+  ok(phase() === 'again' && /✗ Not quite · mind the article/.test(say()) && /the clock/.test(say()) && d.querySelector('#sc-say s').textContent === 'il orologio' && !d.querySelector('.sc-word') && !/l’orologio/.test(say()) && !d.getElementById('sc-ear')
+     && go() === 'Controlla' && input().classList.contains('retype') && input().value === '' && /try again/.test(input().placeholder), 'the wrong article: Not quite, what you wrote struck out, “mind the article” and another go — the right answer isn’t shown (Dec 24, Nassim)');
   ok(stats('orologio').seen === 1 && stats('orologio').wrong === 1 && srs('orologio').b === 1 && srs('orologio').h === '0', "a wrong review of il'orologio's card in Sostantivi: box 1, back tomorrow");
   type('la orologio');
-  ok(phase() === 'retype' && !named().orologio && stats('orologio').seen === 1, 'retyped wrong: still to type, and not counted again');
+  ok(phase() === 'again' && !named().orologio && stats('orologio').seen === 1 && d.querySelector('#sc-say s').textContent === 'la orologio' && !d.querySelector('.sc-word'), 'wrong again: still no answer given, and not counted twice');
+  type('orologio');
+  ok(phase() === 'again' && /articolo:/.test(hint()) && !d.querySelector('.sc-word'), 'a hint still comes after a miss');
   type("l'orologio");
   ok(phase() === 'done' && named().orologio[0] === 2 && count() === '1/0' && /l’orologio.*the clock.*tomorrow’s Ripasso/.test(say()) && stats('orologio').seen === 1 && go() === 'Avanti →',
-     'typed right: named, after a miss — back in tomorrow’s Ripasso; the retype is not scored; Avanti goes on');
+     'got it in the end: named, after a miss — back in tomorrow’s Ripasso, and not scored twice; Avanti goes on');
   ok(d.querySelector('.sc-tag[data-tag="orologio"].is-miss .sc-tag-text').textContent === 'l’orologio', 'a terracotta tag: l’orologio');
 
   tap('radio');
@@ -131,7 +133,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   tap('pentola');
   d.querySelector('.sc-extras [data-sc-skip]').click();
-  ok(phase() === 'retype' && stats('pentola').wrong === 1 && d.querySelector('.sc-word').textContent === 'la pentola' && /Skipped/.test(say()), 'Skip: the answer, to type — a wrong review');
+  ok(phase() === 'retype' && stats('pentola').wrong === 1 && d.querySelector('.sc-word').textContent === 'la pentola' && /✗ Skipped/.test(say()) && go() === 'Riscrivi →' && /now type the right answer/.test(input().placeholder), 'Skip: the answer, to type, and Riscrivi — a wrong review');
+  type('la padella');
+  ok(phase() === 'retype' && !named().pentola && stats('pentola').seen === 1, 'typed wrong after a skip: still to type');
   d.getElementById('sc-svg').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(phase() === 'idle' && !named().pentola && !d.querySelector('[data-thing="pentola"].is-sel'), 'a click beside everything lets it go; the pot is still to name');
   tap('pentola');
@@ -209,7 +213,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(p && p.attempts === 1 && p.wrongs === 0 && rec('verbi-regolari-stats:srs', 'portare').h === '1', "a right review of the verb's own card, in the regular verbs' records");
     click('dare');
     answer('mangiare');
-    ok(now() === 'retype' && /Not quite.*dare.*to give.*mangiare/.test(saying()) && dot('dare').className === 'rd rd-miss rd-here', 'mangiare for dare: Not quite, a red dot');
+    ok(now() === 'again' && /Not quite.*to give.*mangiare/.test(saying()) && !sd.querySelector('.sc-word') && !sd.querySelector('.sc-tag[data-tag="dare"]') && dot('dare').className === 'rd rd-miss rd-here', 'mangiare for dare: Not quite, a red dot, and dare nowhere to be seen');
+    sd.querySelector('.sc-extras [data-sc-skip]').click();
+    ok(now() === 'retype' && sd.querySelector('.sc-word').textContent === 'dare' && S.ev("readStats('irregular', 'en-it').dare.seen") === 1, 'Skip after a miss gives it, and isn’t a second miss');
     answer('dare');
     ok(kept().dare[0] === 2 && S.ev("(() => { const s = readStats('irregular', 'en-it').dare; return s.seen === 1 && s.wrong === 1; })()"), "and dare is reviewed in the irregular verbs' records, once");
     for (let i = 0; i < 13; i++) { sd.getElementById('sc-go').click(); answer(S.ev('scenePlay.sel')); }

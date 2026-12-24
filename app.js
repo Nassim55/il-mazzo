@@ -8096,7 +8096,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The screen is a round's (Dec 24, Nassim: no section should feel like a different app): its title, score and count, its
   // two round buttons, a dot a thing (a line, past SCENE_DOTS), the picture where the card would be, its answer row and its
   // words for how it went. Any thing may be picked, in any order; Avanti goes to the next still to name. scenePlay.phase:
-  // 'idle' (nobody picked) → 'ask' → 'done', or 'retype' after a miss and then 'done'.
+  // 'idle' (nobody picked) → 'ask' → 'done'. A wrong answer is 'again': Not quite, and another go, the right one never shown
+  // (Dec 24, Nassim); only Skip gives it, to be typed ('retype') before 'done'.
   // → scenes.js: SCENES
   const SCENE_KEY = 'mazzo-scene-v1';   // { <picture>: { r: when it was last started afresh, n: { <noun or verb>: [1 right first time, or 2 after a miss, when] } } }
   const SCENE_W = 1600, SCENE_DOTS = 40;   // every picture's width; the most things that still get a dot each
@@ -8321,7 +8322,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.getElementById('sc-done').textContent = c.done;
     document.getElementById('sc-ok').textContent = c.ok;
     gameArea.querySelectorAll('[data-sc-dot]').forEach((b, i) => {
-      const k = b.dataset.scDot, here = k === sel, miss = named[k] === 2 || (here && phase === 'retype');
+      const k = b.dataset.scDot, here = k === sel, miss = named[k] === 2 || (here && (phase === 'again' || phase === 'retype'));
       b.className = `rd${miss ? ' rd-miss' : named[k] ? ' rd-ok' : ''}${here ? (miss || named[k] ? ' rd-here' : ' rd-now') : ''}`;
       b.setAttribute('aria-label', `${i + 1}: ${named[k] ? sceneIt(scenePlay.things.get(k)) : 'still to name'}`);
     });
@@ -8366,7 +8367,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (e.key === 'Enter') { e.preventDefault(); sceneSubmit(); }
       else if (e.key === 'Escape' && scenePlay.sel) { e.preventDefault(); sceneClose(true); }
     });
-    input.addEventListener('input', () => { if (scenePlay.phase === 'ask') sceneSay(); });   // a hint goes with the next letter
+    input.addEventListener('input', () => { if (document.getElementById('sc-hint')) sceneSay(); });   // a hint goes with the next letter
     syncOwnKeyboard();   // a phone: Il Mazzo's own keyboard, as in a round
     gameArea.querySelectorAll('[data-sc-key]').forEach(b => {
       b.addEventListener('mousedown', e => e.preventDefault());   // the answer keeps the focus
@@ -8421,16 +8422,17 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const ear = t && chosenVoice() ? `<button type="button" class="speak-btn sc-ear" id="sc-ear" aria-label="Hear it" title="Hear it">${SPEAK_ICO}</button>` : '';
     play.dataset.phase = !t && !left ? 'all' : phase;
     play.classList.toggle('is-ok', phase === 'done' && !missed);
-    play.classList.toggle('is-miss', phase === 'retype');
-    el.innerHTML = phase === 'ask' ? `<span class="sc-q" lang="it">${s.verbs ? 'Che verbo è?' : 'Che cos’è?'}</span>${hint ? `<span class="sc-hint" id="sc-hint">${escapeHTML(hint)}</span>` : `<span class="sc-want" lang="it">+ ${s.verbs ? 'infinito' : 'articolo'}</span>`}`
-      : phase === 'retype' ? `<span class="sc-status">✗ ${wrote ? 'Not quite' : 'Skipped'}${why ? ` · ${escapeHTML(why)}` : ''}</span>${word(' is-miss')}${english(wrote ? `<s lang="it">${curl(wrote)}</s>` : '')}${ear}`
+    play.classList.toggle('is-miss', phase === 'again' || phase === 'retype');
+    el.innerHTML = phase === 'ask' || (phase === 'again' && hint) ? `<span class="sc-q" lang="it">${s.verbs ? 'Che verbo è?' : 'Che cos’è?'}</span>${hint ? `<span class="sc-hint" id="sc-hint">${escapeHTML(hint)}</span>` : `<span class="sc-want" lang="it">+ ${s.verbs ? 'infinito' : 'articolo'}</span>`}`
+      : phase === 'again' ? `<span class="sc-status">✗ Not quite${why ? ` · ${escapeHTML(why)}` : ''}</span>${english(`<s lang="it">${curl(wrote)}</s>`)}`   // its English, never its Italian
+      : phase === 'retype' ? `<span class="sc-status">✗ Skipped</span>${word(' is-miss')}${english('')}${ear}`
       : phase === 'done' ? `<span class="sc-stamp${missed ? ' is-miss' : ''}" aria-hidden="true">${missed ? '↻' : '✓'}</span>${word('')}${english(missed ? 'back in tomorrow’s Ripasso' : also ? `<span lang="it">${curl(also)}</span> is right too` : '')}${ear}`
       : left ? `<span class="sc-tip">${ownKb() ? 'Tap' : 'Click'} ${s.verbs ? 'anyone' : 'anything'} in the picture.</span>`
       : `<span class="sc-word" lang="it" data-gloss="completo">Completo</span><span class="sc-en">${c.ok} of ${c.total} first time</span>`;
-    input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type the italian with article…') : left ? 'or press Avanti…' : '';
-    input.classList.toggle('retype', phase === 'retype');
+    input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'again' ? 'try again…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type the italian with article…') : left ? 'or press Avanti…' : '';
+    input.classList.toggle('retype', phase === 'again' || phase === 'retype');
     if (!ownKb()) input.toggleAttribute('readonly', phase === 'idle' || phase === 'done');   // nothing to type; Enter still goes on
-    go.textContent = phase === 'ask' ? 'Controlla' : phase === 'retype' ? 'Riscrivi →' : left ? 'Avanti →' : 'Fine →';
+    go.textContent = phase === 'ask' || phase === 'again' ? 'Controlla' : phase === 'retype' ? 'Riscrivi →' : left ? 'Avanti →' : 'Fine →';
     const b = document.getElementById('sc-ear');
     if (b) b.addEventListener('click', () => speak(sceneIt(t)));
   }
@@ -8491,38 +8493,39 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function sceneSubmit() {
     if (!scenePlay) return;
     if (scenePlay.phase === 'idle' || scenePlay.phase === 'done') { sceneNext(); return; }
-    const a = document.getElementById('sc-answer'), raw = a.value, k = scenePlay.sel, t = scenePlay.things.get(k);
+    const a = document.getElementById('sc-answer'), raw = a.value, k = scenePlay.sel, t = scenePlay.things.get(k), skipped = scenePlay.phase === 'retype';
     if (!raw.trim()) return;   // an empty answer is never checked
     const res = sceneCheck(raw, t);
-    if (scenePlay.phase === 'retype') {
-      if (!res.ok) { a.value = ''; a.classList.remove('retype-miss'); void a.offsetWidth; a.classList.add('retype-miss'); return; }
-      sceneName(k, 2);
-    } else if (res.ok) {
-      const after = scenePlay.missed.has(k);   // missed earlier, then left: still a miss
-      if (!after) sceneReview(t, true);
-      scenePlay.also = res.kind === 'alt' ? raw.trim() : '';
-      sceneName(k, after ? 2 : 1);
-    } else {
-      const hint = sceneHintFor(res.reason, t);
+    if (!res.ok) {
+      const hint = skipped ? '' : sceneHintFor(res.reason, t);
       if (hint) { sceneSay(hint); return; }
-      scenePlay.wrote = raw.trim();
-      sceneMiss(k, res.reason === 'article' ? 'mind the article' : '');
+      if (!skipped) {
+        sceneMissed(k);
+        Object.assign(scenePlay, { phase: 'again', wrote: raw.trim(), why: res.reason === 'article' ? 'mind the article' : '' });
+        sceneShow();
+      }
+      a.value = '';
+      a.classList.remove('retype-miss'); void a.offsetWidth; a.classList.add('retype-miss');
       return;
     }
-    const heard = scenePlay.phase === 'retype';
+    const after = scenePlay.missed.has(k);   // missed or skipped first, this time or earlier in the visit
+    if (!after) sceneReview(t, true);
+    scenePlay.also = res.kind === 'alt' ? raw.trim() : '';
+    sceneName(k, after ? 2 : 1);
     scenePlay.phase = 'done';
     sceneShow();
-    if (audioPrefs.auto && !heard) speak(sceneIt(t));   // Read answers aloud, as on a card
+    if (audioPrefs.auto && !skipped) speak(sceneIt(t));   // Read answers aloud, as on a card
   }
-  function sceneSkip() { if (scenePlay && scenePlay.sel && scenePlay.phase === 'ask') { scenePlay.wrote = ''; sceneMiss(scenePlay.sel, ''); } }
-  function sceneMiss(k, why) {   // a wrong answer or Skip: a wrong review (once a visit), and the word to type
-    const t = scenePlay.things.get(k);
-    if (!scenePlay.missed.has(k)) { sceneReview(t, false); scenePlay.missed.add(k); }
-    scenePlay.phase = 'retype';
-    scenePlay.why = why;
+  function sceneMissed(k) {   // a wrong answer or Skip: a wrong review, once a visit
+    if (!scenePlay.missed.has(k)) { sceneReview(scenePlay.things.get(k), false); scenePlay.missed.add(k); }
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') { try { navigator.vibrate(35); } catch (e) { /* not allowed */ } }
+  }
+  function sceneSkip() {   // Skip, before or after a wrong answer: its word shown, to type
+    if (!scenePlay || !scenePlay.sel || (scenePlay.phase !== 'ask' && scenePlay.phase !== 'again')) return;
+    sceneMissed(scenePlay.sel);
+    Object.assign(scenePlay, { phase: 'retype', wrote: '', why: '' });
     sceneShow();
-    if (audioPrefs.auto) speak(sceneIt(t));
+    if (audioPrefs.auto) speak(sceneIt(scenePlay.things.get(scenePlay.sel)));
   }
   // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Da fare is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
@@ -11714,7 +11717,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T01:54Z';
+  const BUILD = '2026-12-24T02:07Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
