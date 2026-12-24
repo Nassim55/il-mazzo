@@ -52,6 +52,13 @@ ev("applySubject('pronouns'); showSetup();");
 ok(on() === '' && hand().length === 0, 'a ✕ from another section: back in Pronouns, nothing in hand');
 ev('clearHand(); updateReadout();');
 
+// ---- The round's score, count and dots stay in the round (Dec 24 2026: a rule cut short with the round's menu left them on
+// every section's page, over A spasso's heading and in the reader, and made a phone's page wider than its screen) ----
+const box = d.getElementById('container'), was = box.dataset.view, shownIn = v => { box.dataset.view = v; return ['.stats', '#dots-bar'].filter(s => w.getComputedStyle(box.querySelector(s)).display !== 'none'); };
+for (const v of ['setup', 'racconto', 'passive']) { const out = shownIn(v); ok(out.length === 0, `no score, count or dots in the ${v} view (${out.join(', ') || 'none'})`); }
+ok(shownIn('game').length === 2, 'a round has both');
+box.dataset.view = was;
+
 // ---- The CSS fixes (jsdom applies no media queries: read the rules) ----
 const rules = [...d.styleSheets].flatMap(sh => [...sh.cssRules]);
 const inMedia = (re, sel) => rules.filter(r => r.media && re.test(r.media.mediaText) || r.conditionText && re.test(r.conditionText))
