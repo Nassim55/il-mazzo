@@ -42,6 +42,8 @@ Answers are lenient where it doesn't matter (accents, capitals, punctuation) and
 
 Known words fade when they go unanswered: fresh for a week, faint by three weeks. A topic with enough fading words gets a **Ripassa** button; one known both ways gets a *completo* postmark. Open a topic to play just the words not yet known, or just the known ones. With no topic open, the panel shows *I progressi*: known, learning and gained, with charts over time.
 
+**On a phone.** The page is five places along the foot. *Today*, where it opens, has the words you know that have waited longest, ready to bring back, and whatever you left unfinished. *Cards* is a section's topics, their squares the width of the phone; tap one for its words. Your hand rises in the middle: open it to take topics out, turn the direction or carry on. Then *Stories* and *Progress*. A section's name opens the others, and the glass finds any word.
+
 **The round and the card's back.** You type each answer. Then the card turns over and shows:
 
 - the answer, with a wrong answer marked letter by letter;

@@ -5989,28 +5989,34 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // again; a hand or a direction changed since is a new round. MAZZO_CARRY_ON = false (the tests' harness): a new round each time.
   function handRound(h) {
     if (window.MAZZO_CARRY_ON === false || !h.words) return null;
-    const r = lastDeck();
-    if (!r || r.done || !Number.isInteger(r.index) || r.index < 1 || !Array.isArray(r.deck) || r.index >= r.deck.length || !Array.isArray(r.pool)) return null;
+    return [lastDeck(), readDeck(HAND_ROUND_KEY)].find(r => isHandRound(r, h)) || null;
+  }
+  function isHandRound(r, h) {
+    if (!r || r.done || !Number.isInteger(r.index) || r.index < 1 || !Array.isArray(r.deck) || r.index >= r.deck.length || !Array.isArray(r.pool)) return false;
     const alone = h.sections.length === 1 && h.sections[0] === subject;   // one section's round, or the hand's across sections (startHand)
-    if (alone ? r.review || r.subject !== subject : !r.review) return null;
-    if (r.pool.length !== (alone ? h.pool : h.cards) || (r.direction && r.direction !== direction)) return null;
+    if (alone ? r.review || r.subject !== subject : !r.review) return false;
+    if (r.pool.length !== (alone ? h.pool : h.cards) || (r.direction && r.direction !== direction)) return false;
     const cards = new Map(r.cards.map(c => [c.key, c])), words = new Set();
     for (const k of r.pool) {
       const c = cards.get(k), s = c && (alone ? subject : c.subject), sel = s === subject ? selectedNouns : subjectState[s] && subjectState[s].selected;
-      if (!c || !sel || !sel.has(c.noun) || (c.person && !activePersons(s).includes(c.person))) return null;
+      if (!c || !sel || !sel.has(c.noun) || (c.person && !activePersons(s).includes(c.person))) return false;
       words.add(`${s}:${c.noun}`);
     }
-    return words.size === h.words ? r : null;
+    return words.size === h.words;
   }
-  function startHand() {
+  function startHand(fresh) {   // fresh: a new round, whatever was left
     const parts = handSections();
     if (!parts.length) return;
-    if (handRound(handTotals())) { resumeLastDeck(false); return; }
-    if (parts.length === 1 && parts[0] === subject) { startGame(); return; }   // just this section: a round as before
-    const cards = handCards();
-    if (!cards.length) return;
-    enterMixed(direction);
-    beginMixedRound(cards, handLabels(parts), cards.length);
+    const left = fresh ? null : handRound(handTotals());
+    if (left) { resumeDeck(left, false, false); return; }
+    handStarting = true;
+    try {
+      if (parts.length === 1 && parts[0] === subject) { startGame(); return; }   // just this section: a round as before
+      const cards = handCards();
+      if (!cards.length) return;
+      enterMixed(direction);
+      beginMixedRound(cards, handLabels(parts), cards.length);
+    } finally { handStarting = false; }
   }
   function startPassiveHand() {
     const parts = handSections();
@@ -6082,7 +6088,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     let pop = document.getElementById('spasso-pop');
     if (!pop) {
       pop = document.createElement('div');
-      pop.id = 'spasso-pop'; pop.className = 'lock-pop spasso-pop';
+      pop.id = 'spasso-pop'; pop.className = 'lock-pop spasso-pop'; pop.tabIndex = -1;
       pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'A spasso: choose the cards to hear');
       pop.addEventListener('click', spassoPopClick);
       tapBeside(pop, () => hideSpassoPop());
@@ -6092,7 +6098,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     drawSpassoPop();
     popOver(pop, btn);
     btn.setAttribute('aria-expanded', 'true');
-    const first = pop.querySelector('[data-sp-word]');
+    const first = phoneOn() ? pop : pop.querySelector('[data-sp-word]');
     if (first) first.focus({ preventScroll: true });   // nothing chosen yet: start at the first word
   }
   function hideSpassoPop(focusBtn) {
@@ -6116,6 +6122,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (t.dataset.sp === 'play') {
       const cards = words.filter(w => sel.has(w.id)).flatMap(w => w.cards);
       hideSpassoPop();
+      if (cards.length) phOff();
       if (cards.length) startPassive(inPlayOrder(shuffleDeck(cards)));
       return;
     }
@@ -6212,10 +6219,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   let handFitTimer = 0;
   window.addEventListener('resize', () => { clearTimeout(handFitTimer); handFitTimer = setTimeout(() => { const f = document.getElementById('hand-fan'); if (f) fitHandFan(f); }, 120); });
-  function renderHand() {
-    const fan = document.getElementById('hand-fan');
-    if (!fan) return;
-    const cfg = SUBJECTS[subject], items = [];
+  function handItems() {   // the hand's topics, in the order added, then the words picked one by one, a section at a time
+    const items = [];
     for (const s of handSections()) inSection(s, () => {
       const inHand = syncDeckTopics().map(themeByKey).filter(Boolean);
       const shown = inHand.filter(th => !inHand.some(o => o.nouns.length > th.nouns.length && topicWithin(th, o)));   // -iare is part of -are's card
@@ -6225,7 +6230,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       for (const th of shown) { const x = scopeTopic(sc, th); items.push({ s, key: th.key, label: th.label, en: th.handEn || th.en, n: th.nouns.length, have: th.nouns.filter(n => selectedNouns.has(n)).length, pct: x.pct, ways: x.ways, done: x.done, till: x.freshTill, at: handSeq.indexOf(`${s}:${th.key}`) }); }
       if (loose) items.push({ s, loose, at: 1e9 });
     });
-    items.sort((a, b) => a.at - b.at);   // in the order added; words picked one by one last
+    return items.sort((a, b) => a.at - b.at);
+  }
+  function renderHand() {
+    const fan = document.getElementById('hand-fan');
+    if (!fan || phoneOn()) return;
+    const cfg = SUBJECTS[subject], items = handItems();
     // the hand sits at the window's foot (Dec 2026): what it's built from is above it. An empty hand is a card you
     // can press (The empty hand, Dec 2026): its label short, the longer hint its tooltip; handAddTap goes up there
     const slotText = { add: true,
@@ -6401,6 +6411,16 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     adds.forEach(b => { b.classList.remove('glow-once'); void b.offsetWidth; b.classList.add('glow-once'); });   // again from the start on a second tap
     handGlowTimer = setTimeout(() => adds.forEach(b => b.classList.remove('glow-once')), 1800);
   }
+  function handTakeOut(s, which) {   // a topic, or a section's words picked one by one ('__loose')
+    inSection(s, () => {
+      if (which === '__loose') {   // out; the topics stay
+        const inTopics = new Set(syncDeckTopics().map(themeByKey).filter(Boolean).flatMap(th => th.nouns));
+        [...selectedNouns].forEach(k => { if (!inTopics.has(k)) selectedNouns.delete(k); });
+      } else topicsOut([which]);
+    });
+    if (s === subject) syncChipsToDeck();
+    updateReadout();
+  }
   function wireTable() {
     if (!document.getElementById('hand')) return;
     document.getElementById('hand').addEventListener('click', e => {
@@ -6408,15 +6428,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (e.target.closest('[data-hand-add]')) { handAddTap(); return; }
       const rm = e.target.closest('[data-hand-remove]');
       if (!rm) return;
-      const s = rm.dataset.section || subject, which = rm.dataset.handRemove;
-      inSection(s, () => {
-        if (which === '__loose') {   // the words picked one by one: out; the topics stay
-          const inTopics = new Set(syncDeckTopics().map(themeByKey).filter(Boolean).flatMap(th => th.nouns));
-          [...selectedNouns].forEach(k => { if (!inTopics.has(k)) selectedNouns.delete(k); });
-        } else topicsOut([which]);
-      });
-      if (s === subject) syncChipsToDeck();
-      updateReadout();
+      handTakeOut(rm.dataset.section || subject, rm.dataset.handRemove);
     });
     const dirChip = document.getElementById('dir-chip');
     if (dirChip) dirChip.addEventListener('click', () => setDirChip(dirChip.getAttribute('aria-expanded') !== 'true'));
@@ -8030,7 +8042,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function pcLessonPageHTML(s) {
     const lesson = PC_LESSONS[s.key], steps = lesson.steps, at = Math.min(pcLessonAt[s.key] || 0, steps.length - 1), step = steps[at], last = at === steps.length - 1;
     return `<div class="pc-page pc-lesson-page" id="percorso-page">
-      <button type="button" class="pc-back" data-pc-lesson-close>← Back to ${escapeHTML(sceneOn ? 'Le scene' : navLabel(subject))}</button>
+      <button type="button" class="pc-back" data-pc-lesson-close>← Back to ${escapeHTML(sceneOn ? 'Le scene' : phPlace() || navLabel(subject))}</button>
       <section class="pc-lesson" aria-labelledby="pc-lesson-title">
         <div class="pc-eyebrow">${pcTappa(s)} · <span data-gloss="la lezione">La lezione</span></div>
         <div class="pc-lesson-steps"><span class="pc-steps" aria-hidden="true">${steps.map((x, i) => `<i class="${i === at ? 'on' : i < at ? 'past' : ''}"></i>`).join('')}</span><span class="pc-step-n">${at + 1} of ${steps.length}</span></div>
@@ -8593,7 +8605,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Da fare is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
   let setupDraws = 0, setupRedrawWaiting = false;
-  function setupMenuOpen() { const todo = document.getElementById('todo'); return sectionBarOpen() || !!(todo && !todo.hidden); }
+  function setupMenuOpen() { const todo = document.getElementById('todo'); return sectionBarOpen() || !!(todo && !todo.hidden) || phOpen(); }
   function redrawSetup() {
     if (container.dataset.view !== 'setup') return;
     if (setupMenuOpen()) { setupRedrawWaiting = true; return; }
@@ -8631,8 +8643,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const ROUTE_SECTION = { __proto__: null, ...Object.fromEntries(Object.entries(ROUTE_SLUG).map(([s, slug]) => [slug, s])) };
   const ROUTE_PAGES = ['giro', 'a-spasso', 'regole', 'leggi', 'scrivi'];   // never a topic's key or a story's id (the routing suite checks)
   let routeReady = false, routeQuiet = 0, routeSeen = null, routeBack = null, routeBackTimer = null;
-  const routeKind = r => !r ? 'none' : r.page === 'leggi' || r.page === 'scrivi' ? 'read' : r.page === 'scene' && r.view ? 'scena' : r.page || 'setup';
+  // On a phone (Dec 24 2026) its tabs are pages like the sections', and a topic, open over the map, is a page over it
+  const routeKind = r => !r ? 'none' : r.page === 'leggi' || r.page === 'scrivi' ? 'read' : r.page === 'scene' && r.view ? 'scena'
+    : r.page === 'oggi' || (r.page === 'italiano' && !r.view && phoneOn()) ? 'setup' : !r.page && r.item && r.s !== 'racconti' && phoneOn() ? 'topic' : r.page || 'setup';
   function routeHash(r) {
+    if (r.page === 'oggi' || PH_SHEETS.includes(r.page)) return `#/${r.page}`;
     if (r.page === 'italiano') return `#/italiano${r.view ? `/${r.view}` : ''}`;
     if (r.page === 'percorso') return `#/percorso${r.view ? `/${r.view}${r.lesson ? '/lezione' : ''}` : ''}`;
     if (r.page === 'scene') return `#/scene${r.view ? `/${encodeURIComponent(r.view)}` : ''}`;
@@ -8642,6 +8657,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function parseRoute(hash) {   // null: no address, or one that names nothing here
     const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
     if (!parts.length) return null;
+    if (phoneOn() && (parts[0] === 'oggi' || PH_SHEETS.includes(parts[0]))) return { page: parts[0] };   // a phone's own pages: elsewhere they name nothing
     if (parts[0] === 'italiano') return { page: 'italiano', view: IT_VIEW_HTML[parts[1]] ? parts[1] : null };
     if (parts[0] === 'scene') return { page: 'scene', view: sceneById(parts[1]) ? parts[1] : null };
     if (parts[0] === 'percorso') { const view = PC_STAGES.some(s => s.key === parts[1]) ? parts[1] : null; return { page: 'percorso', view, lesson: !!(view && PC_LESSONS[view] && parts[2] === 'lezione') }; }
@@ -8663,6 +8679,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (view === 'setup' && percorsoLesson) return { page: 'percorso', view: percorsoLesson, lesson: true };   // a lesson in the section's place
     if (view === 'setup' && pcSheet) return { page: 'percorso', view: percorsoView };   // the deck's sheet, over the page
     if (sceneOn && (view === 'setup' || (view === 'scena' && scenePlay))) return { page: 'scene', view: view === 'scena' ? scenePlay.s.id : null };
+    if (view === 'setup' && phoneOn()) {
+      const sheet = phSheetNow();
+      if (sheet && sheet !== 'topic') return { page: sheet };
+      if (phTab === 'today') return { page: 'oggi' };
+      if (phTab === 'me') return { page: 'italiano', view: null };
+    }
     if (view === 'racconto' && raccontoState) return { s: 'racconti', item: raccontoState.s.id, page: raccontoState.mode === 'en' ? 'scrivi' : 'leggi' };
     const s = (reviewMode && reviewReturn) || subject, cfg = SUBJECTS[s];
     if (!cfg) return null;
@@ -8695,8 +8717,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       try { history.back(); } catch (e) { routeBack = null; routeWrite('replace', to); }
       return;
     }
-    if (kw !== kc && kw !== 'setup') routeWrite('push', to, from);   // a page over this one: a round, the reader, Le regole…
-    else if (kw === 'setup' && kc === 'setup' && want.s !== was.s) routeWrite('push', to);   // another section
+    if (kw !== kc && kw !== 'setup') { if (PH_SHEETS.includes(kc)) routeWrite('replace', to, parentHash); else routeWrite('push', to, from); }   // a page over this one: a round, the reader, Le regole… (from a phone's sheet: in the sheet's place, so Back doesn't open it again)
+    else if (kw === 'setup' && kc === 'setup' && (want.s !== was.s || want.page !== was.page)) routeWrite('push', to);   // another section, another tab
     else routeWrite('replace', to, kw === kc && kw !== 'setup' ? parentHash : null);   // a topic, a story, a tab; a round's end
   }
   function applyRoute(r) {   // Back, Forward, a link or a typed hash: the app goes there, by its own ways in
@@ -8706,6 +8728,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (r.page === 'giro' && (view === 'game' || view === 'complete')) return;   // still in it
       if (r.page === 'a-spasso' && view === 'passive') return;
       if (r.page === 'scene' && r.view && view === 'scena' && scenePlay && scenePlay.s.id === r.view) return;   // on that picture already
+      if (phoneOn() && phApply(r)) return;
       if (r.page !== 'italiano') closeItaliano();
       const hadLesson = !!percorsoLesson, leavePath = r.page !== 'percorso' && (hadLesson || pcSheet), leaveScene = r.page !== 'scene' && sceneOn;
       if (leavePath) leavePercorso();
@@ -8744,6 +8767,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         if (!v) openItaliano(r.view || IT_VIEWS[0][0]);
         else if (r.view && v.dataset.view !== r.view) showItalianoView(r.view);
       }
+      if (phoneOn()) renderPhone();
     } finally {
       routeQuiet--;
     }
@@ -8782,6 +8806,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     routeQuiet++;
     try {
       if (r && r.s) { const cfg = SUBJECTS[r.s]; if (cfg.racconti) raccontiOpen = r.item || null; else if (cfg.map) mapOpen = r.item || null; }
+      if (phoneOn()) phTab = !r ? 'today' : r.page === 'italiano' ? 'me' : !r.s ? 'today' : r.s === 'racconti' ? 'stories' : 'cards';
       if (r && r.page === 'scene') sceneOn = true;   // a picture's link: the page of pictures under it, as the step back
       showSetup();
     } finally { routeQuiet--; }
@@ -8932,6 +8957,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       wireTable();
       renderRipasso();
       renderPathLesson();
+      renderPhone();
       syncRoute();
       return;
     }
@@ -8940,6 +8966,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       wireTable();
       renderRipasso();
       renderSceneHome();
+      renderPhone();
       syncRoute();
       return;
     }
@@ -8948,10 +8975,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       wireTable();
       renderRipasso();
       renderRaccontiHome();
+      renderPhone();
       syncRoute();
       return;
     }
-    const mapM = cfg.map ? nounMapParts() : null, mapHTML = mapM ? mapM.html : '';
+    const mapM = cfg.map && !phoneOn() ? nounMapParts() : null, mapHTML = mapM ? mapM.html : '';
     gameArea.innerHTML = `
       <div class="section-tools">
       ${isVerbs || cfg.participi ? `<div class="person-picker head-persons" id="person-picker" role="group" aria-label="What to practise of each verb"${(isVerbs ? verbMode === 'conjugations' : ppMode === 'coniugazioni') ? '' : ' hidden'}>
@@ -9098,7 +9126,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     });
 
     if (mapM) mapDrawn = { box: document.getElementById('noun-map'), html: mapM.html, frame: mapM.frame, parts: new Map(mapM.parts) };   // a redraw puts in only what changes
-    wireNounMap(applyPick);   // La mappa's buttons pick the same way as the ones above the grid
+    wireNounMap();
     document.getElementById('select-all')?.addEventListener('click', () => {
       nounData.forEach(n => selectedNouns.add(n.noun));
       deckTopics = null;   // every topic, then
@@ -9150,6 +9178,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     wireTable();
     renderSetupMeta();
     watchTable();
+    renderPhone();
     syncRoute();   // the address: this section's page (Dec 2026)
   }
 
@@ -9199,6 +9228,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     renderTableTabs();
     renderHandBar();
     syncDockRoom();
+    renderPhone();
   }
 
   // Reads the cap input and returns the effective deck size (min of cap
@@ -10017,7 +10047,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function drawNounMap(box = document.getElementById('noun-map')) {
     cancelMapRedraw();
-    if (!box) return;
+    if (!box || phoneOn()) return;   // a phone draws its own (renderPhone)
     const m = nounMapParts(), here = mapDrawn.box === box && !!box.firstChild;
     if (here && mapDrawn.html === m.html) return;
     if (!(here && mapDrawn.frame === m.frame && mapPatch(box, m.parts))) keepPanelScroll(() => { box.innerHTML = m.html; });
@@ -10049,12 +10079,28 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // The deck changed (a tap here, a pick button, the grid): redraw once, on the next frame
   function scheduleMapRefresh() {
-    if (mapRedraw || !document.getElementById('noun-map')) return;
+    if (mapRedraw || phoneOn() || !document.getElementById('noun-map')) return;
     const go = () => { mapRedraw = null; drawNounMap(); };
     const raf = typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function';
     mapRedraw = { raf, id: raf ? requestAnimationFrame(go) : setTimeout(go, 0) };
   }
-  function wireNounMap(applyPick) {
+  function practiseWords(keys) {   // a round of these words, and off you go — your deck stays as it was for afterwards
+    const keepWords = [...selectedNouns], keepTopics = syncDeckTopics().slice();
+    const forms = formsOn() && keys.some(k => String(k).includes('|'));   // Conjugations: these forms, of their verbs
+    if (forms) formPick = new Set(keys);
+    try {
+      deckTopics = null;
+      selectedNouns.clear();
+      (forms ? keys.map(formVerb) : keys).forEach(k => selectedNouns.add(k));
+      startGame();   // just these words — not the rest of the hand from other sections (Dec 2026)
+    } finally { formPick = null; }
+    selectedNouns.clear();
+    keepWords.forEach(k => selectedNouns.add(k));
+    deckTopics = keepTopics;
+    syncChipsToDeck();
+    updateReadout();
+  }
+  function wireNounMap() {
     const box = document.getElementById('noun-map');
     if (!box) return;
     const refresh = () => drawNounMap(box);
@@ -10066,20 +10112,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       refresh();
     };
     const topicEdit = change => { change(); syncChipsToDeck(); updateReadout(); refresh(); };
-    const mapPractise = keys => {   // a round of these words, and off you go — your deck stays as it was for afterwards
-      const keepWords = [...selectedNouns], keepTopics = syncDeckTopics().slice();
-      const forms = formsOn() && keys.some(k => String(k).includes('|'));   // Conjugations: these forms, of their verbs
-      if (forms) formPick = new Set(keys);
-      try {
-        applyPick(forms ? [...new Set(keys.map(formVerb))] : keys);
-        startGame();   // just these words — not the rest of the hand from other sections (Dec 2026)
-      } finally { formPick = null; }
-      selectedNouns.clear();
-      keepWords.forEach(k => selectedNouns.add(k));
-      deckTopics = keepTopics;
-      syncChipsToDeck();
-      updateReadout();
-    };
+    const mapPractise = practiseWords;
     box.addEventListener('pointerover', e => {
       const hit = e.target.closest && e.target.closest('.prog-hit');
       if (hit) progShowTip(hit.closest('.prog-chart'), hit);
@@ -10925,7 +10958,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const BACKUP_APP = 'il-mazzo';
 
   function storageKeys() {
-    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, RACCONTI_LISTEN_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_KEY, FREE_LOOK_KEY, SCENE_KEY]);
+    const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, RACCONTI_LISTEN_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_ROUND_KEY, HAND_KEY, FREE_LOOK_KEY, SCENE_KEY]);
     for (const s of Object.values(SUBJECTS)) {
       if (!s.statsKeys) continue;   // Presente: its parts' stores
       Object.values(s.statsKeys).forEach(k => { keys.add(k); keys.add(`${k}:srs`); if (s.map) keys.add(`${k}:hist`); });
@@ -11030,7 +11063,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       d.cards = keepItems(d.cards, c => syncIsObj(c) && isCardKey(c.key) && isCardKey(c.noun) && (c.subject === undefined || isText(c.subject)));
       for (const f of ['deck', 'pool', 'max', 'missed']) if (own(d, f)) d[f] = keepItems(d[f], isCardKey);
       if (!d.cards.length || !d.deck.length) return false;
-      tidy(d, { index: [v => Number.isInteger(v) && isNum(v, 0, d.deck.length), 0], score: COUNT, streak: COUNT, best: COUNT, at: TIME, id: [isText],
+      tidy(d, { index: [v => Number.isInteger(v) && isNum(v, 0, d.deck.length), 0], score: COUNT, streak: COUNT, best: COUNT, at: TIME, id: [isText], hand: [isFlag],
         subject: [v => v === null || isText(v), null], ret: [v => v === null || isText(v), null], pickMode: [isText], direction: [v => !!DIR_LABELS[v]],
         verbMode: [v => v === 'conjugations' || v === 'infinitives'], adjMode: [v => v === 'dictionary' || v === 'forms'], ppMode: [v => v === 'participio' || v === 'coniugazioni'],
         labels: [v => v === null || (syncIsObj(v) && isText(v.title) && isText(v.subtitle) && isText(v.doc)), null] });
@@ -11049,7 +11082,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!cleanKinds) {
       cleanKinds = syncedKeys();
       for (const [k, kind] of [[VERB_PERSONS_KEY, 'persons'], [RACCONTI_WORDS_KEY, 'words'], [RACCONTI_READ_KEY, 'read'], [RACCONTI_LISTEN_KEY, 'listen'], [FREE_LOOK_KEY, 'free'], [SAVED_DECK_KEY, 'deck'], [LAST_DECK_KEY, 'deck'],
-        [HAND_KEY, 'hand'], [SYNC_META_KEY, 'meta'], [AUDIO_KEY, 'any'], [MAP_KEY, 'any'], [FAMILY_LAST_KEY, 'any'], [PASSIVE_KEY, 'any']]) cleanKinds.set(k, kind);
+        [HAND_ROUND_KEY, 'deck'], [HAND_KEY, 'hand'], [SYNC_META_KEY, 'meta'], [AUDIO_KEY, 'any'], [MAP_KEY, 'any'], [FAMILY_LAST_KEY, 'any'], [PASSIVE_KEY, 'any']]) cleanKinds.set(k, kind);
     }
     return cleanKinds.get(key);
   }
@@ -11810,7 +11843,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T19:01Z';
+  const BUILD = '2026-12-24T19:33Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11956,13 +11989,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function kbType(ch) {
     if (container.dataset.view === 'racconto') { rcwKbType(ch); return; }   // writing a story back (Nov 30)
     if (container.dataset.view === 'scena') { sceneType(ch); return; }   // naming a thing in Le scene (Dec 2026)
+    if (container.dataset.find && container.dataset.view === 'setup') { phFindType(ch); return; }   // Find a word, on a phone (Dec 24 2026)
     const a = document.getElementById('answer');
     if (!a || a.dataset.locked || a.disabled || container.dataset.view !== 'game') return;
     a.value = ch === 'del' ? a.value.slice(0, -1) : ch === 'delword' ? a.value.replace(/\S+\s*$|\s+$/, '') : a.value + ch;
     a.dispatchEvent(new Event('input', { bubbles: true }));
   }
   function kbPress(k) {   // a key's work: the check key presses the view's own check button
-    if (k === 'go') { const v = container.dataset.view, s = document.getElementById(v === 'racconto' ? 'rcw-go' : v === 'scena' ? 'sc-go' : 'submit'); if (s) s.click(); return; }
+    if (k === 'go') { if (container.dataset.find && container.dataset.view === 'setup') { phFindGo(); return; } const v = container.dataset.view, s = document.getElementById(v === 'racconto' ? 'rcw-go' : v === 'scena' ? 'sc-go' : 'submit'); if (s) s.click(); return; }
     kbType(k === 'space' ? ' ' : k);
   }
   // ===== The keys under your thumbs (Dec 2026, Nassim chose A2, C and F of the canvas "Il Mazzo — the keys under your
@@ -12883,12 +12917,22 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // and a quick round of the missed (the round it came from is the one to go back to). Each new deck gets a round
   // id: saving this round as Il mazzo salvato takes it out of here, so the two never show the same deck.
   const LAST_DECK_KEY = 'mazzo-last-deck-v1';
-  let roundId = '';
-  function newRoundId() { roundId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; }
+  let roundId = '', roundIsHand = false, handStarting = false;   // roundIsHand: Start's round, your whole hand (handStarting: Start has just been pressed)
+  function newRoundId() { roundId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; roundIsHand = handStarting; }
+  // Your hand's round, set aside (Dec 24 2026): L'ultimo mazzo is whatever you played last, so a topic's words, or your palest,
+  // took the place of the hand left at card 6 of 396. Now that round waits here meanwhile, and Start carries on with it (handRound). On this device, like the hand.
+  const HAND_ROUND_KEY = 'mazzo-hand-round-v1';
   function lastDeck() { return readDeck(LAST_DECK_KEY); }
   const lastDeckLive = () => !savedLive && !detour && !flipsOff && deck.length > 0 && container.dataset.view === 'game';
   function saveLastDeck(fresh) {
-    try { localStorage.setItem(LAST_DECK_KEY, JSON.stringify({ deck: deckSnapshot(fresh) })); syncTouched(); return true; } catch (e) { return false; }   // storage full
+    try {
+      const was = lastDeck();
+      if (was && was.hand && was.id !== roundId && !was.done && was.index > 0) localStorage.setItem(HAND_ROUND_KEY, localStorage.getItem(LAST_DECK_KEY));
+      if (roundIsHand) localStorage.removeItem(HAND_ROUND_KEY);   // it's this one again, or a new one in its place
+      localStorage.setItem(LAST_DECK_KEY, JSON.stringify({ deck: deckSnapshot(fresh) }));
+      syncTouched();
+      return true;
+    } catch (e) { return false; }   // storage full
   }
   function forgetLastDeck() {
     try { localStorage.removeItem(LAST_DECK_KEY); syncTouched(); } catch (e) { /* ignore */ }
@@ -12900,7 +12944,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     const at = Math.min(deck.length, !fresh && (answered || mustRetype) ? index + 1 : index);   // an answered card counts as done
     return {
-      v: 1, at: Date.now(), id: roundId,
+      v: 1, at: Date.now(), id: roundId, ...(roundIsHand ? { hand: true } : {}),
       subject: reviewMode ? null : subject, review: reviewMode, ret: reviewMode ? reviewReturn : null,
       labels: reviewMode ? { title: document.getElementById('app-title').textContent, subtitle: document.getElementById('app-subtitle').textContent, doc: document.title } : null,
       direction: flipBase || direction, verbMode, adjMode, ppMode, noFlips: flipsOff,
@@ -12971,7 +13015,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       document.title = s.labels.doc;
     }
     savedLive = live;
-    if (s.id) roundId = s.id; else newRoundId();
+    if (s.id) { roundId = s.id; roundIsHand = !!s.hand; } else newRoundId();
     startGame({ resumeRound: true, index: fromStart || s.done ? 0 : s.index, score: fromStart || s.done ? 0 : s.score,
                 streak: fromStart || s.done ? 0 : s.streak, best: fromStart || s.done ? 0 : s.best, missed: fromStart || s.done ? [] : pick(s.missed) });
   }
@@ -14132,7 +14176,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // The cards missed this round, in the order they came up
     const missed = deck.filter(c => roundMissed.has(c.key));
     if (sessionIsReview && missed.length === 0) msg = 'Tutto giusto! Every card you missed is now right.';
-    if (reviewMode && !sessionIsReview) {
+    const ripasso = reviewMode && flipsOff;   // Ripasso del giorno: a hand across sections, or your palest words, is a round like any other (Dec 24 2026)
+    if (ripasso && !sessionIsReview) {
       msg = missed.length === 0 ? 'Fatto! Every card in today\'s review was right — they\'ll be back in a few days.'
         : 'Fatto! The ones you missed will be back tomorrow; the rest are scheduled further out.';
     }
@@ -14159,7 +14204,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     gameArea.innerHTML = `
       <div class="card complete">
         <button type="button" class="complete-close" id="back-to-setup" aria-label="${escapeHTML(back)}" title="${escapeHTML(back)}">×</button>
-        <div class="badge">${sessionIsReview || reviewMode ? 'FINE DEL RIPASSO' : 'FINE DELLA SESSIONE'}</div>
+        <div class="badge">${sessionIsReview || ripasso ? 'FINE DEL RIPASSO' : 'FINE DELLA SESSIONE'}</div>
         <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
         <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
         ${msg ? `<p class="msg">${msg}</p>` : ''}
@@ -14457,6 +14502,596 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   document.getElementById('focus-modal').addEventListener('click', (e) => {
     if (e.target.id === 'focus-modal') closeFocusModal();
   });
+
+  // ===== The phone's Home (Dec 24 2026, Nassim chose 1A, 2A, 3A, 4A and 5A of the canvas "Il Mazzo — the phone,
+  // redesigned", 84063c85-8572-48f6-90ca-7ee230f13a7c) =====
+  // On a phone the setup page is four places along the foot, your hand between them: Today (#/oggi, where the app opens),
+  // Cards (a section's map, #/sostantivi), Stories (#/racconti) and Progress (#/italiano). Over them, one sheet at a time: a
+  // topic (#/sostantivi/casa), your hand (#/mano), the sections (#/sezioni), Settings (#/impostazioni), and finding a word
+  // (#/cerca). It draws from the same figures and works through the same functions as the computer's page, whose own
+  // header, dock and map aren't shown (nor drawn, the map); a computer never sees any of it. #ph is the bar and the page, #ph-tabs the
+  // foot, #ph-over what's over them. renderPhone() draws whatever has changed: showSetup and updateReadout call it.
+  // Tests: tests/phone-home.test.js.
+  const phoneQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 600px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)') : null;
+  let phoneForced = null;   // the tests: setPhoneHome(true)
+  function phoneOn() { return phoneForced !== null ? phoneForced : !!(phoneQuery && phoneQuery.matches); }
+  function setPhoneHome(on) { phoneForced = on; phoneSwitched(); }
+  function phoneSwitched() { if (container.dataset.view === 'setup') { applySubject(subject); showSetup(); } else renderPhone(); }
+  if (phoneQuery && phoneQuery.addEventListener) phoneQuery.addEventListener('change', phoneSwitched);
+  let phWas = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth === phWas) return; phWas = window.innerWidth; if (phoneOn()) renderPhone(); });   // turned on its side: as many squares to a line as fit
+  const PH_SHEETS = ['mano', 'sezioni', 'impostazioni', 'cerca'];   // the sheets with an address of their own (a topic's is its section's)
+  let phTab = 'today';        // today · cards · stories · me
+  let phSheet = null;         // one of PH_SHEETS, or null (a topic is mapOpen, on Cards)
+  let phFilter = 'all';       // Cards: all · fading · hand · new
+  let phCards = null;         // the section Cards was last on
+  let phWords = null;         // a topic's sheet: the words it shows (work · fading · known · new; null: the first with any)
+  let phWord = null;          // …and the one opened, its record under it
+  let phFound = '';           // what's typed in Find a word
+  let phKeysDown = false;     // Find a word: its keys put away, to read the list
+  const phScroll = {};        // how far down each page was
+  let phFrom = null;          // the button that opened the sheet, as a selector
+  let phAt = null;            // the page drawn last (phPage), so a new one starts where it was left
+
+  const PH_PATHS = {
+    x: '<path d="M6 6l12 12M18 6L6 18"/>', chev: '<path d="M6 9l6 6 6-6"/>', right: '<path d="M9 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 13l4.5 4.5L19 7"/>',
+    loop: '<path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/>', book: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>', lock: '<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+    phones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/>', speak: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+    map: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    up: '<path d="M4 19h16M6 15l4-5 4 3 5-8"/>', gear: '<circle cx="12" cy="12" r="3.1"/><path d="M10.1 5.1L10.4 2.7L13.6 2.7L13.9 5.1L15.5 5.7L17.4 4.3L19.7 6.6L18.3 8.5L18.9 10.1L21.3 10.4L21.3 13.6L18.9 13.9L18.3 15.5L19.7 17.4L17.4 19.7L15.5 18.3L13.9 18.9L13.6 21.3L10.4 21.3L10.1 18.9L8.5 18.3L6.6 19.7L4.3 17.4L5.7 15.5L5.1 13.9L2.7 13.6L2.7 10.4L5.1 10.1L5.7 8.5L4.3 6.6L6.6 4.3L8.5 5.7z"/>',
+    save: '<path d="M6 3h12v18l-6-4-6 4z"/>', more: '<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>'
+  };
+  const phIcon = (n, size = 22, w = 1.8) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PH_PATHS[n]}</svg>`;
+  const phBtn = (icon, act, label, size = 23) => `<button type="button" class="ph-ic" data-ph="${act}" aria-label="${label}">${phIcon(icon, size, 1.7)}</button>`;
+  const phAttr = v => String(v).replace(/["\\]/g, m => `\\${m}`);   // a value, in a selector's quotes
+  const phCount = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  const phUnit = (s, n) => { const c = SUBJECTS[s]; return c.kind === 'verb' ? (n === 1 ? 'verb' : 'verbs') : c.sentences ? (n === 1 ? c.itemWord : c.itemWords) : n === 1 ? 'word' : 'words'; };
+  const PH_INK = { nouns: '#808246', adjectives: '#c9a35a', presente: '#a94d3b', participi: '#a94d3b', avverbi: '#8a9a5b', numeri: '#3d3329' };   // Il mio italiano's kinds
+  const phInk = s => PH_INK[s] || '#8a7a68';
+
+  // ---- The squares: La mappa's, drawn as one path a colour (a section has some three thousand) ----
+  // group: a verb's forms side by side, that many to a verb, never parted by a line's end
+  function phSquaresHTML(cells, { width = phWide(), group = 0 } = {}) {
+    const S = 10, G = 2, APART = 6, per = Math.max(12, Math.round((width + G) / (S + G)));
+    const groups = group > 1 ? Math.max(1, Math.floor((width + APART) / (group * (S + 1) + 4))) : 0;   // verbs to a line
+    const across = groups ? groups * (group * (S + G) - G) + (groups - 1) * APART : per * (S + G) - G;
+    const at = i => {
+      if (!groups) return [(i % per) * (S + G), Math.floor(i / per) * (S + G)];
+      const v = Math.floor(i / group);
+      return [(v % groups) * (group * (S + G) - G + APART) + (i % group) * (S + G), Math.floor(v / groups) * (S + G + (groups ? 1 : 0))];
+    };
+    const fills = new Map();
+    let dots = '', open = '', foot = S;
+    cells.forEach((c, i) => {
+      const [x, y] = at(i);
+      foot = Math.max(foot, y + S);
+      if (!c.seen && !c.known) { open += `M${x + 2.5} ${y + 0.5}h5a2 2 0 012 2v5a2 2 0 01-2 2h-5a2 2 0 01-2-2v-5a2 2 0 012-2z`; return; }
+      const ink = c.known ? mapFadeColor(c.fade || 0) : mapColor(c.rate);
+      fills.set(ink, `${fills.get(ink) || ''}M${x + 2} ${y + 2}h6v6h-6z`);   // with its stroke, 10px square and round at the corners
+      if (c.known) dots += `M${x + 5} ${y + 5}h.01`;
+    });
+    return `<svg class="ph-sq" viewBox="0 0 ${across} ${foot}" aria-hidden="true">${[...fills].map(([ink, d]) => `<path d="${d}" fill="${ink}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>`).join('')}`
+      + `${dots ? `<path d="${dots}" stroke="#fbf6ea" stroke-width="3.4" stroke-linecap="round"/>` : ''}${open ? `<path d="${open}" fill="none" stroke="#1c1611" stroke-opacity=".26"/>` : ''}</svg>`;
+  }
+  const phWide = () => Math.max(240, (window.innerWidth || 390) - 32);   // the page's width, inside its margins
+  const phDot = (c, size = 14) => `<span class="ph-dot${c.known ? ' is-known' : c.seen ? '' : ' is-new'}" style="--s: ${size}px${c.seen || c.known ? `; background: ${c.known ? mapFadeColor(c.fade || 0) : mapColor(c.rate)}` : ''}"></span>`;
+
+  // ---- Every section's figures: what's known, what's fading. Kept while your progress is the same ----
+  let phFiguresKept = null;
+  function phFigures() {
+    if (!phFiguresKept) phFiguresKept = keptWhileSame(() => {
+      const out = {};
+      for (const s of FAMILIES.flatMap(f => f.sections)) {
+        const cfg = SUBJECTS[s];
+        if (!cfg.map) continue;
+        const sc = mapScope(s), cells = new Map();
+        for (const t of cfg.themes) for (const c of scopeTopic(sc, t).cells) if (!cells.has(c.key)) cells.set(c.key, { ...c, s, topic: t.key });   // a word in two topics counts once
+        const list = [...cells.values()], known = list.filter(c => c.known).length;
+        out[s] = { cells: list, known, total: list.length, pct: list.length ? Math.round(known / list.length * 100) : 0, fading: list.filter(c => c.fade > 0) };
+      }
+      return out;
+    }, () => `${direction}|${verbMode}|${adjMode}|${ppMode}|${Object.keys(subjectState).map(s => activePersons(s).length).join()}|${JSON.stringify(verbPersonsSaved())}`);
+    return phFiguresKept();
+  }
+  const PH_PALE = 26;   // two rows of thirteen; bring them back and the next palest take their place
+  const PH_WORDS = FAMILIES[0].sections;   // Words: Grammar's phrases fade on their own pages, and in Ripasso
+  const phWordCells = pick => { const f = phFigures(); return PH_WORDS.flatMap(s => f[s] ? pick(f[s]) : []); };
+  function phPalest() {   // the words you know that have waited longest, whatever their section
+    return phWordCells(f => f.fading).sort((a, b) => b.age - a.age || a.it.localeCompare(b.it, 'it')).slice(0, PH_PALE);
+  }
+  function phNextPale() {   // with nothing fading: what starts to, and when
+    const fresh = phWordCells(f => f.cells).filter(c => c.known && c.last !== null);
+    if (!fresh.length) return null;
+    const first = Math.max(...fresh.map(c => c.age)), list = fresh.filter(c => c.age === first);
+    return { word: list[0].it, others: list.length - 1, day: today() + Math.max(1, MAP_FRESH - first + 1) };
+  }
+  // A round of words from any section, by { section: keys } (a verb's keys may be forms): your hand stays as it was
+  function phRound(bySection, labels) {
+    const cards = Object.entries(bySection).flatMap(([s, keys]) => inSection(s, () => {
+      const hand = selectedNouns, topics = deckTopics, forms = formsOn(s) && keys.some(k => String(k).includes('|'));
+      selectedNouns = new Set(forms ? keys.map(formVerb) : keys);
+      if (forms) formPick = new Set(keys);
+      try { return passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s })); }
+      finally { selectedNouns = hand; deckTopics = topics; formPick = null; }
+    }));
+    if (!cards.length) return;
+    enterMixed(direction === 'it-en' ? 'en-it' : direction);   // known means English → Italian, so that's how they come back
+    beginMixedRound(cards, labels, cards.length);
+  }
+  function phStartPalest() {
+    const by = {};
+    for (const c of phPalest()) (by[c.s] = by[c.s] || []).push(c.key);
+    phRound(by, { title: 'Your palest words', subtitle: 'Il Mazzo · the ones that have waited longest', doc: 'Il Mazzo · Your palest words' });
+  }
+
+  // ---- The bar at the top: the place's name, and what it can do. It gets smaller as the page goes under it ----
+  function phBarHTML() {
+    const s = subject, cards = phTab === 'cards';
+    const title = cards ? `<button type="button" class="ph-title" data-ph="sezioni" aria-haspopup="dialog" aria-label="${escapeHTML(navLabel(s))}: choose another section"><span>${escapeHTML(SECTION_SHORT[s] || navLabel(s))}</span>${phIcon('chev', 18, 2)}</button>`
+      : `<span class="ph-title"${phTab === 'me' ? ' data-gloss="il mio italiano"' : ''}><span>${{ today: 'Today', stories: 'Stories', me: 'Il mio italiano' }[phTab]}</span></span>`;
+    return `<h1 class="ph-h${cards ? '' : ' is-place'}">${title}</h1>${phTab === 'today' || cards ? phBtn('search', 'cerca', 'Find a word') : ''}`
+      + `${cards && chartKey() ? phBtn('book', 'regole', 'Le regole') : ''}${phTab === 'today' || phTab === 'me' ? phBtn('gear', 'impostazioni', 'Settings') : ''}`;
+  }
+  function phTabsHTML(h) {
+    const tab = (k, name, icon) => `<button type="button" class="ph-tab" data-ph-tab="${k}"${phTab === k ? ' aria-current="page"' : ''}>${phIcon(icon, 24, phTab === k ? 2 : 1.6)}<span>${name}</span></button>`;
+    const cards = [...new Set(h.items.map(it => phInk(it.s)))].slice(-3);
+    while (cards.length && cards.length < 3) cards.unshift(cards[0]);
+    const hand = h.words ? `<span class="ph-fan" aria-hidden="true">${cards.map(c => `<i style="border-bottom-color: ${c}"></i>`).join('')}</span><span class="ph-hand-n">${h.words}</span>`
+      : `<span class="ph-fan is-empty" aria-hidden="true"><i>${phIcon('plus', 18, 1.8)}</i></span><span>Hand</span>`;
+    return `${tab('today', 'Today', 'sun')}${tab('cards', 'Cards', 'map')}<button type="button" class="ph-tab ph-hand" data-ph="mano" aria-haspopup="dialog" aria-label="La mia mano: ${h.words ? `${h.words} ${h.words === 1 ? 'word' : 'words'}` : 'empty'}">${hand}</button>`
+      + `${tab('stories', 'Stories', 'book')}${tab('me', 'Progress', 'up')}`;
+  }
+
+  // ---- Today: your palest words, then what you left unfinished ----
+  const phRow = (act, icon, name, sub, { gloss = '', more = '' } = {}) => `<div class="ph-row"><button type="button" class="ph-row-go" data-ph="${act}">${icon}<span class="ph-row-text"><span class="ph-row-name"${gloss ? ` data-gloss="${gloss}"` : ''}>${name}</span><span class="ph-row-sub">${sub}</span></span>${more ? '' : `<span class="ph-row-end">${phIcon('right', 18)}</span>`}</button>${more}</div>`;
+  const phTic = icon => `<span class="ph-tic">${phIcon(icon, 20, 1.7)}</span>`;
+  const phRing = p => { const r = 18, c = 2 * Math.PI * r; return `<svg class="ph-ring" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}"/>${p ? `<circle cx="20" cy="20" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>`; };
+  const phLine = (vals, w, h, area) => `<svg class="ph-line" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${area ? `<path class="ph-area" d="${itSpark(vals, w, h)} L${w - 2} ${h} L2 ${h}Z"/>` : ''}<path d="${itSpark(vals, w, h)}" vector-effect="non-scaling-stroke"/></svg>`;
+  let phDeckMore = null;   // the kept deck whose two smaller choices are open: 'saved' or 'last'
+  function phDeckRow(id, d, icon, name, gloss) {   // Il mazzo salvato, L'ultimo mazzo: a tap goes on with it; ⋯ has the rest
+    const what = d.review ? (d.labels && d.labels.title) || 'Ripasso del giorno' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject, n = d.deck.length;
+    const where = d.done ? `finished, ${d.score} of ${n} right` : d.index ? `card ${d.index + 1} of ${n}` : phCount(n, 'card');
+    const open = phDeckMore === id;
+    return phRow(`${id}-go`, phTic(icon), name, `${escapeHTML(String(what))} · ${escapeHTML(where)}`, { gloss,
+      more: `<button type="button" class="ph-ic" data-ph="${id}-more" aria-expanded="${open}" aria-label="More for ${name}">${phIcon('more', 22)}</button>`
+        + `${open ? `<div class="ph-row-more">${d.index && !d.done ? `<button type="button" class="ph-link" data-ph="${id}-restart">From the start</button>` : ''}<button type="button" class="ph-link" data-ph="${id}-forget">Forget it</button></div>` : ''}` });
+  }
+  function phTodayParts(h) {
+    const it = italianoStats(), pale = phPalest(), next = pale.length ? null : phNextPale();
+    const lead = pale.length ? `<section class="ph-card ph-pale" aria-label="Your palest words"><h2>${pale.length === 1 ? 'Your palest word' : `Your ${pale.length} palest words`}</h2>
+        <div class="ph-pale-sq" aria-hidden="true">${pale.map((c, i) => `<i style="background: ${mapFadeColor(0.94 - 0.6 * i / Math.max(1, pale.length - 1))}"></i>`).join('')}</div>
+        <p class="ph-pale-words" lang="it">${pale.slice(0, 6).map(c => escapeHTML(c.it)).join(', ')}</p>
+        <button type="button" class="ph-go" data-ph="palest">${phIcon('loop', 18, 2)}Bring ${pale.length === 1 ? 'it' : 'them'} back</button></section>`
+      : next ? `<section class="ph-card ph-pale"><h2>Nothing is fading</h2><p class="ph-say">Next to go: <em lang="it">${escapeHTML(next.word)}</em>${next.others ? ` and ${next.others} more` : ''}, ${mapDayLabel(next.day)}.</p></section>`
+      : `<section class="ph-card ph-pale"><h2>Your first words</h2><p class="ph-say">Il percorso starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="ph-go" data-ph="percorso">Begin</button></section>`;
+    const rows = [], left = handRound(h);
+    rows.push(phRow(h.words ? 'hand-go' : 'tab-cards', phTic(h.words ? 'play' : 'plus'), 'La mia mano', left ? `Carry on from card ${left.index + 1} of ${left.deck.length}` : h.words ? `${phCount(h.cards, 'card')}, not begun` : 'Empty: choose a topic', { gloss: 'la mia mano' }));
+    const saved = savedDeck(), last = lastDeck(), lastRow = last && !(saved && last.id && saved.id === last.id) && !(left && left.id === last.id) && !(last.hand && last.done);
+    if (lastRow && !last.done) rows.push(phDeckRow('last', last, 'play', 'L’ultimo mazzo', "l'ultimo mazzo"));
+    if (saved) rows.push(phDeckRow('saved', saved, 'save', 'Il mazzo salvato', 'il mazzo salvato'));
+    const stages = pcStates(), cur = stages.find(s => !s.passed);
+    if (cur) {
+      const g = pcGoalOf(cur), n = g.total - g.known, unit = g.scene ? 'to name' : cur.key === 'nomi' ? `${n === 1 ? 'noun' : 'nouns'} to go` : g.infs ? `${n === 1 ? 'verb' : 'verbs'} to go` : `${n === 1 ? 'form' : 'forms'} to go`;
+      rows.push(phRow('percorso', phRing(pcPct(cur.known, cur.total)), 'Il percorso', `Stage ${cur.n} · ${n} ${unit}`, { gloss: 'il percorso' }));
+    } else rows.push(phRow('percorso', phRing(100), 'Il percorso', `All ${stages.length} stages passed`, { gloss: 'il percorso' }));
+    const story = phStory();
+    if (story) rows.push(phRow('story', phTic('book'), `<span lang="it">${storyEsc(story.s.title)}</span>`, story.write ? `Writing it back · ${story.right} of ${story.of} right` : `Paragraph ${story.n} of ${story.of}`));
+    const rDir = direction === 'it-en' ? 'en-it' : direction, rip = ripassoBell(rDir);
+    if (rip.due) rows.push(phRow('ripasso', phTic('loop'), 'Ripasso del giorno', `${rip.due} due`, { gloss: 'ripasso del giorno' }));
+    else if (rip.anyHistory) rows.push(`<div class="ph-row is-done"><div class="ph-row-go">${phTic('check')}<span class="ph-row-text"><span class="ph-row-name" data-gloss="ripasso del giorno">Ripasso del giorno</span><span class="ph-row-sub">Done for today${rip.tomorrow ? ` · ${rip.tomorrow} tomorrow` : ''}</span></span></div>${rip.more ? `<button type="button" class="ph-link" data-ph="ripasso-more">${RIPASSO_DOSE} more</button>` : ''}</div>`);
+    if (lastRow && last.done) rows.push(phDeckRow('last', last, 'play', 'L’ultimo mazzo', "l'ultimo mazzo"));
+    return [['lead', lead], ['rows', `<section class="ph-card ph-rows" aria-label="Where you left off">${rows.join('')}</section>`],
+      ['words', it.say ? `<button type="button" class="ph-words" data-ph-tab="me"><span><b>${itFmt(it.say)} words</b>${it.weekSay ? ` <em>${itSigned(it.weekSay)} this week</em>` : ''}</span>${phLine(it.trend.map(x => x.s), 84, 28)}</button>` : '<div hidden></div>']];
+  }
+  function phStory() {   // the story you're in the middle of, reading or writing: the one you were in last
+    const s = raccontiLatest(), read = raccontiLoad(RACCONTI_READ_KEY)[s.id], write = raccontiLoad(RACCONTI_WRITE_KEY)[s.id], text = rcwText(s);
+    const right = rcwCorrect(s).size;
+    if (write && s.english && right < text.length && (+write.at || 0) > (+(read && read.at) || 0)) return { s, write: true, right, of: text.length };
+    const p = raccontoPlace(s.id);
+    return p > 0 ? { s, p, n: Math.max(1, text.filter(i => i <= p).length), of: text.length } : null;
+  }
+
+  // ---- Cards: a section's topics, their squares the full width ----
+  function phCardsParts(h) {
+    const cfg = SUBJECTS[subject], sc = mapScope(subject), inOrder = cfg.themes.map(t => scopeTopic(sc, t)), parents = new Set(cfg.themes.map(t => t.sub).filter(Boolean));
+    const added = x => x.t.nouns.length > 0 && topicComplete(x.t) && topicInHand(x.t);
+    const lists = { all: inOrder, fading: inOrder.filter(x => x.fading.length && !parents.has(x.t.key)).sort((a, b) => b.fading.length - a.fading.length), hand: inOrder.filter(added), new: inOrder.filter(x => !x.tried.length && !parents.has(x.t.key)) };
+    if (phFilter !== 'all' && !lists[phFilter].length) phFilter = 'all';
+    const chip = (k, name, dot = '') => `<button type="button" class="ph-chip" data-ph-filter="${k}" aria-pressed="${phFilter === k}"${lists[k].length ? '' : ' disabled'}>${dot ? `<i style="background: ${dot}"></i>` : ''}${name}<span>${lists[k].length}</span></button>`;
+    const parts = [];
+    const modes = [...document.querySelectorAll('#mode-toggle .mode-option')], picker = document.getElementById('person-picker');   // the section's own switch, and its persons: the computer page's buttons, pressed for you
+    const inf = document.getElementById('inf-first');
+    parts.push(['switch', modes.length ? `<div class="ph-switch" role="group" aria-label="Practise">${modes.map(b => `<button type="button" data-ph-mode="${b.dataset.mode}" aria-pressed="${b.classList.contains('active')}">${b.textContent}</button>`).join('')}</div>` : '<div hidden></div>']);
+    parts.push(['persons', picker && !picker.hidden ? `<div class="ph-persons" role="group" aria-label="What to practise of each verb">${inf ? `<button type="button" data-ph-inf aria-pressed="${infinitiveFirst()}" data-gloss="infinito">infinito</button>` : ''}${personOrder.map(p => `<button type="button" data-ph-person="${p}" aria-pressed="${activePersons().includes(p)}">${personLabel[p]}</button>`).join('')}<i aria-hidden="true"></i><button type="button" class="ph-set-all" data-ph-set="sing">singular</button><button type="button" class="ph-set-all" data-ph-set="plur">plural</button></div>` : '<div hidden></div>']);
+    const hint = (document.getElementById('person-hint') || {}).textContent;   // turning the last one off: why it stays
+    parts.push(['hint', hint ? `<p class="ph-hint" role="status">${escapeHTML(hint)}</p>` : '<div hidden></div>']);
+    parts.push(['chips', `<div class="ph-chips" role="group" aria-label="Which topics">${chip('all', 'All')}${chip('fading', 'Fading', mapFadeColor(0.55))}${chip('hand', 'In hand', 'var(--olive)')}${chip('new', 'New')}</div>`]);
+    const row = x => [`t:${x.t.key}`, phTopicRowHTML(x, sc, added(x), parents.has(x.t.key))];
+    if (phFilter === 'all' && cfg.themeGroups) cfg.themeGroups.forEach(([g, label, en]) => { parts.push([`g:${g}`, `<h2 class="ph-group"><span>${label}</span><small>${en}</small></h2>`]); inOrder.filter(x => x.t.group === g).forEach(x => parts.push(row(x))); });
+    else (phFilter === 'all' ? inOrder.map((x, i) => [x, i]).sort(([a, i], [b, j]) => b.pct - a.pct || i - j).map(([x]) => x) : lists[phFilter]).forEach(x => parts.push(row(x)));   // the most known first
+    if (phFilter === 'all') {
+      if (cfg.pronomi) parts.push(['later', `<div class="ph-later"><h2 class="ph-group"><span>Più avanti</span><small>later</small></h2><p><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p></div>`]);
+      parts.push(['key', `<details class="ph-key"><summary>What the squares mean</summary>${mapFullKeyHTML(subject)}</details>`]);
+      parts.push(['progress', `<section class="endings ph-progress" aria-label="I progressi">${mapProgressHTML()}</section>`]);
+    }
+    return parts;
+  }
+  function phTopicRowHTML(x, sc, added, parent) {
+    const t = x.t, fade = phFilter === 'fading', n = x.fading.length, unit = sc.forms ? ' forms' : '';
+    const cells = sc.forms ? formVerbGroups(x).flatMap(g => g.cells) : x.cells, each = sc.forms ? activePersons().length : 0;
+    const button = fade ? `<button type="button" class="ph-add is-fade" data-ph-ripassa="${t.key}" aria-label="Bring back the ${n} fading in ${escapeHTML(t.label)}">${phIcon('loop', 17, 2)}${n}</button>`
+      : `<button type="button" class="ph-add${added ? ' in' : ''}" data-ph-add="${t.key}" aria-pressed="${added}" aria-label="${added ? `Take ${escapeHTML(t.label)} out of your hand` : `Add ${escapeHTML(t.label)} to your hand`}">${added ? `<span>${phIcon('check', 17, 2.4)}</span>` : phIcon('plus', 23)}</button>`;
+    return `<div class="ph-topic${t.sub ? ' is-sub' : ''}" data-topic="${t.key}"><button type="button" class="ph-topic-go" data-ph-topic="${t.key}" aria-haspopup="dialog" aria-label="${escapeHTML(`${t.label}, ${t.en}: ${x.known} of ${x.cells.length}${unit} known${x.done ? ', completo per ora' : ''}${n ? `, ${n} fading` : ''}`)}">`
+      + `<span class="ph-topic-line"><span class="ph-topic-it">${t.label}</span><span class="ph-topic-en">${t.en}</span>${x.done ? `<span class="ph-stamp">${stampSVG(x.freshTill)}</span>` : `<span class="ph-topic-pct">${x.pct}%</span>`}</span>`
+      + `${parent ? '' : phSquaresHTML(cells, { group: each })}</button>${button}</div>`;
+  }
+
+  // ---- Progress: Il mio italiano, the last tab ----
+  function phMeParts() {
+    const s = italianoStats(), count = st => s.patterns.filter(x => x.state === st).length;
+    const row = (view, cap, n, unit, art) => `<button type="button" class="ph-fig" data-ph-italiano="${view}"><span><small>${cap}</small><b>${n}${unit ? `<i> ${unit}</i>` : ''}</b></span>${art}<span class="ph-row-end">${phIcon('right', 18)}</span></button>`;
+    const most = 24, on = Math.round(s.solid / Math.max(1, s.patterns.length) * most), some = Math.round(count('learning') / Math.max(1, s.patterns.length) * most);
+    return [['say', `<section class="ph-card ph-say-card" aria-label="Words you can say"><button type="button" class="ph-big" data-ph-italiano="en-it"><small>Words you can say</small><span><b>${itFmt(s.say)}</b>${s.weekSay ? `<em>${itSigned(s.weekSay)} this week</em>` : ''}</span></button>`
+        + `<button type="button" class="ph-weeks" data-ph-italiano="week" aria-label="Twelve weeks, and this week by kind">${phLine(s.trend.map(x => x.s), 324, 104, true)}<span><i>12 weeks ago</i><i>today</i></span></button></section>`],
+      ['figs', `<section class="ph-card ph-figs">${row('it-en', 'Italian → English', itFmt(s.itEn), s.itEn === 1 ? 'word' : 'words', phLine(s.trend.map(x => x.ie), 78, 30))}`
+        + `${row('cover', 'Everyday Italian you’d follow', itPct(s.cover), '', `<span class="ph-bar-fig" aria-hidden="true"><i style="width: ${(s.cover * 100).toFixed(1)}%"></i></span>`)}`
+        + `${row('gram', 'Grammar patterns', s.solid, `of ${s.patterns.length}`, `<span class="ph-dots" aria-hidden="true">${Array.from({ length: most }, (_, i) => `<i${i < on ? ' class="on"' : i < on + some ? ' class="some"' : ''}></i>`).join('')}</span>`)}</section>`]];
+  }
+
+  // ---- What's over the page: one sheet, from the foot, that a drag or a tap beside it puts away ----
+  const phSheetHTML = (name, title, body, { head = '', foot = '', gloss = '' } = {}) => `<div class="ph-scrim" data-ph="close"></div>
+    <section class="ph-sheet" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="ph-sheet-title" data-sheet="${name}"><div class="ph-sheet-head"><span class="ph-grip" aria-hidden="true"></span><h2 id="ph-sheet-title"${gloss ? ` data-gloss="${gloss}"` : ''}>${title}</h2>${head}${phBtn('x', 'close', 'Close', 20)}</div>
+    <div class="ph-sheet-body">${body}</div>${foot ? `<div class="ph-sheet-foot">${foot}</div>` : ''}</section>`;
+  function phHandHTML(h) {
+    const L = bothWays(subject) ? handLock() : null, locked = !!(L && L.locked), left = handRound(h), it = direction === 'it-en';
+    const others = locked && L.weak ? (L.held || []).length - 1 : 0;
+    const why = !locked || !h.words ? '' : `<p class="ph-lock">${phIcon('lock', 15)}<span>Italian → English opens when ${L.weak ? `<b>${escapeHTML(L.weak.label)}</b>${others > 0 ? ` and ${others} more ${others === 1 ? 'topic reach' : 'topics reach'}` : ' reaches'} 80%` : 'every topic reaches 80%'}</span></p>`;
+    const row = x => { const n = x.loose || x.have, name = x.loose ? 'Parole scelte' : x.label;
+      return `<li class="ph-held"><i style="border-bottom-color: ${phInk(x.s)}" aria-hidden="true"></i><span class="ph-row-text"><span class="ph-row-name"${x.loose ? ' data-gloss="parole scelte"' : ''}>${name}</span><span class="ph-row-sub">${escapeHTML(navLabel(x.s))} · ${x.loose || x.have === x.n ? n : `${x.have} of ${x.n}`} ${phUnit(x.s, x.loose ? n : x.n)}${x.done ? ' · completo' : ''}</span></span>`
+        + `<button type="button" class="ph-ic" data-ph-out="${x.loose ? '__loose' : x.key}" data-section="${x.s}" aria-label="Take ${escapeHTML(name)} out">${phIcon('x', 18)}</button></li>`; };
+    const body = h.words ? `<div class="ph-seg" role="group" aria-label="Direction"><button type="button" data-ph-dir="en-it" aria-pressed="${!it}">English → Italian</button><button type="button" data-ph-dir="it-en" aria-pressed="${it}"${locked ? ' aria-disabled="true"' : ''}>Italian → English</button></div>${why}<ul class="ph-hand-list">${h.items.map(row).join('')}</ul>`
+      : `<p class="ph-empty">Nothing in it yet. Tap ＋ on a topic in Cards, and it lands here.</p>`;
+    const foot = h.words ? `<button type="button" class="ph-sq-btn" data-ph="spasso" aria-label="A spasso: listen to these">${phIcon('phones', 22, 1.7)}</button>${left ? '<button type="button" class="ph-go is-two" data-ph="hand-restart">Restart</button>' : ''}<button type="button" class="ph-go" data-ph="hand-go">${phIcon('play', 15)}${left ? `Carry on · ${left.index + 1} of ${left.deck.length}` : `Start · ${phCount(h.cards, 'card')}`}</button>`
+      : '<button type="button" class="ph-go" data-ph="tab-cards">Choose a topic</button>';
+    return phSheetHTML('mano', 'La mia mano', body, { gloss: 'la mia mano', head: h.words ? '<button type="button" class="ph-link" data-ph="hand-clear">Clear</button>' : '', foot });
+  }
+  function phSectionsHTML() {
+    const f = phFigures(), here = phTab === 'cards' ? subject : null;
+    const row = s => `<li><button type="button" class="ph-sec" data-ph-section="${s}"${s === here ? ' aria-current="true"' : ''}><span>${escapeHTML(navLabel(s))}</span>${f[s].fading.length ? `<small aria-label="${f[s].fading.length} fading"><i style="background: ${mapFadeColor(0.6)}"></i>${f[s].fading.length}</small>` : ''}<b>${f[s].pct}%</b><span class="ph-sec-on">${s === here ? phIcon('check', 20, 2.4) : ''}</span></button></li>`;
+    return phSheetHTML('sezioni', 'Sections', FAMILIES.filter(x => x.sections.some(s => f[s])).map(x => `<h3 class="ph-sec-head">${x.name}</h3><ul>${x.sections.filter(s => f[s]).map(row).join('')}</ul>`).join(''));
+  }
+  function phTopicHTML() {
+    const t = themeByKey(mapOpen), sc = mapScope(subject), x = scopeTopic(sc, t), forms = sc.forms, unit = forms ? ' forms' : '';
+    const words = forms ? formVerbCells(x) : x.cells, added = topicComplete(t) && topicInHand(t);
+    const fadingVerbs = forms ? new Set(x.fading.map(c => formVerb(c.key))) : null;
+    const lists = { work: words.filter(c => c.seen && !c.known).sort((a, b) => b.rate - a.rate || b.seen - a.seen), fading: words.filter(c => (forms ? fadingVerbs.has(c.key) : c.fade > 0)).sort((a, b) => (b.age || 0) - (a.age || 0)), known: words.filter(c => c.known), new: words.filter(c => !c.seen && !c.known) };
+    if (phWord && !(phWords && lists[phWords].some(c => c.key === phWord))) phWords = ['work', 'fading', 'known', 'new'].find(k => lists[k].some(c => c.key === phWord)) || phWords;   // a word found: the list it's in
+    if (!phWords || !lists[phWords].length) phWords = ['work', 'fading', 'new', 'known'].find(k => lists[k].length) || 'known';
+    const chip = (k, name) => `<button type="button" class="ph-chip" data-ph-words="${k}" aria-pressed="${phWords === k}"${lists[k].length ? '' : ' disabled'}>${name}<span>${lists[k].length}</span></button>`;
+    const strip = (() => { const W = phWide() - 8, w = W / Math.max(1, x.cells.length), by = new Map(), gap = w > 2.4 ? 0.9 : w > 1.4 ? 0.5 : 0; x.cells.forEach((c, i) => { const ink = !c.seen && !c.known ? 'rgba(28, 22, 17, 0.13)' : c.known ? mapFadeColor(c.fade || 0) : mapColor(c.rate); by.set(ink, `${by.get(ink) || ''}M${(i * w).toFixed(2)} 0h${(w - gap).toFixed(2)}v16h-${(w - gap).toFixed(2)}z`); });
+      return `<svg class="ph-strip" viewBox="0 0 ${W} 16" preserveAspectRatio="none" aria-hidden="true">${[...by].map(([ink, d]) => `<path d="${d}" fill="${ink}"/>`).join('')}</svg>`; })();
+    const word = c => { const open = phWord === c.key, on = selectedNouns.has(c.key), it = c.it, look = forms ? { seen: c.seen, known: c.known, rate: c.rate, fade: fadingVerbs.has(c.key) ? 0.5 : 0 } : c;
+      return `<li class="ph-word${open ? ' open' : ''}"><button type="button" data-ph-word="${escapeHTML(c.key)}" aria-expanded="${open}">${phDot(look)}<span class="ph-word-it" lang="it">${escapeHTML(it)}</span><span class="ph-word-en">${escapeHTML(c.en)}</span></button>`
+        + `${open ? `<div class="ph-word-more"><p>${escapeHTML(phRecord(c, forms))}</p><button type="button" class="ph-ic" data-ph-say="${escapeHTML(c.key)}" aria-label="Hear ${escapeHTML(it)}">${phIcon('speak', 21, 1.7)}</button><button type="button" class="ph-link" data-ph-one="${escapeHTML(c.key)}" aria-pressed="${on}">${on ? 'Take out of your hand' : 'Add to your hand'}</button></div>` : ''}</li>`; };
+    const unknown = mapNotKnown(x).length, known = x.cells.length - unknown;
+    const go = phWords === 'fading' ? ['fading', `Bring back the ${x.fading.length}${unit} fading`] : phWords === 'known' ? ['known', `Practise the ${known}${unit} you know`] : unknown ? ['unknown', `Practise the ${unknown}${unit} not yet known`] : ['known', `Practise the ${known}${unit} you know`];
+    const ways = x.done ? `<p class="ph-ways">Completo, per ora${x.freshTill !== null ? ` · till about ${mapDayLabel(x.freshTill)}` : ''}</p>` : x.ways === 'open' && x.backKnown !== null ? `<p class="ph-ways">Italian → English open · ${x.backKnown} of ${x.cells.length} known that way</p>` : '';
+    return phSheetHTML('topic', t.label, `<p class="ph-topic-sub">${t.en} · ${x.known} of ${x.cells.length}${unit} known</p>${strip}${ways}${t.intro ? `<div class="ph-intro">${t.intro}</div>` : ''}<div class="ph-chips">${chip('work', 'To work on')}${chip('fading', 'Fading')}${chip('known', 'Known')}${chip('new', 'New')}</div><ul class="ph-wordlist">${lists[phWords].map(word).join('')}</ul>`,
+      { foot: `<button type="button" class="ph-go" data-ph-practise="${go[0]}">${go[1]}</button><button type="button" class="ph-sq-btn${added ? ' in' : ''}" data-ph-add="${t.key}" aria-pressed="${added}" aria-label="${added ? 'Take it out of your hand' : 'Add it to your hand'}">${added ? phIcon('check', 21, 2.4) : phIcon('plus', 23)}</button>` });
+  }
+  function phRecord(c, forms) {   // a word's record, in words
+    if (!c.seen) return forms || !c.known ? 'Not tried yet' : 'Known';
+    const right = `Right ${c.seen - c.wrong} of ${c.seen}`;
+    if (c.known) return `${right}${c.last != null && !forms ? ` · last right ${c.age === 0 ? 'today' : c.age === 1 ? 'yesterday' : `${c.age} days ago`}` : ''}`;
+    return c.why ? `${right} · ${c.why}` : right;
+  }
+  function phSettingsHTML() {
+    const meta = syncMeta(), read = speechAvailable();
+    const row = (act, name, end = phIcon('right', 16, 2)) => `<li><button type="button" class="ph-set" data-ph="${act}"><span>${name}</span>${end}</button></li>`;
+    return phSheetHTML('impostazioni', 'Settings', `<ul>${read ? `<li><button type="button" class="ph-set" role="switch" aria-checked="${!!audioPrefs.auto}" data-ph="read-aloud"><span>Read answers aloud</span><i class="ph-switch-i"></i></button></li>` : ''}`
+      + `${row('backup', 'Back up my progress')}${row('restore', 'Restore from a file')}${meta.session && meta.email ? `${row('signout', 'Sign out', '')}${row('signout-all', 'Sign out everywhere', '')}` : ''}</ul>${meta.session && meta.email ? `<p class="ph-who">Signed in as ${escapeHTML(meta.email)}</p>` : ''}`);
+  }
+
+  // ---- Finding a word: every section's, and the topics, by any word in the Italian or the English ----
+  const phPlain = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const PH_SMALL = new Set(['il', 'lo', 'la', 'l', 'i', 'gli', 'le', 'un', 'uno', 'una', 'the', 'a', 'an', 'to']);   // an article isn't what you're looking for, unless you type it
+  let phIndexKept = null;
+  function phIndex() {
+    if (phIndexKept) return phIndexKept;
+    const out = [], seen = new Set();
+    for (const s of FAMILIES.flatMap(f => f.sections)) {
+      const cfg = SUBJECTS[s];
+      if (!cfg.map) continue;
+      const topicOf = new Map(), parents = new Set(cfg.themes.map(t => t.sub).filter(Boolean));
+      for (const t of cfg.themes) if (!parents.has(t.key)) for (const k of t.nouns) if (!topicOf.has(k)) topicOf.set(k, t);
+      cfg.themes.forEach(t => out.push({ s, topic: t.key, name: t.label, en: t.en, it: phPlain(t.label), tr: phPlain(t.en), rank: 0 }));
+      cfg.items.forEach((n, i) => { const t = topicOf.get(n.noun); if (!t || seen.has(`${s}|${n.it}`)) return; seen.add(`${s}|${n.it}`); out.push({ s, key: n.noun, topic: t.key, where: /^\d/.test(t.label) ? SECTION_SHORT[s] || navLabel(s) : t.label, name: n.it, en: n.en, it: phPlain(n.it), tr: phPlain(n.en), rank: cfg.sentences ? 40 + i / 1000 : i / 1000 }); });
+    }
+    return (phIndexKept = out);
+  }
+  function phMatches(typed) {
+    const q = phPlain(typed).split(' ').filter(Boolean);
+    if (!q.length) return [];
+    const starts = (text, w) => ` ${text}`.includes(` ${w}`), out = [];
+    for (const x of phIndex()) {
+      if (!q.every(w => starts(x.it, w) || starts(x.tr, w))) continue;
+      const main = q.filter(w => !PH_SMALL.has(w)).join(' ') || q.join(' '), head = t => t.split(' ').filter(w => !PH_SMALL.has(w)).join(' ');
+      const it = head(x.it), tr = head(x.tr);
+      const near = it === main || tr === main ? 0 : it.startsWith(main) ? 1 : tr.startsWith(main) ? 2 : starts(x.it, main) ? 3 : 4;   // the word itself, then one that starts with it, then one with it inside
+      out.push([near * 100 + x.rank + (x.key ? 1 : 0), x]);
+    }
+    return out.sort((a, b) => a[0] - b[0]).slice(0, 40).map(([, x]) => x);
+  }
+  function phFindHTML() {
+    const list = phMatches(phFound), f = list.length ? phFigures() : null, cellOf = new Map();
+    const cell = x => { if (!cellOf.has(x.s)) cellOf.set(x.s, new Map(f[x.s].cells.map(c => [formsOn(x.s) ? formVerb(c.key) : c.key, c]))); return cellOf.get(x.s).get(x.key) || { seen: 0, known: false }; };
+    const row = (x, i) => `<li><button type="button" class="ph-hit" data-ph-hit="${i}">${x.key ? phDot(cell(x), 16) : `<span class="ph-hit-topic">${phIcon('map', 18, 1.7)}</span>`}<span class="ph-row-text"><span class="ph-row-name" lang="it">${x.key ? escapeHTML(x.name) : x.name}</span><span class="ph-row-sub">${x.key ? escapeHTML(x.en) : x.en}</span></span><small>${x.key ? x.where : escapeHTML(navLabel(x.s))}</small></button></li>`;
+    return `<section class="ph-find" role="dialog" aria-modal="true" tabindex="-1" aria-label="Find a word"><div class="ph-find-bar"><button type="button" class="ph-find-box" data-ph="find-keys" aria-label="${phFound ? `Looking for ${escapeHTML(phFound)}` : 'A word in Italian or English'}">${phIcon('search', 20, 1.9)}<span class="ph-find-text">${escapeHTML(phFound)}<i class="kb-caret"></i>${phFound ? '' : '<em>Italian or English</em>'}</span></button>${phFound ? phBtn('x', 'find-clear', 'Clear', 18) : ''}<button type="button" class="ph-link" data-ph="close">Cancel</button></div>
+      <p class="vh" role="status">${phFound.trim() ? phCount(list.length, 'word') : ''}</p><div class="ph-find-list">${list.length ? `<ul>${list.map(row).join('')}</ul>` : phFound.trim() ? '<p class="ph-empty">Nothing in Il Mazzo by that name.</p>' : ''}</div></section>`;
+  }
+  function phFindType(ch) {   // Il Mazzo's keys, and a real keyboard's
+    phFound = ch === 'del' ? phFound.slice(0, -1) : ch === 'delword' ? phFound.replace(/\S+\s*$|\s+$/, '') : (phFound + ch).slice(0, 40);
+    if (!phFound.trim()) phFound = phFound.trim();
+    phDrawOver();
+  }
+  function phOpenHit(x) {   // its topic's sheet, open at the word
+    if (subject !== x.s) { applySubject(x.s); phFilter = 'all'; }
+    phTab = 'cards';
+    phSheet = null;
+    phWords = null;
+    phWord = x.key || null;
+    mapOpen = x.topic;
+    showSetup();
+    const row = document.querySelector(`#ph-page .ph-topic[data-topic="${phAttr(x.topic)}"]`);
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' });   // the map behind it at that topic, for when the sheet closes
+  }
+
+  // ---- Drawing: only what has changed is put in, so a tap never makes the page jump ----
+  let phDrawn = {};   // what each part was drawn from
+  function phPut(el, id, html) { if (phDrawn[id] === html && el.firstChild) return false; phDrawn[id] = html; el.innerHTML = html; return true; }
+  function phPutParts(el, id, parts) {   // [[name, one element's markup]…]: the same names in the same order, and only the changed ones go in
+    const names = parts.map(p => p[0]).join('|'), was = phDrawn[id];
+    if (was && was.names === names && el.children.length === parts.length) parts.forEach(([, html], i) => { if (was.html[i] !== html) el.children[i].outerHTML = html; });
+    else el.innerHTML = parts.map(p => p[1]).join('');
+    phDrawn[id] = { names, html: parts.map(p => p[1]) };
+  }
+  const phPlace = () => (phoneOn() && phTab !== 'cards' ? { today: 'Today', stories: 'Stories', me: 'Progress' }[phTab] : '');   // the tab you'd go back to, by name
+  const phPage = () => (phTab === 'cards' ? `cards:${subject}` : phTab);
+  const phSheetNow = () => phSheet || (phTab === 'cards' && mapOpen && themeByKey(mapOpen) ? 'topic' : null);
+  function phOpen() { return phoneOn() && container.dataset.view === 'setup' && !container.dataset.page && !!phSheetNow(); }   // a sheet over the page
+  function phHand() { return { ...handTotals(), items: handItems() }; }
+  function renderPhone() {
+    const on = phoneOn(), box = document.getElementById('ph');
+    if (!on) {
+      if (!box) return;
+      ['ph', 'ph-tabs', 'ph-over'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+      delete container.dataset.home; delete container.dataset.tab; delete container.dataset.find;
+      phDrawn = {}; phAt = null;
+      return;
+    }
+    if (!box) phBuild();
+    if (container.dataset.view !== 'setup' || otherSection || !subject) return;
+    if (subject === 'racconti' && phTab === 'cards') phTab = 'stories';
+    else if (subject !== 'racconti' && phTab === 'stories') phTab = 'cards';
+    if (subject !== 'racconti') phCards = subject;
+    container.dataset.home = '1';
+    container.dataset.tab = phTab;
+    const h = phHand(), page = document.getElementById('ph-page');
+    phPut(document.getElementById('ph-tabs'), 'tabs', phTabsHTML(h));
+    if (!container.dataset.page) {   // not a lesson or the pictures' page, which stand in the section's place
+      phPut(document.getElementById('ph-bar'), 'bar', phBarHTML());
+      phPutParts(page, 'page', phTab === 'today' ? phTodayParts(h) : phTab === 'cards' ? phCardsParts(h) : phTab === 'me' ? phMeParts() : []);
+      page.dataset.page = phTab;
+    }
+    phDrawOver(h);
+    const at = container.dataset.page ? null : phPage();
+    if (at !== phAt) { phAt = at; if (at) { try { window.scrollTo(0, phScroll[at] || 0); } catch (e) { /* jsdom */ } phStuck(); } }
+  }
+  function phDrawOver(h) {   // the sheet, or none: its list keeps its place while it's the same one
+    const over = document.getElementById('ph-over'), now = container.dataset.view === 'setup' && !container.dataset.page ? phSheetNow() : null;
+    if (!over) return;
+    const which = now === 'topic' ? `topic:${subject}:${mapOpen}` : now, same = over.dataset.which === (which || '');
+    if (now === 'cerca') container.dataset.find = phKeysDown ? 'list' : '1'; else delete container.dataset.find;
+    if (!now) { const was = over.dataset.which; over.dataset.which = ''; delete phDrawn.over; if (was && over.firstChild) phAway(over); return; }
+    const html = now === 'mano' ? phHandHTML(h || phHand()) : now === 'sezioni' ? phSectionsHTML() : now === 'impostazioni' ? phSettingsHTML() : now === 'cerca' ? phFindHTML() : phTopicHTML();
+    const list = over.querySelector('.ph-sheet-body, .ph-find-list'), top = same && list ? list.scrollTop : 0, had = same && over.contains(document.activeElement) ? phKeyOf(document.activeElement) : null;
+    over.getAnimations?.({ subtree: true }).forEach(a => a.cancel());   // one on its way out: this is another
+    if (!phPut(over, 'over', html)) return;
+    over.dataset.which = which;
+    const now2 = over.querySelector('.ph-sheet-body, .ph-find-list');
+    if (now2 && top && now !== 'cerca') now2.scrollTop = top;
+    if (same) { const back = had && over.querySelector(had); if (back) back.focus({ preventScroll: true }); return; }
+    phMove(over, 'in');
+    const word = phWord && over.querySelector('.ph-word.open');
+    if (word && word.scrollIntoView) word.scrollIntoView({ block: 'center' });
+    over.querySelector('.ph-sheet, .ph-find').focus({ preventScroll: true });   // the sheet itself, so no ring lands on its ×
+  }
+  const phKeyOf = el => { for (const a of ['data-ph', 'data-ph-topic', 'data-ph-add', 'data-ph-word', 'data-ph-words', 'data-ph-one', 'data-ph-say', 'data-ph-dir', 'data-ph-section']) if (el.hasAttribute(a)) return `button[${a}="${phAttr(el.getAttribute(a))}"]`; return null; };
+  const phStill = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function phMove(over, way) {   // a sheet comes up from the foot and goes back down to it
+    const sheet = over.querySelector('.ph-sheet'), scrim = over.querySelector('.ph-scrim');
+    if (!sheet || typeof sheet.animate !== 'function' || phStill()) return null;
+    const from = Number(sheet.dataset.drag || 0), out = way === 'out', ease = { duration: out ? 200 : 300, easing: out ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.2, 0.85, 0.25, 1)', fill: out ? 'forwards' : 'none' };
+    scrim.animate(out ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], ease);
+    return sheet.animate(out ? [{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }] : [{ transform: 'translateY(100%)' }, { transform: 'none' }], ease);
+  }
+  function phAway(over) {
+    const gone = phMove(over, 'out');
+    over.inert = true;
+    const clear = () => { if (over.dataset.which === '') { over.innerHTML = ''; } over.inert = false; };
+    if (gone) gone.finished.then(clear, () => { over.inert = false; }); else clear();
+  }
+  function phBuild() {
+    const ph = document.createElement('div'), tabs = document.createElement('nav'), over = document.createElement('div');
+    ph.id = 'ph'; ph.className = 'ph';
+    ph.innerHTML = '<div class="ph-bar" id="ph-bar"></div><div class="ph-page" id="ph-page"></div>';
+    tabs.id = 'ph-tabs'; tabs.className = 'ph-tabs'; tabs.setAttribute('aria-label', 'Il Mazzo');
+    over.id = 'ph-over'; over.className = 'ph-over';
+    container.insertBefore(ph, container.querySelector(':scope > header'));
+    container.append(tabs, over);
+    [ph, tabs, over].forEach(el => { el.addEventListener('click', phClick); el.addEventListener('touchstart', () => {}, { passive: true }); });   // iOS shows a press (:active) only where a touch is listened for
+    ph.addEventListener('pointerover', e => { const hit = e.target.closest && e.target.closest('.prog-hit'); if (hit) progShowTip(hit.closest('.prog-chart'), hit); });
+    ph.addEventListener('pointerout', e => { const chart = e.target.closest && e.target.closest('.prog-chart'); if (chart && !chart.contains(e.relatedTarget)) progHideTip(chart); });
+    phDragging(over);
+    over.addEventListener('scroll', e => { if (phSheet === 'cerca' && !phKeysDown && e.target.scrollTop > 24) { phKeysDown = true; container.dataset.find = 'list'; } }, true);   // reading the list: the keys make way
+  }
+  // Pulled down by its head, a sheet follows the finger; let go far enough or fast enough, it's away
+  function phDragging(over) {
+    let d = null;
+    over.addEventListener('touchmove', e => {   // the page behind stays put
+      const chips = e.target.closest('.ph-chips'), list = e.target.closest('.ph-sheet-body, .ph-find-list');
+      const moves = (list && list.scrollHeight > list.clientHeight) || (chips && chips.scrollWidth > chips.clientWidth);
+      if ((!moves || (d && d.on)) && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    over.addEventListener('pointerdown', e => {
+      const sheet = e.target.closest('.ph-sheet');
+      d = sheet && e.target.closest('.ph-sheet-head') && !e.target.closest('button') ? { sheet, id: e.pointerId, y: e.clientY, t: e.timeStamp, dy: 0, v: 0, ly: e.clientY } : null;
+    });
+    over.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dy = Math.max(0, e.clientY - d.y);
+      if (e.timeStamp > d.t) d.v = (e.clientY - d.ly) / (e.timeStamp - d.t);
+      Object.assign(d, { dy, ly: e.clientY, t: e.timeStamp, on: d.on || dy > 4 });
+      if (d.on) { d.sheet.dataset.drag = dy; d.sheet.style.transform = `translateY(${dy}px)`; }
+    });
+    const up = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const { sheet, dy, v, on } = d;
+      d = null;
+      if (!on) return;
+      if (e.type === 'pointerup' && (dy > 110 || v > 0.5)) { phClose(); return; }
+      sheet.style.transform = '';
+      delete sheet.dataset.drag;
+      if (typeof sheet.animate === 'function' && !phStill()) sheet.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+    };
+    over.addEventListener('pointerup', up);
+    over.addEventListener('pointercancel', up);
+  }
+  // The bar as the page scrolls: under it, smaller and with a ground of its own
+  function phStuck() { const bar = document.getElementById('ph-bar'); if (bar) bar.classList.toggle('is-stuck', window.scrollY > 12); }
+  window.addEventListener('scroll', () => {
+    if (!container.dataset.home || container.dataset.view !== 'setup' || container.dataset.page || phAt !== phPage()) return;
+    phScroll[phAt] = window.scrollY;
+    phStuck();
+  }, { passive: true });
+
+  // ---- Going places ----
+  function phGo(tab) {   // a tab; the one you're on: back to its top
+    if (phTab === tab && !container.dataset.page) { try { window.scrollTo({ top: 0, behavior: phStill() ? 'instant' : 'smooth' }); } catch (e) { /* jsdom */ } return; }
+    const elsewhere = container.dataset.page || pcSheet;
+    leavePercorso();
+    leaveScenes();
+    raccontoStopSpeaking();
+    phTab = tab;
+    phSheet = null;
+    const s = tab === 'stories' ? 'racconti' : tab === 'cards' && subject === 'racconti' ? phCards || 'nouns' : subject;
+    if (s !== subject || elsewhere) { if (s !== subject) applySubject(s); showSetup(); return; }
+    mapOpen = null;   // the same section under both: only the phone's own page changes
+    renderPhone();
+    syncRoute();
+  }
+  function phShow(sheet) { phSheet = sheet; if (sheet === 'cerca') { phFound = ''; phKeysDown = false; } phDrawOver(); syncRoute(); }
+  function phClose() {   // the sheet that's open, away, and the focus back on what opened it
+    if (!phSheetNow()) return;
+    if (phSheet) phSheet = null; else { mapOpen = null; phWord = null; phWords = null; }
+    phDrawOver();
+    syncRoute();
+    if (setupRedrawWaiting) redrawSetupLater();
+    const from = phFrom && document.querySelector(`#ph ${phFrom}, #ph-tabs ${phFrom}`);
+    if (from) from.focus({ preventScroll: true });
+  }
+  // An address, on a phone: its tab, and the sheet over it. True when that's all there is to it; a section's, a story's or
+  // the path's goes on the way it always has (applyRoute)
+  function phApply(r) {
+    const sheet = PH_SHEETS.includes(r.page) ? r.page : null;
+    phTab = r.page === 'oggi' ? 'today' : r.page === 'italiano' ? 'me' : r.s === 'racconti' ? 'stories' : r.s ? 'cards' : phTab;
+    phSheet = sheet;
+    if (!sheet && r.page !== 'oggi' && !(r.page === 'italiano' && !r.view)) return false;
+    closeItaliano();
+    closeChart({ keepPin: true });
+    closeFocusModal();
+    const elsewhere = container.dataset.view !== 'setup' || percorsoLesson || sceneOn, path = pcSheet;
+    leavePercorso();
+    leaveScenes();
+    mapOpen = null;
+    if (sheet === 'cerca') { phFound = ''; phKeysDown = false; }
+    if (elsewhere) showSetup(); else { if (path) renderPathDeck(); renderPhone(); }
+    return true;
+  }
+  function phOff() {   // off to a round or A spasso: no sheet to come back to, nor to be seen going when you do
+    const over = document.getElementById('ph-over');
+    phSheet = null;
+    if (over) { over.innerHTML = ''; over.dataset.which = ''; }
+    delete phDrawn.over;
+  }
+  function phHandGo(fresh) {   // the hand's round: on with it, or (Restart) from the beginning
+    phOff();
+    startHand(fresh);
+  }
+  const phPress = sel => { const b = document.querySelector(sel); if (b) b.click(); };   // the computer page's own button does it
+  const PH_DO = {
+    close: () => phClose(), sezioni: () => phShow('sezioni'), mano: () => phShow('mano'), impostazioni: () => phShow('impostazioni'), cerca: () => phShow('cerca'),
+    regole: () => openRules(), palest: () => phStartPalest(), percorso: () => openPathSheet(), ripasso: () => startRipasso(), 'ripasso-more': () => startRipassoMore(),
+    story: () => { const st = phStory(); if (!st) return; if (subject !== 'racconti') applySubject('racconti'); raccontiOpen = st.s.id; openRacconto(st.s.id, st.p || 0, null, st.write ? 'en' : 'it'); },
+    'tab-cards': () => { if (phTab === 'cards') phClose(); else { phSheet = null; phGo('cards'); } }, 'hand-go': () => phHandGo(), 'hand-restart': () => phHandGo(true), 'hand-clear': () => clearHand(), spasso: () => showSpassoPop(),
+    'last-go': () => resumeLastDeck(false), 'last-restart': () => resumeLastDeck(true), 'last-forget': () => { forgetLastDeck(); phDeckMore = null; renderPhone(); }, 'last-more': () => { phDeckMore = phDeckMore === 'last' ? null : 'last'; renderPhone(); },
+    'saved-go': () => resumeSavedDeck(false), 'saved-restart': () => resumeSavedDeck(true), 'saved-forget': () => { forgetSavedDeck(); phDeckMore = null; renderPhone(); }, 'saved-more': () => { phDeckMore = phDeckMore === 'saved' ? null : 'saved'; renderPhone(); },
+    'read-aloud': () => { audioPrefs.auto = !audioPrefs.auto; saveAudioPrefs(); phDrawOver(); }, backup: () => backupProgress(), restore: () => pickBackupFile(), signout: () => syncSignOut(false), 'signout-all': () => syncSignOut(true),
+    'find-keys': () => { phKeysDown = false; container.dataset.find = '1'; }, 'find-clear': () => { phFound = ''; phKeysDown = false; phDrawOver(); }
+  };
+  function phClick(e) {
+    const b = e.target.closest('button, .ph-scrim');
+    if (!b || b.disabled) return;
+    const d = b.dataset, edit = change => { change(); syncChipsToDeck(); updateReadout(); };
+    if (!phSheetNow()) phFrom = phKeyOf(b);
+    if (d.ph) { if (own(PH_DO, d.ph)) PH_DO[d.ph](); return; }
+    if (d.phTab) { phGo(d.phTab); return; }
+    if (d.phFilter) { phFilter = d.phFilter; renderPhone(); return; }
+    if (d.phMode) { phPress(`#mode-toggle [data-mode="${d.phMode}"]`); phFilter = 'all'; renderPhone(); return; }
+    if (d.phPerson) { phPress(`#person-picker [data-person="${d.phPerson}"]`); renderPhone(); return; }
+    if (d.phSet) { phPress(`#person-picker [data-set="${d.phSet}"]`); renderPhone(); return; }
+    if ('phInf' in d) { phPress('#inf-first'); renderPhone(); return; }
+    if (d.phTopic) { mapOpen = d.phTopic; phWord = null; phWords = phFilter === 'fading' ? 'fading' : null; phDrawOver(); syncRoute(); return; }
+    if (d.phAdd) { const t = themeByKey(d.phAdd); if (t) edit(() => (topicInHand(t) && topicComplete(t) ? topicsOut([t.key]) : topicsIn([t.key]))); return; }
+    if (d.phRipassa) { const t = themeByKey(d.phRipassa); if (t) practiseWords(scopeTopic(mapScope(), t).fading.map(c => c.key)); return; }
+    if (d.phOut) { handTakeOut(d.section, d.phOut); return; }
+    if (d.phDir) {
+      if (b.getAttribute('aria-disabled') === 'true') { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); return; }   // still locked: the line under it says why
+      if (d.phDir !== direction) { handDirection(d.phDir); updateReadout(); }
+      return;
+    }
+    if (d.phSection) { const s = d.phSection; phSheet = null; phFilter = 'all'; if (s !== subject || phTab !== 'cards') { phTab = 'cards'; phScroll[`cards:${s}`] = 0; phAt = null; applySubject(s); showSetup(); } else { phDrawOver(); syncRoute(); } return; }
+    if (d.phWords) { phWords = d.phWords; phWord = null; phDrawOver(); const list = document.querySelector('#ph-over .ph-sheet-body'); if (list) list.scrollTop = 0; return; }
+    if (d.phWord) { phWord = phWord === d.phWord ? null : d.phWord; phDrawOver(); return; }
+    if (d.phOne) { const k = d.phOne; edit(() => { if (selectedNouns.has(k)) selectedNouns.delete(k); else selectedNouns.add(k); }); return; }
+    if (d.phSay) { const n = SUBJECTS[subject].items.find(x => x.noun === d.phSay); if (n) speak(n.it); return; }
+    if (d.phPractise) {
+      const t = themeByKey(mapOpen);
+      if (!t) return;
+      const x = scopeTopic(mapScope(), t), what = d.phPractise;
+      practiseWords((what === 'fading' ? x.fading : what === 'known' ? x.cells.filter(c => c.known) : mapNotKnown(x)).map(c => c.key));
+      return;
+    }
+    if (d.phHit) { const x = phMatches(phFound)[+d.phHit]; if (x) phOpenHit(x); return; }
+    if (d.phItaliano) { openItaliano(d.phItaliano); return; }
+    if (d.progRange) { saveMapPrefs({ progRange: d.progRange }); renderPhone(); return; }
+    if (d.progPlay) { const keys = progWords(d.progPlay); if (keys.length) practiseWords(keys); return; }
+    if (d.progPerson) { const keys = progWords('learning').filter(k => formPerson(k) === d.progPerson); if (keys.length) practiseWords(keys); }
+  }
+  document.addEventListener('keydown', () => { if (container.dataset.home && !container.dataset.keys) container.dataset.keys = '1'; }, true);   // the rings round what has the focus: only while it's keys you're using
+  document.addEventListener('pointerdown', () => { if (container.dataset.keys) delete container.dataset.keys; }, true);
+  document.addEventListener('keydown', e => {
+    if (!phOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') { if (spassoPop || lockPopFor) return; e.preventDefault(); phClose(); return; }
+    if (phSheet !== 'cerca') return;
+    if (e.key === 'Backspace') { e.preventDefault(); phFindType('del'); }
+    else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('.ph-find-list, .ph-link'))) { e.preventDefault(); phFindGo(); }
+    else if (e.key.length === 1 && !(e.key === ' ' && e.target.closest && e.target.closest('.ph-find-list'))) { e.preventDefault(); phFindType(e.key); }
+  });
+  function phFindGo() { const x = phMatches(phFound)[0]; if (x) phOpenHit(x); }   // the → key: the first of them
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && phoneOn() && container.dataset.view === 'setup' && !phOpen()) renderPhone(); });   // back to it, perhaps another day
 
   cleanSaved();   // before anything reads the progress
   // Initial mount: reopen whichever subject was used last

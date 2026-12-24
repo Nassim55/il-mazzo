@@ -96,6 +96,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `startPassive`, `spassoTrack`, `speechClip` — A spasso.
 - `renderRaccontiHome`, `rcwCheckPara` — Racconti, read and written back.
 - `syncMergeAll`, `syncedKeys`, `storageKeys`, `buildBackup` — sync and backup.
+- `renderPhone`, `phoneOn`, `PH_DO`, `phDrawOver` — the phone's Home: its tabs, pages and sheets. The setup page's phone version is all here (the computer's header, dock and map aren't drawn on one), so a change to that page needs its counterpart (`phone-home` suite).
 - `parseRoute`, `routeOfState`, `syncRoute`, `applyRoute`, `routeStart` — the address (`#/sostantivi/in-citta`) and the Back button. A new view or full-screen sheet calls `syncRoute()` when it opens and closes, and gets a route (`routing` suite).
 - `validateSubjects` — the start-up data check; the tests fail on any warning it prints.
 - `openScene`, `sceneCheck`, `sceneReview`, `syncMergeScenes` — Le scene: a picture played (on a round's own screen: `sceneSay` is its words, `scenePlay.phase` its state), an answer checked, the card's review, two devices merged. A scene's thing must be a deck noun, or in a picture of `verbs` a deck verb (`build.js` refuses otherwise).
