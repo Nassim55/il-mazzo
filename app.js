@@ -7703,7 +7703,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     </section>`;
   }
   const pcLock = size => `<svg class="pc-lock" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
-  // A stage still locked, behind glass (B, Dietro il vetro): the next one laid open, the ones after it small. Its head
+  // A stage still locked, behind glass (B, Dietro il vetro): the next one laid open, the ones after it small, but for a
+  // picture, laid open however far off it is (Dec 24, Nassim: the scenes always show enlarged, as La cucina did). Its head
   // (Tappa n, its name) is sharp like every card's; only what's inside is blurred. Its lock is its station on the line
   // (Dec 14, B of "Every card the same"), not in the card. Nothing in them plays.
   function pcGlassHTML(s, states) {
@@ -7711,12 +7712,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const label = `data-pc-locked="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed"`;
     const goals = [...(PC_LESSONS[s.key] ? [{ text: 'La lezione', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
     const head = cls => `<span class="pc-card-head"><span class="pc-top-k">Tappa ${s.n}</span><span class="${cls}">${s.name}</span></span>`;
-    if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}>${head('pc-glass-name')}`
+    if (before.locked && s.what !== 'scene') return `<div class="pc-glass pc-glass-sm" role="group" ${label}>${head('pc-glass-name')}`
       + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div></div>`;
     const img = s.what === 'scene' && sceneThumb(sceneById(s.key));
     const body = s.what === 'scene' ? `${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}<span class="pc-scene-cap">Name all ${s.total} ${pcPicture(s).what} in the picture.</span>`
       : `<span class="pc-glass-rows">${goals.slice(0, 5).map(g => `<span class="pc-glass-row">${pcDial(g.p, 'pc-dial-g')}<span>${g.text}</span></span>`).join('')}</span>`;
-    return `<div class="pc-glass pc-glass-next" role="group" ${label}>${head('pc-glass-t')}<div class="pc-glass-under" aria-hidden="true">${body}</div></div>`;
+    return `<div class="pc-glass ${before.locked ? 'pc-glass-pic' : 'pc-glass-next'}" role="group" ${label}>${head('pc-glass-t')}<div class="pc-glass-under" aria-hidden="true">${body}</div></div>`;
   }
   // A locked stage's why (Dec 14, Nassim: the browser's tooltip was too plain; "in line with the other hover overs"):
   // the IT → EN lock's pop-out, at the stage's lock on the line. Its name and English as the gloss slip has them, when it
@@ -11713,7 +11714,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T01:40Z';
+  const BUILD = '2026-12-24T01:54Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;

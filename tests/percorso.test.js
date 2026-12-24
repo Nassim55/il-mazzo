@@ -70,8 +70,8 @@ const { boot, ok, done } = require('./harness');
 
   // ---- The stages after it, locked behind glass ----
   const glass = () => [...d.querySelectorAll('#pc-deck .pc-glass')];
-  ok(glass().length === 4 && glass()[0].classList.contains('pc-glass-next') && glass().slice(1).every(g => g.classList.contains('pc-glass-sm')),
-     'stages 2 to 5 locked: the next laid open, the three after it small');
+  ok(glass().length === 4 && glass()[0].classList.contains('pc-glass-next') && glass().slice(1, 3).every(g => g.classList.contains('pc-glass-sm')) && !glass()[3].classList.contains('pc-glass-sm'),
+     'stages 2 to 5 locked: the next laid open, the two verb stages after it small');
   const nextUp = glass()[0];
   ok(/Tappa 2, La cucina: locked until Tappa 1 is passed/.test(nextUp.getAttribute('aria-label')) && !!nextUp.querySelector('.pc-glass-under[aria-hidden="true"]')
      && text(nextUp.querySelector(':scope > .pc-card-head')) === 'Tappa 2La cucina' && !nextUp.querySelector('.pc-glass-under .pc-top-k, .pc-glass-under .pc-dial-big')
@@ -79,6 +79,8 @@ const { boot, ok, done } = require('./harness');
      'Tappa 2 under the glass, its head (Tappa 2, its name) sharp over it, once, and no line about passing');
   ok(/Il presente regolare/.test(text(glass()[1])) && /La lezione/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /Il presente irregolare/.test(text(glass()[2])) && !/After Tappa/.test(text(deck())),
      'Tappe 3 and 4 small, their goals blurred, with no After Tappa line');
+  ok(glass()[3].querySelector('.pc-glass-under img').getAttribute('src') === 'scenes/strada.jpg' && /Name all 15 verbs in the picture/.test(text(glass()[3])) && !!glass()[3].querySelector('.pc-glass-t') && !glass()[3].querySelector('.pc-glass-goals'),
+     'La strada shows its picture under the glass however far off it is, as La cucina does (Dec 24)');
   ok(glass().every(g => !g.querySelector('button, [data-pc-play], [data-pc-lesson], [data-pc-goal]')), 'nothing behind the glass can be played or opened');
   ok(glass().slice(1).every((g, i) => text(g.querySelector(':scope > .pc-card-head')) === `Tappa ${i + 3}${['Il presente regolare', 'Il presente irregolare', 'La strada'][i]}`),
      'the small ones numbered the same way, Tappa n over the name');
