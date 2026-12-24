@@ -12,6 +12,7 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 | `app.css` | Every style. Later rules override earlier ones; many "CSS at the end of the stylesheet" blocks are a design's own layer |
 | `data.js` | Self-contained data: word lists, notes, `ORIGINS_TEXT`, stories, frequency orders, `IT_WEIGHTS`. Runs first |
 | `scenes.js` | Le scene's pictures (`SCENES`): plain data, built by `node tools/scenes/build.js` from the drawings in `tools/scenes/` — edit those, never this file |
+| `scenes/` | Le scene's paintings (`strada.jpg`). A changed one needs `node tools/scenes/trace.js strada`, then `build.js`, and `CACHE` bumped in `sw.js` |
 | `app.js` | All the code. A `→ data.js: NAME` line marks where each data block sat |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The installable app, offline |
 | `version.json`, `tools/stamp.sh` | The release stamp |
@@ -97,7 +98,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `syncMergeAll`, `syncedKeys`, `storageKeys`, `buildBackup` — sync and backup.
 - `parseRoute`, `routeOfState`, `syncRoute`, `applyRoute`, `routeStart` — the address (`#/sostantivi/in-citta`) and the Back button. A new view or full-screen sheet calls `syncRoute()` when it opens and closes, and gets a route (`routing` suite).
 - `validateSubjects` — the start-up data check; the tests fail on any warning it prints.
-- `openScene`, `sceneCheck`, `sceneReview`, `syncMergeScenes` — Le scene: a picture played, an answer checked, the noun's review, two devices merged. A scene's thing must be a deck noun (`build.js` refuses otherwise).
+- `openScene`, `sceneCheck`, `sceneReview`, `syncMergeScenes` — Le scene: a picture played (on a round's own screen: `sceneSay` is its words, `scenePlay.phase` its state), an answer checked, the card's review, two devices merged. A scene's thing must be a deck noun, or in a picture of `verbs` a deck verb (`build.js` refuses otherwise).
 
 ## Tests and CI
 

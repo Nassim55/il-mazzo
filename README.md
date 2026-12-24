@@ -12,7 +12,7 @@ The menu has three families.
 |---|---|---|
 | **Words** | | |
 | Nouns | 1,697 nouns · 41 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
-| Le scene | 1 picture · 133 things | *La cucina*, a country kitchen: click anything in it and name it, with its article |
+| Le scene | 2 pictures · 133 things, 15 verbs | *La cucina*, a country kitchen: click anything in it and name it, with its article. *La strada*, a village street: click anyone and name what they're doing, in the infinitive |
 | Adjectives | 300 · six bands of 50 | the dictionary form, or every gender and number |
 | Present tense | 250 verbs (200 regular, 50 irregular) | infinitives only, or the present-tense conjugations |
 | Past participles | 250 verbs | the past participle with its helper (*I've gone* → *sono andato*); *Coniugazioni* for every person; patterns such as the verbs that take *essere* |
@@ -63,7 +63,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Stories.** Read a story in Italian and tap a word to see what it means; *Segna* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. The score is how many of the story's paragraphs are correct: once one is, it stays correct, and you can write it again whenever you like.
 
-**Le scene.** A detailed picture to name, thing by thing: click the clock, type *l'orologio*. Each thing is a noun of the deck, and naming it counts as a review of its card (right first time, or back in tomorrow's Ripasso after a miss or *Skip*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; *Nomi* hides the tags, *Ricomincia* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture scrolls sideways and the card is a sheet over Il Mazzo's keyboard.
+**Le scene.** Pictures to put into Italian, played on the same screen as a round. In *La cucina* you name things: click the clock, type *l'orologio*. In *La strada* you name what people are doing: the woman with the oranges lights up, type *portare*. *Avanti* goes to the next one, or click whoever you like. Each is a noun or a verb of the deck, and naming it counts as a review of its card (right first time, or back in tomorrow's Ripasso after a miss or *Skip*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; one button hides the tags, *Ricomincia* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture slides to whatever is asked, above Il Mazzo's keyboard.
 
 **On a phone.** A round fills the screen exactly: a slim header, the card, then Il Mazzo's own keyboard (accents, letters and a check key; a number pad for digits). The phone's keyboard never opens and nothing scrolls.
 

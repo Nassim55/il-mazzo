@@ -6,6 +6,11 @@
 // (its key, its article, its English as shown in the picture, other names it may be given, its plurals), and has a pin
 // where its name tag's line ends. The tags are laid out here, so that with every thing named no two overlap (or
 // hardly). The build fails on a thing that isn't a noun in data.js, or whose article differs from the deck's.
+//
+// A painting (strada.js, `painted`) is a file of its own (scenes/strada.jpg) with people doing things: each
+// thing is a verb of the deck, answered with its infinitive. Everyone is cut out of it (strada-cut.json, by trace.js), so
+// a click lands on them and they can light up while the rest fades back. Their words' places are chosen by hand. The
+// build fails on a verb that isn't in data.js, someone not cut out, or two words that overlap.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -13,13 +18,15 @@ const ROOT = path.join(__dirname, '..', '..');
 
 const SCENES = [
   { id: 'cucina', title: 'La cucina', en: 'The kitchen', src: './cucina' },
+  { id: 'strada', title: 'La strada', en: 'The street', src: './strada', painted: true },
 ];
 
-// The deck's nouns, read from data.js as the page reads it
+// The deck's nouns and verbs, read from data.js as the page reads it
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';this.NOUNS = NOUN_ITEMS;', ctx);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';this.NOUNS = NOUN_ITEMS; this.VERBS = [...verbData, ...irregularVerbData];', ctx);
 const NOUNS = new Map(ctx.NOUNS.map(n => [n.noun, n]));
+const VERBS = new Set(ctx.VERBS.map(v => v.it));
 
 // Name tags: each starts just above its pin and is pushed off the others (and kept in the picture), 900 rounds
 function layTags(things) {
@@ -61,7 +68,43 @@ const js = v => JSON.stringify(v);
 
 const out = [];
 const problems = [];
+
+function buildPainting(sc) {
+  const { photo, w, h, THINGS } = require(sc.src), cut = require(`${sc.src}-cut.json`);
+  const k = 1600 / w, H = Math.round(h * k), TAG_H = 31;
+  if (!fs.existsSync(path.join(ROOT, photo))) problems.push(`${sc.id}: no ${photo}`);
+  const things = THINGS.map(t => {
+    if (!VERBS.has(t.verb)) problems.push(`${sc.id}: ${t.verb} isn't a verb in the deck`);
+    if ((t.alts || []).includes(t.verb)) problems.push(`${sc.id}: ${t.verb} is among its own other verbs`);
+    if (!cut[t.verb]) { problems.push(`${sc.id}: ${t.verb} isn't cut out (node tools/scenes/trace.js ${sc.id})`); return null; }
+    const n = cut[t.verb].match(/[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2);
+    const at = [Math.round(t.tag[0] * k), Math.round(t.tag[1] * k)];
+    return { ...t, at, tag: [...at, t.tag[2]], box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round) };
+  }).filter(Boolean);
+  if (new Set(things.map(t => t.verb)).size !== things.length) problems.push(`${sc.id}: a verb twice`);
+  things.forEach((a, i) => things.slice(i + 1).forEach(b => {
+    if (Math.abs(a.tag[0] - b.tag[0]) < (a.tag[2] + b.tag[2]) / 2 && Math.abs(a.tag[1] - b.tag[1]) < TAG_H) problems.push(`${sc.id}: the words ${a.verb} and ${b.verb} overlap`);
+  }));
+  const image = `<image href="${photo}" width="1600" height="${H}" preserveAspectRatio="none"/>`;
+  const art = [`<g class="sc-decor">${image}<rect class="sc-veil" width="1600" height="${H}" fill="#f6eeda"/></g>`,
+    ...things.map(t => `<g data-thing="${t.verb}"><g clip-path="url(#sc-cut-${t.verb})">${image}</g></g>`)];
+  out.push(`    { id: ${js(sc.id)}, title: ${js(sc.title)}, en: ${js(sc.en)}, verbs: true, photo: ${js(photo)}, w: 1600, h: ${H},
+      // who is doing what, back to front: the verb, its English, other verbs that fit it too, its word (centre x, centre y,
+      // width; "at" the same place), and the box round whoever is doing it
+      things: [
+${things.map(t => `        { verb: ${js(t.verb)}, en: ${js(t.en)}, ${t.alts ? `alts: ${js(t.alts)}, ` : ''}at: ${js(t.at)}, tag: ${js(t.tag)}, box: ${js(t.box)} }`).join(',\n')}
+      ],
+      // each cut out of the painting
+      defs: ${quote(things.map(t => `<clipPath id="sc-cut-${t.verb}"><path d="${cut[t.verb]}"/></clipPath>`).join(''))},
+      // the painting, a veil that fades it back, and everyone cut out above that, seen only when lit
+      art: [
+${art.map(a => `        ${quote(a)}`).join(',\n')}
+      ] }`);
+  console.log(`${sc.id}: ${things.length} verbs, painted (${photo}, ${Math.round(fs.statSync(path.join(ROOT, photo)).size / 1024)} KB)`);
+}
+
 for (const sc of SCENES) {
+  if (sc.painted) { buildPainting(sc); continue; }
   const { items, defs } = require(sc.src);
   const things = [], seen = new Map();
   const art = [];
@@ -97,7 +140,7 @@ if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 
 const file = `// Le scene (Dec 2026, Nassim chose A of the canvas "Il Mazzo — Le scene, name everything in the picture",
 // LLPeKLng2ui6qdRhnNd8pT): pictures full of things to name. Plain data, like data.js, and loaded after it: each
-// scene's things and its drawing. Built by tools/scenes/build.js from the drawings there: edit those and build
+// scene's things and its drawing, or its painting's file. Built by tools/scenes/build.js from the drawings there: edit those and build
 // again, never this file.
   const SCENES = [
 ${out.join(',\n')}

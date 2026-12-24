@@ -5206,16 +5206,18 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     'il mazzo salvato': ['the saved deck', 'A deck you kept with Save, waiting where you left it.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
-    'le scene': ['the scenes', 'Pictures full of things to name. Click one and name it in Italian, with its article: each is a noun of your deck, and naming it counts as a review of its card.'],
+    'le scene': ['the scenes', 'Pictures to put into Italian: the things in one, what’s being done in the other. Each answer counts as a review of its card.'],
     nomi: ['names', 'The tags on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
-    ricomincia: ['start again', 'Takes every tag off this picture so you can name it all again. Your cards keep their reviews.'],
-    'al primo colpo': ['at the first go', 'Named right the first time.'],
-    'da ripassare': ['to go over again', 'Named after a miss or Skip: those cards are back in tomorrow’s Ripasso.'],
+    verbi: ['verbs', 'The words on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
+    ricomincia: ['start again', 'Takes every tag off this picture so you can do it all again. Your cards keep their reviews.'],
+    'al primo colpo': ['at the first go', 'Right the first time.'],
+    'da ripassare': ['to go over again', 'Right only after a miss or Skip: those cards are back in tomorrow’s Ripasso.'],
     'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian, and that opens the next.'],
     'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. It opens when the one before it is passed.'],
     'la lezione': ['the lesson', 'A few short steps that explain the stage before its cards. Read it again any time.'],
     'i nomi': ['the nouns', 'A goal of fifty nouns, in order of how often Italians use them.'],
     'la cucina': ['the kitchen', 'Le scene’s first picture, Tappa 2: name every thing in it. Each is a noun of Tappa 1.'],
+    'la strada': ['the street', 'Le scene’s second picture, Tappa 5: name what each person is doing. Each is a verb of Tappa 3 or 4.'],
     'gli infiniti': ['the infinitives', 'The form a verb is listed by, meaning to do it: parlare, to speak. This goal asks what each one means.'],
     'i verbi in': ['the verbs in', 'Every present-tense form of the stage’s verbs with this ending.'],
     'i verbi': ['the verbs', 'Every present-tense form of five of the stage’s verbs.'],
@@ -5232,6 +5234,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     mescola: ['shuffle', 'Deal this deck again, in a new order.'],
     parla: ['speak', 'Say the answer in Italian instead of typing it (⇧ Enter). It stays on until you press it again.'],
     corretto: ['correct', 'Your answer was right.'],
+    completo: ['complete', 'Everything in the picture named.'],
+    "all'infinito": ['in the infinitive', 'The form a verb is listed by: parlare, to speak.'],
+    'articolo determinativo': ['the definite article', 'The word for the: il, lo, la or l’.'],
     infinito: ['the infinitive', 'Each verb’s infinitive first, not scored, then kept above its forms.'],
     'ascolta di nuovo': ['listen again', 'Hear the Italian again.'],
     'in lettere': ['in letters', 'Write the number out in words: ventitré, not 23.'],
@@ -7544,7 +7549,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // Tappa 1 200 nouns, every thing in La cucina and the commonest others; Tappa 2 La cucina itself, Le scene's picture,
   // every thing in it named; Tappa 3 50 common regular verbs (30 -are, 10 -ere, 5 -ire, 5 -isc-), each infinitive and all
   // six present forms, after a lesson; Tappa 4 the same for the 25 commonest irregulars (Dec 13: round numbers throughout,
-  // but for the picture's 133). As the design draws it, the stage you're on unfolds
+  // but for the picture's 133); Tappa 5 (Dec 24) Le scene's second picture, La strada, fifteen of those verbs being done,
+  // each named in the infinitive. As the design draws it, the stage you're on unfolds
   // into its goals (a ring each), a passed one folds to a single stop, and a later one shows a small ring per goal;
   // beside the line a card for the stage, its goals and Fill the gaps, and under it the goal's own words. On a phone the
   // card's words go under the line and Fill the gaps sits in the goal picked. A verb stage's lesson is a page of its own.
@@ -7568,12 +7574,19 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return VERB_FREQUENCY_ORDER.filter(k => VERB_ITEMS.some(n => n.noun === k)).filter(k => left[pcVerbGroup(PC_VERB.get(k))]-- > 0);
   })();
   const PC_IRR = IRREG_FREQUENCY_ORDER.slice(0, 25);
+  const PC_SCENE_VERBS = 'strada';   // Tappa 5's picture: verbs of Tappe 3 and 4, in their order
+  const PC_DOINGS = (() => { const v = new Set(SCENES.find(x => x.id === PC_SCENE_VERBS).things.map(t => t.verb)); return [...PC_REG, ...PC_IRR].filter(k => v.has(k)); })();
+  const PC_PICTURES = { [PC_SCENE]: PC_THINGS, [PC_SCENE_VERBS]: PC_DOINGS };   // a picture's stage: what it asks for
+  const pcPicture = s => sceneById(s.key).verbs   // its words on the path: what's in it, and where they were learnt
+    ? { what: 'verbs', from: 'Each is a verb of Tappa 3 or 4.', passed: 'Passed: every verb in the picture named.' }
+    : { what: 'things', from: 'Each is a noun of Tappa 1.', passed: 'Passed: every thing in the picture named.' };
   const PC_GROUPS = [['are', '-are', 'parlare'], ['ere', '-ere', 'prendere'], ['ire', '-ire', 'sentire'], ['isc', '-isc-', 'capire']];
   const PC_STAGES = [
     { key: 'nomi', name: 'I primi 200 nomi', what: 'nouns' },
     { key: PC_SCENE, name: 'La cucina', what: 'scene' },
     { key: 'regolari', name: 'Il presente regolare', what: 'cards' },
     { key: 'irregolari', name: 'Il presente irregolare', what: 'cards' },
+    { key: PC_SCENE_VERBS, name: 'La strada', what: 'scene' },
   ];
   const pcChunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
   const pcVerbs = stage => stage === 'regolari' ? PC_REG : PC_IRR;
@@ -7582,7 +7595,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const pcFormCards = verbs => verbs.flatMap(v => pcForms(v).map(f => ['forme', f]));
   function pcCards(stage) {   // what a stage asks you to know, as [section, key]
     if (stage === 'nomi') return PC_NOUNS.map(k => ['nouns', k]);
-    if (stage === PC_SCENE) return PC_THINGS.map(k => ['scene', k]);
+    if (PC_PICTURES[stage]) return PC_PICTURES[stage].map(k => [`scene:${stage}`, k]);
     const verbs = pcVerbs(stage);
     return [...verbs.map(v => [pcPart(stage), v]), ...pcFormCards(verbs)];
   }
@@ -7590,7 +7603,10 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function pcGoals(stage) {
     if (stage === 'nomi') return pcChunks(PC_NOUNS, 50).map((b, i) => ({ key: `b${i}`, gloss: 'i nomi', label: 'I nomi', range: `${i * 50 + 1}–${i * 50 + b.length}`,
       en: `${b.slice(0, 4).join(', ')}…`, cards: b.map(k => ['nouns', k]), play: `nomi:b:${i}`, nouns: b }));
-    if (stage === PC_SCENE) return [{ key: 'all', gloss: 'la cucina', label: 'La cucina', range: '', en: `Every thing in the picture named`, cards: PC_THINGS.map(k => ['scene', k]), play: `${PC_SCENE}:scene`, scene: true }];
+    if (PC_PICTURES[stage]) {
+      const { name } = PC_STAGES.find(s => s.key === stage);
+      return [{ key: 'all', gloss: glossKey(name), label: name, range: '', cards: pcCards(stage), play: `${stage}:scene`, scene: true }];
+    }
     const verbs = pcVerbs(stage), part = pcPart(stage);
     const inf = { key: 'inf', gloss: 'gli infiniti', label: 'Gli infiniti', range: '', en: `What each of the ${verbs.length} verbs means`, cards: verbs.map(v => [part, v]), play: `${stage}:inf`, verbs, infs: true };
     if (stage === 'regolari') return [inf, ...PC_GROUPS.map(([g, end, model]) => {
@@ -7600,10 +7616,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     return [inf, ...pcChunks(verbs, 5).map((b, i) => ({ key: `b${i}`, gloss: 'i verbi', label: 'I verbi', range: `${i * 5 + 1}–${i * 5 + b.length}`,
       en: b.join(', '), cards: pcFormCards(b), play: `irregolari:b:${i}`, verbs: b, chips: true }))];
   }
-  function pcReader() {   // each card's state, the records read once per draw; a thing in the picture is known once it's named
-    const read = italianoReader();
-    let named = null;
-    return (subj, key) => subj === 'scene' ? ((named || (named = sceneNamed(PC_SCENE)))[key] ? 'known' : 'new')
+  function pcReader() {   // each card's state, the records read once per draw; a thing in a picture ('scene:<id>') is known once it's named
+    const read = italianoReader(), named = {};
+    return (subj, key) => subj.startsWith('scene:') ? ((named[subj] || (named[subj] = sceneNamed(subj.slice(6))))[key] ? 'known' : 'new')
       : read(subj, PC_DIR).known(key) ? 'known' : read(subj, PC_DIR).seen(key) ? 'learning' : 'new';
   }
   function pcStates(mark = pcReader()) {
@@ -7660,7 +7675,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function pcTopHTML(s, cur, where, mark) {   // the stage open, face up
     const pct = pcPct(s.known, s.total), g = pcGoalOf(s), lesson = PC_LESSONS[s.key], read = !!lesson && !!pcLessonSeen[s.key];   // opened since the page loaded
-    const note = s.passed ? (s.key === 'nomi' ? `Passed: all ${PC_NOUNS.length} known English → Italian. Practise any fifty again.` : s.what === 'scene' ? 'Passed: every thing in the picture named. Ricomincia, in the picture, plays it afresh.' : 'Passed: every card known English → Italian. Practise any goal again.')
+    const note = s.passed ? (s.key === 'nomi' ? `Passed: all ${PC_NOUNS.length} known English → Italian. Practise any fifty again.` : s.what === 'scene' ? `${pcPicture(s).passed} Ricomincia, in the picture, plays it afresh.` : 'Passed: every card known English → Italian. Practise any goal again.')
       : '';
     const rows = [];
     if (lesson) {
@@ -7669,9 +7684,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         + `<span class="pc-g-name" data-gloss="la lezione">La lezione</span><span class="pc-g-r">${read ? 'read' : `${lesson.steps.length} steps`}</span></button>`);
     }
     if (s.what === 'scene') {   // the picture is the goal: a still of it, which opens it
-      const img = sceneThumb(sceneById(PC_SCENE));
-      rows.push(`<button type="button" class="pc-scene" data-pc-play="${g.play}" aria-label="Open La cucina: ${s.known} of ${s.total} named">${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}`
-        + `<span class="pc-scene-cap">Name all ${s.total} things in the picture. Each is a noun of Tappa 1.</span></button>`);
+      const img = sceneThumb(sceneById(s.key)), pic = pcPicture(s);
+      rows.push(`<button type="button" class="pc-scene" data-pc-play="${g.play}" aria-label="Open ${s.name}: ${s.known} of ${s.total} named">${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}`
+        + `<span class="pc-scene-cap">Name all ${s.total} ${pic.what} in the picture. ${pic.from}</span></button>`);
     }
     else s.goals.forEach(x => {
       const on = x === g && percorsoLesson !== s.key, open = on && pcWords, gp = pcPct(x.known, x.total);
@@ -7698,8 +7713,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const head = cls => `<span class="pc-card-head"><span class="pc-top-k">Tappa ${s.n}</span><span class="${cls}">${s.name}</span></span>`;
     if (before.locked) return `<div class="pc-glass pc-glass-sm" role="group" ${label}>${head('pc-glass-name')}`
       + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div></div>`;
-    const img = s.what === 'scene' && sceneThumb(sceneById(PC_SCENE));
-    const body = s.what === 'scene' ? `${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}<span class="pc-scene-cap">Name all ${s.total} things in the picture.</span>`
+    const img = s.what === 'scene' && sceneThumb(sceneById(s.key));
+    const body = s.what === 'scene' ? `${img ? `<img src="${img}" alt="" width="1600" height="1000">` : ''}<span class="pc-scene-cap">Name all ${s.total} ${pcPicture(s).what} in the picture.</span>`
       : `<span class="pc-glass-rows">${goals.slice(0, 5).map(g => `<span class="pc-glass-row">${pcDial(g.p, 'pc-dial-g')}<span>${g.text}</span></span>`).join('')}</span>`;
     return `<div class="pc-glass pc-glass-next" role="group" ${label}>${head('pc-glass-t')}<div class="pc-glass-under" aria-hidden="true">${body}</div></div>`;
   }
@@ -7983,7 +7998,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const left = unknown('nouns', band);
       return { subj: 'nouns', keys: left.length ? left.slice(0, 25) : shuffle(band).slice(0, 25) };
     }
-    if (stage === PC_SCENE) return { scene: PC_SCENE, keys: [PC_SCENE] };
+    if (PC_PICTURES[stage]) return { scene: stage, keys: [stage] };
     if (!PC_LESSONS[stage]) return null;
     const verbs = pcVerbs(stage);
     if (kind === 'inf') { const left = unknown(pcPart(stage), verbs); return { subj: 'presente', mode: 'infinitives', keys: left.length ? left.slice(0, 10) : shuffle(verbs).slice(0, 10) }; }
@@ -8068,21 +8083,29 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // picture", LLPeKLng2ui6qdRhnNd8pT) =====
   // A picture full of things (SCENES, in scenes.js, built by tools/scenes/build.js): click one and name it in Italian, with
   // its article; named, it keeps a little tag, so a finished picture reads like a picture dictionary. Every thing is a noun
-  // of the deck, and naming it is a review of its card (Sostantivi, English → Italian; sceneReview): right first time
-  // counts as right, a miss or Skip as wrong, and then the word is typed before the card closes and its tag is
-  // terracotta, back in tomorrow's Ripasso. Lenient as the deck is (accents, capitals) and strict on the article — but a
-  // missing article is a hint (+ articolo), not a miss, as on the canvas; the picture's other names (il muro for la
-  // parete) and its plurals, where it shows several, are right too. Le scene is a page in a section's place, like Il
-  // percorso (sceneOn); a picture is played over it (view 'scena'). The address: #/scene, #/scene/<picture>.
+  // of the deck, and naming it is a review of its card (English → Italian; sceneReview): right first time counts as right,
+  // a miss or Skip as wrong, and then the word is typed before going on and its tag is terracotta, back in tomorrow's
+  // Ripasso. Lenient as the deck is (accents, capitals) and strict on the article — but a missing article is a hint
+  // (+ articolo), not a miss, as on the canvas; the picture's other names (il muro for la parete) and its plurals, where it
+  // shows several, are right too. Le scene is a page in a section's place, like Il percorso (sceneOn); a picture is played
+  // over it (view 'scena'). The address: #/scene, #/scene/<picture>.
+  // A picture of verbs (Dec 24 2026, `verbs: true`: La strada) shows people doing things, and each is named by its verb, in
+  // the infinitive; a form of the right verb, or another verb that fits, is a hint, not a miss. It's a painting (`photo`),
+  // each person cut out of it: whoever is pointed at, or asked about, stays in full colour and the rest fades back.
+  // The screen is a round's (Dec 24, Nassim: no section should feel like a different app): its title, score and count, its
+  // two round buttons, a dot a thing (a line, past SCENE_DOTS), the picture where the card would be, its answer row and its
+  // words for how it went. Any thing may be picked, in any order; Avanti goes to the next still to name. scenePlay.phase:
+  // 'idle' (nobody picked) → 'ask' → 'done', or 'retype' after a miss and then 'done'.
   // → scenes.js: SCENES
-  const SCENE_KEY = 'mazzo-scene-v1';   // { <picture>: { r: when it was last started afresh, n: { <noun>: [1 right first time, or 2 after a miss, when] } } }
-  const SCENE_W = 1600, SCENE_H = 1000, SCENE_CARD_W = 292;
+  const SCENE_KEY = 'mazzo-scene-v1';   // { <picture>: { r: when it was last started afresh, n: { <noun or verb>: [1 right first time, or 2 after a miss, when] } } }
+  const SCENE_W = 1600, SCENE_DOTS = 40;   // every picture's width; the most things that still get a dot each
   let sceneOn = false, scenePlay = null;   // the page; the picture being played
   const scEsc = k => String(k).replace(/["\\]/g, '\\$&');   // a noun, in an attribute selector
   const sceneById = id => SCENES.find(s => s.id === id) || null;
   let sceneNouns = null;
   const sceneNoun = k => (sceneNouns || (sceneNouns = new Map(NOUN_ITEMS.map(n => [n.noun, n])))).get(k) || null;
-  const sceneIt = t => (sceneNoun(t.noun) || {}).it || t.noun;
+  const sceneKey = t => t.verb || t.noun;   // what a thing is saved and drawn under: its noun, or its verb
+  const sceneIt = t => t.verb || (sceneNoun(t.noun) || {}).it || t.noun;   // its word
   const sceneFamily = () => familyOf('nouns');   // Parole: the family Le scene's page (#/scene) sits in
   function sceneStore() {
     try { const o = JSON.parse(localStorage.getItem(SCENE_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
@@ -8119,21 +8142,23 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return out;
   }
-  // A thing named: a review of its noun's card, English → Italian, as an answer in a round would be
-  function sceneReview(noun, correct) {
-    const dir = 'en-it';
-    srsAnswer('nouns', dir, noun, correct);
-    srsAnswerTwins('nouns', dir, noun, correct);
-    const st = readStats('nouns', dir), s = st[noun] || { seen: 0, wrong: 0 };
+  // A thing named: a review of its card (a noun's, or a verb's infinitive), English → Italian, as an answer in a round would be
+  function sceneReview(t, correct) {
+    const dir = 'en-it', key = sceneKey(t), sec = t.verb ? partOf('presente', t.verb) : 'nouns';
+    srsAnswer(sec, dir, key, correct);
+    srsAnswerTwins(sec, dir, key, correct);
+    const st = readStats(sec, dir), s = st[key] || { seen: 0, wrong: 0 };
     s.seen += 1;
     if (!correct) s.wrong += 1;
-    st[noun] = s;
-    writeStats('nouns', dir, st);
-    histRecord('nouns', dir, correct);
-    if (subject === 'nouns' && direction === dir) stats = loadStats();   // Sostantivi's copy in memory, kept in step
+    st[key] = s;
+    writeStats(sec, dir, st);
+    histRecord(sec, dir, correct);
+    if (direction === dir && (subject === sec || (t.verb && subject === 'presente'))) stats = loadStats();   // the section's copy in memory, kept in step
   }
-  // An answer for a thing: { ok, kind: 'main' | 'alt' | 'pl' } or { ok: false, reason: 'missing' (no article) | 'article' | null }
+  // An answer for a thing: { ok, kind: 'main' | 'alt' | 'pl' } or { ok: false, reason: 'missing' (no article) | 'article' |
+  // 'form' (the right verb, not its infinitive) | 'other' (another verb that fits) | null }
   function sceneCheck(raw, t) {
+    if (t.verb) return sceneCheckVerb(raw, t);
     const n = sceneNoun(t.noun);
     if (!n || !String(raw || '').trim()) return { ok: false, reason: null };
     let reason = null;
@@ -8147,20 +8172,34 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }
     return { ok: false, reason };
   }
+  function sceneCheckVerb(raw, t) {
+    const said = normalizeVerb(String(raw || '')), m = said.match(pronounRegex), bare = m ? m[2] : said;
+    if (!said) return { ok: false, reason: null };
+    if (said === normalizeVerb(t.verb)) return { ok: true, kind: 'main' };
+    const gerund = { fare: 'facendo', dire: 'dicendo' }[t.verb] || t.verb.replace(/are$/, 'ando').replace(/[ei]re$/, 'endo'), conj = PC_VERB.get(t.verb).verb.conj;
+    if (bare.replace(/^(sta|stanno) /, '') === gerund || personOrder.some(p => normalizeVerb(conj[p]) === bare)) return { ok: false, reason: 'form' };
+    return { ok: false, reason: (t.alts || []).some(x => normalizeVerb(x) === said) ? 'other' : null };
+  }
+  function sceneHintFor(reason, t) {   // not a miss yet: what's still wanted
+    if (reason === 'missing') return '+ articolo: il, lo, la or l’?';
+    if (reason === 'form') return 'The right verb. Now its infinitive.';
+    if (reason === 'other') return `That fits too. Here it’s another verb: ${t.verb[0]}…`;
+    return '';
+  }
   const sceneCount = (s, named) => {
     let ok = 0, miss = 0;
-    for (const t of s.things) { if (named[t.noun] === 1) ok++; else if (named[t.noun] === 2) miss++; }
+    for (const t of s.things) { const m = named[sceneKey(t)]; if (m === 1) ok++; else if (m === 2) miss++; }
     return { ok, miss, done: ok + miss, total: s.things.length };
   };
   const sceneSvgText = s => `<defs>${s.defs}</defs>`;
-  // The picture as an image, for the page of pictures: a still copy, light on the page (no element a thing)
-  const sceneThumbs = {};
+  // The picture as an image, for the page of pictures: a still copy, light on the page (no element a thing); a painting is its own
+  const sceneThumbs = Object.fromEntries(SCENES.filter(s => s.photo).map(s => [s.id, s.photo]));
   function sceneThumb(s) {
     if (sceneThumbs[s.id] !== undefined) return sceneThumbs[s.id];
     let url = '';
     try {
       if (typeof URL.createObjectURL === 'function' && typeof Blob === 'function') {
-        url = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SCENE_W} ${SCENE_H}">${sceneSvgText(s)}${s.art.join('')}</svg>`], { type: 'image/svg+xml' }));
+        url = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.w} ${s.h}">${sceneSvgText(s)}${s.art.join('')}</svg>`], { type: 'image/svg+xml' }));
       }
     } catch (e) { url = ''; }
     return (sceneThumbs[s.id] = url);
@@ -8171,7 +8210,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const cards = SCENES.map(s => {
       const c = sceneCount(s, sceneNamed(s.id)), pct = Math.round(100 * c.done / c.total), img = sceneThumb(s);
       return `<button type="button" class="sc-pick" data-scene-open="${escapeHTML(s.id)}" aria-label="${escapeHTML(`${s.title}, ${s.en.toLowerCase()}: ${c.done} of ${c.total} named`)}">
-          <span class="sc-pick-pic">${img ? `<img src="${img}" alt="" width="${SCENE_W}" height="${SCENE_H}">` : ''}</span>
+          <span class="sc-pick-pic">${img ? `<img src="${img}" alt="" width="${s.w}" height="${s.h}">` : ''}</span>
           <span class="sc-pick-meta">
             <span class="sc-pick-name"><span class="sc-pick-title" lang="it">${escapeHTML(s.title)}</span><span class="sc-pick-en">${escapeHTML(s.en)}</span></span>
             <span class="sc-pick-score"><span class="sc-pick-count"><strong>${c.done}</strong> / ${c.total}</span><span class="sc-bar" aria-hidden="true"><span style="width: ${pct}%"></span></span></span>
@@ -8183,7 +8222,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="sc-home" id="scene-home">
         <div class="sc-home-head">
           <h2 class="sc-home-title" lang="it" data-gloss="le scene">Le scene</h2>
-          <p class="sc-home-tip">A picture full of things. Click one and name it in Italian, with its article. Every thing is a noun of your deck, and naming it counts as a review of its card.</p>
+          <p class="sc-home-tip">Pictures to put into Italian: the things in one, with their articles, and what’s being done in the other, in the infinitive. Each answer counts as a review of its card.</p>
         </div>
         <div class="sc-picks">${cards}</div>
       </div>`;
@@ -8193,24 +8232,23 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function leaveScenes() { sceneOn = false; sceneFromPath = false; }
 
   // ---- A picture, played ----
-  const sceneFloatQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 761px)') : null;
-  const sceneFloats = () => !ownKb() && (!sceneFloatQuery || sceneFloatQuery.matches);   // the card beside the thing; else a sheet below
   function sceneTagSVG(t, mark) {
-    const [tx, ty, tw] = t.tag, h = 20, x0 = tx - tw / 2, y0 = ty - h / 2, [ax, ay] = t.at;
+    const [tx, ty, tw] = t.tag, h = scenePlay.s.photo ? 31 : 20, x0 = tx - tw / 2, y0 = ty - h / 2, [ax, ay] = t.at;
     const inside = ax > x0 - 2 && ax < x0 + tw + 2 && ay > y0 - 2 && ay < y0 + h + 2;
     const line = inside ? '' : `<line class="sc-tag-line" x1="${ax}" y1="${ay}" x2="${Math.min(x0 + tw - 6, Math.max(x0 + 6, ax))}" y2="${ay > ty ? y0 + h : y0}"/>`;
-    return `<g class="sc-tag${mark === 2 ? ' is-miss' : ''}" data-tag="${escapeHTML(t.noun)}">${line}<circle class="sc-tag-pin" cx="${ax}" cy="${ay}" r="3.6"/>`
-      + `<rect class="sc-tag-box" x="${x0}" y="${y0}" width="${tw}" height="${h}" rx="4"/><text class="sc-tag-text" x="${tx}" y="${ty + 5}" lang="it">${escapeHTML(sceneIt(t).replace(/'/g, '’'))}</text></g>`;
+    return `<g class="sc-tag${mark === 2 ? ' is-miss' : ''}" data-tag="${escapeHTML(sceneKey(t))}">${line}<circle class="sc-tag-pin" cx="${ax}" cy="${ay}" r="3.6"/>`
+      + `<rect class="sc-tag-box" x="${x0}" y="${y0}" width="${tw}" height="${h}" rx="4"/><text class="sc-tag-text" x="${tx}" y="${ty + (h > 20 ? 7 : 5)}" lang="it">${escapeHTML(sceneIt(t).replace(/'/g, '’'))}</text></g>`;
   }
   function sceneArtHTML(s) {   // each thing's first group answers to the keyboard, by the English (its card's prompt)
     const seen = new Set();
     return s.art.map(a => a.replace(/^<g data-thing="([^"]+)">/, (m, k) => {
       if (seen.has(k)) return m;
       seen.add(k);
-      const t = s.things.find(x => x.noun === k);
+      const t = s.things.find(x => sceneKey(x) === k);
       return `<g data-thing="${k}" tabindex="0" role="button" aria-label="${escapeHTML(t ? t.en : k)}">`;
     })).join('');
   }
+  const sceneMark = d => `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   function openScene(id) {
     const s = sceneById(id);
     if (!s) return;
@@ -8218,69 +8256,76 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sceneDetach();
     sceneOn = true;
     container.dataset.view = 'scena'; syncPinnedChart();
-    delete container.dataset.scCard;
-    scenePlay = { s, things: new Map(s.things.map(t => [t.noun, t])), sel: null, phase: 'ask', why: '', missed: new Set(), hover: null, tags: true, toastTimer: null };
-    const named = sceneNamed(s.id);
+    delete container.dataset.scAsk;
+    scenePlay = { s, things: new Map(s.things.map(t => [sceneKey(t), t])), sel: null, phase: 'idle', why: '', wrote: '', missed: new Set(), hover: null, tags: true };
+    const n = s.things.length, skip = cls => `<button type="button" class="${cls}" data-sc-skip>Skip</button>`;
     gameArea.innerHTML = `
-      <div class="sc-play" id="sc-play" data-scene="${escapeHTML(s.id)}">
+      <div class="sc-play${s.photo ? ' is-photo' : ''}" id="sc-play" data-scene="${escapeHTML(s.id)}" style="--sc-ar: ${(s.w / s.h).toFixed(4)}">
         <div class="sc-head">
           <div class="sc-titles">
-            <div class="sc-eyebrow"><span lang="it" data-gloss="le scene">Le scene</span></div>
-            <h2 class="sc-title" lang="it">${escapeHTML(s.title)}</h2>
-            <p class="sc-tip">Click anything in the picture and name it, with its article.</p>
+            <h2 class="title sc-title" lang="it">${escapeHTML(s.title)}</h2>
+            <div class="subtitle sc-sub"><span lang="it" data-gloss="le scene">Le scene</span> · <span lang="it" data-gloss="${s.verbs ? "all'infinito" : 'articolo determinativo'}">${s.verbs ? 'Infinito' : 'Articolo determinativo'}</span></div>
           </div>
-          <div class="sc-score" aria-live="polite">
-            <div class="sc-count"><strong id="sc-done">0</strong><span class="sc-of">/ ${s.things.length}</span></div>
-            <span class="sc-bar" aria-hidden="true"><span id="sc-bar"></span></span>
-            <div class="sc-line"><span id="sc-ok">0</span> <span lang="it" data-gloss="al primo colpo">al primo colpo</span> · <span id="sc-miss">0</span> <span lang="it" data-gloss="da ripassare">da ripassare</span></div>
+          <div class="stats" aria-live="polite">
+            <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="sc-ok">0</div></div>
+            <div class="stat"><div class="stat-label">${s.verbs ? 'Verbs' : 'Things'}</div><div class="stat-value"><span id="sc-done">0</span><span class="sub">/${n}</span></div></div>
           </div>
+          ${skip('skip-top')}
           <div class="sc-tools">
-            <button type="button" class="sc-pill" id="sc-tags" aria-pressed="true"><span lang="it" data-gloss="nomi">Nomi</span><span class="sc-pill-on">: sì</span><span class="sc-pill-off">: no</span></button>
-            <button type="button" class="sc-pill" id="sc-restart" lang="it" data-gloss="ricomincia">Ricomincia</button>
-            <button type="button" class="exit-btn sc-exit" id="sc-exit" data-gloss="esci" title="${escapeHTML(sceneFromPath ? `Back to ${navLabel(subject)}` : 'Back to Le scene')}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/></svg><span>Esci</span></button>
+            <button type="button" class="sc-ring" id="sc-tags" aria-pressed="true" data-gloss="${s.verbs ? 'verbi' : 'nomi'}" aria-label="${s.verbs ? 'Verbi' : 'Nomi'}">${sceneMark('<path d="M4 4h8l8.5 8.5a1.8 1.8 0 0 1 0 2.5L15 20.5a1.8 1.8 0 0 1-2.5 0L4 12z"/><circle cx="8.5" cy="8.5" r="1.3"/>')}</button>
+            <button type="button" class="sc-ring" id="sc-restart" data-gloss="ricomincia" aria-label="Ricomincia">${sceneMark('<path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/>')}</button>
+            <button type="button" class="sc-ring" id="sc-exit" data-gloss="esci" aria-label="Esci" title="${escapeHTML(sceneFromPath ? `Back to ${navLabel(subject)}` : 'Back to Le scene')}">${sceneMark('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
           </div>
         </div>
-        <div class="sc-frame" id="sc-frame">
-          <div class="sc-stage" id="sc-stage">
-            <div class="sc-board" id="sc-board">
-              <svg class="sc-svg" id="sc-svg" viewBox="0 0 ${SCENE_W} ${SCENE_H}" role="group" aria-label="${escapeHTML(`${s.title}: ${s.things.length} things to name`)}">${sceneSvgText(s)}<g class="sc-art">${sceneArtHTML(s)}</g><g class="sc-tags" id="sc-tag-layer"></g></svg>
-            </div>
+        <div class="sc-dots" id="sc-dots" role="group" aria-label="${s.verbs ? 'The verbs' : 'The things'} of this picture">${n <= SCENE_DOTS ? s.things.map(t => `<button type="button" class="rd" data-sc-dot="${escapeHTML(sceneKey(t))}"></button>`).join('')
+          : '<span class="sc-rail" aria-hidden="true"><i class="is-ok"></i><i class="is-miss"></i></span>'}</div>
+        <div class="sc-stage" id="sc-stage">
+          <div class="sc-board" id="sc-board">
+            <svg class="sc-svg" id="sc-svg" viewBox="0 0 ${s.w} ${s.h}" role="group" aria-label="${escapeHTML(`${s.title}: ${n} ${s.verbs ? 'verbs' : 'things'} to name`)}">${sceneSvgText(s)}<g class="sc-art">${sceneArtHTML(s)}</g><g class="sc-tags" id="sc-tag-layer"></g></svg>
           </div>
-          <div class="sc-toast" id="sc-toast" role="status" aria-live="polite" hidden></div>
         </div>
-        <div class="sc-card" id="sc-card" role="dialog" aria-labelledby="sc-card-label" hidden>
-          <div class="sc-card-top"><span class="sc-card-label" id="sc-card-label" lang="it">Che cos’è?</span><button type="button" class="sc-card-close" id="sc-close" aria-label="Close">×</button></div>
-          <div class="sc-card-answer" id="sc-card-answer" hidden><span class="sc-card-it" id="sc-card-it" lang="it"></span><span class="sc-card-en" id="sc-card-en"></span></div>
-          <input type="text" class="sc-input" id="sc-answer" lang="it" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="il… la… lo… l’…" aria-label="Its name in Italian, with its article">
-          <div class="sc-hint" id="sc-hint" aria-live="polite"></div>
-          <div class="sc-card-keys">${['à', 'è', 'é', 'ì', 'ò', 'ù'].map(ch => `<button type="button" class="sc-key" data-sc-key="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>
-          <div class="sc-card-foot"><button type="button" class="sc-skip" id="sc-skip">Skip</button><span class="sc-retype-note">Type it to go on</span><button type="button" class="submit sc-go" id="sc-go">Controlla ↵</button></div>
-        </div>
-        <div class="sc-foot">
-          <span class="sc-key-row"><i class="sc-dot"></i>Named first time</span>
-          <span class="sc-key-row"><i class="sc-dot is-miss"></i>Named after a miss or Skip: back in tomorrow’s Ripasso</span>
-          <span>Each thing is a noun of your deck: naming it counts as a review of its card.</span>
+        <div class="sc-row">
+          <div class="sc-say" id="sc-say" role="status" aria-live="polite"></div>
+          <input type="text" class="answer sc-answer" id="sc-answer" lang="it" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="${s.verbs ? 'The verb, in the infinitive' : 'Its name in Italian, with its article'}">
+          <button type="button" class="submit sc-go" id="sc-go"></button>
+          <div class="sc-extras">
+            <div class="accent-keys">${s.verbs ? '' : ['à', 'è', 'é', 'ì', 'ò', 'ù', '’'].map(ch => `<button type="button" class="accent-key" data-sc-key="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>
+            ${skip('skip-btn')}
+          </div>
         </div>
       </div>`;
-    sceneDrawNamed(named);
+    sceneDrawNamed();
     sceneWire();
+    sceneSay();
     try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
     const stage = document.getElementById('sc-stage');   // a phone: the middle of the picture in view
     if (stage && stage.scrollWidth > stage.clientWidth) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+    sceneFocus();
     document.title = `Il Mazzo · ${s.title}`;
     syncRoute();
   }
-  // The named things' tags and the score, from what's saved (another device's names come in the same way)
+  function sceneFocus() {   // the answer box, ready for typing or Enter; a phone's own keyboard stays shut
+    const a = document.getElementById('sc-answer');
+    if (a && !ownKb()) { try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
+  }
+  // The named things' tags, the dots and the score, from what's saved (another device's names come in the same way)
   function sceneDrawNamed(named = sceneNamed(scenePlay.s.id)) {
-    const s = scenePlay.s, layer = document.getElementById('sc-tag-layer');
+    const { s, sel, phase } = scenePlay, layer = document.getElementById('sc-tag-layer');
     if (!layer) return;
-    layer.innerHTML = s.things.filter(t => named[t.noun]).map(t => sceneTagSVG(t, named[t.noun])).join('');
+    layer.innerHTML = s.things.filter(t => named[sceneKey(t)]).map(t => sceneTagSVG(t, named[sceneKey(t)])).join('');
+    const mine = sel && layer.querySelector(`[data-tag="${scEsc(sel)}"]`);
+    if (mine) mine.classList.add('is-here');   // the word of whoever is lit stays solid
     gameArea.querySelectorAll('[data-thing]').forEach(g => g.classList.toggle('is-named', !!named[g.dataset.thing]));
     const c = sceneCount(s, named);
     document.getElementById('sc-done').textContent = c.done;
     document.getElementById('sc-ok').textContent = c.ok;
-    document.getElementById('sc-miss').textContent = c.miss;
-    document.getElementById('sc-bar').style.width = `${Math.round(100 * c.done / c.total)}%`;
+    gameArea.querySelectorAll('[data-sc-dot]').forEach((b, i) => {
+      const k = b.dataset.scDot, here = k === sel, miss = named[k] === 2 || (here && phase === 'retype');
+      b.className = `rd${miss ? ' rd-miss' : named[k] ? ' rd-ok' : ''}${here ? (miss || named[k] ? ' rd-here' : ' rd-now') : ''}`;
+      b.setAttribute('aria-label', `${i + 1}: ${named[k] ? sceneIt(scenePlay.things.get(k)) : 'still to name'}`);
+    });
+    const rail = gameArea.querySelector('.sc-rail');
+    if (rail) { rail.children[0].style.width = `${100 * c.ok / c.total}%`; rail.children[1].style.width = `${100 * c.miss / c.total}%`; }
     sceneHover(scenePlay.hover);
   }
   function sceneRefresh() { if (scenePlay && container.dataset.view === 'scena') sceneDrawNamed(); }
@@ -8288,32 +8333,39 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!scenePlay) return;
     scenePlay.hover = k || null;
     gameArea.querySelectorAll('.sc-art .is-hover, .sc-tags .is-hover').forEach(g => g.classList.remove('is-hover'));
-    if (!k) return;
-    gameArea.querySelectorAll(`[data-thing="${scEsc(k)}"], [data-tag="${scEsc(k)}"]`).forEach(g => g.classList.add('is-hover'));
+    if (k) gameArea.querySelectorAll(`[data-thing="${scEsc(k)}"], [data-tag="${scEsc(k)}"]`).forEach(g => g.classList.add('is-hover'));
+    sceneLit();
+  }
+  function sceneLit() {   // a painting: the rest of it fades back while someone is pointed at or asked about
+    const svg = document.getElementById('sc-svg');
+    if (svg) svg.classList.toggle('is-lit', !!(scenePlay.hover || scenePlay.sel));
   }
   function sceneMarkSel() {
     gameArea.querySelectorAll('.sc-art .is-sel').forEach(g => g.classList.remove('is-sel'));
     if (scenePlay.sel) gameArea.querySelectorAll(`[data-thing="${scEsc(scenePlay.sel)}"]`).forEach(g => g.classList.add('is-sel'));
+    sceneLit();
   }
   function sceneWire() {
-    const svg = document.getElementById('sc-svg'), input = document.getElementById('sc-answer');
-    svg.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-thing]'); if (g) scenePick(g.dataset.thing); });
+    const svg = document.getElementById('sc-svg'), dots = document.getElementById('sc-dots'), input = document.getElementById('sc-answer');
+    const on = (attr, e) => { const g = e.target.closest && e.target.closest(`[${attr}]`); return g ? g.getAttribute(attr) : null; };
+    for (const [el, attr] of [[svg, 'data-thing'], [dots, 'data-sc-dot']]) {   // a thing, or its dot: pointed at, it lights up; clicked, it's asked
+      el.addEventListener('pointerover', e => sceneHover(e.pointerType === 'touch' ? null : on(attr, e)));
+      el.addEventListener('pointerleave', () => sceneHover(null));
+      el.addEventListener('focusin', e => sceneHover(on(attr, e)));
+      el.addEventListener('focusout', () => sceneHover(null));
+      el.addEventListener('click', e => { const k = on(attr, e); if (k) scenePick(k); else if (el === svg && scenePlay.sel) sceneClose(true); });
+    }
     svg.addEventListener('keydown', e => {
-      const g = e.target.closest && e.target.closest('[data-thing]');
-      if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); scenePick(g.dataset.thing, true); }
+      const k = on('data-thing', e);
+      if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); scenePick(k, true); }
     });
-    svg.addEventListener('pointerover', e => { const g = e.target.closest && e.target.closest('[data-thing]'); sceneHover(g ? g.dataset.thing : null); });
-    svg.addEventListener('pointerleave', () => sceneHover(null));
-    svg.addEventListener('focusin', e => { const g = e.target.closest && e.target.closest('[data-thing]'); if (g) sceneHover(g.dataset.thing); });
-    svg.addEventListener('focusout', () => sceneHover(null));
     document.getElementById('sc-go').addEventListener('click', () => sceneSubmit());
-    document.getElementById('sc-skip').addEventListener('click', () => sceneSkip());
-    document.getElementById('sc-close').addEventListener('click', () => sceneClose(true));
+    gameArea.querySelectorAll('[data-sc-skip]').forEach(b => b.addEventListener('click', () => sceneSkip()));
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); sceneSubmit(); }
-      else if (e.key === 'Escape') { e.preventDefault(); sceneClose(true); }
+      else if (e.key === 'Escape' && scenePlay.sel) { e.preventDefault(); sceneClose(true); }
     });
-    input.addEventListener('input', () => { if (scenePlay.phase === 'ask') sceneHint(''); });
+    input.addEventListener('input', () => { if (scenePlay.phase === 'ask') sceneSay(); });   // a hint goes with the next letter
     syncOwnKeyboard();   // a phone: Il Mazzo's own keyboard, as in a round
     gameArea.querySelectorAll('[data-sc-key]').forEach(b => {
       b.addEventListener('mousedown', e => e.preventDefault());   // the answer keeps the focus
@@ -8341,9 +8393,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!scenePlay) return;
     document.removeEventListener('keydown', scenePlay.onKey);
     window.removeEventListener('resize', scenePlay.onResize);
-    clearTimeout(scenePlay.toastTimer);
     scenePlay = null;
-    delete container.dataset.scCard;
+    delete container.dataset.scAsk;
   }
   function sceneExit() {   // Esci: back to the page of pictures, or to the page Il percorso opened it from
     const fromPath = sceneFromPath;
@@ -8357,87 +8408,74 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (c.done && typeof window.confirm === 'function' && !window.confirm(`Start ${s.title} afresh? The ${c.done} names go; your cards keep their reviews.`)) return;
     sceneSave(s.id, x => { x.r = Date.now(); x.n = {}; });
     scenePlay.missed.clear();
-    sceneClose(false);
-    sceneDrawNamed({});
-    sceneToast(null);
+    sceneClose(true);
   }
-  function scenePick(k, fromKey) {
-    const t = scenePlay.things.get(k);
-    if (!t) return;
-    const named = sceneNamed(scenePlay.s.id);
-    if (named[k]) {   // named already: its name, again
-      if (scenePlay.sel) sceneClose(false);
-      sceneToast({ mark: named[k] === 2 ? '↻' : '✓', miss: named[k] === 2, it: sceneIt(t), en: t.en, extra: named[k] === 2 ? 'named after a miss' : 'named' });
-      return;
-    }
-    scenePlay.sel = k;
-    scenePlay.phase = 'ask';
-    scenePlay.why = '';
-    scenePlay.fromKey = !!fromKey;
-    sceneToast(null);
-    sceneShowCard();
+  // The line beside the answer, in the card's own words: what's asked, a hint, or how it went; and the row to match
+  function sceneSay(hint) {
+    const el = document.getElementById('sc-say'), input = document.getElementById('sc-answer'), go = document.getElementById('sc-go'), play = document.getElementById('sc-play');
+    if (!el || !scenePlay) return;
+    const { s, phase, sel, why, wrote, also } = scenePlay, t = sel ? scenePlay.things.get(sel) : null, named = sceneNamed(s.id), c = sceneCount(s, named), left = c.total - c.done;
+    const curl = x => escapeHTML(String(x).replace(/'/g, '’')), missed = phase === 'done' && named[sel] === 2;
+    const word = cls => `<span class="sc-word${cls}" lang="it">${curl(sceneIt(t))}</span>`, english = more => `<span class="sc-en">${escapeHTML(t.en)}${more ? `<span class="sc-more"> · ${more}</span>` : ''}</span>`;
+    const ear = t && chosenVoice() ? `<button type="button" class="speak-btn sc-ear" id="sc-ear" aria-label="Hear it" title="Hear it">${SPEAK_ICO}</button>` : '';
+    play.dataset.phase = !t && !left ? 'all' : phase;
+    play.classList.toggle('is-ok', phase === 'done' && !missed);
+    play.classList.toggle('is-miss', phase === 'retype');
+    el.innerHTML = phase === 'ask' ? `<span class="sc-q" lang="it">${s.verbs ? 'Che verbo è?' : 'Che cos’è?'}</span>${hint ? `<span class="sc-hint" id="sc-hint">${escapeHTML(hint)}</span>` : `<span class="sc-want" lang="it">+ ${s.verbs ? 'infinito' : 'articolo'}</span>`}`
+      : phase === 'retype' ? `<span class="sc-status">✗ ${wrote ? 'Not quite' : 'Skipped'}${why ? ` · ${escapeHTML(why)}` : ''}</span>${word(' is-miss')}${english(wrote ? `<s lang="it">${curl(wrote)}</s>` : '')}${ear}`
+      : phase === 'done' ? `<span class="sc-stamp${missed ? ' is-miss' : ''}" aria-hidden="true">${missed ? '↻' : '✓'}</span>${word('')}${english(missed ? 'back in tomorrow’s Ripasso' : also ? `<span lang="it">${curl(also)}</span> is right too` : '')}${ear}`
+      : left ? `<span class="sc-tip">${ownKb() ? 'Tap' : 'Click'} ${s.verbs ? 'anyone' : 'anything'} in the picture.</span>`
+      : `<span class="sc-word" lang="it" data-gloss="completo">Completo</span><span class="sc-en">${c.ok} of ${c.total} first time</span>`;
+    input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type the italian with article…') : left ? 'or press Avanti…' : '';
+    input.classList.toggle('retype', phase === 'retype');
+    if (!ownKb()) input.toggleAttribute('readonly', phase === 'idle' || phase === 'done');   // nothing to type; Enter still goes on
+    go.textContent = phase === 'ask' ? 'Controlla' : phase === 'retype' ? 'Riscrivi →' : left ? 'Avanti →' : 'Fine →';
+    const b = document.getElementById('sc-ear');
+    if (b) b.addEventListener('click', () => speak(sceneIt(t)));
   }
-  function sceneShowCard() {
-    const card = document.getElementById('sc-card'), input = document.getElementById('sc-answer'), t = scenePlay.things.get(scenePlay.sel);
-    const retype = scenePlay.phase === 'retype';
-    card.hidden = false;
-    card.classList.toggle('is-retype', retype);
-    container.dataset.scCard = '1';
-    document.getElementById('sc-card-label').textContent = retype ? 'È…' : 'Che cos’è?';
-    document.getElementById('sc-card-answer').hidden = !retype;
-    document.getElementById('sc-card-it').textContent = retype ? sceneIt(t).replace(/'/g, '’') : '';
-    document.getElementById('sc-card-en').textContent = retype ? `${t.en}${scenePlay.why ? ` · ${scenePlay.why}` : ''}` : '';
-    input.value = '';
-    input.placeholder = retype ? `Type ${sceneIt(t).replace(/'/g, '’')}` : 'il… la… lo… l’…';
-    input.classList.toggle('retype', retype);
-    sceneHint('');
+  function scenePick(k, fromKey) {   // a thing: asked, or, named already, its word again
+    if (!scenePlay.things.has(k)) return;
+    Object.assign(scenePlay, { sel: k, phase: sceneNamed(scenePlay.s.id)[k] ? 'done' : 'ask', why: '', wrote: '', also: '', fromKey: !!fromKey });
+    sceneShow();
+  }
+  function sceneShow() {
+    const input = document.getElementById('sc-answer');
+    container.dataset.scAsk = '1';
+    input.value = scenePlay.phase === 'done' ? sceneIt(scenePlay.things.get(scenePlay.sel)).replace(/'/g, '’') : '';
+    sceneSay();
     sceneMarkSel();
+    sceneDrawNamed();
     scenePlace();
-    if (!ownKb()) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
+    sceneFocus();
   }
-  // The card beside its thing (a wide screen), turned to whichever side has room; a sheet below the picture otherwise
+  // Where the picture is larger than its window (a phone), it slides until what's asked about is in the middle
   function scenePlace() {
-    const card = document.getElementById('sc-card'), board = document.getElementById('sc-board'), play = document.getElementById('sc-play');
-    if (!card || !board || !play || !scenePlay || !scenePlay.sel) return;
-    const t = scenePlay.things.get(scenePlay.sel);
-    if (!sceneFloats()) {   // a sheet at the foot (over Il Mazzo's keyboard on a phone): the thing kept in sight above it
-      card.style.left = ''; card.style.top = ''; card.classList.remove('is-left');
-      const kb = document.getElementById('mz-kb'), kbH = ownKb() && kb ? kb.offsetHeight : 0;
-      card.style.bottom = kbH ? `${kbH}px` : '';
-      const g = gameArea.querySelector(`[data-thing="${scEsc(t.noun)}"]`), r = g && g.getBoundingClientRect ? g.getBoundingClientRect() : null;
-      const room = window.innerHeight - kbH - card.offsetHeight;
-      if (r && r.height && room > 80 && (r.top < 8 || r.bottom > room - 8)) {
-        try { window.scrollBy({ top: (r.top + r.bottom) / 2 - room / 2, behavior: 'smooth' }); } catch (e) { window.scrollBy(0, (r.top + r.bottom) / 2 - room / 2); }
-      }
-      return;
-    }
-    card.style.bottom = '';
-    const b = board.getBoundingClientRect(), p = play.getBoundingClientRect();
-    if (!b.width) return;   // not laid out (jsdom)
-    const k = b.width / SCENE_W, x = b.left - p.left + t.at[0] * k, y = b.top - p.top + t.at[1] * k;
-    const right = x + 26 + SCENE_CARD_W <= b.right - p.left - 8;
-    const left = right ? x + 26 : Math.max(b.left - p.left + 8, x - 26 - SCENE_CARD_W);
-    const h = card.offsetHeight || 240;
-    const top = Math.max(b.top - p.top + 8, Math.min(b.bottom - p.top - h - 8, y - 46));
-    card.style.left = `${Math.round(left)}px`;
-    card.style.top = `${Math.round(top)}px`;
-    card.classList.toggle('is-left', !right);
+    const stage = document.getElementById('sc-stage'), board = document.getElementById('sc-board'), t = scenePlay && scenePlay.things.get(scenePlay.sel);
+    if (!stage || !board || !t || !board.offsetWidth) return;   // not laid out (jsdom)
+    if (stage.scrollWidth <= stage.clientWidth + 1 && stage.scrollHeight <= stage.clientHeight + 1) return;
+    const k = board.offsetWidth / SCENE_W, [x0, y0, x1, y1] = t.box || [...t.at, ...t.at];
+    stage.scrollTo({ left: (x0 + x1) / 2 * k - stage.clientWidth / 2, top: (y0 + y1) / 2 * k - stage.clientHeight / 2, behavior: 'smooth' });
   }
-  function sceneClose(refocus) {
+  function sceneClose(refocus) {   // nobody picked: the whole picture again
     if (!scenePlay) return;
-    const was = scenePlay.sel;
-    scenePlay.sel = null;
-    scenePlay.phase = 'ask';
-    const card = document.getElementById('sc-card');
-    if (card) card.hidden = true;
-    delete container.dataset.scCard;
+    const was = scenePlay.sel, input = document.getElementById('sc-answer');
+    Object.assign(scenePlay, { sel: null, phase: 'idle', why: '', wrote: '', also: '' });
+    delete container.dataset.scAsk;
+    if (input) input.value = '';
     sceneMarkSel();
-    if (refocus && was && scenePlay.fromKey) {   // from the keyboard: back to the thing
-      const g = gameArea.querySelector(`[data-thing="${scEsc(was)}"][tabindex]`);
-      if (g) try { g.focus({ preventScroll: true }); } catch (e) { g.focus(); }
-    }
+    sceneDrawNamed();
+    sceneSay();
+    const g = refocus && was && scenePlay.fromKey && gameArea.querySelector(`[data-thing="${scEsc(was)}"][tabindex]`);   // from the keyboard: back to the thing
+    if (g) { try { g.focus({ preventScroll: true }); } catch (e) { g.focus(); } }
+    else if (refocus) sceneFocus();
   }
-  function sceneHint(text) { const h = document.getElementById('sc-hint'); if (h) h.textContent = text; }
+  function sceneNext() {   // Avanti: the next still to name, after this one; with none left, the finished picture, then out
+    const { s, sel } = scenePlay, named = sceneNamed(s.id), at = s.things.findIndex(t => sceneKey(t) === sel);
+    const next = [...s.things.slice(at + 1), ...s.things.slice(0, at + 1)].find(t => !named[sceneKey(t)]);
+    if (next) scenePick(sceneKey(next));
+    else if (sel) sceneClose(true);
+    else sceneExit();
+  }
   function sceneType(ch) {   // the accent keys, and Il Mazzo's own keyboard on a phone
     const a = document.getElementById('sc-answer');
     if (!a || !scenePlay || !scenePlay.sel) return;
@@ -8450,49 +8488,40 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     sceneDrawNamed();
   }
   function sceneSubmit() {
-    if (!scenePlay || !scenePlay.sel) return;
+    if (!scenePlay) return;
+    if (scenePlay.phase === 'idle' || scenePlay.phase === 'done') { sceneNext(); return; }
     const a = document.getElementById('sc-answer'), raw = a.value, k = scenePlay.sel, t = scenePlay.things.get(k);
     if (!raw.trim()) return;   // an empty answer is never checked
     const res = sceneCheck(raw, t);
     if (scenePlay.phase === 'retype') {
-      if (res.ok) {
-        sceneName(k, 2);
-        sceneClose(true);
-        sceneToast({ mark: '↻', miss: true, it: sceneIt(t), en: t.en, extra: 'back in tomorrow’s Ripasso' });
-      } else {
-        a.value = '';
-        sceneHint(`Type it as above: ${sceneIt(t).replace(/'/g, '’')}`);
-      }
-      return;
-    }
-    if (res.ok) {
-      const after = scenePlay.missed.has(k);   // missed earlier, then the card was closed: still a miss
-      if (!after) sceneReview(k, true);
+      if (!res.ok) { a.value = ''; a.classList.remove('retype-miss'); void a.offsetWidth; a.classList.add('retype-miss'); return; }
+      sceneName(k, 2);
+    } else if (res.ok) {
+      const after = scenePlay.missed.has(k);   // missed earlier, then left: still a miss
+      if (!after) sceneReview(t, true);
+      scenePlay.also = res.kind === 'alt' ? raw.trim() : '';
       sceneName(k, after ? 2 : 1);
-      sceneClose(true);
-      sceneToast({ mark: after ? '↻' : '✓', miss: after, it: sceneIt(t), en: t.en,
-        extra: res.kind === 'alt' ? `yes, and here it’s ${sceneIt(t).replace(/'/g, '’')}` : after ? 'back in tomorrow’s Ripasso' : 'a review for its card' });
+    } else {
+      const hint = sceneHintFor(res.reason, t);
+      if (hint) { sceneSay(hint); return; }
+      scenePlay.wrote = raw.trim();
+      sceneMiss(k, res.reason === 'article' ? 'mind the article' : '');
       return;
     }
-    if (res.reason === 'missing') { sceneHint('+ articolo: il, lo, la or l’?'); return; }
-    sceneMiss(k, res.reason === 'article' ? 'mind the article' : '');
+    const heard = scenePlay.phase === 'retype';
+    scenePlay.phase = 'done';
+    sceneShow();
+    if (audioPrefs.auto && !heard) speak(sceneIt(t));   // Read answers aloud, as on a card
   }
-  function sceneSkip() { if (scenePlay && scenePlay.sel && scenePlay.phase === 'ask') sceneMiss(scenePlay.sel, ''); }
+  function sceneSkip() { if (scenePlay && scenePlay.sel && scenePlay.phase === 'ask') { scenePlay.wrote = ''; sceneMiss(scenePlay.sel, ''); } }
   function sceneMiss(k, why) {   // a wrong answer or Skip: a wrong review (once a visit), and the word to type
-    if (!scenePlay.missed.has(k)) { sceneReview(k, false); scenePlay.missed.add(k); }
+    const t = scenePlay.things.get(k);
+    if (!scenePlay.missed.has(k)) { sceneReview(t, false); scenePlay.missed.add(k); }
     scenePlay.phase = 'retype';
     scenePlay.why = why;
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') { try { navigator.vibrate(35); } catch (e) { /* not allowed */ } }
-    sceneShowCard();
-  }
-  function sceneToast(x) {
-    const el = document.getElementById('sc-toast');
-    if (!el || !scenePlay) return;
-    clearTimeout(scenePlay.toastTimer);
-    if (!x) { el.hidden = true; return; }
-    el.innerHTML = `<span class="sc-toast-mark${x.miss ? ' is-miss' : ''}" aria-hidden="true">${x.mark}</span><span class="sc-toast-it" lang="it">${escapeHTML(x.it.replace(/'/g, '’'))}</span><span class="sc-toast-en">${escapeHTML(x.en)}</span><span class="sc-toast-extra">${escapeHTML(x.extra)}</span>`;
-    el.hidden = false;
-    scenePlay.toastTimer = setTimeout(() => { if (el.isConnected) el.hidden = true; }, 5000);
+    sceneShow();
+    if (audioPrefs.auto) speak(sceneIt(t));
   }
   // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Da fare is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
@@ -11684,7 +11713,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T01:20Z';
+  const BUILD = '2026-12-24T01:29Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11980,7 +12009,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   document.addEventListener('keydown', e => {   // a hardware keyboard on a phone still types into the answer box
     const view = container.dataset.view;
-    if (!ownKb() || (view !== 'game' && !(view === 'scena' && container.dataset.scCard)) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!ownKb() || (view !== 'game' && !(view === 'scena' && container.dataset.scAsk)) || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && e.target.matches && e.target.matches('textarea, input:not(#answer):not(#sc-answer), [contenteditable="true"]')) return;   // a word association, say
     if (view === 'scena' && e.key === 'Enter') { if (!e.defaultPrevented) { e.preventDefault(); sceneSubmit(); } }
     else if (e.key === 'Backspace') { e.preventDefault(); kbType('del'); }
