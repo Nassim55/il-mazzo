@@ -187,11 +187,15 @@
   .progress-bar.slide .rd-rail { height: 20px; }   /* a finger's height to tap or drag */
   .progress-bar.slide .rd-rail-bar { top: 7px; height: 6px; }
 
-  /* A done card's back, again: in the card's place until its dot, your card's ring, Esc, typing or the next card (no Torna: Nassim dropped it) */
+  /* A done card's back, again: in the card's place until its dot, your card's ring, Esc or Enter (no Torna: Nassim dropped it) */
   .container.peeking[data-view="game"] #game-area > .card:not(.card-peek):not(.card-ghost) { display: none; }
   .card.card-peek { animation: peek-in 0.18s ease-out; }
   .card.card-peek .streak-flag, .card.card-peek .feedback .fb-line.fb-line-add, .card.card-peek .override-btn { display: none; }   /* that card's streak, long gone; adding or overruling is for the card you're on */
   .card-peek button:not(.speak-btn), .card-peek a, .card-peek input { pointer-events: none; }   /* that card's streak, long gone */
+  /* Only to read (Dec 30 2026, Nassim chose A of the canvas *Il Mazzo — looking back at a card*): no answer box, accents, tools, Skip or
+     keys. They keep their room, so nothing moves; on a phone with Il Mazzo's own keys the card takes it, as the whole back does. */
+  .container.peeking[data-view="game"] #game-area > .input-row, .container.peeking[data-view="game"] #game-area > .answer-extras,
+  .container.peeking[data-view="game"] #game-area > .speak-hint, .container.peeking[data-view="game"] .skip-top { visibility: hidden; }
   @keyframes peek-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .card.card-peek { animation: none; } .rd::before { transition: none; } }
 
@@ -4367,9 +4371,9 @@
   .container.own-kb.back-full[data-view="game"] .mz-go-word { display: inline; font: 600 16px/1 'DM Sans', sans-serif; letter-spacing: 0.01em; }
   .container.own-kb.back-full[data-view="game"] .mz-go svg { width: 20px; height: 20px; }
   /* More room, so the word grows with the screen (38px on a 320px phone, as before; 46px from 400px) */
-  .container.own-kb.back-full[data-view="game"] .card .feedback .fb-answer { font-size: clamp(38px, 11.5vw, 46px); }
-  .container.own-kb.back-full[data-view="game"] .card .feedback .fb-answer.fb-long { font-size: clamp(28px, 8.5vw, 32px); }
-  .container.own-kb.back-full[data-view="game"] .card .feedback .fb-answer.fb-longer { font-size: clamp(22px, 6.5vw, 24px); }
+  .container.own-kb:is(.back-full, .peeking)[data-view="game"] .card .feedback .fb-answer { font-size: clamp(38px, 11.5vw, 46px); }
+  .container.own-kb:is(.back-full, .peeking)[data-view="game"] .card .feedback .fb-answer.fb-long { font-size: clamp(28px, 8.5vw, 32px); }
+  .container.own-kb:is(.back-full, .peeking)[data-view="game"] .card .feedback .fb-answer.fb-longer { font-size: clamp(22px, 6.5vw, 24px); }
   /* The swipe: a sideways drag goes to the swipe; up and down still scroll the back */
   .container.own-kb.back-full[data-view="game"] #game-area > .card:not(.card-ghost),
   .container.own-kb.back-full[data-view="game"] #game-area > .card > .feedback { touch-action: pan-y; }
@@ -4474,6 +4478,11 @@
     .container.own-kb.back-full[data-view="game"] .tool-deck { flex: 1 1 auto; min-width: 0; height: 48px; }
     .container.own-kb.back-full[data-view="game"] .tool-deck input[type="range"] { width: 100%; max-width: 90px; height: 26px; }
   }
+  /* looking back at an earlier card: the card and nothing under it, not even Avanti (.peeking) */
+  .container.own-kb.peeking[data-view="game"] .mz-kb, .container.own-kb.peeking[data-view="game"] #game-area > .input-row,
+  .container.own-kb.peeking[data-view="game"] #game-area > .answer-extras, .container.own-kb.peeking[data-view="game"] #game-area > .speak-hint { display: none; }
+  .container.own-kb.peeking[data-view="game"] #game-area { padding-bottom: max(28px, calc(14px + env(safe-area-inset-bottom, 0px))); }
+  .container.own-kb.peeking[data-view="game"] #game-area > .card { margin-bottom: 0; }
   @media (min-width: 601px) and (max-width: 700px) {   /* a narrow window: all of it a little smaller, on one line */
     .answer-extras .accent-key { width: 32px; } .answer-extras .accent-keys { gap: 3px; }
     .round-tools { margin-left: 4px; } .round-tools .tool { width: 41px; } .round-tools .game-trim { margin-left: 8px; } .tool-deck input[type="range"] { width: 58px; }

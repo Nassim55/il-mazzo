@@ -11703,7 +11703,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-30T14:56Z';
+  const BUILD = '2026-12-30T16:39Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11851,7 +11851,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (container.dataset.view === 'scena') { sceneType(ch); return; }   // naming a thing in Le scene (Dec 2026)
     if (container.dataset.find && container.dataset.view === 'setup') { phFindType(ch); return; }   // Find a word, on a phone (Dec 24 2026)
     const a = document.getElementById('answer');
-    if (!a || a.dataset.locked || a.disabled || container.dataset.view !== 'game') return;
+    if (!a || a.dataset.locked || a.disabled || container.dataset.view !== 'game' || peekAt >= 0) return;
     a.value = ch === 'del' ? a.value.slice(0, -1) : ch === 'delword' ? a.value.replace(/\S+\s*$|\s+$/, '') : a.value + ch;
     a.dispatchEvent(new Event('input', { bubbles: true }));
   }
@@ -12019,7 +12019,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // One dot a card in place of the progress line: done ones olive (right) or red (missed), the map squares'
   // colours, gold for a new word's free look; the card you're on a ring. A long round shows the stretch that
   // fits around where you are. A done dot whose card was left this round is a button: it shows that card's back
-  // again, read-only, in the card's place, until the dot again, your card's ring, Esc, typing, or the next card.
+  // again, read-only, in the card's place, until the dot again, your card's ring, Esc or Enter. Looking back there's
+  // nothing to type or press (Dec 30 2026, Nassim chose A): the answer's row, the keys and Skip go, and typing does nothing.
   const DOT_OK = 'rgb(128, 130, 70)', DOT_MISS = 'rgb(169, 77, 59)';   // MAP_OLIVE and mapColor(0.5)
   function dotState(i) {
     if (i > index) return '';
@@ -12158,6 +12159,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     peek.setAttribute('role', 'region');
     peek.setAttribute('aria-label', `Card ${i + 1}, as you answered it`);
     live.after(peek);   // after it, so the round's own card is still the first .card
+    const ans = document.getElementById('answer');
+    if (ans && document.activeElement === ans) ans.blur();   // its row is hidden (.peeking): a hidden box mustn't keep the keyboard
     container.classList.add('peeking');
     peekAt = i;
     drawDots();
@@ -12246,7 +12249,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     dotsEl.addEventListener('focusout', hideDotTip);
     dotsEl.addEventListener('scroll', hideDotTip, { passive: true });   // a phone's row slid away from it
   }
-  gameArea.addEventListener('input', e => { if (peekAt >= 0 && e.target.id === 'answer') closePeek(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && peekAt >= 0) { e.preventDefault(); closePeek(true); } });
   window.addEventListener('resize', () => { if (container.dataset.view === 'game' || container.dataset.view === 'complete') drawDots(); });
 
@@ -13459,6 +13461,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
 
   // skip === true only from Skip (as a click handler this gets the click event)
   function handleSubmit(skip) {
+    if (peekAt >= 0) return;   // looking back at an earlier card: nothing to check, skip or move on from
     const skipped = skip === true;
     if (skipped && answered) return;
     if (answered && mustRetype) { retypeCheck(); return; }
@@ -14081,6 +14084,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       return;
     }
     if (container.dataset.view === 'passive') return;   // A spasso: nothing to submit
+    if (peekAt >= 0 && container.dataset.view === 'game') {   // looking back: Enter goes back to your card, as Esc does (a focused button keeps its own)
+      if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); closePeek(true); }
+      return;
+    }
     if (e.key === 'Enter' && e.shiftKey && container.dataset.view === 'game' && (listening || micAvailable())) {   // ⇧ Enter: say it (again to stop)
       e.preventDefault();
       toggleMic();

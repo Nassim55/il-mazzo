@@ -95,13 +95,32 @@ ok(!peek(), 'the same dot again closes it');
 press('#round-dots [data-dot="0"]');
 key(d, 'Escape');
 ok(!peek() && d.activeElement === d.getElementById('answer'), 'Esc closes it and puts you back in the answer');
+
+// ---- Looking back there's nothing to type or press (Dec 30 2026, A of the canvas "Il Mazzo — looking back at a card") ----
+const vis = sel => w.getComputedStyle(d.querySelector(sel)).visibility;
+const under = ['#game-area > .input-row', '#game-area > .answer-extras', '#game-area > .speak-hint', '#skip-top'];
+ok(under.every(s => vis(s) !== 'hidden'), 'on your own card, the answer box, its accents, tools and Skip are there');
+d.getElementById('answer').focus();
 press('#round-dots [data-dot="0"]');
-typeIn('l');
-ok(!peek() && d.getElementById('answer').value === 'l', 'typing an answer closes it and keeps the letter');
+ok(under.every(s => vis(s) === 'hidden'), 'looking back, they are all gone, and keep their room');
+ok(d.activeElement !== d.getElementById('answer'), 'the answer box lets go of the keyboard');
+typeIn(right());
+submit(); d.getElementById('skip-btn').click(); d.getElementById('skip-top').click();
+ok(peek() && ev('peekAt') === 0 && ev('index') === 2 && !ev('answered') && states() === 'ok miss now - -', `nothing is checked or skipped under it (${states()})`);
 typeIn('');
+key(d, 'Enter');
+ok(!peek() && ev('index') === 2 && !ev('answered') && d.activeElement === d.getElementById('answer') && under.every(s => vis(s) !== 'hidden'),
+   'Enter goes back to your card, checking nothing, and the box is there again');
 press('#round-dots [data-dot="0"]');
-answerRight();
-ok(!peek() && states() === 'ok miss ok now -', `answering moves on and closes it (${states()})`);
+key(dots()[1], 'Enter');
+ok(peek(), "a focused button's Enter is its own");
+key(d, 'Escape');
+typeIn(right()); submit();
+press('#round-dots [data-dot="0"]');
+key(d, 'Enter');
+ok(!peek() && ev('index') === 2 && ev('answered'), 'from an answered card too: Enter comes back to it, and does not deal the next');
+submit();
+ok(states() === 'ok miss ok now -', `then the round goes on (${states()})`);
 
 typeIn('<b>x'); submit(); typeIn(right()); submit();
 pointer(dots()[3], 'pointerover');
@@ -113,7 +132,11 @@ ok(tipShown() && /skipped/i.test(tipText('.rd-tip-head')) && !tip().querySelecto
 pointer(d.getElementById('round-dots'), 'pointerleave');
 
 // ---- A long round: the stretch that fits, arrows and the rail ----
+press('#round-dots [data-dot="0"]');
 d.getElementById('change-btn').click();
+const enter = new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+d.body.dispatchEvent(enter);
+ok(ev('container.dataset.view') === 'setup' && !enter.defaultPrevented, 'the round left while looking back: Enter on the setup page is its own again');
 ev("clearHand(); selectedNouns = new Set(SUBJECTS.nouns.items.slice(0, 90).map(n => n.noun)); updateReadout();");
 d.getElementById('start-btn').click();
 const n = ev('deck.length');
@@ -165,5 +188,27 @@ Object.defineProperty(pDots, 'scrollWidth', { value: pn * 30, configurable: true
 Object.defineProperty(pDots, 'clientWidth', { value: 330, configurable: true });
 P.ev('drawDots()');
 ok(pBar.classList.contains('over') && P.w.getComputedStyle(P.d.getElementById('rd-rail')).display === 'block', 'a row longer than the screen gets the rail');
+
+// Looking back on a phone with Il Mazzo's own keys: the earlier card, and nothing under it
+P.ev('setOwnKeyboard(true)');
+const pc = P.d.getElementById('container'), pShown = sel => { const s = P.w.getComputedStyle(P.d.querySelector(sel)); return s.display !== 'none' && s.visibility !== 'hidden'; };
+const pSkip = () => P.w.getComputedStyle(P.d.getElementById('skip-top')).visibility !== 'hidden';   // jsdom reads no @media rules, so not whether it's drawn
+const pSubmit = () => P.d.getElementById('submit').click();
+const pType = () => { const a = P.d.getElementById('answer'); a.value = P.ev('deck[index].italian').split(/\s*[\/,]\s*/)[0]; a.dispatchEvent(new P.w.Event('input', { bubbles: true })); };
+const pDot = i => P.d.querySelector(`#round-dots [data-dot="${i}"]`).dispatchEvent(new P.w.MouseEvent('click', { bubbles: true, cancelable: true }));
+pType(); pSubmit(); pSubmit();
+ok(P.ev('index') === 1 && pShown('#mz-kb') && pShown('#game-area > .input-row') && pSkip(), 'a phone, your own card: the box, the keys and Skip');
+pDot(0);
+ok(P.ev('peekAt') === 0 && !pShown('#mz-kb') && !pShown('#game-area > .input-row') && !pShown('#game-area > .answer-extras') && !pSkip(), 'looking back: none of them');
+key(P.d, 'b'); P.ev("kbType('c')");
+ok(P.ev('peekAt') === 0 && P.d.getElementById('answer').value === '', 'a hardware keyboard types nothing either');
+pDot(1);
+ok(P.ev('peekAt') === -1 && pShown('#mz-kb') && pShown('#game-area > .input-row') && pSkip(), 'your ringed dot brings them back');
+pType(); pSubmit();
+ok(pc.classList.contains('back-full') && pShown('#mz-kb') && pShown('#game-area > .answer-extras'), 'answered: the whole back, with Avanti and the tools');
+pDot(0);
+ok(P.ev('peekAt') === 0 && !pShown('#mz-kb') && !pShown('#game-area > .answer-extras'), 'looking back from there: no Avanti, no tools');
+pDot(1);
+ok(P.ev('index') === 1 && pc.classList.contains('back-full') && pShown('#mz-kb') && pShown('#game-area > .answer-extras'), 'and back on your card they return');
 ok(P.warns.length === 0 && P.errors.length === 0 && warns.length === 0 && errors.length === 0, 'no warnings or errors');
 done();
