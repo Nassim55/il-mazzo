@@ -3453,7 +3453,7 @@
   .prog-card { padding: calc(7px + var(--g) * 0.0348) calc(15px + var(--g) * 0.0035) calc(7px + var(--g) * 0.0314); }
   .prog-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; font: italic 600 calc(21px + var(--g) * 0.0139)/1 'Cormorant Garamond', serif; color: var(--ink); }
   .prog-title small { font: 400 13px/1 'DM Sans', sans-serif; color: var(--ink-soft); white-space: nowrap; }
-  .prog-title button { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: -12px 0; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .prog-card .prog-title button { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: -12px 0; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .prog-nums { display: flex; justify-content: space-between; gap: 8px; margin: calc(5px + var(--g) * 0.0314) 0 calc(6px + var(--g) * 0.0244); }
   .prog-num { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 400 calc(13px + var(--g) * 0.0035)/calc(15px + var(--g) * 0.0105) 'DM Sans', sans-serif; text-align: left; }
   .prog-num b { display: block; font: 600 calc(23px + var(--g) * 0.0174)/1 'Cormorant Garamond', serif; color: var(--ink); } .prog-num span { display: block; margin-top: calc(var(--g) * 0.0035 - 1px); color: var(--ink-soft); white-space: nowrap; }

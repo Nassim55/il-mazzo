@@ -11703,7 +11703,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-30T14:54Z';
+  const BUILD = '2026-12-30T14:56Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
