@@ -1,18 +1,18 @@
-// I progressi's three numbers play their words (Dec 2026, design A of the canvas "Il Mazzo — practise from
+// The progress card's three numbers play their words (Dec 2026, design A of the canvas "Il Mazzo — practise from
 // I progressi"): Known plays every word known, Learning every word practised but not yet known, Gained the
-// words learnt most recently — as many as it says, over the panel's range (all, last month, last week). Each word's
-// record notes the day it turned known (r.kd), so Gained knows which ones those are.
+// words learnt most recently — as many as it says, since the history began. Each word's record notes the day it turned
+// known (r.kd), so Gained knows which ones those are.
 const { boot, ok, done } = require('./harness');
 
 const panel = B => B.d.getElementById('map-panel');
-const tiles = B => [...panel(B).querySelectorAll('.prog-tile')];
+const tiles = B => [...panel(B).querySelectorAll('.prog-num')];
 const view = B => B.d.querySelector('.container').dataset.view;
 const deckKeys = B => B.ev('deck.map(c => c.noun)');
 const same = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
 // ---- Nothing practised: plain numbers, nothing to press ----
 let B = boot({ 'flipcards-subject': 'nouns' });
-ok(tiles(B).length === 3 && !panel(B).querySelector('[data-prog-play]') && tiles(B).every(t => t.tagName === 'DIV'), 'nothing practised yet: three plain numbers, no buttons');
+ok(tiles(B).length === 3 && !panel(B).querySelector('[data-prog-play]') && tiles(B).every(t => t.tagName === 'SPAN'), 'nothing practised yet: three plain numbers, no buttons');
 
 // ---- A track record: 45 known, 15 learning, a history of 40 days ----
 const t = B.ev('today()'), keys = B.ev('NOUN_FREQUENCY_ORDER.slice(0, 60)');
@@ -28,25 +28,18 @@ for (let i = 40; i >= 1; i--) H[t - i] = { n: 10, r: 8, k: i >= 14 ? 20 : i >= 7
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(stats), 'sostantivi-stats-v1:srs': JSON.stringify(srs), 'sostantivi-stats-v1:hist': JSON.stringify(H) });
 const known = B.ev('progWords("known")'), learning = B.ev('progWords("learning")');
 ok(known.length === 45 && learning.length === 15 && same(known, keys.slice(0, 45)) && same(learning, keys.slice(45)), `the words behind the numbers: ${known.length} known, ${learning.length} learning`);
-const btn = kind => panel(B).querySelector(`button.prog-tile[data-prog-play="${kind}"]`);
-ok(['known', 'learning', 'gained'].every(btn) && btn('known').querySelector('.prog-big').textContent === '45' && btn('learning').querySelector('.prog-big').textContent === '15',
+const btn = kind => panel(B).querySelector(`button.prog-num[data-prog-play="${kind}"]`);
+ok(['known', 'learning', 'gained'].every(btn) && btn('known').querySelector('b').textContent === '45' && btn('learning').querySelector('b').textContent === '15',
    'each number is a button: known 45, learning 15');
-ok(tiles(B).every(x => x.querySelector('.prog-play svg') && x.querySelector('.prog-play').getAttribute('aria-hidden') === 'true') && !/Play all|Play the/.test(panel(B).textContent),
-   'a ▶ for hover in each tile, and no extra words on the page');
-ok(btn('known').title === 'Play all 45 known' && /^Play all 45 known — 45 known, of \d+ · \d+%$/.test(btn('known').getAttribute('aria-label')), `its name says what it plays (${btn('known').getAttribute('aria-label')})`);
+ok(tiles(B).every(x => x.querySelector('svg.prog-play[aria-hidden="true"]')) && !/Play all|Play the/.test(panel(B).textContent),
+   'a ▶ for hover by each, and no extra words on the page');
+ok(btn('known').title === 'Play all 45 known' && btn('known').getAttribute('aria-label') === '45 known. Play all 45 known', `its name says what it plays (${btn('known').getAttribute('aria-label')})`);
 
-// ---- Gained follows the panel's one range: all by default ----
-ok(btn('gained').querySelector('.prog-big').textContent === '+25' && /since you started · \d+ a week/.test(btn('gained').textContent)
-   && panel(B).querySelector('[data-prog-range="all"]').classList.contains('active'), `all: since the history began, +25 (20 known on its first day) — ${btn('gained').querySelector('.prog-sub').textContent}`);
-panel(B).querySelector('[data-prog-range="30"]').click();
-ok(btn('gained').querySelector('.prog-big').textContent === '+25' && B.ev('mapPrefs().progRange') === '30' && panel(B).querySelector('[data-prog-range="30"]').getAttribute('aria-pressed') === 'true'
-   && panel(B).querySelector('.prog-chart').querySelectorAll('.prog-hit').length === 30, 'last month: +25 (20 known a month ago), the charts with it — and remembered');
-panel(B).querySelector('[data-prog-range="7"]').click();
-ok(btn('gained').querySelector('.prog-big').textContent === '+7' && new RegExp(`since ${B.ev(`progShort(${t - 6})`)}`).test(btn('gained').textContent),
-   `last week: +7 (45 now, 38 a week ago) — ${btn('gained').querySelector('.prog-sub').textContent}`);
+// ---- Gained: since the history began ----
+ok(btn('gained').querySelector('b').textContent === '+25' && btn('gained').title === 'Play the 25 you learnt most recently', `+25: 45 known, 20 on its first day (${btn('gained').title})`);
 const recent = B.ev('progWords("gained")');
-ok(recent.length === 7 && recent[0] === keys[3] && recent[1] === keys[7] && recent[2] === keys[11] && same(recent.slice(3, 5), [keys[20], keys[21]]),
-   'the 7 gained: the ones noted as known, newest first, then the nearest their third day right');
+ok(recent.length === 25 && recent[0] === keys[3] && recent[1] === keys[7] && recent[2] === keys[11] && same(recent.slice(3, 5), [keys[20], keys[21]]),
+   'the 25 gained: the ones noted as known, newest first, then the nearest their third day right');
 
 // ---- A tap plays them; your deck stays as it was ----
 B.ev("selectedNouns = new Set(['casa', 'pane']); updateReadout();");
@@ -60,7 +53,7 @@ btn('learning').click();
 ok(view(B) === 'game' && same(deckKeys(B), learning), `Learning: a round of the ${learning.length} still being learnt`);
 B.ev('showSetup()');
 btn('gained').click();
-ok(view(B) === 'game' && same(deckKeys(B), recent), 'Gained: a round of those 7');
+ok(view(B) === 'game' && same(deckKeys(B), recent), 'Gained: a round of those 25');
 B.ev('showSetup()');
 
 // ---- The day a word turns known ----

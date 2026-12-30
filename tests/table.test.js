@@ -1,5 +1,5 @@
 // The top of the page (Nov 2026): Il Mazzo's masthead with the families beside it (three since Dec 2026) — each opening its own
-// menu of sections — and the bell, whose Da fare list holds Il mazzo salvato and L'ultimo mazzo; then the
+// menu of sections — and the gear, whose menu is Settings (a bell till Dec 30 2026; tests/tiles has it); then the
 // section's heading; then the table: your hand, one for every section. Start and A spasso play one section as
 // before, several as one mixed round.
 const { boot, ok, done } = require('./harness');
@@ -7,8 +7,8 @@ const { boot, ok, done } = require('./harness');
 let B = boot({ 'flipcards-subject': 'nouns' });
 let d = B.d, ev = B.ev;
 const order = [...d.querySelectorAll('.setup-top-inner > *')].map(e => e.className.split(' ')[0]);
-ok(order.join() === 'masthead,it-strip,table' && /Il Mazzo/.test(d.querySelector('.masthead').textContent) && d.querySelector('.masthead .sections') && d.querySelector('.masthead #bell')
-   && d.getElementById('setup-top').compareDocumentPosition(d.getElementById('app-title')) & 4, `Il Mazzo on top, the families and the bell beside it; Il mio italiano just under it (Dec 2026); then your hand (${order.join(' → ')})`);
+ok(order.join() === 'masthead,it-strip,table' && /Il Mazzo/.test(d.querySelector('.masthead').textContent) && d.querySelector('.masthead .sections') && d.querySelector('.masthead #gear')
+   && d.getElementById('setup-top').compareDocumentPosition(d.getElementById('app-title')) & 4, `Il Mazzo on top, the families and the gear beside it; Il mio italiano just under it (Dec 2026); then your hand (${order.join(' → ')})`);
 const fams = [...d.querySelectorAll('.sections .family .family-name')].map(e => e.textContent);
 const names = key => [...d.querySelectorAll(`#family-list-${key} .mode-option`)].map(b => b.querySelector('.section-name').textContent);
 const open = () => [...d.querySelectorAll('.family-menu.open')].map(m => m.dataset.familyMenu);
@@ -83,15 +83,8 @@ ok(!bar().hidden && ev('setupDraws') === draws && ev('setupRedrawWaiting'), 'pro
 d.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
 
-// ---- The bell: Da fare ----
-const badge = () => d.getElementById('bell-count');
-ok(!d.getElementById('table-tabs') && d.getElementById('table').contains(d.getElementById('hand')) && badge().hidden && d.getElementById('todo').hidden,
-   'no tabs: the table is your hand; the bell shows no count with nothing waiting, its list closed');
-d.getElementById('bell').click();
-ok(!d.getElementById('todo').hidden && /Nothing waiting/.test(d.getElementById('todo-items').textContent) && d.getElementById('bell').getAttribute('aria-expanded') === 'true',
-   'the bell opens Da fare: nothing waiting yet, and what will come');
-d.getElementById('bell').click();
-ok(d.getElementById('todo').hidden, '…and closes it');
+// ---- No tabs, no bell ----
+ok(!d.querySelector('#table-tabs, #bell, #todo') && d.getElementById('table').contains(d.getElementById('hand')) && d.getElementById('settings').hidden, 'no tabs: the table is your hand; no bell either');
 
 // ---- One hand, every section ----
 d.querySelector('.map-row[data-topic="tempo"] .map-add').click();
@@ -136,7 +129,7 @@ d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ok(ev('direction') === 'it-en' && d.querySelector('#direction-toggle [data-direction="it-en"]').classList.contains('active') && /English → Italian/.test(d.querySelector('#noun-map .map-dir').textContent),
    'the direction is the hand\'s: IT → EN on the nouns page, IT → EN on the Presente page (its map still reads English → Italian: the % is that way only)');
 ev(`(() => { const s = loadSrs('nouns', 'en-it'); s.casa = { d: today() - 1, b: 1, h: '00' }; saveSrs('nouns', 'en-it', s); writeStats('nouns', 'en-it', { casa: { seen: 2, wrong: 2 } }); drawNounMap(); })()`);
-d.querySelector('#pale [data-pale="missed"]').click();
+d.querySelector('#pale [data-do="missed"]').click();
 ok(ev('direction') === 'en-it' && ev('deck.length') === 1, 'a round of your most missed is English → Italian');
 d.getElementById('change-btn').click();
 ok(ev('direction') === 'it-en', 'and leaves the hand\'s IT → EN as it was');
@@ -152,23 +145,21 @@ d.querySelector('#hand [data-deck-clear]').click();
 ok(ev('handSections().length') === 0 && ev('subjectState.adjectives.selected.size') === 0 && d.getElementById('start-btn').disabled, 'clear: the whole hand, every section');
 ok(B.errors.length === 0, 'no errors along the way');
 
-// ---- The saved deck, in the bell's list ----
+// ---- The saved deck, on its tile ----
 B = boot({ 'flipcards-subject': 'nouns' });
 d = B.d; ev = B.ev;
-const list = () => d.getElementById('todo-items').textContent.replace(/\s+/g, ' ');
-ok(d.getElementById('bell-count').hidden && /Nothing waiting\. A deck you save, or leave part-way, waits here\./.test(list()), 'nothing saved nor left: no count on the bell, and what it’s for');
+const tiles = () => [...d.querySelectorAll('#map-tiles .tile-h')].map(e => e.textContent).join();
 ev(`(() => { const s = loadSrs('nouns', 'en-it'); NOUN_THEMES.find(t => t.key === 'tempo').nouns.slice(0, 9).forEach(k => s[k] = { d: today() - 1, b: 1 }); saveSrs('nouns', 'en-it', s); showSetup(); })()`);
-ok(d.getElementById('bell-count').hidden && !/due|Ripasso/.test(list()), 'nothing is ever due there (Ripasso del giorno went on Dec 30 2026)');
+ok(tiles() === 'Learn,Read' && !/due|Ripasso/.test(d.getElementById('map-tiles').textContent), 'nothing saved nor left: just where to go next, and nothing ever due (Ripasso del giorno went on Dec 30 2026)');
 d.querySelector('.map-row[data-topic="tempo"] .map-add').click();
 d.querySelector('.map-row[data-topic="corpo"] .map-add').click();
 d.getElementById('start-btn').click();
 ev('saveDeckNow()');
 d.getElementById('change-btn').click();
-const row = d.getElementById('saved-resume') && d.getElementById('saved-resume').closest('.todo-item');
-ok(row && /Il mazzo salvato/.test(row.textContent) && /cards, not started/.test(row.textContent) && d.getElementById('bell-count').textContent === '1',
-   'a saved round: Il mazzo salvato is in the list, with Riprendi — the bell counts 1');
-d.getElementById('saved-forget').click();
-ok(!d.getElementById('saved-resume') && d.getElementById('bell-count').hidden, 'forget it: the saved deck leaves the list');
+ok(tiles() === 'Saved hand,Learn,Read' && /Nouns, \d+ cards$/.test(d.querySelector('[data-do="saved-go"]').textContent), 'a saved round, not begun: Saved hand');
+d.querySelector('[data-do="saved-more"]').click();
+d.querySelector('[data-do="saved-forget"]').click();
+ok(tiles() === 'Learn,Read', 'Forget it: the tile goes');
 ok(B.errors.length === 0, 'no errors here either');
 // ---- Racconti (Nov 2026): a family of one opens straight from its name ----
 pill().click();

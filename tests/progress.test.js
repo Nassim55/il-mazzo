@@ -1,33 +1,29 @@
-// I progressi — analytics in the map's panel, in place of I temi: known, learning and gained;
-// words over time (practised and known); getting it right, week by week; how well, today; and
-// how many are known, learning and not tried. A day-by-day history behind it, written on every answer and synced.
+// A section's progress, on one card (Dec 30 2026, Nassim's final pick on the canvas "Il Mazzo — the phone, redesigned", in the
+// place of I progressi): known, learning and gained; a bar; and two charts, always open, that read out a day when you point
+// at them. A day-by-day history behind it, written on every answer and synced. (phone-home has every section's together, on
+// Today; progress-play, what its numbers play; conjugation-forms, its bars by person.)
 const { boot, ok, done } = require('./harness');
 
 let B = boot({ 'flipcards-subject': 'nouns' });
 const panel = () => B.d.getElementById('map-panel');
 const hist = (s = 'nouns', d = 'en-it') => B.ev(`loadHist('${s}', '${d}')`);
 const t = B.ev('today()');
-ok(panel().querySelector('.endings-title').textContent === 'I progressi' && [...panel().querySelectorAll('.prog-what')].map(x => x.textContent).join() === 'known,learning,gained',
-   'the panel: I progressi — known, learning, gained');
-ok([...panel().querySelectorAll('.prog-head .en-label')].map(x => x.textContent).join() === 'Nouns over time,Getting it right' && !/streak|in a row/i.test(panel().textContent),
-   'two charts: words over time, getting it right — and no streak');
-ok(panel().querySelector('.prog-tiles + .prog-split') && panel().querySelector('.prog-tiles + .prog-split + .prog-legend') && !/How well, today/.test(panel().textContent),
-   'the known / learning / not tried bar sits right under the numbers it pictures, with its key');
-ok(Object.keys(hist()).length === 1 && hist()[t].k === 0 && /Your daily history starts/.test(panel().textContent), 'a first visit starts the history, today');
+const nums = () => [...panel().querySelectorAll('.prog-num')].map(x => x.textContent.trim().replace(/^([+\d,-]+)/, '$1 '));
+const chart = k => panel().querySelector(`.prog-chart[data-chart="${k}"]`);
+const short = d => B.ev(`progShort(${d})`);
+ok(panel().querySelector('.prog-title').textContent === 'Nouns progress' && nums().join() === '0 known,0 learning,0 gained', `the card names its section: known, learning, gained (${nums().join()})`);
+ok(!panel().querySelector('.prog-chart') && panel().querySelector('.prog-note').textContent === 'Your charts began today, and grow as you practise.' && Object.keys(hist()).length === 1 && hist()[t].k === 0,
+   'a first visit starts the history, today: a line in the charts’ place until there are three days of it');
+ok(!/streak|in a row|Ripasso|due today|Tap a topic/i.test(panel().textContent) && !panel().querySelector('[data-prog-range], .prog-legend, details'), 'no streak, nothing due, no periods to choose, no key: nothing to open');
 
-// ---- The bar's key (Dec 2026): one item a line; known split into well known (the schedule's box 4 and up) and newly known ----
+// ---- The bar: known, learning, and the rest ----
 {
   const ks = B.ev('NOUN_FREQUENCY_ORDER.slice(0, 9)'), st = {}, srs = {};
-  ks.forEach((k, i) => { st[k] = { seen: 10, wrong: 0 }; srs[k] = { b: i < 5 ? 5 : 3, d: t + 3, l: t - 1, rl: t - 1, rd: 4, h: '1111111111' }; });   // 5 in box 5, 3 in box 3
+  ks.forEach((k, i) => { st[k] = { seen: 10, wrong: 0 }; srs[k] = { b: i < 5 ? 5 : 3, d: t + 3, l: t - 1, rl: t - 1, rd: 4, h: '1111111111' }; });
   st[ks[8]] = { seen: 3, wrong: 2 }; srs[ks[8]] = { b: 1, d: t + 1, l: t - 1, rl: t - 1, rd: 1, h: '010' };   // one still learning
   const K = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs) });
-  const key = K.d.getElementById('map-panel').querySelector('.prog-split + .prog-split-key');
-  const lines = key ? [...key.children].map(li => `${li.querySelector('span').textContent} ${li.querySelector('b').textContent}`) : [];
-  const total = K.ev('SUBJECTS.nouns.items.length');
-  ok(key && key.tagName === 'UL' && lines.join(' | ') === `well known 5 | newly known 3 | learning 1 | not tried ${total - 9}`, `the key, a line each: ${lines.join(' | ')}`);
-  ok(/last time it came back/.test(key.children[0].title) && /another day makes it well known/.test(key.children[1].title) && key.children[1].querySelector('i.s-k2'),
-     'well known and newly known say what they mean on hover; newly known has the light green swatch');
-  ok(/5 well known, 3 newly known, 1 learning/.test(K.d.querySelector('#map-panel .prog-split').getAttribute('aria-label')), 'the bar\'s label names both greens');
+  const bar = K.d.querySelector('#map-panel .prog-nums + .prog-bar'), total = K.ev('SUBJECTS.nouns.items.length');
+  ok(bar && [...bar.children].map(i => i.style.flexGrow || parseFloat(i.style.flex)).join() === `8,1,${total - 9}` && bar.getAttribute('aria-label') === `8 known, 1 learning, ${K.ev(`itFmt(${total - 9})`)} not tried`, `under them the bar: ${bar && bar.getAttribute('aria-label')}`);
 }
 
 // ---- Every answer goes into the day ----
@@ -47,49 +43,77 @@ B.ev('startMissed()');
 B.d.getElementById('answer').value = B.ev('deck[index].italian'); B.d.getElementById('submit').click();
 ok(hist('adjectives')[t] && hist('adjectives')[t].n === 1, 'in a round of your most missed, an answer counts in its own section\'s history');
 
-// ---- With a history: the numbers, the charts, the tooltips, the ranges ----
+// ---- With a history: the numbers and the two charts ----
 const H = {};
 for (let i = 40; i >= 1; i--) if (i % 3) H[t - i] = { n: 20, r: 10 + Math.floor((40 - i) / 4), k: 40 - i, p: 60 - i };
 const stats = {}; const keys = B.ev('NOUN_FREQUENCY_ORDER.slice(0, 60)');
 keys.forEach((k, i) => { stats[k] = { seen: 6, wrong: i < 45 ? 0 : 4 }; });
-B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(stats), 'sostantivi-stats-v1:hist': JSON.stringify(H) });
+const LONG = { 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(stats), 'sostantivi-stats-v1:hist': JSON.stringify(H) };
+B = boot(LONG);
 const known = B.ev("knowCounts('nouns', 'en-it').k");
-ok(panel().querySelectorAll('.prog-big')[0].textContent === String(known) && panel().querySelectorAll('.prog-big')[1].textContent === String(60 - known), `known ${known}, learning ${60 - known} — from the track record`);
-// One range for the whole panel (Dec 2026): all · last month · last week, near the top, all by default
-const rangeBtns = () => [...panel().querySelectorAll('[data-prog-range]')];
-ok(rangeBtns().map(b => b.textContent).join() === 'all,last month,last week' && panel().querySelectorAll('.prog-range').length === 1 && rangeBtns().every(b => b.closest('.prog-subrow'))
-   && !panel().querySelector('[data-gain-range]') && !panel().querySelector('.prog-head .prog-range'),
-   'one range, beside the section\'s name: all · last month · last week — none by the charts, none of its own for Gained');
-ok(panel().querySelector('[data-prog-range="all"]').classList.contains('active') && panel().querySelector('[data-prog-range="all"]').getAttribute('aria-pressed') === 'true', 'all by default');
-ok(panel().querySelectorAll('.prog-big')[2].textContent === `+${known}` && /since you started/.test(panel().querySelectorAll('.prog-sub')[2].textContent), `gained: +${known} since the history began (0 known on its first day)`);
-const charts = () => panel().querySelectorAll('.prog-chart');
-ok(charts()[0].querySelectorAll('.prog-hit').length === 41 && charts()[0].querySelector('.prog-line') && charts()[0].querySelector('.prog-line2') && charts()[0].querySelector('.prog-area'), 'words over time: from the first day of the history, known (with its area) and practised');
-ok(charts()[1].querySelectorAll('.prog-hit').length === 6 && charts()[1].querySelectorAll('.prog-vol').length > 0 && /by week/.test(panel().textContent), 'getting it right: by week over all of it, the answers as faint bars');
-const key = panel().querySelector('.prog-chart + .prog-split-key');
-ok(key && [...key.children].map(li => `${li.querySelector('span').textContent} ${li.querySelector('b').textContent}`).join(' | ') === `known ${known} | practised 60` && !/the gap/.test(panel().textContent),
-   'the chart\'s key is laid out like the bar\'s: known and practised, a line each, with today\'s counts');
-const hit = charts()[0].querySelectorAll('.prog-hit')[40 - 2];   // two days ago (every third day has no practice)
-hit.dispatchEvent(new B.w.Event('pointerover', { bubbles: true }));
-const tip = charts()[0].querySelector('.prog-tip');
-ok(!tip.hidden && new RegExp(`${H[t - 2].k} known · ${H[t - 2].p} practised`).test(tip.textContent) && charts()[0].querySelector('.prog-cross').getAttribute('visibility') === 'visible',
-   `hover a day: its numbers (${tip.textContent})`);
-const out = new B.w.Event('pointerout', { bubbles: true }); Object.defineProperty(out, 'relatedTarget', { value: B.d.body });
-hit.dispatchEvent(out);
-ok(tip.hidden, '…and gone when you move away');
-panel().querySelector('[data-prog-range="30"]').click();
-const monthK = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); const ds = Object.keys(h).map(Number).filter(d => d <= ${t} - 30).sort((a, b) => a - b); return h[ds[ds.length - 1]].k; })()`);
-ok(charts()[0].querySelectorAll('.prog-hit').length === 30 && charts()[1].querySelectorAll('.prog-hit').length === 30 && /by day/.test(panel().textContent) && B.ev('mapPrefs().progRange') === '30'
-   && panel().querySelectorAll('.prog-big')[2].textContent === `+${known - monthK}`, `last month: both charts day by day, gained +${known - monthK} — and remembered`);
-panel().querySelector('[data-prog-range="7"]').click();
-const weekK = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); const ds = Object.keys(h).map(Number).filter(d => d <= ${t} - 7).sort((a, b) => a - b); return h[ds[ds.length - 1]].k; })()`);
-ok(charts()[0].querySelectorAll('.prog-hit').length === 7 && charts()[1].querySelectorAll('.prog-hit').length === 7 && panel().querySelectorAll('.prog-big')[2].textContent === `+${known - weekK}`
-   && new RegExp(`since ${B.ev(`progShort(${t - 6})`)}`).test(panel().querySelectorAll('.prog-sub')[2].textContent) && panel().querySelector('[data-prog-range="7"]').getAttribute('aria-pressed') === 'true',
-   `last week: 7 days, gained +${known - weekK} since ${B.ev(`progShort(${t - 6})`)}`);
-B.ev("saveMapPrefs({ progRange: '90' }); showSetup()");
-ok(charts()[0].querySelectorAll('.prog-hit').length === 41 && panel().querySelector('[data-prog-range="all"]').classList.contains('active'), 'a range saved before (3 months) reads as all');
-const wk = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); let n = 0, r = 0; for (let d = ${t} - 6; d <= ${t}; d++) if (h[d]) { n += h[d].n; r += h[d].r; } return Math.round(r / n * 100); })()`);
-ok(charts()[1].querySelector('svg').getAttribute('aria-label').includes(`${wk}% lately`), `getting it right: ${wk}% in the latest week (in the chart's label; no caption)`);
-ok(!/Ripasso|due today/.test(panel().textContent), 'nothing in it is due');
+ok(nums().join() === `${known} known,${60 - known} learning,+${known} gained`, `from the track record, and gained since the history began (${nums().join()})`);
+ok(chart('grew').getAttribute('aria-valuemax') === '40' && chart('grew').querySelector('.prog-top').textContent === '60' && chart('grew').querySelector('.pg-known') && chart('grew').querySelector('.pg-learn')
+   && chart('grew').querySelector('.prog-ends').textContent === `${short(t - 40)}today`, `over time: a day at a time from the first of the history, known with what you’re learning on top, up to 60 (${chart('grew').querySelector('.prog-ends').textContent})`);
+const week = b => { let n = 0, r = 0; for (let d = t - b * 7 - 6; d <= t - b * 7; d++) if (hist()[d]) { n += hist()[d].n; r += hist()[d].r; } return { n, r, pct: Math.round(r / n * 100) }; };
+ok(chart('right').getAttribute('aria-valuemax') === '5' && chart('right').querySelectorAll('.pg-bar').length === 6 && chart('right').querySelector('.prog-label').textContent === `${week(0).pct}% right`
+   && chart('right').querySelector('.prog-ends').textContent === `${short(t - 41)}this week`, `% right: a week at a time, a bar for how many answers, the latest over it (${chart('right').querySelector('.prog-label').textContent})`);
+
+// ---- Point at a chart ----
+const over = (c, f, type = 'pointermove') => {   // f of the way across its plot; jsdom has no sizes, so the plot is given one
+  const plot = c.querySelector('.prog-plot');
+  plot.getBoundingClientRect = () => ({ left: 100, right: 300, width: 200, top: 0, bottom: 78, height: 78 });
+  const e = new B.w.MouseEvent(type, { bubbles: true, clientX: 100 + 200 * f });
+  plot.dispatchEvent(e);
+};
+const tip = c => { const x = c.querySelector('.prog-tip'); return x.hidden ? null : [x.querySelector('.tip-head').textContent, ...[...x.querySelectorAll('.tip-row')].map(r => r.textContent)].join(' · '); };
+const day = d => B.ev(`progDate(${d})`);
+over(chart('grew'), 0.5);
+ok(tip(chart('grew')) === `${day(t - 20)} · ${H[t - 20].k}known · ${H[t - 20].p - H[t - 20].k}learning` && chart('grew').classList.contains('is-on'), `a day in the middle: ${tip(chart('grew'))}`);
+ok(chart('grew').querySelector('.prog-cross').style.left === '50%' && [...chart('grew').querySelectorAll('.prog-dot')].every(x => x.style.left === '50%' && !x.hidden), 'a line down through it, and a dot on each of the two edges');
+over(chart('grew'), 0.5 - 2 / 40);
+ok(tip(chart('grew')).startsWith(`${day(t - 22)} · ${H[t - 23].k === undefined ? H[t - 22].k : H[t - 22] ? H[t - 22].k : H[t - 23].k}known`), 'it follows the pointer, a day at a time');
+over(chart('grew'), 1);
+ok(tip(chart('grew')) === `Today · ${known}known · ${60 - known}learning`, 'at its end, today');
+over(chart('right'), 0.99);
+ok(tip(chart('right')) === `This week · ${week(0).pct}%right · ${week(0).n}answers` && !chart('grew').classList.contains('is-on') && tip(chart('grew')) === null, `the other: ${tip(chart('right'))}; one at a time`);
+over(chart('right'), 0.1);
+ok(tip(chart('right')) === `${short(t - 41)} to ${short(t - 35)} · ${week(5).pct}%right · ${week(5).n}answers` && chart('right').querySelector('.prog-col').style.width.startsWith('16.6'), `its first week, the column lifted (${tip(chart('right'))})`);
+const out = new B.w.MouseEvent('pointerout', { bubbles: true, relatedTarget: B.d.body });
+chart('right').querySelector('.prog-plot').dispatchEvent(out);
+ok(tip(chart('right')) === null && !panel().querySelector('.is-on') && chart('right').querySelector('.prog-dot:not(.is-learn)').style.left.startsWith('91.'), 'gone when you move away, the dot back on the latest');
+over(chart('grew'), 0.5, 'pointerdown');
+ok(tip(chart('grew')) !== null, 'a finger put down on one reads it too');
+chart('grew').dispatchEvent(new B.w.MouseEvent('pointercancel', { bubbles: true }));
+ok(tip(chart('grew')) === null, '…and not if it was scrolling the page');
+over(chart('grew'), 0.5, 'pointerdown');
+B.d.body.dispatchEvent(new B.w.MouseEvent('pointerdown', { bubbles: true }));
+ok(tip(chart('grew')) === null, 'a touch anywhere else puts it away');
+
+// ---- The same with the keys ----
+const key = (c, k) => c.dispatchEvent(new B.w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+const g = chart('grew');
+ok(g.tabIndex === 0 && g.getAttribute('role') === 'slider' && g.getAttribute('aria-label') === 'Nouns known over time' && g.getAttribute('aria-valuetext') === `Today: ${known} known, ${60 - known} learning`, `it says today’s to begin with (${g.getAttribute('aria-valuetext')})`);
+key(g, 'ArrowLeft'); key(g, 'ArrowLeft');
+ok(g.getAttribute('aria-valuenow') === '38' && tip(g).startsWith(day(t - 2)), 'an arrow: a day back');
+key(g, 'Home');
+ok(g.getAttribute('aria-valuenow') === '0' && tip(g).startsWith(day(t - 40)), 'Home: the first');
+key(g, 'ArrowLeft');
+ok(g.getAttribute('aria-valuenow') === '0', 'and no further');
+key(g, 'Escape');
+ok(tip(g) === null, 'Escape puts it away');
+
+// ---- Less to go on ----
+{
+  const few = {}; for (const i of [4, 3, 1]) few[t - i] = { n: 10, r: i === 3 ? 2 : 8, k: 5 - i, p: 6 };
+  const keep = B;
+  B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1:hist': JSON.stringify(few) });
+  ok(chart('right').getAttribute('aria-valuemax') === '4' && chart('right').querySelectorAll('.pg-bar').length === 3 && chart('right').querySelector('.prog-ends').textContent === `${short(t - 4)}today`, 'under three weeks of history: a day at a time, a day without practice left empty');
+  over(chart('right'), 0.5);
+  ok(tip(chart('right')) === `${day(t - 2)} · no answers` && chart('right').querySelector('.prog-dot:not(.is-learn)').hidden, `and it says so (${tip(chart('right'))})`);
+  over(chart('right'), 0.3);
+  ok(parseFloat(chart('right').querySelector('.prog-dot:not(.is-learn)').style.top) <= 100, 'a day under half right is still on the chart');
+  B = keep;
+}
 
 // ---- Sync, reset, the other sections ----
 const m = B.ev(`syncMergeHistory({ 5: { n: 10, r: 8, k: 3, p: 5 } }, { 5: { n: 14, r: 11, k: 4, p: 6 } }, { 5: { n: 13, r: 9, k: 5, p: 5 } })`);
@@ -99,17 +123,7 @@ B.d.getElementById('reset-stats').click();
 ok(!B.w.localStorage.getItem('sostantivi-stats-v1:hist'), 'reset progress clears its history too');
 for (const s of ['verbs', 'irregular', 'adjectives', 'avverbi']) {
   const V = boot({ 'flipcards-subject': s });
-  ok(V.d.getElementById('map-panel').querySelector('.endings-title').textContent === 'I progressi' && V.ev(`syncedKeys().get(SUBJECTS.${s}.statsKeys['en-it'] + ':hist')`) === 'history' && V.errors.length === 0, `${s}: I progressi too, its history synced`);
+  ok(V.d.getElementById('map-panel').querySelector('.prog-title span').textContent === `${{ verbs: 'Present tense', irregular: 'Present tense', adjectives: 'Adjectives', avverbi: 'Adverbs' }[s]} progress` && V.ev(`syncedKeys().get(SUBJECTS.${s}.statsKeys['en-it'] + ':hist')`) === 'history' && V.errors.length === 0, `${s}: its own card, its history synced`);
 }
 ok(B.errors.length === 0, 'no errors along the way');
-// ---- Getting it right: one line, dashed across days without practice; no sentence at the foot ----
-B.ev(`(() => { const t = today(), h = loadHist('nouns', 'en-it'); for (const d of [t - 3, t - 2, t - 1, t]) delete h[d];
-  h[t - 3] = { k: 1, p: 3, n: 10, r: 6 }; h[t - 1] = { k: 2, p: 4, n: 10, r: 8 }; h[t] = { k: 3, p: 5, n: 10, r: 9 }; saveHist('nouns', 'en-it', h); showSetup(); })()`);
-panel().querySelector('[data-prog-range="7"]').click();
-const accChart = [...panel().querySelectorAll('.prog-chart')][1];
-ok(accChart && accChart.querySelector('line.prog-line-skip') && accChart.querySelectorAll('line.prog-line').length >= 1 && !/right on your last day|faint bars|Dashed:/.test(panel().textContent),
-   'getting it right: one line — solid between days practised, dashed across a day without practice; no caption under it');
-ok(accChart && accChart.querySelectorAll('.prog-line-pt').length === B.ev(`(() => { const t = today(), h = loadHist('nouns', 'en-it'); let c = 0; for (let d = t - 6; d <= t; d++) if (h[d] && h[d].n) c++; return c; })()`),
-   'a dot only on the days practised — none on the day missed');
-ok(!/Tap a topic on the map/.test(panel().textContent), 'no sentence at the foot of the panel');
 done();

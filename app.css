@@ -1905,71 +1905,6 @@
   .map-cell.new { background: transparent; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.2); }
   .map-cell.in { outline: 1px solid rgba(28, 22, 17, 0.3); outline-offset: 1px; }   /* a faint hairline (Dec 2026, A of the canvas "Il Mazzo — softer marks on I temi del giro"): the 1.5px ink ring read as harsh */
 
-  /* I progressi: the analytics in the map's panel */
-  .prog-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 6px; }
-  .prog-tile { display: flex; flex-direction: column; padding: 10px 10px 9px; background: var(--cream); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.06); min-width: 0; }
-  .prog-big { font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1; color: var(--ink); }
-  .prog-what { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-top: 5px; }
-  .prog-sub { font-size: 11.5px; color: var(--ink-faded); margin-top: 3px; line-height: 1.3; }
-  .prog-sub b, .prog-cap b { color: var(--olive); font-weight: 600; }
-  /* The three numbers play their words (Dec 2026): hover lifts a tile and shows its ▶ */
-  .prog-subrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 24px; }
-  .prog-subrow .endings-sub { margin-bottom: 0; }
-  button.prog-tile { position: relative; font: inherit; color: inherit; text-align: left; border: none; cursor: pointer; transition: background 0.15s, box-shadow 0.15s, transform 0.15s; }
-  button.prog-tile:hover, button.prog-tile:focus-visible { background: #eee2cb; transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px var(--ink), 0 4px 10px -4px rgba(28, 22, 17, 0.3); }
-  button.prog-tile:active { transform: none; }
-  button.prog-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .prog-play { position: absolute; top: 9px; right: 9px; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
-               background: var(--ink); color: var(--cream); opacity: 0; transform: scale(0.8); transition: opacity 0.15s, transform 0.15s; pointer-events: none; }
-  .prog-play svg { margin-left: 1px; }
-  button.prog-tile:hover .prog-play, button.prog-tile:focus-visible .prog-play { opacity: 1; transform: none; }
-  @media (hover: none) { .prog-play { width: 20px; height: 20px; top: 7px; right: 7px; opacity: 1; transform: none; } }   /* no hover on a touch screen: the ▶ stays */
-  @media (prefers-reduced-motion: reduce) { button.prog-tile, .prog-play { transition: none; } button.prog-tile:hover, button.prog-tile:focus-visible { transform: none; } }
-  .prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 48px 0 6px; }   /* room between the sections, so each reads as its own (Dec 2026) */
-  .prog-head .en-label { margin: 0; }
-  .prog-range { font-size: 10.5px; }
-  .prog-range .meta-sep { margin: 0 4px; color: var(--ink-faded); }
-  .prog-chart { position: relative; }
-  .prog-chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
-  .prog-grid { stroke: rgba(28, 22, 17, 0.08); stroke-width: 1; }
-  .prog-axis { font-family: 'JetBrains Mono', monospace; font-size: 8px; fill: var(--ink-faded); }
-  .prog-area { fill: rgba(90, 107, 58, 0.14); }
-  .prog-line { fill: none; stroke: var(--olive); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-
-  .prog-bar-due { fill: var(--gold); opacity: 0.75; }
-  .prog-bar-due.now { opacity: 1; }
-  .prog-cross { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 2 2; pointer-events: none; }
-  .prog-hit { fill: transparent; cursor: crosshair; }
-  .prog-tip { position: absolute; top: 2px; transform: translate(-50%, 0); background: var(--ink); color: var(--paper); font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-              line-height: 1.35; padding: 5px 8px; border-radius: 3px; white-space: nowrap; pointer-events: none; z-index: 3; box-shadow: 0 2px 6px var(--shadow); }
-  .prog-tip.flip { transform: translate(-92%, 0); }
-  .prog-tip.flip-l { transform: translate(-8%, 0); }
-  .prog-line2 { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 3 2; stroke-linejoin: round; }
-
-  .prog-line-pt { fill: var(--olive); }
-  .prog-line-skip { fill: none; stroke: var(--olive); stroke-width: 1.3; stroke-dasharray: 2 4; stroke-linecap: round; opacity: 0.55; }   /* across days without practice */
-  .prog-vol { fill: rgba(28, 22, 17, 0.07); }
-  .prog-legend .s-p { background: var(--gold); }
-  .prog-cap { font-size: 12px; color: var(--ink-soft); margin: 4px 0 0; }
-  .prog-key { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-faded); }
-  .prog-key i, .prog-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
-  .prog-legend .s-k { background: var(--olive); }
-  .prog-legend .s-l { background: var(--gold); }
-  .prog-legend .s-n { background: transparent; box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.25); }
-  .prog-split { display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: var(--cream); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.08); }
-  .prog-seg { display: block; min-width: 2px; }
-  .prog-seg.k { background: var(--olive); }
-  .prog-seg.k2 { background: rgba(90, 107, 58, 0.62); }
-  .prog-seg.l { background: var(--gold); opacity: 0.85; }
-  .prog-seg.n { background: transparent; }
-  .prog-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-soft); margin: 7px 0 0; }
-  .prog-legend span:first-child i { margin-left: 0; }   /* the section's chart, in the map's panel */
-  .prog-legend .s-k2 { background: rgba(90, 107, 58, 0.62); }
-  .prog-split-key { display: grid; width: max-content; grid-template-columns: 8px max-content max-content; column-gap: 8px; row-gap: 2px; list-style: none; padding: 0; margin: 9px 0 0; font-size: 11px; }   /* the bar's key: one item a line, the counts in a column */
-  .prog-split-key li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
-  .prog-split-key li i { margin: 0; }
-  .prog-split-key b { font-weight: 400; color: var(--ink); text-align: right; padding-left: 6px; }
-
   .map-cell.known { position: relative; }   /* known: counted in the topic's % */
   .map-cell.known::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(250, 246, 236, 0.9); }   /* the cream dot stays as the square fades (Dec 2026) */
   .map-score { justify-self: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-faded); }   /* centred in a fixed column: a % and the postmark line up */
@@ -2532,7 +2467,7 @@
     .mode-toggle.subject-toggle { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* twelve sections: two rows of six */
     .subject-toggle .mode-option { white-space: normal; }
   }
-  /* ===== The header (Nov 2026): the families as menus, the bell and Da fare, the section's heading; the hand alone below ===== */
+  /* ===== The header (Nov 2026): the families as menus, the gear and its Settings, the section's heading; the hand alone below ===== */
   .masthead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 28px; padding: 4px 0 6px; }
   .mast-brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; }
   #setup-top .masthead { flex-direction: row; align-items: center; }   /* a row on every screen: an older phone rule stacked it */
@@ -2554,55 +2489,42 @@
   .family-list .mode-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; margin: 0; padding: 9px 14px; text-align: left; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.25; text-transform: none; white-space: normal; }
   .family-list .mode-option:hover, .family-list .mode-option:focus-visible { background: rgba(28, 22, 17, 0.06); }
   .family-list .mode-option.active { background: var(--ink); color: var(--paper); }
-  .bell-wrap { position: relative; flex: none; }
-  .bell { position: relative; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; }
-  .bell[aria-expanded="true"] { border-color: var(--ink); }
-  .bell-count { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; box-sizing: border-box; padding: 0 5px; border-radius: 10px; background: var(--terracotta); color: var(--paper); font: 600 11px/19px 'DM Sans', sans-serif; text-align: center; }
-  .bell-count[hidden] { display: none; }
-  .todo { position: absolute; z-index: 45; top: calc(100% + 10px); right: 0; width: 440px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: var(--cream); border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 14px; box-shadow: 0 24px 48px -20px rgba(50, 35, 20, 0.5); text-align: left; }
-  .todo[hidden] { display: none; }
-  .todo-head { display: flex; align-items: center; justify-content: space-between; }
-  .todo-title { padding: 2px 4px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 24px; color: var(--ink); }
-  .todo-close { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
-  .todo-items { display: flex; flex-direction: column; gap: 10px; }
-  .todo-item { display: flex; flex-direction: column; gap: 4px; }
-  .todo-main { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px 10px 12px; text-align: left; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 12px; background: var(--paper); box-shadow: 0 8px 18px -14px rgba(60, 40, 20, 0.4); color: var(--ink); font: inherit; cursor: pointer; }
-  .todo-main:hover { border-color: rgba(28, 22, 17, 0.32); }
-  .todo-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
-  .todo-icon.saved { background: rgba(90, 107, 58, 0.14); color: var(--olive); }
-  .todo-icon.last { background: rgba(162, 62, 44, 0.1); color: var(--terracotta); }
-  .todo-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .todo-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 20px; line-height: 1.1; }
-  .todo-line { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #6f6152; }
-  .todo-go { flex: none; display: inline-flex; align-items: center; gap: 6px; font-family: 'DM Sans', sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
-  .todo-more { display: flex; gap: 16px; padding-left: 66px; }
-  .todo-more .ghost { min-height: 36px; padding: 0; font-size: 13px; }
-  .todo-empty { margin: 0; padding: 2px 6px 6px; font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #6f6152; }
+  .gear-wrap { position: relative; flex: none; }
+  .gear { position: relative; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .settings { position: absolute; z-index: 45; top: calc(100% + 10px); right: 0; width: 330px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 10px 18px 16px; background: #fcf8ef; border: 1px solid rgba(28, 22, 17, 0.12); border-radius: 14px; box-shadow: 0 24px 48px -20px rgba(50, 35, 20, 0.5); text-align: left; }
+  .settings[hidden] { display: none; }
+  .settings-head { display: flex; align-items: center; justify-content: space-between; }
+  .settings-head h2 { margin: 0; font: italic 600 25px/1 'Cormorant Garamond', serif; color: var(--ink); }
+  .settings-close { width: 40px; height: 40px; display: grid; place-items: center; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+  .settings ul { list-style: none; margin: 0; padding: 0; } .settings li + li { border-top: 1px solid rgba(28, 22, 17, 0.09); }
+  .settings .ph-set { min-height: 48px; margin: 0; color: var(--ink); font-family: 'DM Sans', sans-serif; font-size: 16px; cursor: pointer; }
+  .settings .ph-who { overflow-wrap: anywhere; }
+  .settings :is(.ph-set, .settings-close):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (hover: hover) { .settings-close:hover { background: rgba(28, 22, 17, 0.06); } .settings .ph-set:hover > span { text-decoration: underline; text-decoration-color: rgba(28, 22, 17, 0.3); text-underline-offset: 4px; } }
   .table .table-panel { border-radius: 3px; }
   @media (max-width: 600px) {
     .masthead { align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
-    .masthead .mast-brand { flex: 0 1 auto; width: auto; min-width: 0; justify-content: flex-start; text-align: left; }   /* Il Mazzo on the left, the bell beside it */
+    .masthead .mast-brand { flex: 0 1 auto; width: auto; min-width: 0; justify-content: flex-start; text-align: left; }   /* Il Mazzo on the left, the gear beside it */
     .mast-tools { display: contents; }
     .masthead .mast-title { font-size: 34px; }
     .masthead .mast-sub { display: none; }
-    .bell-wrap { order: 2; margin-left: auto; }
+    .gear-wrap { order: 2; margin-left: auto; }
     .masthead .sections { order: 3; width: 100%; }
     .masthead .family-row { gap: 14px; }
     .masthead .family .family-name { font-size: 18px; }
     .family-list { width: min(300px, calc(100vw - 40px)); }
-    .todo { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 82vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 14px 16px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -18px 40px -16px rgba(50, 35, 20, 0.45); }
-    .todo-more { padding-left: 0; }
+    .settings { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 82vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 14px 18px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -18px 40px -16px rgba(50, 35, 20, 0.45); }
   }
 
   /* the setup's foot (Nov 2026): your progress (back up, restore, reset) and the voice, out of the way */
-  .setup-foot[hidden] { display: none; }   /* hidden (Nov 2026): never used; its code still refreshes the bell and the weakest panel */
+  .setup-foot[hidden] { display: none; }   /* hidden (Nov 2026): never used; its code still refreshes the weakest panel */
   .setup-foot { display: flex; flex-direction: column; gap: 10px; margin: 48px 0 8px; padding-top: 16px; border-top: 1px solid rgba(28, 22, 17, 0.12); text-align: left; }
   .setup-foot .setup-meta, .setup-foot .audio-row { margin: 0; }
   .section-tools .verbs-block { margin-top: 4px; }
 
   /* ===== One surface with the header (Nov 2026, canvas "your hand, at home on the page", option B) =====
      The top of the setup page is one paper band, edge to edge and from the very top: the masthead, the
-     families' menus, the bell and your hand, with no box of its own. The section follows on the cream. */
+     families' menus, the gear and your hand, with no box of its own. The section follows on the cream. */
   :root { --page-top: calc(32px + env(safe-area-inset-top)); }
   @media (display-mode: standalone) and (orientation: portrait) { :root { --page-top: max(calc(32px + env(safe-area-inset-top)), 62px); } }
   :root { --band-top: calc(18px + env(safe-area-inset-top)); }
@@ -2703,7 +2625,6 @@
   #mz-kb .mz-key[data-k="'"].down::after { content: '’'; }
   .haptic-switch { position: fixed; left: -200px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 
-  .prog-tiles + .prog-split { margin-top: 14px; }   /* I progressi (Nov 2026): the known / learning / not tried bar sits under the numbers it pictures */
 
   /* ===== Numeri (Nov 2026) ===== */
   .numeri-builder { padding: 16px 16px 14px; }   /* a card in Le regole, like every section there */
@@ -2764,13 +2685,6 @@
   @media (hover: hover) { .hand-card:not(.hand-slot):hover { z-index: 60; } }
   .hand-fan > .hand-card:first-child { margin-left: 0; }                         /* no pull past the fan's own edge */
   .hand-fan > .hand-card:has(+ .hand-slot) { margin-right: 0; }
-
-  /* Your account (Nov 2026): one line at the foot of Da fare */
-  .todo-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 8px; padding: 10px 6px 2px; border-top: 1px solid var(--line);
-    font: 13px 'DM Sans', sans-serif; color: #6f6152; }
-  .todo-account b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
-  .todo-account-acts { display: inline-flex; gap: 8px; }
-  .todo-account .ghost { min-height: 36px; padding: 0 10px; font-size: 12px; }
 
   /* The landing page (Nov 2026): what someone who isn't signed in sees — direction A, "Il tavolo" */
   html.landing-open, html.landing-open body { overflow: hidden; }
@@ -3030,8 +2944,8 @@
     #setup-top .masthead { position: relative; flex-wrap: nowrap; gap: 10px; width: 100%; min-width: 0; box-sizing: border-box; }   /* the screen's width, whatever the section's name */
     #setup-top .masthead .mast-title { font-size: clamp(25px, 7.2vw, 28px); white-space: nowrap; }
     #setup-top .masthead .mast-brand { flex: none; }   /* the title never wraps: a long section name shortens instead */
-    .masthead .sections { order: 1; flex: 1 1 0; width: auto; min-width: 0; display: flex; justify-content: flex-end; }   /* Il Mazzo, your section, the bell — one row; the pill takes what room is left */
-    .bell-wrap { order: 2; margin-left: 0; }
+    .masthead .sections { order: 1; flex: 1 1 0; width: auto; min-width: 0; display: flex; justify-content: flex-end; }   /* Il Mazzo, your section, the gear — one row; the pill takes what room is left */
+    .gear-wrap { order: 2; margin-left: 0; }
     .section-pill { max-width: min(190px, 100%); height: 44px; gap: 8px; padding: 0 clamp(11px, 3.6vw, 14px) 0 clamp(10px, 3.1vw, 12px); font-size: clamp(17px, 4.9vw, 19px); }
     .pill-dot { width: 8px; height: 8px; }
     .section-bar { position: absolute; z-index: 60; left: -12px; right: -12px; top: calc(100% + 4px); height: auto; display: grid; grid-template-columns: auto auto auto auto 32px; align-items: center; gap: 2px; padding: 6px; border-radius: 22px; box-shadow: 0 14px 32px rgba(28, 22, 17, 0.14); }   /* each family's tab as wide as its name */
@@ -3469,80 +3383,153 @@
     @container (max-width: 132px) { #setup-top .it-words.it-long .it-spark { display: none; } }   /* 2,088 words 89px */
   }
   /* ===== The panel stays put, and a slimmer dock (Dec 2026, Nassim) =====
-     From 900px a map section's panel (I progressi, or the topic you open; the open story in Racconti) is fixed at the
-     column's right, between the heading and the dock, and never moves; the page beside it is one column, so nothing
-     slides under it. Taller than that room, it scrolls inside itself (keepPanelScroll holds its place on a redraw).
+     From 900px a map section's column (your palest words, the tiles and your progress, or the topic you open; the open
+     story in Racconti) is fixed at the page's right, between the heading and the dock, and never moves; the page beside it
+     is one column, so nothing slides under it. Taller than that room, it scrolls inside itself (keepPanelScroll holds its
+     place on a redraw).
      The dock is half as tall: the cards keep their size and rise further out of it; its words sit on one line. */
   @media (min-width: 900px) {
     .container[data-view="setup"]:has(#map-panel) > header,
     .container[data-view="setup"]:has(#map-panel) #game-area { margin-right: 382px; }
     .container[data-view="setup"] .map-layout:has(#map-panel) { grid-template-columns: minmax(0, 1fr); }
     .container[data-view="setup"] :is(.map-side, .map-layout > #map-panel) {
+      --room: calc(100vh - var(--band-h, 0px) - var(--dock-h, 0px) - 22px + var(--foot, 0px));   /* 14px under the heading, 8px over the dock */
       position: fixed; z-index: 10; width: 360px; margin: 0; box-sizing: border-box;
-      top: calc(var(--band-h, 0px) + 20px);
-      right: max(calc(20px + env(safe-area-inset-right, 0px)), calc((100% - 1180px) / 2));
-      max-height: calc(100vh - var(--band-h, 0px) - var(--dock-reach, var(--dock-h, 0px)) - 40px);   /* stops short of the cards rising under it */
+      top: calc(var(--band-h, 0px) + 14px);
+      right: calc(max(20px + env(safe-area-inset-right, 0px), (100% - 1180px) / 2) - var(--out, 0px));
+      max-height: var(--room);
       overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     }
   }
-  /* ===== Your palest words, and your most missed (Dec 30 2026, in the place of Ripasso del giorno; Nassim chose 20B and 21B
-     of the canvas Il Mazzo — the phone, redesigned) =====
-     One card, on the phone's Today and here over I progressi, in the map's column. The column has the room the panel had: the
-     card takes what it needs, I progressi the rest, and scrolls inside itself (fitMapSide ends it after a whole part). In a
-     window too short even for that, the column scrolls. Under 900px, where there's no column, the card is over the map. */
-  .pale { display: flex; flex-direction: column; gap: 13px; box-sizing: border-box; padding: 20px 20px 18px; background: var(--paper); border: 1px solid rgba(28, 22, 17, 0.15); border-radius: 3px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 2px 6px -3px var(--shadow); }
-  .pale[hidden] { display: none; }
-  .pale-h { margin: 0; font: italic 600 27px/1.05 'Cormorant Garamond', serif; color: var(--ink); }
+  /* ===== The cards beside the map, and on the phone's Today (Dec 30 2026, Nassim's final pick on the canvas Il Mazzo — the
+     phone, redesigned) =====
+     Your palest words, four tiles (your two hands, Learn, Read) and your progress: the same cards in both places, always
+     open. --g is their size: 0 in a laptop's window (1440 × 789, where they just fill the column), 287px on the phone. In a
+     taller window it is what the column has to spare over --need, so they grow with it and there's nothing to scroll; past
+     their full size the charts take the rest, and just under their least they give it up (--more). In a window too short even for the least, the column scrolls. */
+  .ph-page { --g: 287px; } .map-side { --g: 0px; }
+  .pale, .tile, .prog-card { box-sizing: border-box; min-width: 0; background: #fcf8ef; border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 14px; box-shadow: 0 1px 2px rgba(28, 22, 17, 0.05), 0 10px 22px -18px rgba(28, 22, 17, 0.34); color: var(--ink); }
+  .pale { display: flex; flex-direction: column; gap: calc(8px + var(--g) * 0.0209); padding: calc(11px + var(--g) * 0.0244) 16px calc(0px + var(--g) * 0.0139); }
+  .pale[hidden], .tiles[hidden] { display: none; }
+  .pale-h { margin: 0; font: italic 600 calc(25px + var(--g) * 0.0105)/1.05 'Cormorant Garamond', serif; color: var(--ink); }
   .pale-sq { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5.8px; }
   .pale-sq i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 4px; }
   .pale-sq i::after { content: ''; width: 34%; height: 34%; border-radius: 50%; background: rgba(251, 246, 234, 0.92); }
-  .pale-words { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 500 19px/22px 'Cormorant Garamond', serif; color: var(--ink-soft); }
   .pale-say { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
   .pale-say em { font: italic 600 1.2em/1 'Cormorant Garamond', serif; color: var(--ink); }
-  .pale-go, .pale-more { margin: 0; border: 0; cursor: pointer; touch-action: manipulation; }
-  .pale-go { display: flex; align-items: center; justify-content: center; gap: 9px; flex: none; width: 100%; min-height: 46px; padding: 0 16px; border-radius: 4px; background: var(--ink); color: #fcf8ef; font: 600 15px/1.15 'DM Sans', sans-serif; transition: background 0.15s; }
-  .pale-more { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 1px 0 -10px; padding: 4px 0 0; border-top: 1px solid rgba(28, 22, 17, 0.12); background: none; color: var(--ink); font: 500 15px/1.2 'DM Sans', sans-serif; text-align: left; }
+  .pale .pale-go, .pale .pale-more { flex: none; width: 100%; margin: 0; border: 0; font-family: 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+  .pale .pale-go { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: calc(41px + var(--g) * 0.0314); padding: 0 16px; border-radius: 10px; background: var(--ink); color: #fcf8ef; font-weight: 600; font-size: calc(15px + var(--g) * 0.0035); line-height: 1.15; transition: background 0.15s; }
+  .pale .pale-more { display: flex; align-items: center; gap: 10px; min-height: calc(34px + var(--g) * 0.0557); padding: 0; border-top: 1px solid rgba(28, 22, 17, 0.12); background: none; color: var(--ink); font-weight: 500; font-size: calc(15px + var(--g) * 0.0035); line-height: 1.2; text-align: left; }
+  .pale > :last-child:not(.pale-more) { margin-bottom: calc(12px + var(--g) * 0.0070); }   /* no line of missed words under it */
   .pale-more > span:nth-child(2) { flex: 1; }
-  .pale-more > svg { flex: none; color: #6e604f; transition: transform 0.15s; }
+  .pale-more > svg, .tile-h > svg, .prog-title svg { flex: none; color: #6e604f; transition: transform 0.15s; }
   .pale-mini { display: flex; gap: 3px; }
   .pale-mini i { width: 11px; height: 11px; border-radius: 2.5px; }
-  .pale > .pale-more:first-child { margin: -8px 0; padding: 0; border-top: 0; }   /* nothing known yet: the line alone */
-  @media (hover: hover) { .pale .pale-go:hover { background: #3a3027; } .pale .pale-more:hover > svg { transform: translateX(3px); } }
-  .pale .pale-go:active { background: #3a3027; }
-  .pale :is(.pale-go, .pale-more):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { .pale-go, .pale-more > svg { transition: none; } }
+  .pale > .pale-more:first-child { border-top: 0; }   /* nothing known yet: the line alone */
+  .pale .pale-go:active { background: #3a3027; } .pale .pale-more:active { background: rgba(28, 22, 17, 0.05); }
+
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(7px + var(--g) * 0.0174); }
+  .tile { position: relative; display: flex; flex-direction: column; margin: 0; font: 400 14px/1.3 'DM Sans', sans-serif; text-align: left; }
+  .tile.is-wide { grid-column: 1 / -1; }   /* one hand alone */
+  .tile-h { display: flex; align-items: center; justify-content: space-between; font: italic 600 calc(21px + var(--g) * 0.0139)/1 'Cormorant Garamond', serif; }
+  .tiles .tile-go { touch-action: manipulation; cursor: pointer; }
+  .tile-hand .tile-go { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; margin: 0; padding: calc(6px + var(--g) * 0.0244) calc(13px + var(--g) * 0.0035) calc(8px + var(--g) * 0.0209); border: 0; border-radius: 13px; background: none; color: inherit; font: inherit; text-align: left; }
+  .tile-hand .tile-h { font-size: calc(20px + var(--g) * 0.0070); }
+  .tile-sub { display: flex; margin-top: calc(1px + var(--g) * 0.0070); font-size: calc(13px + var(--g) * 0.0035); color: var(--ink-soft); white-space: pre; } .tile-sub > span { overflow: hidden; text-overflow: ellipsis; }   /* a long name shortens, never the figures */
+  .tile-bar { display: block; height: 4px; margin-top: calc(5px + var(--g) * 0.0174); border-radius: 2px; background: #e5dabd; overflow: hidden; } .tile-bar i { display: block; height: 100%; background: var(--olive); }
+  .tiles .tile-more { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: calc(32px + var(--g) * 0.0557); margin: 0; padding: 0; border: 0; border-radius: 13px; background: none; color: #8a7a68; cursor: pointer; }
+  .tile-menu { position: absolute; z-index: 5; top: calc(100% - 26px - var(--g) * 0.0279); right: 6px; display: grid; min-width: 150px; padding: 5px; box-sizing: border-box; background: #fffdf6; border: 1px solid rgba(28, 22, 17, 0.14); border-radius: 12px; box-shadow: 0 16px 34px -14px rgba(50, 35, 20, 0.5); }
+  .tile.is-open { z-index: 6; }
+  .tile-menu::before { content: ''; position: fixed; z-index: -1; inset: 0; }   /* the tap that closes it does nothing else */
+  .tiles .tile-menu button { position: relative; min-height: calc(36px + var(--g) * 0.0279); margin: 0; padding: 0 12px; border: 0; border-radius: 8px; background: #fffdf6; color: var(--ink); font: 500 15px/1.2 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
+  button.tile { padding: calc(6px + var(--g) * 0.0279) calc(13px + var(--g) * 0.0035) calc(6px + var(--g) * 0.0314); }
+  .tile-art { display: flex; align-items: center; gap: 11px; height: calc(24px + var(--g) * 0.0697); margin: calc(3px + var(--g) * 0.0348) 0 calc(2px + var(--g) * 0.0383); font: 600 calc(14px + var(--g) * 0.0035)/1.2 'DM Sans', sans-serif; } .tile-art b { font-weight: 600; white-space: nowrap; }
+  .tile-art .ph-ring { width: calc(24px + var(--g) * 0.0557); height: calc(24px + var(--g) * 0.0557); }
+  .tile-page { display: grid; gap: calc(2.5px + var(--g) * 0.0087); width: 100%; } .tile-page > i { display: block; height: calc(3px + var(--g) * 0.0035); border-radius: 2px; background: #e5dabd; overflow: hidden; } .tile-page > i > i { display: block; height: 100%; background: var(--olive); }
+  .tile-key, .tile-say { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px + var(--g) * 0.0017); color: var(--ink-soft); } .tile-key { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+  @media (max-width: 350px) { .tiles .tile-hand .tile-go, button.tile { padding-left: 12px; padding-right: 10px; } .tile-hand .tile-h { font-size: 20px; } .tile-art { gap: 8px; } }
+
+  .prog-card { padding: calc(7px + var(--g) * 0.0348) calc(15px + var(--g) * 0.0035) calc(7px + var(--g) * 0.0314); }
+  .prog-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; font: italic 600 calc(21px + var(--g) * 0.0139)/1 'Cormorant Garamond', serif; color: var(--ink); }
+  .prog-title small { font: 400 13px/1 'DM Sans', sans-serif; color: var(--ink-soft); white-space: nowrap; }
+  .prog-title button { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: -12px 0; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .prog-nums { display: flex; justify-content: space-between; gap: 8px; margin: calc(5px + var(--g) * 0.0314) 0 calc(6px + var(--g) * 0.0244); }
+  .prog-num { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 400 calc(13px + var(--g) * 0.0035)/calc(15px + var(--g) * 0.0105) 'DM Sans', sans-serif; text-align: left; }
+  .prog-num b { display: block; font: 600 calc(23px + var(--g) * 0.0174)/1 'Cormorant Garamond', serif; color: var(--ink); } .prog-num span { display: block; margin-top: calc(var(--g) * 0.0035 - 1px); color: var(--ink-soft); white-space: nowrap; }
+  button.prog-num { position: relative; cursor: pointer; border-radius: 4px; } .prog-play { position: absolute; left: calc(100% + 4px); bottom: 4px; opacity: 0; transition: opacity 0.15s; }
+  .prog-bar { display: flex; height: calc(5px + var(--g) * 0.0035); border-radius: 3px; overflow: hidden; background: #ece2c9; }
+  .prog-card .k { background: var(--olive); } .prog-card .l { background: #c9a35a; }
+  .prog-note { margin: calc(9px + var(--g) * 0.0244) 0 calc(5px + var(--g) * -0.0105); font: 400 14px/1.4 'DM Sans', sans-serif; color: var(--ink-soft); }
+  /* the two charts: a plot 200 by 100 stretched over its box, its marks the same thickness at any size */
+  .prog-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: calc(9px + var(--g) * 0.0314); }
+  .prog-chart { min-width: 0; border-radius: 6px; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .prog-label { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: calc(4px + var(--g) * 0.0105); font: 400 calc(13.5px + var(--g) * 0.0052)/1.2 'DM Sans', sans-serif; color: var(--ink); white-space: nowrap; } .prog-label b { font-weight: 600; } .prog-label small { font-size: 11.5px; color: #7d6e5c; }
+  .prog-plot { position: relative; height: calc(var(--plot, 44px) + var(--g) * 0.1185 + var(--more, 0px)); }
+  .prog-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .pg-hair { stroke: rgba(28, 22, 17, 0.13); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .pg-learn { fill: #c9a35a; fill-opacity: 0.34; } .pg-known { fill: var(--olive); fill-opacity: 0.2; } .pg-bar { fill: #e6dabd; }
+  .pg-line { stroke: var(--olive); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+  .prog-top { position: absolute; left: 0; top: 8%; transform: translateY(-50%); padding-right: 4px; background: #fcf8ef; font: 400 calc(11px + var(--g) * 0.0017)/1 'DM Sans', sans-serif; color: #7d6e5c; pointer-events: none; }
+  .prog-ends { display: flex; justify-content: space-between; margin-top: calc(2px + var(--g) * 0.0105); font: 400 calc(11.5px + var(--g) * 0.0017)/calc(12.5px + var(--g) * 0.0070) 'DM Sans', sans-serif; color: #7d6e5c; white-space: nowrap; }
+  /* …and what they say when you point at them (progShow): a hairline at the day, a dot on each line there or the week's column lifted, and the figures over it */
+  .prog-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--olive); pointer-events: none; } .prog-dot[hidden] { display: none; }
+  .prog-dot.is-learn { display: none; background: #c9a35a; }
+  .prog-cross, .prog-col { position: absolute; top: 8%; bottom: 0; pointer-events: none; opacity: 0; }
+  .prog-cross { width: 1px; margin-left: -0.5px; background: rgba(28, 22, 17, 0.45); } .prog-col { background: rgba(201, 163, 90, 0.26); border-radius: 3px 3px 0 0; }
+  .prog-chart.is-on[data-chart="grew"] .prog-cross, .prog-chart.is-on[data-chart="right"] .prog-col { opacity: 1; }
+  .prog-chart.is-on .prog-dot { box-shadow: 0 0 0 2px #fcf8ef; } .prog-chart.is-on .prog-dot.is-learn:not([hidden]) { display: block; }
+  .prog-tip { position: absolute; z-index: 4; bottom: calc(92% + 9px); left: 0; transform: translateX(-50%); display: grid; gap: 1px; padding: 6px 10px 7px; border-radius: 8px; background: var(--ink); color: #fcf8ef; font: 400 13px/1.35 'DM Sans', sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 20px -8px rgba(28, 22, 17, 0.55); } .prog-tip[hidden] { display: none; }
+  .tip-head { font-size: 12px; color: rgba(252, 248, 239, 0.72); } .tip-row { display: flex; align-items: center; gap: 5px; } .tip-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tip-row i { width: 10px; height: 3px; margin-right: 2px; border-radius: 2px; background: #e6dabd; } .tip-row .k { background: #a3b877; } .tip-row .l { background: #dcb873; }
+  /* Conjugations: a bar for each person you practise in place of the one */
+  .prog-persons { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; } .prog-persons li { flex: 1; min-width: 0; }
+  .prog-person { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--ink-soft); font: 400 12px/1.2 'DM Sans', sans-serif; text-align: center; } button.prog-person { cursor: pointer; border-radius: 3px; }
+  .prog-person > i { display: flex; height: calc(5px + var(--g) * 0.0035); margin-bottom: calc(2px + var(--g) * 0.0070); border-radius: 3px; overflow: hidden; background: #ece2c9; } .prog-person.weakest { color: var(--terracotta); }
+
+  @media (hover: hover) {
+    .pale .pale-go:hover { background: #3a3027; }
+    :is(.pale-more, button.tile, .prog-title button):hover > svg, button.tile:hover > .tile-h > svg { transform: translateX(3px); }
+    .tile:hover { border-color: rgba(28, 22, 17, 0.26); }
+    .tiles .tile-more:hover, .tiles .tile-more[aria-expanded="true"] { color: var(--ink); } .tiles .tile-menu button:hover { background: #f3ead8; }
+    button.prog-num:hover b, button.prog-num:hover span { color: var(--olive); } button.prog-num:hover .prog-play { opacity: 1; } button.prog-person:hover { color: var(--ink); }
+  }
+  @media (hover: none) { .prog-play { opacity: 0.55; } }   /* nothing to hover with: the ▶ stays */
+  :is(.pale, .tiles, .prog-card) :focus-visible, .tiles > :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .pale .pale-go, .pale-more > svg, .tile-h > svg, .prog-title svg, .prog-play { transition: none; } }
+
   @media (min-width: 900px) {
-    .container[data-view="setup"] .map-side { display: flex; flex-direction: column; gap: 16px; }
-    .container[data-view="setup"] .map-side > .pale { flex: none; }
-    .container[data-view="setup"] .map-side > #map-panel { position: static; flex: 0 1 auto; margin: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-    .container[data-view="setup"] .map-side > .pale:not([hidden]) + #map-panel { min-height: 124px; }   /* its title and tiles */
+    .container[data-view="setup"] .map-side {
+      --foot: 6px; --need: 540px; --spare: calc(var(--room) - var(--need)); --g: clamp(0px, var(--spare), 287px); --more: calc(clamp(0px, var(--spare) - 287px, 60px) + clamp(-14px, var(--spare), 0px));
+      display: flex; flex-direction: column; gap: calc(7px + var(--g) * 0.0244); scrollbar-width: none;
+      --out: 5px; width: calc(360px + 2 * var(--out)) !important; padding: 0 var(--out) var(--foot);   /* a little over the cards' own edges, for their shadows and the ring round what has the focus */
+    }
+    .container[data-view="setup"] .map-side:not(:has(.tile-hand)) { --need: 471px; }   /* no hand to go back to */
+    .container[data-view="setup"] .map-side:has(.prog-persons) { --plot: 34px; }
+    .container[data-view="setup"] .map-side > * { flex: none; margin: 0; }
+    .container[data-view="setup"] .map-side > #map-panel { position: static; }
+    .container[data-view="setup"] .map-side > .endings { flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }   /* the topic you open */
+    .container[data-view="setup"] :is(.map-side, .map-layout) > .endings.map-panel { border-color: rgba(28, 22, 17, 0.1); border-radius: 14px; background: #fcf8ef; box-shadow: 0 1px 2px rgba(28, 22, 17, 0.05), 0 10px 22px -18px rgba(28, 22, 17, 0.34); }   /* …and Stories' own: the same paper */
   }
-  @media (min-width: 900px) and (max-height: 850px) {   /* a laptop's window: the two closed up, so the card and I progressi's numbers are both in view */
-    .container[data-view="setup"] .map-side { gap: 12px; }
-    .pale { gap: 10px; padding: 14px 18px 15px; }
-    .pale-h { font-size: 25px; }
-    .pale-go { min-height: 40px; }
-    .pale-more { min-height: 36px; margin: -1px 0 -10px; }
-    .container[data-view="setup"] .map-side > .pale:not([hidden]) + #map-panel { padding: 13px 18px 0; }
-    .pale:not([hidden]) + #map-panel .endings-title { margin: 0 0 1px; font-size: 25px; }
-    .pale:not([hidden]) + #map-panel .prog-subrow { margin-bottom: 8px; }
-    .pale:not([hidden]) + #map-panel .prog-tiles { margin: 8px 0 14px; }
-    .pale:not([hidden]) + #map-panel .prog-sub { display: none; }
+  @media (max-width: 899px) {   /* no column: the cards over the map, and your progress not among them */
+    .map-side { display: grid; gap: 12px; margin: 14px 0 16px; } .map-side:not(:has(> :not([hidden]):not(#map-panel))) { display: none; }
   }
-  @media (max-width: 899px) {
-    .pale { margin: 14px 0 16px; }
+  @media (min-width: 601px) and (max-width: 899px) {   /* the words, with the two ways to play them beside; the tiles in a row */
+    .map-side .pale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, auto); gap: 10px 28px; align-items: center; padding-bottom: 11px; }
+    .map-side .pale[hidden] { display: none; }
+    .map-side :is(.pale-h, .pale-sq, .pale-say) { grid-column: 1; }
+    .map-side .pale-sq { grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 3px; } .map-side .pale-sq i { border-radius: 3px; }
+    .map-side .pale .pale-go { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+    .map-side .pale .pale-more { grid-column: 2; }
+    .map-side .pale > .pale-more:first-child { grid-column: 1 / -1; }
+    .map-side .tiles { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; } .map-side .tile.is-wide { grid-column: auto; }
   }
-  @media (max-width: 360px) { .pale { padding-left: 16px; padding-right: 16px; } }   /* the most missed on one line */
-  @media (min-width: 601px) and (max-width: 899px) {   /* two columns: the words, and the two ways to play them */
-    .pale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, auto); gap: 10px 28px; align-items: center; }
-    .pale[hidden] { display: none; }
-    .pale-h, .pale-sq, .pale-words, .pale-say { grid-column: 1; }
-    .pale-sq { grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 3px; } .pale-sq i { border-radius: 3px; }
-    .pale-go { grid-column: 2; grid-row: 1 / span 2; }
-    .pale-more { grid-column: 2; margin: 0; }
-    .pale > .pale-more:first-child { grid-column: 1 / -1; }
+  @media (min-width: 601px) and (max-height: 1079px) {   /* the last line of Learn and Read waits for a window that has room for both */
+    .map-side .tile-learn .tile-key, .map-side .tile-read .tile-say { display: none; }
+    .map-side .tile-read .tile-key { font-size: calc(13.5px + var(--g) * 0.0017); font-weight: 400; color: var(--ink-soft); }
   }
   .container[data-view="setup"] { padding-bottom: calc(var(--dock-h, 0px) + 110px); }   /* the last row clears the cards rising out of the dock */
+  @media (min-width: 900px) { .container[data-view="setup"] { padding-bottom: calc(var(--dock-h, 0px) + 56px); } }   /* where they lie in it */
   .container[data-view="setup"] #table .hand { min-height: 56px; gap: 22px; }
   .container[data-view="setup"] #table .hand-fan { margin-top: -94px; }   /* 132px cards, their tilted corners clear of the window's foot */
   .container[data-view="setup"] #table .hand-side > .hand-count { row-gap: 0; }
@@ -3564,10 +3551,15 @@
     #table .dir-chip { min-height: 28px; padding: 0 10px; font-size: 10px; }
   }
   /* ===== Your cards on the right (Dec 2026, Nassim: the empty room under the panel is the place for them) =====
-     From 900px the count, the direction and Start sit at the dock's left and the fan at its right, in the panel's
-     column (360px, its right edge the panel's), so the cards rise into the room under the panel, not over the map.
-     The panel and the side column stop short of them (--dock-reach, set by syncDockRoom). */
+     From 900px the count, the direction and Start sit at the dock's left and the fan at its right, under the column beside
+     the map (360px, its right edge the column's). Since Dec 30 2026 the column has the room above the dock: the cards lie in
+     it, their tops at its edge, and rise to their full size, over the column, while you point at them or are on one with the
+     keys. ::after carries the pointer to the window's foot, below the risen cards, or they'd sink again under it. */
   @media (min-width: 900px) {
+    .container[data-view="setup"] #table .hand-fan { position: relative; z-index: 1; transform: translateY(41px) scale(0.62); transform-origin: 100% 100%; transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.25, 1); }
+    .container[data-view="setup"] #table .hand-fan:is(:hover, :focus-within) { transform: none; }
+    .container[data-view="setup"] #table .hand-fan::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 40%; bottom: -30px; }
+    .container[data-view="setup"]:has(#map-panel) #table::before { right: 370px; }   /* the page fades into the dock beside the column, not over it */
     .container[data-view="setup"] #table .hand { padding-right: 0; }
     .container[data-view="setup"] #table .hand-side { order: -1; }
     .container[data-view="setup"] #table .hand-fan { flex: 0 1 360px; margin-left: auto; padding: 0 16px 0 14px; }
@@ -3601,10 +3593,10 @@
   #table .count-room [data-room]::before { content: attr(data-room); }
   #table #start-btn:not([data-size=""])::after { content: attr(data-size); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
   @media (max-width: 1120px) { #table #start-btn:not([data-size=""])::after { content: none; } }   /* Start says just Start here */
-  /* ===== The heading as a card; your section and the bell in one capsule (Dec 2026, Nassim chose B with the floating
+  /* ===== The heading as a card; your section and the gear (a bell till Dec 30 2026) in one capsule (Dec 2026, Nassim chose B with the floating
      card and option 1 of the canvas "Il Mazzo — polishing the heading", PVg1BjAyAYLdKszdT6Nz2t) =====
      No rule under the masthead (the tiles below are their own box) and the motto in italic. The section pill and the
-     bell share one outline, split by a hairline (.bell-wrap::before); the families' bar opens in the pill's place
+     gear share one outline, split by a hairline (.gear-wrap::before); the families' bar opens in the pill's place
      inside it. From 601px the band floats: 14px below the top (sticky there), all corners round. Its paper is drawn by
      ::after and ::before puts cream in the gap above, so what scrolls up behind the card never shows over it — both at
      z-index -1, under the band's own content (the band is a stacking context). On a phone it still hangs from the top,
@@ -3617,12 +3609,10 @@
   #setup-top .section-pill { height: 42px; padding: 0 14px 0 16px; border: 0; border-radius: 21px 0 0 21px; background: transparent; font-size: 21px; }
   #setup-top .section-pill .pill-dot { width: 8px; height: 8px; }
   #setup-top .section-pill .family-chev { color: #6f6152; }
-  #setup-top .section-pill:hover, #setup-top .bell:hover { background: rgba(28, 22, 17, 0.05); }
-  #setup-top .bell-wrap::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: rgba(28, 22, 17, 0.15); }
-  #setup-top .bell { width: 50px; height: 42px; border: 0; border-radius: 0 21px 21px 0; background: transparent; }
-  #setup-top .bell svg { width: 18px; height: 18px; }
-  #setup-top .bell[aria-expanded="true"] { background: rgba(28, 22, 17, 0.08); }
-  #setup-top .bell-count { top: 6px; right: 9px; min-width: 16px; height: 16px; padding: 0 4px; border: 2px solid #fffaf0; border-radius: 8px; font: 600 9px/12px 'DM Sans', sans-serif; }
+  #setup-top .section-pill:hover, #setup-top .gear:hover { background: rgba(28, 22, 17, 0.05); }
+  #setup-top .gear-wrap::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: rgba(28, 22, 17, 0.15); }
+  #setup-top .gear { width: 50px; height: 42px; border: 0; border-radius: 0 21px 21px 0; background: transparent; }
+  #setup-top .gear[aria-expanded="true"] { background: rgba(28, 22, 17, 0.08); }
   @media (max-width: 760px) { #setup-top .mast-sub { display: none; } }
   @media (min-width: 601px) {
     #setup-top .section-bar { height: 42px; padding: 0 2px 0 3px; border: 0; border-radius: 21px 0 0 21px; background: transparent; box-shadow: none; }
@@ -3637,13 +3627,18 @@
       background: var(--grain), var(--cream); background-attachment: fixed; background-blend-mode: multiply; }   /* the page itself, as the tray under your hand: flat cream showed as a paler strip */
     .container[data-view="setup"] .setup-top::after { content: ''; position: absolute; z-index: -1; inset: 0; border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 12px; background: var(--paper); box-shadow: 0 12px 24px -20px rgba(28, 22, 17, 0.4); }
   }
+  @media (min-width: 900px) {   /* slimmer (Dec 30 2026), so the column beside the map has the room it needs */
+    .container[data-view="setup"] .setup-top { padding: 12px 32px 18px; }
+    #setup-top .masthead { padding: 2px 0 9px; } #setup-top .mast-title { font-size: 38px; }
+    #setup-top .it-tile, #setup-top .it-lead { padding-top: 8px; padding-bottom: 7px; } #setup-top .it-dots { gap: 2px; grid-template-columns: repeat(10, 4px); } #setup-top .it-dots i { width: 4px; height: 4px; }
+  }
   @media (max-width: 600px) {   /* one row: Il Mazzo, then the capsule at the right; the section's name shortens first */
     #setup-top .mast-tools { display: flex; flex: 0 1 auto; min-width: 0; margin-left: auto; }
     #setup-top .masthead .sections { order: 0; flex: 0 1 auto; min-width: 0; }
-    #setup-top .bell-wrap { order: 0; }
+    #setup-top .gear-wrap { order: 0; }
     #setup-top .section-pill { height: 42px; padding: 0 clamp(9px, 3vw, 12px) 0 clamp(10px, 3.1vw, 13px); font-size: clamp(17px, 4.9vw, 19px); }
-    #setup-top .bell { width: 46px; }
-    #setup-top .sections.open + .bell-wrap::before { display: none; }   /* the families open below; the capsule holds just the bell */
+    #setup-top .gear { width: 46px; }
+    #setup-top .sections.open + .gear-wrap::before { display: none; }   /* the families open below; the capsule holds just the gear */
   }
   /* ===== The page dissolves under your hand (Dec 2026, Nassim chose D of the canvas "Il Mazzo — the fade above your
      hand", GDzfnWG33N6ZfQsEbeTwYK, then: no band running across the window — a dissolve) =====
@@ -3974,22 +3969,6 @@
      in Conjugations a verb's forms sit side by side on the map, a small gap between verbs; I progressi adds each person's share */
   .map-strip.map-forms { gap: 4px 6px; }
   .map-verb { display: inline-flex; flex: none; gap: 1px; }
-  .prog-persons { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; }
-  .prog-person { display: grid; grid-template-columns: 62px minmax(0, 1fr) max-content; align-items: center; column-gap: 10px; box-sizing: border-box; width: 100%; padding: 3px 4px; border-radius: 3px; font: inherit; color: inherit; text-align: left; background: none; border: none; }
-  button.prog-person { cursor: pointer; transition: background 0.15s; }
-  button.prog-person:hover, button.prog-person:focus-visible { background: var(--cream); }
-  button.prog-person:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-  .pp-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; line-height: 1.2; }
-  .pp-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--cream); box-shadow: inset 0 0 0 1px rgba(28, 22, 17, 0.08); }
-  .pp-bar i { display: block; }
-  .pp-bar .k { background: var(--olive); }
-  .pp-bar .l { background: var(--gold); opacity: 0.85; }
-  .pp-n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink); text-align: right; }
-  .prog-person.weakest .pp-n { color: var(--terracotta); }
-  .prog-full { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(28, 22, 17, 0.12); }
-  .prog-full-text { display: flex; flex-direction: column; min-width: 0; }
-  .prog-full-text .prog-what { margin-top: 0; }
-  @media (prefers-reduced-motion: reduce) { button.prog-person { transition: none; } }
   /* ===== Il percorso (Dec 2026) =====
      Down the side, a deck (Dec 13, Nassim chose 2, Il mazzo, of the canvas "Il Mazzo — the path down the side",
      YPXBEqv19LZMEWYwUsDiQs): the stages a stack of cards beside every section's page, in the setup view only, never in
@@ -4515,7 +4494,7 @@
   .mz-key svg { pointer-events: none; }   /* a tap on a key's own mark is a tap on the key: Safari sent its lift to the mark, and the → key ignored it */
   /* An open menu lays a clear sheet over the rest of the page, so the tap that closes it does nothing else (tapBeside) */
   @media (max-width: 600px) {
-    .todo:not([hidden])::before, .section-bar:not([hidden])::before, .head-more[open] > .head-more-panel::before, #table #direction-toggle.dir-open::before, .spasso-pop:not([hidden])::before { content: ''; position: fixed; z-index: -1; inset: 0; }
+    .settings:not([hidden])::before, .section-bar:not([hidden])::before, .head-more[open] > .head-more-panel::before, #table #direction-toggle.dir-open::before, .spasso-pop:not([hidden])::before { content: ''; position: fixed; z-index: -1; inset: 0; }
   }
   /* The update notice: the page's width on a phone (hung from the middle it had half of it), and never over a round, a story, a picture or A spasso: it waits for the page after */
   @media (max-width: 600px) {
@@ -4554,7 +4533,7 @@
   .ph :focus, .ph-tabs :focus, .ph-over :focus { outline: none; }
   .container[data-keys] :is(.ph, .ph-tabs, .ph-over) :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .ph-ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
-  .ph-ic:active, .ph-link:active, .ph-set:active, .ph-sec:active, .ph-hit:active, .ph-row-go:active, .ph-fig:active, .ph-word > button:active { background: rgba(28, 22, 17, 0.05); }
+  .ph-ic:active, .ph-link:active, .ph-set:active, .ph-sec:active, .ph-hit:active, .ph-fig:active, .ph-word > button:active { background: rgba(28, 22, 17, 0.05); }
   .ph-link { height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: 600 15px/1 'DM Sans', sans-serif; color: var(--ink-soft); white-space: nowrap; }
   .ph-go { display: flex; align-items: center; justify-content: center; gap: 9px; flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--ink); font: 600 16px/1.15 'DM Sans', sans-serif; }
   .ph .ph-go, .ph-over .ph-go { color: #fcf8ef; }
@@ -4597,30 +4576,15 @@
   .ph-page { padding: 0 16px; }
   .ph-page[data-page="stories"] { display: none; }
   .ph-card { display: block; margin: 9px 0 16px; background: var(--sheet); border: 1px solid rgba(28, 22, 17, 0.1); border-radius: 14px; box-shadow: 0 1px 2px rgba(28, 22, 17, 0.05), 0 10px 22px -18px rgba(28, 22, 17, 0.34); overflow: hidden; }
-  .ph-pale { display: flex; flex-direction: column; gap: 13px; padding: 18px 16px 16px; }
-  .ph-pale .pale-h { font-size: 28px; }
-  .ph .ph-pale .pale-go { min-height: 50px; border-radius: 10px; color: #fcf8ef; font-size: 16px; }
-  .ph-pale .pale-go:active { background: #3a3027; }
-  .ph .ph-pale .pale-more { min-height: 50px; margin: 0 0 -12px; font-size: 16px; }
-  .ph .ph-pale .pale-more:active { background: rgba(28, 22, 17, 0.05); }
-  .ph-rows > .ph-row + .ph-row { border-top: 1px solid var(--row); }
-  .ph-row { display: flex; flex-wrap: wrap; align-items: center; }
-  .ph-row-go { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; min-height: 66px; padding: 8px 14px; border: 0; background: none; text-align: left; }
-  .ph-row > .ph-ic, .ph-row > .ph-link { margin-right: 6px; }
-  .ph-row > .ph-ic { color: var(--ink-soft); }
-  .ph-row-more { flex-basis: 100%; display: flex; gap: 4px; padding: 0 8px 8px 58px; }
-  .ph-tic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin: 0 1px; border-radius: 50%; background: var(--cream); color: var(--ink-soft); }
+  .ph-page > :is(.pale, .tiles, .prog-card) { margin: 9px 0 14px; } .ph-page > .tiles { margin-top: 0; } .ph-page[data-page="today"] > .prog-card { margin-top: 0; }
+  .ph .pale .pale-go { color: #fcf8ef; }
   .ph-ring { flex: none; fill: none; stroke: #e5dabd; stroke-width: 4; }
   .ph-ring circle + circle { stroke: var(--olive); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
   .ph-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .ph-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 600 21px/1.1 'Cormorant Garamond', serif; color: var(--ink); }
   .ph-row-sub { font-size: 14px; line-height: 1.25; color: var(--ink-soft); }
-  .ph-row-end { flex: none; display: grid; color: #6e604f; }
   .ph-line { flex: none; display: block; fill: none; stroke: var(--olive); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .ph-line .ph-area { fill: var(--olive); fill-opacity: 0.1; stroke: none; }
-  .ph-words { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px; border: 0; background: none; text-align: left; font-size: 16px; }
-  .ph-words > span { flex: 1; min-width: 0; }
-  .ph-words b { font-weight: 600; } .ph-words em { font-style: normal; font-weight: 600; color: var(--olive); white-space: nowrap; }
 
   /* Cards: a section's topics, its own switch and its persons over them */
   .ph-chips { display: flex; gap: 8px; margin: 0 -16px; padding: 4px 16px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -4671,7 +4635,6 @@
   .ph-key .map-key .mk { margin-left: 0; }
   .ph-key .mk-scale { display: inline-flex; align-items: center; gap: 8px; } .ph-key .shade-key-bar { width: 72px; }
   .ph-key .map-how { display: block; margin: 4px 0 0; }
-  .ph-progress.endings { position: static; width: auto; max-width: none; margin: 14px 0 0; }
 
   /* Progress: Il mio italiano */
   .ph-say-card { padding: 16px 16px 12px; }

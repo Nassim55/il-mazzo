@@ -1,5 +1,5 @@
 // Your palest words, and your most missed (Dec 30 2026; Nassim chose 20B and 21B of the canvas "Il Mazzo — the phone,
-// redesigned"): one card in the place of Ripasso del giorno, beside the computer's map over I progressi, and on the phone's
+// redesigned"): one card in the place of Ripasso del giorno, at the top of the column beside the computer's map, and on the phone's
 // Today (phone-home has that one's page). The palest are the words you know that have waited longest; the most missed, the
 // ones you've missed most and not put right since. Here: which words they are, the rounds they play, and the computer's card.
 const { boot, ok, done } = require('./harness');
@@ -76,12 +76,12 @@ ok(B.ev("typeof loadSrs('nouns', 'en-it').casa.d") === 'number' && B.ev('nextPal
 
 // ---- The card, beside the map ----
 B = boot(saved(), infinitives);
-ok(card() && $('.map-layout > .map-side:first-child > #pale + #map-panel') && text('#pale .pale-h') === 'Your 6 palest words' && B.d.querySelectorAll('#pale .pale-sq i').length === 6 && /^piccolo, la casa, il pane/.test(text('#pale .pale-words')) && text('#pale .pale-more') === 'Your 3 most missed',
-   `over I progressi, and first on the page (under 900px it's over the map; on any, the keys reach it before a hundred buttons of rows): the palest, a square each, and under them the most missed (${text('#pale')})`);
+ok(card() && $('.map-layout > .map-side:first-child > #pale:first-child + #map-tiles + #map-panel') && text('#pale .pale-h') === 'Your 6 palest words' && B.d.querySelectorAll('#pale .pale-sq i').length === 6 && !/piccolo|la casa/.test(text('#pale')) && text('#pale .pale-more') === 'Your 3 most missed',
+   `at the top of the column, and first on the page (under 900px it's over the map; on any, the keys reach it before a hundred buttons of rows): the palest, a square each and no list of them, and under them the most missed (${text('#pale')})`);
 $('.map-row[data-topic="casa"] .map-head').click();
-ok(!card() && $('#map-panel').dataset.panelOf === 'casa', 'a topic opened has the column to itself');
+ok(!card() && $('#map-tiles').hidden && $('#map-panel').dataset.panelOf === 'casa', 'a topic opened has the column to itself');
 $('[data-map-close]').click();
-ok(card() && $('#map-panel').dataset.panelOf === '', 'closed: the card again, over I progressi');
+ok(card() && !$('#map-tiles').hidden && $('#map-panel').dataset.panelOf === '', 'closed: the cards again');
 const same = $('#pale');
 $('.map-row[data-topic="corpo"] .map-add').click();
 ok($('#pale') === same, '＋ Add on a topic leaves it be');
@@ -98,7 +98,7 @@ $('.map-row[data-topic="corpo"] .map-add').click();
 const hand = B.ev('selectedNouns.size');
 B.ev("adjMode = 'forms'; ppMode = 'coniugazioni'; direction = 'it-en'; showSetup()");
 let top = null; B.w.scrollTo = (x, y) => { top = y; };
-$('#pale [data-pale="palest"]').click();
+$('#pale [data-do="palest"]').click();
 ok(top === 0, 'a round begun from down the page opens at its top');
 ok(view() === 'game' && B.ev('deck.length') === 6 && B.ev("new Set(deck.map(c => c.subject + ':' + c.noun)).size") === 6, 'Bring them back: six words, six cards, though Adjectives is on its forms and Participi on its persons');
 ok(B.ev('direction') === 'en-it' && text('#app-title') === 'Your palest words' && B.ev("adjMode === 'forms' && ppMode === 'coniugazioni'"), 'English → Italian, under their own name, and the switches left alone');
@@ -106,12 +106,12 @@ while (view() === 'game') answer();
 ok(/FINE DELLA SESSIONE/.test(text('.badge')) && !$('.complete .msg'), 'its end is any round’s');
 $('#back-to-setup').click();
 ok(B.ev('direction') === 'it-en' && B.ev('selectedNouns.size') === hand && text('#pale .pale-h') === 'Nothing is fading' && /^Next to go: il libro, /.test(text('#pale .pale-say')), `back: your hand and its direction as they were, nothing fading, and what’s next to (${text('#pale .pale-say')})`);
-$('#pale [data-pale="missed"]').click();
+$('#pale [data-do="missed"]').click();
 ok(view() === 'game' && B.ev("deck.map(c => c.subject + ':' + c.noun).sort().join()") === 'adjectives:grande,nouns:cane,nouns:gatto' && text('#app-title') === 'Your most missed', 'Your most missed: a round of just those');
 answer(); answer(false);
 $('#change-btn').click();
 ok(list('mostMissed').length === 2 && text('#pale .pale-more') === 'Your 2 most missed', `one put right, one missed again, one not reached: two left on the line (${list('mostMissed').join(', ')})`);
-ok(/Your most missed · card 3 of 3 · 1 right so far/.test(text('#last-resume')) && B.d.getElementById('bell-count').textContent === '1', 'left part-way, it’s L’ultimo mazzo, behind the bell');
+ok(text('[data-do="last-go"]') === 'Last handMost missed, 3 of 3', 'left part-way, it’s the last hand');
 quiet('its rounds');
 
 // ---- With IT → EN chosen, every English → Italian count is still there afterwards ----
@@ -124,13 +124,13 @@ quiet('its rounds');
   const back = { 'sostantivi-stats-iten-v1': J({ casa: { seen: 2, wrong: 1 } }) }, counts = () => JSON.parse(B.w.localStorage.getItem(N)), whole = n => J(counts()) === J({ ...JSON.parse(J(store[N].st)), ...n });
   B = boot(saved(back), infinitives);
   B.ev("direction = 'it-en'; stats = loadStats(); showSetup()");
-  $('#pale [data-pale="palest"]').click();
+  $('#pale [data-do="palest"]').click();
   const first = B.ev('deck[0].noun');
   answer();
   ok(B.ev('direction') === 'en-it' && whole({ [first]: { seen: 11, wrong: 0 } }), `one answer, one count more, the others as they were (${J(counts())})`);
   $('#change-btn').click();
   ok(B.ev('direction') === 'it-en' && B.ev("stats.casa.seen") === 2, 'back on the page, its own Italian → English counts');
-  $('#last-resume').click();
+  $('[data-do="last-go"]').click();
   const second = B.ev('deck[index].noun');
   answer();
   ok(B.ev('direction') === 'en-it' && whole({ [first]: { seen: 11, wrong: 0 }, [second]: { seen: 11, wrong: 0 } }) && J(JSON.parse(B.w.localStorage.getItem('sostantivi-stats-iten-v1'))) === back['sostantivi-stats-iten-v1'], 'and the same when the round is picked up again');
@@ -141,7 +141,7 @@ quiet('its rounds');
 // ---- Early days ----
 Object.keys(store).forEach(k => delete store[k]);
 B = boot({ 'flipcards-subject': 'nouns' }, infinitives);
-ok(!card() && $('#map-panel') && $('#pale').hidden, 'nothing practised yet: no card, I progressi where it was');
+ok(!card() && $('#map-panel') && $('#pale').hidden, 'nothing practised yet: no card, the rest of the column as ever');
 B.ev('startPalest(); startMissed()');
 ok(view() === 'setup', '(and no round to play)');
 miss(N, 'casa', 2, 2);
@@ -152,8 +152,5 @@ B = boot(saved(), infinitives);
 ok(text('#pale .pale-h') === 'Your palest word' && text('#pale .pale-go') === 'Bring it back', 'one of each: a word, not words');
 quiet('early days');
 
-// ---- The panel under it (jsdom lays nothing out: the stylesheet, read) ----
-const css = $('style').textContent;
-ok(/:is\(\.map-side, \.map-layout > #map-panel\) \{\s*position: fixed;/.test(css) && /\.map-side > #map-panel \{ position: static; flex: 0 1 auto;[^}]*overflow-y: auto/.test(css), 'from 900px the column is fixed, the card has its height and I progressi scrolls in what’s left');
 
 done();

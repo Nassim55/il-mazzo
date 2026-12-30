@@ -133,12 +133,13 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   const Q = device({ 'flipcards-subject': 'nouns' });
   await settle(P); await settle(Q);
   await signIn(P); await signIn(Q);
-  const line = (P.d.querySelector('#todo-items .todo-account') || {}).textContent || '';
-  ok(new RegExp(`Signed in as ${ME.replace('.', '\\.')}`).test(line) && P.d.getElementById('signout-here') && P.d.getElementById('signout-everywhere') && invisible(P),
-     'Da fare ends with one line: Signed in as you — Sign out, Sign out everywhere (and still no word of syncing)');
+  P.d.getElementById('gear').click();
+  const on = (D, what) => D.d.querySelector(`#settings [data-do="${what}"]`);
+  ok(P.d.querySelector('#settings .ph-who').textContent === `Signed in as ${ME}` && on(P, 'signout').textContent === 'Sign out' && on(P, 'signout-all').textContent === 'Sign out everywhere' && invisible(P),
+     'Settings, under the gear, ends with who is signed in, Sign out and Sign out everywhere (and still no word of syncing)');
   P.ev('appReload = () => { window.__reloaded = true; }');
   net.paths.length = 0;
-  P.d.getElementById('signout-here').click();
+  on(P, 'signout').click();
   await settle(P);
   ok(net.paths.includes('DELETE /v1/session') && P.ev('window.__reloaded === true'), "Sign out: the session ends on the server, and the page starts afresh");
   ok(P.ev("localStorage.getItem('sostantivi-stats-v1')") === null, "…this device's progress is cleared");
@@ -153,7 +154,8 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   ok(!gate(R) && R.ev("localStorage.getItem('mazzo-signin-ask')") === null && !R.ev('storageKeys()').includes('mazzo-signin-ask') && !R.ev("syncedKeys().has('mazzo-signin-ask')"), 'once it is pressed that is over (and it is never in backups or synced)');
   R.ev('appReload = () => { window.__reloaded = true; }');
   net.paths.length = 0;
-  R.d.getElementById('signout-everywhere').click();
+  R.d.getElementById('gear').click();
+  on(R, 'signout-all').click();
   await settle(R);
   ok(net.paths.includes('DELETE /v1/sessions'), 'Sign out everywhere: every session for your account ends');
   practise(Q, 'gatto', 1); await Q.ev('syncNow()'); await settle(Q);

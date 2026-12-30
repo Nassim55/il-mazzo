@@ -80,14 +80,16 @@ ok(phone.some(r => /#table \.hand-side > \.spasso-btn/.test(r.selectorText || ''
 // ---- The map's panel stays put (from 900px; jsdom applies no media queries, so read the rules) ----
 const wide = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).filter(r => r.media && /min-width: 900px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
 const rule = sel => wide.find(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
-const pr = rule('.container[data-view="setup"] :is(.map-side, .map-layout > #map-panel)'), inSide = rule('.container[data-view="setup"] .map-side > #map-panel');   // since Dec 30 2026 in a column with your palest words, on the maps
-ok(pr && pr.style.position === 'fixed' && /--band-h/.test(pr.style.top) && /--dock-reach/.test(pr.style.getPropertyValue('max-height')) && pr.style.getPropertyValue('overflow-y') === 'auto'
-   && inSide && inSide.style.position === 'static' && inSide.style.getPropertyValue('overflow-y') === 'auto',
-   'a wide screen: the panel is fixed under the heading, stops short of the dock and its cards, and scrolls inside itself');
-// The cards on the right (Dec 2026): the fan sits in the panel's column, the count, direction and Start before it
-const fanR = rule('.container[data-view="setup"] #table .hand-fan'), sideR = rule('.container[data-view="setup"] #table .hand-side');
-ok(fanR && /360px/.test(fanR.style.flex) && fanR.style.getPropertyValue('margin-left') === 'auto' && sideR && sideR.style.order === '-1',
-   'a wide screen: the cards sit at the dock\'s right, under the panel; the count, direction and Start at its left');
+const pr = rule('.container[data-view="setup"] :is(.map-side, .map-layout > #map-panel)'), topic = rule('.container[data-view="setup"] .map-side > .endings');   // since Dec 30 2026 a column of cards, on the maps
+ok(pr && pr.style.position === 'fixed' && /--band-h/.test(pr.style.top) && pr.style.getPropertyValue('max-height') === 'var(--room)' && /--band-h.*--dock-h/.test(pr.style.getPropertyValue('--room')) && pr.style.getPropertyValue('overflow-y') === 'auto'
+   && topic && topic.style.getPropertyValue('overflow-y') === 'auto',
+   'a wide screen: the column is fixed between the heading and the dock, and a topic opened in it scrolls inside itself');
+// The cards on the right (Dec 2026): the fan sits under the column, the count, direction and Start before it. Since Dec 30
+// 2026 it lies in the dock, and rises while you point at it or are on one of its cards
+const fans = wide.filter(r => r.selectorText === '.container[data-view="setup"] #table .hand-fan'), sideR = rule('.container[data-view="setup"] #table .hand-side'), up = rule('.container[data-view="setup"] #table .hand-fan:is(:hover, :focus-within)');
+const fanP = p => fans.map(r => r.style.getPropertyValue(p)).filter(Boolean).pop() || '';
+ok(/360px/.test(fanP('flex')) && fanP('margin-left') === 'auto' && sideR && sideR.style.order === '-1', 'a wide screen: the cards sit at the dock\'s right, under the column; the count, direction and Start at its left');
+ok(/translateY\(41px\) scale\(0\.62\)/.test(fanP('transform')) && up && up.style.transform === 'none', 'they lie in the dock, and rise when you point at them');
 ok(ev('dockReach()') === 0 && d.getElementById('table').style.getPropertyValue('--dock-reach') === '0px' && !d.documentElement.style.getPropertyValue('--dock-reach'),
    'jsdom: no layout, so the cards reach nothing (set on the dock, not the root: a new value there restyled the whole page)');
 ok(rule('.container[data-view="setup"] .map-layout:has(#map-panel)') && wide.some(r => /:has\(#map-panel\) #game-area/.test(r.selectorText || '') && r.style.getPropertyValue('margin-right') === '382px'),

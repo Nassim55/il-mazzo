@@ -62,7 +62,7 @@ const t = ev('today()');
 const pale = { b: 5, d: t + 4, l: t - 20, rl: t - 20, rd: 4, h: '1111111111' }, forms = [`${v1}|noi`, `${v1}|io`, `${v2}|noi`];
 const R = boot({ 'flipcards-subject': 'nouns', 'mazzo-verb-persons-v1': JSON.stringify({ verbs: ['noi'] }),
                  'presente-forme-stats-v1': JSON.stringify(Object.fromEntries(forms.map(k => [k, { seen: 10, wrong: 0 }]))), 'presente-forme-stats-v1:srs': JSON.stringify(Object.fromEntries(forms.map(k => [k, pale]))) }, quiet);
-R.d.querySelector('#pale [data-pale="palest"]').click();
+R.d.querySelector('#pale [data-do="palest"]').click();
 ok(R.ev('deck.length') === 2 && R.ev('deck.every(c => c.person === "noi")'), 'your palest words ask only the chosen persons too');
 for (const bad of [{ verbs: [] }, { presente: 'nonsense' }]) {
   const X = boot({ 'flipcards-subject': 'presente', 'mazzo-verb-persons-v1': JSON.stringify(bad) }, quiet);

@@ -38,7 +38,7 @@ ok(rec('nouns', 'cane').b === 7 && rec('nouns', 'cane').d === ev('today()') + 64
 clock = T0;
 ev(`(() => { const s = loadSrs('nouns', 'en-it'), t = today(); s.casa = { b: 1, d: t, l: t - 1, h: '1111111111' }; s.sole = { b: 1, d: t, l: t - 1, h: '10' };
   saveSrs('nouns', 'en-it', s); srsAnswer('nouns', 'en-it', 'casa', true); srsAnswer('nouns', 'en-it', 'sole', true); })()`);
-ok(rec('nouns', 'casa').b === 4 && rec('nouns', 'casa').d === t0 + 8, 'a word you know, right again: straight to box 4, eight days (well known, in I progressi)');
+ok(rec('nouns', 'casa').b === 4 && rec('nouns', 'casa').d === t0 + 8, 'a word you know, right again: straight to box 4, eight days');
 ok(rec('nouns', 'sole').b === 2 && rec('nouns', 'sole').d === t0 + 2, 'a word still being learnt: a box at a time');
 
 // ---- Nothing is due, nor moved from day to day ----
@@ -46,7 +46,7 @@ clock = T0 + 9 * DAY;
 const before = w.localStorage.getItem('sostantivi-stats-v1:srs');
 ev('showSetup()');
 ok(w.localStorage.getItem('sostantivi-stats-v1:srs') === before && !Object.keys(w.localStorage).some(k => /^mazzo-ripasso-spread/.test(k)), 'nine days on, the page drawn: the schedule is as your answers left it');
-ok(!/due|Ripasso/.test(d.getElementById('todo-items').textContent) && d.getElementById('bell-count').hidden, 'and the bell counts none of it');
+ok(!/\bdue\b|Ripasso/.test(d.querySelector('.map-side').textContent), 'and nothing beside the map counts any of it');
 
 // ---- Backups and reset ----
 const keys = Object.keys(ev('buildBackup()').data);

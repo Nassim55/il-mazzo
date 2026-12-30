@@ -92,8 +92,10 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `cardsForItem`, `render`, `handleSubmit`, `shapeBack` — card building, display, checking, the card's back; checkers `checkAnswer` (nouns), `checkVerbAnswer`, `checkAdjAnswer`, `checkPhraseAnswer`.
 - `startGame`, `sessionPool`, `shuffleDeck`, `inPlayOrder` — rounds and deck order; `handCards`, `beginMixedRound` — the hand across sections.
 - `srsAnswer`, `knowState`, `WORD_SECTIONS`, `wordTwins` — each word's schedule and what counts as known.
-- `palest`, `mostMissed`, `wordsRound`, `paleCardHTML`, `fitMapSide` — your palest words and your most missed (in Ripasso del giorno's place): the lists, their rounds, the card (the phone's Today, the computer's map column).
-- `nounMapParts`, `mapTopic`, `mapProgressHTML` — La mappa and I progressi.
+- `palest`, `mostMissed`, `wordsRound`, `paleCardHTML` — your palest words and your most missed (in Ripasso del giorno's place): the lists, their rounds, the card.
+- `nounMapParts`, `mapTopic` — La mappa and the column beside it: the palest card, the tiles, the section's progress, or the topic you open.
+- `tilesHTML`, `storyNow`, `DO` — Last hand, Saved hand, Learn and Read, and what every button of those cards and Settings does (`data-do` on the computer, `data-ph` on the phone).
+- `progCardHTML`, `sectionProgressHTML`, `allProgressHTML`, `progShow` — the progress card (I progressi's successor), the section's or every section's, and what its charts say when pointed at.
 - `SECTION_CHARTS`, `CHART_TITLES` — Le regole.
 - `startPassive`, `spassoTrack`, `speechClip` — A spasso.
 - `renderRaccontiHome`, `rcwCheckPara` — Racconti, read and written back.

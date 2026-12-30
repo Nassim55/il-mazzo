@@ -62,7 +62,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const C = d.getElementById('container');
   ok(C.dataset.view === 'setup' && C.dataset.page === 'scene' && ev('sceneOn') && ev('subject') === 'nouns' && w.location.hash === '#/scene' && d.title === 'Il Mazzo · Le scene',
      'it opens Le scene in the section’s place, at #/scene');
-  ok(d.querySelector('.pill-name').textContent === 'Scenes' && d.getElementById('bell') && d.getElementById('italiano-strip'), 'the pill says Scenes; the bell and Il mio italiano stay');
+  ok(d.querySelector('.pill-name').textContent === 'Scenes' && d.getElementById('gear') && d.getElementById('italiano-strip'), 'the pill says Scenes; the gear and Il mio italiano stay');
   const pick = d.querySelector('[data-scene-open="cucina"]');
   ok(pick && /La cucina/.test(pick.textContent) && /0\s*\/ 133/.test(pick.querySelector('.sc-pick-count').textContent), 'a card for La cucina: 0 / 133');
   const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss).filter(k => k !== 'auto' && k !== 'own' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));

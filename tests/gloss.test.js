@@ -22,12 +22,12 @@ const shown = d => !!slip(d) && !slip(d).hidden;
   ok(ev(`[glossKey('✓ Corretto'), glossKey('Avanti →'), glossKey('▶ Continua · ¶ 3'), glossKey('+ articolo'), glossKey('L’ultimo mazzo'), glossKey('✎ Scrivi dall’inglese'), glossKey('Si dice così')].join('|')`)
      === "corretto|avanti|continua|articolo|l'ultimo mazzo|scrivi dall'inglese|si dice così", 'glossKey reads a label as its words: lower case, no symbols, up to a · or —');
   ok(ev(`FAMILIES.flatMap(f => f.sections).every(s => !GLOSS[glossKey(SUBJECTS[s].title)])`), 'no section has an entry: their names are English (Dec 22 2026)');
-  ok(ev(`glossAttr('Riprendi') === ' data-gloss="riprendi"' && glossAttr('Play it again') === '' && glossAttr('Start') === ''`), 'glossAttr marks only words with an entry');
+  ok(ev(`glossAttr('Corretto') === ' data-gloss="corretto"' && glossAttr('Play it again') === '' && glossAttr('Start') === ''`), 'glossAttr marks only words with an entry');
 
   // ---- The setup page: the labels are marked, and every mark has an entry ----
   const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss);
   const missing = () => marks().filter(k => k !== 'auto' && k !== 'own' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));
-  ok(['la mia mano', 'a spasso', 'da fare', 'le regole'].every(k => marks().includes(k)), 'the setup page: La mia mano, A spasso, Da fare, Le regole are marked');
+  ok(['la mia mano', 'a spasso', 'il percorso', 'le regole'].every(k => marks().includes(k)), 'the setup page: La mia mano, A spasso, Il percorso, Le regole are marked');
   ok(missing().length === 0, `every mark on the setup page has an entry${missing().length ? `: ${missing().join(', ')}` : ''}`);
   ok(!('gloss' in d.getElementById('app-title').dataset), 'the section heading, English, is not marked');
   ok(!d.querySelector('.sections [data-gloss]'), 'the menu is not: the pill, the families and their sections carry no slip (Nassim)');

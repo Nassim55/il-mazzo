@@ -523,7 +523,7 @@
   // Presente opens on Infinitives only (Dec 2026, Nassim); the page default window.MAZZO_VERB_MODE is for the tests' harness,
   // which sets 'conjugations' so the suites that drill forms start there (tests/presente.test.js checks the real default)
   let verbMode = window.MAZZO_VERB_MODE === 'conjugations' ? 'conjugations' : 'infinitives';
-  let formPick = null;   // a round of just these forms (form keys, `<verb>|<person>`: the map's and I progressi's buttons) — cardsForItem deals only them while startGame builds the deck
+  let formPick = null;   // a round of just these forms (form keys, `<verb>|<person>`: the map's and the progress card's buttons) — cardsForItem deals only them while startGame builds the deck
   let ppMode = 'participio';   // Participi (Dec 2026): 'participio' (ho preso, one card a verb) | 'coniugazioni' (every person)
   let adjMode = 'dictionary';     // adjectives: 'dictionary' (1 card) | 'forms' (every gender and number)  // verbs: 'conjugations' (6 cards per verb) | 'infinitives' (1)
 
@@ -734,7 +734,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       r.b = SRS_KNOWN_BOX;
       r.d = t + SRS_INTERVALS[r.b];
     }
-    if (logIt) {   // the day it became known (Dec 2026, for I progressi's Gained): set as it turns known, gone if it stops being known
+    if (logIt) {   // the day it became known (Dec 2026, for the progress card's gained): set as it turns known, gone if it stops being known
       const s = sBefore || { seen: 0, wrong: 0 };
       const isKnown = knowState(r, { seen: (s.seen || 0) + 1, wrong: (s.wrong || 0) + (correct ? 0 : 1) }).known;   // the stats as they'll be after this answer
       if (!isKnown) delete r.kd;
@@ -1942,7 +1942,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     on('[data-open]', b => openRacconto(b.dataset.open, +(b.dataset.at || 0), b.dataset.word || null));
     on('[data-practise]', b => raccontoPractise(raccontoLearning(b.dataset.practise)));
     on('[data-rc-fold]', b => { raccontiWordsOpen = b.nextElementSibling.hidden; b.nextElementSibling.hidden = !raccontiWordsOpen; b.setAttribute('aria-expanded', raccontiWordsOpen); });
-    applyDockReach();
   }
   if (raccontiWideQuery) {   // across 900px the open story moves between the panel and its row
     const redraw = () => { if (subject === 'racconti' && container.dataset.view === 'setup' && gameArea.querySelector('.rc-home')) keepPanelScroll(renderRaccontiHome); };
@@ -5017,7 +5016,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   };
   // Each conjugation, a word of its own (Dec 2026, Nassim chose A of the canvas "Il Mazzo — scoring each conjugation",
   // GvBibVpGv4YqP65f7cKTqF): in Conjugations every form (parlo, parli…) has its own record — stats, schedule, history —
-  // under the key `<verb>|<person>`, and the map, I progressi and the hand read those; the verb's own record is its
+  // under the key `<verb>|<person>`, and the map, the progress card and the hand read those; the verb's own record is its
   // meaning, and only the infinitive card counts for it from now on (its history from before keeps the old mix). The
   // forms' stores are a section of their own that no menu shows (`forme`), so the stores, backups and syncing need
   // nothing new; the forms began fresh. A form's answer, in any round, counts for that form and moves the verb's own
@@ -5148,10 +5147,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
     .replace(/[^a-zàèéìíòóù' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const GLOSS = {
-    'da fare': ['to do', 'What’s waiting for you: any deck you saved, or left part-way.'],
-    'il mazzo salvato': ['the saved deck', 'A deck you kept with Save, waiting where you left it.'],
-    "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
-    riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
     'le scene': ['the scenes', 'Pictures to put into Italian: the things in one, what’s being done in the other. Each answer counts as a review of its card.'],
     nomi: ['names', 'The tags on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
     verbi: ['verbs', 'The words on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
@@ -5200,7 +5195,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     esempio: ['example', 'The word in a sentence.'],
     nota: ['note', 'Where the word comes from, English words that share it, and tips.'],
     ripassa: ['review it'],
-    'i progressi': ['progress', 'How your words in this section are growing, over time.'],
     segna: ['mark it', 'Keep this word: it becomes a card in Stories, to practise.'],
     togli: ['take it out', 'Unmark this word.'],
   };
@@ -6130,47 +6124,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     }).join('');
     fitHandFan(fan);
   }
-  // What a kept round was of: its section, or the name it was dealt under (your hand, your palest words)
-  const deckWhat = d => (d.review ? (d.labels && d.labels.title) || 'A mixed round' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);
-  function renderTableTabs() {   // the bell (Nov 2026): what's waiting, the deck you saved and the one you were last playing, in Da fare
-    const items = document.getElementById('todo-items');
-    if (!items) return;
-    const go = word => `<span class="todo-go"${glossAttr(word)}>${word}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
-    const rows = [];
-    const deckWhere = d => (d.done ? `finished · ${d.score} of ${d.deck.length} right` : d.index ? `card ${d.index + 1} of ${d.deck.length} · ${d.score} right so far` : `${d.deck.length} cards, not started`);
-    let waiting = 0;
-    const sv = savedDeck();
-    if (sv) {
-      const what = deckWhat(sv), where = deckWhere(sv);
-      waiting++;
-      rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="saved-resume">`
-        + `<span class="todo-icon saved" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name" data-gloss="il mazzo salvato">Il mazzo salvato</span><span class="todo-line">${escapeHTML(what)} · ${escapeHTML(where)}</span></span>${go(sv.done ? 'Play it again' : 'Riprendi')}</button>`
-        + `<div class="todo-more">${sv.done || !sv.index ? '' : '<button type="button" class="ghost" id="saved-restart">from the start</button>'}<button type="button" class="ghost" id="saved-forget">forget it</button></div></div>`);
-    }
-    const last = lastDeck();   // L'ultimo mazzo: the round you played last, saved as you went (not when it is the saved deck)
-    if (last && !(sv && last.id && sv.id === last.id)) {
-      if (last.index && !last.done) waiting++;   // left mid-round: waiting; finished or never begun: just there to go back to
-      rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="last-resume">`
-        + `<span class="todo-icon last" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name" data-gloss="l'ultimo mazzo">L’ultimo mazzo</span><span class="todo-line">${escapeHTML(deckWhat(last))} · ${escapeHTML(deckWhere(last))}</span></span>${go(last.done ? 'Play it again' : 'Riprendi')}</button>`
-        + `<div class="todo-more">${last.done || !last.index ? '' : '<button type="button" class="ghost" id="last-restart">from the start</button>'}<button type="button" class="ghost" id="last-forget">forget it</button></div></div>`);
-    }
-    const note = rows.length ? '' : '<p class="todo-empty">Nothing waiting. A deck you save, or leave part-way, waits here.</p>';
-    items.innerHTML = rows.join('') + note + accountLineHTML();
-    const badge = document.getElementById('bell-count'), bell = document.getElementById('bell');
-    if (badge) { badge.hidden = !waiting; badge.textContent = String(waiting); }
-    if (bell) bell.setAttribute('aria-label', waiting ? `Da fare: ${waiting} waiting` : 'Da fare: nothing waiting');
-    const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
-    on('saved-resume', () => { closeTodo(); resumeSavedDeck(false); });
-    on('saved-restart', () => { closeTodo(); resumeSavedDeck(true); });
-    on('saved-forget', () => { forgetSavedDeck(); renderTableTabs(); });
-    on('last-resume', () => { closeTodo(); resumeLastDeck(false); });
-    on('last-restart', () => { closeTodo(); resumeLastDeck(true); });
-    on('last-forget', () => { forgetLastDeck(); renderTableTabs(); });
-    on('signout-here', () => syncSignOut(false));
-    on('signout-everywhere', () => syncSignOut(true));
-  }
   // The empty hand's card (Dec 2026, Nassim chose B of the canvas "Il Mazzo — the empty hand"): a tap goes up to
   // where this section's topics come from — scrolling only if the first ＋ Add is under the band or the dock — puts
   // the focus on it, and makes each one not yet in the deck glow once (.glow-once)
@@ -6973,7 +6926,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
 
   // ===== Section switch =====
   // The header (Nov 2026): each family opens its own menu of sections — on hover where there's a mouse, on a tap or
-  // a key everywhere; Esc or a click elsewhere closes it. The bell opens Da fare: Il mazzo salvato, L'ultimo mazzo.
+  // a key everywhere; Esc or a click elsewhere closes it. The gear opens Settings.
   function setFamilyMenu(menu, on) {
     const btn = menu.querySelector('.family'), list = menu.querySelector('.family-list');
     menu.classList.toggle('open', on);
@@ -6986,11 +6939,11 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const sectionBarOpen = () => { const bar = document.getElementById('section-bar'); return !!bar && !bar.hidden; };
   // Nov 23: nothing in the bar follows the mouse — a family's sections show when you click it, and stay till you
   // click another. (Menus that switched on hover moved what you were aiming at, and a click on the empty space
-  // they left closed the bar.) While the bar or Da fare is open, nothing redraws the page under you: see redrawSetup.
+  // they left closed the bar.) While the bar or Settings is open, nothing redraws the page under you: see redrawSetup.
   function openSectionBar(focusCurrent) {
     const bar = document.getElementById('section-bar'), pill = document.getElementById('section-pill');
     if (!bar) return;
-    closeTodo();
+    closeSettings();
     bar.hidden = false;
     tapBeside(bar, () => closeSectionBar());
     bar.closest('.sections').classList.add('open');
@@ -7010,7 +6963,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (pill) { pill.setAttribute('aria-expanded', 'false'); if (focusPill) pill.focus(); }
     redrawSetupLater();
   }
-  // A tap beside an open menu only closes it (Dec 24 2026: with Da fare open, a ＋ behind it still added its 77 words; and
+  // A tap beside an open menu only closes it (Dec 24 2026: with a menu open, a ＋ behind it still added its 77 words; and
   // iOS sends no click for a tap on blank page, so there the menu stayed). On a phone an open menu lays a clear sheet over
   // the rest of the page (its ::before, in app.css), so the tap lands on the menu itself, outside its box.
   function tapBeside(menu, close) {
@@ -7024,32 +6977,49 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       close();
     });
   }
-  function openTodo() {
-    const todo = document.getElementById('todo'), bell = document.getElementById('bell');
-    if (!todo || !bell) return;
-    closeSectionBar();
-    renderTableTabs();
-    todo.hidden = false;
-    tapBeside(todo, () => closeTodo());
-    bell.setAttribute('aria-expanded', 'true');
+  // ===== Settings (Dec 30 2026): the gear where the bell was, now that what waits for you is in the tiles =====
+  // What the phone's own Settings sheet has: read answers aloud, back up, restore, your account and signing out. act: the attribute
+  // its buttons carry (see DO).
+  function settingsHTML(act) {
+    const meta = syncMeta(), on = meta.session && meta.email, row = (to, name, end = phIcon('right', 16, 2)) => `<li><button type="button" class="ph-set" ${act}="${to}"><span>${name}</span>${end}</button></li>`;
+    return `<ul>${speechAvailable() ? `<li><button type="button" class="ph-set" role="switch" aria-checked="${!!audioPrefs.auto}" ${act}="read-aloud"><span>Read answers aloud</span><i class="ph-switch-i"></i></button></li>` : ''}`
+      + `${row('backup', 'Back up my progress')}${row('restore', 'Restore from a file')}${on ? `${row('signout', 'Sign out', '')}${row('signout-all', 'Sign out everywhere', '')}` : ''}</ul>${on ? `<p class="ph-who">Signed in as ${escapeHTML(meta.email)}</p>` : ''}`;
   }
-  function closeTodo(focusBell) {
-    const todo = document.getElementById('todo'), bell = document.getElementById('bell');
-    if (!todo || todo.hidden) return;
-    todo.hidden = true;
-    if (bell) { bell.setAttribute('aria-expanded', 'false'); if (focusBell) bell.focus(); }
+  const settingsOpen = () => { const box = document.getElementById('settings'); return !!box && !box.hidden; };
+  function renderSettings() {
+    const list = document.getElementById('settings-list');
+    if (!list) return;
+    const at = list.contains(document.activeElement) && document.activeElement.dataset.do;
+    list.innerHTML = settingsHTML('data-do');
+    const b = at && list.querySelector(`[data-do="${at}"]`);
+    if (b) b.focus();
+  }
+  function openSettings() {
+    const box = document.getElementById('settings');
+    if (!box) return;
+    closeSectionBar();
+    renderSettings();
+    box.hidden = false;
+    tapBeside(box, () => closeSettings());
+    document.getElementById('gear').setAttribute('aria-expanded', 'true');
+  }
+  function closeSettings(focusGear) {
+    const box = document.getElementById('settings'), gear = document.getElementById('gear');
+    if (!box || box.hidden) return;
+    box.hidden = true;
+    gear.setAttribute('aria-expanded', 'false');
+    if (focusGear) gear.focus();
     redrawSetupLater();
   }
   document.addEventListener('click', e => {
     if (!e.target.closest || !e.target.isConnected) return;
     if (!e.target.closest('.sections')) closeSectionBar();
-    if (!e.target.closest('.bell-wrap')) closeTodo();
+    if (!e.target.closest('.gear-wrap')) closeSettings();
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (sectionBarOpen()) { closeSectionBar(true); return; }
-    const todo = document.getElementById('todo');
-    if (todo && !todo.hidden) closeTodo(true);
+    closeSettings(true);
   });
   const pageTop = () => { try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ } };   // a section opens at its top (Dec 24 2026: it kept the last one's scroll, its heading under the figures)
   function wireSubjectToggle() {
@@ -7076,7 +7046,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       }
       btn.addEventListener('click', () => {
         if (!sectionBarOpen()) openSectionBar();
-        closeTodo();
+        closeSettings();
         closeFamilyMenus(menu);
         setFamilyMenu(menu, true);   // a click shows that family's sections — never hides them
       });
@@ -7109,10 +7079,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         if (p) p.focus();
       });
     });
-    const bell = document.getElementById('bell');
-    if (bell) bell.addEventListener('click', e => { e.stopPropagation(); const todo = document.getElementById('todo'); if (todo && todo.hidden) openTodo(); else closeTodo(); });
-    const close = document.getElementById('todo-close');
-    if (close) close.addEventListener('click', () => closeTodo(true));
+    document.getElementById('gear').addEventListener('click', e => { e.stopPropagation(); if (settingsOpen()) closeSettings(); else openSettings(); });
+    document.getElementById('settings-close').addEventListener('click', () => closeSettings(true));
   }
 
   // ===== Il mio italiano (Nov 2026): progress across every section, counted in words, not cards =====
@@ -7185,8 +7153,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   }
   // The trend, from each word section's day-by-day history (known per section and direction): understood ≈ the
   // sum over sections of the best direction, s = English → Italian, ie = Italian → English. Days are today()'s day numbers.
+  const IT_TREND_SECTIONS = ['nouns', 'adjectives', 'avverbi', 'verbs', 'irregular'];
   function italianoSeries(days) {
-    const secs = ['nouns', 'adjectives', 'avverbi', 'verbs', 'irregular'], hs = {};
+    const secs = IT_TREND_SECTIONS, hs = {};
     let first = null;
     for (const s of secs) for (const d of IT_DIRS) {
       hs[`${s}|${d}`] = Object.entries(loadHist(s, d)).map(([k, e]) => [Number(k), e && e.k || 0]).sort((a, b) => a[0] - b[0]);
@@ -7221,6 +7190,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const patterns = italianoPatterns(read);
     return {
       understood: und.length, say: say.length, itEn: itEn.length, total: words.length,
+      learn: words.filter(w => !saySet.has(w.id) && w.refs.some(r => r.keys.some(k => read(r.subj, 'en-it').seen(k)))).length,   // tried English → Italian, not known yet
       onlyEnIt: say.filter(w => !itEnSet.has(w.id)).length, onlyItEn: itEn.filter(w => !saySet.has(w.id)).length,   // known one way, not yet the other
       cover: und.reduce((a, w) => a + weight(w), 0) / IT_EVERYDAY, ceiling: words.reduce((a, w) => a + weight(w), 0) / IT_EVERYDAY,
       milestones: [500, 1000, 2000].map(n => ({ n, known: ranked.slice(0, n).filter(w => undSet.has(w.id)).length })),
@@ -7770,7 +7740,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     });
     document.addEventListener('click', e => {   // a click anywhere else puts the words away, and the deck open over the page
       const t = e.target;
-      if (pcSheet || !(pcWords || (pcDrawer && !pcRoom())) || !t || !t.closest || !t.isConnected || t.closest('#pc-root')) return;   // (a click the deck redrew is its own)
+      if (pcSheet || !(pcWords || (pcDrawer && !pcRoom())) || !t || !t.closest || !t.isConnected || t.closest('#pc-root, [data-do="percorso"]')) return;   // (a click the deck redrew is its own)
       pcWords = false;
       if (!pcRoom()) pcDrawer = false;
       renderPathDeck();
@@ -8384,10 +8354,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     sceneShow();
     if (audioPrefs.auto) speak(sceneIt(scenePlay.things.get(scenePlay.sel)));
   }
-  // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Da fare is
+  // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Settings is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
   let setupDraws = 0, setupRedrawWaiting = false;
-  function setupMenuOpen() { const todo = document.getElementById('todo'); return sectionBarOpen() || !!(todo && !todo.hidden) || phOpen(); }
+  function setupMenuOpen() { return sectionBarOpen() || settingsOpen() || !!tileMore || phOpen(); }
   function redrawSetup() {
     if (container.dataset.view !== 'setup') return;
     if (setupMenuOpen()) { setupRedrawWaiting = true; return; }
@@ -8694,11 +8664,11 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
                 <button type="button" class="bar-close" id="section-bar-close" aria-label="Close the sections"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
               </div>
             </nav>
-            <div class="bell-wrap">
-              <button type="button" class="bell" id="bell" aria-haspopup="dialog" aria-expanded="false" aria-controls="todo" aria-label="Da fare" data-gloss="da fare"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-count" id="bell-count" hidden></span></button>
-              <div class="todo" id="todo" role="dialog" aria-label="Da fare" hidden>
-                <div class="todo-head"><span class="todo-title" data-gloss="da fare">Da fare</span><button type="button" class="todo-close" id="todo-close" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-                <div class="todo-items" id="todo-items"></div>
+            <div class="gear-wrap">
+              <button type="button" class="gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" aria-label="Settings" title="Settings">${phIcon('gear', 19, 1.7)}</button>
+              <div class="settings" id="settings" role="dialog" aria-label="Settings" hidden>
+                <div class="settings-head"><h2>Settings</h2><button type="button" class="settings-close" id="settings-close" aria-label="Close">${phIcon('x', 18, 2)}</button></div>
+                <div id="settings-list"></div>
               </div>
             </div>
           </div>
@@ -8736,7 +8706,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (percorsoLesson) {   // a stage's lesson, where the section's page would be
       wireSubjectToggle();
       wireTable();
-      renderTableTabs();
       renderPathLesson();
       renderPhone();
       syncRoute();
@@ -8745,7 +8714,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (sceneOn) {   // Le scene (Dec 2026): the page of pictures, the same way
       wireSubjectToggle();
       wireTable();
-      renderTableTabs();
       renderSceneHome();
       renderPhone();
       syncRoute();
@@ -8754,7 +8722,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (cfg.racconti) {
       wireSubjectToggle();
       wireTable();
-      renderTableTabs();
       renderRaccontiHome();
       renderPhone();
       syncRoute();
@@ -9006,7 +8973,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       spasso.setAttribute('aria-label', none ? 'A spasso · add some cards to hear them' : `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: choose which to hear, nothing to type`);
     }
     syncDirChip();
-    renderTableTabs();
     renderHandBar();
     syncDockRoom();
     renderPhone();
@@ -9075,7 +9041,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   function renderSetupMeta() {
     const el = document.getElementById('setup-meta');
     if (!el) return;
-    renderTableTabs();
     renderAudioRow();
     const entries = Object.values(stats);
     const practised = entries.filter(s => s.seen > 0).length;
@@ -9505,94 +9470,139 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   };
   const progShort = d => progDate(d, { day: 'numeric', month: 'short' });
   const progTip = s => escapeHTML(s).replace(/"/g, '&quot;');
-  // The known / learning / not tried bar splits known in two by the schedule's box (4 and up): its key says which is which (Dec 2026, one item a line).
-  // A miss sends a known word's box back to 1, and a right answer on another day puts it back at 4 or more (srsAnswer)
-  const PROG_WELL = 'Right the last time it came back', PROG_NEWLY = 'One right answer on another day makes it well known';
-  const progTicks = n => (n <= 1 ? [0] : n <= 16 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1]);
-  const PROG_W = 316;
-  // A chart: hit areas carry each point's tooltip; one dashed crosshair, moved on hover.
-  // kind 'lines': series of numbers (null = no data); 'acc': {pct, n} per bucket — % right as a line,
-  // the number of answers as faint bars behind; 'due': plain bars.
-  function progChartHTML(kind, points, opts) {
-    const H = opts.h, pad = { l: 28, r: 6, t: 8, b: 16 }, w = PROG_W - pad.l - pad.r, h = H - pad.t - pad.b;
-    const n = points.length, step = w / Math.max(1, n), x = i => pad.l + step * i + step / 2;
-    let max;
-    if (kind === 'acc') max = 100;
-    else {
-      const all = kind === 'lines' ? opts.series.flatMap(s => s.vals) : points.map(p => p.v);
-      max = Math.max(opts.min || 1, ...all.filter(v => typeof v === 'number'));
-      const unit = max <= 10 ? 5 : max <= 50 ? 10 : max <= 200 ? 50 : max <= 1000 ? 100 : 500;
-      max = Math.ceil(max / unit) * unit;
+  // ===== A section's progress, on one card (Dec 30 2026, Nassim's final pick on the canvas "Il Mazzo — the phone, redesigned") =====
+  // Known, learning and gained; a bar of the whole section; and two charts, always there: nothing opens. Over time: what you
+  // know in green and what you're still learning in gold on top of it, the bar's colours. % right: each week's share of right
+  // answers, over bars for how many there were. The same card has every section's together on the phone's Today
+  // (allProgressHTML). Point at a chart, slide a finger along it or use the arrow keys on it, and it reads out that day
+  // (progShow). progShown: the points of the cards on the page, by whose they are, 'section' or 'all'.
+  const PROG_WEEKS = 12;
+  const PROG_PLAY = '<svg class="prog-play" viewBox="0 0 9 10" width="8" height="9" aria-hidden="true"><path d="M1.5 1l7 4-7 4z" fill="currentColor"/></svg>';
+  const progShown = {};
+  const PROG_TOP = 8, progY = f => PROG_TOP + (1 - f) * (100 - PROG_TOP);   // a plot is 200 × 100, its hairline 8 down: where a share of it falls
+  // o: { title, note, go (its heading is a button, with this attribute), nums: [[n, label, play, what it plays]…], known, learning, total, unit, grew: [{ day, k, p }…], right: [{ from, to, n, r }…], began, grewNote, bars (in place of the one) }
+  function progCardHTML(which, o) {
+    progShown[which] = { grew: o.grew, right: o.right };
+    const rest = Math.max(0, o.total - o.known - o.learning), n0 = v => (typeof v === 'number' ? itFmt(v) : v);
+    const num = ([n, label, play, tip]) => (play ? `<button type="button" class="prog-num" data-prog-play="${play}" title="${progTip(tip)}" aria-label="${progTip(`${n0(n)} ${label}. ${tip}`)}"><b>${n0(n)}</b><span>${label}${PROG_PLAY}</span></button>`
+      : `<span class="prog-num"><b>${n0(n)}</b><span>${label}</span></span>`);
+    return `<h2 class="prog-title">${o.go ? `<button type="button" ${o.go}>${escapeHTML(o.title)}${phIcon('right', 17)}</button>` : `<span>${escapeHTML(o.title)}</span>${o.note || ''}`}</h2>
+      <div class="prog-nums">${o.nums.map(num).join('')}</div>
+      ${o.bars || `<div class="prog-bar" role="img" aria-label="${progTip(`${itFmt(o.known)} known, ${itFmt(o.learning)} learning, ${itFmt(rest)} not tried`)}"><i class="k" style="flex: ${o.known}"></i><i class="l" style="flex: ${o.learning}"></i><i class="n" style="flex: ${rest}"></i></div>`}
+      ${o.grew.length < 3 ? `<p class="prog-note">Your charts began ${o.began === today() ? 'today' : `on ${progDate(o.began, { day: 'numeric', month: 'long' })}`}, and grow as you practise.</p>`
+        : `<div class="prog-charts">${progChartHTML(which, 'grew', o.grew, `<span>Over time</span>${o.grewNote ? `<small>${o.grewNote}</small>` : ''}`, `${o.unit} known over time`)}${progChartHTML(which, 'right', o.right, progRightLabel(o.right), 'Answers right')}</div>`}`;
+  }
+  const progPct = w => Math.round(w.r / w.n * 100);
+  function progRightLabel(pts) {   // the latest there is
+    const last = [...pts].reverse().find(w => w.n);
+    return last ? `<span><b>${progPct(last)}%</b> right</span>` : '<span>No answers lately</span>';
+  }
+  const progRightY = (pts, w) => { const low = Math.min(0.5, ...pts.filter(x => x.n).map(x => Math.floor(x.r / x.n * 10) / 10)); return progY((w.r / w.n - low) / (1 - low)); };   // from 50% up, or from the worst week if that was worse
+  function progChartHTML(which, kind, pts, label, name) {
+    const n = pts.length, at = v => v.toFixed(1), x = i => (kind === 'grew' ? i * 200 / (n - 1) : (i + 0.5) * 200 / n), rest = progPoint(kind, pts, progRest(kind, pts));
+    let marks, top;
+    if (kind === 'grew') {
+      const most = progMost(pts), run = (f, back) => { const list = pts.map((p, i) => `${at(x(i))} ${at(progY(f(p) / most))}`); return (back ? list.reverse() : list).join('L'); };
+      top = itFmt(most);
+      marks = `<path class="pg-learn" d="M${run(p => p.p)}L${run(p => p.k, true)}Z"/><path class="pg-known" d="M${run(p => p.k)}L200 100L0 100Z"/><path class="pg-line" d="M${run(p => p.k)}"/>`;
+    } else {
+      const most = Math.max(1, ...pts.map(w => w.n)), wide = 200 / n * 0.62, on = pts.map((w, i) => [w, i]).filter(([w]) => w.n);
+      top = '100%';
+      marks = pts.map((w, i) => (w.n ? `<rect class="pg-bar" x="${at(x(i) - wide / 2)}" y="${at(100 - w.n / most * 40)}" width="${at(wide)}" height="${at(w.n / most * 40)}"/>` : '')).join('')
+        + (on.length ? `<path class="pg-line" d="M${on.map(([w, i]) => `${at(x(i))} ${at(progRightY(pts, w))}`).join('L')}${on.length === 1 ? 'h.01' : ''}"/>` : '');
     }
-    const y = v => pad.t + h - (v / max) * h;
-    let body = '';
-    for (const g of [0, max / 2, max]) body += `<line class="prog-grid" x1="${pad.l}" x2="${PROG_W - pad.r}" y1="${y(g)}" y2="${y(g)}"/><text class="prog-axis" x="${pad.l - 5}" y="${y(g) + 3}" text-anchor="end">${g}${kind === 'acc' ? '%' : ''}</text>`;
-    const bw = Math.max(1.5, Math.min(14, step * 0.66));
-    const path = (vals, cls, area) => {
-      const pts = vals.map((v, i) => (typeof v === 'number' ? [x(i), y(v)] : null));
-      let out = '', run = [];
-      const flush = () => {
-        if (!run.length) return;
-        if (area) out += `<path class="prog-area" d="M${run[0][0]},${pad.t + h} ${run.map(p => `L${p[0]},${p[1]}`).join(' ')} L${run[run.length - 1][0]},${pad.t + h} Z"/>`;
-        out += run.length > 1 ? `<path class="${cls}" d="${run.map((p, i) => `${i ? 'L' : 'M'}${p[0]},${p[1]}`).join(' ')}"/>` : `<circle class="${cls}-pt" cx="${run[0][0]}" cy="${run[0][1]}" r="2.6"/>`;
-        run = [];
-      };
-      for (const p of pts) { if (p) run.push(p); else if (!opts.bridge) flush(); }
-      flush();
-      return out;
-    };
-    if (kind === 'lines') for (const s of opts.series) body += path(s.vals, s.cls, s.area);
-    else if (kind === 'acc') {
-      const nmax = Math.max(1, ...points.map(p => p.n || 0));
-      points.forEach((p, i) => { if (p.n) body += `<rect class="prog-vol" x="${x(i) - bw / 2}" y="${pad.t + h - (p.n / nmax) * h * 0.55}" width="${bw}" height="${(p.n / nmax) * h * 0.55}" rx="1"/>`; });
-      // One line, no breaks (Nov 2026): solid from one day of practice to the next, dashed and fainter across
-      // days without any — no dot there, so a missing day still reads as missing
-      const practised = points.map((p, i) => (p.n ? i : -1)).filter(i => i >= 0);
-      for (let k = 1; k < practised.length; k++) {
-        const a = practised[k - 1], b = practised[k];
-        body += `<line class="${b - a > 1 ? 'prog-line-skip' : 'prog-line'}" x1="${x(a)}" y1="${y(points[a].pct)}" x2="${x(b)}" y2="${y(points[b].pct)}"/>`;
-      }
-      points.forEach((p, i) => { if (p.n) body += `<circle class="prog-line-pt" cx="${x(i)}" cy="${y(p.pct)}" r="2"/>`; });
-    } else points.forEach((p, i) => { if (p.v) body += `<rect class="prog-bar-due${i === 0 ? ' now' : ''}" x="${x(i) - bw / 2}" y="${y(p.v)}" width="${bw}" height="${pad.t + h - y(p.v)}" rx="1"/>`; });
-    for (const i of opts.ticks(n)) body += `<text class="prog-axis" x="${x(i)}" y="${H - 3}" text-anchor="middle">${escapeHTML(points[i].label)}</text>`;
-    body += `<line class="prog-cross" x1="0" x2="0" y1="${pad.t}" y2="${pad.t + h}" visibility="hidden"/>`;
-    points.forEach((p, i) => { body += `<rect class="prog-hit" x="${pad.l + step * i}" y="${pad.t}" width="${step}" height="${h}" data-x="${x(i)}" data-tip="${progTip(p.tip)}"/>`; });
-    return `<div class="prog-chart"><svg viewBox="0 0 ${PROG_W} ${H}" role="img" aria-label="${progTip(opts.aria)}">${body}</svg><div class="prog-tip" hidden></div></div>`;
+    const each = kind === 'grew' ? progShort(pts[0].day) : progShort(pts[0].from), end = kind === 'grew' || pts[0].from === pts[0].to ? 'today' : 'this week';
+    return `<div class="prog-chart" data-prog="${which}" data-chart="${kind}" tabindex="0" role="slider" aria-label="${progTip(name)}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${n - 1}" aria-valuetext="${progTip(progSay(rest))}">
+        <div class="prog-label">${label}</div>
+        <div class="prog-plot"><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path class="pg-hair" d="M0 ${PROG_TOP}H200M0 100H200"/>${marks}</svg><span class="prog-top" aria-hidden="true">${top}</span>
+          <i class="prog-col" aria-hidden="true"></i><i class="prog-cross" aria-hidden="true"></i><i class="prog-dot is-learn" aria-hidden="true"></i><i class="prog-dot" aria-hidden="true"${rest.y === null ? ' hidden' : ` style="left: ${at(rest.x)}%; top: ${at(rest.y)}%"`}></i><div class="prog-tip" aria-hidden="true" hidden></div></div>
+        <div class="prog-ends" aria-hidden="true"><span>${each}</span><span>${end}</span></div>
+      </div>`;
   }
-
-  // I progressi's three numbers are buttons (Dec 2026, design A of the canvas "Il Mazzo — practise from I progressi"):
-  // each plays its words — every word known, every word being learnt, or the ones gained lately. Hover lifts the
-  // tile and shows a ▶ (always shown on touch screens); a tile with nothing behind it is plain.
-  function progTileHTML(kind, n, what, sub, tip, big = n) {
-    const inner = `<span class="prog-big">${big}</span><span class="prog-what">${what}</span><span class="prog-sub">${sub}</span>`;
-    if (!(n > 0)) return `<div class="prog-tile">${inner}</div>`;
-    return `<button type="button" class="prog-tile" data-prog-play="${kind}" title="${progTip(tip)}" aria-label="${progTip(`${tip} — ${big} ${what}, ${sub}`)}"><span class="prog-play" aria-hidden="true"><svg viewBox="0 0 9 10" width="9" height="10"><path d="M1.5 1l7 4-7 4z" fill="currentColor"/></svg></span>${inner}</button>`;
+  const progMost = pts => Math.max(1, ...pts.map(p => p.p));
+  const progRest = (kind, pts) => { if (kind === 'grew') return pts.length - 1; for (let i = pts.length - 1; i > 0; i--) if (pts[i].n) return i; return 0; };   // where the dot is with nobody pointing: today, or the last week with an answer
+  // What a point says, and where it is on its plot (in %): head, the day or the week; rows, [its key, the figure, what it is]
+  function progPoint(kind, pts, i) {
+    const n = pts.length, p = pts[i], last = i === n - 1;
+    if (kind === 'grew') {
+      const most = progMost(pts), rows = [['k', itFmt(p.k), 'known'], ['l', itFmt(p.p - p.k), 'learning']];
+      return { x: i / (n - 1) * 100, y: progY(p.k / most), y2: progY(p.p / most), head: last ? 'Today' : progDate(p.day), rows };
+    }
+    const day = p.from === p.to, head = last ? (day ? 'Today' : 'This week') : day ? progDate(p.from) : `${progShort(p.from)} to ${progShort(p.to)}`;
+    return { x: (i + 0.5) / n * 100, w: 100 / n, y: p.n ? progRightY(pts, p) : null, y2: null, head, rows: p.n ? [['k', `${progPct(p)}%`, 'right'], ['n', itFmt(p.n), p.n === 1 ? 'answer' : 'answers']] : [['', '', 'no answers']] };
   }
-  // One range for the whole panel (Dec 2026, Nassim: one way to choose, near the top): all (the default), the
-  // last month, the last week — Gained and both charts follow it. Kept in mapPrefs().progRange; older values
-  // ('90', '14') read as all.
-  const PROG_RANGES = [['all', 'all'], ['30', 'last month'], ['7', 'last week']];
-  const progRange = () => { const p = mapPrefs().progRange; return PROG_RANGES.some(([k]) => k === p) ? p : 'all'; };
-  // Gained: known now, less known at the end of the day before the window, or since the history began
-  function progGain(hist, known, t) {
-    const range = progRange();
+  const progSay = p => `${p.head}: ${p.rows.map(([, v, l]) => `${v} ${l}`.trim()).join(', ')}`;
+  function progShow(chart, i) {   // read a point out: the hairline and the dots at it, and its figures beside it
+    const pts = (progShown[chart.dataset.prog] || {})[chart.dataset.chart], plot = chart.querySelector('.prog-plot'), tip = chart.querySelector('.prog-tip');
+    if (!pts || !pts.length || !plot) return;
+    i = Math.max(0, Math.min(pts.length - 1, i));
+    if (chart.classList.contains('is-on') && Number(chart.getAttribute('aria-valuenow')) === i) return;
+    document.querySelectorAll('.prog-chart.is-on').forEach(c => { if (c !== chart) progHide(c); });
+    const p = progPoint(chart.dataset.chart, pts, i), put = (sel, y) => { const el = plot.querySelector(sel); el.hidden = y === null; if (y !== null) { el.style.left = `${p.x}%`; el.style.top = `${y}%`; } };
+    put('.prog-dot:not(.is-learn)', p.y);
+    put('.prog-dot.is-learn', p.y2);
+    plot.querySelector('.prog-cross').style.left = `${p.x}%`;
+    if (p.w) Object.assign(plot.querySelector('.prog-col').style, { left: `${p.x - p.w / 2}%`, width: `${p.w}%` });
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    tip.replaceChildren(el('span', 'tip-head', p.head), ...p.rows.map(([key, v, l]) => { const r = el('span', 'tip-row'); if (key) r.append(el('i', key)); if (v) r.append(el('b', '', v)); r.append(el('span', '', l)); return r; }));
+    tip.hidden = false;
+    chart.classList.add('is-on');
+    chart.setAttribute('aria-valuenow', i);
+    chart.setAttribute('aria-valuetext', progSay(p));
+    const card = (chart.closest('.prog-card') || plot).getBoundingClientRect(), r = plot.getBoundingClientRect(), half = tip.offsetWidth / 2;   // over its point, and never past the card's edge
+    tip.style.left = `${Math.max(card.left + 8 + half, Math.min(r.left + r.width * p.x / 100, card.right - 8 - half)) - r.left}px`;
+  }
+  function progHide(chart) {   // nobody pointing: the dot back on the latest
+    const pts = (progShown[chart.dataset.prog] || {})[chart.dataset.chart], tip = chart.querySelector('.prog-tip');
+    chart.classList.remove('is-on');
+    if (tip) tip.hidden = true;
+    if (!pts || !pts.length) return;
+    const p = progPoint(chart.dataset.chart, pts, progRest(chart.dataset.chart, pts)), dot = chart.querySelector('.prog-dot:not(.is-learn)');
+    dot.hidden = p.y === null;
+    if (p.y !== null) { dot.style.left = `${p.x}%`; dot.style.top = `${p.y}%`; }
+    chart.setAttribute('aria-valuenow', pts.length - 1);
+    chart.setAttribute('aria-valuetext', progSay(p));
+  }
+  const progChartOf = e => (e.target.closest ? e.target.closest('.prog-chart') : null);
+  function progPointed(e) {   // the nearest day, or the week, to where the pointer is across the plot
+    const chart = progChartOf(e);
+    if (!chart) return;
+    const r = chart.querySelector('.prog-plot').getBoundingClientRect(), n = Number(chart.getAttribute('aria-valuemax')) + 1, f = r.width ? (e.clientX - r.left) / r.width : 1;
+    progShow(chart, chart.dataset.chart === 'grew' ? Math.round(f * (n - 1)) : Math.floor(f * n));
+  }
+  container.addEventListener('pointermove', progPointed);
+  container.addEventListener('pointerdown', progPointed);
+  container.addEventListener('pointercancel', e => { const chart = progChartOf(e); if (chart) progHide(chart); });   // the finger was scrolling the page
+  container.addEventListener('pointerout', e => { const chart = progChartOf(e); if (chart && e.pointerType !== 'touch' && !chart.contains(e.relatedTarget)) progHide(chart); });
+  document.addEventListener('pointerdown', e => { if (!progChartOf(e)) document.querySelectorAll('.prog-chart.is-on').forEach(progHide); }, true);   // a finger's stays until you touch somewhere else
+  container.addEventListener('focusout', e => { const chart = progChartOf(e); if (chart) progHide(chart); });
+  container.addEventListener('keydown', e => {
+    const chart = progChartOf(e), step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, Home: -1e9, End: 1e9 }[e.key];
+    if (!chart || (step === undefined && e.key !== 'Escape')) return;
+    if (e.key === 'Escape') { if (!chart.classList.contains('is-on')) return; e.stopPropagation(); progHide(chart); return; }
+    e.preventDefault();
+    const last = Number(chart.getAttribute('aria-valuemax')), at = Number(chart.getAttribute('aria-valuenow'));
+    progShow(chart, Math.max(0, Math.min(last, at + step)));
+  });
+  // Answers, a week at a time over the last twelve; a day at a time while there are less than three weeks of them
+  function progWeeks(hists, start, t) {
+    const span = t - start + 1, each = span < 21 ? 1 : 7, n = each === 1 ? Math.max(2, span) : Math.min(PROG_WEEKS, Math.ceil(span / 7));
+    return Array.from({ length: n }, (_, b) => {
+      const to = t - (n - 1 - b) * each, from = to - each + 1;
+      let a = 0, r = 0;
+      for (const h of hists) for (let d = from; d <= to; d++) if (h[d]) { a += h[d].n || 0; r += h[d].r || 0; }
+      return { from, to, n: a, r };
+    });
+  }
+  // Gained: known now, less known on the day the history began
+  function progGain(hist, known) {
     const ds = Object.keys(hist).map(Number).filter(d => hist[d] && typeof hist[d].k === 'number').sort((a, b) => a - b);
-    if (!ds.length) return { range, gained: 0, sub: 'since today — it grows as you go' };
-    const start = ds[0], before = range === 'all' ? start - 1 : t - Number(range);
-    const baseDay = ds.filter(d => d <= before).pop(), gained = known - hist[baseDay === undefined ? start : baseDay].k;
-    let sub;
-    if (Object.keys(hist).length < 3) sub = 'since today — it grows as you go';
-    else if (baseDay !== undefined) sub = `since ${progShort(before + 1)}`;
-    else {
-      const perWeek = gained / Math.max(1, (t - start) / 7);
-      sub = `since you started${gained > 0 ? ` · ${perWeek >= 1 ? Math.round(perWeek) : perWeek.toFixed(1)} a week` : ''}`;
-    }
-    return { range, gained, sub };
+    return ds.length ? known - hist[ds[0]].k : 0;
   }
-  // The words behind a tile: 'known', 'learning' (practised, not yet known) or 'gained' — the most recently known,
+  // The words behind a number: 'known', 'learning' (practised, not yet known) or 'gained' — the most recently known,
   // as many as Gained says: by the day each turned known (r.kd, noted from Dec 2026), then words known before
   // that, those nearest their third day right first
-  // Conjugations (Dec 2026): I progressi counts the forms of the persons you practise — known, learning, gained (by the
+  // Conjugations (Dec 2026): the card counts the forms of the persons you practise — known, learning, gained (by the
   // day each turned known: the forms began fresh) — with each person's share and the verbs whose every form is known
   function formProgress() {
     const dir = mapDir(subject), srs = seedSrs('forme', dir), st = readStats('forme', dir), pick = activePersons(), verbs = SUBJECTS[subject].items;
@@ -9609,35 +9619,18 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     }
     return { dir, srs, pick, known, learning, per, firm, full, part, verbs: verbs.length, total: verbs.length * pick.length };
   }
-  function formGain(fp, hist, t) {
-    const range = progRange(), days = Object.keys(hist).length;
-    if (range !== 'all') {
-      const from = t - Number(range), keys = fp.known.filter(k => fp.srs[k] && typeof fp.srs[k].kd === 'number' && fp.srs[k].kd > from);
-      return { gained: keys.length, keys, sub: `since ${progShort(from + 1)}` };
-    }
-    const gained = fp.known.length, start = Math.min(t, ...Object.keys(hist).map(Number)), perWeek = gained / Math.max(1, (t - start) / 7);
-    return { gained, keys: fp.known, sub: days < 3 ? 'since today — it grows as you go' : `since you started${gained > 0 ? ` · ${perWeek >= 1 ? Math.round(perWeek) : perWeek.toFixed(1)} a week` : ''}` };
-  }
-  function formPersonsHTML(fp) {
+  function formPersonsHTML(fp) {   // a small bar a person, in place of the one: how many of the verbs you know in it. One you're learning forms of plays them
     const counts = fp.pick.map(p => fp.per[p].known), low = Math.min(...counts), high = Math.max(...counts);
-    const rows = fp.pick.map(p => {
-      const x = fp.per[p], label = personLabel[p], pct = Math.round(x.known / fp.verbs * 100);
-      const cls = `prog-person${low < high && x.known === low ? ' weakest' : ''}`;
-      const inner = `<span class="pp-name">${label}</span><span class="pp-bar" aria-hidden="true"><i class="k" style="flex: ${x.known}"></i><i class="l" style="flex: ${x.learning}"></i><i class="n" style="flex: ${fp.verbs - x.known - x.learning}"></i></span><span class="pp-n">${x.known} · ${pct}%</span>`;
-      return `<li>${x.learning
-        ? `<button type="button" class="${cls}" data-prog-person="${p}" title="${progTip(`Play the ${x.learning} ${label} forms you’re learning`)}" aria-label="${progTip(`${label}: ${x.known} of ${fp.verbs} known — play the ${x.learning} you’re learning`)}">${inner}</button>`
-        : `<div class="${cls}">${inner}</div>`}</li>`;
-    }).join('');
-    const all = fp.pick.length === personOrder.length;
-    return `
-      <div class="prog-head"><span class="en-label">By person</span><span class="prog-key">known, of ${fp.verbs} verbs</span></div>
-      <ul class="prog-persons">${rows}</ul>
-      <div class="prog-full"><span class="prog-big">${fp.full}</span><span class="prog-full-text"><span class="prog-what">verbs fully conjugated</span><span class="prog-sub">${all ? 'all six forms known' : 'every form you practise known'} · ${fp.part} partly</span></span></div>`;
+    return `<ul class="prog-persons" aria-label="By person">${fp.pick.map(p => {
+      const x = fp.per[p], label = personLabel[p], says = `${label}: ${x.known} of ${fp.verbs} known`, cls = `prog-person${low < high && x.known === low ? ' weakest' : ''}`;
+      const inner = `<i aria-hidden="true"><i class="k" style="flex: ${x.known}"></i><i class="l" style="flex: ${x.learning}"></i><i class="n" style="flex: ${fp.verbs - x.known - x.learning}"></i></i><span>${label.split('/')[0].trim()}</span>`;
+      return `<li>${x.learning ? `<button type="button" class="${cls}" data-prog-person="${p}" title="${progTip(`Play the ${x.learning} ${label} forms you’re learning`)}" aria-label="${progTip(`${says} — play the ${x.learning} you’re learning`)}">${inner}</button>` : `<span class="${cls}" title="${progTip(says)}">${inner}</span>`}</li>`;
+    }).join('')}</ul>`;
   }
   function progWords(kind) {
     if (formsOn()) {   // Conjugations: the forms
       const fp = formProgress();
-      return kind === 'known' ? fp.known : kind === 'learning' ? fp.learning : formGain(fp, loadHist('forme', fp.dir), today()).keys;
+      return kind === 'learning' ? fp.learning : fp.known;   // the forms began fresh, so every one known was gained
     }
     const dir = mapDir(subject), srs = seedSrs(subject, dir), st = readStats(subject, dir), known = [], learning = [];
     for (const n of SUBJECTS[subject].items) {
@@ -9648,23 +9641,23 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (kind === 'known') return known;
     if (kind === 'learning') return learning;
     const rank = r => (r && typeof r.kd === 'number' ? [1, r.kd, 0] : [0, -((r && r.rd) || 0), (r && (r.rl || r.l)) || 0]);
-    const n = progGain(loadHist(subject, dir), known.length, today()).gained;
+    const n = progGain(loadHist(subject, dir), known.length);
     return known.map(k => [k, rank(srs[k])]).sort(([, a], [, b]) => (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2])).slice(0, Math.max(0, n)).map(([k]) => k);
   }
-  function mapProgressHTML() {
+  function sectionProgressHTML() {
     const cfg = SUBJECTS[subject], t = today(), dir = mapDir(subject);   // English → Italian where Italian → English is earned
-    const fp = formsOn() ? formProgress() : null, store = fp ? 'forme' : subject, word = fp ? 'forms' : cfg.itemWords;   // Conjugations: the forms
-    let known = 0, learning = 0, firm = 0, total = cfg.items.length;
-    if (fp) { known = fp.known.length; learning = fp.learning.length; firm = fp.firm; total = fp.total; }
+    const fp = formsOn() ? formProgress() : null, store = fp ? 'forme' : subject;   // Conjugations: the forms
+    let known = 0, learning = 0, total = cfg.items.length;
+    if (fp) { known = fp.known.length; learning = fp.learning.length; total = fp.total; }
     else {
       const srs = seedSrs(subject, dir), st = readStats(subject, dir);
-      for (const n of cfg.items) {   // as progWords counts them, so a tile's number is the round it plays
+      for (const n of cfg.items) {   // as progWords counts them, so a number is the round it plays
         const s = st[n.noun];
-        if (knowState(srs[n.noun], s).known) { known++; if (srs[n.noun] && srs[n.noun].b >= 4) firm++; }
+        if (knowState(srs[n.noun], s).known) known++;
         else if (s && s.seen > 0) learning++;
       }
     }
-    const tried = known + learning, pctOf = v => (total ? Math.round(v / total * 100) : 0);
+    const tried = known + learning;
     // Today's counts; a first visit starts the history. The forms' record counts every person (the chart's key too): with only some chosen, the chart says so
     let now = { k: known, p: tried };
     for (const sp of storeParts(store)) {   // Presente: each part keeps its own record
@@ -9675,77 +9668,36 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         saveHist(sp, way, h);
       }
     }
-    const someForms = fp && fp.pick.length < personOrder.length;
-    const hist = loadHist(store, dir);
-    const dayKeys = Object.keys(hist).map(Number).sort((a, b) => a - b), start = dayKeys[0];
-    const range = progRange();
-    const span = range === 'all' ? Math.max(14, t - start + 1) : +range;
-    const days = Array.from({ length: span }, (_, i) => t - span + 1 + i);
-    let lastK = null, lastP = null;
-    const kAt = [], pAt = [];
-    for (const d of days) {
-      if (hist[d]) { lastK = hist[d].k; if (typeof hist[d].p === 'number') lastP = hist[d].p; }
-      kAt.push(d < start ? null : lastK);
-      pAt.push(d < start ? null : lastP);
+    const hist = loadHist(store, dir), start = Math.min(...Object.keys(hist).map(Number)), grew = [];
+    for (let d = start, k = 0, p = 0; d <= t; d++) {   // a day without practice stands as the one before
+      if (d === t) { k = now.k; p = now.p; } else if (hist[d]) { k = hist[d].k || 0; p = typeof hist[d].p === 'number' ? hist[d].p : p; }
+      grew.push({ day: d, k, p: Math.max(k, p) });
     }
-    const gain = fp ? formGain(fp, hist, t) : progGain(hist, known, t);
-    // Getting it right: % right per day over a week or a month, per week over all of it
-    const bucket = range === 'all' ? 7 : 1, nb = Math.ceil(span / bucket), acc = [];
-    for (let b = 0; b < nb; b++) {
-      const to = t - (nb - 1 - b) * bucket, from = to - bucket + 1;
-      let an = 0, ar = 0;
-      for (let d = from; d <= to; d++) if (hist[d]) { an += hist[d].n || 0; ar += hist[d].r || 0; }
-      const pct = an ? Math.round(ar / an * 100) : null;
-      acc.push({ n: an, pct, label: progShort(to), tip: an ? `${bucket === 1 ? progDate(to) : `Week to ${progShort(to)}`} · ${pct}% right · ${an} answers` : `${bucket === 1 ? progDate(to) : `Week to ${progShort(to)}`} · no practice` });
-    }
-    const withAns = acc.filter(a => a.n), nowAcc = withAns[withAns.length - 1];   // the latest figure: in the chart's label, and its tooltips
-    const seg = (cls, v, label) => (v ? `<span class="prog-seg ${cls}" style="flex: ${v}" title="${progTip(`${label}: ${v} (${pctOf(v)}%)`)}"></span>` : '');
-    const ranges = PROG_RANGES.map(([k, l]) => `<button type="button" class="ghost${range === k ? ' active' : ''}" data-prog-range="${k}" aria-pressed="${range === k}">${l}</button>`).join('<span class="meta-sep">·</span>');
-    const early = dayKeys.length < 3;
-    const Word = word[0].toUpperCase() + word.slice(1);
-    // A key like the bar's: a swatch, a name and today's count, one a line
-    const keyHTML = rows => `<ul class="prog-legend prog-split-key">${rows.map(([c, l, v, tip]) => `<li${tip ? ` title="${progTip(tip)}"` : ''}><i class="${c}"></i><span>${l}</span><b>${v}</b></li>`).join('')}</ul>`;
-    return `
-      <h3 class="endings-title" data-gloss="i progressi">I progressi</h3>
-      <div class="prog-subrow">
-        <div class="endings-sub">${escapeHTML(cfg.title)} · ${dirShort()}</div>
-        <span class="person-quick prog-range" role="group" aria-label="Period">${ranges}</span>
-      </div>
-      <div class="prog-tiles">
-        ${progTileHTML('known', known, 'known', `of ${total}${fp ? ' forms' : ''} · ${pctOf(known)}%`, `Play all ${known} known`)}
-        ${progTileHTML('learning', learning, 'learning', 'practised, not yet known', `Play all ${learning} you’re learning`)}
-        ${progTileHTML('gained', gain.gained, 'gained', gain.sub, `Play the ${gain.gained} you learnt most recently`, gain.gained > 0 ? `+${gain.gained}` : gain.gained)}
-      </div>
-      <div class="prog-split" role="img" aria-label="${progTip(`${firm} well known, ${known - firm} newly known, ${learning} learning, ${total - tried} not tried`)}">${seg('k', firm, `Well known: ${PROG_WELL}`)}${seg('k2', known - firm, `Newly known: ${PROG_NEWLY}`)}${seg('l', learning, 'Still learning')}${seg('n', total - tried, 'Not tried yet')}</div>
-      ${keyHTML([['s-k', 'well known', firm, PROG_WELL], ['s-k2', 'newly known', known - firm, PROG_NEWLY], ['s-l', 'learning', learning, ''], ['s-n', 'not tried', total - tried, '']])}
-      ${fp && fp.pick.length > 1 ? formPersonsHTML(fp) : ''}
-      <div class="prog-head"><span class="en-label">${Word} over time</span>${someForms ? '<span class="prog-key">all six persons</span>' : ''}</div>
-      ${progChartHTML('lines', days.map((d, i) => ({ label: progShort(d), tip: kAt[i] === null ? `${progDate(d)} · before your history began` : `${progDate(d)} · ${kAt[i]} known${pAt[i] !== null ? ` · ${pAt[i]} practised` : ''}` })),
-          { h: 112, min: 10, bridge: true, ticks: progTicks, series: [{ cls: 'prog-line2', vals: pAt }, { cls: 'prog-line', area: true, vals: kAt }], aria: `${word} known over time: ${now.k} known, ${now.p} practised` })}
-      ${keyHTML([['s-k', 'known', now.k, ''], ['s-p', 'practised', now.p, '']])}
-      ${early ? `<p class="prog-cap">Your daily history starts ${progDate(start, { day: 'numeric', month: 'long' })} — the lines grow as you practise.</p>` : ''}
-      <div class="prog-head"><span class="en-label">Getting it right</span><span class="prog-key">${bucket === 1 ? 'by day' : 'by week'}</span></div>
-      ${progChartHTML('acc', acc, { h: 86, ticks: progTicks, aria: `share of answers right${nowAcc ? `: ${nowAcc.pct}% lately` : ''}` })}
-      ${nowAcc ? '' : `<p class="prog-cap">No answers yet in this period.</p>`}
-`;   // the section's chart opens from Le regole, by its title (Nov 2026)
+    const gained = fp ? known : progGain(hist, known), unit = fp ? 'forms' : cfg.itemWords, plays = (n, kind, tip) => (n > 0 ? [kind, tip] : []);
+    return progCardHTML('section', {
+      title: `${SECTION_SHORT[subject] || navLabel(subject)} progress`, note: cfg.numeri || cfg.pronomi ? `<small>${dirShort()}</small>`   // where the direction is a mode, which one
+        : fp && fp.pick.length > 1 ? `<small title="Known in ${fp.pick.length === personOrder.length ? 'all six persons' : 'every person you practise'}${fp.part ? `. ${fp.part} more in some` : ''}">${phCount(fp.full, 'verb')} in full</small>` : '',
+      nums: [[known, fp ? 'forms known' : 'known', ...plays(known, 'known', `Play all ${known} known`)], [learning, 'learning', ...plays(learning, 'learning', `Play all ${learning} you’re learning`)],
+        [gained > 0 ? `+${itFmt(gained)}` : gained, 'gained', ...plays(gained, 'gained', `Play the ${gained} you learnt most recently`)]],
+      known, learning, total, unit: unit[0].toUpperCase() + unit.slice(1), grew, right: progWeeks([hist], start, t), began: start,
+      grewNote: fp && fp.pick.length < personOrder.length ? 'all six persons' : '', bars: fp && fp.pick.length > 1 ? formPersonsHTML(fp) : ''
+    });
   }
-  // Hover or tap a day: the crosshair, and its numbers
-  function progShowTip(chart, hit) {
-    const tip = chart.querySelector('.prog-tip'), cross = chart.querySelector('.prog-cross'), svg = chart.querySelector('svg');
-    if (!tip || !svg) return;
-    const x = +hit.dataset.x;
-    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
-    tip.textContent = hit.dataset.tip;
-    tip.hidden = false;
-    const scale = (svg.getBoundingClientRect().width || PROG_W) / PROG_W;
-    tip.style.left = `${Math.round(x * scale)}px`;
-    tip.classList.toggle('flip', x > PROG_W * 0.62);
-    tip.classList.toggle('flip-l', x < PROG_W * 0.3);
+  // Every section together, in words (Il mio italiano's count), over the last twelve weeks: the phone's Today
+  let allProgressKept = null;
+  function allProgress() {
+    return (allProgressKept || (allProgressKept = keptWhileSame(() => {
+      const s = italianoStats(), t = today(), days = h => Object.keys(h).map(Number).sort((a, b) => a - b), words = IT_TREND_SECTIONS.map(x => loadHist(x, 'en-it')), grew = [];
+      const all = Object.entries(SUBJECTS).filter(([, c]) => c.map && c.statsKeys && !c.parts).flatMap(([x, c]) => Object.keys(c.statsKeys).map(d => loadHist(x, d))), first = Math.min(t, ...all.flatMap(h => days(h).slice(0, 1)));
+      const start = Math.max(first, t - PROG_WEEKS * 7 + 1), at = words.map(h => { const ds = days(h); let i = 0, k = 0, p = 0; return d => { while (i < ds.length && ds[i] <= d) { const e = h[ds[i++]]; k = e.k || 0; p = typeof e.p === 'number' ? e.p : p; } return [k, Math.max(k, p)]; }; });
+      for (let d = start; d <= t; d++) { const now = at.map(f => f(d)); grew.push([d, now.reduce((a, x) => a + x[0], 0), now.reduce((a, x) => a + x[1] - x[0], 0)]); }
+      const [, k1, l1] = grew[grew.length - 1], share = (v, now, end) => (end ? Math.round(v * now / end) : 0);   // the sections' histories count cards; a word in two of them is one word, so they're drawn to end on today's figures
+      return { s, first, right: progWeeks(all, start, t), grew: grew.map(([day, k, l]) => { const kn = share(k, s.say, k1); return { day, k: kn, p: kn + share(l, s.learn, l1) }; }) };
+    })))();
   }
-  function progHideTip(chart) {
-    const tip = chart.querySelector('.prog-tip'), cross = chart.querySelector('.prog-cross');
-    if (tip) tip.hidden = true;
-    if (cross) cross.setAttribute('visibility', 'hidden');
+  function allProgressHTML() {
+    const { s, first, right, grew } = allProgress();
+    return progCardHTML('all', { title: 'Your progress', go: 'data-ph-tab="me"', nums: [[s.say, 'known'], [s.learn, 'learning'], [itSigned(s.weekSay), 'this week']], known: s.say, learning: s.learn, total: s.total, unit: 'Words', grew, right, began: first });
   }
   // The whole key (and How it's scored): behind the heading's ⓘ since Dec 2026 (renderSectionHead); four of its samples show in the heading
   function mapFullKeyHTML(s) {
@@ -9765,8 +9717,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // ===== Your palest words, and your most missed (Dec 30 2026, in the place of Ripasso del giorno: Nassim chose 20B and 21B
   // of the canvas "Il Mazzo — the phone, redesigned", 84063c85-8572-48f6-90ca-7ee230f13a7c) =====
   // The words you know that have waited longest, whatever their section, and the ones you've missed most and not put right
-  // since. One card has both: on the phone's Today, and beside the computer's map, over I progressi (a topic you open takes
-  // the whole column). Each plays a round of just those words, English → Italian (known means that way), and leaves your hand
+  // since. One card has both: on the phone's Today, and at the top of the column beside the computer's map (a topic you open
+  // takes the whole column). Each plays a round of just those words, English → Italian (known means that way), and leaves your hand
   // as it was; bring them back, and the next take their place. Nothing is due and nothing is counted down.
   // Tests: tests/palest.test.js, tests/phone-home.test.js.
   const PALE_MOST = 26;   // two rows of thirteen
@@ -9826,12 +9778,84 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const pale = palest(), n = pale.length, missed = mostMissed(), m = missed.length, next = n ? null : nextPale();
     return (n ? `<h2 class="pale-h">${n === 1 ? 'Your palest word' : `Your ${n} palest words`}</h2>
         <div class="pale-sq" aria-hidden="true">${pale.map((c, i) => `<i style="background: ${mapFadeColor(0.94 - 0.6 * i / Math.max(1, n - 1))}"></i>`).join('')}</div>
-        <p class="pale-words" lang="it">${pale.slice(0, 6).map(c => escapeHTML(c.it)).join(', ')}</p>
         <button type="button" class="pale-go" ${act}="palest">${phIcon('loop', 18, 2)}Bring ${n === 1 ? 'it' : 'them'} back</button>`
       : next ? `<h2 class="pale-h">Nothing is fading</h2><p class="pale-say">Next to go: <em lang="it">${escapeHTML(next.word)}</em>${next.others ? ` and ${next.others} more` : ''}, ${mapDayLabel(next.day)}.</p>` : start)
       + (m ? `<button type="button" class="pale-more" ${act}="missed"><span class="pale-mini" aria-hidden="true">${missed.slice(0, 4).map(c => `<i style="background: ${mapColor(c.rate)}"></i>`).join('')}</span><span>${m === 1 ? 'Your most missed word' : `Your ${m} most missed`}</span>${phIcon('right', 18)}</button>` : '');
   }
-  // The map in parts (Dec 2026, quicker setup pages): each row, the panel and the palest words' card, apart from the frame around them, so a
+  // ===== Where you left off, and where next (Dec 30 2026, Nassim's final pick on the same canvas; they lived in the bell) =====
+  // Four tiles under your palest words, on the phone's Today and in the computer's column. Last hand, the round you left
+  // part-way (gone once it's finished), and Saved hand, the deck you saved (there till you forget it): a tap carries on, ⋯ has
+  // the rest. Learn is Il percorso, at the goal you're on. Read is your story. act: the attribute their buttons carry, data-do
+  // on the computer and data-ph on the phone; what they do is DO, for both. Tests: tests/tiles.test.js.
+  let tileMore = null;   // the hand whose ⋯ is open: 'last' or 'saved'
+  const deckWhat = d => (d.review ? (d.labels && d.labels.title) || 'A mixed round' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);   // what a kept round was of: its section, or the name it was dealt under
+  function handTileHTML(id, d, name, act, alone) {
+    const n = d.deck.length, what = escapeHTML(String(deckWhat(d)).replace(/^Your (.)/, (m, c) => c.toUpperCase())), open = tileMore === id;
+    const at = d.done ? `${d.score} of ${n} right` : d.index ? `${d.index + 1} of ${n}` : phCount(n, 'card');
+    return `<div class="tile tile-hand${alone ? ' is-wide' : ''}${open ? ' is-open' : ''}"><button type="button" class="tile-go" ${act}="${id}-go" aria-label="${name}: ${what}, ${at}. ${d.done ? 'Play it again' : d.index ? 'Carry on' : 'Start'}"><span class="tile-h">${name}</span>`
+      + `<span class="tile-sub"><span>${what}</span>, ${at}</span><span class="tile-bar"><i style="width: ${d.done ? 100 : d.index ? Math.round(100 * (d.index + 1) / n) : 0}%"></i></span></button>`
+      + `<button type="button" class="tile-more" ${act}="${id}-more" aria-expanded="${open}" aria-label="More for your ${name.toLowerCase()}">${phIcon('more', 20)}</button>`
+      + `${open ? `<div class="tile-menu">${d.index && !d.done ? `<button type="button" ${act}="${id}-restart">From the start</button>` : ''}<button type="button" ${act}="${id}-forget">Forget it</button></div>` : ''}</div>`;
+  }
+  function tilesHTML(act) {
+    const saved = savedDeck(), last = lastDeck(), hands = [];
+    if (last && last.index && !last.done && !(saved && last.id && saved.id === last.id)) hands.push(['last', last, 'Last hand']);
+    if (saved) hands.push(['saved', saved, 'Saved hand']);
+    const go = (to, name, art, key, more, cls) => `<button type="button" class="tile tile-go ${cls}" ${act}="${to}"><span class="tile-h">${name}${phIcon('right', 17)}</span><span class="tile-art">${art}</span>${key}${more}</button>`;
+    const stages = pcStates(), cur = stages.find(s => !s.passed), g = cur ? pcGoalOf(cur) : { known: stages.length, total: stages.length }, left = g.total - g.known;
+    const togo = !cur ? 'Every stage passed' : `${left} ${g.scene ? 'to name' : `${cur.key === 'nomi' ? (left === 1 ? 'noun' : 'nouns') : g.infs ? (left === 1 ? 'verb' : 'verbs') : left === 1 ? 'form' : 'forms'} to go`}`;
+    const st = storyNow(), where = st.write ? `Writing it back, ${st.right} of ${st.of}` : st.n ? `Paragraph ${st.n} of ${st.of}` : st.again ? 'Read it again' : 'Not read yet';
+    let read = 444 * (st.write ? st.right : st.n) / st.of;   // the page's five lines, and how far down them you are
+    const page = [100, 94, 100, 88, 62].map(w => { const f = Math.max(0, Math.min(w, read)); read -= f; return `<i style="width: ${w}%">${f ? `<i style="width: ${Math.round(100 * f / w)}%"></i>` : ''}</i>`; }).join('');
+    return hands.map(([id, d, name]) => handTileHTML(id, d, name, act, hands.length === 1)).join('')
+      + go('percorso', 'Learn', `${phRing(pcPct(g.known, g.total))}<b>${g.known} of ${g.total}</b>`, '<span class="tile-key" data-gloss="il percorso">Il percorso</span>', `<span class="tile-say">${togo}</span>`, 'tile-learn')
+      + go('story', 'Read', `<span class="tile-page" aria-hidden="true">${page}</span>`, `<span class="tile-key" lang="it">${storyEsc(st.s.title)}</span>`, `<span class="tile-say">${where}</span>`, 'tile-read');
+  }
+  function storyNow() {   // the story to go on with: the one you were in last, reading it or writing it back; another left part-way; the next you haven't read
+    const read = raccontiLoad(RACCONTI_READ_KEY), last = raccontiLatest(), w = raccontiLoad(RACCONTI_WRITE_KEY)[last.id], of = rcwText(last).length, right = rcwCorrect(last).size;
+    const at = s => +(read[s.id] && read[s.id].at) || 0;
+    if (w && last.english && right < of && (+w.at || 0) > at(last)) return { s: last, write: true, p: 0, n: 0, right, of };
+    const begun = RACCONTI.filter(s => raccontoPlace(s.id) > 0).sort((a, b) => at(b) - at(a))[0], fresh = RACCONTI.find(s => !(read[s.id] && read[s.id].done));
+    const s = begun || fresh || [...RACCONTI].sort((a, b) => at(a) - at(b))[0], p = begun ? raccontoPlace(s.id) : 0, text = rcwText(s);   // all read: the one longest ago
+    return { s, p, n: p ? Math.max(1, text.filter(i => i <= p).length) : 0, right: 0, of: text.length, again: !begun && !fresh };
+  }
+  function openStory() {
+    const st = storyNow();
+    if (subject !== 'racconti') applySubject('racconti');
+    raccontiOpen = st.s.id;
+    openRacconto(st.s.id, st.p, null, st.write ? 'en' : 'it');
+  }
+  function openPath() {   // where you are on Il percorso: its deck beside the page, or the sheet where there's no edge for it
+    percorsoView = null;
+    if (!pcWide()) { openPathSheet(); return; }
+    const there = pcRoom() && !pcTucked;
+    if (pcRoom()) pcTucked = false; else { pcDrawer = true; if (container.dataset.deck !== 'over') pcAnim = 'drawer'; }
+    pcRedraw('.pc-top .pc-g.on, .pc-top .pc-cta');
+    const top = there && document.querySelector('#pc-deck .pc-top');   // already out: it says where
+    if (top) { top.classList.add('glow-once'); setTimeout(() => top.classList.remove('glow-once'), 1800); }
+  }
+  function tileShow(id) {   // a hand's ⋯, opened or closed
+    tileMore = id;
+    if (phoneOn()) renderPhone(); else drawNounMap();
+  }
+  const DO = {
+    palest: () => startPalest(), missed: () => startMissed(), percorso: () => openPath(), story: () => openStory(),
+    ...Object.fromEntries([['last', f => resumeLastDeck(f), () => forgetLastDeck()], ['saved', f => resumeSavedDeck(f), () => forgetSavedDeck()]].flatMap(([id, play, forget]) => [
+      [`${id}-go`, () => { tileMore = null; play(false); }], [`${id}-restart`, () => { tileMore = null; play(true); }], [`${id}-forget`, () => { forget(); tileShow(null); }], [`${id}-more`, () => tileShow(tileMore === id ? null : id)]])),
+    'read-aloud': () => { audioPrefs.auto = !audioPrefs.auto; saveAudioPrefs(); if (phoneOn()) phDrawOver(); else { renderAudioRow(); renderSettings(); } },
+    backup: () => backupProgress(), restore: () => pickBackupFile(), signout: () => syncSignOut(false), 'signout-all': () => syncSignOut(true)
+  };
+  container.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && own(DO, b.dataset.do)) DO[b.dataset.do](); });
+  // ⋯'s two choices close on a tap beside them (which does nothing else: they lay a clear sheet over the page, as every menu does) and on Escape
+  document.addEventListener('click', e => { if (tileMore && e.target.isConnected && (e.target.matches('.tile-menu') || !e.target.closest('.tile.is-open'))) tileShow(null); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !tileMore || container.dataset.view !== 'setup') return;
+    const id = tileMore;
+    tileShow(null);
+    const b = document.querySelector(`.tile-more:is([data-do="${id}-more"], [data-ph="${id}-more"])`);
+    if (b) b.focus({ preventScroll: true });
+  });
+  // The map in parts (Dec 2026, quicker setup pages): each row and each card of its column, apart from the frame around them, so a
   // redraw can put in just the rows that changed (drawNounMap) — a tap on ＋ Add rebuilt and laid out all ~3,000 squares.
   // nounMapInner is the whole of it, as one piece of HTML. Each part is trimmed: put in by outerHTML, its spaces would pile up.
   function nounMapInner() { return nounMapParts().html; }
@@ -9864,11 +9888,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         </div>`;
     };
     const parts = [], part = (id, html) => { parts.push([id, html.trim()]); return `<!--part:${id}-->`; }, rowPart = x => part(`row:${x.t.key}`, row(x));
-    const card = open ? '' : paleCardHTML('data-pale');   // the topic you open takes the whole column
+    const card = open ? '' : paleCardHTML('data-do');   // the topic you open takes the whole column
     const frame = `
       <p class="vh map-dir">La mappa · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</p>
       <div class="map-layout">
-        <div class="map-side">${part('pale', `<section class="pale" id="pale" aria-label="Your palest words"${card ? '' : ' hidden'}>${card}</section>`)}${part('panel', `<aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true, sc.forms) : mapProgressHTML()}</aside>`)}</div>
+        <div class="map-side">${part('pale', `<section class="pale" id="pale" aria-label="Your palest words"${card ? '' : ' hidden'}>${card}</section>`)}${part('tiles', `<section class="tiles" id="map-tiles" aria-label="Where you left off, and where next"${open ? ' hidden' : ''}>${open ? '' : tilesHTML('data-do')}</section>`)}${part('panel', open
+          ? `<aside class="endings map-panel" id="map-panel" data-panel-of="${escapeHTML(open.t.key)}" aria-label="${escapeHTML(open.t.label)}">${mapDetailHTML(open, true, sc.forms)}</aside>`
+          : `<aside class="prog-card map-panel" id="map-panel" data-panel-of="" aria-label="Your progress in this section">${sectionProgressHTML()}</aside>`)}</div>
         <div class="map-rows${topics.some(x => x.ripassa) ? ' has-ripassa' : ''}">${cfg.themeGroups   // Possessivi (Nov 2026): Di chi? then Casi speciali, in teaching order — mio before loro
           ? cfg.themeGroups.map(([g, label, en]) => `<div class="map-group" data-group="${g}" data-label="${escapeHTML(label)}"><span class="map-group-name">${label}</span><span class="map-group-en">${en}</span></div>`
               + inOrder.filter(x => x.t.group === g).map(rowPart).join('')).join('')
@@ -9878,7 +9904,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     return { html: frame.replace(/<!--part:([^>]*?)-->/g, (m, id) => byId.get(id)), frame, parts };
   }
   // Since Dec 2026 the wide panel is fixed and scrolls inside itself (before, it stuck and moved with the page): a redraw
-  // keeps its place while it shows the same topic (or story, or I progressi: data-panel-of, as drawn — the click handlers
+  // keeps its place while it shows the same topic (or story, or your progress: data-panel-of, as drawn — the click handlers
   // change mapOpen before they redraw); one newly opened starts at its top.
   function keepPanelScroll(draw) {
     const was = document.getElementById('map-panel'), at = was ? was.scrollTop : 0, open = was ? was.dataset.panelOf : null;
@@ -9904,16 +9930,12 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (here && mapDrawn.html === m.html) return;
     if (!(here && mapDrawn.frame === m.frame && mapPatch(box, m.parts))) keepPanelScroll(() => { box.innerHTML = m.html; });
     mapDrawn = { box, html: m.html, frame: m.frame, parts: new Map(m.parts) };
-    applyDockReach();
-    fitMapSide();
   }
   function mapPatch(box, parts) {   // the parts that changed, put in place of the old ones; false if one can't be found
     const changed = parts.filter(([id, html]) => mapDrawn.parts.get(id) !== html);
     const rows = box.querySelector('.map-rows'), live = new Map();
     if (rows) for (const el of rows.children) if (el.dataset && el.dataset.topic) live.set(`row:${el.dataset.topic}`, el);
-    const panel = box.querySelector('#map-panel'), pale = box.querySelector('#pale');
-    if (panel) live.set('panel', panel);
-    if (pale) live.set('pale', pale);
+    for (const [id, sel] of [['pale', '#pale'], ['tiles', '#map-tiles'], ['panel', '#map-panel']]) { const el = box.querySelector(sel); if (el) live.set(id, el); }
     if (changed.some(([id]) => !live.has(id))) return false;
     const had = document.activeElement, keep = had && box.contains(had) ? mapFocusKey(had) : null;
     for (const [id, html] of changed) {
@@ -9925,8 +9947,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   }
   function mapFocusKey(el) {   // the button the focus was on, found again in the redrawn row
     const q = (attr, v) => `[${attr}="${String(v).replace(/["\\]/g, m => `\\${m}`)}"]`;
-    const b = el.closest('[data-map-toggle], [data-map-ripassa], [data-map-noun], [data-map-pick], [data-prog-play], [data-prog-person], [data-prog-range], [data-pale], [data-map-close]');
-    if (b) for (const a of ['data-pale', 'data-map-toggle', 'data-map-ripassa', 'data-map-noun', 'data-map-pick', 'data-prog-play', 'data-prog-person', 'data-prog-range']) if (b.hasAttribute(a)) return q(a, b.getAttribute(a));
+    const b = el.closest('[data-map-toggle], [data-map-ripassa], [data-map-noun], [data-map-pick], [data-prog-play], [data-prog-person], [data-do], [data-map-close]');
+    if (b) for (const a of ['data-do', 'data-map-toggle', 'data-map-ripassa', 'data-map-noun', 'data-map-pick', 'data-prog-play', 'data-prog-person']) if (b.hasAttribute(a)) return q(a, b.getAttribute(a));
     if (b) return '[data-map-close]';
     const row = el.closest('.map-head') && el.closest('.map-row');
     return row ? `.map-row${q('data-topic', row.dataset.topic)} .map-head` : null;
@@ -9967,17 +9989,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     };
     const topicEdit = change => { change(); syncChipsToDeck(); updateReadout(); refresh(); };
     const mapPractise = practiseWords;
-    box.addEventListener('pointerover', e => {
-      const hit = e.target.closest && e.target.closest('.prog-hit');
-      if (hit) progShowTip(hit.closest('.prog-chart'), hit);
-    });
-    box.addEventListener('pointerout', e => {
-      const chart = e.target.closest && e.target.closest('.prog-chart');
-      if (chart && !chart.contains(e.relatedTarget)) progHideTip(chart);
-    });
     box.addEventListener('click', e => {
-      const pale = e.target.closest('[data-pale]');
-      if (pale) { if (pale.dataset.pale === 'missed') startMissed(); else startPalest(); return; }
       const rip = e.target.closest('[data-map-ripassa]');
       if (rip) {   // a topic's fading words (Nov 25)
         const th = themeByKey(rip.dataset.mapRipassa);
@@ -9991,10 +10003,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         topicEdit(() => (topicInHand(th) && topicComplete(th) ? topicsOut([th.key]) : topicsIn([th.key])));
         return;
       }
-      const pr = e.target.closest('[data-prog-range]');
-      if (pr) { saveMapPrefs({ progRange: pr.dataset.progRange }); refresh(); return; }
       const play = e.target.closest('[data-prog-play]');
-      if (play) {   // I progressi's numbers: a round of those words
+      if (play) {   // the progress card's numbers: a round of those words
         const keys = progWords(play.dataset.progPlay);
         if (keys.length) mapPractise(keys);
         return;
@@ -11326,13 +11336,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   function canUse(feature) {
     return (own(FEATURE_ACCESS, feature) ? FEATURE_ACCESS[feature] : ['dev']).includes(accountType());
   }
-  // Your account (Nov 2026): one line at the foot of Da fare, once signed in — who, and signing out.
-  function accountLineHTML() {
-    const meta = syncMeta();
-    if (!meta.session || !meta.email) return '';
-    return `<div class="todo-account"><span>Signed in as <b>${escapeHTML(meta.email)}</b></span>
-      <span class="todo-account-acts"><button type="button" class="ghost" id="signout-here">Sign out</button><button type="button" class="ghost" id="signout-everywhere">Sign out everywhere</button></span></div>`;
-  }
   // Signing out: anything not yet in your account goes first (if it can't, you're asked), then the session
   // ends — on this device, or on every device — and this device's copy is cleared: it's safe in your account
   // and comes back when you sign in again, and the next person on this browser starts clean.
@@ -11546,7 +11549,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     try { if (!again) localStorage.removeItem(SYNC_BASE_KEY); localStorage.removeItem(ASK_KEY); } catch (e) { /* ignore */ }
     syncDirty = true;
     closeSigninGate();
-    renderTableTabs();   // the account line, at the foot of Da fare
+    renderSettings();   // your account, in Settings
     await syncNow();
     return true;
   }
@@ -11700,7 +11703,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-30T13:25Z';
+  const BUILD = '2026-12-30T14:54Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12358,33 +12361,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   }
   function bandCover() { return coverOf(document.getElementById('setup-top'), 'sticky'); }
   function dockCover() { return coverOf(document.getElementById('table'), 'fixed'); }
-  // How far up from the window's foot the dock and the cards rising out of it reach (tilts included): from 900px the
-  // cards sit on the right, under the panel and the side column, which stop short of them (Dec 2026).
+  // How far up from the window's foot the dock and the cards rising out of it reach (tilts included), for its fade. From 900px
+  // they lie down in it and rise only while you point at them (Dec 30 2026), so there it's the dock alone.
+  const DOCK_FLAT = '(min-width: 900px)';
   function dockReach(cover = dockCover()) {
-    if (!cover) return 0;
+    if (!cover || (typeof window.matchMedia === 'function' && window.matchMedia(DOCK_FLAT).matches)) return cover;
     const tops = [...document.querySelectorAll('#hand-fan > *')].map(c => c.getBoundingClientRect()).filter(b => b.height).map(b => b.top);   // not a hidden + Add
     return Math.ceil(window.innerHeight - Math.min(window.innerHeight - cover, ...tops));
-  }
-  // How far the cards reach goes on its two readers, the dock (its fade) and the map's panel (its foot), not on the root:
-  // it changes as cards come and go, and a new value on the root restyled the whole page on every tap (Dec 2026).
-  // drawNounMap and renderRaccontiHome put it on the panel they draw (the map's, in its column with your palest words).
-  let dockReachPx = '';
-  function applyDockReach() {
-    if (!dockReachPx) return;
-    for (const el of [document.getElementById('table'), document.querySelector('.map-side') || document.getElementById('map-panel')]) {
-      if (el && el.style.getPropertyValue('--dock-reach') !== dockReachPx) el.style.setProperty('--dock-reach', dockReachPx);
-    }
-  }
-  // Under your palest words there's seldom room for all of I progressi: it scrolls, and it ends after its last whole part, so
-  // nothing is cut through (the stylesheet closes it up a little in a laptop's window)
-  function fitMapSide() {
-    const pale = document.getElementById('pale'), panel = document.getElementById('map-panel');
-    if (!pale || !panel) return;
-    if (panel.style.maxHeight) panel.style.maxHeight = '';
-    if (pale.hidden || !pale.offsetHeight || panel.scrollHeight <= panel.clientHeight) return;   // no card over it, or all of it in view (jsdom: no heights at all)
-    const top = panel.getBoundingClientRect().top - panel.scrollTop, room = panel.offsetHeight;
-    const ends = [...panel.querySelectorAll('.prog-tiles, .prog-split, .prog-split-key, .prog-persons, .prog-full, .prog-chart, .prog-cap')].map(el => Math.ceil(el.getBoundingClientRect().bottom - top) + 10).filter(y => y <= room);
-    if (ends.length) panel.style.maxHeight = `${Math.max(...ends)}px`;
   }
   function syncDockRoom() {
     // Written only when they change (Dec 2026): a new value on the root restyles every element on the page
@@ -12394,12 +12377,11 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     put('--dock-h', `${dock}px`);
     const fan = document.getElementById('hand-fan');
     if (fan) fitHandFan(fan);   // the count beside it may have grown: the cards share what room is left
-    dockReachPx = `${dockReach(dock)}px`;
-    applyDockReach();
-    fitMapSide();
+    const table = document.getElementById('table'), reach = `${dockReach(dock)}px`;   // on the dock, not the root: it changes as cards come and go, and a new value there restyled the whole page on every tap
+    if (table && table.style.getPropertyValue('--dock-reach') !== reach) table.style.setProperty('--dock-reach', reach);
     if (typeof ResizeObserver !== 'function') return;
     const w = syncDockRoom.w || (syncDockRoom.w = { ro: new ResizeObserver(() => { syncDockRoom(); fitSidebar(); }), band: null, table: null });
-    const band = document.getElementById('setup-top'), table = document.getElementById('table');
+    const band = document.getElementById('setup-top');
     if (band && band !== w.band) { if (w.band) w.ro.unobserve(w.band); w.ro.observe(band); w.band = band; }
     if (table !== w.table) { if (w.table) w.ro.unobserve(w.table); if (table) w.ro.observe(table); w.table = table; }
   }
@@ -12474,7 +12456,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       if (!saveDeckNow()) { showSaved('Not saved'); return; }
       savedLive = true;
       const last = lastDeck();
-      if (last && roundId && last.id === roundId) forgetLastDeck();   // this round is Il mazzo salvato now: not twice in Da fare
+      if (last && roundId && last.id === roundId) forgetLastDeck();   // this round is Il mazzo salvato now: not twice in the tiles
       showSaved();
     });
     document.getElementById('chart-btn').addEventListener('click', openChart);
@@ -14445,44 +14427,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       + `${tab('stories', 'Stories', 'book')}${tab('me', 'Progress', 'up')}`;
   }
 
-  // ---- Today: your palest words and your most missed, then what you left unfinished ----
-  const phRow = (act, icon, name, sub, { gloss = '', more = '' } = {}) => `<div class="ph-row"><button type="button" class="ph-row-go" data-ph="${act}">${icon}<span class="ph-row-text"><span class="ph-row-name"${gloss ? ` data-gloss="${gloss}"` : ''}>${name}</span><span class="ph-row-sub">${sub}</span></span>${more ? '' : `<span class="ph-row-end">${phIcon('right', 18)}</span>`}</button>${more}</div>`;
-  const phTic = icon => `<span class="ph-tic">${phIcon(icon, 20, 1.7)}</span>`;
+  // ---- Today: your palest words and your most missed, the tiles (where you left off, and where next), and how it's all going ----
   const phRing = p => { const r = 18, c = 2 * Math.PI * r; return `<svg class="ph-ring" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}"/>${p ? `<circle cx="20" cy="20" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>`; };
   const phLine = (vals, w, h, area) => `<svg class="ph-line" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${area ? `<path class="ph-area" d="${itSpark(vals, w, h)} L${w - 2} ${h} L2 ${h}Z"/>` : ''}<path d="${itSpark(vals, w, h)}" vector-effect="non-scaling-stroke"/></svg>`;
-  let phDeckMore = null;   // the kept deck whose two smaller choices are open: 'saved' or 'last'
-  function phDeckRow(id, d, icon, name, gloss) {   // Il mazzo salvato, L'ultimo mazzo: a tap goes on with it; ⋯ has the rest
-    const what = deckWhat(d), n = d.deck.length;
-    const where = d.done ? `finished, ${d.score} of ${n} right` : d.index ? `card ${d.index + 1} of ${n}` : phCount(n, 'card');
-    const open = phDeckMore === id;
-    return phRow(`${id}-go`, phTic(icon), name, `${escapeHTML(String(what))} · ${escapeHTML(where)}`, { gloss,
-      more: `<button type="button" class="ph-ic" data-ph="${id}-more" aria-expanded="${open}" aria-label="More for ${name}">${phIcon('more', 22)}</button>`
-        + `${open ? `<div class="ph-row-more">${d.index && !d.done ? `<button type="button" class="ph-link" data-ph="${id}-restart">From the start</button>` : ''}<button type="button" class="ph-link" data-ph="${id}-forget">Forget it</button></div>` : ''}` });
-  }
-  function phTodayParts(h) {
-    const it = italianoStats(), lead = `<section class="ph-card ph-pale" aria-label="Your palest words">${paleCardHTML('data-ph', `<h2 class="pale-h">Your first words</h2><p class="pale-say">Il percorso starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="pale-go" data-ph="percorso">Begin</button>`)}</section>`;
-    const rows = [], left = handRound(h);
-    rows.push(phRow(h.words ? 'hand-go' : 'tab-cards', phTic(h.words ? 'play' : 'plus'), 'La mia mano', left ? `Carry on from card ${left.index + 1} of ${left.deck.length}` : h.words ? `${phCount(h.cards, 'card')}, not begun` : 'Empty: choose a topic', { gloss: 'la mia mano' }));
-    const saved = savedDeck(), last = lastDeck(), lastRow = last && !(saved && last.id && saved.id === last.id) && !(left && left.id === last.id) && !(last.done && sameHand(last, h));
-    if (lastRow && !last.done) rows.push(phDeckRow('last', last, 'play', 'L’ultimo mazzo', "l'ultimo mazzo"));
-    if (saved) rows.push(phDeckRow('saved', saved, 'save', 'Il mazzo salvato', 'il mazzo salvato'));
-    const stages = pcStates(), cur = stages.find(s => !s.passed);
-    if (cur) {
-      const g = pcGoalOf(cur), n = g.total - g.known, unit = g.scene ? 'to name' : cur.key === 'nomi' ? `${n === 1 ? 'noun' : 'nouns'} to go` : g.infs ? `${n === 1 ? 'verb' : 'verbs'} to go` : `${n === 1 ? 'form' : 'forms'} to go`;
-      rows.push(phRow('percorso', phRing(pcPct(cur.known, cur.total)), 'Il percorso', `Stage ${cur.n} · ${n} ${unit}`, { gloss: 'il percorso' }));
-    } else rows.push(phRow('percorso', phRing(100), 'Il percorso', `All ${stages.length} stages passed`, { gloss: 'il percorso' }));
-    const story = phStory();
-    if (story) rows.push(phRow('story', phTic('book'), `<span lang="it">${storyEsc(story.s.title)}</span>`, story.write ? `Writing it back · ${story.right} of ${story.of} right` : `Paragraph ${story.n} of ${story.of}`));
-    if (lastRow && last.done) rows.push(phDeckRow('last', last, 'play', 'L’ultimo mazzo', "l'ultimo mazzo"));
-    return [['lead', lead], ['rows', `<section class="ph-card ph-rows" aria-label="Where you left off">${rows.join('')}</section>`],
-      ['words', it.say ? `<button type="button" class="ph-words" data-ph-tab="me"><span><b>${itFmt(it.say)} words</b>${it.weekSay ? ` <em>${itSigned(it.weekSay)} this week</em>` : ''}</span>${phLine(it.trend.map(x => x.s), 84, 28)}</button>` : '<div hidden></div>']];
-  }
-  function phStory() {   // the story you're in the middle of, reading or writing: the one you were in last
-    const s = raccontiLatest(), read = raccontiLoad(RACCONTI_READ_KEY)[s.id], write = raccontiLoad(RACCONTI_WRITE_KEY)[s.id], text = rcwText(s);
-    const right = rcwCorrect(s).size;
-    if (write && s.english && right < text.length && (+write.at || 0) > (+(read && read.at) || 0)) return { s, write: true, right, of: text.length };
-    const p = raccontoPlace(s.id);
-    return p > 0 ? { s, p, n: Math.max(1, text.filter(i => i <= p).length), of: text.length } : null;
+  function phTodayParts() {
+    const start = '<h2 class="pale-h">Your first words</h2><p class="pale-say">Il percorso starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="pale-go" data-ph="percorso">Begin</button>';
+    const it = italianoStats();
+    return [['lead', `<section class="pale" aria-label="Your palest words">${paleCardHTML('data-ph', start)}</section>`], ['tiles', `<section class="tiles" aria-label="Where you left off, and where next">${tilesHTML('data-ph')}</section>`],
+      ['progress', it.say || it.learn ? `<section class="prog-card" aria-label="Your progress">${allProgressHTML()}</section>` : '<div hidden></div>']];
   }
 
   // ---- Cards: a section's topics, their squares the full width ----
@@ -14506,7 +14458,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (phFilter === 'all') {
       if (cfg.pronomi) parts.push(['later', `<div class="ph-later"><h2 class="ph-group"><span>Più avanti</span><small>later</small></h2><p><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p></div>`]);
       parts.push(['key', `<details class="ph-key"><summary>What the squares mean</summary>${mapFullKeyHTML(subject)}</details>`]);
-      parts.push(['progress', `<section class="endings ph-progress" aria-label="I progressi">${mapProgressHTML()}</section>`]);
+      parts.push(['progress', `<section class="prog-card" aria-label="Your progress in this section">${sectionProgressHTML()}</section>`]);
     }
     return parts;
   }
@@ -14579,12 +14531,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (c.known) return `${right}${c.last != null && !forms ? ` · last right ${c.age === 0 ? 'today' : c.age === 1 ? 'yesterday' : `${c.age} days ago`}` : ''}`;
     return c.why ? `${right} · ${c.why}` : right;
   }
-  function phSettingsHTML() {
-    const meta = syncMeta(), read = speechAvailable();
-    const row = (act, name, end = phIcon('right', 16, 2)) => `<li><button type="button" class="ph-set" data-ph="${act}"><span>${name}</span>${end}</button></li>`;
-    return phSheetHTML('impostazioni', 'Settings', `<ul>${read ? `<li><button type="button" class="ph-set" role="switch" aria-checked="${!!audioPrefs.auto}" data-ph="read-aloud"><span>Read answers aloud</span><i class="ph-switch-i"></i></button></li>` : ''}`
-      + `${row('backup', 'Back up my progress')}${row('restore', 'Restore from a file')}${meta.session && meta.email ? `${row('signout', 'Sign out', '')}${row('signout-all', 'Sign out everywhere', '')}` : ''}</ul>${meta.session && meta.email ? `<p class="ph-who">Signed in as ${escapeHTML(meta.email)}</p>` : ''}`);
-  }
+  const phSettingsHTML = () => phSheetHTML('impostazioni', 'Settings', settingsHTML('data-ph'));
 
   // ---- Finding a word: every section's, and the topics, by any word in the Italian or the English ----
   const phPlain = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -14724,8 +14671,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     container.insertBefore(ph, container.querySelector(':scope > header'));
     container.append(tabs, over);
     [ph, tabs, over].forEach(el => { el.addEventListener('click', phClick); el.addEventListener('touchstart', () => {}, { passive: true }); });   // iOS shows a press (:active) only where a touch is listened for
-    ph.addEventListener('pointerover', e => { const hit = e.target.closest && e.target.closest('.prog-hit'); if (hit) progShowTip(hit.closest('.prog-chart'), hit); });
-    ph.addEventListener('pointerout', e => { const chart = e.target.closest && e.target.closest('.prog-chart'); if (chart && !chart.contains(e.relatedTarget)) progHideTip(chart); });
     phDragging(over);
     over.addEventListener('scroll', e => { if (phSheet === 'cerca' && !phKeysDown && e.target.scrollTop > 24) { phKeysDown = true; container.dataset.find = 'list'; } }, true);   // reading the list: the keys make way
   }
@@ -14825,12 +14770,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const phPress = sel => { const b = document.querySelector(sel); if (b) b.click(); };   // the computer page's own button does it
   const PH_DO = {
     close: () => phClose(), sezioni: () => phShow('sezioni'), mano: () => phShow('mano'), impostazioni: () => phShow('impostazioni'), cerca: () => phShow('cerca'),
-    regole: () => openRules(), palest: () => startPalest(), missed: () => startMissed(), percorso: () => openPathSheet(),
-    story: () => { const st = phStory(); if (!st) return; if (subject !== 'racconti') applySubject('racconti'); raccontiOpen = st.s.id; openRacconto(st.s.id, st.p || 0, null, st.write ? 'en' : 'it'); },
+    regole: () => openRules(), ...DO,
     'tab-cards': () => { if (phTab === 'cards') phClose(); else { phSheet = null; phGo('cards'); } }, 'hand-go': () => phHandGo(), 'hand-restart': () => phHandGo(true), 'hand-clear': () => clearHand(), spasso: () => showSpassoPop(),
-    'last-go': () => resumeLastDeck(false), 'last-restart': () => resumeLastDeck(true), 'last-forget': () => { forgetLastDeck(); phDeckMore = null; renderPhone(); }, 'last-more': () => { phDeckMore = phDeckMore === 'last' ? null : 'last'; renderPhone(); },
-    'saved-go': () => resumeSavedDeck(false), 'saved-restart': () => resumeSavedDeck(true), 'saved-forget': () => { forgetSavedDeck(); phDeckMore = null; renderPhone(); }, 'saved-more': () => { phDeckMore = phDeckMore === 'saved' ? null : 'saved'; renderPhone(); },
-    'read-aloud': () => { audioPrefs.auto = !audioPrefs.auto; saveAudioPrefs(); phDrawOver(); }, backup: () => backupProgress(), restore: () => pickBackupFile(), signout: () => syncSignOut(false), 'signout-all': () => syncSignOut(true),
     'find-keys': () => { phKeysDown = false; container.dataset.find = '1'; }, 'find-clear': () => { phFound = ''; phKeysDown = false; phDrawOver(); }
   };
   function phClick(e) {
@@ -14868,7 +14809,6 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     }
     if (d.phHit) { const x = phMatches(phFound)[+d.phHit]; if (x) phOpenHit(x); return; }
     if (d.phItaliano) { openItaliano(d.phItaliano); return; }
-    if (d.progRange) { saveMapPrefs({ progRange: d.progRange }); renderPhone(); return; }
     if (d.progPlay) { const keys = progWords(d.progPlay); if (keys.length) practiseWords(keys); return; }
     if (d.progPerson) { const keys = progWords('learning').filter(k => formPerson(k) === d.progPerson); if (keys.length) practiseWords(keys); }
   }

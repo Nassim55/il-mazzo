@@ -1,7 +1,7 @@
 // La mappa in the other word sections — Presente (the regular and irregular verbs), adjectives — as in
 // Sostantivi: a line per topic, the known first and dotted, the % of the topic you know,
 // topics ranked by it, a panel beside with the topic's items and actions, and the section's
-// own chart under I progressi. The page's top: the intro and its controls left, Start right. Presente in Conjugations
+// own chart under the progress card. The page's top: the intro and its controls left, Start right. Presente in Conjugations
 // (the harness's mode) scores each form on its own (Dec 2026): a square a form, each verb's side by side.
 const { boot, ok, done } = require('./harness');
 
@@ -13,14 +13,15 @@ for (const [subj, charts, word, unit, per] of [['presente', ['Le desinenze', 'Gl
   if (per > 1) ok(B.ev('SUBJECTS.presente.themes').every(t => [...map.querySelectorAll(`.map-row[data-topic="${t.key}"] .map-verb`)].filter(g => g.querySelectorAll('.map-cell').length === per).length === t.nouns.length),
      `${subj}: each verb's ${per} forms side by side`);
   ok(B.d.getElementById('theme-row').hidden && !B.d.querySelector('.setup-side') && B.d.querySelector('details.grid-fold summary').textContent.startsWith(`Every ${word}, one by one`), `${subj}: the theme chips and side column give way to it; the ${word}s fold away underneath`);
-  ok(B.d.querySelector('#map-panel .endings-title').textContent === 'I progressi' && !B.d.querySelector('#map-panel .map-chart'), `${subj}: the panel — I progressi`);
+  ok(/ progress/.test(B.d.querySelector('#map-panel .prog-title').textContent) && !B.d.querySelector('#map-panel .map-chart'), `${subj}: beside it, its progress (${B.d.querySelector('#map-panel .prog-title').textContent})`);
   B.d.getElementById('rules-btn').click();
   const titles = [...B.d.querySelectorAll('#chart-overlay .endings-title')].map(h => h.textContent);
   ok(titles.join() === charts.join(), `${subj}: Le regole, by the title, opens ${charts.join(' and ')} (${titles.join(', ')})`);
   B.d.getElementById('chart-close').click();
   ok(B.d.querySelector('header #head-sub #mode-toggle') && B.d.querySelector('#hand .setup-options #direction-toggle') && (subj === 'adjectives' || B.d.querySelector('.section-tools #person-picker')) && B.d.querySelector('#hand #start-btn'),
      `${subj}: practice mode and direction in the hand${subj === 'adjectives' ? '' : ', the persons above the map'} — Start on the right`);
-  ok(new RegExp(`${unit}s over time`, 'i').test(map.textContent) && B.errors.length === 0, `${subj}: in its own words (${unit}s over time), without errors`);
+  B.ev(`(() => { const s = formsOn() ? 'forme' : subject, d = mapDir(subject); for (const p of storeParts(s)) saveHist(p, formsOn() ? d : partDir(subject, p, d), Object.fromEntries([3, 2, 1].map(i => [today() - i, { n: 4, r: 3, k: 4 - i, p: 5 }]))); drawNounMap(); })()`);
+  ok(map.querySelector('.prog-chart').getAttribute('aria-label').toLowerCase() === `${unit}s known over time` && B.errors.length === 0, `${subj}: its chart in its own words (${unit}s over time), without errors`);
 }
 
 // ---- The verb's own history counts for the verb (Infinitives only); conjugating it counts for each form (Dec 2026) ----
@@ -62,6 +63,6 @@ ok(B.d.querySelector('.container').dataset.view === 'game' && !formsNotKnown.inc
    `Practise the ones not yet known: a round of just those forms (${formsNotKnown.length}; ballo, known, left out)`);
 B.ev('showSetup()');
 B.d.querySelector('#subject-toggle [data-subject="adjectives"]').click();
-ok(!B.d.querySelector('#noun-map .map-row.open') && B.d.querySelector('#map-panel .endings-title').textContent === 'I progressi', 'another section: no topic left open');
+ok(!B.d.querySelector('#noun-map .map-row.open') && B.d.querySelector('#map-panel .prog-title').textContent === 'Adjectives progress', 'another section: no topic left open');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

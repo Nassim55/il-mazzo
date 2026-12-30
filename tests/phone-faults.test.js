@@ -95,19 +95,19 @@ B.ev('chartPinned = false; showSetup()');
 // ---- A tap beside an open menu ----
 const press = (el, x, y) => el.dispatchEvent(new B.w.MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
 const boxed = el => { el.getBoundingClientRect = () => ({ left: 16, right: 374, top: 120, bottom: 420, width: 358, height: 300 }); return el; };
-const todo = boxed(B.d.getElementById('todo'));
-B.d.getElementById('bell').click();
-press(todo, 200, 130);
-ok(!todo.hidden, 'Da fare: a tap on its own paper leaves it open');
-press(todo, 200, 600);
-ok(todo.hidden, 'a tap beside it closes it');
+const menu = boxed(B.d.getElementById('settings'));
+B.d.getElementById('gear').click();
+press(menu, 200, 130);
+ok(!menu.hidden, 'Settings: a tap on its own paper leaves it open');
+press(menu, 200, 600);
+ok(menu.hidden, 'a tap beside it closes it');
 B.d.getElementById('section-pill').click();
 const bar = boxed(B.d.getElementById('section-bar'));
 press(bar, 200, 600);
 ok(bar.hidden, 'the sections’ menu too');
 const css = [...B.d.styleSheets].flatMap(sh => [...sh.cssRules]);
 const under = q => css.filter(r => r.media && r.media.mediaText.replace(/\s+/g, ' ') === q).flatMap(r => [...r.cssRules]);
-const clear = under('(max-width: 600px)').find(r => /\.todo:not\(\[hidden\]\)::before/.test(r.selectorText || ''));
+const clear = under('(max-width: 600px)').find(r => /\.settings:not\(\[hidden\]\)::before/.test(r.selectorText || ''));
 ok(clear && ['.section-bar:not([hidden])', '.head-more[open]', '#direction-toggle.dir-open', '.spasso-pop:not([hidden])'].every(s => clear.selectorText.includes(s)) && clear.style.position === 'fixed',
    'each lays a clear sheet over the page behind it, so nothing there takes the tap');
 

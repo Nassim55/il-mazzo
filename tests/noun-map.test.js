@@ -67,8 +67,8 @@ ok(scores.every((x, i) => i === 0 || scores[i - 1] >= x) && keysNow[0] === [topi
      `How it's scored: what known needs, row by row, and what the % means (${how.join(' · ')})`); }
 
 // ---- The panel ----
-ok(panel().classList.contains('endings') && panel().querySelector('.endings-title').textContent === 'I progressi' && panel().querySelectorAll('.prog-tile').length === 3 && panel().querySelectorAll('.prog-chart').length === 2 && panel().querySelector('.prog-tiles + .prog-split'),
-   'before a topic is opened, the panel — a side panel like the others — shows I progressi');
+ok(panel().querySelector('.prog-title').textContent === 'Nouns progress' && panel().querySelectorAll('.prog-num').length === 3 && [...panel().parentNode.children].map(e => e.id).join() === 'pale,map-tiles,map-panel',
+   'before a topic is opened, the column: your palest words, the tiles, and how your nouns are going');
 row(topicOf('cane')).querySelector('.map-head').click();
 ok(panel().querySelector('.endings-title').textContent === B.ev(`NOUN_THEMES.find(t => t.key === ${JSON.stringify(topicOf('cane'))}).label`)
    && row(topicOf('cane')).classList.contains('open') && /To work on/.test(panel().textContent), 'tap one (here, or its line on the map): its nouns open in the panel beside the map');
@@ -127,7 +127,7 @@ ok(!map().querySelector('.map-indeck') && !map().querySelector('.map-cell.in:not
 // ---- Practise the ones not yet known: picked, and off ----
 row(topicOf('cane')).querySelector('.map-head').click();
 row(topicOf('cane')).querySelector('.map-head').click();
-ok(!map().querySelector('.map-row.open') && panel().querySelector('.endings-title').textContent === 'I progressi', 'tap an open topic\'s line again to close it');
+ok(!map().querySelector('.map-row.open') && panel().querySelector('.prog-title') && !map().querySelector('#map-tiles').hidden, 'tap an open topic\'s line again to close it');
 row(topicOf('cane')).querySelector('.map-head').click();
 const notKnown = B.ev(`mapNotKnown(mapTopic(NOUN_THEMES.find(t => t.key === ${JSON.stringify(topicOf('cane'))}), new Map(NOUN_ITEMS.map(n => [n.noun, n])))).map(c => c.key)`);
 const openSize = B.ev(`NOUN_THEMES.find(t => t.key === ${JSON.stringify(topicOf('cane'))}).nouns.length`);

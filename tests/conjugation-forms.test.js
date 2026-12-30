@@ -1,6 +1,6 @@
 // Each conjugation scored on its own (Dec 2026, Nassim chose A of the canvas "Il Mazzo — scoring each conjugation"):
 // in Conjugations every form (parlo, parli…) keeps its own record, the map shows a square per form of the persons you
-// practise, each verb's side by side, and I progressi counts forms — with each person's share and the verbs fully
+// practise, each verb's side by side, and the progress card counts forms — with each person's share and the verbs fully
 // conjugated. The verb's own record is its meaning: only Infinitives counts for it.
 const { boot, ok, done } = require('./harness');
 
@@ -22,16 +22,16 @@ tried('cantare|loro', 1, 1); tried('ballare|lui', 2, 1);
 ok(ev("knowState(loadSrs('forme', 'en-it')['parlare|io'], readStats('forme', 'en-it')['parlare|io']).known") && !ev("readStats('verbs', 'en-it').parlare"), 'a form known on its own record; the verb\'s own record untouched');
 ev('drawNounMap()');
 
-// ---- I progressi, in forms ----
-const tiles = [...panel().querySelectorAll('.prog-tile')].map(text);
-ok(/11 ?known/.test(tiles[0]) && /of 1500 forms · 1%/.test(tiles[0]) && /2 ?learning/.test(tiles[1]), `the tiles count forms, of the six persons' 1500 (${tiles.slice(0, 2).join(' | ')})`);
-const rows = [...panel().querySelectorAll('.prog-persons li')];
-ok(rows.length === 6 && rows.map(r => r.querySelector('.pp-name').textContent).join() === 'io,tu,lui / lei,noi,voi,loro'
-   && rows.map(r => r.querySelector('.pp-n').textContent).join() === '2 · 1%,2 · 1%,2 · 1%,2 · 1%,2 · 1%,1 · 0%', 'By person: a row each, known of the 250 verbs');
+// ---- The progress card, in forms ----
+const nums = () => [...panel().querySelectorAll('.prog-num')].map(x => text(x).trim().replace(/^([+\d,-]+)/, '$1 '));
+ok(text(panel().querySelector('.prog-title')).startsWith('Present tense progress') && nums().join() === '11 forms known,2 learning,+11 gained', `it counts forms, all gained since they began to be counted on their own (${nums().join()})`);
+const rows = [...panel().querySelectorAll('.prog-nums + .prog-persons li')];
+ok(rows.length === 6 && !panel().querySelector('.prog-bar') && rows.map(r => text(r).trim()).join() === 'io,tu,lui,noi,voi,loro' && rows.map(r => r.firstElementChild.title || '').filter(x => / of 250 known$/.test(x)).length === 4
+   && rows.map(r => r.querySelector('.k').style.flexGrow || parseFloat(r.querySelector('.k').style.flex)).join() === '2,2,2,2,2,1', 'a bar a person in place of the one: known of the 250 verbs');
 ok(rows.filter(r => r.querySelector('.weakest')).length === 1 && rows[5].querySelector('.weakest'), 'the weakest person (loro) marked');
-ok(rows.map(r => !!r.querySelector('button[data-prog-person]')).join() === 'false,false,true,false,false,true', 'a row plays only when it has forms you’re learning (lui, loro)');
-ok(/^1 ?verbs fully conjugated ?all six forms known · 1 partly$/.test(text(panel().querySelector('.prog-full')).trim()), `verbs fully conjugated: parlare; cantare partly (${text(panel().querySelector('.prog-full')).trim()})`);
-ok(/Forms over time/.test(text(panel())) && !/all six persons/.test(text(panel().querySelector('.prog-head:last-of-type') || panel())), 'Forms over time — every person picked, so no note');
+ok(rows.map(r => !!r.querySelector('button[data-prog-person]')).join() === 'false,false,true,false,false,true', 'a bar plays only when it has forms you’re learning (lui, loro)');
+const whole = panel().querySelector('.prog-title small');
+ok(whole.textContent === '1 verb in full' && whole.title === 'Known in all six persons. 1 more in some', `verbs known in every person: parlare; cantare in some (${whole.textContent}: ${whole.title})`);
 
 // ---- The map: a square per form, each verb's side by side ----
 const topicOf = k => ev(`SUBJECTS.presente.themes.find(t => t.nouns.includes('${k}')).key`);
@@ -40,9 +40,9 @@ const group = [...row.querySelectorAll('.map-verb')].find(g => g.firstElementChi
 ok(group && group.children.length === 6 && [...group.children].every(c => c.classList.contains('known')) && group.children[1].title.startsWith('parli — '), "parlare's six forms side by side, each known");
 ok(/Conjugations scores every form on its own/.test(ev("mapFullKeyHTML('presente')")) && !/Conjugations scores/.test(ev("mapFullKeyHTML('nouns')")), 'How it’s scored says so, for the verbs only');
 
-// ---- Rounds from I progressi ----
+// ---- Rounds from the card ----
 panel().querySelector('[data-prog-person="loro"]').click();
-ok(d.querySelector('.container').dataset.view === 'game' && ev("deck.map(c => formKey(c.noun, c.person)).join()") === 'cantare|loro', 'loro’s row: a round of the loro forms you’re learning — cantano');
+ok(d.querySelector('.container').dataset.view === 'game' && ev("deck.map(c => formKey(c.noun, c.person)).join()") === 'cantare|loro', 'loro’s bar: a round of the loro forms you’re learning — cantano');
 ev('showSetup(); drawNounMap()');
 panel().querySelector('[data-prog-play="known"]').click();
 const played = ev("deck.map(c => formKey(c.noun, c.person)).sort().join()");
@@ -55,13 +55,15 @@ ev("saveVerbPersons('presente', ['io']); drawNounMap()");
 const ioRow = d.querySelector(`#noun-map .map-row[data-topic="${topicOf('parlare')}"]`);
 ok(!ioRow.querySelector('.map-verb') && ioRow.querySelectorAll('.map-cell').length === ev(`themeByKey('${topicOf('parlare')}').nouns.length`) && /· \d+ forms/.test(ioRow.querySelector('.map-n').textContent),
    'io only: one square a verb, its io form');
-ok(/2 ?known ?of 250 forms/.test(text(panel().querySelector('.prog-tile'))) && !panel().querySelector('.prog-persons') && /all six persons/.test(text(panel())), 'I progressi: io forms only (parlo, canto), no By person; the chart says it counts all six');
+ok(nums()[0] === '2 forms known' && !panel().querySelector('.prog-persons, .prog-title small') && /, 248 not tried$/.test(panel().querySelector('.prog-bar').getAttribute('aria-label')), 'the card: io forms only (parlo, canto), of 250, and the one bar again');
+ev("(() => { const h = loadHist('forme', 'en-it'); for (const i of [3, 2]) h[today() - i] = { n: 5, r: 4, k: 6 - i, p: 8 }; saveHist('forme', 'en-it', h); drawNounMap(); })()");
+ok(/Over timeall six persons/.test(text(panel())), 'its chart says it counts all six');
 
 // ---- Infinitives: the verbs, a square each ----
 d.querySelector('#mode-toggle [data-mode="infinitives"]').click(); ev('drawNounMap()');
 const infRow = d.querySelector(`#noun-map .map-row[data-topic="${topicOf('parlare')}"]`);
 ok(!infRow.querySelector('.map-verb') && [...infRow.querySelectorAll('.map-cell')].some(c => c.title.startsWith('parlare — ')) && !/forms/.test(infRow.querySelector('.map-n').textContent), 'Infinitives: a square a verb');
-ok(/0 ?known ?of 250 ·/.test(text(panel().querySelector('.prog-tile'))) && /Verbs over time/.test(text(panel())) && !panel().querySelector('.prog-persons'), 'I progressi counts verbs — none known yet: the forms don’t count for them');
+ok(nums()[0] === '0 known' && !panel().querySelector('.prog-persons'), 'the card counts verbs — none known yet: the forms don’t count for them');
 d.querySelector('#mode-toggle [data-mode="conjugations"]').click();
 ev("saveVerbPersons('presente', personOrder); drawNounMap()");
 
