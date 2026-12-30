@@ -23,7 +23,7 @@ ok(/redattore/.test(by('editore').note) && /traduttore, traditore/.test(by('trad
 const order = ev('NOUN_FREQUENCY_ORDER');
 ok(order.indexOf('giudice') < order.indexOf('ingegnere') && order.indexOf('ingegnere') < order.indexOf('farmacista') && t.nouns.every(k => order.includes(k)),
    'ranked by frequency among the others: il giudice before l\'ingegnere before il farmacista');
-ok(ev("NOUN_THEMES.find(t => t.key === 'professioni').nouns.filter(k => !NOUN_THEMES.some(o => o.key !== 'professioni' && o.nouns.includes(k))).every(k => IT_WEIGHTS[k] > 0)"), 'each new one weighs in Il mio italiano');
+ok(ev("NOUN_THEMES.find(t => t.key === 'professioni').nouns.filter(k => !NOUN_THEMES.some(o => o.key !== 'professioni' && o.nouns.includes(k))).every(k => IT_WEIGHTS[k] > 0)"), 'each new one weighs in My Italian');
 ok(ev("sentenceSegments('Sono ingegnere.').find(s => s.text === 'ingegnere').ref") === 'nouns:ingegnere', 'Sono ingegnere now finds its card');
 const row = d.querySelector('.map-row[data-topic="professioni"]');
 ok(row && /Professions · 50/.test(row.querySelector('.map-en').textContent) && row.querySelectorAll('.map-cell').length === 50, 'its row on the map');

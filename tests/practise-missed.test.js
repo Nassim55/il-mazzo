@@ -41,12 +41,12 @@ d.getElementById('focus-cancel') ? d.getElementById('focus-cancel').click() : ev
 answer("c => c.noun === 'pane'", 'il pane');
 answer("c => c.noun === 'casa'", 'la caza');
 finish();
-ok(btnLabel() === '⇄ Make the one I missed my deck' && missedShown().join() === 'la casa' && /FINE DEL RIPASSO/.test(d.querySelector('.badge').textContent), 'still missed one → "Make the one I missed my deck" (la casa)');
+ok(btnLabel() === '⇄ Make the one I missed my deck' && missedShown().join() === 'la casa' && /END OF REVIEW/.test(d.querySelector('.badge').textContent), 'still missed one → "Make the one I missed my deck" (la casa)');
 btn().click();
 ok(ev('sessionPool.length') === 4 && ev('deck.length') === 1, 'a review of a review still filters the original 4');
 answer("c => c.noun === 'casa'", 'la casa');
 finish();
-ok(!btn() && /Tutto giusto/.test(d.querySelector('.msg').textContent) && d.getElementById('play-again').className === 'submit', 'all fixed → "Tutto giusto!", no practise button');
+ok(!btn() && /All correct/.test(d.querySelector('.msg').textContent) && d.getElementById('play-again').className === 'submit', 'all fixed → "All correct!", no practise button');
 d.getElementById('play-again').click();
 ok(JSON.stringify(ev('deck.map(c => c.noun)')) === JSON.stringify(['casa']), 'Play again inside a review replays just the review cards');
 d.getElementById('change-btn').click();

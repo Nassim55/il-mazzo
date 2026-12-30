@@ -13,7 +13,7 @@ const answer = () => { $('#answer').value = B.ev('deck[index].italian'); B.ev('h
 const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors or warnings (${l})${B.errors.concat(B.warns).join(' ').slice(0, 200)}`);
 
 // ---- A first day ----
-ok($$('#map-tiles .tile').length === 2 && said('percorso') === 'Learn0 of 50Il percorso50 nouns to go' && /^Read.+Not read yet$/.test(said('story')) && !$('.tile-page > i > i'), `nothing left to go back to: ${$$('#map-tiles .tile').map(e => e.textContent).join(' | ')}`);
+ok($$('#map-tiles .tile').length === 2 && said('percorso') === 'Learn0 of 50The path50 nouns to go' && /^Read.+Not read yet$/.test(said('story')) && !$('.tile-page > i > i'), `nothing left to go back to: ${$$('#map-tiles .tile').map(e => e.textContent).join(' | ')}`);
 
 // ---- Two hands, side by side ----
 B.ev("selectedNouns = new Set(['casa', 'pane', 'acqua', 'libro']); updateReadout()");
@@ -48,7 +48,7 @@ ok(menu() === null, 'its menu is closed when you come back');
 const T = B.ev('today()'), first = B.ev("pcStates()[0].goals[0].cards.map(c => c[1])"), st = {}, srs = {};
 first.slice(0, 49).forEach(k => { st[k] = { seen: 10, wrong: 0 }; srs[k] = { b: 5, d: T + 9, l: T - 1, rl: T - 1, rd: 4, h: '1111111111' }; });
 B = boot({ 'flipcards-subject': 'adjectives', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs) }, w => { w.matchMedia = q => ({ matches: /1360px/.test(q), addEventListener() {}, removeEventListener() {} }); });
-ok(said('percorso') === 'Learn49 of 50Il percorso1 noun to go' && $('.tile-learn .ph-ring circle + circle'), `one to go (${said('percorso')})`);
+ok(said('percorso') === 'Learn49 of 50The path1 noun to go' && $('.tile-learn .ph-ring circle + circle'), `one to go (${said('percorso')})`);
 ok($('.pc-spine') && !$('#pc-deck'), 'its deck put away at the window’s edge');
 tile('percorso').click();
 ok($('#pc-deck') && B.d.activeElement && B.d.activeElement.closest('#pc-deck'), 'a click: the deck comes out, and stays out');

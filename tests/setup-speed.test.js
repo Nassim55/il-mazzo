@@ -79,21 +79,21 @@ const sharing = t => new Set(B.ev(`(() => { const s = SUBJECTS[subject], words =
 
   // ---- Another section and back: the first tap after it still puts in one row ----
   B.ev("applySubject('adjectives'); showSetup();");
-  same('Aggettivi');
+  same('Adjectives');
   const at = [...rowsNow().keys()], b4 = rowsNow();
   const t4 = at.find(t => !rowEl(t).querySelector('[data-map-toggle].in'));
   rowEl(t4).querySelector('[data-map-toggle]').click();
   const a4 = rowsNow();
   const near4 = sharing(t4);
-  ok(a4.get(t4) !== b4.get(t4) && at.filter(t => !near4.has(t)).every(t => a4.get(t) === b4.get(t)), 'Aggettivi, first tap after the page is drawn: only its row (and any sharing a word) is new');
-  same('Aggettivi after ＋ Add');
+  ok(a4.get(t4) !== b4.get(t4) && at.filter(t => !near4.has(t)).every(t => a4.get(t) === b4.get(t)), 'Adjectives, first tap after the page is drawn: only its row (and any sharing a word) is new');
+  same('Adjectives after ＋ Add');
   B.ev("applySubject('prepositions'); showSetup();");
   const pt = [...rowsNow().keys()], parent = pt.find(t => rowEl(t).classList.contains('map-parent'));
   rowEl(parent).querySelector('[data-map-toggle]').click();
   ok(rowEl(parent).querySelector('[data-map-toggle].in'), 'Preposizioni: ＋ Add all on a topic with rows inside');
   same('Preposizioni after ＋ Add all (its rows change too)');
   B.ev("applySubject('nouns'); showSetup();");
-  same('back on Sostantivi');
+  same('back on Nouns');
   ok(rowEl(t2).querySelector('[data-map-toggle].in'), 'the hand is as it was left');
 
   // ---- The direction switch redraws at once; answering moves the rows: drawn whole, still right ----

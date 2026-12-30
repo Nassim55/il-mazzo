@@ -5,18 +5,18 @@
 // (the harness's mode) scores each form on its own (Dec 2026): a square a form, each verb's side by side.
 const { boot, ok, done } = require('./harness');
 
-for (const [subj, charts, word, unit, per] of [['presente', ['Le desinenze', 'Gli irregolari'], 'verb', 'form', 6], ['adjectives', ['Le concordanze'], 'adjective', 'adjective', 1]]) {
+for (const [subj, charts, word, unit, per] of [['presente', ['The endings', 'The irregulars'], 'verb', 'form', 6], ['adjectives', ['Agreement'], 'adjective', 'adjective', 1]]) {
   const B = boot({ 'flipcards-subject': subj });
   const map = B.d.getElementById('noun-map');
   ok(map && map.querySelectorAll('.map-row').length === B.ev(`SUBJECTS.${subj}.themes.length`) && B.ev(`SUBJECTS.${subj}.themes`).every(t => map.querySelector(`.map-row[data-topic="${t.key}"]`).querySelectorAll('.map-cell').length === t.nouns.length * per),
-     `${subj}: La mappa — a line per topic, a square per ${unit}`);
+     `${subj}: The map — a line per topic, a square per ${unit}`);
   if (per > 1) ok(B.ev('SUBJECTS.presente.themes').every(t => [...map.querySelectorAll(`.map-row[data-topic="${t.key}"] .map-verb`)].filter(g => g.querySelectorAll('.map-cell').length === per).length === t.nouns.length),
      `${subj}: each verb's ${per} forms side by side`);
   ok(B.d.getElementById('theme-row').hidden && !B.d.querySelector('.setup-side') && B.d.querySelector('details.grid-fold summary').textContent.startsWith(`Every ${word}, one by one`), `${subj}: the theme chips and side column give way to it; the ${word}s fold away underneath`);
   ok(/ progress/.test(B.d.querySelector('#map-panel .prog-title').textContent) && !B.d.querySelector('#map-panel .map-chart'), `${subj}: beside it, its progress (${B.d.querySelector('#map-panel .prog-title').textContent})`);
   B.d.getElementById('rules-btn').click();
   const titles = [...B.d.querySelectorAll('#chart-overlay .endings-title')].map(h => h.textContent);
-  ok(titles.join() === charts.join(), `${subj}: Le regole, by the title, opens ${charts.join(' and ')} (${titles.join(', ')})`);
+  ok(titles.join() === charts.join(), `${subj}: The rules, by the title, opens ${charts.join(' and ')} (${titles.join(', ')})`);
   B.d.getElementById('chart-close').click();
   ok(B.d.querySelector('header #head-sub #mode-toggle') && B.d.querySelector('#hand .setup-options #direction-toggle') && (subj === 'adjectives' || B.d.querySelector('.section-tools #person-picker')) && B.d.querySelector('#hand #start-btn'),
      `${subj}: practice mode and direction in the hand${subj === 'adjectives' ? '' : ', the persons above the map'} — Start on the right`);

@@ -156,18 +156,18 @@ const verb = firstWith('presente', 'v');
 ev(`showSetup(); applySubject('presente'); clearHand(); selectedNouns = new Set([${JSON.stringify(verb)}]); updateReadout();`);
 d.getElementById('start-btn').click();
 d.getElementById('skip-btn').click();
-ok(origin()?.querySelector('.origin-seal'), `Presente: ${verb} shows its marks`);
+ok(origin()?.querySelector('.origin-seal'), `Present tense: ${verb} shows its marks`);
 ok(!get('v', verb)?.word || origin().querySelector('.origin-word')?.textContent === get('v', verb).word, `and the word it began as (${get('v', verb)?.word || 'none'})`);
 const adj = firstWith('adjectives', 'a');
 ev(`showSetup(); applySubject('adjectives'); clearHand(); selectedNouns = new Set([${JSON.stringify(adj)}]); updateReadout();`);
 d.getElementById('start-btn').click();
 d.getElementById('skip-btn').click();
-ok(origin()?.querySelector('.origin-seal'), `Aggettivi: ${adj} shows its marks`);
+ok(origin()?.querySelector('.origin-seal'), `Adjectives: ${adj} shows its marks`);
 const avv = firstWith('avverbi', 'd');
 ev(`showSetup(); applySubject('avverbi'); clearHand(); selectedNouns = new Set([${JSON.stringify(avv)}]); updateReadout();`);
 d.getElementById('start-btn').click();
 d.getElementById('skip-btn').click();
-ok(origin()?.querySelector('.origin-seal'), `Avverbi: ${avv} shows its marks`);
+ok(origin()?.querySelector('.origin-seal'), `Adverbs: ${avv} shows its marks`);
 
 // a phrase has none, and its note keeps its own rule
 ev("showSetup(); applySubject('expressions'); clearHand(); selectedNouns = new Set([SUBJECTS.phrases.items[0].noun]); updateReadout();");

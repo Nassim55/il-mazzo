@@ -12,13 +12,13 @@ const map = () => B.d.getElementById('noun-map');
 const panel = () => B.d.getElementById('map-panel');
 const row = k => map().querySelector(`.map-row[data-topic="${k}"]`);
 const redraw = () => B.ev("document.getElementById('noun-map').innerHTML = nounMapInner()");   // what the next frame does
-ok(B.errors.length === 0 && map() && map().querySelectorAll('.map-row').length === 41, 'the nouns page shows La mappa: a line for each of its 41 topics');
+ok(B.errors.length === 0 && map() && map().querySelectorAll('.map-row').length === 41, 'the nouns page shows The map: a line for each of its 41 topics');
 
 // ---- The page: the picks and Start first, then the map; no theme chips; the grid folded ----
 const parts = [...B.d.querySelectorAll('.setup-main > *')].map(e => e.id || e.className.split(' ')[0]);
 ok(B.d.getElementById('hand').compareDocumentPosition(B.d.getElementById('noun-map')) & 4 && parts.indexOf('noun-map') < parts.indexOf('grid-fold')
    && B.d.querySelector('#hand #start-btn') && B.d.querySelector('#hand #start-btn + #spasso-btn') && B.d.querySelector('.setup-foot #setup-meta') && B.d.querySelector('.setup-foot #audio-row') && !B.d.querySelector('#setup-more'),
-    `the hand — Start, with A spasso beside it — comes above the map; your progress and the voice at the foot (${parts.filter(x => x !== 'theme-row').join(' → ')})`);
+    `the hand — Start, with Hands-free beside it — comes above the map; your progress and the voice at the foot (${parts.filter(x => x !== 'theme-row').join(' → ')})`);
 ok(B.d.getElementById('theme-row').hidden && B.d.getElementById('verb-grid').closest('details.grid-fold') && !B.d.getElementById('grid-fold').open
    && /Every noun, one by one \(1697\)/.test(B.d.querySelector('.grid-fold summary').textContent), 'the theme chips give way to the map; the 1697 nouns fold away underneath');
 // Its tiles are made when the fold opens, not on every redraw of the page (Dec 2026: two-thirds of its elements)
@@ -35,9 +35,9 @@ ok(B.d.querySelector('.container').dataset.map === '1' && ['presente', 'particip
 // ---- A topic's line ----
 ok(B.ev('NOUN_THEMES').every(t => row(t.key).querySelectorAll('.map-strip .map-cell').length === t.nouns.length), 'a square for every noun in every topic');
 const headKey = () => B.d.getElementById('head-key');   // the key sits in the section's heading, over the squares (Dec 2026, D2)
-ok(!map().querySelector('.map-eyebrow') && !map().querySelector('.shade-key') && /La mappa · English → Italian/.test(map().querySelector('.map-dir').textContent) && map().querySelector('.map-dir').classList.contains('vh')
+ok(!map().querySelector('.map-eyebrow') && !map().querySelector('.shade-key') && /The map · English → Italian/.test(map().querySelector('.map-dir').textContent) && map().querySelector('.map-dir').classList.contains('vh')
    && !headKey().hidden && headKey().querySelector('.head-more .shade-key .shade-key-bar') && /in your deck/.test(headKey().querySelector('.shade-key').textContent) && headKey().querySelector('details.map-how'),
-   'no "La mappa ·" line or key above the rows (the direction stays for screen readers); the grid\'s colour key is behind the heading\'s ⓘ');
+   'no "The map ·" line or key above the rows (the direction stays for screen readers); the grid\'s colour key is behind the heading\'s ⓘ');
 const topicOf = k => B.ev(`NOUN_THEMES.find(t => t.nouns.includes(${JSON.stringify(k)})).key`);
 const animali = row(topicOf('cane'));
 const titles = [...animali.querySelectorAll('.map-strip .map-cell')].map(c => c.getAttribute('title'));
@@ -204,7 +204,7 @@ ok(B.ev(`(() => { const byKey = new Map(NOUN_ITEMS.map(n => [n.noun, n])); retur
 {
   const G = boot({ 'flipcards-subject': 'nouns' });
   const g = G.ev("(() => { const th = SUBJECTS.nouns.themes, t = th.find(t => t.key === 'giardino-orto'); return { n: t.nouns.length, only: t.nouns.filter(n => !th.some(x => x.key !== t.key && x.nouns.includes(n))).length, has: ['vanga', 'carriola', 'serra', 'terriccio', 'rosmarino', 'lombrico', 'coccinella'].every(k => t.nouns.includes(k)) }; })()");
-  ok(g.n === 51 && g.only >= 38 && g.has, `Giardino e orto: 51 nouns (il geranio joined with Le scene, Dec 2026), ${g.only} of them found in no other topic — la vanga, la carriola, la serra, il terriccio, il rosmarino, il lombrico…`);
+  ok(g.n === 51 && g.only >= 38 && g.has, `Giardino e orto: 51 nouns (il geranio joined with Scenes, Dec 2026), ${g.only} of them found in no other topic — la vanga, la carriola, la serra, il terriccio, il rosmarino, il lombrico…`);
   ok(G.errors.length === 0 && G.warns.length === 0, 'no errors or warnings');
 }
 done();

@@ -2817,7 +2817,7 @@
   .it-strip { display: grid; grid-template-columns: 148px repeat(5, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; overflow: hidden; background: rgba(28, 22, 17, 0.07); border: 1px solid rgba(28, 22, 17, 0.07); border-radius: 10px; }
   .it-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 18px 14px; background: #f6eedc; container-type: inline-size; }
   .it-lead { justify-content: center; }
-  .it-lead .it-label { width: 72px; line-height: 1.5; }
+  .it-lead .it-label { white-space: nowrap; line-height: 1.5; }
   /* Each tile opens its own part of Details (Dec 2026, Nassim chose A of the canvas "Il Mazzo — where Details goes",
      UB9S5GT8uCqq1hnpzGUfcA): no Details link; pointing at a tile warms it, turns its caption terracotta and shows a ›. */
   .it-door { position: relative; margin: 0; border: 0; border-radius: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
@@ -3905,8 +3905,8 @@
     border: solid rgba(28, 22, 17, 0.16); border-width: 0 1px 1px 0; background: var(--paper); transform: translateX(-50%) rotate(45deg); }
   .gloss-slip.below::after { top: -6.5px; bottom: auto; border-width: 1px 0 0 1px; }
   .gloss-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
-  .gloss-it { font: italic 600 20px/1.1 'Cormorant Garamond', serif; }
-  .gloss-en { font: italic 500 15.5px/1.2 'Cormorant Garamond', serif; color: var(--ink-soft); }
+  .gloss-label { font: italic 600 20px/1.1 'Cormorant Garamond', serif; }
+  .gloss-other { font: italic 500 15.5px/1.2 'Cormorant Garamond', serif; color: var(--ink-soft); }
   .gloss-does { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(28, 22, 17, 0.12); font: 400 13px/1.45 'DM Sans', sans-serif; color: #3b3127; }
   @keyframes gloss-in { from { opacity: 0; transform: translateY(3px); } }
   @media (prefers-reduced-motion: reduce) { .gloss-slip { animation: none; } }

@@ -13,7 +13,7 @@ const mark1 = (k, story = 'fontanella') => saved()[`${k}@${story}`];   // a word
 ok(B.errors.length === 0 && B.warns.length === 0, `loads with no errors and no data warnings ${B.warns.join(' ')}`);
 ok(ev("FAMILIES.map(f => f.name).join('|')") === 'Words|Grammar|Stories' && ev("FAMILIES.find(f => f.key === 'racconti').sections.join()") === 'racconti'
    && !ev("'story' in SUBJECTS") && !ev("[...syncedKeys().keys()].some(k => /racconto-stats|mazzo-story/.test(k))"),
-   'Racconti is a family of its own; the old Racconto (La casa di pietra) is gone, and nothing of it syncs');
+   'Stories is a family of its own; the old Racconto (La casa di pietra) is gone, and nothing of it syncs');
 ok(ev("RACCONTI.every(s => s.paragraphs.every(p => p === '---' || storySegments(s, p).every(sg => !sg.unknown)))"), 'every word of every story reads as something — a deck word, a small word, a name, or the story\'s own');
 
 // ---- The contents (Dec 22 2026, B on the canvas "a quieter Racconti"): a line per story, one score, the open one in the panel ----
@@ -38,15 +38,15 @@ ok(d.querySelector('.container').dataset.view === 'racconto' && d.querySelectorA
    `the reader: ${d.querySelectorAll('.rc-para').length} paragraphs, ${words().length} words to tap, a drop cap and the section break`);
 word('binario').click();
 ok(!pop().hidden && /il binario/.test(pop().textContent) && /Not in your words yet/.test(pop().textContent) && !!pop().querySelector('[data-pop="mark"]')
-   && !mark1('binario') && !word('binario').classList.contains('is-marked'), 'a tap on binario shows what it means, with Segna — but marks nothing');
+   && !mark1('binario') && !word('binario').classList.contains('is-marked'), 'a tap on binario shows what it means, with Mark — but marks nothing');
 pop().querySelector('[data-pop="mark"]').click();
 const rec = mark1('binario');
 ok(rec && rec.on === 1 && rec.ref === 'nouns:binario' && rec.story === 'fontanella' && word('binario').classList.contains('is-marked'),
-   'Segna: binario is marked, and already saved — nothing more to press, nothing to wait for');
+   'Mark: binario is marked, and already saved — nothing more to press, nothing to wait for');
 const item = ev("RACCONTI_ITEMS.find(n => n.noun === 'binario')");
 ok(item && item.it === 'il binario' && /platform/.test(item.en) && item.example[0] === 'Pago e vado al binario quattro.',
    `its card: ${item && item.it} — ${item && item.en}, with the story's sentence: “${item && item.example[0]}”`);
-ok(/il binario/.test(pop().textContent) && /Marked/.test(pop().textContent) && !pop().hidden && !!pop().querySelector('[data-pop="unmark"]'), 'its box says so, and offers Togli instead');
+ok(/il binario/.test(pop().textContent) && /Marked/.test(pop().textContent) && !pop().hidden && !!pop().querySelector('[data-pop="unmark"]'), 'its box says so, and offers Unmark instead');
 
 // ---- Nov 25: a tap anywhere closes the box ----
 d.querySelector('.rc-title').click();
@@ -68,14 +68,14 @@ mark('prendo');
 const verb = ev("RACCONTI_ITEMS.find(n => n.noun === 'prendere')");
 ok(verb && verb.it === 'prendere' && verb.exampleWord === 'prendo' && /io prendo/.test(d.getElementById('rc-pop').textContent), `a verb: prendo → its card is prendere, the example bolding prendo; the meaning shows “io prendo”`);
 tap('Rosa');
-ok(!mark1('rosa') && !mark1('name-rosa') && /A name/.test(pop().textContent) && !pop().querySelector('[data-pop="mark"]'), 'a name (Rosa) shows what it is — with no Segna: it never goes into your deck');
+ok(!mark1('rosa') && !mark1('name-rosa') && /A name/.test(pop().textContent) && !pop().querySelector('[data-pop="mark"]'), 'a name (Rosa) shows what it is — with no Mark: it never goes into your deck');
 ok(d.getElementById('rc-count').textContent === '3' && !d.getElementById('rc-practise').hidden, 'Practise · 3 at the story\'s end');
 
 // ---- Taking a mark off ----
 tap('treno');
 d.querySelector('#rc-pop [data-pop="unmark"]').click();
 ok(mark1('treno').on === 0 && !ev("RACCONTI_ITEMS.some(n => n.noun === 'treno')") && !word('treno').classList.contains('is-marked') && d.getElementById('rc-count').textContent === '2',
-   'Togli: the mark comes off at once — kept as switched off, so an older mark on another device can\'t bring it back');
+   'Unmark: the mark comes off at once — kept as switched off, so an older mark on another device can\'t bring it back');
 const merged = ev(`syncMergeLatest(null, { treno: { on: 0, at: 200 } }, { treno: { on: 1, at: 100 }, cane: { on: 1, at: 150 } })`);
 ok(merged.treno.on === 0 && merged.cane.on === 1, 'syncing: each word keeps its newer mark or unmark, from either device');
 
@@ -92,14 +92,14 @@ ok(/^rgba\(255, 226, 110, 0\.\d+\)$/.test(fresh) && word('binario').classList.co
    `half learnt: binario keeps the same pale wash as a new word (${fresh}, ${wash('binario')})`);
 ok(word('prendo').classList.contains('is-learnt') && !word('prendo').classList.contains('is-marked') && wash('prendo') !== fresh,
    'known: prendo\'s mark is gone');
-ok(d.getElementById('rc-count').textContent === '1', 'and Ripassa counts only what you\'re still learning');
+ok(d.getElementById('rc-count').textContent === '1', 'and Practise counts only what you\'re still learning');
 
 // ---- Ripassa ----
 ev("selectedNouns = new Set(['binario']);");
 const keep = ev('[...selectedNouns].sort().join()');
 d.getElementById('rc-practise').click();
 ok(d.querySelector('.container').dataset.view === 'game' && ev('deck.map(c => c.noun).join()') === 'binario' && ev('subject') === 'racconti',
-   'Ripassa: a round of exactly the words still being learnt');
+   'Practise: a round of exactly the words still being learnt');
 ok(ev('[...selectedNouns].sort().join()') === keep, 'and the section\'s own choice of words is left as it was');
 ok(d.querySelector('#feedback') !== null && ev('deck[index].example[0]') === 'Pago e vado al binario quattro.' && ev('deck[index].exampleWord') === 'binario', 'its card carries the sentence you met it in');
 
@@ -110,7 +110,7 @@ ok(fold().getAttribute('aria-expanded') === 'false' && panel().querySelector('.r
 fold().click();
 ok(fold().getAttribute('aria-expanded') === 'true' && !panel().querySelector('.rc-words').hidden
    && words1().map(t => t.querySelector('.rc-word-it').textContent).sort().join() === 'il binario,prendere' && /Practise · 1/.test(panel().querySelector('[data-practise]').textContent),
-   `unfolded: ${words1().map(t => t.textContent).join(', ')} — Ripassa counts only the one still being learnt`);
+   `unfolded: ${words1().map(t => t.textContent).join(', ')} — Practise counts only the one still being learnt`);
 
 // ---- ＋ Add: the story's words in your hand ----
 const toggle = () => d.querySelector('[data-rc-toggle="fontanella"]');
@@ -140,7 +140,7 @@ ok(d.querySelector('.container').dataset.view === 'racconto' && /La lista di Ros
 
 // ---- A mark belongs to its story (Dec 22 2026, Nassim: words marked in one story were highlighted in the others) ----
 ok(words().length > 900 && !d.querySelector('.rc-w.is-marked, .rc-w.is-learnt') && d.getElementById('rc-practise').hidden,
-   'the second story opens with nothing highlighted, and no Ripassa: what you marked in the first stays in the first');
+   'the second story opens with nothing highlighted, and no Practise: what you marked in the first stays in the first');
 const shared = words().find(w => ev(`raccontoKey(${JSON.stringify(w.dataset.ref)})`) === 'prendere');
 ok(!!shared, `both stories have prendere (${shared && shared.dataset.f})`);
 shared.click();
@@ -149,13 +149,13 @@ pop().querySelector('[data-pop="mark"]').click();
 ok(mark1('prendere', 'lista').on === 1 && mark1('prendere').on === 1 && ev("RACCONTI_ITEMS.filter(n => n.noun === 'prendere').length") === 1
    && ev("RACCONTI_THEMES.filter(t => t.nouns.includes('prendere')).map(t => t.key).join()") === 'fontanella,lista', 'marked in both: a mark each, one card, among both stories\' words');
 pop().querySelector('[data-pop="unmark"]').click();
-ok(mark1('prendere', 'lista').on === 0 && mark1('prendere').on === 1 && ev("RACCONTI_THEMES.filter(t => t.nouns.includes('prendere')).map(t => t.key).join()") === 'fontanella', 'and Togli here takes off only this story\'s');
+ok(mark1('prendere', 'lista').on === 0 && mark1('prendere').on === 1 && ev("RACCONTI_THEMES.filter(t => t.nouns.includes('prendere')).map(t => t.key).join()") === 'fontanella', 'and Unmark here takes off only this story\'s');
 d.body.click();
 // a mark saved before this change, under the word alone: still its own story's, and it can be taken off
 B.w.localStorage.setItem('mazzo-racconti-words-v1', JSON.stringify({ ...saved(), stazione: { ref: 'nouns:stazione', story: 'fontanella', p: 5, f: 'stazione', on: 1, at: 5 } }));
 ok(ev("raccontoMarked('fontanella').has('stazione') && !raccontoMarked('lista').has('stazione')"), 'an older mark (saved under the word alone) is only its own story\'s too');
 ev("raccontoUnmark('stazione', 'lista')");
-ok(saved().stazione.on === 1 && ev("(raccontoUnmark('stazione', 'fontanella'), !raccontoMarked('fontanella').has('stazione'))") && saved().stazione.on === 0, 'and Togli works on it, in that story alone');
+ok(saved().stazione.on === 1 && ev("(raccontoUnmark('stazione', 'fontanella'), !raccontoMarked('fontanella').has('stazione'))") && saved().stazione.on === 0, 'and Unmark works on it, in that story alone');
 tap('brodo');
 ok(/il brodo/.test(pop().textContent) && /broth/.test(pop().textContent), 'its own new word: brodo, the broth');
 d.body.click();
@@ -205,8 +205,8 @@ reads('camera-sette', [['porto', 10, 'verbs:portare'], ['racconto', 27, 'verbs:r
   const w = B.w, $ = s => d.querySelector(s);
   ev("openRacconto('camera-sette')");
   ok($('h1').textContent.trim() === 'Stories' && !$('.rc-tip') && !/Tap a/.test($('.rc-head').textContent) && !$('.rc-bar #rc-practise') && !!$('.rc-foot #rc-practise') && $('.rc-bar-title').getAttribute('aria-hidden') === 'true'
-    && [...d.querySelectorAll('.rc-mode button')].map(b => b.textContent + b.getAttribute('aria-pressed')).join() === 'Italianotrue,Englishfalse',
-    'the page keeps its Stories heading; no line about tapping, Ripassa at the end of the story, and the title is read out once');
+    && [...d.querySelectorAll('.rc-mode button')].map(b => b.textContent + b.getAttribute('aria-pressed')).join() === 'Italiantrue,Englishfalse',
+    'the page keeps its Stories heading; no line about tapping, Practise at the end of the story, and the title is read out once');
   // The page at a scroll of y: the reader starts at 120, the bar (54 high) sticks at 0, the title is 60 high and 110 down the reader
   let y = 0, tall = 60, room = 500;
   const fake = (el, top, left, width, height, more) => { el.getBoundingClientRect = () => ({ top: top(), bottom: top() + height, left, right: left + width, width, height });

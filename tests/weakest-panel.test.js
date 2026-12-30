@@ -9,7 +9,7 @@ const store = { 'frasi-stats-v1': JSON.stringify(Object.fromEntries(Object.entri
 let { w, d, ev, errors, warns } = boot(store);
 for (const s of ['nouns', 'presente', 'participi', 'adjectives', 'determiners', 'pronouns', 'prepositions', 'expressions']) {
   d.querySelector(`#subject-toggle [data-subject="${s}"]`).click();
-  ok(!d.getElementById('weak-panel') && !d.querySelector('.setup-side') && d.getElementById('map-panel'), `${s}: no box — La mappa's panel instead`);
+  ok(!d.getElementById('weak-panel') && !d.querySelector('.setup-side') && d.getElementById('map-panel'), `${s}: no box — The map's panel instead`);
 }
 const want = () => ev('weakestNouns(10)').slice(0, 6);   // the Weakest pick fills up to 10; the ones with mistakes come first
 ok(want().slice().sort().join() === 'arrivederci,buonanotte,buonasera,buongiorno,ciao,salve', `Expressions reads the phrases' old record: the six with mistakes, the never-wrong left out (${want().join(', ')})`);

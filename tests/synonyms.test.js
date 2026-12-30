@@ -69,7 +69,7 @@ ok(!warns.length && !errors.length, 'the page starts with no warning');
 // ---- on the card's back ----
 play('presente', 'sembrare', null);
 let row = q('#feedback .origin.journey > .origin-same');
-ok(row && row === q('#feedback .origin.journey').lastElementChild, 'sembrare (a Presente card, one of its forms): a row of its own, last in the journey');
+ok(row && row === q('#feedback .origin.journey').lastElementChild, 'sembrare (a Present tense card, one of its forms): a row of its own, last in the journey');
 ok(row.querySelector('.origin-same-lbl')?.textContent === 'Also' && same().join() === 'parere', `ALSO (Dec 16 2026, was Same as), then parere (${same().join()})`);
 ok(row.querySelector('.origin-same-chip').getAttribute('lang') === 'it' && !row.querySelector('button, .speak-btn, .origin-chip-seal'),
    'the chip is Italian, with no speaker and no seal (Nassim: no volume button)');
@@ -123,7 +123,7 @@ const pointer = (el, type) => {   // jsdom has no PointerEvent: a plain event wi
   pointer(chip, 'pointerover');
   for (let i = 0; i < 60 && !(q('#gloss-slip') && !q('#gloss-slip').hidden); i++) await new Promise(r => setTimeout(r, 25));
   const slip = q('#gloss-slip');
-  ok(slip && !slip.hidden && slip.querySelector('.gloss-it').textContent === 'l’avvenire' && slip.querySelector('.gloss-en').textContent === 'the future' && !slip.querySelector('.gloss-does'),
+  ok(slip && !slip.hidden && slip.querySelector('.gloss-label').textContent === 'l’avvenire' && slip.querySelector('.gloss-label').lang === 'it' && slip.querySelector('.gloss-other').textContent === 'the future' && !slip.querySelector('.gloss-other').lang && !slip.querySelector('.gloss-does'),
      `hovered: a slip with the word and its English (${slip && slip.textContent})`);
   pointer(q('#feedback'), 'pointerover');
   ok(slip.hidden, 'moving off: it goes');

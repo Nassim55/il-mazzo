@@ -1256,7 +1256,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     ['pp-rto', '-rto', 'aperto, offerto, morto', /rt[oa]$/, ['aperto', 'offerto', 'morto', 'coperto']],
     ['pp-nlto', '-nto · -lto', 'vinto, scelto, tolto', /[nl]t[oa]$/, ['vinto', 'pianto', 'scelto', 'tolto']]
   ];
-  const PP_GROUPS = [['regolari', 'Regolari', '-ato, -uto, -ito'], ['irregolari', 'Irregolari', 'learnt as families'], ['ausiliare', 'Avere o essere', 'the helper verb'],
+  const PP_GROUPS = [['regolari', 'Regolari', 'regular · -ato, -uto, -ito'], ['irregolari', 'Irregolari', 'irregular · learnt as families'], ['ausiliare', 'Avere o essere', 'the helper verb'],
     ['schemi', 'Gli schemi', 'the patterns English gets wrong']];   // Dec 2026: a row per PP_PATTERNS entry, to practise one at a time
   const ppFeminine = s => s.replace(/o$/, 'a');
   const PP_BY_INF = Object.fromEntries([...verbData, ...irregularVerbData].map(v => [v.it, v]));
@@ -1290,8 +1290,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       { key: 'pp-uto', group: 'regolari', label: '-ere → -uto', en: 'creduto, venduto', nouns: byRank(PP_ITEMS.filter(n => n.pp.reg && /ere$/.test(n.inf))) },
       { key: 'pp-ito', group: 'regolari', label: '-ire → -ito', en: 'dormito, finito', nouns: byRank(PP_ITEMS.filter(n => n.pp.reg && /ire$/.test(n.inf))) },
       ...PP_FAMILIES.map(([key, label, en]) => ({ key, group: 'irregolari', label, en, nouns: byRank(PP_ITEMS.filter(n => n.pp.fam === key)) })),
-      { key: 'pp-altri', group: 'irregolari', label: 'Altri', en: 'stato, nato, vissuto, venuto', nouns: byRank(PP_ITEMS.filter(n => n.pp.fam === 'pp-altri')) },
-      { key: 'pp-essere', group: 'ausiliare', label: 'Con essere', en: 'sono andato, sono nato', nouns: byRank(PP_ITEMS.filter(n => n.pp.essere)) },
+      { key: 'pp-altri', group: 'irregolari', label: 'Altri', en: 'the others · stato, nato, vissuto, venuto', nouns: byRank(PP_ITEMS.filter(n => n.pp.fam === 'pp-altri')) },
+      { key: 'pp-essere', group: 'ausiliare', label: 'Con essere', en: 'with essere · sono andato, sono nato', nouns: byRank(PP_ITEMS.filter(n => n.pp.essere)) },
       // a row per pattern (overlapping the rest); its topic panel opens with the why and examples (intro)
       ...PP_PATTERNS.map(pat => ({ key: `pp-pat-${pat.key}`, group: 'schemi', label: pat.label, en: pat.name, intro: ppPatternRowsHTML(pat),
                                    nouns: byRank(PP_ITEMS.filter(n => pat.verbs.includes(n.inf))) }))];
@@ -1648,7 +1648,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   })();
   const NUMERI_ITEMS = NUMERI_DATA.map(p => ({ noun: p.key, display: p.it, it: p.it, en: p.en, phrase: p, note: p.note }));
   const NUMERI_THEMES = NUMERI_THEMES_DEF.map(([key, label, en]) => ({ key, label, en, nouns: NUMERI_DATA.filter(p => p.themes.includes(key)).map(p => p.key) }));
-  const NUMERI_MODES = { 'en-it': 'In lettere — the digits, you write the words', 'it-en': 'In cifre — the words, you type the digits', listen: 'A orecchio — you hear it, you type the digits' };
+  const NUMERI_MODES = { 'en-it': 'In words — the digits, you write the words', 'it-en': 'In figures — the words, you type the digits', listen: 'By ear — you hear it, you type the digits' };
 
   function checkPhraseAnswer(rawGuess, card, itToEn) {
     if (itToEn) {
@@ -1776,7 +1776,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const RACCONTI_WORDS_KEY = 'mazzo-racconti-words-v1';   // { `card key@story`: { ref, story, p, f, on, at } } — every mark and unmark; the newer wins (before Dec 22 2026, the card key alone)
   const RACCONTI_READ_KEY = 'mazzo-racconti-read-v1';     // { story: { p, done, at } } — where you were
   const RACCONTI_ITEMS = [], RACCONTI_ORDER = [];         // the section's deck: rebuilt from the marks (raccontiRebuild)
-  const RACCONTI_THEMES = RACCONTI.map(s => ({ key: s.id, label: s.title, en: `Racconto ${s.n}`, nouns: [] }));
+  const RACCONTI_THEMES = RACCONTI.map(s => ({ key: s.id, label: s.title, en: `Story ${s.n}`, nouns: [] }));
   const RACCONTO_PERSON = { io: 'io', tu: 'tu', lui: 'lui / lei', noi: 'noi', voi: 'voi', loro: 'loro' };
   const raccontoById = id => RACCONTI.find(s => s.id === id) || null;
   // A marked deck word keeps its deck's key (binario, prendere, come): practise it in either place and both count
@@ -1904,7 +1904,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       <button type="button" class="rc-fold" data-rc-fold aria-expanded="${raccontiWordsOpen}"><span class="rc-fold-name">My words</span><span class="rc-fold-n">${n || 'none yet'}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg></button>
       <div class="rc-words"${raccontiWordsOpen ? '' : ' hidden'}>
         ${n ? `<div class="rc-words-do">${learning ? `<button type="button" class="submit secondary" data-practise="${s.id}">Practise · ${learning}</button>` : ''}<button type="button" class="submit secondary rc-add${added ? ' in' : ''}" data-rc-toggle="${s.id}" aria-pressed="${added}" title="${added ? 'Take these words out of your deck' : 'Put these words in your deck'}">${added ? '✓ In deck' : `＋ Add ${n}`}</button></div>${th.nouns.map(word).join('')}`
-          : '<p class="rc-empty">Tap a word you don’t know as you read, and press <em lang="it">Segna</em>.</p>'}
+          : '<p class="rc-empty">Tap a word you don’t know as you read, and press <em>Mark</em>.</p>'}
       </div>`;
   }
   function renderRaccontiHome() {
@@ -1915,7 +1915,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const byKey = new Map(RACCONTI_ITEMS.map(n => [n.noun, n])), cur = raccontoById(shown);
     gameArea.innerHTML = `
       <div class="rc-home">
-        <p class="vh map-dir">Le storie · ${DIR_LABELS[mapDir('racconti')].long}</p>
+        <p class="vh map-dir">The stories · ${DIR_LABELS[mapDir('racconti')].long}</p>
         <div class="map-layout">
           <div class="map-rows">${RACCONTI_LEVELS.map(([level, en]) => [level, en, RACCONTI.filter(s => s.level === level)]).filter(([, , list]) => list.length)
             .map(([level, en, list]) => raccontiLevelHTML(level, en, list.length) + list.map(s => raccontoRowHTML(s, s.id === shown, wide, byKey)).join('')).join('')}</div>
@@ -1992,10 +1992,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         <div class="rc-bar">
           <button type="button" class="ghost rc-back" id="rc-back" aria-label="Back to the stories">‹<span class="rc-back-word"> All stories</span></button>
           <span class="rc-bar-title" lang="it" aria-hidden="true">${storyEsc(s.title)}</span>
-          <div class="rc-mode" role="group" aria-label="Read it in Italian, or write it from the English"><button type="button" data-mode="it" aria-pressed="${!en}">Italiano</button><button type="button" data-mode="en" aria-pressed="${en}">English</button><span class="rc-mode-line" aria-hidden="true"></span></div>
+          <div class="rc-mode" role="group" aria-label="Read it in Italian, or write it from the English"><button type="button" data-mode="it" aria-pressed="${!en}">Italian</button><button type="button" data-mode="en" aria-pressed="${en}">English</button><span class="rc-mode-line" aria-hidden="true"></span></div>
         </div>
         <header class="rc-head">
-          <div class="rc-eyebrow"><span class="rc-eyebrow-name">Racconto ${s.n} · ${s.level}</span>${raccontoTape() ? `<button type="button" class="rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : en ? `<span class="rc-eyebrow-en" id="rc-score">${rcwCorrect(s).size} of ${rcwText(s).length}<span class="vh"> paragraphs</span> correct</span>` : ''}</div>
+          <div class="rc-eyebrow"><span class="rc-eyebrow-name">Story ${s.n} · ${s.level}</span>${raccontoTape() ? `<button type="button" class="rc-hear" id="rc-hear">${tapeHearHTML(false)}</button>` : en ? `<span class="rc-eyebrow-en" id="rc-score">${rcwCorrect(s).size} of ${rcwText(s).length}<span class="vh"> paragraphs</span> correct</span>` : ''}</div>
           <h2 class="rc-title" id="rc-title" lang="it">${storyEsc(s.title)}</h2>
         </header>
         <div class="rc-text">${paras}<p class="rc-fine" lang="it">Fine.</p></div>
@@ -2091,8 +2091,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       <p class="rc-pop-en">${storyEsc(info.en)}</p>${person}
       <p class="rc-pop-status${on && !learnt ? ' is-on' : ''}">${status}</p>
       <div class="rc-pop-actions">
-        ${info.name ? '' : on ? `<button type="button" class="ghost" data-pop="unmark" data-gloss="togli">Togli</button>` : `<button type="button" class="submit rc-pop-mark" data-pop="mark" data-gloss="segna">Segna</button>`}
-        <button type="button" class="ghost" data-pop="say"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ascolta</button>
+        ${info.name ? '' : on ? `<button type="button" class="ghost" data-pop="unmark" data-gloss="unmark">Unmark</button>` : `<button type="button" class="submit rc-pop-mark" data-pop="mark" data-gloss="mark">Mark</button>`}
+        <button type="button" class="ghost" data-pop="say"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Listen</button>
         <button type="button" class="ghost rc-pop-close" data-pop="close" aria-label="Close">×</button>
       </div>`;
     pop.hidden = false;
@@ -2488,7 +2488,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     set('previoustrack', () => tapeSkip(-1));
     set('nexttrack', () => tapeSkip(1));
     try {
-      ms.metadata = on && typeof window.MediaMetadata === 'function' ? new window.MediaMetadata({ title: tape.s.title, artist: `Racconto ${tape.s.n}`, album: 'Racconti · Il Mazzo',
+      ms.metadata = on && typeof window.MediaMetadata === 'function' ? new window.MediaMetadata({ title: tape.s.title, artist: `Story ${tape.s.n}`, album: 'Stories · Il Mazzo',
         artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] }) : null;
     } catch (e) { /* no lock-screen card */ }
   }
@@ -2736,7 +2736,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   let rcwNumSet = null;
   const rcwNum = x => { if (!rcwNumSet) rcwNumSet = new Set(Array.from({ length: 121 }, (_, i) => sentenceNorm(numeriWords(i)))); return rcwNumSet.has(x) || /^\d+$/.test(x); };
   const RCW_PATTERNS = [
-    { id: 'tempo-fare', kind: 'expr', name: 'Il tempo con <em>fare</em>', plain: 'Il tempo con fare', gloss: 'the weather: it’s hot, it’s cold', trap: [['è caldo', 'fa caldo']],
+    { id: 'tempo-fare', kind: 'expr', name: 'The weather with <em>fare</em>', plain: 'The weather with fare', gloss: 'the weather: it’s hot, it’s cold', trap: [['è caldo', 'fa caldo']],
       short: 'Italian has no ‘it’ for the weather: the day <em>does</em> it, with <em>fare</em>. <em>È caldo</em> is for a thing (<em>il caffè è caldo</em>); you <em>have</em> the heat: <em>ho caldo</em>.',
       why: 'English says the weather <em>is</em> hot, so <em>è caldo</em> feels right. But Italian has no ‘it’ for the weather: the day <em>does</em> the heat. <em>Fa caldo</em> is, word for word, ‘makes hot’.',
       table: { title: 'Three kinds of hot', rows: [['fa caldo', 'the weather', 'It’s hot today.'], ['ho caldo', 'you feel it', 'I’m hot — <em>avere</em>, like <em>ho fame</em>.'], ['è caldo', 'a thing', 'The coffee is hot: <em>il caffè è caldo</em>.']],
@@ -2846,23 +2846,23 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       why: 'After <em>essere</em>, a job usually goes without an article, like a description: <em>sono ingegnere</em>, <em>è medico</em>. Add an adjective and it comes back: <em>è un bravo medico</em>. With <em>fare</em> it has one: <em>faccio l’ingegnere</em>. Accepted either way — a tip, never a slip.',
       remember: 'A job after <em>essere</em>: no article.',
       find: n => n.flatMap((x, i) => (['sono', 'sei', 'e', 'siamo', 'siete'].includes(x) && RCW_JOBS.has(n[i + 1]) ? [[i, i + 1]] : [])) },
-    { id: 'prep-art', kind: 'rule', name: 'Preposizione + articolo', plain: 'Preposizione + articolo', gloss: 'al, della, nel: joined prepositions', trap: [['a la stazione', 'alla stazione'], ['fuori della finestra', 'fuori dalla finestra']],
+    { id: 'prep-art', kind: 'rule', name: 'Preposition + article', plain: 'Preposition + article', gloss: 'al, della, nel: joined prepositions', trap: [['a la stazione', 'alla stazione'], ['fuori della finestra', 'fuori dalla finestra']],
       short: '<em>a, di, da, in, su</em> join the article into one word.',
       why: '<em>A</em>, <em>di</em>, <em>da</em>, <em>in</em> and <em>su</em> join the article that follows into one word: <em>a</em> + <em>la</em> = <em>alla</em>, <em>da</em> + <em>il</em> = <em>dal</em>, <em>in</em> + <em>lo</em> = <em>nello</em>. Written apart they’re simply wrong. And the preposition itself often isn’t the English one: out of the window is <em>dalla finestra</em> — from it.',
       prepTable: true, remember: '<em>a, di, da, in, su</em> + the article = one word.', match: x => x.kind === 'join' },
-    { id: 'articolo', kind: 'rule', name: 'L’articolo', plain: 'L’articolo', gloss: 'il, lo, la, l’ — and where Italian keeps it', trap: [['il zaino', 'lo zaino'], ['persone leggono', 'le persone leggono']],
+    { id: 'articolo', kind: 'rule', name: 'The article', plain: 'The article', gloss: 'il, lo, la, l’ — and where Italian keeps it', trap: [['il zaino', 'lo zaino'], ['persone leggono', 'le persone leggono']],
       short: 'the article follows the noun’s gender and first sound.',
       why: 'The article follows the noun’s gender and first sound: <em>il</em> before most masculine nouns, <em>lo</em> before s + consonant, z, gn or ps (<em>lo zaino</em>), <em>l’</em> before a vowel (<em>l’autobus</em>, <em>l’acqua</em>); <em>la</em> for the feminine. In the plural: <em>i</em>, <em>gli</em>, <em>le</em>. Italian also keeps the article where English drops it: <em>le persone leggono</em> (people read), <em>la pasta</em>, <em>il venerdì</em> (on Fridays), <em>la sera</em> (in the evening).',
       remember: 'The noun’s gender, and its first letter.', match: x => x.kind === 'art' },
-    { id: 'accordo-agg', kind: 'rule', name: 'L’accordo dell’aggettivo', plain: 'L’accordo dell’aggettivo', gloss: 'una casa piccola, case piccole', trap: [['una casa piccolo', 'una casa piccola']],
+    { id: 'accordo-agg', kind: 'rule', name: 'Adjective agreement', plain: 'Adjective agreement', gloss: 'una casa piccola, case piccole', trap: [['una casa piccolo', 'una casa piccola']],
       short: 'an adjective takes its noun’s gender and number.',
       why: 'An adjective takes its noun’s gender and number. Those in <em>-o</em> have four forms — <em>piccolo, piccola, piccoli, piccole</em>; those in <em>-e</em> have two — <em>grande, grandi</em>; a few never change (<em>blu</em>). In the story: <em>le case sono vecchie e grigie</em>.',
       remember: 'The adjective’s ending follows the noun.', match: x => x.kind === 'adj' },
-    { id: 'persona-verbo', kind: 'rule', name: 'La persona del verbo', plain: 'La persona del verbo', gloss: 'who’s doing it', trap: [['le persone legge', 'le persone leggono']],
+    { id: 'persona-verbo', kind: 'rule', name: 'The person of the verb', plain: 'The person of the verb', gloss: 'who’s doing it', trap: [['le persone legge', 'le persone leggono']],
       short: 'the verb’s ending says who’s doing it.',
       why: 'The verb’s ending says who: <em>-o</em> I, <em>-i</em> you, <em>-a</em> / <em>-e</em> he, she, it (and <em>Lei</em>), <em>-iamo</em> we, <em>-ate</em> / <em>-ete</em> / <em>-ite</em> you all, <em>-ano</em> / <em>-ono</em> they. A plural subject — <em>le persone</em>, <em>gli alberi</em> — takes the <em>loro</em> form: <em>le persone leggono</em>.',
       remember: 'Who’s doing it? The ending says.', match: x => x.kind === 'verb' && !!x.verb && !!(x.persons && x.persons.length) && x.n !== sentenceNorm(x.verb.it) },
-    { id: 'possessivi', kind: 'rule', name: 'Possessivi e articolo', plain: 'Possessivi e articolo', gloss: 'il mio ufficio, mia sorella', trap: [['mio ufficio', 'il mio ufficio'], ['la mia sorella', 'mia sorella']],
+    { id: 'possessivi', kind: 'rule', name: 'Possessives and the article', plain: 'Possessives and the article', gloss: 'il mio ufficio, mia sorella', trap: [['mio ufficio', 'il mio ufficio'], ['la mia sorella', 'mia sorella']],
       short: 'possessives take the article, except with one family member.',
       why: 'Possessives take the article — <em>il mio ufficio</em>, <em>la sua vita</em>, <em>i miei gatti</em> — except with one family member: <em>mia sorella</em>, <em>suo figlio</em>. It comes back in the plural (<em>i miei figli</em>), with <em>loro</em> (<em>il loro figlio</em>), and with <em>mamma</em> or <em>papà</em>. With a preposition both join: <em>del suo giardino</em>. And for your body, or what’s plainly yours, Italian often leaves the possessive out: <em>apro gli occhi</em>, I open my eyes.',
       remember: 'A possessive brings its article — unless it’s one relative.', match: x => x.kind === 'poss' }
@@ -3211,7 +3211,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const rcwShortName = P => P.name.split(' — ')[0];   // the pattern's name without its gloss: the sheet has that
   function rcwTagHTML(id) {
     const P = RCW_BY_ID.get(id), tag = rcw.tags[id];
-    return `<div class="rcw-tagrow"><span class="rcw-tag ${tag ? tag.cls : ''}">${rcwShortName(P)}${tag ? ` · ${tag.text}` : ''}</span><button type="button" class="rcw-more" data-rcw-sheet="${id}">Spiegami ›</button></div>`;
+    return `<div class="rcw-tagrow"><span class="rcw-tag ${tag ? tag.cls : ''}">${rcwShortName(P)}${tag ? ` · ${tag.text}` : ''}</span><button type="button" class="rcw-more" data-rcw-sheet="${id}">Explain ›</button></div>`;
   }
   // The checked paragraph, sentence by sentence (Dec 2026, Nassim: it read as a wall of text). Each sentence you got
   // wrong is a card of its own — your Italian marked, "mine was right" beside it, its whys under it; the sentences you
@@ -3237,7 +3237,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       return `<div class="rcw-s is-wrong"><div class="rcw-s-head"><p class="rcw-s-it" lang="it">${rcwMarkedHTML(b.x.best)}</p>${mine(b.k)}</div>${whyHTML(b.lines)}</div>`;
     }).join('');
     const good = Object.keys(rcw.tags).filter(id => rcw.tags[id].cls === 't-good' && !shown.some(l => l.pat === id));
-    const goodHTML = good.length ? `<div class="rcw-good"><span class="rcw-lab is-good">Right this time</span>${good.map(id => `<button type="button" class="rcw-tag t-good" data-rcw-sheet="${id}" title="Spiegami">${rcwShortName(RCW_BY_ID.get(id))} ✓</button>`).join('')}</div>` : '';
+    const goodHTML = good.length ? `<div class="rcw-good"><span class="rcw-lab is-good">Right this time</span>${good.map(id => `<button type="button" class="rcw-tag t-good" data-rcw-sheet="${id}" title="Explain it">${rcwShortName(RCW_BY_ID.get(id))} ✓</button>`).join('')}</div>` : '';
     return html + goodHTML;
   }
   function rcwStripHTML() {   // Dec 23 2026 (Nassim): there only while you're writing a paragraph; the score is over the title
@@ -3249,7 +3249,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     </div>`;
     if (phase === 'type') {
       return `<div class="rcw-in">
-        <div class="rcw-row"><div class="rcw-box"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In italiano…">${storyEsc(rcw.typed)}</textarea><div class="rcw-mirror" id="rcw-mirror" aria-hidden="true"></div></div><button type="button" class="submit rcw-go" id="rcw-go">Controlla</button></div>
+        <div class="rcw-row"><div class="rcw-box"><textarea class="rcw-input" id="rcw-input" rows="3" lang="it" spellcheck="false" autocomplete="off" autocapitalize="sentences" aria-label="The paragraph in Italian" placeholder="In Italian…">${storyEsc(rcw.typed)}</textarea><div class="rcw-mirror" id="rcw-mirror" aria-hidden="true"></div></div><button type="button" class="submit rcw-go" id="rcw-go">Check</button></div>
       </div>`;
     }
     const res = rcw.res, all = res.right === res.of;
@@ -3257,7 +3257,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     return `<div class="rcw-in">
       <div class="rcw-head"><span class="rcw-status ${all ? 'is-good' : 'is-bad'}">${status}</span></div>
       <div class="rcw-marked">${rcwFeedbackHTML(res)}</div>
-      <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Avanti →</button></div>
+      <div class="rcw-row rcw-next"><button type="button" class="submit rcw-go" id="rcw-go">Next →</button></div>
     </div>`;
   }
   function rcwAfterRender() {
@@ -3392,7 +3392,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     ov.className = 'rcw-sheet-ov';
     ov.id = 'rcw-sheet';
     ov.innerHTML = `<aside class="rcw-sheet" role="dialog" aria-modal="true" aria-labelledby="rcw-sheet-title">
-      <div class="rcw-sheet-head"><div><div class="setup-eyebrow">Dove inciampi · la regola</div><h2 class="rcw-sheet-title" id="rcw-sheet-title">${P.name}</h2><p class="rcw-sheet-gloss">${storyEsc(P.gloss)}</p></div>
+      <div class="rcw-sheet-head"><div><div class="setup-eyebrow">Where you slip · the rule</div><h2 class="rcw-sheet-title" id="rcw-sheet-title">${P.name}</h2><p class="rcw-sheet-gloss">${storyEsc(P.gloss)}</p></div>
         <button type="button" class="rcw-sheet-x" id="rcw-sheet-x" aria-label="Close">×</button></div>
       <p class="rcw-trap" lang="it">${P.trap.map(([a, b]) => `<s>${storyEsc(a)}</s> → <b>${storyEsc(b)}</b>`).join(' &nbsp;·&nbsp; ')}</p>
       ${st.tries && P.kind !== 'nudge' ? `<div class="rcw-record" aria-label="Your last ${st.last.length} tries">${st.last.map(v => `<span class="rcw-dot${v ? '' : ' x'}"></span>`).join('')}<span>missed ${st.last.filter(v => !v).length} of the last ${st.last.length}${st.slipping ? ' — keeps slipping' : ''}</span></div>` : ''}
@@ -3904,7 +3904,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // → data.js: PREP_FUSION
   const PREP_THEME_OF = Object.fromEntries(PREP_THEME_DEFS.map(d => [d[0], d]));
   // After answering: the pieces (di + il libro → del libro), then the sentence word for word
-  const prepGloss = (pieces, fused, literal) => `<span class="literal-label">In una parola</span> <em>${pieces.replace(' + ', ' <span class="mech-plus">+</span> ')} → ${fused}</em>`
+  const prepGloss = (pieces, fused, literal) => `<span class="literal-label">In one word</span> <em>${pieces.replace(' + ', ' <span class="mech-plus">+</span> ')} → ${fused}</em>`
     + `<span class="literal-label literal-gap">Word for word</span> <em>${literal}</em>`;
   const PREP_FUSION_ITEMS = PREP_FUSION.flatMap(([level, person, sg, pl]) => {
     const [, group, , , rule] = PREP_THEME_OF[level];
@@ -3920,7 +3920,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const [, group, , , rule, mech] = PREP_THEME_OF[level];
     const key = sentenceKey(it);
     const itAll = sentenceAccepted(person, it, alts).filter(s => s !== it);
-    const note = mech ? `<span class="literal-label">In una parola</span> <em>${extra.replace(' + ', ' <span class="mech-plus">+</span> ')} → ${it}</em>`
+    const note = mech ? `<span class="literal-label">In one word</span> <em>${extra.replace(' + ', ' <span class="mech-plus">+</span> ')} → ${it}</em>`
       : extra ? `<span class="literal-label">Word for word</span> <em>${extra}</em>` : null;
     return { noun: key, display: it, it, en, level, group, type: 'prep', person, natural: null, literal: mech ? null : extra,
              mech: !!mech, mechPrompt: mech ? extra : null, rule: why || rule, ownRule: why || null, note,
@@ -3983,7 +3983,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       const noun = next && !/^(è|sono)$/i.test(next) ? next : words[lower.findIndex(x => own(POSS_ART, x)) + 1];
       first = `<span class="literal-label">Agreement</span> <em>${poss}</em> agrees with <em>${noun}</em>, ${POSS_SLOT_EN[slot]}${theme === 'suo' ? ' — not with the owner: his or hers, the same word' : ''}`;
     }
-    if (join && theme === 'preposizioni') first = `<span class="literal-label">In una parola</span> <em>${join[0]} <span class="mech-plus">+</span> ${join[1]} → ${lower[0]}</em><br>` + first;
+    if (join && theme === 'preposizioni') first = `<span class="literal-label">In one word</span> <em>${join[0]} <span class="mech-plus">+</span> ${join[1]} → ${lower[0]}</em><br>` + first;
     return `${first}${first ? '<br>' : ''}<span class="literal-label">Word for word</span> <em>${literal}</em>`;
   }
   const POSS_ITEMS = POSS_DATA.map(([level, person, [it, en, enAlts, literal, itAlts = []], pl]) => {
@@ -4070,7 +4070,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
                        ['tonici', 'Dopo una preposizione', 'with me, for him']];   // Dec 2026: the strong forms
   const PRON_THEME_DEFS = [   // the map's rows, in teaching order: [key, group, short name, the English beneath]
     ['lo-la', 'diretti', 'Lo, la', 'him, her, it'], ['li-le', 'diretti', 'Li, le', 'them'], ['mi-ti', 'diretti', 'Mi, ti, ci, vi', 'me, you, us'],
-    ['infinito', 'diretti', "Con l'infinito", 'vederlo, farlo'], ['senza-a', 'diretti', 'Senza «a»', 'wait for, look for, listen to'],
+    ['infinito', 'diretti', "Con l'infinito", 'with an infinitive · vederlo, farlo'], ['senza-a', 'diretti', 'Senza «a»', 'wait for, look for, listen to'],
     ['gli-le', 'indiretti', 'Gli, le', 'to him, to her'], ['a-me', 'indiretti', 'A me → mi', 'to me, to you, to us'], ['con-a', 'indiretti', 'Con «a»', 'phone, answer, ask'],
     ['ci', 'ci-ne', 'Ci', 'there'], ['ne', 'ci-ne', 'Ne', 'some, of it'], ['con-me', 'tonici', 'Con me, per lui', 'me, te, lui, lei, noi, voi, loro']];
   // → data.js: PRON_TOPIC_NOTES, PRON_DATA
@@ -4092,7 +4092,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // Natural English in, the Italian out; the word for word and the rule after answering. Each topic
   // has a `swap` line: Why gives it when you use another verb (sono for ho) or leave out the topic's
   // own little word (c', ci, mi). A few cards are the contrast (il caffè è caldo) and carry their own.
-  const SIDICE_GROUPS = [['avere', 'Avere', 'where English says be'], ['fare', 'Fare', 'where English says be, have, take'], ['altri', 'Altri verbi', 'stare, prendere, ci…']];
+  const SIDICE_GROUPS = [['avere', 'Avere', 'where English says be'], ['fare', 'Fare', 'where English says be, have, take'], ['altri', 'Altri verbi', 'other verbs · stare, prendere, ci…']];
   const SIDICE_THEME_DEFS = [   // the map's rows, in teaching order: [key, group, short name, the English beneath]
     ['ho-fame', 'avere', 'Ho fame', 'hungry, thirsty, sleepy, hot, cold'], ['ho-ragione', 'avere', 'Ho ragione', 'right, wrong, afraid, in a hurry'],
     ['ho-anni', 'avere', "Ho trent'anni", 'how old you are'], ['ho-bisogno', 'avere', 'Ho bisogno di', 'I need, I feel like'],
@@ -4812,7 +4812,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const SUBJECTS = {
     nouns: {
       kind: 'noun', panel: 'plurale', map: true,   // Le regole: Il plurale (Dec 2026)
-      switchLabel: 'Nouns', title: 'Nouns', subtitle: 'Il Mazzo · Articolo Determinativo',
+      switchLabel: 'Nouns', title: 'Nouns', subtitle: 'Il Mazzo · The definite article',
       setupTitle: 'Choose your nouns',
       setupSub: 'Pick from the map below — tap a topic for its nouns, weakest first, and put any of them in your deck — or use the quick picks. Each noun adds 1 card. The answer must include the article — <em>la stazione</em>, not just <em>stazione</em>.',
       itemWord: 'noun', itemWords: 'nouns',
@@ -4822,7 +4822,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     verbs: {
       kind: 'verb', panel: 'endings', map: true, doneWord: 'regulars', chipOrder: 'frequency',
-      switchLabel: 'Regular verbs', title: 'Regular verbs', subtitle: 'Il Mazzo · Presente Indicativo',
+      switchLabel: 'Regular verbs', title: 'Regular verbs', subtitle: 'Il Mazzo · The present tense',
       setupTitle: 'Choose your regular verbs',
       setupSub: 'Verbs that follow the -are, -ere and -ire patterns in the present tense (a few, like <em>vivere</em> and <em>correre</em>, turn irregular in other tenses). Pick a practice mode — full conjugations or just the infinitive — then tap verbs, choose a group, or use the quick picks.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4834,7 +4834,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     irregular: {
       kind: 'verb', panel: 'irregular', map: true, doneWord: 'irregulars', chipOrder: 'frequency', conjPopout: true,
-      switchLabel: 'Irregular verbs', title: 'Irregular verbs', subtitle: 'Il Mazzo · Presente Indicativo',
+      switchLabel: 'Irregular verbs', title: 'Irregular verbs', subtitle: 'Il Mazzo · The present tense',
       setupTitle: 'Choose your irregular verbs',
       setupSub: 'The 50 most common verbs whose present tense breaks the regular patterns. Pick a practice mode — full conjugations or just the infinitive — then tap verbs, choose a pattern or topic, or use the quick picks.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4846,8 +4846,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     // stores (parts): those two stay sections, for their data and for the cards of rounds saved before, but leave the menus
     presente: {
       kind: 'verb', panel: 'presente', map: true, doneWord: 'verbs', chipOrder: 'frequency', conjPopout: true, parts: ['verbs', 'irregular'],
-      themeGroups: [['regolari', 'Regolari', '-are, -ere, -ire'], ['irregolari', 'Irregolari', 'essere, avere, fare…']],
-      switchLabel: 'Present tense', title: 'Present tense', subtitle: 'Il Mazzo · Presente Indicativo',
+      themeGroups: [['regolari', 'Regolari', 'regular · -are, -ere, -ire'], ['irregolari', 'Irregolari', 'irregular · essere, avere, fare…']],
+      switchLabel: 'Present tense', title: 'Present tense', subtitle: 'Il Mazzo · Regular and irregular verbs',
       setupTitle: 'Choose your verbs',
       setupSub: 'The present tense: the regular verbs, which follow <em>-are</em>, <em>-ere</em> and <em>-ire</em>, and the irregular ones. Pick a practice mode — full conjugations or just the infinitive — then add verbs from the map.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4856,7 +4856,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     // Dec 2026: the past participle with its helper (ho preso, sono andato) — the passato prossimo's first step
     participi: {
       kind: 'phrase', panel: 'participi', map: true, participi: true, doneWord: 'participles', chipOrder: 'frequency', themeGroups: PP_GROUPS,
-      switchLabel: 'Past participles', title: 'Past participles', subtitle: 'Il Mazzo · Passato Prossimo',
+      switchLabel: 'Past participles', title: 'Past participles', subtitle: 'Il Mazzo · With ho or sono',
       setupTitle: 'Choose your verbs',
       setupSub: "The past participle with its helper: <em>I've taken</em> is <em>ho preso</em>, <em>I've gone</em> is <em>sono andato</em>. The map groups the verbs by how the participle is made — the regular endings, the irregular families — and the ones that take <em>essere</em>.",
       itemWord: 'verb', itemWords: 'verbs',
@@ -4878,7 +4878,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     adjectives: {
       kind: 'adjective', panel: 'agreement', map: true, doneWord: 'adjectives',
-      switchLabel: 'Adjectives', title: 'Adjectives', subtitle: 'Il Mazzo · Genere e Numero',
+      switchLabel: 'Adjectives', title: 'Adjectives', subtitle: 'Il Mazzo · Gender and number',
       setupTitle: 'Choose your adjectives',
       setupSub: 'Tap any adjective to toggle it — or click and drag to paint a selection. In <em>Dictionary form</em>, type the masculine <em>or</em> feminine singular (<em>piccolo</em> and <em>piccola</em> both count); <em>All forms</em> asks for every gender and number.',
       itemWord: 'adjective', itemWords: 'adjectives',
@@ -4889,9 +4889,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     numeri: {
       kind: 'phrase', panel: 'numeri', map: true, numeri: true, doneWord: 'numbers', chipOrder: 'frequency',
-      switchLabel: 'Numbers', title: 'Numbers', subtitle: 'Il Mazzo · Da zero a un milione',
+      switchLabel: 'Numbers', title: 'Numbers', subtitle: 'Il Mazzo · From zero to a million',
       setupTitle: 'Choose your numbers',
-      setupSub: 'Counting: every number to a hundred, every hundred to ten thousand, every ten thousand to a million. <em>In lettere</em>: see the digits, write the Italian. <em>In cifre</em>: the other way. <em>A orecchio</em>: hear it, type the digits. Accents and spaces don\'t count; the card always shows the right spelling, and the number in its parts.',
+      setupSub: 'Counting: every number to a hundred, every hundred to ten thousand, every ten thousand to a million. <em>In words</em>: see the digits, write the Italian. <em>In figures</em>: the other way. <em>By ear</em>: hear it, type the digits. Accents and spaces don\'t count; the card always shows the right spelling, and the number in its parts.',
       itemWord: 'number', itemWords: 'numbers',
       items: NUMERI_ITEMS, themes: NUMERI_THEMES, frequency: NUMERI_ITEMS.map(n => n.noun),
       statsKeys: { 'en-it': 'numeri-stats-v1', 'it-en': 'numeri-stats-iten-v1', listen: 'numeri-stats-listen-v1' }, statsFormat: 'noun',
@@ -4899,7 +4899,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     avverbi: {
       kind: 'phrase', panel: 'avverbi', map: true, doneWord: 'words', chipOrder: 'frequency',
-      switchLabel: 'Adverbs and conjunctions', title: 'Adverbs and conjunctions', subtitle: 'Il Mazzo · Le Parole Piccole',
+      switchLabel: 'Adverbs and conjunctions', title: 'Adverbs and conjunctions', subtitle: 'Il Mazzo · The little words',
       setupTitle: 'Choose your little words',
       setupSub: 'The small words in every sentence — when, where, how much, yes and no, and the ones that join two thoughts together. Type the Italian: accents and punctuation don\'t count, and where two words mean the same (<em>adesso</em> or <em>ora</em>) either is right. After each answer, a note: where the word comes from, and an example.',
       itemWord: 'word', itemWords: 'words',
@@ -4910,7 +4910,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     possessives: {
       kind: 'phrase', sentences: true, panel: 'possessives', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: POSS_GROUPS, keepPairs: true,   // chosen like the other sections (Nov 2026): La mappa, one Practise switch
       numberKey: 'possessivi',
-      switchLabel: 'Possessives', title: 'Possessives', subtitle: 'Il Mazzo · I Possessivi',
+      switchLabel: 'Possessives', title: 'Possessives', subtitle: 'Il Mazzo · My, your, his, her',
       setupTitle: 'Choose your possessives',
       setupSub: 'In Italian the possessive agrees with the thing owned, not with the owner — <em>la sua casa</em> is his house or her house — and it takes the article: <em>il mio libro</em>, <em>la tua borsa</em>. One family member goes without (<em>mia madre</em>), and <em>loro</em> never changes. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4931,7 +4931,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     pronomi: {
       kind: 'phrase', sentences: true, panel: 'pronomi', map: true, pronomi: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PRON_GROUPS,   // Nov 2026: two ways to play on the switch
-      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: 'Il Mazzo · I Pronomi',
+      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: 'Il Mazzo · Me, him, there, some',
       setupTitle: 'Choose your pronouns',
       setupSub: "Me, him, there, some: <em>lo vedo</em>, <em>gli scrivo</em>, <em>ci vado</em>, <em>ne voglio due</em>. <b>From the English</b>: see the English, write the Italian. <b>In place of the noun</b>: put a pronoun in place of the underlined words.",
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4941,7 +4941,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     prepositions: {
       kind: 'phrase', sentences: true, panel: 'prepositions', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa; no Practise switch (Dec 2026): each articolata's plural is its own item and square
-      switchLabel: 'Prepositions', title: 'Prepositions', subtitle: 'Il Mazzo · Le Preposizioni',
+      switchLabel: 'Prepositions', title: 'Prepositions', subtitle: 'Il Mazzo · Di, a, da, in',
       setupTitle: 'Choose your prepositions',
       setupSub: 'Italian prepositions rarely map onto one English word — <em>a</em> alone can be to, at or in. The fusion drills come in pairs, each with one easy verb: <em>I talk about the book</em> — the preposition joined to the article (<em>parlo del libro</em>) — then straight after, its plural (<em>parlo dei libri</em>). Everywhere else you write the Italian for the English, and after each answer you see it word for word. Every noun is from your deck; where Italian has more than one good way, any of them counts.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4962,7 +4962,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     phrases: {
       kind: 'phrase', panel: 'phrases', map: true, doneWord: 'phrases', chipOrder: 'frequency',
-      switchLabel: 'Phrases', title: 'Phrases', subtitle: 'Il Mazzo · Frasi di Tutti i Giorni',
+      switchLabel: 'Phrases', title: 'Phrases', subtitle: 'Il Mazzo · Everyday phrases',
       setupTitle: 'Choose your phrases',
       setupSub: 'Fifty phrases Italians use every day, chosen by cross-checking native teachers\' and language publishers\' lists with research on spoken Italian. Type the Italian — punctuation and accents don\'t matter, and other correct Italian counts too.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4976,7 +4976,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     determiners: {
       kind: 'phrase', sentences: true, panel: 'determiners', map: true, numberSwitch: true, numberKey: 'determiners', doneWord: 'phrases', chipOrder: 'level', keepPairs: true,
       parts: ['possessives', 'determinanti'], themeGroups: [...POSS_GROUPS, ...DET_GROUPS],
-      switchLabel: 'My, this, some', title: 'My, this, some', subtitle: 'Il Mazzo · Possessivi, dimostrativi, indefiniti',
+      switchLabel: 'My, this, some', title: 'My, this, some', subtitle: 'Il Mazzo · The small words before a noun',
       setupTitle: 'Choose your words',
       setupSub: 'The small words before a noun, which change to match it: <em>il mio libro</em>, <em>quel libro</em>, <em>ogni libro</em>. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4986,7 +4986,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       kind: 'phrase', sentences: true, panel: 'pronouns', map: true, pronomi: true, doneWord: 'phrases', chipOrder: 'level',
       parts: ['pronomi', 'mipiace'], partWays: { mipiace: 'en-it' }, headNote: 'Backwards verbs are always asked from the English.',
       themeGroups: PRONOUN_GROUPS,
-      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: 'Il Mazzo · I Pronomi',
+      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: 'Il Mazzo · Me, him, there, some',
       setupTitle: 'Choose your pronouns',
       setupSub: "Me, him, there, some, and the verbs built on them: <em>lo vedo</em>, <em>gli scrivo</em>, <em>ci vado</em>, <em>mi piace il caffè</em>. <b>From the English</b>: see the English, write the Italian. <b>In place of the noun</b>: put a pronoun in place of the underlined words.",
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4996,7 +4996,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     expressions: {
       kind: 'phrase', sentences: true, panel: 'expressions', map: true, doneWord: 'phrases', chipOrder: 'level',
       parts: ['sidice', 'phrases'], themeGroups: [...SIDICE_GROUPS, ['frasi', 'Frasi', 'everyday phrases']],
-      switchLabel: 'Expressions', title: 'Expressions', subtitle: 'Il Mazzo · Si dice così',
+      switchLabel: 'Expressions', title: 'Expressions', subtitle: 'Il Mazzo · What Italians say',
       setupTitle: 'Choose your phrases',
       setupSub: 'What Italians say, where the English would lead you wrong: <em>ho fame</em>, <em>fa caldo</em>, <em>in bocca al lupo</em>. Each card gives the natural English; write the Italian.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -5006,8 +5006,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     // the story teaches, drilled like phrases, and among your palest and most missed words
     racconti: {
       kind: 'phrase', racconti: true, panel: null, doneWord: 'words', chipOrder: 'frequency',
-      switchLabel: 'Stories', title: 'Stories', subtitle: 'Il Mazzo · Racconti brevi',
-      setupTitle: 'I racconti', setupSub: '',
+      switchLabel: 'Stories', title: 'Stories', subtitle: 'Il Mazzo · Short stories',
+      setupTitle: 'The stories', setupSub: '',
       itemWord: 'word', itemWords: 'words',
       items: RACCONTI_ITEMS, themes: RACCONTI_THEMES, frequency: RACCONTI_ORDER,
       statsKeys: { 'en-it': 'racconti-stats-v1', 'it-en': 'racconti-stats-iten-v1', listen: 'racconti-stats-listen-v1' }, statsFormat: 'noun',
@@ -5131,72 +5131,71 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const familyOf = s => FAMILIES.find(f => f.sections.includes(s));
   const navLabel = s => SUBJECTS[s].switchLabel;
 
-  // ===== The app's own Italian, explained (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the Italian, explained",
-  // Q165Da5tywscZsKCM7ENAe) =====
-  // The sections' names, the menus and the round's menu are English (Dec 22 2026), so they carry no slip.
-  // The rest of the frame's Italian (Esci, La mia mano, the card's back labels…) stays Italian, marked [data-gloss] (no line
-  // under it). Hover it with a mouse, or press and hold it on a touch screen, and a paper slip (#gloss-slip) gives
-  // the word, its meaning and what it does here. Not on the round's own working parts (Dec 11 2026, Nassim): the card's
-  // hint (+ articolo…), the check button (Controlla / Avanti / Riscrivi) and Skip carry none — the pointer rests on
-  // them after a click, and the slip came up. Keys are the label's own words as glossKey() reads them (lower case, no
-  // symbols, up to a ' · ' or ' — '): glossAttr(text) writes the attribute into a template only when there's an entry,
-  // glossMark(el) does the same for an element whose words were just set; data-gloss="own" (a synonym's chip) carries its
-  // English itself, in data-gloss-en, and the slip shows its words and that. An entry is [English, what it does,
-  // the word shown]; with no `does` the slip reads the element's title, if it has one. While the slip is up, the title
-  // is set aside (data-gloss-title) so the browser's own tooltip doesn't show as well.
+  // ===== The labels, explained (Dec 2026, from the canvas "Il Mazzo — the Italian, explained", Q165Da5tywscZsKCM7ENAe) =====
+  // The frame is in English: the sections and menus since Dec 22 2026, every other label since Dec 30 2026 (Nassim). A
+  // label marked [data-gloss] (no line under it) still has its slip: hover it with a mouse, or press and hold it on a touch
+  // screen, and a paper slip (#gloss-slip) gives the label, the Italian for it, and what it does here. None on the
+  // sections' names and the menus, nor on the round's own working parts (Dec 11 2026, Nassim): the card's hint
+  // (+ article…), the check button (Check / Next / Write it again) and Skip — the pointer rests on them after a click, and
+  // the slip came up. Keys are the label's own words as glossKey() reads them (lower case, no symbols, up to a ' · ' or
+  // ' — '): glossAttr(text) writes the attribute into a template only when there's an entry, glossMark(el) does the same
+  // for an element whose words were just set; data-gloss="own" (a synonym's chip) is the other way round: its words are
+  // Italian, and it carries their English itself, in data-gloss-en. An entry is [Italian, what it does, the label shown];
+  // with no `does` the slip reads the element's title, if it has one. While the slip is up, the title is set aside
+  // (data-gloss-title) so the browser's own tooltip doesn't show as well.
   const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
     .replace(/[^a-zàèéìíòóù' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const GLOSS = {
-    'le scene': ['the scenes', 'Pictures to put into Italian: the things in one, what’s being done in the other. Each answer counts as a review of its card.'],
-    nomi: ['names', 'The tags on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
-    verbi: ['verbs', 'The words on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
-    ricomincia: ['start again', 'Takes every tag off this picture so you can do it all again. Your cards keep their reviews.'],
-    'al primo colpo': ['at the first go', 'Right the first time.'],
-    'da ripassare': ['to go over again', 'Right only after a miss or Skip.'],
-    'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian, and that opens the next.'],
-    'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. It opens when the one before it is passed.'],
-    'la lezione': ['the lesson', 'A few short steps that explain the stage before its cards. Read it again any time.'],
-    'i nomi': ['the nouns', 'A goal of fifty nouns, in order of how often Italians use them.'],
-    'la cucina': ['the kitchen', 'Le scene’s first picture, Tappa 2: name every thing in it. Each is a noun of Tappa 1.'],
-    'la strada': ['the street', 'Le scene’s second picture, Tappa 5: name what each person is doing. Each is a verb of Tappa 3 or 4.'],
-    'gli infiniti': ['the infinitives', 'The form a verb is listed by, meaning to do it: parlare, to speak. This goal asks what each one means.'],
-    'i verbi in': ['the verbs in', 'Every present-tense form of the stage’s verbs with this ending.'],
-    'i verbi': ['the verbs', 'Every present-tense form of five of the stage’s verbs.'],
-    'altre tappe': ['more stages', 'The path goes on from here: more stages are on the way.'],
-    'i primi nomi': ['the first 200 nouns', 'Every thing in La cucina, Tappa 2’s picture, and the commonest other nouns: 200, with their articles.'],
-    'il presente regolare': ['the regular present', 'The present tense of 50 common regular verbs: 30 in -are, 10 in -ere and 10 in -ire.'],
-    'il presente irregolare': ['the irregular present', 'The present tense of the 25 commonest irregular verbs: essere, avere, fare and the rest.'],
-    'il mio italiano': ['my Italian', 'How much you know so far: the words you know English → Italian and Italian → English, how much of everyday Italian they cover, and this week. Each tile opens the details.'],
-    'le regole': ['the rules', 'How this section’s words work, in tables and short notes.'],
-    'la mia mano': ['my hand', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
-    'a spasso': ['out for a walk', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.'],
-    esci: ['go out, leave', 'Back to your cards.'],
-    ripetizioni: ['repeats', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
-    mescola: ['shuffle', 'Deal this deck again, in a new order.'],
-    parla: ['speak', 'Say the answer in Italian instead of typing it (⇧ Enter). It stays on until you press it again.'],
-    corretto: ['correct', 'Your answer was right.'],
-    completo: ['complete', 'Everything in the picture named.'],
-    "all'infinito": ['in the infinitive', 'The form a verb is listed by: parlare, to speak.'],
-    'articolo determinativo': ['the definite article', 'The word for the: il, lo, la or l’.'],
-    infinito: ['the infinitive', 'Each verb’s infinitive first, not scored, then kept above its forms.'],
-    'ascolta di nuovo': ['listen again', 'Hear the Italian again.'],
-    'in lettere': ['in letters', 'Write the number out in words: ventitré, not 23.'],
-    'in cifre': ['in figures', 'Write the number in digits: 23.'],
-    'a orecchio': ['by ear', 'Hear the number, then type it in digits.'],
-    "dall'inglese": ['from the English', 'See the English, write the Italian pronoun.'],
-    'al posto del nome': ['in place of the noun', 'The underlined words are to be said with a pronoun instead.'],
-    participio: ['the participle', 'One card a verb: ho mangiato, sono andato.'],
-    coniugazioni: ['conjugations', 'Every person: ho mangiato, hai mangiato, ha mangiato…'],
-    singolare: ['singular', 'One of each: la mia casa.'],
-    'singolare e plurale': ['singular and plural', 'One and more than one: la mia casa, le mie case.'],
-    'perché': ['why', 'Why your answer wasn’t right.'],
-    associazione: ['association', 'Your own way to remember the word: a picture, a sound, a story.'],
-    parti: ['parts', 'The pieces the answer is built from.'],
-    esempio: ['example', 'The word in a sentence.'],
-    nota: ['note', 'Where the word comes from, English words that share it, and tips.'],
-    ripassa: ['review it'],
-    segna: ['mark it', 'Keep this word: it becomes a card in Stories, to practise.'],
-    togli: ['take it out', 'Unmark this word.'],
+    scenes: ['le scene', 'Pictures to put into Italian: the things in one, what’s being done in the other. Each answer counts as a review of its card.'],
+    names: ['i nomi', 'The tags on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
+    'scene verbs': ['i verbi', 'The words on what you’ve named. Hide them to see the picture as it is, or to test yourself again.', 'verbs'],
+    'start again': ['ricomincia', 'Takes every tag off this picture so you can do it all again. Your cards keep their reviews.'],
+    'first time': ['al primo colpo', 'Right the first time.'],
+    'to review': ['da ripassare', 'Right only after a miss or Skip.'],
+    'the path': ['il percorso', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian, and that opens the next.'],
+    stage: ['la tappa', 'One stop on the path, passed when every card in it is known English → Italian. It opens when the one before it is passed.'],
+    'the lesson': ['la lezione', 'A few short steps that explain the stage before its cards. Read it again any time.'],
+    'path nouns': ['i nomi', 'A goal of fifty nouns, in order of how often Italians use them.', 'nouns'],
+    'la cucina': ['the kitchen', 'The first picture, Stage 2: name every thing in it. Each is a noun of Stage 1.'],
+    'la strada': ['the street', 'The second picture, Stage 5: name what each person is doing. Each is a verb of Stage 3 or 4.'],
+    'the infinitives': ['gli infiniti', 'The form a verb is listed by, meaning to do it: parlare, to speak. This goal asks what each one means.'],
+    'verbs in': ['i verbi in', 'Every present-tense form of the stage’s verbs with this ending.'],
+    'path verbs': ['i verbi', 'Every present-tense form of five of the stage’s verbs.', 'verbs'],
+    'more stages': ['altre tappe', 'The path goes on from here: more stages are on the way.'],
+    'the first nouns': ['i primi duecento nomi', 'Every thing in La cucina, Stage 2’s picture, and the commonest other nouns: 200, with their articles.', 'the first 200 nouns'],
+    'the regular present': ['il presente regolare', 'The present tense of 50 common regular verbs: 30 in -are, 10 in -ere and 10 in -ire.'],
+    'the irregular present': ['il presente irregolare', 'The present tense of the 25 commonest irregular verbs: essere, avere, fare and the rest.'],
+    'my italian': ['il mio italiano', 'How much you know so far: the words you know English → Italian and Italian → English, how much of everyday Italian they cover, and this week. Each tile opens the details.', 'my Italian'],
+    'the rules': ['le regole', 'How this section’s words work, in tables and short notes.'],
+    'my hand': ['la mia mano', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
+    'hands free': ['a spasso', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.', 'hands-free'],
+    exit: ['esci', 'Back to your cards.'],
+    repeats: ['ripetizioni', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
+    shuffle: ['mescola', 'Deal this deck again, in a new order.'],
+    speak: ['parla', 'Say the answer in Italian instead of typing it (⇧ Enter). It stays on until you press it again.'],
+    correct: ['corretto', 'Your answer was right.'],
+    complete: ['completo', 'Everything in the picture named.'],
+    'the infinitive': ['l’infinito', 'The form a verb is listed by: parlare, to speak.'],
+    'the definite article': ['l’articolo determinativo', 'The word for the: il, lo, la or l’.'],
+    infinitive: ['l’infinito', 'Each verb’s infinitive first, not scored, then kept above its forms.'],
+    'listen again': ['ascolta di nuovo', 'Hear the Italian again.'],
+    'in words': ['in lettere', 'Write the number out in words: ventitré, not 23.'],
+    'in figures': ['in cifre', 'Write the number in digits: 23.'],
+    'by ear': ['a orecchio', 'Hear the number, then type it in digits.'],
+    'from the english': ['dall’inglese', 'See the English, write the Italian pronoun.', 'from the English'],
+    'in place of the noun': ['al posto del nome', 'The underlined words are to be said with a pronoun instead.'],
+    participle: ['il participio', 'One card a verb: ho mangiato, sono andato.'],
+    conjugations: ['le coniugazioni', 'Every person: ho mangiato, hai mangiato, ha mangiato…'],
+    singular: ['singolare', 'One of each: la mia casa.'],
+    'singular and plural': ['singolare e plurale', 'One and more than one: la mia casa, le mie case.'],
+    why: ['perché', 'Why your answer wasn’t right.'],
+    association: ['associazione', 'Your own way to remember the word: a picture, a sound, a story.'],
+    parts: ['parti', 'The pieces the answer is built from.'],
+    example: ['esempio', 'The word in a sentence.'],
+    note: ['nota', 'Where the word comes from, English words that share it, and tips.'],
+    review: ['ripassa'],
+    mark: ['segna', 'Keep this word: it becomes a card in Stories, to practise.'],
+    unmark: ['togli', 'Take this word out of your words.'],
   };
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
   // The section's name in the header, and the short one a phone's round shows beside the round's circle (Dec 2026, F3 of the
@@ -5217,13 +5216,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (GLOSS[k]) el.dataset.gloss = k; else el.removeAttribute('data-gloss');
   }
   const glossTitled = el => [el, el.closest('button')].filter((x, i, a) => x && a.indexOf(x) === i);
+  const PC_PICTURE_NAMES = new Set(['la cucina', 'la strada']);
   function glossEntry(el) {
-    if (el.dataset.gloss === 'own') return el.dataset.glossEn ? { it: el.textContent.trim().replace(/'/g, '’'), en: el.dataset.glossEn, does: '' } : null;
+    if (el.dataset.gloss === 'own') return el.dataset.glossEn ? { label: el.textContent.trim().replace(/'/g, '’'), other: el.dataset.glossEn, does: '', own: true } : null;
     const k = el.dataset.gloss, g = GLOSS[k];
     if (!g) return null;
     const titled = glossTitled(el).find(x => x.hasAttribute('title') || x.dataset.glossTitle);
     const title = titled ? titled.getAttribute('title') || titled.dataset.glossTitle || '' : '';
-    return { it: g[2] || k.replace(/'/g, '’'), en: g[0], does: g[1] || title };
+    return { label: g[2] || k.replace(/'/g, '’'), other: g[0], does: g[1] || title, own: PC_PICTURE_NAMES.has(k) };   // own: the label is the Italian (a synonym, a picture's name)
   }
   const GLOSS_HOVER_MS = 400, GLOSS_HOLD_MS = 480;
   let glossSlip = null, glossOver = null, glossTimer = 0, glossPress = null, glossSwallow = 0;
@@ -5246,7 +5246,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       glossSlip.setAttribute('role', 'tooltip');
       document.body.append(glossSlip);
     }
-    glossSlip.innerHTML = `<div class="gloss-head"><span class="gloss-it" lang="it">${escapeHTML(g.it)}</span><span class="gloss-en">${escapeHTML(g.en)}</span></div>`
+    glossSlip.innerHTML = `<div class="gloss-head"><span class="gloss-label"${g.own ? ' lang="it"' : ''}>${escapeHTML(g.label)}</span><span class="gloss-other"${g.own ? '' : ' lang="it"'}>${escapeHTML(g.other)}</span></div>`
       + (g.does ? `<div class="gloss-does">${escapeHTML(g.does)}</div>` : '');
     glossSlip.hidden = false;
     const r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth;
@@ -5826,7 +5826,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     return handSections().flatMap(s => inSection(s, () => passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s }))));
   }
   function handLabels(parts) {
-    return { title: 'La mia mano', subtitle: `Il Mazzo · ${parts.map(s => SECTION_SHORT[s] || SUBJECTS[s].title).join(' · ')}`, doc: 'Il Mazzo · La mia mano' };
+    return { title: 'My hand', subtitle: `Il Mazzo · ${parts.map(s => SECTION_SHORT[s] || SUBJECTS[s].title).join(' · ')}`, doc: 'Il Mazzo · My hand' };
   }
   // Start carries on (Dec 24 2026: it dealt the hand afresh, and the round you'd left at card 6 of 396 was gone). Left part-way,
   // and made of just this hand's cards, the same way round: Start goes back to it, and says so. Mescola on its card begins it
@@ -5910,7 +5910,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         + `<span class="sp-box" aria-hidden="true"></span><span class="sp-it" lang="it">${escapeHTML(w.label)}</span>`
         + `<span class="sp-en">${escapeHTML(w.en)}${w.cards.length > 1 ? ` · ${w.cards.length} forms` : ''}</span></button>`;
     }).join('');
-    return `<div class="lp-head sp-head">${SPASSO_ICO}A spasso</div>`
+    return `<div class="lp-head sp-head">${SPASSO_ICO}Hands-free</div>`
       + `<p class="lp-sub">Choose the cards to hear, each the Italian then the English.</p>`
       + `<div class="sp-tools"><span class="sp-n" aria-live="polite">${n} of ${all}</span>`
       + `<button type="button" class="sp-link" data-sp="all">All</button>${all > SPASSO_RANDOM ? `<button type="button" class="sp-link" data-sp="random">Random ${SPASSO_RANDOM}</button>` : ''}<button type="button" class="sp-link" data-sp="none">Clear</button></div>`
@@ -5935,7 +5935,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (!pop) {
       pop = document.createElement('div');
       pop.id = 'spasso-pop'; pop.className = 'lock-pop spasso-pop'; pop.tabIndex = -1;
-      pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'A spasso: choose the cards to hear');
+      pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Hands-free: choose the cards to hear');
       pop.addEventListener('click', spassoPopClick);
       tapBeside(pop, () => hideSpassoPop());
       document.body.appendChild(pop);
@@ -6088,9 +6088,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       label: cfg.map ? 'Add a topic' : cfg.racconti ? 'Add a story' : cfg.themes && cfg.themes.length ? 'Add a group' : 'Add a topic',
       hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add in a story’s My words' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
-      ? { s: it.s, loose: true, label: 'Parole scelte', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(it.loose === 1 ? SUBJECTS[it.s].itemWord : SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
+      ? { s: it.s, loose: true, label: 'Chosen words', en: 'picked one by one', n: it.loose, foot: ` ${escapeHTML(it.loose === 1 ? SUBJECTS[it.s].itemWord : SUBJECTS[it.s].itemWords)}`, remove: '__loose', removeLabel: `Take the single ${SUBJECTS[it.s].itemWords} out`, attrs: ` data-section="${it.s}"` }
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
-          foot: it.done ? ' · completo' : ` · ${it.pct}% known${it.ways === 'open' ? ' · ⇄' : ''}`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
+          foot: it.done ? ' · complete' : ` · ${it.pct}% known${it.ways === 'open' ? ' · ⇄' : ''}`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
   }
   // ===== The table's fan (Nov 2026): La mia mano, as cards =====
   // items: { s (section), label, en, n (the number on the card), foot, pct (a known bar), stamp (completo's postmark) | loose | remove (✕) | attrs }
@@ -6190,8 +6190,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     presente: v => SECTION_CHARTS.endings(v) + SECTION_CHARTS.irregular(v),   // Dec 2026: both verb lists' charts
     participi: () => `
       <aside class="endings phrases-panel" aria-label="The past participle">
-        <h3 class="endings-title">Il participio</h3>
-        <div class="endings-sub">passato prossimo · <em>ho</em> or <em>sono</em>, then the participle</div>
+        <h3 class="endings-title">The participle</h3>
+        <div class="endings-sub">what you’ve done · <em>ho</em> or <em>sono</em>, then the participle</div>
         <div class="endings-note"><div class="en-label">Regular · from the infinitive's ending</div>
           ${[['-are → -ato', 'parlare → parlato'], ['-ere → -uto', 'credere → creduto'], ['-ire → -ito', 'dormire → dormito']].map(([e, x]) => `
           <div class="mpv-row"><span class="mpv-it">${e}</span><span class="mpv-lit"><em>${x}</em></span></div>`).join('')}
@@ -6199,7 +6199,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         <div class="endings-note"><div class="en-label">Irregular · learn them as families</div>
           ${PP_FAMILIES.map(f => `
           <div class="mpv-row"><span class="mpv-it">${f[1]}</span><span class="mpv-lit"><em>${f[4].join(', ')}</em></span></div>`).join('')}
-          <div class="mpv-row"><span class="mpv-it">altri</span><span class="mpv-lit"><em>stato, nato, vissuto, venuto, bevuto</em></span></div>
+          <div class="mpv-row"><span class="mpv-it">others</span><span class="mpv-lit"><em>stato, nato, vissuto, venuto, bevuto</em></span></div>
         </div>
         <div class="endings-note"><div class="en-label">Avere or essere</div>
           <p><em>Avere</em> for most verbs: <em>ho mangiato, ho visto, ho fatto</em>. With <em>essere</em> the ending agrees: <em>andato, andata, andati, andate</em>.</p>
@@ -6209,8 +6209,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         <div class="endings-note pp-chart-pattern" data-pattern="${pat.key}"><div class="en-label">${pat.name[0].toUpperCase() + pat.name.slice(1)}</div>${ppPatternRowsHTML(pat)}</div>`).join('')}
       </aside>`,
     numeri: () => `
-      <aside class="endings numeri-panel" aria-label="Come si costruiscono">
-        <h3 class="endings-title">Come si costruiscono</h3>
+      <aside class="endings numeri-panel" aria-label="How numbers are built">
+        <h3 class="endings-title">How they’re built</h3>
         <div class="endings-sub">Type any number · see it built</div>
         <section class="numeri-builder" aria-label="Build a number">
           <div class="nb-row"><label class="nb-field"><span class="vh">A number</span><input type="text" id="numeri-build" inputmode="numeric" autocomplete="off" value="1987"></label>
@@ -6224,7 +6224,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       </aside>`,
     avverbi: () => `
       <aside class="endings avverbi-panel" aria-label="The little words: where they go, and the traps">
-        <h3 class="endings-title">Le parole piccole</h3>
+        <h3 class="endings-title">The little words</h3>
         <div class="endings-sub">Where they go · the traps</div>
         <div class="endings-note">
           <div class="en-label">Non comes first</div>
@@ -6266,10 +6266,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
           <div class="mpv-row"><span class="mpv-en">${en}</span><span class="mpv-lit"><em>${eg}</em></span></div>`).join('');
       return `
       <aside class="endings plural-panel" aria-label="Nouns: the plural">
-        <h3 class="endings-title">Il plurale</h3>
+        <h3 class="endings-title">The plural</h3>
         <div class="endings-sub">change the last vowel — and the article</div>
         <div class="eg eg-plur">
-          <div></div><div class="eg-class">singolare</div><div class="eg-class">plurale</div>
+          <div></div><div class="eg-class">singular</div><div class="eg-class">plural</div>
           <div class="eg-person">-o</div><div class="eg-cell"><span class="eg-txt">il ${end('libr', 'o')}</span></div><div class="eg-cell"><span class="eg-txt">i ${end('libr', 'i')}</span></div>
           <div class="eg-person">-a f.</div><div class="eg-cell"><span class="eg-txt">la ${end('cas', 'a')}</span></div><div class="eg-cell"><span class="eg-txt">le ${end('cas', 'e')}</span></div>
           <div class="eg-person eg-rows2">-e</div><div class="eg-cell"><span class="eg-txt">il ${end('can', 'e')}</span></div><div class="eg-cell"><span class="eg-txt">i ${end('can', 'i')}</span></div>
@@ -6325,8 +6325,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     endings: () => `
       <aside class="endings" aria-label="Regular verb endings, present tense">
-        <h3 class="endings-title">Le desinenze</h3>
-        <div class="endings-sub">Regular endings · presente</div>
+        <h3 class="endings-title">The endings</h3>
+        <div class="endings-sub">Regular endings · present tense</div>
 
         <div class="eg">
           <div></div>
@@ -6395,8 +6395,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       `,
     irregular: () => `
       <aside class="endings irregular-panel" aria-label="Irregular verbs, present tense: essentials and patterns">
-        <h3 class="endings-title">Gli irregolari</h3>
-        <div class="endings-sub">Four essentials · presente</div>
+        <h3 class="endings-title">The irregulars</h3>
+        <div class="endings-sub">Four essentials · present tense</div>
 
         <div class="eg eg-words">
           <div></div>
@@ -6469,14 +6469,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       `,
     agreement: () => `
       <aside class="endings agreement-panel" aria-label="Adjective agreement">
-        <h3 class="endings-title">Le concordanze</h3>
+        <h3 class="endings-title">Agreement</h3>
         <div class="endings-sub">Gender &amp; number · agreement</div>
 
         <div class="eg eg-agree">
           <div></div>
-          <div class="eg-class">4 forme</div>
-          <div class="eg-class">2 forme</div>
-          <div class="eg-class">invariabili</div>
+          <div class="eg-class">4 forms</div>
+          <div class="eg-class">2 forms</div>
+          <div class="eg-class">invariable</div>
           <div></div>
           <div class="eg-model">piccolo</div>
           <div class="eg-model">grande</div>
@@ -6526,10 +6526,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       `,
     pronomi: () => `
       <aside class="endings prep-panel pron-panel" aria-label="Pronouns">
-        <h3 class="endings-title">I pronomi</h3>
+        <h3 class="endings-title">The pronouns</h3>
         <div class="endings-sub">me, him, her — there, some</div>
         <div class="eg eg-pron">
-          <div></div><div class="eg-class">diretti · him</div><div class="eg-class">indiretti · to him</div>
+          <div></div><div class="eg-class">direct · him</div><div class="eg-class">indirect · to him</div>
           ${PRON_TABLE.map(([who, d, i]) => `<div class="eg-person">${who}</div><div class="eg-cell"><span class="eg-txt">${d}</span></div><div class="eg-cell"><span class="eg-txt">${i}</span></div>`).join('')}
         </div>
         <div class="endings-note"><div class="en-label">Before the verb</div><p><em>Lo vedo</em>, I see him. A <em>non</em> comes first: <em>non lo so</em>, I don't know.</p></div>
@@ -6541,7 +6541,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       </aside>`,
     sidice: () => `
       <aside class="endings phrases-panel" aria-label="Where Italian uses another verb">
-        <h3 class="endings-title">Si dice così</h3>
+        <h3 class="endings-title">Set expressions</h3>
         <div class="endings-sub">not the verb English uses</div>
         <div class="endings-note mp-verb-table">
           <div class="en-label">English says · Italian uses</div>
@@ -6555,7 +6555,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       </aside>`,
     possessives: () => `
       <aside class="endings prep-panel poss-panel" aria-label="Possessives">
-        <h3 class="endings-title">I possessivi</h3>
+        <h3 class="endings-title">The possessives</h3>
         <div class="endings-sub">my, your, his, her… with the article</div>
         <div class="eg eg-poss">
           <div></div>${['m. sing.', 'f. sing.', 'm. plur.', 'f. plur.'].map(x => `<div class="eg-class">${x}</div>`).join('')}
@@ -6589,7 +6589,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       `,
     determinanti: () => `
       <aside class="endings prep-panel det-panel" aria-label="This, that, all, some, none">
-        <h3 class="endings-title">Questo e quello</h3>
+        <h3 class="endings-title">This and that</h3>
         <div class="endings-sub">this, that, all, some, none — before a noun</div>
         <div class="eg eg-det">
           <div></div>${['m. sing.', 'f. sing.', 'm. plur.', 'f. plur.'].map(x => `<div class="eg-class">${x}</div>`).join('')}
@@ -6624,7 +6624,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       `,
     prepositions: () => `
       <aside class="endings prep-panel" aria-label="Prepositions joined to the article">
-        <h3 class="endings-title">Le articolate</h3>
+        <h3 class="endings-title">Joined with the article</h3>
         <div class="endings-sub">preposition + the article = one word</div>
         <div class="eg eg-prep">
           <div></div>${['di', 'a', 'da', 'in', 'su'].map(x => `<div class="eg-class">${x}</div>`).join('')}
@@ -6675,11 +6675,11 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       `,
     mipiace: () => `
       <aside class="endings phrases-panel" aria-label="Verbs like piacere">
-        <h3 class="endings-title">Come piacere</h3>
+        <h3 class="endings-title">Verbs like <em>piacere</em></h3>
         <div class="endings-sub">Verbs that work backwards</div>
 
         <div class="endings-note mp-verb-table">
-          <div class="en-label">I verbi al contrario · the backwards verbs</div>
+          <div class="en-label">The backwards verbs</div>
           <p>In English the person does the verb (<em>I like</em>); with these, the thing does it, and the person goes in the pronoun.</p>
           ${MP_BACKWARDS.map(([v, means, says, eg]) => `
           <div class="mpv-row"><span class="mpv-it">${v}</span> — <span class="mpv-en">${means}</span><span class="mpv-lit">literally, ${says} · <em>${eg}</em></span></div>`).join('')}
@@ -6719,8 +6719,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     `,
     phrases: () => `
       <aside class="endings phrases-panel" aria-label="Using everyday phrases">
-        <h3 class="endings-title">In pratica</h3>
-        <div class="endings-sub">Tu o Lei · when to say what</div>
+        <h3 class="endings-title">In practice</h3>
+        <div class="endings-sub">Tu or Lei · when to say what</div>
 
         <div class="eg eg-tulei">
           <div class="eg-class">tu</div>
@@ -6769,7 +6769,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       </aside>
       `
   };
-  const CHART_TITLES = {   // which chart the round's Chart button opens (its tooltip and name), and the sheet's label (English, Dec 22 2026); the chart keeps its Italian heading
+  const CHART_TITLES = {   // which chart the round's Chart button opens (its tooltip and name), and the sheet's label (English, Dec 22 2026); the charts' own headings too since Dec 30 2026
     plurale: 'The plural', presente: 'The present', participi: 'The participle', numeri: 'How they’re built', pronomi: 'The pronouns', endings: 'The endings', irregular: 'The irregulars',
     agreement: 'Agreement', avverbi: 'The little words', possessives: 'The possessives', determinanti: 'This and that', prepositions: 'Joined with the article', sidice: 'Set expressions',
     phrases: 'In practice', mipiace: 'Verbs like piacere', determiners: 'My, this, some', pronouns: 'The pronouns', expressions: 'Expressions' };
@@ -7120,8 +7120,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   function italianoPatterns(read) {
     const S = SUBJECTS, list = [];
     const add = (group, label, subj, keys) => { if (keys.length) list.push({ group, label, subj, keys }); };
-    for (const [end, label] of [['are', 'Verbi in -are'], ['ere', 'Verbi in -ere'], ['ire', 'Verbi in -ire']]) add('Verbs', label, 'verbs', S.verbs.items.filter(n => n.noun.endsWith(end)).map(n => n.noun));
-    add('Verbs', 'Irregolari', 'irregular', S.irregular.items.map(n => n.noun));
+    for (const [end, label] of [['are', 'Verbs in -are'], ['ere', 'Verbs in -ere'], ['ire', 'Verbs in -ire']]) add('Verbs', label, 'verbs', S.verbs.items.filter(n => n.noun.endsWith(end)).map(n => n.noun));
+    add('Verbs', 'Irregular verbs', 'irregular', S.irregular.items.map(n => n.noun));
     for (const [ty, label] of [['4', 'In -o, -a, -i, -e'], ['2', 'In -e, -i'], ['inv', 'Invariabili']]) add('Adjectives', label, 'adjectives', S.adjectives.items.filter(n => n.adj && n.adj.type === ty).map(n => n.noun));
     for (const th of S.possessives.themes) add('My, this, some', th.label, 'possessives', th.nouns);
     for (const th of S.determinanti.themes) add('My, this, some', th.label, 'determinanti', th.nouns);
@@ -7223,7 +7223,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const tile = (cls, door, cap, val, title = '') => `<button type="button" class="it-tile it-door ${cls}" data-it-tile="${door}" aria-haspopup="dialog"${title ? ` title="${title}"` : ''}><span class="it-cap">${cap}</span><span class="it-val">${val}</span></button>`;
     const states = ['solid', 'learning', 'new'], count = st => s.patterns.filter(x => x.state === st).length;
     const dots = states.map(st => `<i class="${st}"></i>`.repeat(count(st))).join('');
-    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="il mio italiano">Il mio italiano</span></div>` + (fresh
+    el.innerHTML = `<div class="it-tile it-lead"><span class="it-label" data-gloss="my italian">My Italian</span></div>` + (fresh
       ? `<span class="it-empty">Your words will gather here as you practise — every section, each word counted once.</span>`
       // The two totals are the two directions (Dec 17 2026, Nassim): English → Italian, then Italian → English; a
       // phone's caption reads EN → IT, as the direction switch does.
@@ -7304,9 +7304,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   };
   function italianoPanelHTML() {
     return `
-      <div class="it-head"><h2 id="it-title">Il mio italiano</h2><span class="it-sub">Every section · each word counted once</span>
+      <div class="it-head"><h2 id="it-title">My Italian</h2><span class="it-sub">Every section · each word counted once</span>
         <button type="button" class="it-close" id="it-close" aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-      <div class="it-tabs" role="tablist" aria-label="Il mio italiano">${IT_VIEWS.map(([v, name]) => `<button type="button" class="it-tab" role="tab" id="it-tab-${v}" data-it-view="${v}" aria-controls="it-view" aria-selected="false" tabindex="-1">${name}</button>`).join('')}</div>
+      <div class="it-tabs" role="tablist" aria-label="My Italian">${IT_VIEWS.map(([v, name]) => `<button type="button" class="it-tab" role="tab" id="it-tab-${v}" data-it-view="${v}" aria-controls="it-view" aria-selected="false" tabindex="-1">${name}</button>`).join('')}</div>
       <section class="it-block" id="it-view" role="tabpanel"></section>`;
   }
   function showItalianoView(view, focus) {
@@ -7405,14 +7405,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const PC_DOINGS = (() => { const v = new Set(SCENES.find(x => x.id === PC_SCENE_VERBS).things.map(t => t.verb)); return [...PC_REG, ...PC_IRR].filter(k => v.has(k)); })();
   const PC_PICTURES = { [PC_SCENE]: PC_THINGS, [PC_SCENE_VERBS]: PC_DOINGS };   // a picture's stage: what it asks for
   const pcPicture = s => sceneById(s.key).verbs   // its words on the path: what's in it, and where they were learnt
-    ? { what: 'verbs', from: 'Each is a verb of Tappa 3 or 4.', passed: 'Passed: every verb in the picture named.' }
-    : { what: 'things', from: 'Each is a noun of Tappa 1.', passed: 'Passed: every thing in the picture named.' };
+    ? { what: 'verbs', from: 'Each is a verb of Stage 3 or 4.', passed: 'Passed: every verb in the picture named.' }
+    : { what: 'things', from: 'Each is a noun of Stage 1.', passed: 'Passed: every thing in the picture named.' };
   const PC_GROUPS = [['are', '-are', 'parlare'], ['ere', '-ere', 'prendere'], ['ire', '-ire', 'sentire'], ['isc', '-isc-', 'capire']];
   const PC_STAGES = [
-    { key: 'nomi', name: 'I primi 200 nomi', what: 'nouns' },
+    { key: 'nomi', name: 'The first 200 nouns', what: 'nouns' },
     { key: PC_SCENE, name: 'La cucina', what: 'scene' },
-    { key: 'regolari', name: 'Il presente regolare', what: 'cards' },
-    { key: 'irregolari', name: 'Il presente irregolare', what: 'cards' },
+    { key: 'regolari', name: 'The regular present', what: 'cards' },
+    { key: 'irregolari', name: 'The irregular present', what: 'cards' },
     { key: PC_SCENE_VERBS, name: 'La strada', what: 'scene' },
   ];
   const pcChunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
@@ -7428,19 +7428,19 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   }
   // A stage's goals: the nouns in fifties; the picture whole; a verb stage's infinitives, then its forms by pattern (regular) or in fives
   function pcGoals(stage) {
-    if (stage === 'nomi') return pcChunks(PC_NOUNS, 50).map((b, i) => ({ key: `b${i}`, gloss: 'i nomi', label: 'I nomi', range: `${i * 50 + 1}–${i * 50 + b.length}`,
+    if (stage === 'nomi') return pcChunks(PC_NOUNS, 50).map((b, i) => ({ key: `b${i}`, gloss: 'path nouns', label: 'Nouns', range: `${i * 50 + 1}–${i * 50 + b.length}`,
       en: `${b.slice(0, 4).join(', ')}…`, cards: b.map(k => ['nouns', k]), play: `nomi:b:${i}`, nouns: b }));
     if (PC_PICTURES[stage]) {
       const { name } = PC_STAGES.find(s => s.key === stage);
       return [{ key: 'all', gloss: glossKey(name), label: name, range: '', cards: pcCards(stage), play: `${stage}:scene`, scene: true }];
     }
     const verbs = pcVerbs(stage), part = pcPart(stage);
-    const inf = { key: 'inf', gloss: 'gli infiniti', label: 'Gli infiniti', range: '', en: `What each of the ${verbs.length} verbs means`, cards: verbs.map(v => [part, v]), play: `${stage}:inf`, verbs, infs: true };
+    const inf = { key: 'inf', gloss: 'the infinitives', label: 'The infinitives', range: '', en: `What each of the ${verbs.length} verbs means`, cards: verbs.map(v => [part, v]), play: `${stage}:inf`, verbs, infs: true };
     if (stage === 'regolari') return [inf, ...PC_GROUPS.map(([g, end, model]) => {
       const vs = verbs.filter(v => pcVerbGroup(PC_VERB.get(v)) === g), c = PC_VERB.get(model).verb.conj;
-      return vs.length ? { key: g, gloss: 'i verbi in', label: 'I verbi in', range: end, en: `${vs.length} verb${vs.length === 1 ? '' : 's'}, every form · ${c.io}, ${c.tu}, ${c.lui}…`, cards: pcFormCards(vs), play: `regolari:g:${g}`, verbs: vs, squares: true } : null;
+      return vs.length ? { key: g, gloss: 'verbs in', label: 'Verbs in', range: end, en: `${vs.length} verb${vs.length === 1 ? '' : 's'}, every form · ${c.io}, ${c.tu}, ${c.lui}…`, cards: pcFormCards(vs), play: `regolari:g:${g}`, verbs: vs, squares: true } : null;
     }).filter(Boolean)];
-    return [inf, ...pcChunks(verbs, 5).map((b, i) => ({ key: `b${i}`, gloss: 'i verbi', label: 'I verbi', range: `${i * 5 + 1}–${i * 5 + b.length}`,
+    return [inf, ...pcChunks(verbs, 5).map((b, i) => ({ key: `b${i}`, gloss: 'path verbs', label: 'Verbs', range: `${i * 5 + 1}–${i * 5 + b.length}`,
       en: b.join(', '), cards: pcFormCards(b), play: `irregolari:b:${i}`, verbs: b, chips: true }))];
   }
   function pcReader() {   // each card's state, the records read once per draw; a thing in a picture ('scene:<id>') is known once it's named
@@ -7467,7 +7467,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const pcGoalAt = {}, pcLessonAt = {}, pcLessonSeen = {};   // in memory only: the path stores nothing
   const pcPct = (k, t) => (k > 0 && k < t ? Math.max(1, Math.min(99, Math.round(100 * k / t))) : Math.round(100 * k / t));   // never 0% with one known, nor 100% with one to go
   const PC_KEY = `<div class="pc-key" aria-hidden="true"><span><i class="pc-sq pc-known"></i>known</span><span><i class="pc-sq pc-learning"></i>learning</span><span><i class="pc-sq pc-new"></i>not yet</span></div>`;
-  const pcTappa = s => `<span data-gloss="tappa">Tappa</span> ${s.n} · <span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
+  const pcTappa = s => `<span data-gloss="stage">Stage</span> ${s.n} · <span data-gloss="${glossKey(s.name)}">${s.name}</span>`;
+  const pcLang = name => (PC_PICTURE_NAMES.has(glossKey(name)) ? ' lang="it"' : '');   // the pictures keep their Italian names (Dec 30 2026)
   const pcGoalName = g => `<span data-gloss="${g.gloss}">${g.label}</span>${g.range ? ` ${g.range}` : ''}`;
   const pcGoalText = g => `${g.label}${g.range ? ` ${g.range}` : ''}`;
   function pcGoalOf(s) {   // the goal picked in a stage: the first not yet known, until you pick another
@@ -7502,13 +7503,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   }
   function pcTopHTML(s, cur, where, mark) {   // the stage open, face up
     const pct = pcPct(s.known, s.total), g = pcGoalOf(s), lesson = PC_LESSONS[s.key], read = !!lesson && !!pcLessonSeen[s.key];   // opened since the page loaded
-    const note = s.passed ? (s.key === 'nomi' ? `Passed: all ${PC_NOUNS.length} known English → Italian. Practise any fifty again.` : s.what === 'scene' ? `${pcPicture(s).passed} Ricomincia, in the picture, plays it afresh.` : 'Passed: every card known English → Italian. Practise any goal again.')
+    const note = s.passed ? (s.key === 'nomi' ? `Passed: all ${PC_NOUNS.length} known English → Italian. Practise any fifty again.` : s.what === 'scene' ? `${pcPicture(s).passed} Start again, in the picture, plays it afresh.` : 'Passed: every card known English → Italian. Practise any goal again.')
       : '';
     const rows = [];
     if (lesson) {
       const on = percorsoLesson === s.key;
       rows.push(`<button type="button" class="pc-g pc-g-lesson${on ? ' on' : ''}${read ? ' done' : ''}" data-pc-lesson="${s.key}"${on ? ' aria-current="page"' : ''}>${pcDial(read ? 100 : 0, 'pc-dial-g')}`
-        + `<span class="pc-g-name" data-gloss="la lezione">La lezione</span><span class="pc-g-r">${read ? 'read' : `${lesson.steps.length} steps`}</span></button>`);
+        + `<span class="pc-g-name" data-gloss="the lesson">The lesson</span><span class="pc-g-r">${read ? 'read' : `${lesson.steps.length} steps`}</span></button>`);
     }
     if (s.what === 'scene') {   // the picture is the goal: a still of it, which opens it
       const img = sceneThumb(sceneById(s.key)), pic = pcPicture(s);
@@ -7521,9 +7522,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         + `<span class="pc-g-name">${pcGoalName(x)}</span><span class="pc-g-r">${x.done ? '✓' : on ? `${x.total - x.known} left` : `${gp}%`}</span></button>`
         + (open && where === 'sheet' ? `<div class="pc-inwords">${pcWordsBody(s, x, mark)}</div>` : ''));
     });
-    return `<section class="pc-top ${s.passed ? 'pc-passed' : 'pc-here'}" aria-label="Tappa ${s.n}, ${s.name}">
+    return `<section class="pc-top ${s.passed ? 'pc-passed' : 'pc-here'}" aria-label="Stage ${s.n}, ${s.name}">
       <div class="pc-top-head">${s.passed ? '<span class="pc-dial pc-dial-big pc-dial-solid" aria-hidden="true">✓</span>' : pcDial(pct, 'pc-dial-big', `${pct}%`)}`
-      + `<span class="pc-top-txt"><span class="pc-top-k"><span data-gloss="tappa">Tappa</span> ${s.n} · ${s.known}/${s.total}</span><span class="pc-top-t" data-gloss="${glossKey(s.name)}">${s.name}</span></span></div>
+      + `<span class="pc-top-txt"><span class="pc-top-k"><span data-gloss="stage">Stage</span> ${s.n} · ${s.known}/${s.total}</span><span class="pc-top-t" data-gloss="${glossKey(s.name)}">${s.name}</span></span></div>
       ${note ? `<p class="pc-note">${note}</p>` : ''}
       <div class="pc-goals">${rows.join('')}</div>
       ${pcCta(s, g)}
@@ -7536,9 +7537,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // (Dec 14, B of "Every card the same"), not in the card. Nothing in them plays.
   function pcGlassHTML(s, states) {
     const before = states[s.n - 2];
-    const label = `data-pc-locked="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: locked until Tappa ${before.n} is passed"`;
-    const goals = [...(PC_LESSONS[s.key] ? [{ text: 'La lezione', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
-    const head = cls => `<span class="pc-card-head"><span class="pc-top-k">Tappa ${s.n}</span><span class="${cls}">${s.name}</span></span>`;
+    const label = `data-pc-locked="${s.key}" aria-label="Stage ${s.n}, ${s.name}: locked until Stage ${before.n} is passed"`;
+    const goals = [...(PC_LESSONS[s.key] ? [{ text: 'The lesson', p: 0 }] : []), ...s.goals.map(g => ({ text: pcGoalText(g), p: pcPct(g.known, g.total) }))];
+    const head = cls => `<span class="pc-card-head"><span class="pc-top-k">Stage ${s.n}</span><span class="${cls}">${s.name}</span></span>`;
     if (before.locked && s.what !== 'scene') return `<div class="pc-glass pc-glass-sm" role="group" ${label}>${head('pc-glass-name')}`
       + `<div class="pc-glass-goals" aria-hidden="true">${goals.slice(0, 4).map(g => `<span>${g.text}</span>`).join('')}</div></div>`;
     const img = s.what === 'scene' && sceneThumb(sceneById(s.key));
@@ -7554,11 +7555,11 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const g = GLOSS[glossKey(s.name)], before = states[s.n - 2];
     const rows = states.slice(0, s.n - 1).filter(x => !x.passed).map(x => {
       const p = pcPct(x.known, x.total);
-      return `<div class="lp-row"><div class="lp-topic"><span class="lp-name" lang="it">${x.name}</span><span class="lp-n">${p}% · ${x.total - x.known} to go</span></div>`
+      return `<div class="lp-row"><div class="lp-topic"><span class="lp-name"${pcLang(x.name)}>${x.name}</span><span class="lp-n">${p}% · ${x.total - x.known} to go</span></div>`
         + `<div class="lp-bar" aria-hidden="true"><i style="width: ${p}%"></i></div></div>`;
     }).join('');
-    return `<div class="gloss-head"><span class="gloss-it" lang="it">${s.name}</span>${g ? `<span class="gloss-en">${escapeHTML(g[0])}</span>` : ''}</div>`
-      + `<div class="lp-head">${LP_ICO}Opens when Tappa ${before.n} is passed</div>${rows}`;
+    return `<div class="gloss-head"><span class="gloss-label"${pcLang(s.name)}>${s.name}</span>${g ? `<span class="gloss-other"${pcLang(s.name) ? '' : ' lang="it"'}>${escapeHTML(g[0])}</span>` : ''}</div>`
+      + `<div class="lp-head">${LP_ICO}Opens when Stage ${before.n} is passed</div>${rows}`;
   }
   function showPcLockPop(stop, how) {   // stop: the locked stage's place on the line, its card and its station
     const card = stop.querySelector('[data-pc-locked]'), states = pcStates(), s = card && states.find(x => x.key === card.dataset.pcLocked);
@@ -7586,17 +7587,17 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       if (s.locked) return pcGlassHTML(s, states);
       if (s === open) return pcTopHTML(s, cur, where, mark);
       const pct = pcPct(s.known, s.total), name = `<span data-gloss="${glossKey(s.name)}">${s.name}</span>`;   // folded: Tappa n, its name, as every card's head
-      return `<button type="button" class="pc-slim${s.passed ? ' pc-passed' : ''}" data-pc-stage="${s.key}" aria-label="Tappa ${s.n}, ${s.name}: ${s.passed ? 'passed' : `${pct}%, where you are`}">`
-        + `<span class="pc-top-k"><span data-gloss="tappa">Tappa</span> ${s.n} · ${s.passed ? 'passed' : `${s.known}/${s.total} · here`}</span><span class="pc-slim-name">${name}</span></button>`;
+      return `<button type="button" class="pc-slim${s.passed ? ' pc-passed' : ''}" data-pc-stage="${s.key}" aria-label="Stage ${s.n}, ${s.name}: ${s.passed ? 'passed' : `${pct}%, where you are`}">`
+        + `<span class="pc-top-k"><span data-gloss="stage">Stage</span> ${s.n} · ${s.passed ? 'passed' : `${s.known}/${s.total} · here`}</span><span class="pc-slim-name">${name}</span></button>`;
     })())).join('')
-      + pcStop('altre', states.length, here, `<button type="button" class="pc-altre" data-pc-altre aria-expanded="${pcAltre}"><span data-gloss="altre tappe">Altre tappe</span></button>`)
+      + pcStop('altre', states.length, here, `<button type="button" class="pc-altre" data-pc-altre aria-expanded="${pcAltre}"><span data-gloss="more stages">More stages</span></button>`)
       + (pcAltre ? '<p class="pc-altre-note">More stages will be dealt here when they’re written.</p>' : '');
   }
   function pcFlyHTML(s, g, mark) {   // beside the deck: the goal's words
     const verbs = !g.nouns && !g.infs;
     return `<div class="pc-fly${pcAnim === 'fly' ? ' pc-rise' : ''}" id="pc-fly" role="dialog" aria-label="${escapeHTML(pcGoalText(g))}">
       <span class="pc-fly-arrow" aria-hidden="true"></span>
-      <div class="pc-fly-head"><span class="pc-fly-k"><span data-gloss="tappa">Tappa</span> ${s.n} · the goal’s words</span><button type="button" class="pc-x" data-pc-words-close aria-label="Close the words">×</button></div>
+      <div class="pc-fly-head"><span class="pc-fly-k"><span data-gloss="stage">Stage</span> ${s.n} · the goal’s words</span><button type="button" class="pc-x" data-pc-words-close aria-label="Close the words">×</button></div>
       <div class="pc-fly-title"><span class="pc-fly-t">${pcGoalName(g)}</span><span class="pc-fly-n">${g.known} / ${g.total}</span></div>
       ${PC_KEY}
       ${pcWordsBody(s, g, mark)}
@@ -7608,7 +7609,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const PC_PATH_ICON = '<svg class="pc-path-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
     + '<circle cx="5" cy="19" r="2"></circle><path d="M7 19h9.5a3 3 0 0 0 0-6h-9a3 3 0 0 1 0-6h8"></path><path d="M18.5 9V2l3.5 1.6-3.5 1.6"></path></svg>';
   function pcHead(close) {
-    return `<div class="pc-deck-head"><span class="pc-deck-k">${PC_PATH_ICON}<span data-gloss="il percorso">Il percorso</span></span>${close}</div>`;
+    return `<div class="pc-deck-head"><span class="pc-deck-k">${PC_PATH_ICON}<span data-gloss="the path">The path</span></span>${close}</div>`;
   }
   let pcAnim = null;   // what rises as it's drawn: the sheet or the words, only when they open
   function renderPathDeck() {
@@ -7621,13 +7622,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const keep = [...root.querySelectorAll('.pc-deck, .pc-sheet')].map(el => [el.className.split(' ')[0], el.scrollTop]);
     const room = pcRoom(), shown = room ? !pcTucked : pcDrawer;
     root.innerHTML = (!shown
-      ? `<button type="button" class="pc-spine" data-pc-tuck="out" aria-label="Show Il percorso: Tappa ${ring.n}, ${rp}%"><span class="pc-spine-chev" aria-hidden="true">›</span>${pcDial(rp, 'pc-dial-spine', ring.n)}`
-        + `<span class="pc-spine-t" aria-hidden="true">Il percorso · ${rp}%</span><span class="pc-spine-bars" aria-hidden="true">${states.map(s => `<i class="${s.passed ? 'pc-passed' : s === cur ? 'pc-here' : ''}"></i>`).join('')}</span></button>`
-      : `<aside class="pc-deck${room ? '' : ' pc-over'}${pcAnim === 'drawer' ? ' pc-slide' : ''}" id="pc-deck" aria-label="Il percorso">${pcHead('<button type="button" class="pc-tuck" data-pc-tuck="in" aria-label="Hide Il percorso">‹</button>')}${pcStackHTML(states, open, cur, 'side', mark)}</aside>`)
+      ? `<button type="button" class="pc-spine" data-pc-tuck="out" aria-label="Show The path: Stage ${ring.n}, ${rp}%"><span class="pc-spine-chev" aria-hidden="true">›</span>${pcDial(rp, 'pc-dial-spine', ring.n)}`
+        + `<span class="pc-spine-t" aria-hidden="true">The path · ${rp}%</span><span class="pc-spine-bars" aria-hidden="true">${states.map(s => `<i class="${s.passed ? 'pc-passed' : s === cur ? 'pc-here' : ''}"></i>`).join('')}</span></button>`
+      : `<aside class="pc-deck${room ? '' : ' pc-over'}${pcAnim === 'drawer' ? ' pc-slide' : ''}" id="pc-deck" aria-label="The path">${pcHead('<button type="button" class="pc-tuck" data-pc-tuck="in" aria-label="Hide The path">‹</button>')}${pcStackHTML(states, open, cur, 'side', mark)}</aside>`)
       + (pcWords && shown && !pcSheet ? pcFlyHTML(open, pcGoalOf(open), mark) : '')
-      + `<button type="button" class="pc-ring-btn" data-pc-sheet="open" aria-haspopup="dialog" aria-expanded="${pcSheet}" aria-label="Il percorso: Tappa ${ring.n}, ${rp}%">${pcDial(rp, 'pc-dial-ring', `<b>${ring.n}</b><small>${rp}%</small>`)}</button>`
-      + (pcSheet ? `<div class="pc-scrim" data-pc-sheet="close" aria-hidden="true"></div><div class="pc-sheet${pcAnim === 'sheet' ? ' pc-rise' : ''}" id="pc-sheet" role="dialog" aria-modal="true" aria-label="Il percorso">`
-        + `<span class="pc-handle" aria-hidden="true"></span>${pcHead('<button type="button" class="pc-x" data-pc-sheet="close" aria-label="Close Il percorso">×</button>')}${pcStackHTML(states, open, cur, 'sheet', mark)}</div>` : '');
+      + `<button type="button" class="pc-ring-btn" data-pc-sheet="open" aria-haspopup="dialog" aria-expanded="${pcSheet}" aria-label="The path: Stage ${ring.n}, ${rp}%">${pcDial(rp, 'pc-dial-ring', `<b>${ring.n}</b><small>${rp}%</small>`)}</button>`
+      + (pcSheet ? `<div class="pc-scrim" data-pc-sheet="close" aria-hidden="true"></div><div class="pc-sheet${pcAnim === 'sheet' ? ' pc-rise' : ''}" id="pc-sheet" role="dialog" aria-modal="true" aria-label="The path">`
+        + `<span class="pc-handle" aria-hidden="true"></span>${pcHead('<button type="button" class="pc-x" data-pc-sheet="close" aria-label="Close The path">×</button>')}${pcStackHTML(states, open, cur, 'sheet', mark)}</div>` : '');
     pcAnim = null;
     keep.forEach(([cls, y]) => { const el = root.querySelector(`.${cls}`); if (el && y) el.scrollTop = y; });
     const d = !shown ? 'spine' : room ? 'side' : 'over';
@@ -7758,7 +7759,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const pcInf = (inf, end) => `<div class="pc-inf-eg"><span lang="it">${inf.slice(0, -end.length)}<b>${end}</b></span><span>${escapeHTML(PC_VERB.get(inf).verb.en)}</span></div>`;
   const PC_LESSONS = {
     __proto__: null,   // looked up with an address's words
-    regolari: { topic: 'Il presente', steps: [
+    regolari: { topic: 'The present tense', steps: [
       { t: 'The infinitive', h: () => `
         <p>Every Italian verb is listed by its infinitive, the form that means <b>to</b> do something. It ends in <em>-are</em>, <em>-ere</em> or <em>-ire</em>, and that ending says how the verb changes.</p>
         <div class="pc-infs">${pcInf('parlare', 'are')}${pcInf('prendere', 'ere')}${pcInf('sentire', 'ire')}${pcInf('capire', 'ire')}</div>
@@ -7777,7 +7778,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         <div class="pc-conjs">${pcConjHTML('lavorare', { reveal: true })}${pcConjHTML('scrivere', { reveal: true })}</div>
         <p>That's the whole pattern. The cards start with the infinitives, what each verb means, then every form of each.</p>` },
     ] },
-    irregolari: { topic: 'I verbi irregolari', steps: [
+    irregolari: { topic: 'Irregular verbs', steps: [
       { t: 'Why irregular', h: () => `
         <p>The verbs used most have been worn down by use, so their forms don't follow the regular patterns. These 25 are the commonest.</p>
         <p>Some things still hold. <em>Tu</em> always ends in <em>-i</em>: <em>sei, hai, fai, vai</em>. <em>Noi</em> always ends in <em>-iamo</em>: <em>siamo, abbiamo, facciamo, andiamo</em>. And <em>voi</em> is usually built from the infinitive: <em>avete, potete, volete</em>.</p>` },
@@ -7794,9 +7795,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   function pcLessonPageHTML(s) {
     const lesson = PC_LESSONS[s.key], steps = lesson.steps, at = Math.min(pcLessonAt[s.key] || 0, steps.length - 1), step = steps[at], last = at === steps.length - 1;
     return `<div class="pc-page pc-lesson-page" id="percorso-page">
-      <button type="button" class="pc-back" data-pc-lesson-close>← Back to ${escapeHTML(sceneOn ? 'Le scene' : phPlace() || navLabel(subject))}</button>
+      <button type="button" class="pc-back" data-pc-lesson-close>← Back to ${escapeHTML(sceneOn ? 'Scenes' : phPlace() || navLabel(subject))}</button>
       <section class="pc-lesson" aria-labelledby="pc-lesson-title">
-        <div class="pc-eyebrow">${pcTappa(s)} · <span data-gloss="la lezione">La lezione</span></div>
+        <div class="pc-eyebrow">${pcTappa(s)} · <span data-gloss="the lesson">The lesson</span></div>
         <div class="pc-lesson-steps"><span class="pc-steps" aria-hidden="true">${steps.map((x, i) => `<i class="${i === at ? 'on' : i < at ? 'past' : ''}"></i>`).join('')}</span><span class="pc-step-n">${at + 1} of ${steps.length}</span></div>
         <h2 id="pc-lesson-title">${step.t}</h2>
         <div class="pc-lesson-body">${step.h()}</div>
@@ -7812,7 +7813,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const y = window.scrollY || 0, i = PC_STAGES.findIndex(s => s.key === percorsoLesson);
     gameArea.innerHTML = pcLessonPageHTML({ ...PC_STAGES[i], n: i + 1 });
     gameArea.querySelector('#percorso-page').addEventListener('click', pcLessonClick);
-    document.title = 'Il Mazzo · La lezione';
+    document.title = 'Il Mazzo · The lesson';
     if (keep) window.scrollTo(0, y);
   }
   // What a button plays: the stage's cards not yet known, a batch at a time (all of a batch once it's known)
@@ -8010,7 +8011,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     return { ok: false, reason: (t.alts || []).some(x => normalizeVerb(x) === said) ? 'other' : null };
   }
   function sceneHintFor(reason, t) {   // not a miss yet: what's still wanted
-    if (reason === 'missing') return '+ articolo: il, lo, la or l’?';
+    if (reason === 'missing') return '+ article: il, lo, la or l’?';
     if (reason === 'form') return 'The right verb. Now its infinitive.';
     if (reason === 'other') return `That fits too. Here it’s another verb: ${t.verb[0]}…`;
     return '';
@@ -8043,20 +8044,20 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
           <span class="sc-pick-meta">
             <span class="sc-pick-name"><span class="sc-pick-title" lang="it">${escapeHTML(s.title)}</span><span class="sc-pick-en">${escapeHTML(s.en)}</span></span>
             <span class="sc-pick-score"><span class="sc-pick-count"><strong>${c.done}</strong> / ${c.total}</span><span class="sc-bar" aria-hidden="true"><span style="width: ${pct}%"></span></span></span>
-            ${c.miss ? `<span class="sc-pick-line"><span>${c.ok}</span> <span lang="it" data-gloss="al primo colpo">al primo colpo</span> · <span>${c.miss}</span> <span lang="it" data-gloss="da ripassare">da ripassare</span></span>` : ''}
+            ${c.miss ? `<span class="sc-pick-line"><span>${c.ok}</span> <span data-gloss="first time">first time</span> · <span>${c.miss}</span> <span data-gloss="to review">to review</span></span>` : ''}
           </span>
         </button>`;
     }).join('');
     gameArea.innerHTML = `
       <div class="sc-home" id="scene-home">
         <div class="sc-home-head">
-          <h2 class="sc-home-title" lang="it" data-gloss="le scene">Le scene</h2>
+          <h2 class="sc-home-title" data-gloss="scenes">Scenes</h2>
           <p class="sc-home-tip">Pictures to put into Italian: the things in one, with their articles, and what’s being done in the other, in the infinitive. Each answer counts as a review of its card.</p>
         </div>
         <div class="sc-picks">${cards}</div>
       </div>`;
     gameArea.querySelectorAll('[data-scene-open]').forEach(b => b.addEventListener('click', () => { sceneFromPath = false; openScene(b.dataset.sceneOpen); }));
-    document.title = 'Il Mazzo · Le scene';
+    document.title = 'Il Mazzo · Scenes';
   }
   function leaveScenes() { sceneOn = false; sceneFromPath = false; }
 
@@ -8093,7 +8094,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         <div class="sc-head">
           <div class="sc-titles">
             <h2 class="title sc-title" lang="it">${escapeHTML(s.title)}</h2>
-            <div class="subtitle sc-sub"><span lang="it" data-gloss="le scene">Le scene</span> · <span lang="it" data-gloss="${s.verbs ? "all'infinito" : 'articolo determinativo'}">${s.verbs ? 'Infinito' : 'Articolo determinativo'}</span></div>
+            <div class="subtitle sc-sub"><span data-gloss="scenes">Scenes</span> · <span data-gloss="${s.verbs ? 'the infinitive' : 'the definite article'}">${s.verbs ? 'The infinitive' : 'The definite article'}</span></div>
           </div>
           <div class="stats" aria-live="polite">
             <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="sc-ok">0</div></div>
@@ -8101,9 +8102,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
           </div>
           ${skip('skip-top')}
           <div class="sc-tools">
-            <button type="button" class="sc-ring" id="sc-tags" aria-pressed="true" data-gloss="${s.verbs ? 'verbi' : 'nomi'}" aria-label="${s.verbs ? 'Verbi' : 'Nomi'}">${sceneMark('<path d="M4 4h8l8.5 8.5a1.8 1.8 0 0 1 0 2.5L15 20.5a1.8 1.8 0 0 1-2.5 0L4 12z"/><circle cx="8.5" cy="8.5" r="1.3"/>')}</button>
-            <button type="button" class="sc-ring" id="sc-restart" data-gloss="ricomincia" aria-label="Ricomincia">${sceneMark('<path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/>')}</button>
-            <button type="button" class="sc-ring" id="sc-exit" data-gloss="esci" aria-label="Esci" title="${escapeHTML(sceneFromPath ? `Back to ${navLabel(subject)}` : 'Back to Le scene')}">${sceneMark('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
+            <button type="button" class="sc-ring" id="sc-tags" aria-pressed="true" data-gloss="${s.verbs ? 'scene verbs' : 'names'}" aria-label="${s.verbs ? 'Verbs' : 'Names'}">${sceneMark('<path d="M4 4h8l8.5 8.5a1.8 1.8 0 0 1 0 2.5L15 20.5a1.8 1.8 0 0 1-2.5 0L4 12z"/><circle cx="8.5" cy="8.5" r="1.3"/>')}</button>
+            <button type="button" class="sc-ring" id="sc-restart" data-gloss="start again" aria-label="Start again">${sceneMark('<path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/>')}</button>
+            <button type="button" class="sc-ring" id="sc-exit" data-gloss="exit" aria-label="Exit" title="${escapeHTML(sceneFromPath ? `Back to ${navLabel(subject)}` : 'Back to Scenes')}">${sceneMark('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
           </div>
         </div>
         <div class="sc-dots" id="sc-dots" role="group" aria-label="${s.verbs ? 'The verbs' : 'The things'} of this picture">${n <= SCENE_DOTS ? s.things.map(t => `<button type="button" class="rd" data-sc-dot="${escapeHTML(sceneKey(t))}"></button>`).join('')
@@ -8250,16 +8251,16 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     play.dataset.phase = !t && !left ? 'all' : phase;
     play.classList.toggle('is-ok', phase === 'done' && !missed);
     play.classList.toggle('is-miss', phase === 'again' || phase === 'retype');
-    el.innerHTML = phase === 'ask' || (phase === 'again' && hint) ? `<span class="sc-q" lang="it">${s.verbs ? 'Che verbo è?' : 'Che cos’è?'}</span>${hint ? `<span class="sc-hint" id="sc-hint">${escapeHTML(hint)}</span>` : `<span class="sc-want" lang="it">+ ${s.verbs ? 'infinito' : 'articolo'}</span>`}`
+    el.innerHTML = phase === 'ask' || (phase === 'again' && hint) ? `<span class="sc-q">${s.verbs ? 'Which verb is this?' : 'What’s this?'}</span>${hint ? `<span class="sc-hint" id="sc-hint">${escapeHTML(hint)}</span>` : `<span class="sc-want">+ ${s.verbs ? 'infinitive' : 'article'}</span>`}`
       : phase === 'again' ? `<span class="sc-status">✗ Not quite${why ? ` · ${escapeHTML(why)}` : ''}</span>${english(`<s lang="it">${curl(wrote)}</s>`)}`   // its English, never its Italian
       : phase === 'retype' ? `<span class="sc-status">✗ Skipped</span>${word(' is-miss')}${english('')}${ear}`
       : phase === 'done' ? `<span class="sc-stamp${missed ? ' is-miss' : ''}" aria-hidden="true">${missed ? '↻' : '✓'}</span>${word('')}${english(missed ? 'to go over again' : also ? `<span lang="it">${curl(also)}</span> is right too` : '')}${ear}`
       : left ? `<span class="sc-tip">${ownKb() ? 'Tap' : 'Click'} ${s.verbs ? 'anyone' : 'anything'} in the picture.</span>`
-      : `<span class="sc-word" lang="it" data-gloss="completo">Completo</span><span class="sc-en">${c.ok} of ${c.total} first time</span>`;
-    input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'again' ? 'try again…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type the italian with article…') : left ? 'or press Avanti…' : '';
+      : `<span class="sc-word" data-gloss="complete">Complete</span><span class="sc-en">${c.ok} of ${c.total} first time</span>`;
+    input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'again' ? 'try again…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type the italian with article…') : left ? 'or press Next…' : '';
     input.classList.toggle('retype', phase === 'again' || phase === 'retype');
     if (!ownKb()) input.toggleAttribute('readonly', phase === 'idle' || phase === 'done');   // nothing to type; Enter still goes on
-    go.textContent = phase === 'ask' || phase === 'again' ? 'Controlla' : phase === 'retype' ? 'Riscrivi →' : left ? 'Avanti →' : 'Fine →';
+    go.textContent = phase === 'ask' || phase === 'again' ? 'Check' : phase === 'retype' ? 'Write it again →' : left ? 'Next →' : 'Done →';
     const b = document.getElementById('sc-ear');
     if (b) b.addEventListener('click', () => speak(sceneIt(t)));
   }
@@ -8643,9 +8644,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const isVerbs = isVerbSubject();
     document.getElementById('rules-btn').hidden = !chartKey();   // Le regole, by the title: sections with a chart
     const modeOptions = isVerbs ? [['infinitives', 'Infinitives only'], ['conjugations', 'Conjugations']]
-      : cfg.participi ? [['participio', 'Participio'], ['coniugazioni', 'Coniugazioni']]
+      : cfg.participi ? [['participio', 'Participle'], ['coniugazioni', 'Conjugations']]
       : isAdjSubject() ? [['dictionary', 'Dictionary form'], ['forms', 'All forms']]
-      : cfg.numeri ? [['en-it', 'In lettere'], ['it-en', 'In cifre'], ['listen', 'A orecchio']]
+      : cfg.numeri ? [['en-it', 'In words'], ['it-en', 'In figures'], ['listen', 'By ear']]
       : cfg.pronomi ? Object.entries(PRON_SHORT)
       : cfg.numberSwitch ? [['both', 'Singular and plural'], ['sg', 'Singular']] : null;
     if (cfg.numberSwitch && !activeNumbers().includes('sg')) saveNumbers(['sg', 'pl']);   // the old toggle's plural-only: both, now
@@ -8655,7 +8656,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     document.getElementById('setup-top').innerHTML = `
       <div class="setup-top-inner">
         <header class="masthead">
-          <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">italiano, una carta alla volta</div></div>
+          <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">Italian, one card at a time</div></div>
           <div class="mast-tools">
             <nav class="sections" aria-label="Sections">
               <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${sceneOn ? 'Scenes' : navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${sceneOn ? 'Scenes' : navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -8673,13 +8674,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
             </div>
           </div>
         </header>
-        <div class="it-strip" id="italiano-strip" role="region" aria-label="Il mio italiano"></div>
-        <section class="table" id="table" aria-label="La mia mano — my hand">
+        <div class="it-strip" id="italiano-strip" role="region" aria-label="My Italian"></div>
+        <section class="table" id="table" aria-label="My hand">
           <div class="table-panel" id="table-hand">
-            <section class="hand" id="hand" aria-label="La mia mano — my hand">
+            <section class="hand" id="hand" aria-label="My hand">
               <div class="hand-fan" id="hand-fan"></div>
               <div class="hand-side">
-                <div class="deck-readout hand-count"><h2 class="hand-title" data-gloss="la mia mano">La mia mano</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="count-room" id="count-room" aria-hidden="true"><strong class="hand-big" data-room=""></strong><span class="hand-unit" data-room=""><span class="hand-cards" data-room=""></span></span></span></div>
+                <div class="deck-readout hand-count"><h2 class="hand-title" data-gloss="my hand">My hand</h2><strong class="hand-big" id="selected-count">0</strong> <span class="hand-unit"><span id="hand-words">${cfg.itemWords || 'words'}</span><span class="hand-cards"> · <strong id="card-count">0</strong> <span id="card-unit">cards</span><span id="readout-scope"></span></span></span> <button type="button" class="ghost deck-clear" data-deck-clear>clear</button><span class="count-room" id="count-room" aria-hidden="true"><strong class="hand-big" data-room=""></strong><span class="hand-unit" data-room=""><span class="hand-cards" data-room=""></span></span></span></div>
                 <div class="setup-options">
                   <div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" id="direction-toggle">
                     <button type="button" class="mode-option${direction === 'en-it' ? ' active' : ''}" data-direction="en-it">EN → IT</button>
@@ -8687,7 +8688,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
                   </div><button type="button" class="dir-chip" id="dir-chip" aria-haspopup="true" aria-expanded="false" aria-controls="direction-toggle"></button></div>
                 </div>
                 <button type="button" class="submit start-btn" id="start-btn">▶ Start</button>
-                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="A spasso" data-gloss="a spasso" aria-haspopup="dialog" aria-expanded="false" title="A spasso — out and about: choose which of your cards to hear, each read the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
+                <button type="button" class="spasso-btn" id="spasso-btn" aria-label="Hands-free" data-gloss="hands free" aria-haspopup="dialog" aria-expanded="false" title="Hands-free, out and about: choose which of your cards to hear, each read the Italian then the English, ${passivePrefs.reps} times over, on a loop — nothing to type">${SPASSO_ICO}</button>
                 <p class="passive-msg passive-msg-setup" id="passive-msg" aria-live="polite"></p>
               </div>
             </section>
@@ -8731,7 +8732,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     gameArea.innerHTML = `
       <div class="section-tools">
       ${isVerbs || cfg.participi ? `<div class="person-picker head-persons" id="person-picker" role="group" aria-label="What to practise of each verb"${(isVerbs ? verbMode === 'conjugations' : ppMode === 'coniugazioni') ? '' : ' hidden'}>
-        ${isVerbs ? `<button type="button" class="inf-word" id="inf-first" data-gloss="infinito" aria-pressed="${infinitiveFirst()}" title="Prima l'infinito: each verb's infinitive first (not scored), then kept above its forms">infinito</button>` : ''}
+        ${isVerbs ? `<button type="button" class="inf-word" id="inf-first" data-gloss="infinitive" aria-pressed="${infinitiveFirst()}" title="The infinitive first: each verb's infinitive to start with (not scored), then kept above its forms">infinitive</button>` : ''}
         ${personOrder.map(p => `<button type="button" class="person-chip" data-person="${p}">${personLabel[p]}</button>`).join('')}
         <span class="head-vr" aria-hidden="true"></span>
         <span class="person-quick">${Object.entries({ sing: 'singular', plur: 'plural' }).map(([k, l]) => `<button type="button" class="ghost" data-set="${k}">${l}</button>`).join('')}</span>
@@ -8752,7 +8753,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         </div>
       </div>
 
-      ${cfg.map ? `<section class="noun-map" id="noun-map" aria-label="La mappa: your ${cfg.itemWords} by topic">${mapHTML}</section>
+      ${cfg.map ? `<section class="noun-map" id="noun-map" aria-label="The map: your ${cfg.itemWords} by topic">${mapHTML}</section>
       <details class="grid-fold" id="grid-fold" hidden><summary>Every ${cfg.itemWord}, one by one <span>(${gridItems().length})</span></summary>` : ''}
 
       <div class="noun-grid-head">
@@ -8970,7 +8971,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (spasso) {   // beside Start, always there (Dec 2026, Nassim); with nothing to hear, faded and a tap does nothing
       const none = h.cards === 0;
       if (none) { spasso.setAttribute('aria-disabled', 'true'); hideSpassoPop(); } else spasso.removeAttribute('aria-disabled');
-      spasso.setAttribute('aria-label', none ? 'A spasso · add some cards to hear them' : `A spasso · ${h.cards} card${h.cards === 1 ? '' : 's'}: choose which to hear, nothing to type`);
+      spasso.setAttribute('aria-label', none ? 'Hands-free · add some cards to hear them' : `Hands-free · ${h.cards} card${h.cards === 1 ? '' : 's'}: choose which to hear, nothing to type`);
     }
     syncDirChip();
     renderHandBar();
@@ -9288,9 +9289,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // ORA round its ring, the day it lasts till (freshTill) in the middle, its rim worn in places, faint cancel waves over
   // the row's last squares; the hand's card wears it on its corner. The first fading word takes it away. The score and
   // the row's button sit in columns of a fixed width, so the postmark, a % and every button line up from row to row (Nassim).
-  const STAMP_MONTHS = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+  const STAMP_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   function stampSVG(till, cls) {   // the letters placed one by one round the ring (no textPath: no ids to clash between rows)
-    const ring = 'COMPLETO · PER ORA · ', step = 360 / ring.length;
+    const ring = 'COMPLETE · FOR NOW · ', step = 360 / ring.length;
     const letters = [...ring].map((ch, i) => {
       if (ch === ' ') return '';
       const a = 180 + step * (i + 0.5), r = a * Math.PI / 180, x = (25 + 17 * Math.cos(r)).toFixed(2), y = (25 + 17 * Math.sin(r)).toFixed(2);
@@ -9305,13 +9306,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const STAMP_WAVES = '<svg class="stamp-waves" viewBox="0 0 40 22" aria-hidden="true">' + [5, 11, 17].map(y => `<path d="M0 ${y} q5 -3 10 0 t10 0 t10 0 t10 0" fill="none" stroke="currentColor" stroke-width="1.3"/>`).join('') + '</svg>';
   const mapDayLabel = d => new Date(d * 86400000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const mapBothWords = x => x.backKnown !== null ? ' both ways' : '';
-  const mapDoneTitle = x => `Completo, per ora: all ${x.cells.length} known${mapBothWords(x)}, none fading${x.freshTill !== null ? ` — till about ${mapDayLabel(x.freshTill)}, unless you practise them` : ''}`;
+  const mapDoneTitle = x => `Complete, for now: all ${x.cells.length} known${mapBothWords(x)}, none fading${x.freshTill !== null ? ` — till about ${mapDayLabel(x.freshTill)}, unless you practise them` : ''}`;
   function mapScoreHTML(x) {
     if (x.done) return `<span class="map-score map-done" title="${escapeHTML(mapDoneTitle(x))}">${STAMP_WAVES}${stampSVG(x.freshTill)}</span>`;
     return `<span class="map-score${x.tried.length ? '' : ' untried'}"${x.tried.length ? ` style="--c: ${mapPctShade(x)}"` : ''} title="${x.known} of ${x.cells.length} known${x.backKnown !== null ? ` · ${x.backKnown} Italian → English` : ''}">${mapTopicPct(x)}</span>`;
   }
   // under a topic's name: only completo (Dec 2026, Nassim: the ⇄ / fading line added nothing — the squares, the panel and Ripassa say it)
-  function mapNotesHTML(x) { return x.done ? '<span class="map-notes map-done-note">completo · per ora</span>' : ''; }
+  function mapNotesHTML(x) { return x.done ? '<span class="map-notes map-done-note">complete · for now</span>' : ''; }
   // Italian → English under the squares (Dec 18 2026, Nassim chose C, a second line made quieter, of the canvas
   // "Il Mazzo — Italian → English, how far along", 4e58935d-f74b-4d39-a605-d7dfee0c93ee): a bare line, no words —
   // known, to work on (tried, not yet known), not tried — its numbers on hover. Only once a topic is open; a locked one
@@ -9323,17 +9324,17 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const n = x.cells.length, k = x.backKnown / n * 100, w = (x.backKnown + x.backTried) / n * 100, f = v => `${+v.toFixed(2)}%`;
     return `<span class="map-back-line open" style="--k: ${f(k)}; --w: ${f(w)}" title="${escapeHTML(mapBackTitle(x))}"></span>`;
   }
-  const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-gloss="ripassa" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Ripassa · ${x.fading.length}</span></button>`;
+  const mapRipassaHTML = (x, label) => `<button type="button" class="map-add map-ripassa" data-gloss="review" data-map-ripassa="${x.t.key}" title="Practise the ${x.fading.length} fading words of ${escapeHTML(label)} — your deck stays as it is"><span class="map-card" data-n="${x.fading.length}" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="vh">Review · ${x.fading.length}</span></button>`;
   const mapNotKnown = x => x.cells.filter(c => !c.known);
   function mapWaysBoxHTML(x) {   // the topic's panel: completo with its date, or Italian → English open
-    if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${stampSVG(x.freshTill)}</span><div><div class="mwb-head">Completo, per ora</div>`
+    if (x.done) return `<div class="map-ways-box done"><span class="map-score map-done" aria-hidden="true">${stampSVG(x.freshTill)}</span><div><div class="mwb-head">Complete, for now</div>`
       + `<p>All ${x.cells.length} known${mapBothWords(x)}${x.freshTill !== null ? ` · till about <strong>${mapDayLabel(x.freshTill)}</strong>` : ''}</p></div></div>`;
     if (!x.ways || (SUBJECTS[subject].themes || []).some(o => o.sub === x.t.key)) return '';   // a topic with rows inside: its rows decide
     // one line each (Dec 2026, Nassim: the panel was wordy); How it's scored and the lock's pop-out explain the rest
     if (x.ways === 'open') return `<div class="map-ways-box open"><div class="mwb-head">⇄ IT → EN open${x.backKnown !== null ? ` · ${x.backKnown} of ${x.cells.length} known that way` : ''}</div></div>`;
     return '';   // locked: nothing (Dec 19 2026, Nassim: “opens with N more known” wasn't needed — the key and How it's scored say 80%)
   }
-  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways"><span class="mk-line" aria-hidden="true"></span>IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>completo, per ora</span>`;
+  const mapKeyMoreHTML = s => `${bothWays(s) ? '<span class="mk mk-ways"><span class="mk-line" aria-hidden="true"></span>IT → EN opens at 80%</span>' : ''}<span class="mk"><span class="mk-stamp">${stampSVG(null)}</span>complete, for now</span>`;
   // How it's scored as two tables (Dec 17 2026, Nassim: the paragraphs were wordy and unclear): what known needs, then the map's marks
   const howTable = rows => `<table class="how-table"><tbody>${rows.filter(Boolean).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
   const mapHowHTML = s => {
@@ -9353,7 +9354,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
             ['Colour', 'your record, olive if rarely wrong, terracotta if often · plain olive while known'],
             ['%', `how much of the topic is known${both ? ', English → Italian' : ''}`],
             ['Fading', `known, but not right for a week${both ? ' either way round' : ''} · faint after three · any right answer makes it fresh`],
-            ['↻ Ripassa', 'shows when a quarter of a topic’s known words are fading · a round of just those'],
+            ['↻ Review', 'shows when a quarter of a topic’s known words are fading · a round of just those'],
             both && ['⇄ IT → EN', 'opens for a topic at 80% known English → Italian · your hand’s switch unlocks when every topic in it is open · those answers keep words fresh, not the % · the line under an open topic’s squares: known that way, to work on, not tried'],
             ['Postmark', `every word known${both ? ' both ways' : ''}, none fading · dated till the first would fade`],
             verbs && ['Verbs', 'Infinitives only scores the verb, a square each · Conjugations scores every form on its own (<em>parlo</em>, <em>parli</em>…), not counted for the verb'],
@@ -9788,7 +9789,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // the rest. Learn is Il percorso, at the goal you're on. Read is your story. act: the attribute their buttons carry, data-do
   // on the computer and data-ph on the phone; what they do is DO, for both. Tests: tests/tiles.test.js.
   let tileMore = null;   // the hand whose ⋯ is open: 'last' or 'saved'
-  const deckWhat = d => (d.review ? (d.labels && d.labels.title) || 'A mixed round' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);   // what a kept round was of: its section, or the name it was dealt under
+  // A round of mixed cards is kept with its name. One kept before the labels turned English (Dec 30 2026) holds it in Italian:
+  // it's read in English.
+  const OLD_LABELS = { __proto__: null, 'La mia mano': 'My hand', 'La tua mano': 'My hand', Sostantivi: 'Nouns', Aggettivi: 'Adjectives', Avverbi: 'Adverbs', 'Avverbi e congiunzioni': 'Adverbs', Numeri: 'Numbers', Presente: 'Present tense', Participi: 'Past participles',
+    'Verbi regolari': 'Regular verbs', 'Verbi irregolari': 'Irregular verbs', Possessivi: 'Possessives', 'Questo e quello': 'This and that', Pronomi: 'Pronouns', Preposizioni: 'Prepositions', 'Al contrario': 'Backwards verbs', 'Si dice così': 'Set expressions', Frasi: 'Phrases', Racconti: 'Stories',
+    'Ripasso del giorno': 'Daily review', 'Ripasso Quotidiano': 'What was due' };
+  const storedLabel = t => String(t || '').split(' · ').map(x => OLD_LABELS[x] || x).join(' · ');
+  const deckWhat = d => (d.review ? storedLabel(d.labels && d.labels.title) || 'A mixed round' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);   // what a kept round was of: its section, or the name it was dealt under
   function handTileHTML(id, d, name, act, alone) {
     const n = d.deck.length, what = escapeHTML(String(deckWhat(d)).replace(/^Your (.)/, (m, c) => c.toUpperCase())), open = tileMore === id;
     const at = d.done ? `${d.score} of ${n} right` : d.index ? `${d.index + 1} of ${n}` : phCount(n, 'card');
@@ -9808,7 +9815,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     let read = 444 * (st.write ? st.right : st.n) / st.of;   // the page's five lines, and how far down them you are
     const page = [100, 94, 100, 88, 62].map(w => { const f = Math.max(0, Math.min(w, read)); read -= f; return `<i style="width: ${w}%">${f ? `<i style="width: ${Math.round(100 * f / w)}%"></i>` : ''}</i>`; }).join('');
     return hands.map(([id, d, name]) => handTileHTML(id, d, name, act, hands.length === 1)).join('')
-      + go('percorso', 'Learn', `${phRing(pcPct(g.known, g.total))}<b>${g.known} of ${g.total}</b>`, '<span class="tile-key" data-gloss="il percorso">Il percorso</span>', `<span class="tile-say">${togo}</span>`, 'tile-learn')
+      + go('percorso', 'Learn', `${phRing(pcPct(g.known, g.total))}<b>${g.known} of ${g.total}</b>`, '<span class="tile-key" data-gloss="the path">The path</span>', `<span class="tile-say">${togo}</span>`, 'tile-learn')
       + go('story', 'Read', `<span class="tile-page" aria-hidden="true">${page}</span>`, `<span class="tile-key" lang="it">${storyEsc(st.s.title)}</span>`, `<span class="tile-say">${where}</span>`, 'tile-read');
   }
   function storyNow() {   // the story to go on with: the one you were in last, reading it or writing it back; another left part-way; the next you haven't read
@@ -9862,7 +9869,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   function nounMapParts() {
     { const mp = mapPrefs(); if (mp.hidden || mp.sortBy !== 'known') saveMapPrefs(Object.assign({}, mp, { hidden: false, sortBy: 'known' })); }   // most known first, always shown (Nov 2026)
     const p = mapPrefs(), dir = DIR_LABELS[mapDir(subject)].long;
-    if (p.hidden) { const html = `<div class="theme-eyebrow map-eyebrow">↳ La mappa · every topic at a glance <button type="button" class="ghost" id="map-show">show</button></div>`; return { html, frame: html, parts: [] }; }
+    if (p.hidden) { const html = `<div class="theme-eyebrow map-eyebrow">↳ The map · every topic at a glance <button type="button" class="ghost" id="map-show">show</button></div>`; return { html, frame: html, parts: [] }; }
     const cfg = SUBJECTS[subject], sc = mapScope(subject), unit = sc.forms ? ' forms' : '';   // Conjugations: a square a form
     const inOrder = cfg.themes.map(t => scopeTopic(sc, t));
     const topics = p.sortBy === 'order' ? inOrder   // the most known at the top, unless you ask for the topics' own order
@@ -9877,7 +9884,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       return `
         <div class="map-row${isOpen ? ' open' : ''}${subs ? ' map-parent' : ''}${x.t.sub ? ' map-sub' : ''}${x.done ? ' done' : ''}" data-topic="${x.t.key}"${x.t.group ? ` data-group="${x.t.group}"` : ''}${x.t.sub ? ` data-sub="${x.t.sub}"` : ''}>
           <div class="map-line">
-          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length}${unit} known (${mapTopicPct(x)})${x.done ? ', completo per ora' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? `, Italian → English open${x.backKnown !== null ? `, ${x.backKnown} known that way` : ''}` : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
+          <button type="button" class="map-head" aria-expanded="${isOpen}" aria-label="${escapeHTML(`${x.t.label}, ${x.t.en}: ${x.known} of ${x.cells.length}${unit} known (${mapTopicPct(x)})${x.done ? ', complete for now' : ''}, ${x.tried.length} practised${x.fading.length ? `, ${x.fading.length} fading` : ''}${!subs && x.ways === 'open' ? `, Italian → English open${x.backKnown !== null ? `, ${x.backKnown} known that way` : ''}` : ''}${inDeck ? `, ${inDeck} in your deck` : ''}`)}">
             <span class="map-name"><span class="map-it">${x.t.label}</span><span class="map-en">${x.t.en}<span class="map-n"> · ${x.cells.length}${unit}</span></span>${mapNotesHTML(x)}${inDeck ? `<span class="map-indeck">● ${inDeck} in your deck</span>` : ''}</span>
             ${subs ? `<span class="map-strip map-subs-note" aria-hidden="true">${['', 'one', 'two', 'three', 'four', 'five', 'six'][subs] || subs} patterns ↓</span>` : `<span class="map-strip${grouped ? ' map-forms' : ''}" aria-hidden="true">${strip(x)}${mapBackLineHTML(x)}</span>`}
             ${mapScoreHTML(x)}
@@ -9890,7 +9897,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const parts = [], part = (id, html) => { parts.push([id, html.trim()]); return `<!--part:${id}-->`; }, rowPart = x => part(`row:${x.t.key}`, row(x));
     const card = open ? '' : paleCardHTML('data-do');   // the topic you open takes the whole column
     const frame = `
-      <p class="vh map-dir">La mappa · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</p>
+      <p class="vh map-dir">The map · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</p>
       <div class="map-layout">
         <div class="map-side">${part('pale', `<section class="pale" id="pale" aria-label="Your palest words"${card ? '' : ' hidden'}>${card}</section>`)}${part('tiles', `<section class="tiles" id="map-tiles" aria-label="Where you left off, and where next"${open ? ' hidden' : ''}>${open ? '' : tilesHTML('data-do')}</section>`)}${part('panel', open
           ? `<aside class="endings map-panel" id="map-panel" data-panel-of="${escapeHTML(open.t.key)}" aria-label="${escapeHTML(open.t.label)}">${mapDetailHTML(open, true, sc.forms)}</aside>`
@@ -10382,7 +10389,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (!ms || typeof window.MediaMetadata !== 'function' || !passive || passive.metaOf === card) return;
     passive.metaOf = card;
     try {
-      ms.metadata = new window.MediaMetadata({ title: sayText(card), artist: card.english, album: 'A spasso · Il Mazzo',
+      ms.metadata = new window.MediaMetadata({ title: sayText(card), artist: card.english, album: 'Hands-free · Il Mazzo',
         artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
     } catch (e) { /* no lock-screen card */ }
   }
@@ -10674,15 +10681,15 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     gameArea.innerHTML = `
       <div class="passive">
         <div class="passive-top">
-          <div class="setup-eyebrow" data-gloss="a spasso">A spasso · ${escapeHTML(cfg.title)}</div>
-          <button type="button" class="passive-end" id="passive-end" data-gloss="esci" title="Back to your cards">${PASSIVE_ICO.exit}<span>Esci</span></button>
+          <div class="setup-eyebrow" data-gloss="hands free">Hands-free · ${escapeHTML(cfg.title)}</div>
+          <button type="button" class="passive-end" id="passive-end" data-gloss="exit" title="Back to your cards">${PASSIVE_ICO.exit}<span>Exit</span></button>
         </div>
         <div class="passive-progress" aria-hidden="true"><span id="passive-progress"></span></div>
         <div class="card passive-card" id="passive-card">
           <div class="prompt passive-en" id="passive-en" lang="en"></div>
           <button type="button" class="passive-loop" id="passive-loop">
             <span class="passive-loop-ring">${PASSIVE_ICO.loop}<span class="passive-loop-n"><span aria-hidden="true">×</span><span id="passive-reps"></span></span></span>
-            <span class="passive-loop-lbl" data-gloss="ripetizioni">ripetizioni</span>
+            <span class="passive-loop-lbl" data-gloss="repeats">repeats</span>
           </button>
           <div class="feedback passive-back">
             <div class="feedback-body" id="passive-body">
@@ -10725,7 +10732,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // Under the head: the word's journey, then its note with the example run on, as on a typed card's back (not folded: nothing to type)
   function passiveNotesHTML(card) {
     const line = (label, html) => html ? `<div class="fb-line ruled"><span class="fb-lbl" data-gloss="${label}">${label}</span>${html}</div>` : '';
-    const lines = line('nota', card.note ? `<div class="feedback-note">${card.note} ${exampleHTML(card)}</div>` : exampleHTML(card));   // the example runs on (exampleRunOn)
+    const lines = line('note', card.note ? `<div class="feedback-note">${card.note} ${exampleHTML(card)}</div>` : exampleHTML(card));   // the example runs on (exampleRunOn)
     return originHTML(card) + (lines ? `<div class="fb-lines">${lines}</div>` : '');
   }
   // What's playing: the card, the repeat, where in the deck, and the play button
@@ -10753,8 +10760,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     el('passive-loop').setAttribute('aria-label', loopLbl);
     el('passive-loop').title = `Each card is said ${reps === 1 ? 'once' : `${reps} times`} — tap for one more (after ${PASSIVE_REPS_MAX}, back to 1)`;
     el('passive-dots').innerHTML = Array.from({ length: reps }, (_, i) => `<span class="passive-dot${i + 1 < at ? ' done' : i + 1 === at ? ' now' : ''}"></span>`).join('');
-    el('passive-rep').textContent = `Ripetizione ${at} di ${reps}`;
-    el('passive-where').textContent = `Carta ${passive.index + 1} di ${passive.cards.length} · giro ${passive.pass}`;
+    el('passive-rep').textContent = `Repeat ${at} of ${reps}`;
+    el('passive-where').textContent = `Card ${passive.index + 1} of ${passive.cards.length} · round ${passive.pass}`;
     el('passive-progress').style.width = `${(100 * (passive.index + 1)) / passive.cards.length}%`;
     const play = el('passive-play'), waiting = !!passive.preparing && !passive.track;
     const state = waiting ? 'wait' : passive.playing ? 'pause' : 'play';
@@ -11472,7 +11479,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       <div class="landing-features">
         <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="9" rx="1.5"></rect><path d="M1 17.5h15"></path><rect x="17" y="8" width="6" height="12" rx="1.5"></rect><path d="M19.5 17.5h1"></path></svg><h3>Phone and computer</h3><p>Sign in once on each, and your progress follows you from one to the other.</p></div>
         <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M5.8 8.6A5.5 5.5 0 0 0 7 19.5h10.5"></path><path d="M10.4 5.1A5.5 5.5 0 0 1 17 9.5h.6a3.9 3.9 0 0 1 3.1 6.3"></path></svg><h3>No connection needed</h3><p>Once opened, Il Mazzo keeps working on the train or the plane, and catches up when you’re back online.</p></div>
-        <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"></path><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"></path></svg><h3>Hands-free</h3><p>A spasso reads each card aloud, then its answer — for a walk, or the washing-up.</p></div>
+        <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"></path><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"></path></svg><h3>Hands-free</h3><p>Il Mazzo reads each card aloud, then its answer — for a walk, or the washing-up.</p></div>
       </div>
     </section>
     <div class="landing-end">
@@ -11606,13 +11613,13 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     <div class="card">
       <div class="card-corner streak-flag" id="streak-display"></div>
       <div class="card-corner right">№ <span id="cardnum">001</span></div>
-      <button type="button" class="card-corner card-shuffle" id="reshuffle-btn" data-gloss="mescola"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/></svg><span class="card-shuffle-word">Mescola</span></button>
+      <button type="button" class="card-corner card-shuffle" id="reshuffle-btn" data-gloss="shuffle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/></svg><span class="card-shuffle-word">Shuffle</span></button>
       <div class="card-corner card-section" id="card-section"></div>
       <div class="card-new" id="card-new" hidden></div>
       <div class="verb-meta" id="verb-meta" style="display: none"></div>
       <div class="prompt" id="prompt"></div>
       <div class="natural-en" id="natural-en" hidden></div>
-      <div class="pronoun-hint" id="pronoun-hint">+ articolo</div>
+      <div class="pronoun-hint" id="pronoun-hint">+ article</div>
       <button type="button" class="card-speak" id="card-speak" aria-label="Hear the Italian" title="Hear the Italian" hidden>🔊</button>
       <span class="card-stamp" aria-hidden="true"></span>
       <div class="feedback hidden" id="feedback"></div>
@@ -11620,10 +11627,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     <div class="input-row">
       <div class="answer-wrap" id="answer-wrap">
         <input type="text" class="answer" id="answer" placeholder="type the italian with article…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" lang="it">
-        <button type="button" class="mic-btn" id="mic-btn" data-gloss="parla" aria-pressed="false" aria-label="Parla — say the answer in Italian" title="Parla — say it in Italian (⇧ Enter)" hidden><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-label">Parla</span></button>
+        <button type="button" class="mic-btn" id="mic-btn" data-gloss="speak" aria-pressed="false" aria-label="Speak — say the answer in Italian" title="Speak — say it in Italian (⇧ Enter)" hidden><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-label">Speak</span></button>
         <div class="kb-mirror" id="kb-mirror" aria-hidden="true"><span class="kb-line"></span></div>
       </div>
-      <button type="button" class="submit" id="submit">Controlla</button>
+      <button type="button" class="submit" id="submit">Check</button>
     </div>
     <div class="answer-extras">
       <div class="accent-keys" role="group" aria-label="Accented letters"><button type="button" class="accent-key" data-ch="à" aria-label="Type à">à</button><button type="button" class="accent-key" data-ch="è" aria-label="Type è">è</button><button type="button" class="accent-key" data-ch="é" aria-label="Type é">é</button><button type="button" class="accent-key" data-ch="ì" aria-label="Type ì">ì</button><button type="button" class="accent-key" data-ch="ò" aria-label="Type ò">ò</button><button type="button" class="accent-key" data-ch="ù" aria-label="Type ù">ù</button><button type="button" class="accent-key" data-ch="'" aria-label="Type an apostrophe">’</button></div>
@@ -11703,7 +11710,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-30T16:39Z';
+  const BUILD = '2026-12-30T23:35Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -11762,7 +11769,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const was = container.classList.contains('back-full');
     if (on !== was) container.classList.toggle('back-full', on);
     if (on && !was) { const fb = document.getElementById('feedback'); if (fb) fb.querySelectorAll('.fb-line.fold').forEach(el => el.classList.add('open')); }   // the note shown whole
-    document.querySelectorAll('#mz-kb .mz-go').forEach(b => { const l = on ? 'Avanti: the next card' : 'Check'; if (b.getAttribute('aria-label') !== l) b.setAttribute('aria-label', l); });
+    document.querySelectorAll('#mz-kb .mz-go').forEach(b => { const l = on ? 'Next: the next card' : 'Check'; if (b.getAttribute('aria-label') !== l) b.setAttribute('aria-label', l); });
   }
   function syncBackFull() {
     const fb = document.getElementById('feedback');
@@ -12338,7 +12345,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const cards = (document.getElementById('card-count') || {}).textContent || '0';
     const unit = (document.getElementById('hand-words') || {}).textContent || 'words', scope = (document.getElementById('readout-scope') || {}).textContent || '';
     bar.innerHTML = `<span class="hand-bar-fan" aria-hidden="true"><i></i><i></i><i></i></span>`
-      + `<div class="hand-bar-text"><span class="hand-bar-title">La mia mano${label ? ` · ${escapeHTML(label)}` : ''}</span><span class="hand-bar-sub">${words} ${escapeHTML(unit)} · ${escapeHTML(cards)} cards${escapeHTML(scope)}</span></div>`
+      + `<div class="hand-bar-text"><span class="hand-bar-title">My hand${label ? ` · ${escapeHTML(label)}` : ''}</span><span class="hand-bar-sub">${words} ${escapeHTML(unit)} · ${escapeHTML(cards)} cards${escapeHTML(scope)}</span></div>`
       + `<button type="button" class="submit hand-bar-start" data-bar="start">▶ Start<span class="hand-bar-n"> · ${escapeHTML(cards)} cards</span></button>`;
     bar.hidden = !handBarWanted;
   }
@@ -12877,9 +12884,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     sessionIsReview = !!s.isReview;
     sessionPickMode = s.pickMode || 'random';
     if (s.review && s.labels) {
-      setAppTitle(s.labels.title);
-      document.getElementById('app-subtitle').textContent = s.labels.subtitle;
-      document.title = s.labels.doc;
+      setAppTitle(storedLabel(s.labels.title));
+      document.getElementById('app-subtitle').textContent = storedLabel(s.labels.subtitle);
+      document.title = storedLabel(s.labels.doc);
     }
     savedLive = live;
     if (s.id) { roundId = s.id; roundIsHand = handStarting; } else newRoundId();
@@ -13017,7 +13024,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       const pinned = showPerson && gatedVerb === card.noun && !card.subject;   // the infinitive, answered, stays above its forms
       metaEl.innerHTML = !showPerson ? '' : pinned ? `<span class="meta-inf">${escapeHTML(card.noun)}</span> · ${escapeHTML(card.verbMeaning)}` : escapeHTML(card.verbMeaning);
       metaEl.style.display = showPerson ? '' : 'none';
-      hintEl.textContent = showPerson ? card.pronounLabel : card.gate ? "l'infinito" : '';
+      hintEl.textContent = showPerson ? card.pronounLabel : card.gate ? 'the infinitive' : '';
       hintEl.style.display = showPerson || card.gate ? '' : 'none';
       ans.placeholder = itToEn ? 'type the english meaning…'
         : (card.person ? 'type the italian conjugation…' : 'type the italian infinitive…');
@@ -13034,9 +13041,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       natEl.innerHTML = showNatural ? `<span class="natural-label">in natural English</span> ${escapeHTML(card.natural)}` : '';
       metaEl.style.display = 'none';
       hintEl.style.display = '';
-      hintEl.textContent = card.num ? (itToEn ? 'in cifre' : 'in lettere') : card.type === 'pron' ? (inPlace ? 'al posto del nome' : '+ pronome')
+      hintEl.textContent = card.num ? (itToEn ? 'in figures' : 'in words') : card.type === 'pron' ? (inPlace ? 'in place of the noun' : '+ pronoun')
         : card.pp && !itToEn ? card.pp.inf   // Participi: the verb beneath the English
-        : itToEn ? '→ in inglese' : (card.mech ? '+ preposizione articolata' : card.type === 'poss' ? '+ possessivo' : '+ frase');   // a fusion drill: join them
+        : itToEn ? '→ in English' : (card.mech ? '+ preposition and article' : card.type === 'poss' ? '+ possessive' : '+ phrase');   // a fusion drill: join them
       ans.placeholder = card.num ? (itToEn ? 'type the digits…' : 'type it in words…') : card.type === 'pron' ? 'type the italian…' : card.pp && !itToEn ? 'ho or sono + the participle…' : itToEn ? 'type the english meaning…' : 'type the italian phrase…';
     } else if (isAdjSubject()) {
       // As in the adjectives game: the agreement type sits above the English, and
@@ -13046,14 +13053,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       metaEl.textContent = itToEn ? '' : typeLabel(card.type);
       metaEl.style.display = itToEn ? 'none' : '';
       hintEl.style.display = '';
-      hintEl.textContent = itToEn ? '→ in inglese' : (card.cue || '+ aggettivo');
+      hintEl.textContent = itToEn ? '→ in English' : (card.cue || '+ adjective');
       ans.placeholder = itToEn ? 'type the english meaning…' : 'type the italian adjective…';
     } else {
       setPrompt(itToEn ? card.italian : card.english);
       promptEl.classList.remove('long');
       metaEl.style.display = 'none';
       hintEl.style.display = '';
-      hintEl.textContent = itToEn ? '→ in inglese' : '+ articolo';
+      hintEl.textContent = itToEn ? '→ in English' : '+ article';
       ans.placeholder = itToEn ? 'type the english meaning…' : 'type the italian with article…';
     }
     document.getElementById('cardnum').textContent = String(index + 1).padStart(3, '0');
@@ -13065,7 +13072,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     cardSpeak.onclick = () => { speak(sayText(card)); ans.focus(); };
     if (direction === 'listen') {
       promptEl.classList.remove('long');
-      promptEl.innerHTML = '<button type="button" class="listen-btn" id="listen-btn" aria-label="Play the Italian again"><span class="listen-icon">🔊</span><span class="listen-label" data-gloss="ascolta di nuovo">ascolta di nuovo</span></button>';
+      promptEl.innerHTML = '<button type="button" class="listen-btn" id="listen-btn" aria-label="Play the Italian again"><span class="listen-icon">🔊</span><span class="listen-label" data-gloss="listen again">listen again</span></button>';
       metaEl.style.display = 'none';
       hintEl.style.display = '';
       hintEl.textContent = card.num ? 'type the number you hear, in digits' : 'type what you hear';
@@ -13078,7 +13085,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const fb = document.getElementById('feedback');
     ans.value = '';
     lockAnswer(ans, false);
-    sub.textContent = 'Controlla';
+    sub.textContent = 'Check';
     fb.className = 'feedback hidden';
     fb.innerHTML = '';
     answered = false;
@@ -13153,7 +13160,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     b.classList.toggle('on', micOn);
     b.classList.toggle('listening', listening);
     b.setAttribute('aria-pressed', String(micOn));
-    b.setAttribute('aria-label', micOn ? 'The microphone is on — press to turn it off' : 'Parla — say the answer in Italian');
+    b.setAttribute('aria-label', micOn ? 'The microphone is on — press to turn it off' : 'Speak — say the answer in Italian');
     const wrap = document.getElementById('answer-wrap');
     if (wrap) wrap.classList.toggle('has-mic', !b.hidden);
     if (micOn && !listening && !b.hidden) micSoon();
@@ -13256,7 +13263,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       if (e.error === 'no-speech' || e.error === 'aborted') { ended(); return; }
       over();
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        if (pressed) { micBlocked = true; micOff('The microphone is blocked — allow it for this site to use Parla.'); }
+        if (pressed) { micBlocked = true; micOff('The microphone is blocked — allow it for this site to use Speak.'); }
         else micOff('The microphone turned off — press it to go on.');   // a browser that wants a press each time
       } else if (e.error === 'network') micOff('Listening needs an internet connection.');
       else micOff("Couldn't listen just now — press the microphone to try again.");
@@ -13281,7 +13288,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (soundsEnglish(alts)) speakHint(`Heard “${alts[0]}” — that came back in English: your browser is listening in English, not Italian. ${isSafari()
       ? 'In Safari, add Italian under System Settings → Keyboard → Dictation → Languages, then reload.'
       : "In Chrome, add Italian under Settings → Languages (so Chrome can listen in Italian on your computer), then reload."}`);
-    else speakHint(`Heard “${alts[0]}” — say it again, fix it, or press ${mustRetype ? 'Riscrivi' : 'Controlla'} to check it.`);
+    else speakHint(`Heard “${alts[0]}” — say it again, fix it, or press ${mustRetype ? 'Write it again' : 'Check'} to check it.`);
     ans.focus();
   }
   // Not one word the Italian deck knows, in any guess, and an everyday English word among
@@ -13326,7 +13333,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const ans = document.getElementById('answer'), hint = document.getElementById('retype-hint');
     if (ans) { lockAnswer(ans, true); ans.classList.remove('retype', 'retype-miss'); }
     if (hint) hint.remove();
-    document.getElementById('submit').textContent = 'Avanti →';
+    document.getElementById('submit').textContent = 'Next →';
     stopListening();
     syncBackFull();
   }
@@ -13376,10 +13383,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     showSkip(false);
     answered = true;
     lockAnswer(ans, true);
-    sub.textContent = 'Avanti →';
+    sub.textContent = 'Next →';
     const pron = ` <span class="pron">${card.pron}</span>`;
     fb.className = `feedback ${result.correct ? 'correct' : 'incorrect'}`;
-    fb.innerHTML = `<div class="feedback-body">${result.correct ? `✓ Corretto — <strong>${card.italian}</strong>${pron}` : `${skipped ? 'Skipped' : '✗ Not quite'} — the infinitive is <strong>${card.italian}</strong>${pron}`}${speakBtnHTML()}`
+    fb.innerHTML = `<div class="feedback-body">${result.correct ? `✓ Correct — <strong>${card.italian}</strong>${pron}` : `${skipped ? 'Skipped' : '✗ Not quite'} — the infinitive is <strong>${card.italian}</strong>${pron}`}${speakBtnHTML()}`
       + `<div class="gate-note">The infinitive doesn't count towards your score${result.correct ? ' — now its forms, io to loro.' : '.'}</div></div>`;
     shapeBack(fb);
     if (!result.correct && !skipped) markAnswer(fb, ans.value);
@@ -13393,7 +13400,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       if (!ans.dataset.normalPlaceholder) ans.dataset.normalPlaceholder = ans.placeholder;
       ans.placeholder = 'now type the infinitive…';
       ans.classList.add('retype');
-      sub.textContent = 'Riscrivi →';
+      sub.textContent = 'Write it again →';
       fb.querySelector('.feedback-body').insertAdjacentHTML('afterbegin', `<div class="retype-hint" id="retype-hint">Type it below to start its forms.</div>`);
       ans.focus({ preventScroll: true });   // at once, inside the tap or key that got here: a phone keeps its keyboard up
     setTimeout(() => ans.focus(), 30);
@@ -13482,7 +13489,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
 
     answered = true;
     lockAnswer(ans, true);
-    sub.textContent = 'Avanti →';
+    sub.textContent = 'Next →';
 
     // A typed answer or a skip (Skip) — both count; an empty Enter never gets here. A new word's free look counts for nothing.
     if (freeLook) { takeFreeLook(card); cardFresh = false; }
@@ -13512,7 +13519,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       const pronHTML = isVerbSubject() ? ` <span class="pron">${card.pron}</span>` : '';
       // Adjectives keep their own "Bravo" and echo the form you typed (piccolo or piccola)
       const shown = isAdjSubject() && !itToEn ? result.match : (itToEn ? enShown(card.english) : card.italian);
-      fb.innerHTML = `<div class="feedback-body">${isAdjSubject() ? '✓ Bravo' : '✓ Corretto'}<span class="fb-dash"> — </span><strong>${shown}</strong>${pronHTML}${speakBtnHTML()}${hookHTML}${meaningHTML}${noteHTML}${assocHTML}</div>`;
+      fb.innerHTML = `<div class="feedback-body">${isAdjSubject() ? '✓ Bravo' : '✓ Correct'}<span class="fb-dash"> — </span><strong>${shown}</strong>${pronHTML}${speakBtnHTML()}${hookHTML}${meaningHTML}${noteHTML}${assocHTML}</div>`;
     } else {
       if (!freeLook) streak = 0;
       fb.className = freeLook ? 'feedback fresh' : 'feedback incorrect';
@@ -13572,7 +13579,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       if (!ans.dataset.normalPlaceholder) ans.dataset.normalPlaceholder = ans.placeholder;
       ans.placeholder = 'now type the right answer…';
       ans.classList.add('retype');
-      sub.textContent = 'Riscrivi →';
+      sub.textContent = 'Write it again →';
       fb.querySelector('.feedback-body').insertAdjacentHTML('afterbegin', `<div class="retype-hint" id="retype-hint">${freeLook ? "A new word's first look is free — type it below to go on." : "Type it below to go on — it won't change your score."}</div>`);
       ans.focus({ preventScroll: true });   // at once, inside the tap or key that got here: a phone keeps its keyboard up
     setTimeout(() => ans.focus(), 30);
@@ -13592,8 +13599,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // read out but shown only where it says something (casa is feminine), not where it only leads in (the answer is).
   // A line may gather more than one piece (selectors joined by ' | ', in that order): since Dec 2026 (Nassim) the example
   // sits in the note's line, under the note, not on an *esempio* line of its own
-  const FB_LINES = [['.pp-why', 'perché', ''], ['#assoc', 'associazione', 'fb-line-assoc'], ['.fb-parts', 'parti', 'ruled'],
-    ['.feedback-note:not(.pp-why) | .feedback-example', 'nota', 'ruled fold'], ['#assoc-foot', 'associazione', 'fb-line-add']];
+  const FB_LINES = [['.pp-why', 'why', ''], ['#assoc', 'association', 'fb-line-assoc'], ['.fb-parts', 'parts', 'ruled'],
+    ['.feedback-note:not(.pp-why) | .feedback-example', 'note', 'ruled fold'], ['#assoc-foot', 'association', 'fb-line-add']];
   const FB_SUB = '.fb-meaning, .fb-wrote, .override-btn, .gate-note, .sent-diff';
   const PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>';
   // The example runs on in the note's paragraph (Dec 16 2026, Nassim: the gap under the note wasted precious height):
@@ -13920,7 +13927,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (n < 20) return '';
     return `<div class="nb-parts fb-parts">${numeriParts(n).map(p => `<span class="nb-part"><span class="nb-pw">${escapeHTML(p.w)}</span><span class="nb-pv">${numeriDigits(p.v)}</span></span>`).join('')}</div>`;
   }
-  const NUMERI_SHORT = { 'en-it': 'In lettere', 'it-en': 'In cifre', listen: 'A orecchio' };
+  const NUMERI_SHORT = { 'en-it': 'In words', 'it-en': 'In figures', listen: 'By ear' };
   const dirShort = () => (SUBJECTS[subject].numeri ? NUMERI_SHORT[direction] || NUMERI_SHORT['en-it'] : SUBJECTS[subject].pronomi ? PRON_SHORT[direction] || PRON_SHORT['en-it'] : DIR_LABELS[mapDir(subject)].short);   // the map's and I progressi's: English → Italian where Italian → English is earned
   function setDirection(dir) {   // the round's direction, dealt again: the band's switch went (Dec 19 2026); the tests still turn a round with it
     unflip();
@@ -14012,7 +14019,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
 
     // The cards missed this round, in the order they came up
     const missed = deck.filter(c => roundMissed.has(c.key));
-    if (sessionIsReview && missed.length === 0) msg = 'Tutto giusto! Every card you missed is now right.';
+    if (sessionIsReview && missed.length === 0) msg = 'All correct! Every card you missed is now right.';
     const missedLabel = c => c.person ? `${c.pronounLabel.split(' / ')[0]} ${c.italian}` : c.italian;
     const MAX_SHOWN = 20;
     const left = missed.filter(c => !missedFixed.has(c.key)), nowRight = missed.length - left.length;   // after quick rounds
@@ -14027,7 +14034,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
           </div>` : ''}
         </div>` : '';
     const middle = [roundTopicsHTML(), missedHTML].filter(h => h.trim()).join('<hr class="complete-rule">');   // a rule under the topics too (Dec 17 2026)
-    const back = pcBack ? `Back to ${sceneOn ? 'Le scene' : navLabel(pcBack.subject)}` : reviewMode ? 'Back to setup' : `Change ${SUBJECTS[subject].itemWords}`;
+    const back = pcBack ? `Back to ${sceneOn ? 'Scenes' : navLabel(pcBack.subject)}` : reviewMode ? 'Back to setup' : `Change ${SUBJECTS[subject].itemWords}`;
 
     container.dataset.view = 'complete'; syncPinnedChart(); syncRoute();
     // The end card (Dec 17 2026, Nassim chose "A, cleaner" of the canvas "Il Mazzo — the end card, restructured"): the
@@ -14036,7 +14043,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     gameArea.innerHTML = `
       <div class="card complete">
         <button type="button" class="complete-close" id="back-to-setup" aria-label="${escapeHTML(back)}" title="${escapeHTML(back)}">×</button>
-        <div class="badge">${sessionIsReview ? 'FINE DEL RIPASSO' : 'FINE DELLA SESSIONE'}</div>
+        <div class="badge">${sessionIsReview ? 'END OF REVIEW' : 'END OF ROUND'}</div>
         <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
         <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
         ${msg ? `<p class="msg">${msg}</p>` : ''}
@@ -14200,7 +14207,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       list.innerHTML = items.map(n => {
         const stat = stats[n.noun] || { seen: 0, wrong: 0 };
         let statText;
-        if (stat.seen === 0) statText = 'mai visto';
+        if (stat.seen === 0) statText = 'not seen yet';
         else if (stat.wrong === 0) statText = `${+stat.seen} ✓`;
         else statText = `${+stat.wrong}/${+stat.seen} err · ${Math.round(stat.wrong / stat.seen * 100)}%`;
         const checked = focusChecked.has(n.noun) ? ' checked' : '';
@@ -14420,9 +14427,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   function phBarHTML() {
     const s = subject, cards = phTab === 'cards';
     const title = cards ? `<button type="button" class="ph-title" data-ph="sezioni" aria-haspopup="dialog" aria-label="${escapeHTML(navLabel(s))}: choose another section"><span>${escapeHTML(SECTION_SHORT[s] || navLabel(s))}</span>${phIcon('chev', 18, 2)}</button>`
-      : `<span class="ph-title"${phTab === 'me' ? ' data-gloss="il mio italiano"' : ''}><span>${{ today: 'Today', stories: 'Stories', me: 'Il mio italiano' }[phTab]}</span></span>`;
+      : `<span class="ph-title"${phTab === 'me' ? ' data-gloss="my italian"' : ''}><span>${{ today: 'Today', stories: 'Stories', me: 'My Italian' }[phTab]}</span></span>`;
     return `<h1 class="ph-h${cards ? '' : ' is-place'}">${title}</h1>${phTab === 'today' || cards ? phBtn('search', 'cerca', 'Find a word') : ''}`
-      + `${cards && chartKey() ? phBtn('book', 'regole', 'Le regole') : ''}${phTab === 'today' || phTab === 'me' ? phBtn('gear', 'impostazioni', 'Settings') : ''}`;
+      + `${cards && chartKey() ? phBtn('book', 'regole', 'The rules') : ''}${phTab === 'today' || phTab === 'me' ? phBtn('gear', 'impostazioni', 'Settings') : ''}`;
   }
   function phTabsHTML(h) {
     const tab = (k, name, icon) => `<button type="button" class="ph-tab" data-ph-tab="${k}"${phTab === k ? ' aria-current="page"' : ''}>${phIcon(icon, 24, phTab === k ? 2 : 1.6)}<span>${name}</span></button>`;
@@ -14430,7 +14437,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     while (cards.length && cards.length < 3) cards.unshift(cards[0]);
     const hand = h.words ? `<span class="ph-fan" aria-hidden="true">${cards.map(c => `<i style="border-bottom-color: ${c}"></i>`).join('')}</span><span class="ph-hand-n">${h.words}</span>`
       : `<span class="ph-fan is-empty" aria-hidden="true"><i>${phIcon('plus', 18, 1.8)}</i></span><span>Hand</span>`;
-    return `${tab('today', 'Today', 'sun')}${tab('cards', 'Cards', 'map')}<button type="button" class="ph-tab ph-hand" data-ph="mano" aria-haspopup="dialog" aria-label="La mia mano: ${h.words ? `${h.words} ${h.words === 1 ? 'word' : 'words'}` : 'empty'}">${hand}</button>`
+    return `${tab('today', 'Today', 'sun')}${tab('cards', 'Cards', 'map')}<button type="button" class="ph-tab ph-hand" data-ph="mano" aria-haspopup="dialog" aria-label="My hand: ${h.words ? `${h.words} ${h.words === 1 ? 'word' : 'words'}` : 'empty'}">${hand}</button>`
       + `${tab('stories', 'Stories', 'book')}${tab('me', 'Progress', 'up')}`;
   }
 
@@ -14438,7 +14445,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const phRing = p => { const r = 18, c = 2 * Math.PI * r; return `<svg class="ph-ring" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}"/>${p ? `<circle cx="20" cy="20" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>`; };
   const phLine = (vals, w, h, area) => `<svg class="ph-line" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${area ? `<path class="ph-area" d="${itSpark(vals, w, h)} L${w - 2} ${h} L2 ${h}Z"/>` : ''}<path d="${itSpark(vals, w, h)}" vector-effect="non-scaling-stroke"/></svg>`;
   function phTodayParts() {
-    const start = '<h2 class="pale-h">Your first words</h2><p class="pale-say">Il percorso starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="pale-go" data-ph="percorso">Begin</button>';
+    const start = '<h2 class="pale-h">Your first words</h2><p class="pale-say">The path starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="pale-go" data-ph="percorso">Begin</button>';
     const it = italianoStats();
     return [['lead', `<section class="pale" aria-label="Your palest words">${paleCardHTML('data-ph', start)}</section>`], ['tiles', `<section class="tiles" aria-label="Where you left off, and where next">${tilesHTML('data-ph')}</section>`],
       ['progress', it.say || it.learn ? `<section class="prog-card" aria-label="Your progress">${allProgressHTML()}</section>` : '<div hidden></div>']];
@@ -14455,7 +14462,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const modes = [...document.querySelectorAll('#mode-toggle .mode-option')], picker = document.getElementById('person-picker');   // the section's own switch, and its persons: the computer page's buttons, pressed for you
     const inf = document.getElementById('inf-first');
     parts.push(['switch', modes.length ? `<div class="ph-switch" role="group" aria-label="Practise">${modes.map(b => `<button type="button" data-ph-mode="${b.dataset.mode}" aria-pressed="${b.classList.contains('active')}">${b.textContent}</button>`).join('')}</div>` : '<div hidden></div>']);
-    parts.push(['persons', picker && !picker.hidden ? `<div class="ph-persons" role="group" aria-label="What to practise of each verb">${inf ? `<button type="button" data-ph-inf aria-pressed="${infinitiveFirst()}" data-gloss="infinito">infinito</button>` : ''}${personOrder.map(p => `<button type="button" data-ph-person="${p}" aria-pressed="${activePersons().includes(p)}">${personLabel[p]}</button>`).join('')}<i aria-hidden="true"></i><button type="button" class="ph-set-all" data-ph-set="sing">singular</button><button type="button" class="ph-set-all" data-ph-set="plur">plural</button></div>` : '<div hidden></div>']);
+    parts.push(['persons', picker && !picker.hidden ? `<div class="ph-persons" role="group" aria-label="What to practise of each verb">${inf ? `<button type="button" data-ph-inf aria-pressed="${infinitiveFirst()}" data-gloss="infinitive">infinitive</button>` : ''}${personOrder.map(p => `<button type="button" data-ph-person="${p}" aria-pressed="${activePersons().includes(p)}">${personLabel[p]}</button>`).join('')}<i aria-hidden="true"></i><button type="button" class="ph-set-all" data-ph-set="sing">singular</button><button type="button" class="ph-set-all" data-ph-set="plur">plural</button></div>` : '<div hidden></div>']);
     const hint = (document.getElementById('person-hint') || {}).textContent;   // turning the last one off: why it stays
     parts.push(['hint', hint ? `<p class="ph-hint" role="status">${escapeHTML(hint)}</p>` : '<div hidden></div>']);
     parts.push(['chips', `<div class="ph-chips" role="group" aria-label="Which topics">${chip('all', 'All')}${chip('fading', 'Fading', mapFadeColor(0.55))}${chip('hand', 'In hand', 'var(--olive)')}${chip('new', 'New')}</div>`]);
@@ -14474,7 +14481,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const cells = sc.forms ? formVerbGroups(x).flatMap(g => g.cells) : x.cells, each = sc.forms ? activePersons().length : 0;
     const button = fade ? `<button type="button" class="ph-add is-fade" data-ph-ripassa="${t.key}" aria-label="Bring back the ${n} fading in ${escapeHTML(t.label)}">${phIcon('loop', 17, 2)}${n}</button>`
       : `<button type="button" class="ph-add${added ? ' in' : ''}" data-ph-add="${t.key}" aria-pressed="${added}" aria-label="${added ? `Take ${escapeHTML(t.label)} out of your hand` : `Add ${escapeHTML(t.label)} to your hand`}">${added ? `<span>${phIcon('check', 17, 2.4)}</span>` : phIcon('plus', 23)}</button>`;
-    return `<div class="ph-topic${t.sub ? ' is-sub' : ''}" data-topic="${t.key}"><button type="button" class="ph-topic-go" data-ph-topic="${t.key}" aria-haspopup="dialog" aria-label="${escapeHTML(`${t.label}, ${t.en}: ${x.known} of ${x.cells.length}${unit} known${x.done ? ', completo per ora' : ''}${n ? `, ${n} fading` : ''}`)}">`
+    return `<div class="ph-topic${t.sub ? ' is-sub' : ''}" data-topic="${t.key}"><button type="button" class="ph-topic-go" data-ph-topic="${t.key}" aria-haspopup="dialog" aria-label="${escapeHTML(`${t.label}, ${t.en}: ${x.known} of ${x.cells.length}${unit} known${x.done ? ', complete for now' : ''}${n ? `, ${n} fading` : ''}`)}">`
       + `<span class="ph-topic-line"><span class="ph-topic-it">${t.label}</span><span class="ph-topic-en">${t.en}</span>${x.done ? `<span class="ph-stamp">${stampSVG(x.freshTill)}</span>` : `<span class="ph-topic-pct">${x.pct}%</span>`}</span>`
       + `${parent ? '' : phSquaresHTML(cells, { group: each })}</button>${button}</div>`;
   }
@@ -14499,14 +14506,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const L = bothWays(subject) ? handLock() : null, locked = !!(L && L.locked), left = handRound(h), it = direction === 'it-en';
     const others = locked && L.weak ? (L.held || []).length - 1 : 0;
     const why = !locked || !h.words ? '' : `<p class="ph-lock">${phIcon('lock', 15)}<span>Italian → English opens when ${L.weak ? `<b>${escapeHTML(L.weak.label)}</b>${others > 0 ? ` and ${others} more ${others === 1 ? 'topic reach' : 'topics reach'}` : ' reaches'} 80%` : 'every topic reaches 80%'}</span></p>`;
-    const row = x => { const n = x.loose || x.have, name = x.loose ? 'Parole scelte' : x.label;
-      return `<li class="ph-held"><i style="border-bottom-color: ${phInk(x.s)}" aria-hidden="true"></i><span class="ph-row-text"><span class="ph-row-name"${x.loose ? ' data-gloss="parole scelte"' : ''}>${name}</span><span class="ph-row-sub">${escapeHTML(navLabel(x.s))} · ${x.loose || x.have === x.n ? n : `${x.have} of ${x.n}`} ${phUnit(x.s, x.loose ? n : x.n)}${x.done ? ' · completo' : ''}</span></span>`
+    const row = x => { const n = x.loose || x.have, name = x.loose ? 'Chosen words' : x.label;
+      return `<li class="ph-held"><i style="border-bottom-color: ${phInk(x.s)}" aria-hidden="true"></i><span class="ph-row-text"><span class="ph-row-name">${name}</span><span class="ph-row-sub">${escapeHTML(navLabel(x.s))} · ${x.loose || x.have === x.n ? n : `${x.have} of ${x.n}`} ${phUnit(x.s, x.loose ? n : x.n)}${x.done ? ' · complete' : ''}</span></span>`
         + `<button type="button" class="ph-ic" data-ph-out="${x.loose ? '__loose' : x.key}" data-section="${x.s}" aria-label="Take ${escapeHTML(name)} out">${phIcon('x', 18)}</button></li>`; };
     const body = h.words ? `<div class="ph-seg" role="group" aria-label="Direction"><button type="button" data-ph-dir="en-it" aria-pressed="${!it}">English → Italian</button><button type="button" data-ph-dir="it-en" aria-pressed="${it}"${locked ? ' aria-disabled="true"' : ''}>Italian → English</button></div>${why}<ul class="ph-hand-list">${h.items.map(row).join('')}</ul>`
       : `<p class="ph-empty">Nothing in it yet. Tap ＋ on a topic in Cards, and it lands here.</p>`;
-    const foot = h.words ? `<button type="button" class="ph-sq-btn" data-ph="spasso" aria-label="A spasso: listen to these">${phIcon('phones', 22, 1.7)}</button>${left ? '<button type="button" class="ph-go is-two" data-ph="hand-restart">Restart</button>' : ''}<button type="button" class="ph-go" data-ph="hand-go">${phIcon('play', 15)}${left ? `Carry on · ${left.index + 1} of ${left.deck.length}` : `Start · ${phCount(h.cards, 'card')}`}</button>`
+    const foot = h.words ? `<button type="button" class="ph-sq-btn" data-ph="spasso" aria-label="Hands-free: listen to these">${phIcon('phones', 22, 1.7)}</button>${left ? '<button type="button" class="ph-go is-two" data-ph="hand-restart">Restart</button>' : ''}<button type="button" class="ph-go" data-ph="hand-go">${phIcon('play', 15)}${left ? `Carry on · ${left.index + 1} of ${left.deck.length}` : `Start · ${phCount(h.cards, 'card')}`}</button>`
       : '<button type="button" class="ph-go" data-ph="tab-cards">Choose a topic</button>';
-    return phSheetHTML('mano', 'La mia mano', body, { gloss: 'la mia mano', head: h.words ? '<button type="button" class="ph-link" data-ph="hand-clear">Clear</button>' : '', foot });
+    return phSheetHTML('mano', 'My hand', body, { gloss: 'my hand', head: h.words ? '<button type="button" class="ph-link" data-ph="hand-clear">Clear</button>' : '', foot });
   }
   function phSectionsHTML() {
     const f = phFigures(), here = phTab === 'cards' ? subject : null;
@@ -14528,7 +14535,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         + `${open ? `<div class="ph-word-more"><p>${escapeHTML(phRecord(c, forms))}</p><button type="button" class="ph-ic" data-ph-say="${escapeHTML(c.key)}" aria-label="Hear ${escapeHTML(it)}">${phIcon('speak', 21, 1.7)}</button><button type="button" class="ph-link" data-ph-one="${escapeHTML(c.key)}" aria-pressed="${on}">${on ? 'Take out of your hand' : 'Add to your hand'}</button></div>` : ''}</li>`; };
     const unknown = mapNotKnown(x).length, known = x.cells.length - unknown;
     const go = phWords === 'fading' ? ['fading', `Bring back the ${x.fading.length}${unit} fading`] : phWords === 'known' ? ['known', `Practise the ${known}${unit} you know`] : unknown ? ['unknown', `Practise the ${unknown}${unit} not yet known`] : ['known', `Practise the ${known}${unit} you know`];
-    const ways = x.done ? `<p class="ph-ways">Completo, per ora${x.freshTill !== null ? ` · till about ${mapDayLabel(x.freshTill)}` : ''}</p>` : x.ways === 'open' && x.backKnown !== null ? `<p class="ph-ways">Italian → English open · ${x.backKnown} of ${x.cells.length} known that way</p>` : '';
+    const ways = x.done ? `<p class="ph-ways">Complete, for now${x.freshTill !== null ? ` · till about ${mapDayLabel(x.freshTill)}` : ''}</p>` : x.ways === 'open' && x.backKnown !== null ? `<p class="ph-ways">Italian → English open · ${x.backKnown} of ${x.cells.length} known that way</p>` : '';
     return phSheetHTML('topic', t.label, `<p class="ph-topic-sub">${t.en} · ${x.known} of ${x.cells.length}${unit} known</p>${strip}${ways}${t.intro ? `<div class="ph-intro">${t.intro}</div>` : ''}<div class="ph-chips">${chip('work', 'To work on')}${chip('fading', 'Fading')}${chip('known', 'Known')}${chip('new', 'New')}</div><ul class="ph-wordlist">${lists[phWords].map(word).join('')}</ul>`,
       { foot: `<button type="button" class="ph-go" data-ph-practise="${go[0]}">${go[1]}</button><button type="button" class="ph-sq-btn${added ? ' in' : ''}" data-ph-add="${t.key}" aria-pressed="${added}" aria-label="${added ? 'Take it out of your hand' : 'Add it to your hand'}">${added ? phIcon('check', 21, 2.4) : phIcon('plus', 23)}</button>` });
   }

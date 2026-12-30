@@ -25,14 +25,14 @@ ok(['nouns:casa', 'nouns:cestino', 'adjectives:piccolo', 'adjectives:perfetto'].
 play('nouns', ['casa']);
 ok(!due().includes('nouns:casa') && B.ev("loadSrs('nouns', 'en-it').casa.b") === 2 && !missed().includes('nouns:casa'), 'la casa, right in an ordinary nouns deck: up a box, and off your most missed');
 play('presente', ['parlare'], "verbMode = 'conjugations';");
-ok(!due().includes('presente:parlare') && B.ev("loadSrs('verbs', 'en-it').parlare.b") === 2, 'parlare, conjugated in an ordinary Presente deck: up a box too (in the regular verbs\' own schedule)');
+ok(!due().includes('presente:parlare') && B.ev("loadSrs('verbs', 'en-it').parlare.b") === 2, 'parlare, conjugated in an ordinary Present tense deck: up a box too (in the regular verbs\' own schedule)');
 play('adjectives', ['piccolo'], "adjMode = 'forms';");
 ok(!due().includes('adjectives:piccolo') && !missed().includes('adjectives:piccolo') && due().length === before.length - 3, 'piccolo, in its four forms: the same');
 
 // ---- A word held twice ----
 play('nouns', ['cestino']);
 ok(!due().includes('nouns:cestino') && !due().includes('racconti:cestino') && B.ev("loadSrs('racconti', 'en-it').cestino.b") === 2,
-   'il cestino, practised in Sostantivi: up as a noun — and as the word you marked in the story too');
+   'il cestino, practised in Nouns: up as a noun — and as the word you marked in the story too');
 ok(!B.ev("loadSrs('racconti', 'en-it').perfetto"), '(perfetto was never marked in a story: it has no story card)');
 play('adjectives', ['perfetto'], "adjMode = 'dictionary';");
 ok(!B.ev("loadSrs('racconti', 'en-it').perfetto") && !due().includes('adjectives:perfetto'), 'practising the adjective doesn\'t put a story card on the schedule');

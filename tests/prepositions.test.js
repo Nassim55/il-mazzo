@@ -6,13 +6,13 @@ const { w, d, ev, errors, warns } = boot({ 'flipcards-subject': 'prepositions' }
 ok(errors.length === 0 && warns.length === 0, 'loads cleanly: every word of every card is in the deck, a small word or a name');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
 ok(tabs.join('|') === 'Nouns|Adjectives|Present tense|Past participles|Adverbs and conjunctions|Numbers|My, this, some|Pronouns|Prepositions|Expressions|Stories'
-   && d.querySelector('#subject-toggle [data-subject="prepositions"]').classList.contains('active'), 'Preposizioni is a section of its own, in Grammatica after Pronomi');
+   && d.querySelector('#subject-toggle [data-subject="prepositions"]').classList.contains('active'), 'Preposizioni is a section of its own, in Grammar after Pronouns');
 ok(ev('PREP_ITEMS.length') === 380 && ev('PREP_ITEMS.flatMap(cardsForItem).length') === 380 && ev("PREP_ITEMS.filter(n => n.number === 'pl').length") === 79 && ev('PREP_THEMES.length') === 30 && ev('PREP_GROUPS.length') === 6,
    '380 phrases, one card each — 79 of them the plurals of the articolate, items of their own (Dec 2026) — in 30 themes (da + persona and its three rows), six groups');
 // Everything the old game drilled, with at least as many cards (it called some of them by English names)
 const OLD = { 'di-art': 22, 'a-art': 8, 'da-art': 22, 'in-art': 8, 'su-art': 8, citta: 6, paesi: 6, 'da-persona': 6, luoghi: 8, possesso: 6, origine: 6, momenti: 7, periodi: 8, 'verbi-a': 7, 'verbi-di': 6, 'verbi-inf': 8 };
 const size = k => ev(`PREP_ITEMS.filter(n => PREP_THEMES.find(t => t.key === ${JSON.stringify(k)}).nouns.includes(n.noun)).flatMap(cardsForItem).length`);   // cards, a pair counting two; a topic with rows inside counts theirs
-ok(Object.entries(OLD).every(([k, n]) => size(k) >= n), `every one of the old game's 16 patterns is here, with at least as many cards (di + articolo ${size('di-art')}, da + articolo ${size('da-art')})`);
+ok(Object.entries(OLD).every(([k, n]) => size(k) >= n), `every one of the old game's 16 patterns is here, with at least as many cards (di + article ${size('di-art')}, da + article ${size('da-art')})`);
 ok(ev('PREP_THEMES.every(t => t.nouns.length) && PREP_ITEMS.every(n => n.rule && n.rule.length > 20)'), 'every theme has cards, and every card a rule for when its preposition is wrong');
 
 // ---- The fusion drills are right, from the deck's own articles ----
@@ -65,7 +65,7 @@ const play = (key, raw, dir = 'en-it') => {
   return r;
 };
 let r = play('parlo-del-libro', 'Parlo del libro');
-ok(r.right && r.shown === 'I talk about the book.' && /In una parola di \+ il libro → del libro/.test(r.note) && /Word for word I speak of-the book\./.test(r.note),
+ok(r.right && r.shown === 'I talk about the book.' && /In one word di \+ il libro → del libro/.test(r.note) && /Word for word I speak of-the book\./.test(r.note),
    'a fusion drill with its verb: I talk about the book → Parlo del libro; after, the pieces (di + il libro → del libro) and word for word (I speak of-the book)');
 ok(play('parlo-del-libro', 'Io parlo del libro').right && play('e-sul-tavolo', 'è sul tavolo').right, 'the subject pronoun is optional as ever; È sul tavolo needs none');
 ok(ev("PREP_ITEMS.filter(n => n.mech).every(n => !/\\+/.test(n.en))") && new Set(ev('PREP_ITEMS.flatMap(cardsForItem).map(c => c.english.toLowerCase())')).size === ev('PREP_ITEMS.flatMap(cardsForItem).length'),
@@ -116,7 +116,7 @@ ok(/sull', not all': getting on is salire su/.test(play('salgo-sull-autobus', "s
 ok(/a, not in: two prepositions here: cities take a — a Roma; and a vehicle takes plain in/.test(play('andiamo-a-roma-in-treno', 'andiamo in Roma in treno').why) && /in, not a: two prepositions here/.test(play('vado-al-lavoro-in-macchina', 'vado al lavoro a macchina').why),
    'why: a place and a vehicle in one sentence — each preposition its own reason');
 ok(/alla, not della: in mezzo takes a, joined to the article/.test(play('il-tavolo-e-in-mezzo-alla-stanza', 'il tavolo è in mezzo della stanza').why) && /della, not alla: a destra takes di/.test(play('la-posta-e-a-destra-della-banca', 'la posta è a destra alla banca').why)
-   && play('camminiamo-intorno-al-lago', 'camminiamo intorno al lago').right, 'why: in mezzo takes a, a destra takes di; intorno is its Avverbi card');
+   && play('camminiamo-intorno-al-lago', 'camminiamo intorno al lago').right, 'why: in mezzo takes a, a destra takes di; intorno is its Adverbs card');
 ok(/Missing di: before a pronoun, dietro takes di/.test(play('marco-e-dietro-di-me', 'Marco è dietro me').why) && /a, not di: with a pronoun, vicino a keeps its a/.test(play('abito-vicino-a-te', 'abito vicino di te').why),
    'why: dietro di me, but vicino a te');
 ok(ev("PREP_ITEMS.filter(n => n.level === 'posizione').every(n => n.ownRule)"), 'every where-things-are card has its own line');
@@ -158,19 +158,19 @@ ok(grid.length === 158 && grid.includes('Parlo del libro.') && grid.includes('Pa
    'every plural is an item of its own, right after its singular');
 {
   const row = d.querySelector('.map-row[data-topic="di-art"]');
-  ok(row.querySelectorAll('.map-cell').length === 34 && [...row.querySelectorAll('.map-cell')].some(c => /^Parlo dei libri\./.test(c.title)), 'La mappa: a square each — di + articolo has 34, Parlo dei libri among them');
+  ok(row.querySelectorAll('.map-cell').length === 34 && [...row.querySelectorAll('.map-cell')].some(c => /^Parlo dei libri\./.test(c.title)), 'The map: a square each — di + article has 34, Parlo dei libri among them');
 }
 
 // ---- Chosen like Possessivi (Nov 30): La mappa, one Practise switch ----
 const groups = [...d.querySelectorAll('#noun-map .map-group')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Le articolate: 5 · Dove: 9 · Di chi, di cosa: 5 · Quando: 4 · Con i verbi: 4 · Con, per, tra: 3', `La mappa: the 30 themes as rows under their six group headings (${groups.join(' · ')})`);
+ok(groups.join(' · ') === 'Le articolate: 5 · Dove: 9 · Di chi, di cosa: 5 · Quando: 4 · Con i verbi: 4 · Con, per, tra: 3', `The map: the 30 themes as rows under their six group headings (${groups.join(' · ')})`);
 const rows = [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.topic);
 ok(rows.join() === ev('PREP_THEMES.map(t => t.key).join()') && rows[0] === 'di-art', 'the rows keep their teaching order — the articolate first — whatever you know best');
 ok(d.getElementById('theme-row').hidden && d.getElementById('grid-fold').hidden && !d.getElementById('number-toggle') && !d.getElementById('weak-panel') && d.getElementById('map-panel'),
-   'no theme chips, no grid of phrases, no Singolare/Plurale toggle, no Da ripassare: the map is the way to choose');
+   'no theme chips, no grid of phrases, no Singolare/Plurale toggle, no To go over again: the map is the way to choose');
 // ---- No Practise switch (Dec 2026, Nassim: fold singular and plural into the same decks) ----
 ok(!d.getElementById('mode-toggle') && !/Singolare/.test(d.querySelector('.container').textContent),
-   'no Practise switch: no Singolare · Singolare e plurale');
+   'no Practise switch: no Singolare · Singular and plural');
 ev("selectedNouns = new Set(['parlo-del-libro', 'parlo-dei-libri', 'vado-al-mercato', 'vado-a-roma']); updateReadout();");
 ok(/4 phrases · 4 cards/.test(d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ')), 'each square is one card: 4 phrases · 4 cards');
 d.getElementById('start-btn').click();
@@ -216,7 +216,7 @@ ev('mapOpen = null; selectedNouns = new Set(); deckTopics = []; showSetup()');
   const parent = row('da-persona');
   ok(parent.classList.contains('map-parent') && !parent.querySelector('.map-cell') && /three patterns/.test(parent.querySelector('.map-subs-note').textContent)
      && /· 45/.test(parent.querySelector('.map-en').textContent) && parent.querySelector('.map-add').textContent.trim() === '＋ Add all',
-     'La mappa: da + persona names its three patterns in place of squares, and adds all 45');
+     'The map: da + persona names its three patterns in place of squares, and adds all 45');
   ok(subs.every(k => row(k).classList.contains('map-sub') && row(k).dataset.sub === 'da-persona' && row(k).querySelectorAll('.map-cell').length === 15)
      && [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.topic).join() .includes('da-persona,da-nome,da-mestiere,da-famiglia'),
      '… and under it, indented, its three rows of 15 squares: names and pronouns, trades and titles, family and friends');
@@ -244,7 +244,7 @@ ev('mapOpen = null; selectedNouns = new Set(); deckTopics = []; showSetup()');
   x = intro('da-famiglia');
   ok(x && [...x.querySelectorAll('.mpv-row')].map(r => r.dataset.who).join(' ') === 'mio art friend' && /da un amico/.test(x.textContent), 'family: da with mio + one, the article back in the plural and with loro, friends keep it');
   ok(ev("italianoPatterns(() => ({ known: () => false, seen: () => false })).find(p => p.label === 'Dove').total") === ev("new Set(PREP_THEMES.filter(t => t.group === 'dove').flatMap(t => t.nouns)).size"),
-     "Il mio italiano counts each card of Dove once, rows inside a topic or not");
+     "My Italian counts each card of Dove once, rows inside a topic or not");
 }
 ok(/dalla, not da: a title takes the article, even before a name/.test(play('vado-dalla-signora-ferrari', 'vado da signora Ferrari').why) && play('vado-dalla-signora-ferrari', 'Vado dalla signora Ferrari').right,
    'why: dalla signora Ferrari — a title takes the article');
@@ -259,7 +259,7 @@ ok(/da, not dal: da chi\? asks whose place/.test(play('da-chi-vai', 'dal chi vai
 ev('mapOpen = null; showSetup()');
 d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
 const cells = [...d.querySelectorAll('#chart-overlay .prep-panel .eg-cell')].map(c => c.textContent.trim());
-ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && cells.includes('sugli') && /Stay apart/.test(d.querySelector('#chart-overlay .prep-panel').textContent), 'Le regole: the 35 joined forms, and what stays apart (con, per, tra)');
+ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && cells.includes('sugli') && /Stay apart/.test(d.querySelector('#chart-overlay .prep-panel').textContent), 'The rules: the 35 joined forms, and what stays apart (con, per, tra)');
 {
   const rows = [...d.querySelectorAll('#chart-overlay .prep-meanings .mpv-row')];
   const hook = p => (rows.find(r => r.dataset.prep === p)?.querySelector('.mpv-lit')?.textContent || '');
@@ -270,11 +270,11 @@ ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && 
   const places = d.querySelector('#chart-overlay .prep-places');
   ok(places && /Places: a, in or al\?/.test(places.textContent) && [...places.querySelectorAll('.mpv-row')].map(x => x.dataset.place).join(' ') === 'art in a'
      && /al cinema/.test(places.textContent) && /in farmacia/.test(places.textContent) && /a teatro/.test(places.textContent) && /nella banca di mio padre/.test(places.textContent),
-     'Le regole: places — a + the article (the default), plain in, plain a — and the article back for a particular one');
+     'The rules: places — a + the article (the default), plain in, plain a — and the article back for a particular one');
   const person = d.querySelector('#chart-overlay .prep-person');
   ok(person && /At someone's place: da or dal\?/.test(person.querySelector('.en-label').textContent) && [...person.querySelectorAll('.mpv-row')].map(x => x.dataset.who).join(' ') === 'nome mestiere famiglia'
      && person.previousElementSibling.classList.contains('prep-places') && person.nextElementSibling.classList.contains('prep-transport'),
-     "Le regole: at someone's place — da, dal, or it depends — between places and getting about, as on the map");
+     "The rules: at someone's place — da, dal, or it depends — between places and getting about, as on the map");
 }
 d.getElementById('chart-close').click();
 

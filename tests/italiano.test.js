@@ -8,7 +8,7 @@ const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'nouns' });
 const { d, ev } = B;
 const strip = () => d.getElementById('italiano-strip').textContent.replace(/\s+/g, ' ').trim();
-ok(B.errors.length === 0 && /^Il mio italiano/.test(strip()) && /Your words will gather here/.test(strip()) && !d.querySelector('#italiano-strip [data-it-tile]'),
+ok(B.errors.length === 0 && /^My Italian/.test(strip()) && /Your words will gather here/.test(strip()) && !d.querySelector('#italiano-strip [data-it-tile]'),
    'a fresh start: the strip says your words will gather here — no row of zeros');
 ok(ev('italianoWords().length') > 1900 && ev("italianoWords().filter(w => w.id === 'rosso').length") === 1 && ev("italianoWords().find(w => w.id === 'rosso').refs.length") === 2,
    'every word once: rosso is one word, taught as a noun and an adjective');
@@ -42,8 +42,8 @@ ok(s.used >= 2 && s.kinds.find(k => k.k === 'number words').n === 1, `"Non ti pi
 // The strip as tiles (Dec 2026, B of the canvas "Il Mazzo — polishing the heading"): a caption over each number
 const door0 = t => d.querySelector(`#italiano-strip .it-words[data-it-tile="${t}"]`);
 const tileText = cls => d.querySelector(`#italiano-strip .${cls}`).textContent.replace(/\s+/g, ' ').trim();
-ok(tileText('it-lead') === 'Il mio italiano' && d.querySelectorAll('#italiano-strip .it-tile').length === 6 && !d.querySelector('#italiano-strip a, #italiano-strip .ghost'),
-   'the strip: Il mio italiano, then five tiles — no Details link');
+ok(tileText('it-lead') === 'My Italian' && d.querySelectorAll('#italiano-strip .it-tile').length === 6 && !d.querySelector('#italiano-strip a, #italiano-strip .ghost'),
+   'the strip: My Italian, then five tiles — no Details link');
 ok(d.querySelectorAll('#italiano-strip button.it-door[data-it-tile][aria-haspopup="dialog"]').length === 5 && !d.querySelector('#italiano-strip .it-lead button'),
    'every tile is a button into the full view; the name is not');
 ok(/^English → Italian3 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[0].textContent")) && /^Italian → English2 words$/.test(ev("document.querySelectorAll('#italiano-strip .it-words')[1].textContent"))
@@ -152,7 +152,7 @@ ok(d.activeElement === door('gram'), 'redrawn meanwhile: focus still finds the G
 ok(!/\b(sync|synced|syncing|offline)\b/i.test(strip()), 'and nothing in it speaks of syncing');
 
 // ---- The slimmer heading ----
-ok(d.querySelector('#hand .hand-count .hand-title').textContent === 'La mia mano' && !d.querySelector('#hand .hand-sub'), 'La mia mano: a label on the count\'s row, no subtitle');
+ok(d.querySelector('#hand .hand-count .hand-title').textContent === 'My hand' && !d.querySelector('#hand .hand-sub'), 'My hand: a label on the count\'s row, no subtitle');
 ev("clearHand(); topicsIn([SUBJECTS.nouns.themes[0].key]); updateReadout();");
 ok(/^▶ Start · \d+ cards?$/.test(d.getElementById('start-btn').textContent), `Start, shorter: ${d.getElementById('start-btn').textContent}`);
 ok(B.errors.length === 0, 'no errors');

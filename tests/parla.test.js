@@ -39,7 +39,7 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   B = round('nouns', ['casa', 'pane']);
   await B.flush();
   const { d, ev } = B, mic = () => d.getElementById('mic-btn');
-  ok(!mic().hidden && !!mic().querySelector('svg.mic-icon') && /^Parla/.test(mic().getAttribute('aria-label')) && mic().parentElement.id === 'answer-wrap'
+  ok(!mic().hidden && !!mic().querySelector('svg.mic-icon') && /^Speak/.test(mic().getAttribute('aria-label')) && mic().parentElement.id === 'answer-wrap'
      && mic().previousElementSibling.id === 'answer' && d.getElementById('answer-wrap').classList.contains('has-mic'), 'on an English card, a microphone inside the answer box (at its right edge)');
   const c0 = ev('deck[0]'), s0 = ev(`JSON.stringify(stats[${JSON.stringify(c0.noun)}] || null)`);
   mic().click(); await B.flush();
@@ -63,13 +63,13 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   const r1st = last();
   say(['qualcosa', 'qualche cosa']);
   ok(!ev('answered') && d.getElementById('feedback').classList.contains('hidden') && d.getElementById('answer').value === 'qualcosa'
-     && /Heard “qualcosa” — say it again, fix it, or press Controlla/.test(d.getElementById('speak-hint').textContent) && ev(`JSON.stringify(stats[${JSON.stringify(c1.noun)}] || null)`) === st1,
+     && /Heard “qualcosa” — say it again, fix it, or press Check/.test(d.getElementById('speak-hint').textContent) && ev(`JSON.stringify(stats[${JSON.stringify(c1.noun)}] || null)`) === st1,
      'no guess right: nothing is marked — what was heard stays in the box, to say again, fix, or check');
   ok(await again(r1st) && /Heard “qualcosa”/.test(d.getElementById('speak-hint').textContent), '…and it listens again by itself, what it heard still said under the box');
   const r2nd = last();
   d.getElementById('submit').click();
   ok(r2nd.aborted, 'an answer checked by hand ends that listening: the rest of a phrase never lands on the retype');
-  ok(d.getElementById('submit').textContent === 'Riscrivi →' && ev(`stats[${JSON.stringify(c1.noun)}].wrong`) === 1, 'checked by choice, it counts like any answer (and asks for the retype)');
+  ok(d.getElementById('submit').textContent === 'Write it again →' && ev(`stats[${JSON.stringify(c1.noun)}].wrong`) === 1, 'checked by choice, it counts like any answer (and asks for the retype)');
   await B.flush();
   ok(!mic().hidden && await again(r2nd), 'the retype can be said too, with no press');
   say([c1.italian]);

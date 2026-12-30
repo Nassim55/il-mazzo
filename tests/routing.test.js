@@ -33,7 +33,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   ok(!slugs.includes('scene') && !slugs.includes('percorso') && !slugs.includes('italiano'), 'no section is called like a page of its own (scene, percorso, italiano)');
   ok(B.ev("parseRoute('#/nouns').s") === 'nouns' && B.ev("parseRoute('#/verbs').s") === 'presente' && B.ev("parseRoute('#/Sostantivi').s") === 'nouns'
      && B.ev("parseRoute('#/nowhere')") === null && B.ev("parseRoute('#/sostantivi/no-such-topic').item") === null && B.ev("parseRoute('#/numeri/in-citta').item") === null,
-     'section keys work too, retired ones lead to Presente; an unknown section or a topic the section lacks names nothing');
+     'section keys work too, retired ones lead to Present tense; an unknown section or a topic the section lacks names nothing');
   ok(B.errors.length === 0 && B.warns.length === 0, 'no errors or warnings');
 
   // ---- Sections and topics ----
@@ -43,9 +43,9 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   ok(hash(B) === '#/presente' && len(B) === 2 && B.ev('subject') === 'presente', 'another section from the menu: a step (#/presente)');
   await back(B);
   ok(B.ev('subject') === 'nouns' && B.ev('mapOpen') === 'in-citta' && B.d.querySelector('#map-panel .endings-title') && hash(B) === '#/sostantivi/in-citta',
-     'Back: Sostantivi again, its topic still open');
+     'Back: Nouns again, its topic still open');
   await forward(B);
-  ok(B.ev('subject') === 'presente' && hash(B) === '#/presente', 'Forward: Presente');
+  ok(B.ev('subject') === 'presente' && hash(B) === '#/presente', 'Forward: Present tense');
   await back(B);
   openTopic(B, 'in-citta');
   ok(hash(B) === '#/sostantivi' && B.ev('mapOpen') === null && len(B) === 2, 'the topic folded away: #/sostantivi, still no step');
@@ -65,7 +65,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   const before = len(B);
   await after(B, () => B.d.getElementById('change-btn').click());
   ok(view(B) === 'setup' && hash(B) === '#/sostantivi' && len(B) === before && B.w.history.state === null,
-     'Esci: back the step the round took (no new step, so Back never returns to it)');
+     'Exit: back the step the round took (no new step, so Back never returns to it)');
   B.d.getElementById('start-btn').click();
   B.ev('showComplete()');
   ok(view(B) === 'complete' && hash(B) === '#/sostantivi/giro' && parent(B) === '#/sostantivi', "a round's end: still the round's address");
@@ -76,21 +76,21 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
 
   // ---- A mixed round, across two sections ----
   B.ev("selectedNouns.add('casa'); updateReadout(); applySubject('adjectives'); showSetup(); topicsIn([THEMES[0].key]); updateReadout();");
-  ok(hash(B) === '#/aggettivi', 'Aggettivi');
+  ok(hash(B) === '#/aggettivi', 'Adjectives');
   B.ev('startHand()');
   ok(B.ev('reviewMode') && view(B) === 'game' && hash(B) === '#/aggettivi/giro', 'a mixed round: the address of the section it returns to');
   B.ev("setCardContext('nouns')");
   B.ev('syncRoute()');
   ok(hash(B) === '#/aggettivi/giro', "…whichever section the card on screen comes from");
   await back(B);
-  ok(view(B) === 'setup' && B.ev('subject') === 'adjectives' && !B.ev('reviewMode') && hash(B) === '#/aggettivi', 'Back: Aggettivi again');
+  ok(view(B) === 'setup' && B.ev('subject') === 'adjectives' && !B.ev('reviewMode') && hash(B) === '#/aggettivi', 'Back: Adjectives again');
   B.ev('clearHand(); updateReadout();');
 
   // ---- Le regole ----
   B.ev("applySubject('nouns'); showSetup();");
   const n0 = len(B);
   B.d.getElementById('rules-btn').click();
-  ok(!B.d.getElementById('chart-overlay').hidden && hash(B) === '#/sostantivi/regole' && len(B) === n0 + 1, 'Le regole: a step (#/sostantivi/regole)');
+  ok(!B.d.getElementById('chart-overlay').hidden && hash(B) === '#/sostantivi/regole' && len(B) === n0 + 1, 'The rules: a step (#/sostantivi/regole)');
   await after(B, () => B.d.getElementById('chart-close').click());
   ok(B.d.getElementById('chart-overlay').hidden && hash(B) === '#/sostantivi' && len(B) === n0 + 1, '× closes it: back the step it took');
   B.d.getElementById('rules-btn').click();
@@ -99,7 +99,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
 
   // ---- Il mio italiano ----
   B.ev("openItaliano('week')");
-  ok(B.d.getElementById('italiano-panel') && hash(B) === '#/italiano/week' && parent(B) === '#/sostantivi', 'Il mio italiano: a step (#/italiano/week)');
+  ok(B.d.getElementById('italiano-panel') && hash(B) === '#/italiano/week' && parent(B) === '#/sostantivi', 'My Italian: a step (#/italiano/week)');
   B.d.querySelector('#italiano-panel [data-it-view="gram"]').click();
   ok(hash(B) === '#/italiano/gram' && parent(B) === '#/sostantivi', 'another tab: the address follows, no step');
   await back(B);
@@ -113,22 +113,22 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   const sceneTyped = popped(B);
   B.w.location.hash = '#/scene';   // its page has no place in the menu since Dec 19 2026: only its address (the path opens the picture itself)
   await sceneTyped;
-  ok(hash(B) === '#/scene' && B.d.title === 'Il Mazzo · Le scene', 'Le scene: #/scene');
+  ok(hash(B) === '#/scene' && B.d.title === 'Il Mazzo · Scenes', 'Scenes: #/scene');
   B.d.querySelector('[data-scene-open="cucina"]').click();
   ok(view(B) === 'scena' && hash(B) === '#/scene/cucina' && parent(B) === '#/scene', 'a picture: a step over it (#/scene/cucina)');
   await back(B);
-  ok(view(B) === 'setup' && hash(B) === '#/scene' && B.ev('sceneOn') && !B.ev('scenePlay'), 'Back: Le scene again');
+  ok(view(B) === 'setup' && hash(B) === '#/scene' && B.ev('sceneOn') && !B.ev('scenePlay'), 'Back: Scenes again');
   await forward(B);
   ok(view(B) === 'scena' && hash(B) === '#/scene/cucina', 'Forward: the picture again');
   await after(B, () => B.d.getElementById('sc-exit').click());
-  ok(view(B) === 'setup' && hash(B) === '#/scene', 'Esci: back the step it took');
+  ok(view(B) === 'setup' && hash(B) === '#/scene', 'Exit: back the step it took');
   chooseSection(B, 'nouns');
   ok(!B.ev('sceneOn') && hash(B) === '#/sostantivi', 'a section from the menu leaves it');
 
   // ---- Racconti ----
   chooseSection(B, 'racconti');
   const first = B.ev('RACCONTI[0].id'), second = B.ev('RACCONTI[1].id');
-  ok(view(B) === 'setup' && /^#\/racconti\/[a-z-]+$/.test(hash(B)), `Racconti: the story open beside the list (${hash(B)})`);
+  ok(view(B) === 'setup' && /^#\/racconti\/[a-z-]+$/.test(hash(B)), `Stories: the story open beside the list (${hash(B)})`);
   const r0 = len(B);
   B.d.querySelector(`[data-rc-row="${second}"]`).click();
   ok(hash(B) === `#/racconti/${second}` && len(B) === r0, 'another story chosen: the address, no step');
@@ -171,12 +171,12 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   L = boot({ 'flipcards-subject': 'nouns' }, at(`#/racconti/${first}/scrivi`));
   ok(view(L) === 'racconto' && L.ev('raccontoState.mode') === 'en' && !L.d.querySelector('#rcw-strip, .is-now'), 'a link to write it back: the English, nothing chosen');
   L = boot({ 'flipcards-subject': 'nouns' }, at('#/sostantivi/casa/regole'));
-  ok(!L.d.getElementById('chart-overlay').hidden && L.ev('mapOpen') === 'casa' && hash(L) === '#/sostantivi/casa/regole' && len(L) === 2, 'a link to Le regole: open, over its topic');
+  ok(!L.d.getElementById('chart-overlay').hidden && L.ev('mapOpen') === 'casa' && hash(L) === '#/sostantivi/casa/regole' && len(L) === 2, 'a link to The rules: open, over its topic');
   L = boot({ 'flipcards-subject': 'racconti' }, at('#/racconti/regole'));
-  ok(!L.d.querySelector('#chart-overlay:not([hidden])') && hash(L) === `#/racconti/${L.ev('raccontiOpen')}` && len(L) === 1, 'Le regole where a section has none: just its page');
+  ok(!L.d.querySelector('#chart-overlay:not([hidden])') && hash(L) === `#/racconti/${L.ev('raccontiOpen')}` && len(L) === 1, 'The rules where a section has none: just its page');
   L = boot({ 'flipcards-subject': 'pronomi' }, at('#/italiano/gram'));
   ok(L.d.getElementById('italiano-panel') && L.d.getElementById('it-view').dataset.view === 'gram' && L.ev('subject') === 'pronouns' && parent(L) === '#/pronomi',
-     'a link to Il mio italiano: that view, over the last section');
+     'a link to My Italian: that view, over the last section');
   L = boot({ 'flipcards-subject': 'nouns' }, at('#/numeri/giro'));
   ok(view(L) === 'setup' && L.ev('subject') === 'numeri' && hash(L) === '#/numeri' && len(L) === 1, 'a link to a round: its page (a round is not kept in an address)');
   L = boot({ 'flipcards-subject': 'avverbi' }, at('#/nowhere/at-all'));
@@ -189,7 +189,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
     ok(L.ev('subject') === sec && hash(L) === to && L.ev('mapOpen') === topic, `a link from before the grammar sections were joined: ${from} → ${to}`);
   }
   L = boot({ 'flipcards-subject': 'nouns' }, w => w.history.replaceState({ mazzoParent: '#/aggettivi' }, '', '#/aggettivi/regole'));
-  ok(!L.d.getElementById('chart-overlay').hidden && parent(L) === '#/aggettivi' && len(L) === 1, 'a reload on Le regole: its step back is still there, none added');
+  ok(!L.d.getElementById('chart-overlay').hidden && parent(L) === '#/aggettivi' && len(L) === 1, 'a reload on The rules: its step back is still there, none added');
   ok(L.errors.length === 0 && L.warns.length === 0, 'no errors or warnings');
 
   // ---- Something open over a round or a story: Back closes it, and you stay (Dec 24 2026: it left the round) ----
@@ -229,12 +229,12 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   };
   const S = boot({ 'flipcards-subject': 'nouns' }, voice);
   S.ev("clearHand(); topicsIn(['tempo']); updateReadout(); startPassive();");
-  ok(view(S) === 'passive' && hash(S) === '#/sostantivi/a-spasso' && parent(S) === '#/sostantivi', 'A spasso: a step (…/a-spasso)');
+  ok(view(S) === 'passive' && hash(S) === '#/sostantivi/a-spasso' && parent(S) === '#/sostantivi', 'Hands-free: a step (…/a-spasso)');
   await back(S);
   ok(view(S) === 'setup' && !S.ev('passive') && hash(S) === '#/sostantivi', 'Back stops it: the page');
   S.ev('startPassive()');
   await after(S, () => S.d.getElementById('passive-end').click());
-  ok(view(S) === 'setup' && hash(S) === '#/sostantivi' && S.w.history.state === null, 'Esci: back the step it took');
+  ok(view(S) === 'setup' && hash(S) === '#/sostantivi' && S.w.history.state === null, 'Exit: back the step it took');
 
   done();
 })();

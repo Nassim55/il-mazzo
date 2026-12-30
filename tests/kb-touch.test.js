@@ -127,10 +127,10 @@ const mid = b => [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
   ok(B.ev('score') === 1 && B.d.getElementById('container').classList.contains('back-full'), 'the check key on its lift: checked, right, the whole back');
   ok(B.w.getComputedStyle(mirror.querySelector('.kb-caret')).display === 'none', 'answered: no cursor');
   tap(...mid(box.space));
-  ok(B.ev('index') === 0, "the whole back: a tap where spazio was isn't Avanti");
+  ok(B.ev('index') === 0, "the whole back: a tap where spazio was isn't Next");
   B.ev('kbGoAt = 0');   // some time later: a second tap at once is a double tap, and does nothing (phone-faults)
   tap(...mid(box.go));
-  ok(B.ev('index') === 1 && ans().value === '' && mirror.querySelector('.kb-caret'), 'Avanti on its lift: the next card, the cursor back');
+  ok(B.ev('index') === 1 && ans().value === '' && mirror.querySelector('.kb-caret'), 'Next on its lift: the next card, the cursor back');
 
   // ---- a miss: the cursor in terracotta while it's typed again ----
   for (const k of 'qq') tap(...mid(box[k]));

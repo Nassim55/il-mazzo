@@ -13,8 +13,8 @@ d.getElementById('start-btn').click();
 
 // ---- Where it is ----
 ok(btn() && btn().tagName === 'BUTTON' && btn().type === 'button' && btn().parentElement === card() && btn().classList.contains('card-corner'),
-   'Mescola is a button in the round card’s corner');
-ok(btn().textContent.trim() === 'Mescola' && btn().dataset.gloss === 'mescola' && btn().querySelector('svg[aria-hidden="true"] path[d^="M3 12a9 9 0 0 1 15.4-6.4"]'),
+   'Shuffle is a button in the round card’s corner');
+ok(btn().textContent.trim() === 'Shuffle' && btn().dataset.gloss === 'shuffle' && btn().querySelector('svg[aria-hidden="true"] path[d^="M3 12a9 9 0 0 1 15.4-6.4"]'),
    'its word (a phone hides it but a screen reader keeps it), the gloss slip, and the circling arrows');
 ok(!d.getElementById('round-tools').querySelector('#reshuffle-btn, [data-gloss="mescola"]'), 'not among the round’s tools');
 ok(w.getComputedStyle(btn()).display !== 'none' && w.getComputedStyle(d.getElementById('streak-display')).left === '118px', 'on the face it shows, and a streak sits after it');
@@ -27,7 +27,7 @@ ok(w.getComputedStyle(btn()).display !== 'none', 'the next card’s face has it 
 const orders = new Set([JSON.stringify(ev('deck.map(c => c.key)'))]);
 btn().click();
 ok(ev('container.dataset.view') === 'game' && ev('index') === 0 && ev('score') === 0 && ev('streak') === 0 && JSON.stringify(ev('deck.map(c => c.key).sort()')) === keys,
-   'Mescola: the same cards dealt again, from card 1, the score back to 0');
+   'Shuffle: the same cards dealt again, from card 1, the score back to 0');
 ok(d.activeElement === box() && d.getElementById('cardnum').textContent === '001', 'straight back to typing, on card 001');
 for (let k = 0; k < 3; k++) { orders.add(JSON.stringify(ev('deck.map(c => c.key)'))); btn().click(); }
 ok(orders.size > 1, `in a new order (${orders.size} orders in four deals)`);
@@ -52,12 +52,12 @@ ok(ev('mustRetype') === true, 'after a miss, the word waits to be typed again');
 btn().click();
 ok(ev('index') === 0 && ev('mustRetype') === false && d.getElementById('feedback').classList.contains('hidden') && !box().classList.contains('retype')
    && !/right answer/.test(box().placeholder) && style(d.getElementById('prompt')).display !== 'none' && d.activeElement === box(),
-   'Mescola from there: card 1 of a new deal, nothing left to retype, its question back on the face');
+   'Shuffle from there: card 1 of a new deal, nothing left to retype, its question back on the face');
 play();
 d.querySelector('[data-dot="0"]').click();
 const peek = d.querySelector('.card.card-peek');
 ok(peek && style(peek.querySelector('.card-shuffle')).display === 'none' && style(peek.querySelector('.streak-flag')).left === '22px' && peek.querySelector('.fb-q'),
-   'a card peeked at has no Mescola (it is only to read), so a streak takes the corner; its question is under its answer');
+   'a card peeked at has no Shuffle (it is only to read), so a streak takes the corner; its question is under its answer');
 d.querySelector('[data-dot="0"]').click();
 
 // ---- The cut of the deck: a copy of the old face over the new first card, only where cards can move ----

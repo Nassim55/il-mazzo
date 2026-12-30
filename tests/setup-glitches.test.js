@@ -10,7 +10,7 @@ const hand = () => [...d.querySelectorAll('#hand-fan .hand-card:not(.hand-slot)'
 
 // ---- One word, one card ----
 ev("clearHand(); selectedNouns.add('uomo'); updateReadout();");
-ok(/Parole scelte.*1 noun$/.test(hand()[0]), `one loose word: "1 noun", not "1 nouns" (${hand()[0]})`);
+ok(/Chosen words.*1 noun$/.test(hand()[0]), `one loose word: "1 noun", not "1 nouns" (${hand()[0]})`);
 ok(d.querySelector('#table .hand-unit').textContent === 'noun · 1 card', `the dock: "noun · 1 card" (${d.querySelector('#table .hand-unit').textContent})`);
 ev("selectedNouns.add('donna'); updateReadout();");
 ok(/2 nouns$/.test(hand()[0]) && d.querySelector('#table .hand-unit').textContent === 'nouns · 2 cards', 'two: the plurals again');
@@ -18,7 +18,7 @@ ev('clearHand(); updateReadout();');
 
 // ---- Escape closes Il mio italiano, wherever the focus is ----
 ev('openItaliano()');
-ok(d.getElementById('italiano-panel'), 'Il mio italiano opens');
+ok(d.getElementById('italiano-panel'), 'My Italian opens');
 d.activeElement.blur();   // a click on the sheet's text drops the focus to the page
 B.key(d.body, 'Escape');
 ok(!d.getElementById('italiano-panel'), 'Escape closes it with the focus on the page, not only inside the sheet');
@@ -38,7 +38,7 @@ const on = () => { redraw(); return [...d.querySelectorAll('.map-row')].filter(r
 tap('piacere');
 tap('mancare');
 let h = hand();
-ok(h.length === 2 && /Piacere/.test(h[0]) && /Mancare/.test(h[1]) && !h.some(x => /Parole scelte/.test(x)), `two verbs added: a card each, the newest last (${h.join(' / ')})`);
+ok(h.length === 2 && /Piacere/.test(h[0]) && /Mancare/.test(h[1]) && !h.some(x => /Chosen words/.test(x)), `two verbs added: a card each, the newest last (${h.join(' / ')})`);
 d.querySelector('#hand-fan [data-section="pronouns"][data-hand-remove="piacere"]').click();
 ok(on() === 'mancare' && hand().length === 1 && /Mancare/.test(hand()[0]), `✕ on a verb's card takes its topic out (${on()})`);
 d.querySelector('[data-deck-clear]').click();
@@ -66,7 +66,7 @@ const inMedia = (re, sel) => rules.filter(r => r.media && re.test(r.media.mediaT
 const tiny = inMedia(/max-width: 380px/, '.head-key .head-more-panel');
 ok(tiny && tiny.style.left === '-8px' && tiny.style.right === 'auto', 'where the key folds to ⓘ key (a container query), its panel opens rightwards, on screen');
 const sub = inMedia(/max-width: 600px/, '.it-head .it-sub');
-ok(sub && sub.style.order === '1' && sub.style.getPropertyValue('flex-basis') === '100%', 'a phone: Il mio italiano\'s subtitle goes under the title and ×, not squeezed between');
+ok(sub && sub.style.order === '1' && sub.style.getPropertyValue('flex-basis') === '100%', 'a phone: My Italian\'s subtitle goes under the title and ×, not squeezed between');
 
 ok(B.errors.length === 0 && B.warns.length === 0, 'no errors or warnings');
 done();

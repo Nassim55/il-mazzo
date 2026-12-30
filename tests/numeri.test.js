@@ -15,14 +15,14 @@ ok(W(1e6) === 'un milione' && W(2e6) === 'due milioni' && W(2.1e7) === 'ventun m
 
 // ---- The section ----
 ok([...d.querySelectorAll('#family-list-parole .section-name')].map(x => x.textContent).join() === 'Nouns,Adjectives,Present tense,Past participles,Adverbs and conjunctions,Numbers'
-   && ev("SECTION_DESC.numeri") === 'Counting, from zero to a million', 'Numeri closes Parole: Counting, from zero to a million');
+   && ev("SECTION_DESC.numeri") === 'Counting, from zero to a million', 'Numbers closes Parole: Counting, from zero to a million');
 ok(ev('NUMERI_ITEMS.length') === 299 && ev('NUMERI_THEMES.map(t => t.nouns.length).join()') === '101,99,99'
    && ev("NUMERI_THEMES.map(t => NUMERI_DATA.find(p => p.key === t.nouns[0]).en + '-' + NUMERI_DATA.find(p => p.key === t.nouns[t.nouns.length - 1]).en).join()") === '0-100,200-10.000,20.000-1.000.000'
    && ev('NUMERI_ITEMS.every(n => n.note)') && ev('new Set(NUMERI_ITEMS.map(n => n.en)).size') === 299,
    '299 numbers in three rows — every number to 100, every hundred to 10.000, every ten thousand to a million — each with its note');
-ok(d.querySelectorAll('#noun-map .map-row').length === 3 && /In lettere/.test(d.querySelector('.map-dir').textContent)
-   && [...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'In lettere,In cifre,A orecchio' && d.querySelector('#mode-toggle .mode-option.active').textContent === 'In lettere',
-   'the map: three rows; the switch In lettere · In cifre · A orecchio — In lettere to start with');
+ok(d.querySelectorAll('#noun-map .map-row').length === 3 && /In words/.test(d.querySelector('.map-dir').textContent)
+   && [...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'In words,In figures,By ear' && d.querySelector('#mode-toggle .mode-option.active').textContent === 'In words',
+   'the map: three rows; the switch In words · In figures · By ear — In words to start with');
 
 // ---- In lettere: the digits, you write the Italian ----
 const pick = keys => ev(`clearHand(); ${JSON.stringify(keys)}.forEach(k => selectedNouns.add(k)); updateReadout();`);
@@ -41,13 +41,13 @@ const play = (keys, answers) => {
   return out;
 };
 const lettere = play(['n23', 'n2600', 'n180000', 'n100'], { n23: 'ventitre', n2600: 'duemila seicento', n180000: 'centoottantamila', n100: 'cento' });
-ok(lettere.length === 4 && lettere.every(r => r.right), `In lettere: ventitre (no accent), duemila seicento (a space), centoottantamila (cento's o kept), cento — all right (${lettere.filter(r => !r.right).map(r => r.key).join(', ') || 'all'})`);
+ok(lettere.length === 4 && lettere.every(r => r.right), `In words: ventitre (no accent), duemila seicento (a space), centoottantamila (cento's o kept), cento — all right (${lettere.filter(r => !r.right).map(r => r.key).join(', ') || 'all'})`);
 ok(/ventitré/.test(lettere.find(r => r.key === 'n23').fb), '…and the card shows the right spelling: ventitré');
 
 // ---- In cifre: the Italian, you type the digits ----
-[...d.querySelectorAll('#mode-toggle .mode-option')].find(b => b.textContent === 'In cifre').click();
-ok(ev('direction') === 'it-en' && d.querySelector('#direction-toggle .mode-option.active').dataset.direction === 'it-en' && /In cifre/.test(d.querySelector('.map-dir').textContent),
-   'In cifre is IT → EN: the hand\'s switch follows, and so does the map');
+[...d.querySelectorAll('#mode-toggle .mode-option')].find(b => b.textContent === 'In figures').click();
+ok(ev('direction') === 'it-en' && d.querySelector('#direction-toggle .mode-option.active').dataset.direction === 'it-en' && /In figures/.test(d.querySelector('.map-dir').textContent),
+   'In figures is IT → EN: the hand\'s switch follows, and so does the map');
 pick(['n1000']);
 d.getElementById('start-btn').click();
 ok(/mille/.test(d.getElementById('prompt').textContent), 'the card shows mille');
@@ -57,8 +57,8 @@ ev('showSetup()');
 ok(B.ev("checkPhraseAnswer('1000', cardsForItem(NUMERI_ITEMS.find(n => n.noun === 'n1000'))[0], true).correct"), '1000, without the dot, too');
 
 // ---- A orecchio: heard, typed in digits ----
-[...d.querySelectorAll('#mode-toggle .mode-option')].find(b => b.textContent === 'A orecchio').click();
-ok(ev('direction') === 'listen' && /A orecchio/.test(d.querySelector('.map-dir').textContent), 'A orecchio: the Listen direction, kept in Numeri');
+[...d.querySelectorAll('#mode-toggle .mode-option')].find(b => b.textContent === 'By ear').click();
+ok(ev('direction') === 'listen' && /By ear/.test(d.querySelector('.map-dir').textContent), 'By ear: the Listen direction, kept in Numbers');
 pick(['n47']);
 d.getElementById('start-btn').click();
 ok(d.getElementById('listen-btn') && /number you hear|no Italian voice/.test(d.getElementById('pronoun-hint').textContent) && d.getElementById('answer').placeholder === 'type the digits…',
@@ -97,6 +97,6 @@ ev('showSetup()');
 
 // ---- Elsewhere, Listen goes back to EN → IT ----
 ev("subject = 'nouns'; showSetup();");
-ok(ev('direction') === 'en-it', 'opening Sostantivi: A orecchio stays in Numeri — the hand is back to EN → IT');
+ok(ev('direction') === 'en-it', 'opening Nouns: By ear stays in Numbers — the hand is back to EN → IT');
 ok(B.errors.length === 0, `no errors (${B.errors.slice(0, 2).join(' | ')})`);
 done();

@@ -26,7 +26,7 @@ ok(label(B) === '▶ Carry on · 3 of 6', 'and still does next time the app is o
 start(B).click();
 ok(card(B) === 3 && B.ev('deck.map(c => c.key).join()') === order && B.ev('score') === 2, 'it goes back to card 3: the same order, the score kept');
 B.d.getElementById('reshuffle-btn').click();
-ok(card(B) === 1 && B.ev('score') === 0 && B.ev('deck.length') === 6, 'Mescola, on the card, begins it again');
+ok(card(B) === 1 && B.ev('score') === 0 && B.ev('deck.length') === 6, 'Shuffle, on the card, begins it again');
 answer(B);
 hold(B, [...NOUNS, 'pane']);
 ok(label(B) === '▶ Start · 7 cards', 'a word added since: a new round');
@@ -49,7 +49,7 @@ answer(B);
 B.d.getElementById('change-btn').click();
 ok(label(B) === `▶ Carry on · 2 of ${all}`, `a hand of two sections too (${label(B)})`);
 start(B).click();
-ok(card(B) === 2 && B.ev('reviewMode') && B.d.getElementById('app-title').textContent === 'La mia mano', 'and it is that round');
+ok(card(B) === 2 && B.ev('reviewMode') && B.d.getElementById('app-title').textContent === 'My hand', 'and it is that round');
 B.d.getElementById('change-btn').click();
 ok(B.ev('subject') === 'nouns' && B.errors.length === 0, 'out again: the section it was opened from');
 
@@ -177,11 +177,11 @@ const rules = [...B.d.styleSheets].flatMap(sh => [...sh.cssRules]), find = (re, 
 const typed = find(/^\(pointer: ?coarse\)$/, /\.assoc-edit-row input/)[0];
 ok(typed && typed.style.getPropertyValue('font-size') === '16px' && /\.focus-toolbar input\[type="?search"?\]/.test(typed.selectorText), 'fields to type in are 16px on a touch screen: under that, iOS zooms the page in');
 const z = sel => Number((rules.find(r => r.selectorText === sel && r.style.getPropertyValue('z-index'))).style.getPropertyValue('z-index'));
-ok(z('.pc-ring-btn') < z('.container[data-view="setup"] #table') && z('.pc-ring-btn') < z('.container[data-view="setup"] .setup-top'), 'Il percorso’s ring stays under the heading’s menus and your hand');
+ok(z('.pc-ring-btn') < z('.container[data-view="setup"] #table') && z('.pc-ring-btn') < z('.container[data-view="setup"] .setup-top'), 'The path’s ring stays under the heading’s menus and your hand');
 ok(!rules.some(r => /has-ripassa/.test(r.selectorText || '') && /> header \.title-block/.test(r.selectorText)) && find(/^\(min-width: ?601px\)$/, /has-ripassa.*> header \.title-block/).length === 1, 'the wider last column while a topic fades: from 601px only, so a phone’s ⓘ key stays on the screen');
 ok(rules.find(r => r.selectorText === '.mz-key svg').style.getPropertyValue('pointer-events') === 'none', 'a tap on a key’s own mark is a tap on the key');
 const quiet = find(/^\(max-width: ?600px\)$/, /\.update-banner$/).find(r => r.style.display === 'none');
-ok(quiet && ['game', 'racconto', 'passive', 'scena'].every(v => quiet.selectorText.includes(`[data-view="${v}"]`)), 'on a phone the update notice waits while a round, a story, A spasso or a picture is open');
+ok(quiet && ['game', 'racconto', 'passive', 'scena'].every(v => quiet.selectorText.includes(`[data-view="${v}"]`)), 'on a phone the update notice waits while a round, a story, Hands-free or a picture is open');
 ok(find(/max-height: ?500px\) and \(pointer: ?coarse/, /\.setup-top$/).some(r => r.style.position === 'static'), 'a phone on its side: the heading scrolls with the page');
 ok(B.errors.length === 0 && B.warns.length === 0, 'no errors or warnings');
 done();

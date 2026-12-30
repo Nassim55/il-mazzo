@@ -19,7 +19,7 @@ let B = boot({ 'flipcards-subject': 'mipiace' });
 ok(B.warns.length === 0 && B.errors.length === 0, 'loads cleanly — every word of every accepted answer in the deck, nothing twice');
 const tabs = [...B.d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
 ok(tabs[7] === 'Pronouns' && tabs[8] === 'Prepositions' && !tabs.includes('Backwards verbs') && tabs[2] === 'Present tense' && B.ev('SUBJECTS.mipiace.subtitle') === 'Il Mazzo · Verbs that work backwards',
-   'Al contrario — the verbs that work backwards — is in Pronouns, in Grammatica, since Dec 22 2026 (the verbs themselves are in Parole, under Presente)');
+   'Al contrario — the verbs that work backwards — is in Pronouns, in Grammar, since Dec 22 2026 (the verbs themselves are in Parole, under Present tense)');
 ok(B.ev('MIPIACE_ITEMS.length') === 133 && B.ev('MP_BACKWARDS.length') === 20 && B.ev("MP_BACKWARDS.every(r => MIPIACE_ITEMS.some(n => n.it === r[3]) && MIPIACE_ITEMS.some(n => n.lemma === r[0]))"),
    '133 sentences across 20 backwards verbs — every verb has some, and its example is one of them');
 ok(B.ev("MIPIACE_LEVELS.length") === 14 && B.ev("SUBJECTS.pronouns.frequency.slice(-133).join('|')") === B.ev("MIPIACE_ORDER.join('|')"),
@@ -47,7 +47,7 @@ ok(B.ev("MIPIACE_ITEMS.every(n => MIPIACE_THEMES.filter(t => t.nouns.includes(n.
 B.d.getElementById('rules-btn').click();   // the chart opens from Le regole, by the title (Nov 2026)
 const panel = B.d.querySelector('#chart-overlay .phrases-panel[aria-label="Verbs like piacere"]');
 ok(panel && panel.querySelectorAll('.mpv-row').length === 20 && /mancare — to missliterally, to be missing to/.test(panel.textContent.replace(/\s+/g, ' ')) && panel.querySelectorAll('.eg-cell').length === 16 && /The thing is the subject/.test(panel.textContent),
-   'Le regole opens the chart: the twenty verbs, what each means and literally says, the pronouns and the rules');
+   'The rules opens the chart: the twenty verbs, what each means and literally says, the pronouns and the rules');
 B.d.getElementById('chart-close').click();
 ok(B.d.getElementById('theme-row').hidden && !B.d.getElementById('mp-choose'), 'one way to choose, the map: the old rows of filters are gone (Dec 22 2026)');
 const noteOf = it => B.ev(`MIPIACE_ITEMS.find(n => n.it === ${JSON.stringify(it)}).note`).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -99,6 +99,6 @@ ok(B.d.getElementById('prompt').textContent.trim() === B.ev('deck[0].english') &
 ok(B.ev("readStats('mipiace', 'en-it')['mi-manca-l-italia'].seen") === 1 && B.ev("Object.keys(readStats('mipiace', 'it-en')).length") === 0, '…and counted there');
 B = one('Gli piacciono i film vecchi.');
 B.d.getElementById('chart-btn').click();
-ok(!B.d.getElementById('chart-overlay').hidden && /Come piacere/.test(B.d.getElementById('chart-overlay').textContent), 'in a round, ▦ opens the chart');
+ok(!B.d.getElementById('chart-overlay').hidden && /Verbs like piacere/.test(B.d.getElementById('chart-overlay').textContent), 'in a round, ▦ opens the chart');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

@@ -10,9 +10,9 @@ ev("capValue = '7'; updateReadout();");
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ok(ev('handSections().join()') === 'nouns', 'the Casa selection comes along in the hand');
 setAside('nouns');
-ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Il Mazzo · Present tense', 'switch → Presente title and page title (the regular verbs live there)');
+ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Il Mazzo · Present tense', 'switch → Present tense title and page title (the regular verbs live there)');
 d.getElementById('rules-btn').click();
-ok(!!d.querySelector('#chart-overlay aside.endings .eg') && [...d.querySelectorAll('#chart-overlay .endings-title')].some(t => t.textContent === 'Le desinenze'), 'Le desinenze, from Le regole by the title');
+ok(!!d.querySelector('#chart-overlay aside.endings .eg') && [...d.querySelectorAll('#chart-overlay .endings-title')].some(t => t.textContent === 'The endings'), 'The endings, from The rules by the title');
 d.getElementById('chart-close').click();
 ok(ev('selectedNouns.size') === 0 && ev('capValue') === '', 'verbs start with their own empty selection and subset box');
 ok(/[134]\/250 practised/.test(d.getElementById('setup-meta').textContent), `old verb history shows in the stats strip ("${d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ').trim()}")`);
@@ -101,6 +101,6 @@ const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
 const store2 = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store2[k] = w.localStorage.getItem(k); }
 const r = boot(store2);
-ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Present tense', 'reload reopens the last subject (Presente)');
+ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Present tense', 'reload reopens the last subject (Present tense)');
 ok(errors.length === 0 && r.errors.length === 0 && r.warns.length === 0, `no runtime errors or warnings (${errors.concat(r.errors).join('; ')})`);
 done();

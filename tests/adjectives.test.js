@@ -3,14 +3,14 @@ const seeded = { simpatico: { seen: 4, wrong: 3 }, grigio: { seen: 10, wrong: 5 
 let { w, d, ev, key, setVal, errors, warns } = boot({ 'aggettivi-stats-v1': JSON.stringify(seeded) });
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present tense', 'Past participles', 'Adverbs and conjunctions', 'Numbers', 'My, this, some', 'Pronouns', 'Prepositions', 'Expressions', 'Stories']   /* the header's menus, family by family: Parole, Grammatica, Racconti (Dec 2026) */), `section switch: ${labels.join(' | ')}`);
+ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present tense', 'Past participles', 'Adverbs and conjunctions', 'Numbers', 'My, this, some', 'Pronouns', 'Prepositions', 'Expressions', 'Stories']   /* the header's menus, family by family: Parole, Grammar, Stories (Dec 2026) */), `section switch: ${labels.join(' | ')}`);
 d.querySelector('#subject-toggle [data-subject="adjectives"]').click();
 ok(ev('subject') === 'adjectives' && d.getElementById('app-title').textContent === 'Adjectives' && d.title === 'Il Mazzo · Adjectives', 'title and tab');
 ok(ev('selectedNouns.size') === 0, 'adjectives start empty — the hand is shared by every section');
 ev("nounData.forEach(n => selectedNouns.add(n.noun)); deckTopics = null; updateReadout();");
 ok(ev('selectedNouns.size') === 300 && d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ').includes('300 adjectives · 300 cards'), 'All: every adjective (now 300 · 300 cards)');
 d.getElementById('rules-btn').click();
-ok(d.querySelector('#chart-overlay .agreement-panel .endings-title')?.textContent === 'Le concordanze' && !d.querySelector('.container .map-chart') && !d.querySelector('.setup-side') && d.getElementById('noun-map').querySelectorAll('.map-row').length === 6, 'La mappa, a line per 50 by frequency (six of them) — Le regole, by the title, opens Le concordanze; its panel');
+ok(d.querySelector('#chart-overlay .agreement-panel .endings-title')?.textContent === 'Agreement' && !d.querySelector('.container .map-chart') && !d.querySelector('.setup-side') && d.getElementById('noun-map').querySelectorAll('.map-row').length === 6, 'The map, a line per 50 by frequency (six of them) — The rules, by the title, opens Agreement; its panel');
 d.getElementById('chart-close').click();
 ok(/1\/300 practised|3\/300 practised/.test(d.getElementById('setup-meta').textContent), 'original history shows in the stats strip');
 const weakRows = ev('weakestNouns(10)').slice(0, 2);
@@ -26,7 +26,7 @@ ev("selectedNouns.clear(); deckTopics = []; updateReadout();");
 ev("selectedNouns = new Set(['piccolo', 'grigio', 'marrone', 'alto', 'blu']); updateReadout();");
 d.getElementById('start-btn').click();
 ev("index = deck.findIndex(c => c.noun === 'piccolo'); render();");
-ok(d.getElementById('prompt').textContent === 'small' && d.getElementById('verb-meta').textContent === '4-form · -o,-a,-i,-e' && d.getElementById('pronoun-hint').textContent === '+ aggettivo', 'card: "small", type label, "+ aggettivo"');
+ok(d.getElementById('prompt').textContent === 'small' && d.getElementById('verb-meta').textContent === '4-form · -o,-a,-i,-e' && d.getElementById('pronoun-hint').textContent === '+ adjective', 'card: "small", type label, "+ adjective"');
 d.getElementById('answer').value = 'piccola'; d.getElementById('submit').click();
 let fb = d.getElementById('feedback');
 ok(fb.className.includes('correct') && /✓ Bravo — piccola/.test(fb.textContent) && !!fb.querySelector('.feedback-note'), '"piccola" accepted, echoed with Bravo; note shown on a correct answer');
@@ -98,7 +98,7 @@ ok(['aggettivi-stats-v1', 'aggettivi-assoc-v1'].every(k => Object.keys(ev('build
 d.querySelector('#subject-toggle [data-subject="adjectives"]').click();
 const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
 const r = boot(store);
-ok(r.ev('subject') === 'adjectives' && r.d.getElementById('app-title').textContent === 'Adjectives', 'reload reopens Aggettivi');
+ok(r.ev('subject') === 'adjectives' && r.d.getElementById('app-title').textContent === 'Adjectives', 'reload reopens Adjectives');
 ok(errors.length === 0 && r.errors.length === 0, `no runtime errors (${errors.join('; ')})`);
 // ---- 151–200 (Nov 2026): the next 50, chosen and ranked as 101–150 were ----
 ({ w, d, ev } = boot({ 'flipcards-subject': 'adjectives' }));

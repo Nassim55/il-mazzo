@@ -18,8 +18,8 @@ const onScreen = B => B.ev('currentCard()');
 // ---- The setting ----
 let B = boot({ 'flipcards-subject': 'verbs' }, on);
 const box = el(B, 'inf-first');
-ok(box && box.tagName === 'BUTTON' && box.textContent === 'infinito' && box.getAttribute('aria-pressed') === 'true' && box.classList.contains('active') && /Prima l'infinito/.test(box.title)
-   && box === el(B, 'person-picker').firstElementChild, "infinito is the first word of the persons row, on from the start (Dec 2026: a word like the persons, no tick box)");
+ok(box && box.tagName === 'BUTTON' && box.textContent === 'infinitive' && box.getAttribute('aria-pressed') === 'true' && box.classList.contains('active') && /The infinitive first/.test(box.title)
+   && box === el(B, 'person-picker').firstElementChild, "infinitive is the first word of the persons row, on from the start (Dec 2026: a word like the persons, no tick box)");
 box.click();
 ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).infinitiveFirst === false && el(B, 'inf-first').getAttribute('aria-pressed') === 'false' && !el(B, 'inf-first').classList.contains('active'),
    'a tap turns it off, and that is remembered (and synced, with the persons)');
@@ -31,8 +31,8 @@ el(B, 'inf-first').click();
 B = deal('verbs', ['parlare']);
 const first = onScreen(B);
 ok(first.gate && first.italian === 'parlare' && txt(B, 'prompt') === B.ev("verbData.find(v => v.it === 'parlare').en.replace(/ \\/ /g, '\\u00a0/ ')").replace(/\u00a0/g, ' ').trim()
-   && txt(B, 'pronoun-hint') === "l'infinito" && /infinitive/.test(el(B, 'answer').placeholder) && B.ev('index') === 0,
-   'a conjugation round opens on the verb\'s infinitive: its meaning, "l\'infinito", the box asking for the infinitive');
+   && txt(B, 'pronoun-hint') === 'the infinitive' && /infinitive/.test(el(B, 'answer').placeholder) && B.ev('index') === 0,
+   'a conjugation round opens on the verb\'s infinitive: its meaning, “the infinitive”, the box asking for the infinitive');
 type(B, 'parlare');
 ok(el(B, 'feedback').classList.contains('correct') && /The infinitive doesn't count towards your score — now its forms, io to loro/.test(txt(B, 'feedback'))
    && B.ev('score') === 0 && JSON.stringify(B.ev('stats')) === '{}' && B.ev('roundMissed.size') === 0, 'right: it says so — and counts for nothing (no score, no record)');
@@ -56,14 +56,14 @@ ok(next.gate && next.italian !== v1 && B.ev('index') === 6 && el(B, 'verb-meta')
 // ---- A miss, or a skip, still asks for it — and still counts for nothing ----
 B = deal('verbs', ['vedere']);
 type(B, 'vedare');
-ok(el(B, 'feedback').classList.contains('incorrect') && /Not quite — the infinitive is vedere/.test(txt(B, 'feedback')) && el(B, 'submit').textContent === 'Riscrivi →',
+ok(el(B, 'feedback').classList.contains('incorrect') && /Not quite — the infinitive is vedere/.test(txt(B, 'feedback')) && el(B, 'submit').textContent === 'Write it again →',
    'a slip shows the infinitive, and asks for it to be typed');
 type(B, 'vedere');
 ok(onScreen(B).person === 'io' && B.ev('index') === 0 && B.ev('score') === 0 && JSON.stringify(B.ev('stats')) === '{}' && B.ev('roundMissed.size') === 0,
    '…typed right, the forms begin — nothing recorded, nothing in the missed list');
 B = deal('verbs', ['vedere']);
 el(B, 'skip-btn').click();
-ok(/Skipped — the infinitive is vedere/.test(txt(B, 'feedback')) && el(B, 'submit').textContent === 'Riscrivi →' && JSON.stringify(B.ev('stats')) === '{}', 'Skip: shown, then typed — still not counted');
+ok(/Skipped — the infinitive is vedere/.test(txt(B, 'feedback')) && el(B, 'submit').textContent === 'Write it again →' && JSON.stringify(B.ev('stats')) === '{}', 'Skip: shown, then typed — still not counted');
 
 // ---- Rounds, directions, modes, sections ----
 B = deal('verbs', ['parlare']);

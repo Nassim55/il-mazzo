@@ -79,7 +79,7 @@ ok(JSON.parse(w.localStorage.getItem('presente-forme-stats-listen-v1'))[`capire|
 key(d.body, 'Enter');
 ok(w.__spoken.length >= k + 3, 'moving on speaks the next card');
 d.getElementById('change-btn').click();
-ok(ev('direction') === 'en-it' && !d.querySelector('#direction-toggle [data-direction="listen"]') && d.getElementById('spasso-btn'), 'back at the setup, the old Listen is gone: EN → IT, with A spasso by Start');
+ok(ev('direction') === 'en-it' && !d.querySelector('#direction-toggle [data-direction="listen"]') && d.getElementById('spasso-btn'), 'back at the setup, the old Listen is gone: EN → IT, with Hands-free by Start');
 // ---- Nouns & phrases in listening ----
 d.querySelector('#subject-toggle [data-subject="expressions"]').click();
 ev('clearHand()');

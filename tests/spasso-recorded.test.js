@@ -102,7 +102,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   tune(B);
   start(B, ['casa', 'pane']);
   ok(B.d.querySelector('.container').dataset.view === 'passive' && playLbl(B) === 'Preparing the audio' && B.d.getElementById('passive-play').disabled,
-     'A spasso opens at once, its button waiting while the audio is made');
+     'Hands-free opens at once, its button waiting while the audio is made');
   const primed = B.w.__plays[0];
   ok(primed && B.w.__blobs.get(primed).size === 4 * FRAME && B.w.__said.length === 1 && B.w.__said[0].volume === 0,
      'the tap itself plays a moment of silence (so the track may play later) and primes the phone\'s voice silently (so it can take over)');
@@ -126,16 +126,16 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(marks.length === 8 && marks[0].t === 0 && Math.abs(marks[1].t - (framesFor(cards[0].it) + 2) * MS / 1000) < 1e-9 && marks[1].phase === 'en' && marks[4].i === 1 && marks[4].rep === 0,
      'and where each line starts in it');
   const ms = B.w.navigator.mediaSession;
-  ok(['play', 'pause', 'previoustrack', 'nexttrack'].every(a => typeof ms.handlers[a] === 'function') && ms.metadata && ms.metadata.title === cards[0].it && ms.metadata.album === 'A spasso · Il Mazzo' && /icons\/icon-512\.png$/.test(ms.metadata.artwork[0].src),
+  ok(['play', 'pause', 'previoustrack', 'nexttrack'].every(a => typeof ms.handlers[a] === 'function') && ms.metadata && ms.metadata.title === cards[0].it && ms.metadata.album === 'Hands-free · Il Mazzo' && /icons\/icon-512\.png$/.test(ms.metadata.artwork[0].src),
      'the lock screen: the card\'s Italian as the title, with play, pause, previous and next');
 
   // ---- Following the track ----
   await at(B, marks[1].t + 0.001);
-  ok(B.d.getElementById('passive-en').classList.contains('speaking') && txt(B, 'passive-rep') === 'Ripetizione 1 di 2', 'as it plays, the screen follows: the English now');
+  ok(B.d.getElementById('passive-en').classList.contains('speaking') && txt(B, 'passive-rep') === 'Repeat 1 of 2', 'as it plays, the screen follows: the English now');
   await at(B, marks[2].t);
-  ok(B.d.getElementById('passive-it').classList.contains('speaking') && txt(B, 'passive-rep') === 'Ripetizione 2 di 2', '…the second time round');
+  ok(B.d.getElementById('passive-it').classList.contains('speaking') && txt(B, 'passive-rep') === 'Repeat 2 of 2', '…the second time round');
   await at(B, marks[4].t + 0.01);
-  ok(txt(B, 'passive-it') === cards[1].it && /^Carta 2 di 2 · giro 1$/.test(txt(B, 'passive-where')) && ms.metadata.title === cards[1].it, '…the next card, on the lock screen too');
+  ok(txt(B, 'passive-it') === cards[1].it && /^Card 2 of 2 · round 1$/.test(txt(B, 'passive-where')) && ms.metadata.title === cards[1].it, '…the next card, on the lock screen too');
   B.d.getElementById('passive-next').click(); await wait(B, 1);
   ok(audio(B).currentTime === 0 && txt(B, 'passive-it') === cards[0].it, '⏭ from the last card: round to the first');
   ms.handlers.nexttrack(); await wait(B, 1);
@@ -143,7 +143,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   B.d.getElementById('passive-prev').click(); await wait(B, 1);
   ok(audio(B).currentTime === 0, '⏮ back to the start of the card before');
   await at(B, B.ev('passive.track.secs') - 0.01); await at(B, 0.01);
-  ok(/giro 2$/.test(txt(B, 'passive-where')), 'when the track comes round again, the next round is counted');
+  ok(/round 2$/.test(txt(B, 'passive-where')), 'when the track comes round again, the next round is counted');
 
   // ---- Pause, play, and the screen going off ----
   B.d.getElementById('passive-play').click(); await wait(B, 1);

@@ -21,16 +21,16 @@ const fbText = () => d.getElementById('feedback').textContent;
 
 // ---- a right answer: the layout ----
 play('nouns', 'finestra', 'la finestra');
-ok(q('#feedback .fb-head > .fb-status .fb-verdict')?.textContent === '✓ Corretto' && q('.fb-head > .fb-word > .fb-answer')?.textContent === 'la finestra',
-   'the head: ✓ Corretto (read out, not shown), the answer large under it');
-ok(/✓ Corretto — la finestra/.test(fbText()) && q('#feedback.correct .fb-dash'), 'the words still read ✓ Corretto — la finestra (the dash kept, set apart)');
+ok(q('#feedback .fb-head > .fb-status .fb-verdict')?.textContent === '✓ Correct' && q('.fb-head > .fb-word > .fb-answer')?.textContent === 'la finestra',
+   'the head: ✓ Correct (read out, not shown), the answer large under it');
+ok(/✓ Correct — la finestra/.test(fbText()) && q('#feedback.correct .fb-dash'), 'the words still read ✓ Correct — la finestra (the dash kept, set apart)');
 ok((q('.fb-head > .speak-btn') && !q('.fb-word .speak-btn')) || !ev('chosenVoice()'), 'the speaker is a seal on the head\'s rule, not beside the answer (Dec 2026), so the word sits on the true centre');
 const journey = q('#feedback .origin.journey');
 ok(journey && before(q('.fb-head'), journey) && before(journey, q('.fb-lines')), 'the journey comes under the head, before the lines');
 ok(journey.querySelector('.origin-road > .origin-stop .origin-seal') && journey.querySelector('.origin-road > .origin-arrow') && journey.querySelector('.origin-road > .origin-it i')?.textContent === 'la finestra',
    'the journey (Dec 11 2026, G1): the seal where the word began, an arrow, and the Italian word, on one road');
 const lines = [...d.querySelectorAll('#feedback .fb-line')].map(l => l.querySelector('.fb-lbl').textContent);
-ok(lines.includes('nota') && lines.includes('associazione'), `labelled lines: ${lines.join(', ')}`);
+ok(lines.includes('note') && lines.includes('association'), `labelled lines: ${lines.join(', ')}`);
 ok(q('.fb-line.fold .feedback-note') && !q('.fb-line.fold #assoc'), 'the note folds on a phone; the association never does');
 ok(!q('.fb-answer.marked') && !q('#feedback .fb-wrote'), 'a right answer: nothing marked, nothing crossed out');
 
@@ -43,7 +43,7 @@ ok(bad && bad.textContent === 'i' && bad.dataset.typed === 'a' && ans.querySelec
 ok(q('.fb-wrote.vh') && /you wrote fuora/.test(q('.fb-wrote').textContent), '“you wrote fuora” stays for screen readers, out of sight');
 ok(q('.fb-verdict').textContent === '✗ Not quite' && q('.fb-rest.vh') && /Not quite — the phrase is fuori/.test(fbText()), 'the verdict alone over the answer; “the phrase is” only read out');
 const exLine = q('.feedback-example')?.closest('.fb-line');
-ok(exLine && exLine.querySelector('.fb-lbl').textContent === 'nota' && exLine.classList.contains('fold'), 'the example sits in the nota line');
+ok(exLine && exLine.querySelector('.fb-lbl').textContent === 'note' && exLine.classList.contains('fold'), 'the example sits in the note’s line');
 ok([...exLine.children].map(c => c.className.split(' ')[0]).join() === 'fb-lbl,feedback-note' && exLine.querySelector('.feedback-note').lastElementChild === q('.feedback-example'),
    'run on at the end of the note (Nassim: no gap under it)');
 const runOn = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).find(r => r.selectorText && r.selectorText.split(',').map(x => x.trim()).includes('.card .feedback .fb-line .feedback-note > .feedback-example .ex-en'));
@@ -76,7 +76,7 @@ ok(q('.fb-verdict')?.textContent === 'Skipped' && !q('.fb-answer.marked') && !q(
 // Participi: the helper swapped, marked whole
 play('participi', 'andare-pp', 'ho andato');
 ok(q('.fb-answer .lt.bad.word')?.dataset.typed === 'ho' && q('.fb-answer .lt.bad.word').textContent === 'sono', 'ho andato: sono marked whole, ho over it');
-ok(q('.pp-why')?.closest('.fb-line')?.querySelector('.fb-lbl')?.textContent === 'perché', 'the why on its own line, perché');
+ok(q('.pp-why')?.closest('.fb-line')?.querySelector('.fb-lbl')?.textContent === 'why', 'the why on its own line');
 
 // Italian → English: synonyms abound, so never marked; I was right still works
 ev("direction = 'it-en'");
@@ -131,7 +131,7 @@ ok(prop('.card .feedback .fb-head', 'display') === 'flex' && prop('.card .feedba
 ok(prop('.card .feedback .fb-word .pron', 'flex-basis') === '100%' && prop('.card .feedback .fb-word .pron', 'text-align') === 'center'
    && !prop('.card .feedback .fb-word .pron', 'padding-bottom'), 'a verb\'s pronunciation on its own line, centred under the word (Dec 2026), not beside it');
 ok(!prop('.card .feedback.correct .fb-answer', 'color') && prop('.card .feedback.correct .fb-verdict', 'clip-path') === 'inset(50%)',
-   'a right answer stays in ink (no olive), and ✓ Corretto is kept only for screen readers');
+   'a right answer stays in ink (no olive), and ✓ Correct is kept only for screen readers');
 ok(!prop('.card .feedback .origin', 'background') && !prop('.card .feedback .origin', 'background-color') && !prop('.card .feedback .origin', 'border')
    && prop('.card .feedback .origin', 'align-items') === 'center', 'the journey: centred, no tinted box');
 ok(/var\(--seal\) \/ 2/.test(prop('.card .feedback .origin-arrow', 'margin-top')) && prop('.card .feedback .origin-it', 'align-items') === 'center'

@@ -11,15 +11,15 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 | `index.html` | The markup only (~9 KB): the CSP, the static shell, then `app.css`, `data.js`, `scenes.js`, `app.js`, each as `?v=<BUILD>` |
 | `app.css` | Every style. Later rules override earlier ones; many "CSS at the end of the stylesheet" blocks are a design's own layer |
 | `data.js` | Self-contained data: word lists, notes, `ORIGINS_TEXT`, stories, frequency orders, `IT_WEIGHTS`. Runs first |
-| `scenes.js` | Le scene's pictures (`SCENES`): plain data, built by `node tools/scenes/build.js` from the drawings in `tools/scenes/` — edit those, never this file |
-| `scenes/` | Le scene's paintings (`strada.jpg`). A changed one needs `node tools/scenes/trace.js strada`, then `build.js`, and `CACHE` bumped in `sw.js` |
+| `scenes.js` | The Scenes pictures (`SCENES`): plain data, built by `node tools/scenes/build.js` from the drawings in `tools/scenes/` — edit those, never this file |
+| `scenes/` | The Scenes paintings (`strada.jpg`). A changed one needs `node tools/scenes/trace.js strada`, then `build.js`, and `CACHE` bumped in `sw.js` |
 | `app.js` | All the code. A `→ data.js: NAME` line marks where each data block sat |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The installable app, offline |
 | `version.json`, `tools/stamp.sh` | The release stamp |
 | `worker/` | The sync server (Cloudflare Worker + D1) |
 | `tools/billing-kill-switch/` | A Cloud Run function that unlinks the Text-to-Speech project's billing at its budget; Nassim deploys it from the console (its README). Not published |
 | `audio/` | The Racconti's recordings, two a story (`<id>.m4a`, and `<id>-slow.m4a` for the player's Slow), made by `node tools/narrate/record.js` with `RACCONTI_AUDIO` in `data.js` — never edit either by hand |
-| `audio/cards/` | What A spasso says of every card, an MP3 a line, made by `node tools/narrate/cards.js` with `CARD_AUDIO` in `data.js` — never by hand either. All the app has to play: nothing asks Google while it runs |
+| `audio/cards/` | What Hands-free says of every card, an MP3 a line, made by `node tools/narrate/cards.js` with `CARD_AUDIO` in `data.js` — never by hand either. All the app has to play: nothing asks Google while it runs |
 | `tools/narrate/` | `record.js` records the stories (and, with `words.js`, times each word: no key needed for that part), `cards.js` the cards' lines, `audition.js` a story's opening in other voices; Nassim runs them (they ask for his key). Not published |
 | `tests/` | jsdom suites; `tests/harness.js` boots the page |
 | `native/` | The iPhone app (trial): the site's files in a Capacitor shell, its own `package.json`; see `native/README.md`. Not published or tested by CI |
@@ -40,7 +40,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 
 ## Rules that protect the user's data
 
-- **Never rename saved-data keys.** Progress lives in each browser's localStorage under keys such as `sostantivi-stats-v1`, `mazzo-scene-v1` (Le scene), `verbi-regolari-stats` (old `{attempts, wrongs}` format — keep it), `aggettivi-stats-v1`, `frasi-stats-v1`, their `-iten` / `-listen` variants, the `:srs` review schedules, the `:hist` histories, the `*-assoc-v1` association keys, the Racconti's `racconti-stats-*` and `mazzo-racconti-*` keys, Participi's `participi-*`, `flipcards-subject`, `mazzo-audio-v1` and `mazzo-ripasso-dir`. Renaming any of them silently wipes the user's history. Presente has no stores of its own: it routes to `verbs`' and `irregular`'s (`partOf`), as `determiners`, `pronouns` and `expressions` do to the six grammar sections they joined; its conjugations' own records are `presente-forme-*` (the hidden `forme` section).
+- **Never rename saved-data keys.** Progress lives in each browser's localStorage under keys such as `sostantivi-stats-v1`, `mazzo-scene-v1` (Scenes), `verbi-regolari-stats` (old `{attempts, wrongs}` format — keep it), `aggettivi-stats-v1`, `frasi-stats-v1`, their `-iten` / `-listen` variants, the `:srs` review schedules, the `:hist` histories, the `*-assoc-v1` association keys, the Racconti's `racconti-stats-*` and `mazzo-racconti-*` keys, Participi's `participi-*`, `flipcards-subject`, `mazzo-audio-v1` and `mazzo-ripasso-dir`. Renaming any of them silently wipes the user's history. Presente has no stores of its own: it routes to `verbs`' and `irregular`'s (`partOf`), as `determiners`, `pronouns` and `expressions` do to the six grammar sections they joined; its conjugations' own records are `presente-forme-*` (the hidden `forme` section).
 - Keys are slugs of the Italian for sentence cards (`sentenceKey`): editing a sentence's Italian starts its history afresh.
 - New saved data goes in new keys, and must be added to `storageKeys()` so backups include it. New *progress* data must also be added to `syncedKeys()` with a merge rule (and a test in `sync-merge`). Any code that saves progress calls `syncTouched()` after writing. A new store or field also needs its rule in `CLEAN` (`cleanKind`), which must pass everything the app has ever written there: what fails it is deleted (`saved-data`).
 - `mazzo-sync-meta-v1` and `mazzo-sync-base-v1` are per-device sync bookkeeping: never in backups, never synced.
@@ -49,7 +49,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 ## Conventions
 
 - No regressions: existing features keep working exactly as before unless the user asks otherwise.
-- British English in UI text and notes ("practise" as the verb, "colour"). Italian UI labels carry `data-gloss` and need a `GLOSS` entry (`gloss` suite).
+- British English in UI text and notes ("practise" as the verb, "colour"). UI labels are in English (`english-labels` suite); Italian is what's being learnt, the names of topics, their groups, the pictures and the stories, and the app's own name. A label with a slip carries `data-gloss` and needs a `GLOSS` entry giving its Italian (`gloss` suite). `docs/decisions.md` before Dec 30 2026 uses the old Italian names.
 - Answers are lenient where it doesn't matter (accents, punctuation, capitals) and strict where it does (articles for nouns, *tu*/*Lei* in phrases, pronouns for verbs).
 - Card notes: one to three short plain sentences — Italian and source words in `<em>`, English words cited as words in `<b>`, no quote marks, no colons inside sentences, no `<br>` (the sentences run on, the tip too); never repeat what the origin line shows. Facts only: the origin where established, *probably*/*perhaps* where disputed, false friends flagged, never folk etymology. Every noun has a note and an `ORIGINS_TEXT` line (`notes-style`, `noun-notes`, `origins` suites).
 - New nouns: note, `ORIGINS_TEXT` line, a place in `NOUN_FREQUENCY_ORDER` by the same score, at least one topic, an `IT_WEIGHTS` entry; English prompts unique (bracket to disambiguate). Adding words can change how story and sentence words resolve: compare every resolution before and after, and pin senses where needed.
@@ -93,17 +93,17 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `startGame`, `sessionPool`, `shuffleDeck`, `inPlayOrder` — rounds and deck order; `handCards`, `beginMixedRound` — the hand across sections.
 - `srsAnswer`, `knowState`, `WORD_SECTIONS`, `wordTwins` — each word's schedule and what counts as known.
 - `palest`, `mostMissed`, `wordsRound`, `paleCardHTML` — your palest words and your most missed (in Ripasso del giorno's place): the lists, their rounds, the card.
-- `nounMapParts`, `mapTopic` — La mappa and the column beside it: the palest card, the tiles, the section's progress, or the topic you open.
+- `nounMapParts`, `mapTopic` — the map and the column beside it: the palest card, the tiles, the section's progress, or the topic you open.
 - `tilesHTML`, `storyNow`, `DO` — Last hand, Saved hand, Learn and Read, and what every button of those cards and Settings does (`data-do` on the computer, `data-ph` on the phone).
-- `progCardHTML`, `sectionProgressHTML`, `allProgressHTML`, `progShow` — the progress card (I progressi's successor), the section's or every section's, and what its charts say when pointed at.
-- `SECTION_CHARTS`, `CHART_TITLES` — Le regole.
-- `startPassive`, `spassoTrack`, `speechClip` — A spasso.
-- `renderRaccontiHome`, `rcwCheckPara` — Racconti, read and written back.
+- `progCardHTML`, `sectionProgressHTML`, `allProgressHTML`, `progShow` — the progress card, the section's or every section's, and what its charts say when pointed at.
+- `SECTION_CHARTS`, `CHART_TITLES` — The rules.
+- `startPassive`, `spassoTrack`, `speechClip` — Hands-free.
+- `renderRaccontiHome`, `rcwCheckPara` — Stories, read and written back.
 - `syncMergeAll`, `syncedKeys`, `storageKeys`, `buildBackup` — sync and backup.
 - `renderPhone`, `phoneOn`, `PH_DO`, `phDrawOver` — the phone's Home: its tabs, pages and sheets. The setup page's phone version is all here (the computer's header, dock and map aren't drawn on one), so a change to that page needs its counterpart (`phone-home` suite).
 - `parseRoute`, `routeOfState`, `syncRoute`, `applyRoute`, `routeStart` — the address (`#/sostantivi/in-citta`) and the Back button. A new view or full-screen sheet calls `syncRoute()` when it opens and closes, and gets a route (`routing` suite).
 - `validateSubjects` — the start-up data check; the tests fail on any warning it prints.
-- `openScene`, `sceneCheck`, `sceneReview`, `syncMergeScenes` — Le scene: a picture played (on a round's own screen: `sceneSay` is its words, `scenePlay.phase` its state), an answer checked, the card's review, two devices merged. A scene's thing must be a deck noun, or in a picture of `verbs` a deck verb (`build.js` refuses otherwise).
+- `openScene`, `sceneCheck`, `sceneReview`, `syncMergeScenes` — Scenes: a picture played (on a round's own screen: `sceneSay` is its words, `scenePlay.phase` its state), an answer checked, the card's review, two devices merged. A scene's thing must be a deck noun, or in a picture of `verbs` a deck verb (`build.js` refuses otherwise).
 
 ## Tests and CI
 

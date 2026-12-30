@@ -12,10 +12,10 @@ The menu has three families.
 |---|---|---|
 | **Words** | | |
 | Nouns | 1,697 nouns · 41 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
-| Le scene | 2 pictures · 133 things, 15 verbs | *La cucina*, a country kitchen: click anything in it and name it, with its article. *La strada*, a village street: click anyone and name what they're doing, in the infinitive |
+| Scenes | 2 pictures · 133 things, 15 verbs | *La cucina*, a country kitchen: click anything in it and name it, with its article. *La strada*, a village street: click anyone and name what they're doing, in the infinitive |
 | Adjectives | 300 · six bands of 50 | the dictionary form, or every gender and number |
 | Present tense | 250 verbs (200 regular, 50 irregular) | infinitives only, or the present-tense conjugations |
-| Past participles | 250 verbs | the past participle with its helper (*I've gone* → *sono andato*); *Coniugazioni* for every person; patterns such as the verbs that take *essere* |
+| Past participles | 250 verbs | the past participle with its helper (*I've gone* → *sono andato*); *Conjugations* for every person; patterns such as the verbs that take *essere* |
 | Adverbs and conjunctions | 300 | the small words (*ancora, invece, mentre*), each with an example sentence |
 | Numbers | 299 cardinals | in words, in digits, or by ear |
 | **Grammar** | | |
@@ -26,13 +26,15 @@ The menu has three families.
 | **Stories** | | |
 | Stories | 5 stories (A1) | *Il treno per Boarezzo*, *La lista di Rosa*, *Pronto, pizzeria?*, *L’ombrello giallo* and *L’ospite della camera sette*, under their level: read, mark words, write them back |
 
+The menus, buttons and headings are in English; the cards, stories, topics and pictures keep their Italian names. Rest the pointer on a label, or hold it on a phone, to see its Italian and what it does.
+
 Answers are lenient where it doesn't matter (accents, capitals, punctuation) and strict where it does (a noun's article, *tu* or *Lei*, a verb's person). In the grammar sections a wrong answer gets a **Why** line worked out from the deck's own data: the agreement, the helper, the preposition's rule.
 
 ## How it works
 
-**Your hand (La mia mano).** Add topics from any section with ＋ Add on its map; Start deals them all as one deck. The hand sits in a dock at the foot of the page, its cards fanned, and stays on the device between visits.
+**My hand.** Add topics from any section with ＋ Add on its map; Start deals them all as one deck. The hand sits in a dock at the foot of the page, its cards fanned, and stays on the device between visits.
 
-**La mappa.** Each section's page is a map: a row per topic, a square per word. A square's colour is its error rate (olive → gold → terracotta) and its strength the number of tries; untried words stay plain. Each row shows the % of its words that are **known**, which means:
+**The map.** Each section's page is a map: a row per topic, a square per word. A square's colour is its error rate (olive → gold → terracotta) and its strength the number of tries; untried words stay plain. Each row shows the % of its words that are **known**, which means:
 
 - at least 5 right answers;
 - right on three different days;
@@ -40,7 +42,7 @@ Answers are lenient where it doesn't matter (accents, capitals, punctuation) and
 - no more than one in three wrong over the last 20;
 - not three wrong in a row without three right since.
 
-Known words fade when they go unanswered: fresh for a week, faint by three weeks. A topic with enough fading words gets a **Ripassa** button; one known both ways gets a *completo* postmark. Open a topic to play just the words not yet known, or just the known ones. With no topic open, the column beside the map has your palest words, the hands you left, where to go next, and how the section is going: known, learning and gained, with two charts. Point at a chart to read a day.
+Known words fade when they go unanswered: fresh for a week, faint by three weeks. A topic with enough fading words gets a **Review** button; one known both ways gets a *complete* postmark. Open a topic to play just the words not yet known, or just the known ones. With no topic open, the column beside the map has your palest words, the hands you left, where to go next, and how the section is going: known, learning and gained, with two charts. Point at a chart to read a day.
 
 **On a phone.** The page is five places along the foot. *Today*, where it opens, has the words you know that have waited longest, ready to bring back, the hands you left, the path and your story, and how every section is going together. *Cards* is a section's topics, their squares the width of the phone; tap one for its words. Your hand rises in the middle: open it to take topics out, turn the direction or carry on. Then *Stories* and *Progress*. A section's name opens the others, and the glass finds any word.
 
@@ -51,27 +53,27 @@ Known words fade when they go unanswered: fresh for a week, faint by three weeks
 - your own word association, if you've added one;
 - a short note: a false friend, a gender trap, a stress tip.
 
-After a miss you retype the right answer before moving on. A word you've never met can be skipped once for free (*Skip · free*). A row of dots under the header tracks the round: olive for right, red for missed, a ring for the card you're on. Tap a done dot to see that card's back again. A long round adds a thin bar showing the whole round; click or drag along it to move the dots there. At the end of a round you can replay the missed cards in a quick round. The deck you're playing saves itself (*L'ultimo mazzo*): leave a round part-way and, while your hand is the same, *Start* reads *Carry on · 6 of 396* and goes back to it. And *Save*, under the answer, keeps one deck to come back to. Both wait as tiles, *Last hand* and *Saved hand*, beside the map on a computer and on *Today* on a phone. The gear has Settings: reading answers aloud, backing up, your account.
+After a miss you retype the right answer before moving on. A word you've never met can be skipped once for free (*Skip · free*). A row of dots under the header tracks the round: olive for right, red for missed, a ring for the card you're on. Tap a done dot to see that card's back again. A long round adds a thin bar showing the whole round; click or drag along it to move the dots there. At the end of a round you can replay the missed cards in a quick round. The deck you're playing saves itself (*Last hand*): leave a round part-way and, while your hand is the same, *Start* reads *Carry on · 6 of 396* and goes back to it. And *Save*, under the answer, keeps one deck to come back to. Both wait as tiles, *Last hand* and *Saved hand*, beside the map on a computer and on *Today* on a phone. The gear has Settings: reading answers aloud, backing up, your account.
 
 **Your palest words.** A word you know fades on the map when you haven't got it right for a week. One card gathers the 26 that have waited longest: nouns, verbs, past participles, adjectives, numbers, small words and the words you've marked in the stories. *Bring them back* plays just those, and the next take their place. The line under it plays the 26 you've missed most and not put right on a later day. An answer anywhere counts, and nothing is ever due. The card is beside the map on a computer, and on *Today* on a phone.
 
 **Both ways.** English → Italian is the default, and the map's % counts only that way. Italian → English unlocks once every word in your hand sits in a topic you know 80% English → Italian. Until then the switch shows a padlock, and a tap lists the topics holding it back.
 
-**Il mio italiano.** A strip under the masthead counts words, not cards, across every section: words you understand, words you can say, how much of everyday Italian they cover, this week's gain and grammar patterns learnt. Each tile opens a fuller view.
+**My Italian.** A strip under the masthead counts words, not cards, across every section: words you understand, words you can say, how much of everyday Italian they cover, this week's gain and grammar patterns learnt. Each tile opens a fuller view.
 
-**A spasso.** Listening only, for walks. Choose any words from your hand; it reads each in Italian then English, a set number of times, and loops. The lines are recorded voices (Google text-to-speech), joined into one track of up to two hours, so it keeps playing with the screen locked. They're made beforehand and published with the site, so listening asks nothing of Google, signed in or out. A line heard is kept on the device. When one can't be had, it uses the device's own voice.
+**Hands-free.** Listening only, for walks. Choose any words from your hand; it reads each in Italian then English, a set number of times, and loops. The lines are recorded voices (Google text-to-speech), joined into one track of up to two hours, so it keeps playing with the screen locked. They're made beforehand and published with the site, so listening asks nothing of Google, signed in or out. A line heard is kept on the device. When one can't be had, it uses the device's own voice.
 
-**Le regole.** Each section's rules on one sheet: endings, irregulars, the plural, the joined prepositions, how numbers are built. Open it from the book beside the section's name, or with *Chart* under the answer in a round (on a phone, on the card's back), where a computer can pin it beside the card.
+**The rules.** Each section's rules on one sheet: endings, irregulars, the plural, the joined prepositions, how numbers are built. Open it from the book beside the section's name, or with *Chart* under the answer in a round (on a phone, on the card's back), where a computer can pin it beside the card.
 
-**Stories.** Read a story in Italian and tap a word to see what it means; *Segna* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. The score is how many of the story's paragraphs are correct: once one is, it stays correct, and you can write it again whenever you like.
+**Stories.** Read a story in Italian and tap a word to see what it means; *Mark* adds it to your words. Then switch the page to English and write the story back a paragraph at a time. Each sentence is checked against the story and its accepted alternatives, with the reason for each mistake. The score is how many of the story's paragraphs are correct: once one is, it stays correct, and you can write it again whenever you like.
 
-**Le scene.** Pictures to put into Italian, played on the same screen as a round. In *La cucina* you name things: click the clock, type *l'orologio*. In *La strada* you name what people are doing: the woman with the oranges lights up, type *portare*. *Avanti* goes to the next one, or click whoever you like. Each is a noun or a verb of the deck, and naming it counts as a review of its card (right first time, or a miss after a wrong answer or *Skip*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; one button hides the tags, *Ricomincia* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture slides to whatever is asked, above Il Mazzo's keyboard.
+**Scenes.** Pictures to put into Italian, played on the same screen as a round. In *La cucina* you name things: click the clock, type *l'orologio*. In *La strada* you name what people are doing: the woman with the oranges lights up, type *portare*. *Next* goes to the next one, or click whoever you like. Each is a noun or a verb of the deck, and naming it counts as a review of its card (right first time, or a miss after a wrong answer or *Skip*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; one button hides the tags, *Start again* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture slides to whatever is asked, above Il Mazzo's keyboard.
 
 **On a phone.** A round fills the screen exactly: a slim header, the card, then Il Mazzo's own keyboard (accents, letters and a check key; a number pad for digits). The phone's keyboard never opens and nothing scrolls.
 
-**Parla.** The microphone in the answer box takes a spoken answer, using the browser's speech recognition in Italian (on-device where Chrome offers it). It stays on from card to card until you press it again; Shift+Enter turns it on and off too.
+**Speak.** The microphone in the answer box takes a spoken answer, using the browser's speech recognition in Italian (on-device where Chrome offers it). It stays on from card to card until you press it again; Shift+Enter turns it on and off too.
 
-**Links and the Back button.** The address says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (Le regole), `#/italiano/week`, `#/scene/cucina` (a picture of Le scene). A link or bookmark opens there. Back leaves a round, A spasso, the reader or a picture, closes Le regole and Il mio italiano, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
+**Links and the Back button.** The address, in Italian, says where you are: `#/sostantivi`, `#/sostantivi/in-citta` (a topic open), `#/racconti/lista/leggi` (reading a story), `#/preposizioni/luoghi/regole` (its rules), `#/italiano/week`, `#/scene/cucina` (a picture of Scenes). A link or bookmark opens there. Back leaves a round, Hands-free, the reader or a picture, closes The rules and My Italian, and goes back through the sections you visited. A round itself can't be linked to: its link opens the page it started from.
 
 The stories have recordings: *Listen* in a story's heading reads it to you, slowly, marking the paragraph and the word being said and moving the page with it, a cassette turning in the player, and keeps going with the phone locked. The player's timer icon plays a slower recording from the same word; its loop icon starts the story again at the end. Cards are read in the device's own Italian voice (on a Mac: System Settings → Accessibility → Spoken Content → System voice → Italiano).
 

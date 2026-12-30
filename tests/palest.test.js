@@ -46,7 +46,7 @@ quiet('which words');
 // Known goes by English → Italian, so the lists do too, whatever way round the page is
 B = boot(saved(), infinitives);
 const pale = list('palest').join(), missed = list('mostMissed').join();
-ok(['it-en', 'listen'].every(way => { B.ev(`direction = '${way}'`); return list('palest').join() === pale && list('mostMissed').join() === missed; }), 'the same words with IT → EN chosen, or in Numeri’s A orecchio');
+ok(['it-en', 'listen'].every(way => { B.ev(`direction = '${way}'`); return list('palest').join() === pale && list('mostMissed').join() === missed; }), 'the same words with IT → EN chosen, or in Numbers’s By ear');
 
 // A story's words: among them, once, and the deck's own when it has the word too
 {
@@ -100,10 +100,10 @@ B.ev("adjMode = 'forms'; ppMode = 'coniugazioni'; direction = 'it-en'; showSetup
 let top = null; B.w.scrollTo = (x, y) => { top = y; };
 $('#pale [data-do="palest"]').click();
 ok(top === 0, 'a round begun from down the page opens at its top');
-ok(view() === 'game' && B.ev('deck.length') === 6 && B.ev("new Set(deck.map(c => c.subject + ':' + c.noun)).size") === 6, 'Bring them back: six words, six cards, though Adjectives is on its forms and Participi on its persons');
+ok(view() === 'game' && B.ev('deck.length') === 6 && B.ev("new Set(deck.map(c => c.subject + ':' + c.noun)).size") === 6, 'Bring them back: six words, six cards, though Adjectives is on its forms and Past participles on its persons');
 ok(B.ev('direction') === 'en-it' && text('#app-title') === 'Your palest words' && B.ev("adjMode === 'forms' && ppMode === 'coniugazioni'"), 'English → Italian, under their own name, and the switches left alone');
 while (view() === 'game') answer();
-ok(/FINE DELLA SESSIONE/.test(text('.badge')) && !$('.complete .msg'), 'its end is any round’s');
+ok(/END OF ROUND/.test(text('.badge')) && !$('.complete .msg'), 'its end is any round’s');
 $('#back-to-setup').click();
 ok(B.ev('direction') === 'it-en' && B.ev('selectedNouns.size') === hand && text('#pale .pale-h') === 'Nothing is fading' && /^Next to go: il libro, /.test(text('#pale .pale-say')), `back: your hand and its direction as they were, nothing fading, and what’s next to (${text('#pale .pale-say')})`);
 $('#pale [data-do="missed"]').click();

@@ -31,17 +31,17 @@ ok(!full(B) && goKey(B).getAttribute('aria-label') === 'Check', 'a new card: the
 typeKeys(B, B.ev('deck[0].italian'));
 ok(!full(B), 'typing: still the keys');
 press(B, 'go');
-ok(full(B) && B.ev('score') === 1 && goKey(B).getAttribute('aria-label') === 'Avanti: the next card', 'right: the back takes the screen, and the check key is Avanti');
+ok(full(B) && B.ev('score') === 1 && goKey(B).getAttribute('aria-label') === 'Next: the next card', 'right: the back takes the screen, and the check key is Next');
 ok([...B.d.querySelectorAll('#feedback .fb-line.fold')].every(l => l.classList.contains('open')), 'the nota shown whole');
 const st = B.w.getComputedStyle(B.d.querySelector('#game-area > .input-row'));
 ok(st.display === 'none' && B.w.getComputedStyle(B.d.querySelector('#mz-kb .mz-row')).display === 'none'
    && B.w.getComputedStyle(B.d.querySelector('#mz-kb .mz-bottom')).display === 'flex' && B.w.getComputedStyle(B.d.querySelector('#mz-kb .mz-space')).visibility === 'hidden',
    'the answer row and every key but the check key are gone; the check key keeps its row');
-ok(B.w.getComputedStyle(B.d.querySelector('#mz-kb .mz-bottom .mz-go-word')).display === 'inline', 'the check key reads Avanti');
+ok(B.w.getComputedStyle(B.d.querySelector('#mz-kb .mz-bottom .mz-go-word')).display === 'inline' && [...B.d.querySelectorAll('#mz-kb .mz-go-word')].every(x => x.textContent === 'Next'), 'the check key reads Next');
 const kbSt = B.w.getComputedStyle(B.d.getElementById('mz-kb'));
-ok(kbSt.paddingRight === '14px' && /14px/.test(kbSt.paddingBottom), "Avanti comes in to the card's edge and up from the foot: clear of a phone's round corner");
+ok(kbSt.paddingRight === '14px' && /14px/.test(kbSt.paddingBottom), "Next comes in to the card's edge and up from the foot: clear of a phone's round corner");
 press(B, 'go');
-ok(B.ev('index') === 1 && !full(B) && goKey(B).getAttribute('aria-label') === 'Check' && B.d.querySelector('.card-ghost'), 'Avanti: the next card is dealt, the keys come back');
+ok(B.ev('index') === 1 && !full(B) && goKey(B).getAttribute('aria-label') === 'Check' && B.d.querySelector('.card-ghost'), 'Next: the next card is dealt, the keys come back');
 
 // ---- A miss: the keys stay; the word typed again opens the back by itself (M2) ----
 const right = B.ev('deck[1].italian');
@@ -57,7 +57,7 @@ ok(full(B) && B.ev('index') === 1 && B.ev('mustRetype') === false && B.d.querySe
    'the moment it matches, the back opens — no check key needed — marked typed again, and the box locked');
 ok(B.ev('score') === afterMiss.score && statsBefore() === afterMiss.stats && B.ev('roundLog[1].miss') === true, 'typed again counts for nothing: the miss stands');
 press(B, 'go');
-ok(B.ev('index') === 2 && !full(B), 'Avanti: the next card');
+ok(B.ev('index') === 2 && !full(B), 'Next: the next card');
 
 // ---- A wrong copy keeps the keys; the check key still shakes it ----
 typeKeys(B, 'qualcosa'); press(B, 'go');
@@ -92,7 +92,7 @@ pointer(B, c0, 'pointermove', 120, 408);
 pointer(B, c0, 'pointerup', 120, 408);
 const ghost = B.d.querySelector('.card-ghost');
 ok(B.ev('index') === 1 && ghost && /translate\(-180px/.test(ghost.style.transform) && card(B).style.transform === '' && !full(B),
-   'far enough to the left: dealt away from where it was let go, as Avanti does; the next card, the keys back');
+   'far enough to the left: dealt away from where it was let go, as Next does; the next card, the keys back');
 let toggled = 0;
 B.d.getElementById('game-area').addEventListener('click', () => { toggled++; });
 card(B).click();
@@ -103,7 +103,7 @@ B = phone('nouns', "topicsIn(['tempo'])", 'it-en');
 typeKeys(B, 'qualcosa'); press(B, 'go');
 ok(full(B) && B.ev('mustRetype') === false && B.d.getElementById('override-btn'), 'Italian → English, a miss: nothing to type again (Dec 19 2026), so the whole back at once, with I was right');
 B.d.getElementById('override-btn').click();
-ok(full(B) && B.d.querySelector('#feedback.correct'), 'counted as right: still the whole back, Avanti');
+ok(full(B) && B.d.querySelector('#feedback.correct'), 'counted as right: still the whole back, Next');
 
 // ---- A verb's infinitive, missed and typed again: Avanti starts its forms ----
 const V = boot({ 'flipcards-subject': 'verbs' }, w => { w.MAZZO_INFINITIVE_FIRST = true; });
@@ -117,7 +117,7 @@ ok(!full(V) && V.ev('mustRetype') === true, 'missed: the keys stay');
 typeKeys(V, 'parlare');
 ok(full(V) && V.ev('currentCard().gate') === true, 'typed again: the whole back');
 press(V, 'go');
-ok(!full(V) && V.ev('!!currentCard().person') && !V.ev('verbGate') && V.ev('index') === 0, 'Avanti: its first form');
+ok(!full(V) && V.ev('!!currentCard().person') && !V.ev('verbGate') && V.ev('index') === 0, 'Next: its first form');
 
 // ---- A computer: unchanged ----
 const C = boot({ 'flipcards-subject': 'nouns' });
@@ -129,7 +129,7 @@ box().value = C.ev('deck[0].italian');
 box().dispatchEvent(new C.w.Event('input', { bubbles: true }));
 ok(C.ev('index') === 0 && C.ev('mustRetype') === true && !C.d.getElementById('container').classList.contains('back-full'), 'a computer: typing the word again does not open anything by itself');
 sub().click();
-ok(C.ev('index') === 1 && !C.d.getElementById('container').classList.contains('back-full'), 'Riscrivi moves straight on, as before');
+ok(C.ev('index') === 1 && !C.d.getElementById('container').classList.contains('back-full'), 'Write it again moves straight on, as before');
 
 ok([...boots, C].every(x => x.errors.length === 0), `no errors${[...boots, C].flatMap(x => x.errors).map(e => `: ${e}`).join('')}`);
 done();

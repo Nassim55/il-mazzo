@@ -14,7 +14,7 @@ ok(fresh.length === 39, `39 are new to the deck; the other 12 stay in their old 
 ok(['legno', 'carta', 'ferro', 'pietra', 'pelle', 'cotone', 'lana', 'seta', 'gomma', 'cemento', 'mattone', 'materiale'].every(k => t.nouns.includes(k) && !fresh.includes(k)),
    'the older ones tagged in: il legno, la carta, il ferro, la pietra, la pelle, il cotone, la lana, la seta, la gomma, il cemento, il mattone, il materiale');
 ok(fresh.every(k => ev(`ORIGINS.n.has(${JSON.stringify(k)})`)), 'each new one has its origin line');
-ok(fresh.every(k => ev(`IT_WEIGHTS[${JSON.stringify(k)}] > 0`)), 'each new one weighs in Il mio italiano');
+ok(fresh.every(k => ev(`IT_WEIGHTS[${JSON.stringify(k)}] > 0`)), 'each new one weighs in My Italian');
 const by = k => items.find(n => n.noun === k);
 ok(by('oro').it === "l'oro" && by('acciaio').it === "l'acciaio" && by('argilla').it === "l'argilla" && by('vimini').it === 'i vimini' && by('peluche').it === 'il peluche',
    "articles right: l'oro, l'acciaio, l'argilla (feminine), i vimini (usually plural), il peluche");

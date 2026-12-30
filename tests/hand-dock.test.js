@@ -71,7 +71,7 @@ opt('en-it').click();
 ok(chip.textContent === 'EN → IT' && ev('direction') === 'en-it', 'and back, straight from the two (a wide screen shows them all)');
 const sp = d.getElementById('spasso-btn');
 ok(sp && start.nextElementSibling === sp && !sp.closest('#direction-toggle') && !opt('spasso') && start.textContent.startsWith('▶ Start'),
-   'A spasso is not in the chip\'s list: its own round button sits right after Start (Dec 2026)');
+   'Hands-free is not in the chip\'s list: its own round button sits right after Start (Dec 2026)');
 const sheetRules = [...d.styleSheets].flatMap(sh => [...sh.cssRules]);
 const phone = sheetRules.filter(r => r.media && /max-width: 600px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
 ok(phone.some(r => /#table \.hand-side > \.spasso-btn/.test(r.selectorText || '') && r.style.getPropertyValue('grid-column') === '3'),

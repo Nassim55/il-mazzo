@@ -38,18 +38,18 @@ ok(itBtn().textContent.trim() === 'IT → EN' && !!itBtn().querySelector('.lock-
 
 // ---- the map ----
 const till = ev(`(() => { const c = SUBJECTS.nouns; return mapTopic(c.themes.find(t => t.key === 'tempo'), new Map(c.items.map(n => [n.noun, n]))).freshTill; })()`);
-const tillDay = new Date(till * 86400000), MONTHS = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+const tillDay = new Date(till * 86400000), MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const stamp = row('tempo').querySelector('.map-score.map-done svg.stamp');
 ok(row('tempo').classList.contains('done') && !!stamp && !row('tempo').querySelector('.map-score.map-done b')
-   && row('tempo').querySelector('.map-done-note').textContent === 'completo · per ora', 'Tempo, all known and fresh: the postmark in place of the %, “completo · per ora”');
-ok([...stamp.querySelectorAll('.stamp-ring text')].map(t => t.textContent).join('') === 'COMPLETO·PERORA·' && stamp.getAttribute('aria-hidden') === 'true',
-   'its ring says COMPLETO · PER ORA, hidden from screen readers (the title and the row\'s label say it)');
+   && row('tempo').querySelector('.map-done-note').textContent === 'complete · for now', 'Tempo, all known and fresh: the postmark in place of the %, “complete · for now”');
+ok([...stamp.querySelectorAll('.stamp-ring text')].map(t => t.textContent).join('') === 'COMPLETE·FORNOW·' && stamp.getAttribute('aria-hidden') === 'true',
+   'its ring says COMPLETE · FOR NOW, hidden from screen readers (the title and the row\'s label say it)');
 ok(stamp.querySelector('.stamp-day').textContent === String(tillDay.getUTCDate()) && stamp.querySelector('.stamp-mon').textContent === MONTHS[tillDay.getUTCMonth()],
    `dated the day it lasts till: ${stamp.querySelector('.stamp-day').textContent} ${stamp.querySelector('.stamp-mon').textContent}`);
 ok(!!row('tempo').querySelector('.map-score.map-done .stamp-waves') && !d.querySelector('.laurel'), 'with its cancel waves; no laurel anywhere');
-ok(/Completo, per ora: all \d+ known both ways, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
+ok(/Complete, for now: all \d+ known both ways, none fading — till about \w{3} \d+ \w{3}/.test(row('tempo').querySelector('.map-done').title), `its title gives the day it lasts till: “${row('tempo').querySelector('.map-done').title}”`);
 ok(toGo('persone') === 3 && !row('persone').querySelector('.map-notes, .map-ways'), 'Persone: three to go, and nothing about it under its name (Dec 2026: the panel says it)');
-ok(/IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-ways .mk-line') && !!d.querySelector('.map-key .mk-stamp .stamp') && /completo, per ora/.test(d.querySelector('.map-key').textContent),
+ok(/IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d.querySelector('.map-key .mk-ways .mk-line') && !!d.querySelector('.map-key .mk-stamp .stamp') && /complete, for now/.test(d.querySelector('.map-key').textContent),
    'the key names IT → EN at 80%, by a sample of its line, and the postmark');
 // ---- the Italian → English line under the squares (Dec 18 2026, C of the canvas "Il Mazzo — Italian → English, how far along") ----
 { const line = row('tempo').querySelector('.map-strip .map-back-line');
@@ -61,7 +61,7 @@ ok(/IT → EN opens at 80%/.test(d.querySelector('.map-key').textContent) && !!d
   const shut = row('persone').querySelector('.map-strip .map-back-line');
   ok(!!shut && !shut.classList.contains('open') && !shut.title && !shut.getAttribute('style'), 'Persone, locked: the line\'s space kept, nothing drawn and no title');
   ok([...d.querySelectorAll('.map-row:not(.map-parent)')].every(r => r.querySelectorAll('.map-back-line').length === 1), 'every topic row has the line or its space, so the rows are one height');
-  ok(ev("mapBackLineHTML({ ways: null, backKnown: null, cells: [{}] })") === '' && !ev("bothWays('pronomi')"), 'Pronomi (its directions are modes): no line');
+  ok(ev("mapBackLineHTML({ ways: null, backKnown: null, cells: [{}] })") === '' && !ev("bothWays('pronomi')"), 'Pronouns (its directions are modes): no line');
   const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
   ok(/\.map-head \.map-strip \{ justify-self: start; \}/.test(css) && /\.map-back-line \{ flex: 0 0 100%; height: 10px; padding: 3px 0;/.test(css),
      'the strip is as wide as its squares and the line under it as wide; 10px to hover, 4px drawn (Dec 19: 4px, Nassim)'); }
@@ -86,7 +86,7 @@ ok(/\.map-head \{ display: grid; grid-template-columns: 132px minmax\(0, 1fr\) 5
 // ---- the panel ----
 row('tempo').querySelector('.map-head').click();
 let panel = d.getElementById('map-panel');
-ok(!!panel.querySelector('.map-ways-box.done .stamp') && /Completo, per ora/.test(panel.textContent) && /All \d+ known both ways · till about/.test(panel.textContent), 'Tempo\'s panel: completo, known both ways, and till when');
+ok(!!panel.querySelector('.map-ways-box.done .stamp') && /Complete, for now/.test(panel.textContent) && /All \d+ known both ways · till about/.test(panel.textContent), 'Tempo\'s panel: completo, known both ways, and till when');
 ok(/▶ Practise the \d+ you know/.test(panel.textContent) && ![...panel.querySelectorAll('button')].some(b => /both ways/.test(b.textContent)), 'its known words, no “both ways” button: the switch decides');
 ok(!panel.querySelector('.map-ways-box.open'), 'completo says nothing else (the open box is for a topic not yet completo)');
 row('persone').querySelector('.map-head').click();
@@ -216,7 +216,7 @@ ok(ev('deck.length') > 0 && ev('direction') === 'en-it' && ev('deck.every(c => c
 
 // ---- Numeri keeps its own switch ----
 B = boot({ 'flipcards-subject': 'numeri' });
-ok(!!B.d.querySelector('#direction-toggle [data-direction="it-en"]') && !!B.d.querySelector('#mode-toggle [data-mode="it-en"]'), 'Numeri keeps In cifre (its IT → EN)');
+ok(!!B.d.querySelector('#direction-toggle [data-direction="it-en"]') && !!B.d.querySelector('#mode-toggle [data-mode="it-en"]'), 'Numbers keeps In figures (its IT → EN)');
 B.ev("numeriSetMode('it-en'); showSetup();");
 ok(B.ev('direction') === 'it-en', 'and keeps it chosen');
 ok(B.errors.length === 0, 'no errors');

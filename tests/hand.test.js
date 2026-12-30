@@ -7,7 +7,7 @@ const { boot, ok, done } = require('./harness');
 for (const s of ['nouns', 'presente', 'participi', 'adjectives', 'avverbi', 'determiners', 'pronouns', 'prepositions', 'expressions']) {   // Dec 2026: Presente and Participi; Scrittura deleted
   const B = boot({ 'flipcards-subject': s });
   const d = B.d, hand = d.getElementById('hand'), foot = d.querySelector('.setup-foot');
-  ok(hand && d.getElementById('hand-fan') && hand.querySelector('.hand-title').textContent === 'La mia mano' && hand.contains(d.getElementById('start-btn')) && hand.contains(d.getElementById('direction-toggle'))
+  ok(hand && d.getElementById('hand-fan') && hand.querySelector('.hand-title').textContent === 'My hand' && hand.contains(d.getElementById('start-btn')) && hand.contains(d.getElementById('direction-toggle'))
      && foot && !d.getElementById('setup-more') && d.getElementById('table').contains(hand) && ['audio-row', 'setup-meta'].every(id => foot.contains(d.getElementById(id)))
      && !/Step 01/.test(d.getElementById('game-area').textContent) && B.errors.length === 0,
      `${s}: the hand — Il mazzo, the count, the direction, Start; Settings & more closed with the rest`);
@@ -31,7 +31,7 @@ const shared = nouns('tempo').filter(k => nouns('natura').includes(k));
 B.d.querySelector('#hand-fan [data-hand-remove="tempo"]').click();
 ok(shared.length > 0 && shared.every(k => B.ev(`selectedNouns.has('${k}')`)) && fan().includes('natura'), `…keeping the words another topic in the hand also has (${shared.join(', ')}): Natura stays whole`);
 B.ev("selectedNouns.add('pane'); updateReadout();");
-ok(fan().join().includes('loose 1'), 'a word picked on its own: a card of its own, Parole scelte');
+ok(fan().join().includes('loose 1'), 'a word picked on its own: a card of its own, Chosen words');
 B.d.querySelector('#hand-fan [data-hand-remove="__loose"]').click();
 ok(!B.ev("selectedNouns.has('pane')") && !fan().join().includes('loose'), '…and its ✕ takes the single words out');
 B.ev("topicsIn(NOUN_THEMES.slice(0, 10).map(t => t.key)); updateReadout();");   // ten topics added, as the map's ＋ Add does

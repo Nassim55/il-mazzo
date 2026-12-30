@@ -19,7 +19,7 @@ ok(count() === '12', 'two verbs × six persons = 12 cards');
 chip('tu').click(); chip('voi').click();
 ok(on() === 'io,lui,noi,loro' && count() === '8' && chip('tu').getAttribute('aria-pressed') === 'false', 'turning off tu and voi: four persons, 8 cards');
 ok(ev(`cardsForItem(VERB_ITEMS.find(n => n.noun === ${JSON.stringify(v1)})).map(c => c.person).join()`) === 'io,lui,noi,loro', 'cards come only from the chosen persons, in the usual order');
-ok(JSON.stringify(JSON.parse(ev("localStorage.getItem('mazzo-verb-persons-v1')")).presente) === '["io","lui","noi","loro"]', 'the choice is saved, as Presente\'s');
+ok(JSON.stringify(JSON.parse(ev("localStorage.getItem('mazzo-verb-persons-v1')")).presente) === '["io","lui","noi","loro"]', 'the choice is saved, as Present tense\'s');
 d.getElementById('start-btn').click();
 ok(ev('deck.length') === 8 && ev('deck.every(c => ["io", "lui", "noi", "loro"].includes(c.person))'), 'a round asks only those persons');
 d.getElementById('change-btn').click();
@@ -45,7 +45,7 @@ ok(!d.getElementById('person-picker').hidden && count() === '6', 'back to Conjug
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 ok(!d.getElementById('person-picker'), 'sections without verbs have no persons to choose');
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
-ok(on() === 'noi,voi,loro', 'back on Presente, its choice is still there');
+ok(on() === 'noi,voi,loro', 'back on Present tense, its choice is still there');
 quick('sing').click();
 
 // ---- Saved, reviewed, backed up, synced ----
@@ -54,10 +54,10 @@ const B = boot({ 'flipcards-subject': 'presente', 'mazzo-verb-persons-v1': saved
 ok(on(B.d) === 'io,tu,lui', 'the choice survives a reload');
 // Presente starts from the regular verbs' old choice; changing it saves its own and leaves that alone
 const P = boot({ 'flipcards-subject': 'presente', 'mazzo-verb-persons-v1': JSON.stringify({ verbs: ['noi'] }) }, quiet);
-ok(on(P.d) === 'noi', 'Presente starts from the regular verbs\' saved choice');
+ok(on(P.d) === 'noi', 'Present tense starts from the regular verbs\' saved choice');
 P.d.querySelector('#person-picker .person-chip[data-person="loro"]').click();
 const pSaved = JSON.parse(P.ev("localStorage.getItem('mazzo-verb-persons-v1')"));
-ok(on(P.d) === 'noi,loro' && pSaved.presente.join() === 'noi,loro' && pSaved.verbs.join() === 'noi', 'changing it saves Presente\'s own and leaves the regular verbs\' alone');
+ok(on(P.d) === 'noi,loro' && pSaved.presente.join() === 'noi,loro' && pSaved.verbs.join() === 'noi', 'changing it saves Present tense\'s own and leaves the regular verbs\' alone');
 const t = ev('today()');
 const pale = { b: 5, d: t + 4, l: t - 20, rl: t - 20, rd: 4, h: '1111111111' }, forms = [`${v1}|noi`, `${v1}|io`, `${v2}|noi`];
 const R = boot({ 'flipcards-subject': 'nouns', 'mazzo-verb-persons-v1': JSON.stringify({ verbs: ['noi'] }),

@@ -31,7 +31,7 @@ ok(/nouns:insegna/.test(seg("Vedo l'insegna.")) && /verbs:insegnare/.test(seg('L
 const order = ev('NOUN_FREQUENCY_ORDER');
 ok(order.indexOf('villa') < order.indexOf('fontana') && order.indexOf('fontana') < order.indexOf('citofono') && t.nouns.every(k => order.includes(k)),
    'ranked by frequency among the others: la villa before la fontana before il citofono');
-ok(fresh.every(k => ev(`IT_WEIGHTS[${JSON.stringify(k)}] > 0`)), 'each new one weighs in Il mio italiano');
+ok(fresh.every(k => ev(`IT_WEIGHTS[${JSON.stringify(k)}] > 0`)), 'each new one weighs in My Italian');
 const row = d.querySelector('.map-row[data-topic="in-citta"]');
 ok(row && /Around town · 55/.test(row.querySelector('.map-en').textContent) && row.querySelectorAll('.map-cell').length === 55, 'its row on the map');
 row.querySelector('[data-map-toggle="in-citta"]').click();

@@ -15,7 +15,7 @@ const failed = p => p.then(() => null, e => e.message);
   // ---- What the cards say ----
   const app = C.openApp(), it = new Set(app.said.it), en = new Set(app.said.en);
   ok(it.size === app.said.it.length && en.size === app.said.en.length && it.size > 7000 && en.size > 6000, `every line once: ${it.size} in Italian, ${en.size} in English`);
-  ok(app.rates.it === 0.9 && app.rates.en === 0.95, 'at the speeds A spasso asks for');
+  ok(app.rates.it === 0.9 && app.rates.en === 0.95, 'at the speeds Hands-free asks for');
   ok(['la casa', 'parlare', 'io parlo', 'loro vanno', 'piccolo', 'piccole', 'ho preso', 'abbiamo preso', 'cinquemilasettecento'].every(x => it.has(x)),
      'nouns, infinitives, conjugations, adjectives in every form, participles in every person, numbers');
   ok(en.has('5,700') && !app.said.en.some(x => /\d\.\d/.test(x)) && ![...it, ...en].some(x => /[/…()]/.test(x)), 'numbers written for an English voice (5,700, not five point seven); no slash, dots or brackets to read out');

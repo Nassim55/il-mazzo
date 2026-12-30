@@ -44,7 +44,7 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   ok($$('#ph-tabs .ph-tab').map(b => b.textContent.trim()).join('|') === 'Today|Cards|Hand|Stories|Progress' && $('#ph-tabs [aria-current="page"]').dataset.phTab === 'today', 'four places along the foot, your hand between them');
   ok(text('#ph .pale h2') === 'Your 5 palest words' && $$('#ph .pale .pale-sq i').length === 5, `the words you know that are fading (${text('#ph .pale h2')})`);
   ok(text('#ph .pale .pale-more') === 'Your most missed word' && !/Ripasso|due/.test(text('#ph-page')), 'under them, the ones you keep missing — and no Ripasso del giorno (it went on Dec 30 2026)');
-  ok($$('#ph .tile-h').map(e => e.textContent).join() === 'Learn,Read' && /^Learn\d+ of 50Il percorso\d+ nouns to go$/.test(text('[data-ph="percorso"]')) && /Not read yet$/.test(text('[data-ph="story"]')), `under them, where next: ${$$('#ph .tile').map(e => e.textContent).join(' | ')}`);
+  ok($$('#ph .tile-h').map(e => e.textContent).join() === 'Learn,Read' && /^Learn\d+ of 50The path\d+ nouns to go$/.test(text('[data-ph="percorso"]')) && /Not read yet$/.test(text('[data-ph="story"]')), `under them, where next: ${$$('#ph .tile').map(e => e.textContent).join(' | ')}`);
   ok(text('#ph .prog-title') === 'Your progress' && /^8known1learning\+\dthis week$/.test(text('#ph .prog-nums')) && !$('#ph [data-prog-play]'), `and how every section’s going, together (${text('#ph .prog-nums')})`);
   tap('[data-ph="palest"]');
   ok(B.ev('container.dataset.view') === 'game' && B.ev('deck.length') === 5 && B.ev("deck.every(c => c.subject === 'nouns')") && text('#app-title') === 'Your palest words' && B.ev('selectedNouns.size') === 0, 'Bring them back: a round of just those, your hand as it was');
@@ -108,7 +108,7 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   tap('[data-ph-practise]');
   ok(B.ev('container.dataset.view') === 'game' && hash() === '#/sostantivi/tempo/giro', 'its button starts the round');
   await settle(() => tap('#change-btn'));
-  ok(sheet() === 'topic' && hash() === '#/sostantivi/tempo', 'and Esci comes back to the topic');
+  ok(sheet() === 'topic' && hash() === '#/sostantivi/tempo', 'and Exit comes back to the topic');
   await settle(() => tap('.ph-sheet [data-ph="close"]'));
   tap('[data-ph-topic="tempo"]');
   await settle(() => B.key(B.d.body, 'Escape'));
@@ -118,7 +118,7 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   // ---- Your hand ----
   tap('[data-ph-add="cibo"]'); tap('[data-ph-add="casa"]');
   tap('#ph-tabs .ph-hand');
-  ok(sheet() === 'mano' && hash() === '#/mano' && $$('.ph-held .ph-row-name').map(e => e.textContent).join() === 'Cibo,Casa,Parole scelte', `your hand, opened: each topic, then the words picked one by one (${$$('.ph-held').map(e => e.textContent).join(' | ')})`);
+  ok(sheet() === 'mano' && hash() === '#/mano' && $$('.ph-held .ph-row-name').map(e => e.textContent).join() === 'Cibo,Casa,Chosen words', `your hand, opened: each topic, then the words picked one by one (${$$('.ph-held').map(e => e.textContent).join(' | ')})`);
   tap('[data-ph-out="__loose"]');
   ok($$('.ph-held').length === 2 && sheet() === 'mano', '× takes one out, the sheet staying');
   tap('.ph-sheet-foot [data-ph="hand-go"]');
@@ -163,7 +163,7 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   B.ev('startHand()'); answer();
   B.d.getElementById('save-deck-btn').click();
   await settle(() => tap('#change-btn'));
-  ok(!kept() && !B.ev('handRound(handTotals())') && B.ev('savedDeck().index') === 1, 'saved as Il mazzo salvato: that deck’s row carries on with it, and Start is a new round');
+  ok(!kept() && !B.ev('handRound(handTotals())') && B.ev('savedDeck().index') === 1, 'saved as Saved deck: that deck’s row carries on with it, and Start is a new round');
   B.ev('forgetSavedDeck()');
   tap('#ph-tabs .ph-hand');
   tap('[data-ph="hand-clear"]');
@@ -236,7 +236,7 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
 
   // ---- Progress, Stories, Settings ----
   tab('me');
-  ok(hash() === '#/italiano' && text('.ph-h') === 'Il mio italiano' && text('.ph-big b') === B.ev('itFmt(italianoStats().say)') && $$('.ph-fig').length === 3, 'Progress: Il mio italiano, the words you can say first');
+  ok(hash() === '#/italiano' && text('.ph-h') === 'My Italian' && text('.ph-big b') === B.ev('itFmt(italianoStats().say)') && $$('.ph-fig').length === 3, 'Progress: My Italian, the words you can say first');
   tap('[data-ph-italiano="gram"]');
   ok($('#italiano-panel') && hash() === '#/italiano/gram', 'a figure opens its own view');
   await back();
@@ -281,7 +281,7 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   await back();
   ok(sheet() === null && hash() === '#/oggi', 'with the page under it as the step back');
   B = boot(SAVED, phone(undefined, '#/italiano/week'));
-  ok($('#italiano-panel') && $('#container').dataset.tab === 'me', 'to a view of Il mio italiano: over Progress');
+  ok($('#italiano-panel') && $('#container').dataset.tab === 'me', 'to a view of My Italian: over Progress');
   B = boot(SAVED, phone(undefined, '#/percorso'));
   ok($('#pc-sheet') && $('#container').dataset.tab === 'today', 'to the path: over Today');
   quiet('links');

@@ -70,7 +70,7 @@ ok(B.ev('deck.length') === 4 && B.ev('deck.every(c => !c.person)'), 'infinitive 
 B = boot({ 'flipcards-subject': 'verbs' });
 B.ev(`selectedNouns = new Set(${JSON.stringify(VERBS)}); updateReadout(); passiveDeck = passiveDeck;`);
 r = runs(B.ev('passiveDeck()'));
-ok(together(r) && r.every(([, ps]) => ps.join() === ORDER.join()), 'A spasso reads each verb\'s forms in order too');
+ok(together(r) && r.every(([, ps]) => ps.join() === ORDER.join()), 'Hands-free reads each verb\'s forms in order too');
 
 // ---- In a round: the deck-size slider, the verb on screen, played cards ----
 B = deal('verbs', VERBS, "capValue = '8';");

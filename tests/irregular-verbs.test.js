@@ -3,17 +3,17 @@ const seeded = { venire: { attempts: 20, wrongs: 12 }, porre: { attempts: 9, wro
 let { w, d, ev, key, setVal, errors, warns } = boot({ 'verbi-irregolari-stats': JSON.stringify(seeded) });
 ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings or errors');
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present tense', 'Past participles', 'Adverbs and conjunctions', 'Numbers', 'My, this, some', 'Pronouns', 'Prepositions', 'Expressions', 'Stories']   /* the header's menus, family by family: Parole, Grammatica, Racconti (Dec 2026) */), `subject switch: ${labels.join(' | ')}`);
+ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present tense', 'Past participles', 'Adverbs and conjunctions', 'Numbers', 'My, this, some', 'Pronouns', 'Prepositions', 'Expressions', 'Stories']   /* the header's menus, family by family: Parole, Grammar, Stories (Dec 2026) */), `subject switch: ${labels.join(' | ')}`);
 ok(!d.querySelector('#subject-toggle [data-subject="irregular"]') && !d.querySelector('#subject-toggle [data-subject="verbs"]'), 'no separate regular or irregular page in the menu');
 // Presente: the irregular verbs share a page with the regular ones (Dec 2026)
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
-ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Il Mazzo · Present tense', 'Presente: title and tab');
+ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Il Mazzo · Present tense', 'Present tense: title and tab');
 d.getElementById('rules-btn').click();
-ok(!!d.querySelector('#chart-overlay .irregular-panel') && d.querySelector('#chart-overlay .irregular-panel .endings-title').textContent === 'Gli irregolari' && [...d.querySelectorAll('#chart-overlay .endings-title')].some(h => h.textContent === 'Le desinenze'), 'Le regole opens the irregular reference panel beside Le desinenze');
+ok(!!d.querySelector('#chart-overlay .irregular-panel') && d.querySelector('#chart-overlay .irregular-panel .endings-title').textContent === 'The irregulars' && [...d.querySelectorAll('#chart-overlay .endings-title')].some(h => h.textContent === 'The endings'), 'The rules opens the irregular reference panel beside The endings');
 d.getElementById('chart-close').click();
 ev('fillGrid()');   // the folded grid's tiles are made when it opens
 ok(!!d.getElementById('mode-toggle') && !!d.getElementById('direction-toggle') && d.querySelectorAll('.verb-chip').length === 250 && ev('IRREG_ITEMS.every(n => document.querySelector(`.verb-chip[data-noun="${n.noun}"]`))'), 'mode & direction toggles, 250 verb chips with all 50 irregular ones');
-ok(ev('selectedNouns.size') === 0, 'Presente starts with an empty selection');
+ok(ev('selectedNouns.size') === 0, 'Present tense starts with an empty selection');
 const chips = [...d.querySelectorAll('.theme-chip')].map(c => c.textContent.replace(/\s+/g, ' ').trim());
 const irrChips = [...d.querySelectorAll('.theme-chip')].filter(c => /^irr/.test(c.dataset.theme)), irrText = irrChips.map(c => c.textContent.replace(/\s+/g, ' ').trim());
 ok([...d.querySelectorAll('.theme-chip')].map(c => c.dataset.theme).join() === 'freq1,freq2,freq3,freq4,irr1,irr2' && irrText[0].startsWith('1–25') && irrText[1].startsWith('26–50'), `the irregular verbs grouped by frequency, 25 at a time (${irrText.join(' | ')})`);
@@ -87,10 +87,10 @@ d.getElementById('change-btn').click();
 ev("selectedNouns = new Set(['parlare', 'essere']); deckTopics = null; updateReadout();");
 d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
-ok(ev('subject') === 'presente' && ev('selectedNouns.size') === 2 && ev("selectedNouns.has('parlare') && selectedNouns.has('essere')"), 'Presente kept its own selection');
+ok(ev('subject') === 'presente' && ev('selectedNouns.size') === 2 && ev("selectedNouns.has('parlare') && selectedNouns.has('essere')"), 'Present tense kept its own selection');
 ok(Object.keys(ev('buildBackup()').data).includes('verbi-irregolari-stats'), 'backups include the irregular verbs');
 const store = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
 const r = boot(store);
-ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Present tense', 'reload reopens Presente');
+ok(r.ev('subject') === 'presente' && r.d.getElementById('app-title').textContent === 'Present tense', 'reload reopens Present tense');
 ok(errors.length === 0 && r.errors.length === 0, `no runtime errors (${errors.join('; ')})`);
 done();

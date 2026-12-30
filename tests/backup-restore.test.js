@@ -7,7 +7,7 @@ const A = boot({
   'verbi-regolari-assoc-v1': JSON.stringify({ capire: 'grasp' }),
   'flipcards-subject': 'verbs'
 });
-ok(A.d.title === 'Il Mazzo · Present tense' && A.d.getElementById('app-subtitle').textContent === 'Il Mazzo · Presente Indicativo', `the regular verbs open as Presente: tab "${A.d.title}", subtitle "${A.d.getElementById('app-subtitle').textContent}"`);
+ok(A.d.title === 'Il Mazzo · Present tense' && A.d.getElementById('app-subtitle').textContent === 'Il Mazzo · Regular and irregular verbs', `the regular verbs open as Present tense: tab "${A.d.title}", subtitle "${A.d.getElementById('app-subtitle').textContent}"`);
 const meta = A.d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ').trim();
 ok(/back up · restore ·\s?reset progress/.test(meta), `strip shows back up · restore · reset ("${meta}")`);
 const backup = A.ev('buildBackup()');
@@ -37,8 +37,8 @@ const tampered = JSON.parse(text); tampered.data['some-other-site'] = '{"x":1}';
 tampered.data['flipcards-subject'] = 'verbs';   // as a backup from before Presente (Dec 2026) has it
 ok(B.ev(`restoreFromText(${JSON.stringify(JSON.stringify(tampered))})`) === true, 'restore accepted');
 ok(B.w.localStorage.getItem('some-other-site') === null, 'unknown keys in the file are ignored');
-ok(B.ev('subject') === 'presente' && B.d.getElementById('app-title').textContent === 'Present tense', 'last-used subject restored: an old backup\'s regular verbs open Presente');
-ok(/1\/250 practised/.test(B.d.getElementById('setup-meta').textContent), 'verb progress restored in the strip (1 of Presente\'s 250 verbs)');
+ok(B.ev('subject') === 'presente' && B.d.getElementById('app-title').textContent === 'Present tense', 'last-used subject restored: an old backup\'s regular verbs open Present tense');
+ok(/1\/250 practised/.test(B.d.getElementById('setup-meta').textContent), 'verb progress restored in the strip (1 of Present tense\'s 250 verbs)');
 ok(JSON.parse(B.w.localStorage.getItem('verbi-regolari-stats')).capire.attempts === 6, 'verb stats restored in their original format');
 B.d.querySelector('#subject-toggle [data-subject="nouns"]').click();
 ok(/2\/1697 practised · 1 with errors logged/.test(B.d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ')), 'noun progress restored');

@@ -44,12 +44,12 @@ const { boot, ok, done } = require('./harness');
   const R0 = boot({ 'flipcards-subject': 'racconti' });
   R0.ev('clearHand(); updateReadout();');
   R0.d.querySelector('#hand-fan [data-hand-add]').click();
-  ok(!R0.d.querySelector('[data-rc-toggle]') && !R0.d.querySelector('.glow-once') && R0.errors.length === 0, 'Racconti with no words marked: no ＋ Add to show, so a tap does nothing (and nothing breaks)');
+  ok(!R0.d.querySelector('[data-rc-toggle]') && !R0.d.querySelector('.glow-once') && R0.errors.length === 0, 'Stories with no words marked: no ＋ Add to show, so a tap does nothing (and nothing breaks)');
   const R = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-words-v1': JSON.stringify({ binario: { ref: 'nouns:binario', story: 'fontanella', p: 0, f: 'binario', on: 1, at: 1 } }) });
   R.ev('clearHand(); updateReadout();');
   R.d.querySelector('#hand-fan [data-hand-add]').click();
   const rc = [...R.d.querySelectorAll('[data-rc-toggle]:not(.in)')];
-  ok(rc.length && rc.every(b => b.classList.contains('glow-once')), 'Racconti: a tap lights each story\'s ＋ Add');
+  ok(rc.length && rc.every(b => b.classList.contains('glow-once')), 'Stories: a tap lights each story\'s ＋ Add');
   ok([P, M, R].every(x => x.errors.length === 0), 'no errors in the other sections');
 
   // ---- The styles: hover only where there is one; the glow; no transitions for reduced motion ----
@@ -62,6 +62,6 @@ const { boot, ok, done } = require('./harness');
      'below 900px the empty card keeps its room and Start\'s long words wrap, so nothing runs over the count');
   ok(/@media \(min-width: 900px\) \{\s*\.container\[data-view="setup"\] #table \.hand-fan::before \{ content: ''; flex: 0 1 calc\(100% - 191px\); min-width: 0; \}[^@]*\.hand-fan:has\(> \.hand-empty:first-child\)::before \{ min-width: 44px; \}[^@]*\.hand-fan \{ min-width: 170px; \}/.test(css)
        && /@media \(min-width: 900px\) and \(max-width: 1120px\) \{[^@]*\.hand-fan \{ flex-shrink: 100; \}[^@]*#start-btn \{[^}]*white-space: normal/.test(css),
-     'from 900px one spacer puts the first card, empty or not, 191px from the fan\'s right edge (the empty one keeping 44px for the cards behind, clear of A spasso); up to 1120px the fan gives way, then Start wraps');
+     'from 900px one spacer puts the first card, empty or not, 191px from the fan\'s right edge (the empty one keeping 44px for the cards behind, clear of Hands-free); up to 1120px the fan gives way, then Start wraps');
   done();
 })();

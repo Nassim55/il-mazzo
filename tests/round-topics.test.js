@@ -38,7 +38,7 @@ finish();
 const box = d.querySelector('.complete .round-topics');
 ok(!!box && box.previousElementSibling.classList.contains('complete-rule') && !d.querySelector('.complete .msg'), 'the end card: the topics under the score, after a rule (no message)');
 ok(!box.querySelector('.rt-head, .rt-key') && !/temi del giro/i.test(box.textContent) && !ev("'i temi del giro' in GLOSS"), 'no heading and no key');
-ok(!box.querySelector('a') && !/mappa/i.test(box.textContent), 'no link to La mappa (Nassim)');
+ok(!box.querySelector('a') && !/mappa/i.test(box.textContent), 'no link to The map (Nassim)');
 let row = rowOf('mio');
 ok(rows().length === 1 && !!row, 'one row: the round was all Mio');
 ok(row.querySelectorAll('.rt-strip .map-cell').length === 6 && row.querySelector('.map-it').textContent === ev("THEMES.find(t => t.key === 'mio').label"), 'a square a phrase, as the map draws the row');

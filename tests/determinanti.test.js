@@ -14,7 +14,7 @@ ok(tabs.length === 11 && tabs[6] === 'My, this, some' && tabs[7] === 'Pronouns' 
 ok(ev('DET_ITEMS.length') === 69 && ev('DET_ITEMS.filter(n => n.pl).length') === 14 && ev('DET_ITEMS.flatMap(cardsForItem).length') === 83,
    '69 phrases — 14 of them singular/plural pairs — 83 cards');
 const groups = [...d.querySelectorAll('#noun-map .map-group')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Di chi?: 7 · Casi speciali: 4 · Questo e quello: 2 · Quanti: 6 · Da soli: 6', `La mappa: questo and quello, the words of quantity, the ones that stand alone (${groups.join(' · ')})`);
+ok(groups.join(' · ') === 'Di chi?: 7 · Casi speciali: 4 · Questo e quello: 2 · Quanti: 6 · Da soli: 6', `The map: questo and quello, the words of quantity, the ones that stand alone (${groups.join(' · ')})`);
 const rows = [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.topic);
 ok(rows.slice(11).join() === 'questo,quello,tutto,ogni,qualche,alcuni,nessun,molti,qualcosa,qualcuno,niente,nessuno,ognuno,tutti', 'the rows keep their teaching order');
 ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singular and plural,Singular' && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both',
@@ -32,7 +32,7 @@ const arts = [...chart.querySelectorAll('.eg-det-art .eg-class, .eg-det-art .eg-
 ok(cells.length === 20 && cells.slice(0, 4).join() === 'questo,questa,questi,queste' && cells.slice(4, 8).join() === 'tutto il,tutta la,tutti i,tutte le'
    && arts.join() === "il,lo,l',la,quel,quello,quell',quella,i,gli,gli,le,quei,quegli,quegli,quelle"
    && ['Quello is like the article', 'Nessun is like un', 'Ogni and qualche never change', 'Non… niente', 'Tutti, tutto'].every(h => chart.textContent.includes(h)),
-   'Le regole: the forms, quello beside the article, and the rules');
+   'The rules: the forms, quello beside the article, and the rules');
 ok(ev('CHART_TITLES.determinanti') === 'This and that', 'and in a round, ▦ This and that opens it');
 d.getElementById('chart-close').click();
 
@@ -94,7 +94,7 @@ ok(B.ev("sentenceSegments('qualche domanda').map(s => s.ref).filter(Boolean).joi
 ok(['determinanti-stats-v1', 'determinanti-stats-v1:srs', 'determinanti-stats-v1:hist', 'determinanti-stats-iten-v1', 'determinanti-stats-listen-v1', 'determinanti-assoc-v1'].every(k => B.ev(`storageKeys().includes(${JSON.stringify(k)})`))
    && B.ev("syncedKeys().get('determinanti-stats-v1')") === 'counters' && B.ev("syncedKeys().get('determinanti-assoc-v1')") === 'assoc',
    'its progress is backed up and syncs');
-ok(B.ev("italianoPatterns(italianoReader()).filter(p => p.group === 'My, this, some').length") === 25, 'each topic is a grammar pattern in Il mio italiano, with the possessives\'');
+ok(B.ev("italianoPatterns(italianoReader()).filter(p => p.group === 'My, this, some').length") === 25, 'each topic is a grammar pattern in My Italian, with the possessives\'');
 
 // ---- Avverbi: chi, che cosa, quale ----
 const avv = (k, guess, itToEn = false) => B.ev(`checkPhraseAnswer(${JSON.stringify(guess)}, cardsForItem(AVV_ITEMS.find(n => n.noun === ${JSON.stringify(k)}))[0], ${itToEn}).correct`);
@@ -109,7 +109,7 @@ B = boot({ 'flipcards-subject': 'pronomi' });
 const pron = (it, typed) => B.ev(`(() => { const n = PRON_ITEMS.find(n => n.it === ${JSON.stringify(it)}); return checkCard(${JSON.stringify(typed)}, cardsForItem(n)[0], false).correct; })()`);
 ok(B.ev("PRON_THEMES.find(t => t.key === 'con-me').nouns.length") === 8 && B.ev("PRON_THEMES.find(t => t.key === 'con-me').group") === 'tonici'
    && pron('Partiamo senza di loro.', 'Partiamo senza loro.') && pron('Vado con lui.', 'Vado con lui') && !pron('Vado con lui.', 'Lo vado con.'),
-   'Pronomi: con me, per lui — eight cards after a preposition; senza loro is right as well as senza di loro');
+   'Pronouns: con me, per lui — eight cards after a preposition; senza loro is right as well as senza di loro');
 
 ok(B.errors.length === 0, 'no errors along the way');
 done();

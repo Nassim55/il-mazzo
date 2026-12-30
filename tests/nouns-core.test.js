@@ -34,7 +34,7 @@ ok(ev('index') === 1, 'Enter moves to the next card');
 d.getElementById('answer').value = 'qualcosa'; d.getElementById('submit').click();
 fb = d.getElementById('feedback');
 ok(fb.className.includes('incorrect') && !!fb.querySelector('.feedback-note') && !!d.getElementById('assoc'), 'wrong answer: note + association area');
-ok(!d.getElementById('answer').disabled && d.getElementById('answer').value === '' && d.getElementById('submit').textContent === 'Riscrivi →', 'after a miss the box clears for the right answer');
+ok(!d.getElementById('answer').disabled && d.getElementById('answer').value === '' && d.getElementById('submit').textContent === 'Write it again →', 'after a miss the box clears for the right answer');
 d.getElementById('answer').value = ev('deck[index].italian'); key(d.body, 'Enter');   // typed right: on to the end
 d.getElementById('play-again').click();
 ev(`index = deck.findIndex(c => c.noun === 'pane'); render();`);
@@ -80,7 +80,7 @@ const RENO_NEW = ['trave', 'architrave', 'solaio', 'parete', 'tegola', 'coppo', 
 const RENO_OLD = ['tetto', 'muro', 'finestra', 'porta', 'pietra', 'scala', 'pavimento', 'soffitto', 'cantina', 'sabbia', 'castagno', 'interruttore', 'rubinetto', 'fattura', 'comune'];
 ok(reno.label === 'Ristrutturazione' && reno.en === 'Renovation' && reno.nouns.length === 85 && RENO_NEW.length === 58
    && [...RENO_NEW, ...RENO_OLD, 'battiscopa', 'piastrella'].every(k => reno.nouns.includes(k)) && new Set(reno.nouns).size === 85,
-   'Ristrutturazione (Renovation): 85 nouns — 58 new, the 15 house words already in the deck (il tetto, la sabbia, il castagno…), 10 everyday ones added since (il buco, la colla…), and Le scene’s il battiscopa and la piastrella (Dec 2026)');
+   'Ristrutturazione (Renovation): 85 nouns — 58 new, the 15 house words already in the deck (il tetto, la sabbia, il castagno…), 10 everyday ones added since (il buco, la colla…), and Scenes’s il battiscopa and la piastrella (Dec 2026)');
 const renoWrongArticle = ev(`${JSON.stringify(RENO_NEW)}.map(k => NOUN_ITEMS.find(n => n.noun === k)).filter(n => {
   const [art, word] = n.it.startsWith("l'") ? ["l'", n.it.slice(2)] : n.it.split(' ');
   const vowel = /^[aeiouàèéìòù]/.test(word), special = /^(s[^aeiou]|z|gn|ps|x|y)/.test(word);

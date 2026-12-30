@@ -50,14 +50,14 @@ ok(/known — fading: last right 30 days ago/.test(faint.title), `its title says
 
 // ---- the row ----
 ok(fadingN('tempo') === 30 && !row('tempo').querySelector('.map-notes') && !!row('tempo').querySelector('[data-map-ripassa="tempo"]')
-   && /Ripassa · 30/.test(row('tempo').querySelector('[data-map-ripassa]').textContent), 'Tempo: 30 fading squares, no note under its name, and ↻ Ripassa · 30');
+   && /Review · 30/.test(row('tempo').querySelector('[data-map-ripassa]').textContent), 'Tempo: 30 fading squares, no note under its name, and ↻ Review · 30');
 { const line = row('tempo').querySelector('.map-line'), rip = line.querySelector('[data-map-ripassa]'), tog = line.querySelector('[data-map-toggle="tempo"]');
   ok(tog && /＋ Add/.test(tog.textContent) && rip.nextElementSibling === tog && line.lastElementChild === tog,
-     'its ＋ Add stays, just right of Ripassa: the whole topic can still go in your deck');
+     'its ＋ Add stays, just right of Review: the whole topic can still go in your deck');
   ok(d.querySelector('.map-rows').classList.contains('has-ripassa'), 'the map makes room for the second card on every row (has-ripassa), so the columns stay lined up'); }
 { const rip = row('tempo').querySelector('[data-map-ripassa]'), card = rip.querySelector('.map-card');
-  ok(card && card.dataset.n === '30' && card.querySelector('svg') && card.getAttribute('aria-hidden') === 'true' && rip.textContent === 'Ripassa · 30',
-     'Ripassa is a gold-edged card: ↻ over its 30, the words Ripassa · 30 for screen readers'); }
+  ok(card && card.dataset.n === '30' && card.querySelector('svg') && card.getAttribute('aria-hidden') === 'true' && rip.textContent === 'Review · 30',
+     'Review is a gold-edged card: ↻ over its 30, the words Review · 30 for screen readers'); }
 // Pointing at ↻ rings the squares it would practise (Dec 2026, Nassim chose A of the canvas "Il Mazzo — Ripassa lights its
 // fading words"). jsdom has no pointer, so each rule's selector is tried with a class on Tempo's card standing in for it.
 { const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8'), ring = /^\{ outline: 1\.5px solid var\(--gold\); outline-offset: 1px; \}$/;
@@ -83,14 +83,14 @@ ok(/fresh → 3 weeks unpractised/.test(d.querySelector('.map-key').textContent)
 // ---- ＋ Add on a fading row ----
 d.querySelector('[data-map-toggle="tempo"]').click();
 ok(tempo.every(k => ev(`selectedNouns.has(${JSON.stringify(k)})`)) && /✓ In deck/.test(row('tempo').querySelector('[data-map-toggle]').textContent) && !!row('tempo').querySelector('[data-map-ripassa="tempo"]'),
-   `＋ Add puts all ${tempo.length} of Tempo in your deck; Ripassa stays beside it`);
+   `＋ Add puts all ${tempo.length} of Tempo in your deck; Review stays beside it`);
 ev('clearHand(); updateReadout()');
 ok(ev('selectedNouns.size') === 0, 'hand emptied again');
 
 // ---- Ripassa ----
 const fadingKeys = tempo.slice(0, 30).sort().join();
 d.querySelector('[data-map-ripassa="tempo"]').click();
-ok(d.querySelector('.container').dataset.view === 'game' && ev('deck.map(c => c.noun).sort().join()') === fadingKeys, 'Ripassa: a round of exactly the 30 fading words');
+ok(d.querySelector('.container').dataset.view === 'game' && ev('deck.map(c => c.noun).sort().join()') === fadingKeys, 'Review: a round of exactly the 30 fading words');
 ok(ev('selectedNouns.size') === 0, 'and your deck stays as it was (empty here)');
 ev(`srsAnswer('nouns', 'en-it', ${JSON.stringify(tempo[5])}, true)`);
 ev('showSetup()');

@@ -13,10 +13,10 @@ const goTo = s => d.querySelector(`#subject-toggle [data-subject="${s}"]`).click
 
 // ---- Sostantivi: no switch, so just the name and the book; the key and "known" on the line under ----
 ok($('app-title').textContent === 'Nouns' && sub().hidden && sub().innerHTML === '' && !/articolo determinativo/.test(d.querySelector('header .head-name').textContent.replace($('app-subtitle').textContent, '')),
-   'Sostantivi: just the name — no description under it (no Practise switch)');
+   'Nouns: just the name — no description under it (no Practise switch)');
 const rules = $('rules-btn');
-ok(rules && !rules.hidden && rules.getAttribute('aria-label') === 'Le regole' && rules.parentElement.classList.contains('head-name') && rules.previousElementSibling === $('app-title') && rules.querySelector('svg'),
-   'Le regole is a small book right after the name');
+ok(rules && !rules.hidden && rules.getAttribute('aria-label') === 'The rules' && rules.parentElement.classList.contains('head-name') && rules.previousElementSibling === $('app-title') && rules.querySelector('svg'),
+   'The rules is a small book right after the name');
 ok(!$('head-key').hidden && [...$('head-key').querySelectorAll('.hk-samples .hk')].length === 4 && /not tried/.test($('head-key').textContent) && /in deck/.test($('head-key').textContent),
    'the key\'s four samples');
 ok(!$('head-known') && !/\bknown\b/i.test(d.querySelector('header .title-block').textContent.replace($('head-key').textContent, '')),
@@ -37,7 +37,7 @@ ok(!d.querySelector('#noun-map .map-eyebrow') && !d.querySelector('#noun-map .sh
 goTo('presente');
 const words = () => [...sub().querySelectorAll('#mode-toggle .mode-option')];
 ok(words().map(b => b.textContent).join() === 'Infinitives only,Conjugations' && !sub().hidden && !d.querySelector('.section-tools #mode-toggle'),
-   'Presente: the Practise switch sits under the name');
+   'Present tense: the Practise switch sits under the name');
 ok(words().filter(b => b.classList.contains('active')).length === 1 && words().every(b => b.getAttribute('aria-pressed') === String(b.classList.contains('active'))),
    'one word chosen, and it says so to screen readers');
 words().find(b => b.dataset.mode === 'infinitives').click();
@@ -46,15 +46,15 @@ ok(ev('verbMode') === 'infinitives' && $('person-picker').hidden && words().find
 words().find(b => b.dataset.mode === 'conjugations').click();
 const row = $('person-picker');
 ok(ev('verbMode') === 'conjugations' && !row.hidden && row.classList.contains('head-persons'), 'Conjugations: the persons row opens');
-ok([...row.querySelectorAll('button')].map(b => b.textContent).join() === 'infinito,io,tu,lui / lei,noi,voi,loro,singular,plural',
-   'the row: infinito first, the six persons, then singular · plural — no "all", no tick box');
+ok([...row.querySelectorAll('button')].map(b => b.textContent).join() === 'infinitive,io,tu,lui / lei,noi,voi,loro,singular,plural',
+   'the row: infinitive first, the six persons, then singular · plural — no "all", no tick box');
 ok(!row.querySelector('input[type="checkbox"]') && row.querySelector('.head-vr'), 'infinito is a word like the persons; a fine rule before the quick sets');
 const was = ev('infinitiveFirst()');
 $('inf-first').click();
 ok(ev('infinitiveFirst()') === !was && $('inf-first').getAttribute('aria-pressed') === String(!was), 'a tap on infinito turns Prima l\'infinito over');
 $('inf-first').click();
 ok(ev('infinitiveFirst()') === was, '…and back');
-ok(!$('head-key').hidden, 'Presente has a map, so the key too');
+ok(!$('head-key').hidden, 'Present tense has a map, so the key too');
 // The key takes a line of its own under the name (and the switch, where there is one)
 // (Dec 2026, Nassim chose A of the canvas "Il Mazzo — the key on a line of its own"; until then only a section with a
 // switch had it); phones keep their own layout. jsdom doesn't lay out, so read the rules.
@@ -90,6 +90,6 @@ ok(!$('head-key').hidden && !$('rules-btn').hidden && sub().hidden && sub().inne
 // ---- Racconti: neither key nor book (Dec 22 2026: no squares, so nothing to explain) ----
 d.querySelector('#subject-toggle [data-go="racconti"]').click();
 ok($('head-key').hidden && !$('head-key').innerHTML && $('rules-btn').hidden && d.querySelector('.rc-home .map-dir.vh') && !d.querySelector('.rc-home .map-key'),
-   'Racconti: just its name — no key, as it has no squares, and no Le regole, as it has no chart');
+   'Stories: just its name — no key, as it has no squares, and no The rules, as it has no chart');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

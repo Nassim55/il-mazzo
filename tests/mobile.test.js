@@ -12,8 +12,8 @@ ev("clearHand(); topicsIn(['tempo']); updateReadout();");
 
 // ---- The hand bar, on the setup page ----
 const bar = d.getElementById('hand-bar');
-ok(bar.innerHTML && /La mia mano · Tempo/.test(bar.textContent) && new RegExp(`${B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length")} nouns · ${B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length")} cards`).test(bar.textContent) && bar.querySelector('[data-bar="start"]') && !bar.querySelector('[data-bar="passive"]'),
-   'the hand bar: La mia mano · Tempo, all its nouns as cards, one button — Start');
+ok(bar.innerHTML && /My hand · Tempo/.test(bar.textContent) && new RegExp(`${B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length")} nouns · ${B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length")} cards`).test(bar.textContent) && bar.querySelector('[data-bar="start"]') && !bar.querySelector('[data-bar="passive"]'),
+   'the hand bar: My hand · Tempo, all its nouns as cards, one button — Start');
 ok(bar.hidden, '…waiting out of sight until the table scrolls away');
 
 // ---- The round: Esci in the header, the round's tools on the answer's line (Dec 24 2026, E2 of the canvas "Il Mazzo — the
@@ -22,13 +22,13 @@ bar.querySelector('[data-bar="start"]').click();
 ok(c.dataset.view === 'game' && c.dataset.round === '1', 'the bar\'s Start starts the round');
 const tools = d.getElementById('round-tools'), exit = d.getElementById('change-btn'), extras = d.querySelector('.answer-extras');
 ok(!d.querySelector('#round-menu-btn, #controls, #round-veil, .band-btn') && !B.ev("typeof openRoundMenu !== 'undefined'"), 'no menu to open: its mark, its band and its veil are gone');
-ok(exit && exit.getAttribute('aria-label') === 'Esci' && exit.closest('header') && exit.parentElement.lastElementChild === exit, 'Esci, the way out, is the header\'s last button');
-ok(!exit.textContent.trim() && exit.querySelector('svg path[d="M6 6l12 12M18 6L6 18"]') && exit.dataset.gloss === 'esci', 'Esci is a × (Dec 18 2026), its name kept for a screen reader and the gloss slip');
+ok(exit && exit.getAttribute('aria-label') === 'Exit' && exit.closest('header') && exit.parentElement.lastElementChild === exit, 'Exit, the way out, is the header\'s last button');
+ok(!exit.textContent.trim() && exit.querySelector('svg path[d="M6 6l12 12M18 6L6 18"]') && exit.dataset.gloss === 'exit', 'Exit is a × (Dec 18 2026), its name kept for a screen reader and the gloss slip');
 const shortName = d.getElementById('app-title-short');
 ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.textContent === 'Nouns' && d.getElementById('app-title').textContent === 'Nouns',
    'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
-ok(ev("shortTitle('Adverbs and conjunctions')") === 'Adverbs' && ev("shortTitle('Your most missed')") === 'Your most missed' && ev("shortTitle('La mia mano')") === 'La mia mano',
-   'short names: Adverbs and conjunctions → Adverbs; La mia mano and Your most missed stay whole');
+ok(ev("shortTitle('Adverbs and conjunctions')") === 'Adverbs' && ev("shortTitle('Your most missed')") === 'Your most missed' && ev("shortTitle('My hand')") === 'My hand',
+   'short names: Adverbs and conjunctions → Adverbs; My hand and Your most missed stay whole');
 ok([...extras.children].map(x => x.id || x.className).join() === 'accent-keys,round-tools,skip-btn' && extras.previousElementSibling.classList.contains('input-row'),
    'under the answer: the accents, the tools, then Skip');
 const buttons = [...tools.querySelectorAll('.tool:not([hidden])')];
@@ -37,7 +37,7 @@ ok(buttons.map(b => b.id).join() === 'save-deck-btn,chart-btn,game-focus-btn' &&
 ok(buttons.every(b => b.type === 'button' && b.title && b.querySelector('svg[aria-hidden="true"]')) && buttons[2].querySelector('path[d*="M6.9 14.7l2 2 3.4-4.2"]'),
    'each says what it does when pointed at; Choose\'s sign is the cards with one ticked');
 ok(tools.lastElementChild.id === 'game-trim' && d.getElementById('game-trim-input-value').textContent === `${ev('deck.length')} cards`, 'then the deck size, its count for a name');
-ok(!tools.querySelector('.direction-toggle, [data-dir], #reshuffle-btn') && d.getElementById('reshuffle-btn').closest('#game-area > .card'), 'no direction (chosen on the setup page), and Mescola stays in the card’s corner');
+ok(!tools.querySelector('.direction-toggle, [data-dir], #reshuffle-btn') && d.getElementById('reshuffle-btn').closest('#game-area > .card'), 'no direction (chosen on the setup page), and Shuffle stays in the card’s corner');
 
 // ---- Typing: the answer box, accent keys ----
 const a = d.getElementById('answer');
@@ -77,8 +77,8 @@ ok(d2.querySelector('#feedback .fb-wrote') && /you wrote il qualcosa/.test(d2.qu
 ev2('index = 1; render();');
 d2.getElementById('answer').value = ev2('deck[1].italian');
 d2.getElementById('submit').click();
-ok(d2.querySelector('#feedback.correct .fb-dash') && /✓ (Corretto|Bravo) — /.test(d2.getElementById('feedback').textContent) && !d2.querySelector('#feedback .fb-wrote'),
-   'a right answer: ✓ Corretto — its dash kept in the words, set apart for the card’s back; nothing crossed out');
+ok(d2.querySelector('#feedback.correct .fb-dash') && /✓ (Correct|Bravo) — /.test(d2.getElementById('feedback').textContent) && !d2.querySelector('#feedback .fb-wrote'),
+   'a right answer: ✓ Correct — its dash kept in the words, set apart for the card’s back; nothing crossed out');
 d2.getElementById('submit').click();
 d2.getElementById('skip-btn').click();
 ok(d2.querySelector('#feedback.incorrect') && !d2.querySelector('#feedback .fb-wrote') && B2.errors.length === 0, 'a skip: no “you wrote”');

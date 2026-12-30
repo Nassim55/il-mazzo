@@ -37,7 +37,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // ---- The 28 nouns the kitchen needed ----
   const NEW = ['battiscopa', 'vigna', 'tenda', 'geranio', 'zerbino', 'piastrella', 'cappa', 'peperoncino', 'mensola', 'mortaio', 'mestolo', 'frusta', 'grattugia', 'manopola',
     'scolapiatti', 'tagliere', 'coperchio', 'vapore', 'bilancia', 'mattarello', 'disegno', 'calamita', 'caraffa', 'tappo', 'fruttiera', 'piattino', 'ciotola', 'cassetta'];
-  ok(ev('NOUN_ITEMS.length') === 1697 && NEW.every(k => things.some(t => t.noun === k)), `1,697 nouns: the 28 Le scene added, every one of them in the picture (${ev('NOUN_ITEMS.length')})`);
+  ok(ev('NOUN_ITEMS.length') === 1697 && NEW.every(k => things.some(t => t.noun === k)), `1,697 nouns: the 28 Scenes added, every one of them in the picture (${ev('NOUN_ITEMS.length')})`);
   const lacks = NEW.filter(k => !ev(`(() => { const n = NOUN_ITEMS.find(x => x.noun === ${JSON.stringify(k)}); return !!(n && n.note && /^(il |lo |la |l')/.test(n.it) && ORIGINS.n.has(n.noun)
     && NOUN_FREQUENCY_ORDER.includes(n.noun) && IT_WEIGHTS[n.noun] > 0 && NOUN_THEMES.some(t => t.nouns.includes(n.noun))); })()`));
   ok(lacks.length === 0, `each with its article, a note, an origin line, a place in the frequency order, a weight and a topic${lacks.length ? ` — not: ${lacks.join(', ')}` : ''}`);
@@ -54,15 +54,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // ---- The menu: no Le scene since Dec 19 2026 — the picture opens from the path; its page only from its address ----
   const parole = () => [...d.querySelectorAll('#family-list-parole > *')].map(e => e.classList.contains('family-fold') ? 'Verbs>' : e.classList.contains('fold-list') ? '[…]' : e.querySelector('.section-name').textContent);
   d.getElementById('section-pill').click();
-  ok(parole().join('|') === 'Nouns|Adjectives|Verbs>|[…]|Adverbs and conjunctions|Numbers' && !d.getElementById('scene-go') && !/Le scene/.test(d.getElementById('section-bar').textContent), `Parole: no Le scene in the menu (${parole().join(' | ')})`);
+  ok(parole().join('|') === 'Nouns|Adjectives|Verbs>|[…]|Adverbs and conjunctions|Numbers' && !d.getElementById('scene-go') && !/Scenes/.test(d.getElementById('section-bar').textContent), `Parole: no Scenes in the menu (${parole().join(' | ')})`);
   d.getElementById('section-pill').click();
   const typed = new Promise(r => w.addEventListener('hashchange', () => w.setTimeout(r, 0), { once: true }));
   w.location.hash = '#/scene';
   await typed;
   const C = d.getElementById('container');
-  ok(C.dataset.view === 'setup' && C.dataset.page === 'scene' && ev('sceneOn') && ev('subject') === 'nouns' && w.location.hash === '#/scene' && d.title === 'Il Mazzo · Le scene',
-     'it opens Le scene in the section’s place, at #/scene');
-  ok(d.querySelector('.pill-name').textContent === 'Scenes' && d.getElementById('gear') && d.getElementById('italiano-strip'), 'the pill says Scenes; the gear and Il mio italiano stay');
+  ok(C.dataset.view === 'setup' && C.dataset.page === 'scene' && ev('sceneOn') && ev('subject') === 'nouns' && w.location.hash === '#/scene' && d.title === 'Il Mazzo · Scenes',
+     'it opens Scenes in the section’s place, at #/scene');
+  ok(d.querySelector('.pill-name').textContent === 'Scenes' && d.getElementById('gear') && d.getElementById('italiano-strip'), 'the pill says Scenes; the gear and My Italian stay');
   const pick = d.querySelector('[data-scene-open="cucina"]');
   ok(pick && /La cucina/.test(pick.textContent) && /0\s*\/ 133/.test(pick.querySelector('.sc-pick-count').textContent), 'a card for La cucina: 0 / 133');
   const marks = () => [...d.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss).filter(k => k !== 'auto' && k !== 'own' && !ev(`!!GLOSS[${JSON.stringify(k)}]`));
@@ -84,29 +84,29 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   ok(!d.getElementById('sc-card') && !d.getElementById('sc-toast') && d.querySelector('.sc-play > .sc-row #sc-answer.answer') && d.querySelector('.sc-row #sc-go.submit') && d.querySelector('.sc-head .title').textContent === 'La cucina'
      && [...d.querySelectorAll('.sc-head .stat-label')].map(e => e.textContent).join() === 'Score,Things', 'a round’s own screen: its title, Score and a count, one answer row under the picture; no pop-up card');
-  ok(phase() === 'idle' && /Click anything in the picture/.test(say()) && go() === 'Avanti →' && input().hasAttribute('readonly') && !d.querySelector('[data-sc-dot]') && d.querySelector('.sc-rail'),
-     'nobody asked yet: click anything, or Avanti; 133 things have a line for progress, not a dot each');
+  ok(phase() === 'idle' && /Click anything in the picture/.test(say()) && go() === 'Next →' && input().hasAttribute('readonly') && !d.querySelector('[data-sc-dot]') && d.querySelector('.sc-rail'),
+     'nobody asked yet: click anything, or Next; 133 things have a line for progress, not a dot each');
 
   tap('orologio');
-  ok(phase() === 'ask' && /^Che cos’è\?\+ articolo$/.test(say()) && !/clock/.test(say()) && go() === 'Controlla' && !input().hasAttribute('readonly')
-     && d.querySelector('[data-thing="orologio"]').classList.contains('is-sel'), 'click the clock: Che cos’è? — no English, the picture is the question — and the clock is marked');
+  ok(phase() === 'ask' && /^What’s this\?\+ article$/.test(say()) && !/clock/.test(say()) && go() === 'Check' && !input().hasAttribute('readonly')
+     && d.querySelector('[data-thing="orologio"]').classList.contains('is-sel'), 'click the clock: What’s this? — no English, the picture is the question — and the clock is marked');
   type('');
   ok(phase() === 'ask' && !stats('orologio'), 'an empty answer is never checked');
   type('orologio');
-  ok(/articolo/.test(hint()) && phase() === 'ask' && !stats('orologio') && !named().orologio, 'no article: a hint (+ articolo), not a miss — nothing recorded');
+  ok(/article/.test(hint()) && phase() === 'ask' && !stats('orologio') && !named().orologio, 'no article: a hint (+ article), not a miss — nothing recorded');
   input().value = 'l'; input().dispatchEvent(new w.Event('input', { bubbles: true }));
   ok(hint() === '', 'the hint goes with the next letter');
   type('il orologio');
   ok(phase() === 'again' && /✗ Not quite · mind the article/.test(say()) && /the clock/.test(say()) && d.querySelector('#sc-say s').textContent === 'il orologio' && !d.querySelector('.sc-word') && !/l’orologio/.test(say()) && !d.getElementById('sc-ear')
-     && go() === 'Controlla' && input().classList.contains('retype') && input().value === '' && /try again/.test(input().placeholder), 'the wrong article: Not quite, what you wrote struck out, “mind the article” and another go — the right answer isn’t shown (Dec 24, Nassim)');
-  ok(stats('orologio').seen === 1 && stats('orologio').wrong === 1 && srs('orologio').b === 1 && srs('orologio').h === '0', "a wrong review of il'orologio's card in Sostantivi: box 1, back tomorrow");
+     && go() === 'Check' && input().classList.contains('retype') && input().value === '' && /try again/.test(input().placeholder), 'the wrong article: Not quite, what you wrote struck out, “mind the article” and another go — the right answer isn’t shown (Dec 24, Nassim)');
+  ok(stats('orologio').seen === 1 && stats('orologio').wrong === 1 && srs('orologio').b === 1 && srs('orologio').h === '0', "a wrong review of il'orologio's card in Nouns: box 1, back tomorrow");
   type('la orologio');
   ok(phase() === 'again' && !named().orologio && stats('orologio').seen === 1 && d.querySelector('#sc-say s').textContent === 'la orologio' && !d.querySelector('.sc-word'), 'wrong again: still no answer given, and not counted twice');
   type('orologio');
-  ok(phase() === 'again' && /articolo:/.test(hint()) && !d.querySelector('.sc-word'), 'a hint still comes after a miss');
+  ok(phase() === 'again' && /article:/.test(hint()) && !d.querySelector('.sc-word'), 'a hint still comes after a miss');
   type("l'orologio");
-  ok(phase() === 'done' && named().orologio[0] === 2 && count() === '1/0' && /l’orologio.*the clock.*to go over again/.test(say()) && stats('orologio').seen === 1 && go() === 'Avanti →',
-     'got it in the end: named, after a miss — to go over again, and not scored twice; Avanti goes on');
+  ok(phase() === 'done' && named().orologio[0] === 2 && count() === '1/0' && /l’orologio.*the clock.*to go over again/.test(say()) && stats('orologio').seen === 1 && go() === 'Next →',
+     'got it in the end: named, after a miss — to go over again, and not scored twice; Next goes on');
   ok(d.querySelector('.sc-tag[data-tag="orologio"].is-miss .sc-tag-text').textContent === 'l’orologio', 'a terracotta tag: l’orologio');
 
   tap('radio');
@@ -115,7 +115,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
      && d.getElementById('sc-play').classList.contains('is-ok'), 'right first time (capitals forgiven): a right review of its card, the ✓ stamp and the olive rule');
   ok(d.querySelector('.sc-tag[data-tag="radio"]:not(.is-miss)'), 'a gold tag');
   const hist = ev("loadHist('nouns', 'en-it')[today()]");
-  ok(hist && hist.n >= 2, "and today's history in Sostantivi counts them");
+  ok(hist && hist.n >= 2, "and today's history in Nouns counts them");
   ok(d.querySelector('.sc-rail .is-ok').style.width !== '0%' && d.querySelector('.sc-rail .is-miss').style.width !== '0%', 'the line has its olive and its red');
 
   tap('parete');
@@ -133,7 +133,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   tap('pentola');
   d.querySelector('.sc-extras [data-sc-skip]').click();
-  ok(phase() === 'retype' && stats('pentola').wrong === 1 && d.querySelector('.sc-word').textContent === 'la pentola' && /✗ Skipped/.test(say()) && go() === 'Riscrivi →' && /now type the right answer/.test(input().placeholder), 'Skip: the answer, to type, and Riscrivi — a wrong review');
+  ok(phase() === 'retype' && stats('pentola').wrong === 1 && d.querySelector('.sc-word').textContent === 'la pentola' && /✗ Skipped/.test(say()) && go() === 'Write it again →' && /now type the right answer/.test(input().placeholder), 'Skip: the answer, to type, and Write it again — a wrong review');
   type('la padella');
   ok(phase() === 'retype' && !named().pentola && stats('pentola').seen === 1, 'typed wrong after a skip: still to type');
   d.getElementById('sc-svg').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -156,7 +156,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(phase() === 'done' && named().sedia[0] === 1, 'Enter in the box checks it');
   press(input(), 'Enter');
   const next = ev('scenePlay.sel'), at0 = things.findIndex(t => t.noun === 'sedia');
-  ok(phase() === 'ask' && next === [...things.slice(at0 + 1), ...things.slice(0, at0)].find(t => !named()[t.noun]).noun, `and Enter again is Avanti: the next still to name (${next})`);
+  ok(phase() === 'ask' && next === [...things.slice(at0 + 1), ...things.slice(0, at0)].find(t => !named()[t.noun]).noun, `and Enter again is Next: the next still to name (${next})`);
   press(input(), 'Escape');
   ok(phase() === 'idle' && !named()[next] && !C.dataset.scAsk, 'Escape lets it go');
 
@@ -177,7 +177,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // ---- La strada: a painting, fifteen verbs, the infinitive ----
   const st = ev("SCENES[1]");
   ok(st.verbs && st.photo === 'scenes/strada.jpg' && require('fs').existsSync(require('path').join(__dirname, '..', st.photo)) && st.w === 1600 && st.h === 1067, 'La strada is a painting: a file of its own, beside the scripts');
-  ok(ev("SCENES[1].things.every(t => [...PC_REG, ...PC_IRR].includes(t.verb))"), 'every verb is one of Tappa 3 or 4’s');
+  ok(ev("SCENES[1].things.every(t => [...PC_REG, ...PC_IRR].includes(t.verb))"), 'every verb is one of Stage 3 or 4’s');
   ok(st.things.every(t => st.defs.includes(`<clipPath id="sc-cut-${t.verb}">`) && st.art.some(a => a.startsWith(`<g data-thing="${t.verb}"><g clip-path="url(#sc-cut-${t.verb})">`))), 'everyone is cut out of it, to click and to light up');
   const inBox = t => t.tag[0] > t.box[0] - 40 && t.tag[0] < t.box[2] + 40 && t.tag[1] > t.box[1] && t.tag[1] < t.box[3] + 20;
   ok(st.things.every(inBox), `each word sits on its own person, or at their feet (Nassim: far off, it could be read as someone else’s)${st.things.filter(t => !inBox(t)).map(t => ' — not: ' + t.verb).join('')}`);
@@ -203,7 +203,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     over(sd.getElementById('sc-dots'), 'pointerleave');
 
     click('portare');
-    ok(now() === 'ask' && /^Che verbo è\?\+ infinito$/.test(saying()) && veiled() && dot('portare').classList.contains('rd-now'), 'clicked: Che verbo è? + infinito; she stays lit, her dot is ringed');
+    ok(now() === 'ask' && /^Which verb is this\?\+ infinitive$/.test(saying()) && veiled() && dot('portare').classList.contains('rd-now'), 'clicked: Which verb is this? + infinitive; she stays lit, her dot is ringed');
     for (const v of ['porta', 'lei porta', 'sta portando']) { answer(v); ok(now() === 'ask' && /right verb. Now its infinitive/.test(saying()) && !rec('verbi-regolari-stats', 'portare'), `${v}: the right verb, a hint and not a miss`); }
     answer('tenere');
     ok(now() === 'ask' && /That fits too. Here it’s another verb: p…/.test(saying()), 'tenere: another verb that fits, a hint too');
@@ -219,9 +219,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     answer('dare');
     ok(kept().dare[0] === 2 && S.ev("(() => { const s = readStats('irregular', 'en-it').dare; return s.seen === 1 && s.wrong === 1; })()"), "and dare is reviewed in the irregular verbs' records, once");
     for (let i = 0; i < 13; i++) { sd.getElementById('sc-go').click(); answer(S.ev('scenePlay.sel')); }
-    ok(Object.keys(kept()).length === 15 && sd.getElementById('sc-go').textContent === 'Fine →', 'Avanti goes from one to the next until all fifteen are named');
+    ok(Object.keys(kept()).length === 15 && sd.getElementById('sc-go').textContent === 'Done →', 'Next goes from one to the next until all fifteen are named');
     sd.getElementById('sc-go').click();
-    ok(sd.getElementById('sc-play').dataset.phase === 'all' && /Completo14 of 15 first time/.test(saying()) && !veiled() && sd.querySelectorAll('.sc-tag').length === 15, 'then the finished picture: Completo, 14 of 15 first time');
+    ok(sd.getElementById('sc-play').dataset.phase === 'all' && /Complete14 of 15 first time/.test(saying()) && !veiled() && sd.querySelectorAll('.sc-tag').length === 15, 'then the finished picture: Complete, 14 of 15 first time');
     sd.getElementById('sc-go').click();
     ok(sd.getElementById('container').dataset.view === 'setup' && S.errors.length === 0, 'and Fine leaves it');
   }
@@ -237,14 +237,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(R.ev('history.state && history.state.mazzoParent') === '#/scene', 'the page of pictures is the step back');
   R.d.getElementById('sc-exit').click();
   ok(R.d.getElementById('container').dataset.view === 'setup' && R.d.getElementById('container').dataset.page === 'scene' && /9\s*\/ 133/.test(R.d.querySelector('.sc-pick-count').textContent),
-     'Esci: back to Le scene, 9 / 133 on its card');
+     'Exit: back to Scenes, 9 / 133 on its card');
 
   // ---- Ricomincia: the tags go, the reviews stay ----
   R.d.querySelector('[data-scene-open="cucina"]').click();
   R.d.getElementById('sc-restart').click();
   const after = JSON.parse(R.w.localStorage.getItem('mazzo-scene-v1')).cucina;
   ok(R.d.querySelectorAll('.sc-tag').length === 0 && R.d.getElementById('sc-done').textContent === '0' && after.r > 0 && Object.keys(after.n).length === 0,
-     'Ricomincia: every tag off, the count back to 0');
+     'Start again: every tag off, the count back to 0');
   ok(JSON.parse(R.w.localStorage.getItem('sostantivi-stats-v1')).radio.seen === 1, 'and the cards keep their reviews');
 
   // ---- Leaving: the menu's sections and the Back button ----
@@ -253,7 +253,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   for (const t0 = Date.now(); w.location.hash === leaving && Date.now() - t0 < 3000;) await wait(10);   // Esci steps back in the history (to #/scene): wait for the step (a fixed 30 ms was too short on a busy machine)
   d.getElementById('section-pill').click();
   d.querySelector('#family-list-parole [data-subject="adjectives"]').click();
-  ok(!ev('sceneOn') && !C.dataset.page && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi', 'a section from the menu leaves Le scene');
+  ok(!ev('sceneOn') && !C.dataset.page && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi', 'a section from the menu leaves Scenes');
   ev("applyRoute(parseRoute('#/scene/cucina')); syncRoute();");
   ok(C.dataset.view === 'scena' && ev('sceneOn') && w.location.hash === '#/scene/cucina', 'an address straight to a picture opens it');
   ev("applyRoute(parseRoute('#/sostantivi')); syncRoute();");
@@ -265,7 +265,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const m = (b, l, r) => ev(`syncMergeScenes(${JSON.stringify(b)}, ${JSON.stringify(l)}, ${JSON.stringify(r)})`);
   const mg = m({}, { cucina: { r: 100, n: { radio: [1, 150], sedia: [2, 300], tavolo: [1, 120] } } }, { cucina: { r: 200, n: { radio: [2, 250], pentola: [1, 260], sedia: [1, 210] } } });
   ok(mg.cucina.r === 200 && !mg.cucina.n.tavolo && mg.cucina.n.radio[0] === 2 && mg.cucina.n.pentola[0] === 1 && mg.cucina.n.sedia[0] === 1 && mg.cucina.n.sedia[1] === 210,
-     'the later Ricomincia wins; what was named before it goes (here il tavolo, and the first la radio); a thing named on both since keeps its first naming');
+     'the later Start again wins; what was named before it goes (here il tavolo, and the first la radio); a thing named on both since keeps its first naming');
   ok(JSON.stringify(m(undefined, null, { cucina: { r: 0, n: { radio: [1, 5] } } })) === JSON.stringify({ cucina: { r: 0, n: { radio: [1, 5] } } }), 'one side only: kept as it is');
 
   // ---- A phone: Il Mazzo's own keyboard ----

@@ -8,7 +8,7 @@ const { d, ev } = B;
 let saveP;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
 ok(ev("FAMILIES[0].folds.find(g => g.name === 'Verbs').sections.join()") === 'presente,participi' && d.getElementById('app-title').textContent === 'Past participles',
-   'a section of its own, folded under Verbi after Presente');
+   'a section of its own, folded under Verbi after Present tense');
 
 // ---- The cards ----
 ok(ev('PP_ITEMS.length') === 250 && ev('[...verbData, ...irregularVerbData].every(v => PP_ITEMS.some(n => n.inf === v.it))'), 'every verb in the deck, once');
@@ -26,7 +26,7 @@ ok(ev("PP_ITEMS.filter(n => !n.pp.reg).length") === 78 && ev("PP_ITEMS.filter(n 
 
 // ---- The page ----
 const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Regolari: 5 · Irregolari: 6 · Avere o essere: 1 · Gli schemi: 8', `La mappa, by how the participle is made: ${groups.join(' · ')}`);
+ok(groups.join(' · ') === 'Regolari: 5 · Irregolari: 6 · Avere o essere: 1 · Gli schemi: 8', `The map, by how the participle is made: ${groups.join(' · ')}`);
 ok(ev("PP_THEMES.map(t => `${t.key}:${t.nouns.length}`).join()") === 'pp-ato1:50,pp-ato2:50,pp-ato3:27,pp-uto:24,pp-ito:21,pp-so:24,pp-sto:11,pp-tto:12,pp-rto:6,pp-nlto:11,pp-altri:14,pp-essere:38,pp-pat-backwards:6,pp-pat-motion:17,pp-pat-state:8,pp-pat-things:7,pp-pat-reflexive:11,pp-pat-both:9,pp-pat-modals:3,pp-pat-meaning:2',
    'the topics: -ato in three bands, -uto, -ito, five families, the odd ones, the essere verbs, and a row per pattern');
 // Gli schemi (Dec 2026): a row per pattern, to practise one at a time; its panel opens with the why and examples
@@ -42,7 +42,7 @@ ok(ev("['piacere-pp', 'mancare-pp', 'dispiacere-pp', 'servire-pp', 'parere-pp', 
 ev('clearHand(); mapOpen = null; showSetup()');
 d.getElementById('rules-btn').click();
 const chart = d.getElementById('chart-overlay').textContent;
-ok(/Il participio/.test(chart) && /preso, messo, chiuso, deciso/.test(chart) && /Avere or essere/.test(chart), 'Le regole: the endings, the families and the helper');
+ok(/The participle/.test(chart) && /preso, messo, chiuso, deciso/.test(chart) && /Avere or essere/.test(chart), 'The rules: the endings, the families and the helper');
 d.getElementById('chart-close').click();
 
 // ---- Playing ----
@@ -96,7 +96,7 @@ ok(/Riuscire takes essere, not avere — it’s ri- \+ uscire/.test(why('riuscir
 d.getElementById('rules-btn').click();
 const rules = [...d.querySelectorAll('#chart-overlay .pp-chart-pattern')];
 ok(rules.length === 8 && /siamo andati al mare/.test(rules[1].textContent) && /la festa è finita/.test(rules[5].textContent) && rules.every(r => r.querySelectorAll('.mpv-row').length >= 4),
-   'Le regole: every pattern with its why and examples');
+   'The rules: every pattern with its why and examples');
 d.getElementById('chart-close').click();
 
 // ---- English → the other way ----
@@ -107,9 +107,9 @@ ok(ev("normPhraseEn(\"I've seen\") === normPhraseEn('I have seen')"), "I've coun
 // ---- Coniugazioni: every person (Dec 2026) ----
 B.ev('showSetup()');
 ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.dataset.mode).join() === 'participio,coniugazioni' && ev('ppMode') === 'participio'
-   && d.getElementById('person-picker').hidden && !d.getElementById('inf-first'), 'the Practise switch: Participio (as before) or Coniugazioni; the persons show only for Coniugazioni');
+   && d.getElementById('person-picker').hidden && !d.getElementById('inf-first'), 'the Practise switch: Participio (as before) or Conjugations; the persons show only for Conjugations');
 d.querySelector('#mode-toggle [data-mode="coniugazioni"]').click();
-ok(ev('ppMode') === 'coniugazioni' && !d.getElementById('person-picker').hidden, 'Coniugazioni: the persons, as in Presente');
+ok(ev('ppMode') === 'coniugazioni' && !d.getElementById('person-picker').hidden, 'Conjugations: the persons, as in Present tense');
 const conj = (inf, p) => ev(`(() => { const c = cardsForItem(PP_ITEMS.find(n => n.inf === ${JSON.stringify(inf)})).find(c => c.ppPerson === ${JSON.stringify(p)}); return c && { en: c.english, it: c.italian, ok: c.accepted, enAll: c.englishAll, person: 'person' in c }; })()`);
 ok(ev("cardsForItem(PP_ITEMS.find(n => n.inf === 'prendere')).map(c => c.italian).join()") === 'ho preso,hai preso,ha preso,abbiamo preso,avete preso,hanno preso', 'avere: ho, hai, ha, abbiamo, avete, hanno preso — the participle as it is');
 const noi = conj('andare', 'noi');
@@ -131,7 +131,7 @@ ok(saveP.split(',').length === 5 && saveP.includes('andare-pp|noi,andare-pp|loro
    `just the persons chosen, each verb's together and in order; è sembrato its one card (${saveP})`);
 ok(d.getElementById('prompt').textContent && d.getElementById('pronoun-hint').textContent === ev('deck[0].pp.inf'), 'the infinitive still beneath the English');
 ev('showSetup()');
-ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).participi.join() === 'noi,loro', 'the persons are kept for Participi, beside the present tense\'s');
+ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).participi.join() === 'noi,loro', 'the persons are kept for Past participles, beside the present tense\'s');
 ok(ev("(() => { ppMode = 'coniugazioni'; wordsRound({ participi: ['prendere-pp', 'andare-pp'] }, { title: 'R', subtitle: '', doc: '' }); const r = deck.length === 2 && deck.every(c => ['noi', 'loro'].includes(c.ppPerson)) && ppMode === 'coniugazioni'; showSetup(); return r; })()")
    && ev("(() => { ppMode = 'participio'; wordsRound({ participi: ['prendere-pp'] }, { title: 'R', subtitle: '', doc: '' }); const r = deck.length === 1 && !deck[0].ppPerson && ppMode === 'participio'; showSetup(); return r; })()"),
    'your palest words deal a participle one card, any one of the persons you practise — or the participle itself, as the switch has it');

@@ -23,7 +23,7 @@ ok(ov() && !ov().hidden && pd.querySelectorAll('#chart-body .eg-cell').length ==
    'it opens the chart: the 35 joined forms and the notes');
 const headings = k => [...pd.defaultView.eval(`SECTION_CHARTS.${k}()`).matchAll(/class="en-label">([^<]+)</g)].map(m => m[1].trim());
 ok(JSON.stringify(headings('prepositions')) === JSON.stringify(['What they mean', 'Which article?', 'To, at, in', 'Places: a, in or al?', "At someone's place: da or dal?", 'Getting about: in or a?', 'Where things are: a, da, di or nothing?', 'The uses of di', 'The uses of da', 'Stay apart']),
-   `Le articolate: English headings, with di and da in notes of their own (${headings('prepositions').join(' · ')})`);
+   `Joined with the article: English headings, with di and da in notes of their own (${headings('prepositions').join(' · ')})`);
 ok(headings('phrases').includes('Formal or informal you') && headings('phrases').includes('The many uses of prego') && headings('irregular').includes('The noi and voi forms')
    && !['Tu o Lei', 'Prego', 'Così così?', 'Noi &amp; voi', 'di · da'].some(h => [...headings('phrases'), ...headings('irregular'), ...headings('prepositions')].includes(h)),
    'and the same in every chart: no heading in Italian alone');
@@ -53,16 +53,16 @@ const label = (subj, keyName) => {
   const title = (B.d.querySelector('#chart-body .endings-title') || {}).textContent;
   return `${chartLabel(b)} → ${title}`;
 };
-ok(label('presente', 'parlare') === 'Chart: The endings → Le desinenze', 'Presente, a regular verb: Le desinenze');
-ok(label('presente', 'essere') === 'Chart: The irregulars → Gli irregolari', 'Presente, an irregular verb: Gli irregolari');
-ok(label('adjectives', 'grande') === 'Chart: Agreement → Le concordanze', 'Aggettivi: Le concordanze');
-ok(label('phrases', 'grazie') === 'Chart: In practice → In pratica', 'Frasi: In pratica');
-ok(label('nouns', 'casa') === 'Chart: The plural → Il plurale', 'Sostantivi: Il plurale');
+ok(label('presente', 'parlare') === 'Chart: The endings → The endings', 'Present tense, a regular verb: The endings');
+ok(label('presente', 'essere') === 'Chart: The irregulars → The irregulars', 'Present tense, an irregular verb: The irregulars');
+ok(label('adjectives', 'grande') === 'Chart: Agreement → Agreement', 'Adjectives: Agreement');
+ok(label('phrases', 'grazie') === 'Chart: In practice → In practice', 'Frasi: In practice');
+ok(label('nouns', 'casa') === 'Chart: The plural → The plural', 'Nouns: The plural');
 {
   const C = boot({ 'flipcards-subject': 'racconti', 'mazzo-racconti-words-v1': JSON.stringify({ cestino: { ref: 'nouns:cestino', story: 'fontanella', p: 11, f: 'cestino', on: 1, at: 1 } }) });   // a word marked in a story
   C.ev("selectedNouns = new Set(['cestino']); updateReadout();");
   C.d.getElementById('start-btn').click();
-  ok(C.d.querySelector('.container').dataset.view === 'game' && C.d.getElementById('chart-btn').hidden, 'Racconti has no chart, so no button');
+  ok(C.d.querySelector('.container').dataset.view === 'game' && C.d.getElementById('chart-btn').hidden, 'Stories has no chart, so no button');
 }
 
 // ---- Sostantivi: Il plurale (Dec 2026) ----
@@ -70,7 +70,7 @@ ok(label('nouns', 'casa') === 'Chart: The plural → Il plurale', 'Sostantivi: I
   const box = P.d.createElement('div');
   box.innerHTML = P.ev('SECTION_CHARTS.plurale()');
   ok(box.querySelectorAll('.eg-plur .eg-cell').length === 10 && [...box.querySelectorAll('.eg-plur .eg-cell')].map(c => c.textContent).join() === 'il libro,i libri,la casa,le case,il cane,i cani,la chiave,le chiavi,il problema,i problemi',
-     'Il plurale: -o, -a (f.), -e (m. and f.), -a (m.), singular beside plural');
+     'The plural: -o, -a (f.), -e (m. and f.), -a (m.), singular beside plural');
   const heads = [...box.querySelectorAll('.en-label')].map(h => h.textContent);
   ok(heads.join(' · ') === 'The rule of thumb · The article changes too · No change · Masculine in -a · Keeping c and g hard · Where the i goes: -cia, -gia, -io · Irregular',
      `…then the rule of thumb, the article, what never changes, the spelling traps, the irregulars (${heads.join(' · ')})`);
@@ -106,7 +106,7 @@ ok(seen.includes('adjectives:Chart: Agreement') && seen.includes('presente:Chart
   ok(shape.every(s => s.title && s.notes >= 1 && s.bad === 0), `every chart: a title, and every section opens with its heading (${shape.map(s => `${s.k} ${s.notes}${s.bad ? ` ✗${s.bad}` : ''}`).join(' · ')})`);
   box.innerHTML = R.ev('SECTION_CHARTS.numeri()');
   ok([...box.querySelectorAll('.endings-note')].some(n => n.querySelector('.en-label').textContent === 'The rules' && n.querySelectorAll('.mpv-row').length === 5),
-     'Numeri: the builder, then its five rules as a section of rows');
+     'Numbers: the builder, then its five rules as a section of rows');
   box.innerHTML = R.ev('SECTION_CHARTS.prepositions()');
   const rowsUnder = h => [...box.querySelectorAll('.endings-note')].find(n => n.querySelector('.en-label').textContent === h).querySelectorAll('.mpv-row').length;
   ok(rowsUnder('To, at, in') === 3 && rowsUnder('The uses of di') === 4 && rowsUnder('The uses of da') === 4, 'Preposizioni: to / at / in and the uses of di and da as rows, not a run-on sentence');
@@ -118,6 +118,6 @@ ok(seen.includes('adjectives:Chart: Agreement') && seen.includes('presente:Chart
      'Where things are, a section of its own: a (most), da (lontano, fuori), di (a destra, a sinistra), nothing (sotto, sopra, dietro, dentro)');
   box.innerHTML = R.ev('SECTION_CHARTS.participi()');
   ok(/The patterns English gets wrong/.test(box.querySelector('.chart-group').textContent) && box.querySelector('.pp-chart-pattern .en-label').textContent === 'It works backwards',
-     'Participi: the patterns under a line of their own, each heading capitalised');
+     'Past participles: the patterns under a line of their own, each heading capitalised');
 }
 done();

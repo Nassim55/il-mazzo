@@ -61,11 +61,11 @@ const { boot, ok, done } = require('./harness');
   // ---- Beside every page, not a page of its own ----
   ok(!d.getElementById('path-go') && !d.getElementById('percorso-page'), 'no longer in the section menu, nor a page');
   ok(!!deck() && deck().closest('.pc-root') && d.querySelector('.container').dataset.deck === 'side' && view() === 'setup' && ev('subject') === 'adjectives',
-     'the deck beside the section\'s page (Aggettivi)');
-  ok(!!d.querySelector('#pc-root .pc-ring-btn') && /Tappa 1, 0%/.test(d.querySelector('#pc-root .pc-ring-btn').getAttribute('aria-label')), 'and the ring, for narrower windows: Tappa 1, 0%');
+     'the deck beside the section\'s page (Adjectives)');
+  ok(!!d.querySelector('#pc-root .pc-ring-btn') && /Stage 1, 0%/.test(d.querySelector('#pc-root .pc-ring-btn').getAttribute('aria-label')), 'and the ring, for narrower windows: Stage 1, 0%');
 
   // ---- The deck ----
-  ok(/Tappa 1, I primi 200 nomi/.test(top().getAttribute('aria-label')) && /Tappa 1 · 0\/200/.test(text(top())) && !inDeck('[data-pc-stage]'),
+  ok(/Stage 1, The first 200 nouns/.test(top().getAttribute('aria-label')) && /Stage 1 · 0\/200/.test(text(top())) && !inDeck('[data-pc-stage]'),
      'stage 1 face up, the only stage open');
 
   // ---- The stages after it, locked behind glass ----
@@ -73,21 +73,21 @@ const { boot, ok, done } = require('./harness');
   ok(glass().length === 4 && glass()[0].classList.contains('pc-glass-next') && glass().slice(1, 3).every(g => g.classList.contains('pc-glass-sm')) && !glass()[3].classList.contains('pc-glass-sm'),
      'stages 2 to 5 locked: the next laid open, the two verb stages after it small');
   const nextUp = glass()[0];
-  ok(/Tappa 2, La cucina: locked until Tappa 1 is passed/.test(nextUp.getAttribute('aria-label')) && !!nextUp.querySelector('.pc-glass-under[aria-hidden="true"]')
-     && text(nextUp.querySelector(':scope > .pc-card-head')) === 'Tappa 2La cucina' && !nextUp.querySelector('.pc-glass-under .pc-top-k, .pc-glass-under .pc-dial-big')
-     && !/Pass Tappa|to go/.test(text(nextUp)) && /Name all 133 things/.test(text(nextUp.querySelector('.pc-glass-under'))),
-     'Tappa 2 under the glass, its head (Tappa 2, its name) sharp over it, once, and no line about passing');
-  ok(/Il presente regolare/.test(text(glass()[1])) && /La lezione/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /Il presente irregolare/.test(text(glass()[2])) && !/After Tappa/.test(text(deck())),
-     'Tappe 3 and 4 small, their goals blurred, with no After Tappa line');
+  ok(/Stage 2, La cucina: locked until Stage 1 is passed/.test(nextUp.getAttribute('aria-label')) && !!nextUp.querySelector('.pc-glass-under[aria-hidden="true"]')
+     && text(nextUp.querySelector(':scope > .pc-card-head')) === 'Stage 2La cucina' && !nextUp.querySelector('.pc-glass-under .pc-top-k, .pc-glass-under .pc-dial-big')
+     && !/Pass Stage|to go/.test(text(nextUp)) && /Name all 133 things/.test(text(nextUp.querySelector('.pc-glass-under'))),
+     'Stage 2 under the glass, its head (Stage 2, its name) sharp over it, once, and no line about passing');
+  ok(/The regular present/.test(text(glass()[1])) && /The lesson/.test(text(glass()[1].querySelector('.pc-glass-goals'))) && /The irregular present/.test(text(glass()[2])) && !/After Stage/.test(text(deck())),
+     'Tappe 3 and 4 small, their goals blurred, with no After Stage line');
   ok(glass()[3].querySelector('.pc-glass-under img').getAttribute('src') === 'scenes/strada.jpg' && /Name all 15 verbs in the picture/.test(text(glass()[3])) && !!glass()[3].querySelector('.pc-glass-t') && !glass()[3].querySelector('.pc-glass-goals'),
      'La strada shows its picture under the glass however far off it is, as La cucina does (Dec 24)');
   ok(glass().every(g => !g.querySelector('button, [data-pc-play], [data-pc-lesson], [data-pc-goal]')), 'nothing behind the glass can be played or opened');
-  ok(glass().slice(1).every((g, i) => text(g.querySelector(':scope > .pc-card-head')) === `Tappa ${i + 3}${['Il presente regolare', 'Il presente irregolare', 'La strada'][i]}`),
-     'the small ones numbered the same way, Tappa n over the name');
+  ok(glass().slice(1).every((g, i) => text(g.querySelector(':scope > .pc-card-head')) === `Stage ${i + 3}${['The regular present', 'The irregular present', 'La strada'][i]}`),
+     'the small ones numbered the same way, Stage n over the name');
   ok(glass().every(g => !g.querySelector('svg, .pc-lock-big, .pc-lock-sm, .pc-glass-veil'))
      && glass().every(g => !!g.closest('.pc-stop-locked').querySelector(':scope > .pc-node svg.pc-lock')),
      'no lock in a locked card: its lock is its station on the line (B, Dec 14)');
-  ok(!!inDeck('.pc-deck-head .pc-deck-k .pc-path-ico') && /Il percorso/.test(text(inDeck('.pc-deck-k'))), 'Il percorso with a path beside it');
+  ok(!!inDeck('.pc-deck-head .pc-deck-k .pc-path-ico') && /The path/.test(text(inDeck('.pc-deck-k'))), 'The path with a path beside it');
 
   // ---- The path as a line (Dec 14, D2): a station a card, olive down to yours ----
   const cssLine = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
@@ -95,10 +95,10 @@ const { boot, ok, done } = require('./harness');
   const line = () => stops().map(x => `${(x.className.match(/pc-stop-(\w+)/) || [])[1]}${x.classList.contains('pc-in') ? '<' : ''}${x.classList.contains('pc-out') ? '>' : ''}`).join(' ');
   ok(stops().length === 6 && stops().every(x => x.querySelector(':scope > .pc-node[aria-hidden="true"]')) && line() === 'here locked locked locked locked altre'
      && stops()[0].querySelector(':scope > .pc-top') && stops()[1].querySelector(':scope > .pc-glass-next') && stops()[5].querySelector(':scope > .pc-altre'),
-     `every card a station on the line, Altre tappe last; on Tappa 1 nothing is olive yet (${line()})`);
+     `every card a station on the line, More stages last; on Stage 1 nothing is olive yet (${line()})`);
   ok(/\.pc-node \{[^}]*top: 50%[^}]*translate\(-50%, -50%\)/.test(cssLine) && /\.pc-stop\.pc-in::before, \.pc-stop\.pc-out::after \{ background: var\(--olive\)/.test(cssLine)
      && /\.pc-deck-head \+ \.pc-stop::before, \.pc-stop-altre::after \{ display: none/.test(cssLine),
-     'each station level with its card\'s middle; olive where walked; the line starts at the first station and ends at Altre tappe');
+     'each station level with its card\'s middle; olive where walked; the line starts at the first station and ends at More stages');
 
   // ---- A locked card's why: the lock's pop-out, not the browser's tooltip (Dec 14) ----
   const pointer = (el, type, extra = {}) => {   // jsdom has no PointerEvent: a plain event with its fields
@@ -109,21 +109,21 @@ const { boot, ok, done } = require('./harness');
   const lockPop = () => d.getElementById('lock-pop'), popShown = () => !!lockPop() && !lockPop().hidden;
   ok(glass().every(g => !g.hasAttribute('title') && !g.querySelector('[title], [data-gloss]')), 'no browser tooltip on a locked card, nor a gloss slip of its own');
   pointer(glass()[0].querySelector('.pc-glass-t'), 'pointerover');
-  ok(popShown() && lockPop().classList.contains('pc-lock-pop') && /^La cucina ?the kitchen/.test(text(lockPop())) && /Opens when Tappa 1 is passed/.test(text(lockPop().querySelector('.lp-head')))
-     && lockPop().querySelectorAll('.lp-row').length === 1 && /I primi 200 nomi ?0% · 200 to go/.test(text(lockPop().querySelector('.lp-row'))),
-     `a mouse over Tappa 2: its name and English, when it opens, and what's left of Tappa 1: “${text(lockPop())}”`);
+  ok(popShown() && lockPop().classList.contains('pc-lock-pop') && /^La cucina ?the kitchen/.test(text(lockPop())) && /Opens when Stage 1 is passed/.test(text(lockPop().querySelector('.lp-head')))
+     && lockPop().querySelectorAll('.lp-row').length === 1 && /The first 200 nouns ?0% · 200 to go/.test(text(lockPop().querySelector('.lp-row'))),
+     `a mouse over Stage 2: its name and English, when it opens, and what's left of Stage 1: “${text(lockPop())}”`);
   const lock2 = glass()[0].closest('.pc-stop').querySelector(':scope > .pc-node');
   pointer(glass()[0].querySelector('.pc-glass-t'), 'pointerout', { relatedTarget: lock2 });
   ok(popShown(), 'moving from the card to its lock on the line keeps it');
   pointer(lock2, 'pointerout', { relatedTarget: deck() });
   ok(!popShown(), 'leaving the card puts it away');
   pointer(lock2, 'pointerover');
-  ok(popShown() && /Opens when Tappa 1 is passed/.test(text(lockPop())), 'a mouse over the lock on the line shows it too');
+  ok(popShown() && /Opens when Stage 1 is passed/.test(text(lockPop())), 'a mouse over the lock on the line shows it too');
   pointer(lock2, 'pointerout', { relatedTarget: deck() });
   glass()[1].click();
-  ok(popShown() && /Il presente regolare ?the regular present/.test(text(lockPop())) && /Opens when Tappa 2 is passed/.test(text(lockPop()))
-     && [...lockPop().querySelectorAll('.lp-name')].map(text).join(',') === 'I primi 200 nomi,La cucina',
-     'a tap on Tappa 3: every stage before it still to pass');
+  ok(popShown() && /The regular present ?il presente regolare/.test(text(lockPop())) && /Opens when Stage 2 is passed/.test(text(lockPop()))
+     && [...lockPop().querySelectorAll('.lp-name')].map(text).join(',') === 'The first 200 nouns,La cucina',
+     'a tap on Stage 3: every stage before it still to pass');
   key('Escape');
   ok(!popShown(), 'Escape puts it away');
   glass()[2].click();
@@ -132,15 +132,15 @@ const { boot, ok, done } = require('./harness');
   ok(!popShown(), 'a click elsewhere puts it away');
   inDeck('.pc-altre').click();
   ev("percorsoPlay('regolari:inf'); openPathLesson('irregolari')");
-  ok(view() === 'setup' && !lesson() && /Tappa 1/.test(top().getAttribute('aria-label')), 'nor started from elsewhere: no round, no lesson');
+  ok(view() === 'setup' && !lesson() && /Stage 1/.test(top().getAttribute('aria-label')), 'nor started from elsewhere: no round, no lesson');
   const css0 = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.css'), 'utf8');
   ok(/\.pc-glass-under \{[^}]*blur\(1\.5px\)/.test(css0) && /\.pc-glass-goals \{[^}]*blur\(1\.5px\)/.test(css0), 'lightly blurred, the same blur for both');
-  ok(!/repeating-linear-gradient/.test((css0.match(/\.pc-altre \{[^}]*\}/) || [''])[0]) && /\.pc-altre \{[^}]*dashed/.test(css0), 'Altre tappe a plain dashed card, no hatching');
-  ok(d.querySelectorAll('#pc-deck .pc-top .pc-g').length === 4 && goal('b0').classList.contains('on') && /I nomi 1–50/.test(text(goal('b0'))) && /50 left/.test(text(goal('b0'))),
-     'its four goals, the first picked: I nomi 1–50, 50 left');
-  ok(cta().textContent === 'Start · I nomi 1–50' && !!inDeck('.pc-altre'), 'the dark button, Start; Altre tappe at the foot');
+  ok(!/repeating-linear-gradient/.test((css0.match(/\.pc-altre \{[^}]*\}/) || [''])[0]) && /\.pc-altre \{[^}]*dashed/.test(css0), 'More stages a plain dashed card, no hatching');
+  ok(d.querySelectorAll('#pc-deck .pc-top .pc-g').length === 4 && goal('b0').classList.contains('on') && /Nouns 1–50/.test(text(goal('b0'))) && /50 left/.test(text(goal('b0'))),
+     'its four goals, the first picked: Nouns 1–50, 50 left');
+  ok(cta().textContent === 'Start · Nouns 1–50' && !!inDeck('.pc-altre'), 'the dark button, Start; More stages at the foot');
   inDeck('.pc-altre').click();
-  ok(/when they’re written/.test(text(deck())) && inDeck('.pc-altre').getAttribute('aria-expanded') === 'true', 'Altre tappe: more stages to come');
+  ok(/when they’re written/.test(text(deck())) && inDeck('.pc-altre').getAttribute('aria-expanded') === 'true', 'More stages: more stages to come');
 
   // ---- A goal's words, beside the deck ----
   goal('b0').click();
@@ -149,7 +149,7 @@ const { boot, ok, done } = require('./harness');
   goal('b0').click();
   ok(!fly() && goal('b0').getAttribute('aria-expanded') === 'false', 'tapped again, they close');
   goal('b3').click();
-  ok(/I nomi 151–200/.test(text(fly())) && goal('b3').classList.contains('on') && cta().textContent === 'Start · I nomi 151–200' && /Start · I nomi 151–200/.test(text(fly().querySelector('.pc-cta'))),
+  ok(/Nouns 151–200/.test(text(fly())) && goal('b3').classList.contains('on') && cta().textContent === 'Start · Nouns 151–200' && /Start · Nouns 151–200/.test(text(fly().querySelector('.pc-cta'))),
      'another goal: picked, its words, and the button follows');
   key('Escape');
   ok(!fly(), 'Escape puts the words away');
@@ -173,56 +173,56 @@ const { boot, ok, done } = require('./harness');
   ok(w.getComputedStyle(d.getElementById('pc-root')).display === 'none', 'never in a round');
   await esci();
   ok(view() === 'setup' && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && ev('direction') === 'it-en' && !!deck(),
-     `Esci: back on Aggettivi, the direction as it was, the deck beside it (${w.location.hash})`);
+     `Exit: back on Adjectives, the direction as it was, the deck beside it (${w.location.hash})`);
   ok(ev('selectedNouns.size') === handWas, 'your hand is as it was');
   ev("direction = 'en-it'");
 
   knowIt('nouns', ev('PC_NOUNS.slice(0, 50)'));
   redraw();
-  ok(goal('b0').classList.contains('done') && /✓/.test(text(goal('b0'))) && /Tappa 1 · 50\/200/.test(text(top())), 'the first fifty known: that goal ticked, 50 of 200');
+  ok(goal('b0').classList.contains('done') && /✓/.test(text(goal('b0'))) && /Stage 1 · 50\/200/.test(text(top())), 'the first fifty known: that goal ticked, 50 of 200');
 
   // ---- Stage 1 passed ----
   knowIt('nouns', ev('PC_NOUNS'));
   redraw();
-  ok(text(inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]')) === 'Tappa 1 · passedI primi 200 nomi' && !inDeck('.pc-slim .pc-dial, .pc-slim-r'),
-     `a passed stage folds to Tappa 1 · passed over its name, the ✓ only on its station (${text(inDeck('.pc-slim'))})`);
-  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]') && /Tappa 2, La cucina/.test(top().getAttribute('aria-label')) && /Tappa 3, Il presente regolare: locked/.test(inDeck('.pc-glass-next').getAttribute('aria-label'))
-     && /Il presente irregolare/.test(text(inDeck('.pc-glass-sm'))) && glass().length === 3,
+  ok(text(inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]')) === 'Stage 1 · passedThe first 200 nouns' && !inDeck('.pc-slim .pc-dial, .pc-slim-r'),
+     `a passed stage folds to Stage 1 · passed over its name, the ✓ only on its station (${text(inDeck('.pc-slim'))})`);
+  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="nomi"]') && /Stage 2, La cucina/.test(top().getAttribute('aria-label')) && /Stage 3, The regular present: locked/.test(inDeck('.pc-glass-next').getAttribute('aria-label'))
+     && /The irregular present/.test(text(inDeck('.pc-glass-sm'))) && glass().length === 3,
      'every noun known: stage 1 a slim card, passed; stage 2, the picture, open; stage 3 next behind the glass');
-  ok(line() === 'passed> here< locked locked locked altre', `the line olive from Tappa 1's ✓ down to La cucina's station, no further (${line()})`);
-  ok(inDeck('.pc-glass-next').querySelectorAll('.pc-glass-row').length === 5 && /La lezione/.test(text(inDeck('.pc-glass-next .pc-glass-row'))), 'a verb stage under the glass: its lesson and goals');
+  ok(line() === 'passed> here< locked locked locked altre', `the line olive from Stage 1's ✓ down to La cucina's station, no further (${line()})`);
+  ok(inDeck('.pc-glass-next').querySelectorAll('.pc-glass-row').length === 5 && /The lesson/.test(text(inDeck('.pc-glass-next .pc-glass-row'))), 'a verb stage under the glass: its lesson and goals');
 
   // ---- Tappa 2: the picture ----
-  ok(!!inDeck('.pc-top .pc-scene[data-pc-play="cucina:scene"]') && !inDeck('.pc-top .pc-g') && /Name all 133 things in the picture/.test(text(top())) && /Tappa 2 · 0\/133/.test(text(top())) && cta().textContent === 'Open the picture',
+  ok(!!inDeck('.pc-top .pc-scene[data-pc-play="cucina:scene"]') && !inDeck('.pc-top .pc-g') && /Name all 133 things in the picture/.test(text(top())) && /Stage 2 · 0\/133/.test(text(top())) && cta().textContent === 'Open the picture',
      'a still of the picture in place of goals, and the button opens it');
   cta().click();
   ok(view() === 'scena' && ev('scenePlay.s.id') === 'cucina' && w.location.hash === '#/scene/cucina' && w.getComputedStyle(d.getElementById('pc-root')).display === 'none'
-     && d.getElementById('sc-exit').getAttribute('title') === 'Back to Adjectives', `the picture, over the page, the deck hidden; Esci names the page (${w.location.hash})`);
+     && d.getElementById('sc-exit').getAttribute('title') === 'Back to Adjectives', `the picture, over the page, the deck hidden; Exit names the page (${w.location.hash})`);
   ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-scene-v1') || '{}'); all.cucina = { r: 0, n: { casa: [1, Date.now()], tavolo: [2, Date.now()] } }; localStorage.setItem('mazzo-scene-v1', JSON.stringify(all)); })()`);
   back = popped();
   d.getElementById('sc-exit').click();
   await back;
-  ok(view() === 'setup' && !ev('sceneOn') && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && /Tappa 2 · 2\/133/.test(text(top())) && cta().textContent === 'Name the rest · 131 left' && d.title === `Il Mazzo · ${ev('SUBJECTS.adjectives.title')}`,
-     `Esci: back on Aggettivi, not Le scene; two named, after a miss too (${w.location.hash})`);
+  ok(view() === 'setup' && !ev('sceneOn') && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && /Stage 2 · 2\/133/.test(text(top())) && cta().textContent === 'Name the rest · 131 left' && d.title === `Il Mazzo · ${ev('SUBJECTS.adjectives.title')}`,
+     `Exit: back on Adjectives, not Scenes; two named, after a miss too (${w.location.hash})`);
   ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-scene-v1')); for (const t of SCENES[0].things) all.cucina.n[t.noun] = [1, Date.now()]; localStorage.setItem('mazzo-scene-v1', JSON.stringify(all)); })()`);
   redraw();
-  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="cucina"]') && /Tappa 3, Il presente regolare/.test(top().getAttribute('aria-label')) && /Tappa 4, Il presente irregolare: locked until Tappa 3/.test(inDeck('.pc-glass-next').getAttribute('aria-label')) && glass().length === 2,
+  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="cucina"]') && /Stage 3, The regular present/.test(top().getAttribute('aria-label')) && /Stage 4, The irregular present: locked until Stage 3/.test(inDeck('.pc-glass-next').getAttribute('aria-label')) && glass().length === 2,
      'every thing named: the picture passed; stage 3 open, every goal in it; stage 4 behind the glass');
-  ok(line() === 'passed> passed<> here< locked locked altre', `and on to Tappa 3's (${line()})`);
+  ok(line() === 'passed> passed<> here< locked locked altre', `and on to Stage 3's (${line()})`);
 
   // ---- A verb stage: the lesson first, in the section's place ----
-  ok(/5 steps/.test(text(inDeck('.pc-g-lesson'))) && cta().textContent === 'Begin with the lesson', 'stage 3 not started: La lezione first, and the button says begin with it');
+  ok(/5 steps/.test(text(inDeck('.pc-g-lesson'))) && cta().textContent === 'Begin with the lesson', 'stage 3 not started: The lesson first, and the button says begin with it');
   cta().click();
   ok(!!lesson() && d.querySelector('.container').dataset.page === 'percorso' && w.location.hash === '#/percorso/regolari/lezione' && /1 of 5/.test(text(lesson())) && /The infinitive/.test(text(lesson())),
      'the lesson in the section\'s place: the infinitive first');
-  ok(d.title === 'Il Mazzo · La lezione' && /read/.test(text(inDeck('.pc-g-lesson'))), 'its title, and the deck marks it read');
+  ok(d.title === 'Il Mazzo · The lesson' && /read/.test(text(inDeck('.pc-g-lesson'))), 'its title, and the deck marks it read');
   ok(!!deck() && inDeck('.pc-g-lesson').getAttribute('aria-current') === 'page' && /read/.test(text(inDeck('.pc-g-lesson'))) && /Back to Adjectives/.test(text(lesson().querySelector('.pc-back'))),
      'the deck still beside it, its lesson row current; the way back names the section');
   const next = () => lesson().querySelector('.pc-lesson-nav .pc-cta');
   next().click();
   ok(/2 of 5/.test(text(lesson())) && /Who is doing it/.test(text(lesson())), 'Next: who is doing it');
   next().click();
-  ok(!!lesson().querySelector('.pc-chart .endings'), 'the endings: Le regole\'s own chart');
+  ok(!!lesson().querySelector('.pc-chart .endings'), 'the endings: The rules\'s own chart');
   next().click();
   ok(lesson().querySelectorAll('.pc-conj').length === 4 && ['parlo', 'prendo', 'sento', 'capisco'].every(f => text(lesson()).includes(f)), 'four models, one per pattern, capire among them');
   next().click();
@@ -233,8 +233,8 @@ const { boot, ok, done } = require('./harness');
   lesson().querySelector('.pc-back').click();
   await back;
   ok(!lesson() && view() === 'setup' && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && !d.querySelector('.container').dataset.page && d.title === `Il Mazzo · ${ev('SUBJECTS.adjectives.title')}`,
-     `back from the lesson to Aggettivi, its title too (${w.location.hash}, ${d.title})`);
-  ok(cta().textContent === 'Start · Gli infiniti', 'the lesson read: the button starts the infinitives');
+     `back from the lesson to Adjectives, its title too (${w.location.hash}, ${d.title})`);
+  ok(cta().textContent === 'Start · The infinitives', 'the lesson read: the button starts the infinitives');
 
   inDeck('.pc-g-lesson').click();
   for (let i = 0; i < 4 && lesson(); i++) if (!next().dataset.pcPlay) next().click();
@@ -243,35 +243,35 @@ const { boot, ok, done } = require('./harness');
   await back;   // the lesson steps back first; the round's address follows
   const infs = ev('deck.map(c => c.noun)');
   ok(view() === 'game' && ev('subject') === 'presente' && ev('verbMode') === 'infinitives' && infs.length === 10 && infs.every(k => ev('PC_REG').includes(k)) && ev('deck.every(c => !c.person)'),
-     'Start with the infinitives: ten of the stage\'s verbs, in Presente, no forms');
+     'Start with the infinitives: ten of the stage\'s verbs, in Present tense, no forms');
   await esci();
-  ok(view() === 'setup' && ev('subject') === 'adjectives' && !lesson() && w.location.hash === '#/aggettivi' && ev('verbMode') === 'conjugations', `Esci: Aggettivi again, Presente's mode as it was (${w.location.hash})`);
+  ok(view() === 'setup' && ev('subject') === 'adjectives' && !lesson() && w.location.hash === '#/aggettivi' && ev('verbMode') === 'conjugations', `Exit: Adjectives again, Present tense's mode as it was (${w.location.hash})`);
 
   goal('are').click();
   fly().querySelector('.pc-cta').click();
   const forms = ev('deck.map(c => c.noun + "|" + c.person)');
   ok(view() === 'game' && !fly() && ev('verbMode') === 'conjugations' && forms.length === 30 && new Set(ev('deck.map(c => c.noun)')).size === 5
      && ev("deck.every(c => PC_REG.includes(c.noun) && pcVerbGroup(PC_VERB.get(c.noun)) === 'are' && c.person)"),
-     `I verbi in -are, from its words: five -are verbs, all six persons each (${forms.slice(0, 3).join(', ')}…)`);
+     `Verbs in -are, from its words: five -are verbs, all six persons each (${forms.slice(0, 3).join(', ')}…)`);
   await new Promise(r => { w.addEventListener('popstate', () => w.setTimeout(r, 0), { once: true }); w.history.back(); });
-  ok(view() === 'setup' && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi', `the browser's Back from a round: Aggettivi again (${w.location.hash})`);
+  ok(view() === 'setup' && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi', `the browser's Back from a round: Adjectives again (${w.location.hash})`);
 
   // ---- Stage 3 needs every form too ----
   knowIt('verbs', ev('PC_REG'));
   redraw();
-  ok(/Tappa 3, Il presente regolare/.test(top().getAttribute('aria-label')) && goal('inf').classList.contains('done') && /14%/.test(text(top().querySelector('.pc-dial-big'))), 'every infinitive known is 50 of 350: 14%, not passed yet');
+  ok(/Stage 3, The regular present/.test(top().getAttribute('aria-label')) && goal('inf').classList.contains('done') && /14%/.test(text(top().querySelector('.pc-dial-big'))), 'every infinitive known is 50 of 350: 14%, not passed yet');
   knowIt('forme', ev("pcCards('regolari').filter(([s]) => s === 'forme').map(([, k]) => k)"));
   redraw();
-  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="regolari"]') && /Tappa 4, Il presente irregolare/.test(top().getAttribute('aria-label')) && glass().length === 1
-     && /Tappa 5, La strada: locked until Tappa 4/.test(inDeck('.pc-glass-next').getAttribute('aria-label')) && /Name all 15 verbs in the picture/.test(text(inDeck('.pc-glass-next'))) && inDeck('.pc-glass-next img').getAttribute('src') === 'scenes/strada.jpg',
+  ok(!!inDeck('.pc-slim.pc-passed[data-pc-stage="regolari"]') && /Stage 4, The irregular present/.test(top().getAttribute('aria-label')) && glass().length === 1
+     && /Stage 5, La strada: locked until Stage 4/.test(inDeck('.pc-glass-next').getAttribute('aria-label')) && /Name all 15 verbs in the picture/.test(text(inDeck('.pc-glass-next'))) && inDeck('.pc-glass-next img').getAttribute('src') === 'scenes/strada.jpg',
      'every form known too: stage 3 passed, stage 4 open, only stage 5 behind the glass, the street under it');
 
   // ---- A passed stage opens again ----
   inDeck('.pc-slim[data-pc-stage="nomi"]').click();
-  ok(/Tappa 1/.test(top().getAttribute('aria-label')) && /Practise any fifty again/.test(text(top())) && cta().textContent === 'Practise again' && !!inDeck('.pc-slim[data-pc-stage="irregolari"]') && /^Tappa 4 · \d+\/175 · here/.test(text(inDeck('.pc-slim[data-pc-stage="irregolari"]'))),
+  ok(/Stage 1/.test(top().getAttribute('aria-label')) && /Practise any fifty again/.test(text(top())) && cta().textContent === 'Practise again' && !!inDeck('.pc-slim[data-pc-stage="irregolari"]') && /^Stage 4 · \d+\/175 · here/.test(text(inDeck('.pc-slim[data-pc-stage="irregolari"]'))),
      'a passed stage opens again, to practise; the one you\'re on folds to a slim card, marked here');
   inDeck('.pc-slim[data-pc-stage="irregolari"]').click();
-  ok(/Tappa 4/.test(top().getAttribute('aria-label')) && /4 steps/.test(text(inDeck('.pc-g-lesson'))) && d.querySelectorAll('#pc-deck .pc-top .pc-g[data-pc-goal]').length === 6, 'stage 4: its own lesson, the infinitives, then the verbs in fives');
+  ok(/Stage 4/.test(top().getAttribute('aria-label')) && /4 steps/.test(text(inDeck('.pc-g-lesson'))) && d.querySelectorAll('#pc-deck .pc-top .pc-g[data-pc-goal]').length === 6, 'stage 4: its own lesson, the infinitives, then the verbs in fives');
   goal('b0').click();
   ok(fly().querySelectorAll('.pc-vrow').length === 5 && fly().querySelectorAll('.pc-sqs .pc-sq').length === 30 && /essere/.test(text(fly())) && /Six squares a verb/.test(text(fly())), 'a five: each verb with a square a form');
   goal('b0').click();
@@ -288,7 +288,7 @@ const { boot, ok, done } = require('./harness');
       }
       showSetup();
     })()`);
-    ok(/Tappa 5, La strada/.test(on('.pc-top').getAttribute('aria-label')) && !on('.pc-glass') && /Tappa 5 · 0\/15/.test(text(on('.pc-top'))) && /Name all 15 verbs in the picture. Each is a verb of Tappa 3 or 4/.test(text(on('.pc-top')))
+    ok(/Stage 5, La strada/.test(on('.pc-top').getAttribute('aria-label')) && !on('.pc-glass') && /Stage 5 · 0\/15/.test(text(on('.pc-top'))) && /Name all 15 verbs in the picture. Each is a verb of Stage 3 or 4/.test(text(on('.pc-top')))
        && on('.pc-top .pc-cta').textContent === 'Open the picture', `stage 4 passed: stage 5 open, the street to name (${text(on('.pc-top')).slice(0, 60)})`);
     on('.pc-top .pc-cta').click();
     ok(S.w.location.hash === '#/scene/strada' && S.ev("scenePlay.s.id") === 'strada', 'Open the picture: La strada');
@@ -329,7 +329,7 @@ const { boot, ok, done } = require('./harness');
      `the deck 264px wide, beside the page only where both fit (from ${roomW}px), the words just past it`);
 
   // ---- Narrower: the ring and its sheet ----
-  ok(w.location.hash === '#/sostantivi', `on Sostantivi (${w.location.hash})`);
+  ok(w.location.hash === '#/sostantivi', `on Nouns (${w.location.hash})`);
   d.querySelector('#pc-root .pc-ring-btn').click();
   ok(!!sheet() && sheet().getAttribute('aria-modal') === 'true' && w.location.hash === '#/percorso' && !!sheet().querySelector('.pc-top') && sheet().contains(d.activeElement),
      `the ring opens the deck as a sheet, with an address of its own (${w.location.hash})`);
@@ -337,7 +337,7 @@ const { boot, ok, done } = require('./harness');
   ok(!!sheet().querySelector('.pc-inwords') && sheet().querySelectorAll('.pc-inwords .pc-vrow').length === 5 && !fly() && d.activeElement === sheet().querySelector('.pc-g[data-pc-goal="b1"]'),
      'in the sheet a goal opens its words under it');
   sheet().querySelector('.pc-slim[data-pc-stage="nomi"]').click();
-  ok(w.location.hash === '#/percorso/nomi' && /Tappa 1/.test(text(sheet().querySelector('.pc-top-k'))), `another stage in the sheet: its address (${w.location.hash})`);
+  ok(w.location.hash === '#/percorso/nomi' && /Stage 1/.test(text(sheet().querySelector('.pc-top-k'))), `another stage in the sheet: its address (${w.location.hash})`);
   back = popped();
   sheet().querySelector('.pc-x').click();
   await back;
@@ -351,7 +351,7 @@ const { boot, ok, done } = require('./harness');
   await back;
   ok(view() === 'game' && !sheet() && ev('subject') === 'nouns', 'a round from the sheet: the sheet goes');
   await esci();
-  ok(view() === 'setup' && !sheet() && w.location.hash === '#/sostantivi', `Esci: the page again, the sheet closed (${w.location.hash})`);
+  ok(view() === 'setup' && !sheet() && w.location.hash === '#/sostantivi', `Exit: the page again, the sheet closed (${w.location.hash})`);
 
   // ---- The addresses ----
   ok(ev("parseRoute('#/percorso').page") === 'percorso' && ev("parseRoute('#/percorso/regolari').view") === 'regolari' && ev("parseRoute('#/percorso/regolari/lezione').lesson") === true
@@ -362,7 +362,7 @@ const { boot, ok, done } = require('./harness');
   const L = boot({ ...progress, 'flipcards-subject': 'nouns' }, h => h.history.replaceState(null, '', '#/percorso/irregolari/lezione'));
   ok(L.d.querySelector('.container').dataset.page === 'percorso' && /Why irregular/.test(L.d.querySelector('.pc-lesson-page').textContent) && !!L.d.getElementById('pc-deck'), 'a link to a lesson opens it, the deck beside it');
   const K = boot({ 'flipcards-subject': 'nouns' }, h => h.history.replaceState(null, '', '#/percorso/irregolari/lezione'));
-  ok(!K.d.querySelector('.pc-lesson-page') && K.w.location.hash === '#/percorso' && /Tappa 1/.test(K.d.querySelector('#pc-sheet .pc-top').getAttribute('aria-label')) && !!K.d.querySelector('#pc-sheet .pc-glass-next'),
+  ok(!K.d.querySelector('.pc-lesson-page') && K.w.location.hash === '#/percorso' && /Stage 1/.test(K.d.querySelector('#pc-sheet .pc-top').getAttribute('aria-label')) && !!K.d.querySelector('#pc-sheet .pc-glass-next'),
      `a link to a stage still locked: no lesson, the path open where you are (${K.w.location.hash})`);
   const S = boot({ 'flipcards-subject': 'nouns' }, h => h.history.replaceState(null, '', '#/percorso'));
   ok(!!S.d.getElementById('pc-sheet') && S.w.location.hash === '#/percorso' && S.d.querySelector('.container').dataset.view === 'setup', 'a link to the path opens its sheet, where the window is narrow');

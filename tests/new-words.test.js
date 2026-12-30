@@ -32,7 +32,7 @@ ok(ev(`stats[${JSON.stringify(card.noun)}] === undefined`) && ev(`loadSrs('nouns
    && ev('score') === 2 && ev('streak') === 4 && !ev(`roundMissed.has(${JSON.stringify(card.key)})`),
    'nothing counted: no history, no review, the score and streak as they were, not among the missed');
 ok(ev(`!!freeLooks()['nouns:${card.noun}']`) && JSON.parse(ev(`localStorage.getItem('mazzo-free-look-v1')`))[`nouns:${card.noun}`].at > 0, 'the free look is kept, so it is given once');
-ok(d.getElementById('submit').textContent === 'Riscrivi →' && /first look is free — type it below/.test(d.getElementById('retype-hint').textContent),
+ok(d.getElementById('submit').textContent === 'Write it again →' && /first look is free — type it below/.test(d.getElementById('retype-hint').textContent),
    'then the answer is typed out, as after any skip');
 d.getElementById('answer').value = card.italian; d.getElementById('submit').click();
 ok(ev('index') === 1 && B.errors.length === 0, 'typed out: on to the next card');
@@ -59,7 +59,7 @@ ok(tag(d).hidden && skip(d).textContent === 'Skip', 'a word answered only Italia
 
 // ---- Presente: under the verb's own part; the infinitive card isn't tagged ----
 ({ d, ev } = round('presente', ['parlare']));
-ok(!tag(d).hidden && tag(d).textContent === 'new verb', 'Presente: new verb');
+ok(!tag(d).hidden && tag(d).textContent === 'new verb', 'Present tense: new verb');
 skip(d).click();
 ok(/New verb — the answer is/.test(fbText(d)) && ev(`!!freeLooks()['verbs:parlare']`), 'its free look is kept under its part (verbs:parlare)');
 ({ d, ev } = round('presente', ['parlare'], { setup: w => { fresh(w); w.MAZZO_INFINITIVE_FIRST = true; } }));
@@ -72,7 +72,7 @@ ok(!ev('verbGate') && !tag(d).hidden && skip(d).textContent === 'Skip · free', 
 ({ d, ev } = round('mipiace', ['mi-manca-l-italia']));
 ok(tag(d).textContent === 'new sentence', 'Al contrario: new sentence');
 skip(d).click();
-ok(/New sentence — the sentence is Mi manca l'Italia\./.test(fbText(d)) && d.getElementById('submit').textContent === 'Riscrivi →', 'its free look: New sentence — the sentence is …, then typed out');
+ok(/New sentence — the sentence is Mi manca l'Italia\./.test(fbText(d)) && d.getElementById('submit').textContent === 'Write it again →', 'its free look: New sentence — the sentence is …, then typed out');
 
 // ---- Kept in backups, synced ----
 ok(ev("storageKeys().includes('mazzo-free-look-v1')") && ev("syncedKeys().get('mazzo-free-look-v1')") === 'latest', 'the free looks are in backups and synced (latest per word)');

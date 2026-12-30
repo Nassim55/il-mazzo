@@ -205,9 +205,9 @@ ok(P.ev('peekAt') === 0 && P.d.getElementById('answer').value === '', 'a hardwar
 pDot(1);
 ok(P.ev('peekAt') === -1 && pShown('#mz-kb') && pShown('#game-area > .input-row') && pSkip(), 'your ringed dot brings them back');
 pType(); pSubmit();
-ok(pc.classList.contains('back-full') && pShown('#mz-kb') && pShown('#game-area > .answer-extras'), 'answered: the whole back, with Avanti and the tools');
+ok(pc.classList.contains('back-full') && pShown('#mz-kb') && pShown('#game-area > .answer-extras'), 'answered: the whole back, with Next and the tools');
 pDot(0);
-ok(P.ev('peekAt') === 0 && !pShown('#mz-kb') && !pShown('#game-area > .answer-extras'), 'looking back from there: no Avanti, no tools');
+ok(P.ev('peekAt') === 0 && !pShown('#mz-kb') && !pShown('#game-area > .answer-extras'), 'looking back from there: no Next, no tools');
 pDot(1);
 ok(P.ev('index') === 1 && pc.classList.contains('back-full') && pShown('#mz-kb') && pShown('#game-area > .answer-extras'), 'and back on your card they return');
 ok(P.warns.length === 0 && P.errors.length === 0 && warns.length === 0 && errors.length === 0, 'no warnings or errors');

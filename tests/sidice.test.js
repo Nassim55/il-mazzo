@@ -7,7 +7,7 @@ const B = boot({ 'flipcards-subject': 'sidice' });
 const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly');
 ok(ev("FAMILIES.find(f => f.key === 'grammatica').sections.join()") === 'determiners,pronouns,prepositions,expressions' && d.getElementById('app-title').textContent === 'Expressions',
-   'in Expressions, which closes Grammatica (with Frasi, Dec 22 2026)');
+   'in Expressions, which closes Grammar (with Frasi, Dec 22 2026)');
 
 // ---- The cards ----
 ok(ev('SIDICE_ITEMS.length') === 97 && ev('SIDICE_THEMES.map(t => t.nouns.length).join()') === '9,8,8,8,9,8,8,9,8,8,7,7', '97 sentences in twelve topics');
@@ -18,10 +18,10 @@ ok(ev("cardsForItem(SIDICE_ITEMS[0])[0].sentPerson") === 'io' && !ev("'person' i
 
 // ---- The page ----
 const groups = [...d.querySelectorAll('#noun-map .map-group[data-group]')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Avere: 4 · Fare: 3 · Altri verbi: 5 · Frasi: 6', `La mappa, in teaching order: ${groups.join(' · ')}`);
+ok(groups.join(' · ') === 'Avere: 4 · Fare: 3 · Altri verbi: 5 · Frasi: 6', `The map, in teaching order: ${groups.join(' · ')}`);
 d.getElementById('rules-btn').click();
 const chart = d.getElementById('chart-overlay').textContent;
-ok(d.querySelectorAll('#chart-overlay .phrases-panel:first-of-type .mpv-row').length === 12 && /Three kinds of hot/.test(chart) && /il caffè è caldo/.test(chart), 'Le regole: what English says and the verb Italian uses, and the three kinds of hot');
+ok(d.querySelectorAll('#chart-overlay .phrases-panel:first-of-type .mpv-row').length === 12 && /Three kinds of hot/.test(chart) && /il caffè è caldo/.test(chart), 'The rules: what English says and the verb Italian uses, and the three kinds of hot');
 d.getElementById('chart-close').click();
 
 // ---- Playing ----
@@ -65,7 +65,7 @@ ok(why('Ho bisogno di un caffè.', 'mi serve un caffè') === 'RIGHT' && why('Fa 
 ok(ev("(() => { setCardContext('mipiace'); const c = cardsForItem(MIPIACE_ITEMS[0])[0]; setCardContext('sidice'); return c.swapRule === null; })()"),
    "other sections' cards carry no swap line, so their Why is unchanged");
 
-ok(!ev("WORD_SECTIONS.includes('sidice')"), 'like Pronomi, its phrases stay in the section — your palest and most missed are single words');
+ok(!ev("WORD_SECTIONS.includes('sidice')"), 'like Pronouns, its phrases stay in the section — your palest and most missed are single words');
 const kept = (store, key) => ev(`(() => { try { return Object.prototype.hasOwnProperty.call(JSON.parse(localStorage.getItem('${store}') || '{}'), '${key}'); } catch (e) { return false; } })()`);
 ok(kept('sidice-stats-v1', 'ho-fame') && ev("syncedKeys().has('sidice-stats-v1:hist') && storageKeys().includes('sidice-assoc-v1')"), 'its progress is kept, backed up and synced');
 ok(B.errors.length === 0, 'no errors along the way');

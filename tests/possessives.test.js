@@ -9,17 +9,17 @@ const { d, ev } = B;
 ok(B.errors.length === 0 && B.warns.length === 0, 'loads cleanly — every word of every accepted answer in the deck, no phrase or English prompt twice');
 const tabs = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
 ok(tabs.length === 11 && tabs[6] === 'My, this, some' && tabs[5] === 'Numbers' && tabs[7] === 'Pronouns' && tabs[8] === 'Prepositions' && d.getElementById('app-title').textContent === 'My, this, some'
-   && ev("familyOf('determiners').key") === 'grammatica', 'in My, this, some, which opens Grammatica (with Questo e quello, Dec 22 2026)');
+   && ev("familyOf('determiners').key") === 'grammatica', 'in My, this, some, which opens Grammar (with Questo e quello, Dec 22 2026)');
 ok(ev('POSS_ITEMS.length') === 71 && ev('POSS_ITEMS.filter(n => n.pl).length') === 46 && ev('POSS_ITEMS.flatMap(cardsForItem).length') === 117,
    '71 phrases — 46 of them singular/plural pairs — 117 cards');
 const groups = [...d.querySelectorAll('#noun-map .map-group')].map(g => `${g.dataset.label}: ${d.querySelectorAll(`#noun-map .map-row[data-group="${g.dataset.group}"]`).length}`);
-ok(groups.join(' · ') === 'Di chi?: 7 · Casi speciali: 4 · Questo e quello: 2 · Quanti: 6 · Da soli: 6', `La mappa: a row per owner (mio … loro, and formal Suo), then the special cases (${groups.join(' · ')})`);
+ok(groups.join(' · ') === 'Di chi?: 7 · Casi speciali: 4 · Questo e quello: 2 · Quanti: 6 · Da soli: 6', `The map: a row per owner (mio … loro, and formal Suo), then the special cases (${groups.join(' · ')})`);
 // ---- Chosen like the other sections (Nov 2026): the map, one Practise switch ----
 const rows = [...d.querySelectorAll('#noun-map .map-row')].map(r => r.dataset.topic);
 ok(rows.slice(0, 11).join() === ev('POSS_THEMES.map(t => t.key).join()') && rows[0] === 'mio' && rows[6] === 'loro',
    'the rows keep their teaching order — mio, tuo, suo… loro, then the special cases — whatever you know best');
 ok(d.getElementById('theme-row').hidden && d.getElementById('grid-fold').hidden && !d.getElementById('number-toggle') && !d.getElementById('weak-panel'),
-   'no theme chips, no grid of phrases, no Singolare/Plurale toggle, no Da ripassare: the map is the way to choose');
+   'no theme chips, no grid of phrases, no Singolare/Plurale toggle, no To go over again: the map is the way to choose');
 ok([...d.querySelectorAll('#mode-toggle .mode-option')].map(b => b.textContent).join() === 'Singular and plural,Singular' && d.querySelector('#mode-toggle .mode-option.active').dataset.mode === 'both',
    'one Practise switch: Singular and plural · Singular — both, to start with');
 
@@ -45,7 +45,7 @@ B = boot({ 'flipcards-subject': 'possessives' });
 B.ev("selectedNouns = new Set([POSS_ITEMS.find(n => n.it === 'mia sorella').noun]); updateReadout();");
 B.d.getElementById('start-btn').click();
 ok(B.ev('deck.map(c => c.italian).join(" | ")') === 'mia sorella | le mie sorelle', 'a pair is dealt together: mia sorella, then le mie sorelle');
-ok(B.d.getElementById('pronoun-hint').textContent === '+ possessivo', 'the card says what it drills: + possessivo');
+ok(B.d.getElementById('pronoun-hint').textContent === '+ possessive', 'the card says what it drills: + possessive');
 const answer = (s) => { B.d.getElementById('answer').value = s; B.d.getElementById('submit').click(); };
 answer('mia sorella');
 const fb = () => B.d.getElementById('feedback').textContent.replace(/\s+/g, ' ');
@@ -76,7 +76,7 @@ ok(/nella = in \+ la/.test(why('nella mia borsa', 'in la mia borsa')), 'with a p
 const note = it => B.ev(`(() => { const n = POSS_ITEMS.find(n => n.it === ${JSON.stringify(it)}); return n.note; })()`).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 ok(/^Agreement suo agrees with libro , masculine singular — not with the owner: his or hers, the same word/.test(note('il suo libro'))
    && /^Loro never changes — the article shows the gender and number: il loro cane/.test(note('il loro cane'))
-   && /^In una parola in \+ la → nella Agreement mia agrees with borsa/.test(note('nella mia borsa')) && /^After the noun/.test(note('a casa mia')),
+   && /^In one word in \+ la → nella Agreement mia agrees with borsa/.test(note('nella mia borsa')) && /^After the noun/.test(note('a casa mia')),
    'each note says what the possessive agrees with — or why there\'s no article, or how the preposition joins');
 ok(['nostro', 'vostre', 'sua', 'tue'].every(w => B.ev(`sentWordInfo(${JSON.stringify(w)}, 'la').kind`) === 'poss') && B.ev("sentWordInfo('loro', 'il').owner") === 'loro' && B.ev("sentWordInfo('loro', 'a').kind") !== 'poss',
    'every form is known as a possessive — loro only after an article (a loro is "to them")');

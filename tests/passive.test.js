@@ -32,15 +32,15 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   // ---- On the setup screen ----
   let B = boot({ 'flipcards-subject': 'nouns' }, fakes());
   const btn = B.d.getElementById('spasso-btn'), start0 = B.d.getElementById('start-btn');
-  ok(btn && btn.previousElementSibling === start0 && btn.textContent.trim() === '' && btn.querySelector('svg.spasso-ico') && /^A spasso — .*the Italian then the English, 5 times over, on a loop/.test(btn.title)
+  ok(btn && btn.previousElementSibling === start0 && btn.textContent.trim() === '' && btn.querySelector('svg.spasso-ico') && /^Hands-free, out and about: .*the Italian then the English, 5 times over, on a loop/.test(btn.title)
        && !B.d.querySelector('#direction-toggle [data-direction="spasso"]') && B.d.querySelectorAll('#direction-toggle [data-direction]').length === 2 && !B.d.querySelector('#direction-toggle [data-direction="listen"]'),
-     'A spasso is its own round button right after Start, headphones drawn in line, no words; the switch keeps to EN → IT and IT → EN');
+     'Hands-free is its own round button right after Start, headphones drawn in line, no words; the switch keeps to EN → IT and IT → EN');
   B.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
   const tempoN = B.ev("NOUN_THEMES.find(t => t.key === 'tempo').nouns.length");
-  ok(tempoN > 10 && !btn.hidden && btn.getAttribute('aria-label') === `A spasso · ${tempoN} cards: choose which to hear, nothing to type` && /^▶ Start · /.test(start0.textContent) && /choose which of your cards to hear/.test(btn.title),
+  ok(tempoN > 10 && !btn.hidden && btn.getAttribute('aria-label') === `Hands-free · ${tempoN} cards: choose which to hear, nothing to type` && /^▶ Start · /.test(start0.textContent) && /choose which of your cards to hear/.test(btn.title),
      'with a hand: shown, its name says what it does; Start still says ▶ Start');
   B.ev("selectedNouns = new Set(['casa', 'pane', 'sole']); deckTopics = null; updateReadout();");
-  ok(btn.getAttribute('aria-label') === 'A spasso · 3 cards: choose which to hear, nothing to type', '…however small');
+  ok(btn.getAttribute('aria-label') === 'Hands-free · 3 cards: choose which to hear, nothing to type', '…however small');
   B.ev("clearHand(); topicsIn(['tempo']); updateReadout();");
   B.ev("window.__heard = 0; const realPH = startPassiveHand; startPassiveHand = () => { window.__heard++; }; window.__realPH = realPH;");
   btn.click();
@@ -48,8 +48,8 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   btn.click();
   B.ev("startPassiveHand = window.__realPH;");
   B.ev("selectedNouns = new Set(); capValue = ''; updateReadout();");
-  ok(start0.disabled && !btn.hidden && btn.getAttribute('aria-disabled') === 'true' && btn.getAttribute('aria-label') === 'A spasso · add some cards to hear them',
-     'with nothing to play, Start waits and A spasso stays, faded');
+  ok(start0.disabled && !btn.hidden && btn.getAttribute('aria-disabled') === 'true' && btn.getAttribute('aria-label') === 'Hands-free · add some cards to hear them',
+     'with nothing to play, Start waits and Hands-free stays, faded');
   btn.click();
   ok(B.d.getElementById('spasso-pop').hidden && btn.getAttribute('aria-expanded') === 'false', '…and a tap on it opens nothing');
   B.ev("selectedNouns = new Set(['casa']); deckTopics = null; updateReadout();");
@@ -66,13 +66,13 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   await finish(B);
   ok(last(B).text === en(cards[0]) && last(B).voice.name === 'Daniel' && last(B).rate === 0.95, 'then the English, in an English voice (British first)');
   for (let k = 0; k < 4; k++) await finish(B);
-  ok(B.w.__said.length === 6 && last(B).text === en(cards[0]) && txt(B, 'passive-rep') === 'Ripetizione 3 di 5', '…and again: on the third time round, it says so');
+  ok(B.w.__said.length === 6 && last(B).text === en(cards[0]) && txt(B, 'passive-rep') === 'Repeat 3 of 5', '…and again: on the third time round, it says so');
   for (let k = 0; k < 5; k++) await finish(B);
-  ok(B.w.__said.length === 11 && last(B).text === it(cards[1]) && txt(B, 'passive-where') === 'Carta 2 di 2 · giro 1' && txt(B, 'passive-rep') === 'Ripetizione 1 di 5',
+  ok(B.w.__said.length === 11 && last(B).text === it(cards[1]) && txt(B, 'passive-where') === 'Card 2 of 2 · round 1' && txt(B, 'passive-rep') === 'Repeat 1 of 5',
      'five times Italian-and-English, then the next card');
   ok(B.w.__said.slice(0, 10).map(u => u.voice.name).join() === 'Alice,Daniel,Alice,Daniel,Alice,Daniel,Alice,Daniel,Alice,Daniel', 'always the Italian first, the English right after');
   for (let k = 0; k < 10; k++) await finish(B);
-  ok(B.w.__said.length === 21 && /giro 2/.test(txt(B, 'passive-where')) && B.ev('passive.cards.map(c => c.noun).sort().join()') === 'casa,pane'
+  ok(B.w.__said.length === 21 && /round 2/.test(txt(B, 'passive-where')) && B.ev('passive.cards.map(c => c.noun).sort().join()') === 'casa,pane'
      && last(B).text === it(B.ev('passive.cards[0].noun')), 'at the end of the deck, round again (in a new order) — for as long as it\'s left on');
   ok(!B.w.localStorage.getItem('sostantivi-stats-v1') && !B.w.localStorage.getItem('sostantivi-stats-v1:srs'), 'nothing heard is counted: no scores, no reviews');
 
@@ -83,7 +83,7 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   if (playing.onend) playing.onend(); await wait(B);
   ok(B.w.__said.length === before, '…and nothing more is said, even as the stopped line ends');
   B.d.getElementById('passive-play').click();
-  ok(B.w.__said.length === before + 1 && B.ev('passive.index') === at && last(B).voice.name === 'Alice', 'Riprendi carries on with the same card, from its Italian');
+  ok(B.w.__said.length === before + 1 && B.ev('passive.index') === at && last(B).voice.name === 'Alice', 'Pick up carries on with the same card, from its Italian');
   B.d.getElementById('passive-next').click(); await wait(B, 120);
   ok(B.ev('passive.index') === (at + 1) % 2 && last(B).text === it(B.ev('passive.cards[passive.index].noun')), '⏭ the next card, from its Italian');
   B.d.getElementById('passive-prev').click(); await wait(B, 120);
@@ -97,8 +97,8 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   tapLoopTo(B, 10); loop.click();
   ok(txt(B, 'passive-reps') === '1' && loop.getAttribute('aria-label') === 'Repeats: 1. Tap for 2', '…and after 10, back to 1');
   loop.click(); loop.click();
-  ok(txt(B, 'passive-reps') === '3' && JSON.parse(B.w.localStorage.getItem('mazzo-passive-v1')).reps === 3 && txt(B, 'passive-rep') === 'Ripetizione 1 di 3'
-     && B.d.querySelectorAll('#passive-dots .passive-dot').length === 3 && B.d.querySelectorAll('#passive-dots .now').length === 1, 'Ripetizioni: remembered on this device, the dots following');
+  ok(txt(B, 'passive-reps') === '3' && JSON.parse(B.w.localStorage.getItem('mazzo-passive-v1')).reps === 3 && txt(B, 'passive-rep') === 'Repeat 1 of 3'
+     && B.d.querySelectorAll('#passive-dots .passive-dot').length === 3 && B.d.querySelectorAll('#passive-dots .now').length === 1, 'Repeats: remembered on this device, the dots following');
   const n0 = B.w.__said.length;
   for (let k = 0; k < 6; k++) await finish(B);
   ok(B.w.__said.length === n0 + 6 && B.ev('passive.index') !== at, 'three times each now');
@@ -110,10 +110,10 @@ const tapLoopTo = (B, n) => { for (let k = 0; k < 10 && B.ev('passivePrefs.reps'
   ok(cardEl.classList.contains('card') && cardEl.querySelector(':scope > .feedback > .feedback-body > .fb-head #passive-it') && txt(B, 'passive-it') === B.ev('sayText(passive.cards[passive.index])')
      && txt(B, 'passive-en') === pc.english && B.d.getElementById('passive-en').classList.contains('prompt'),
      'the card\'s back: the Italian large in its head, the English in the corner');
-  ok(cardEl.querySelector('.fb-head > .passive-dots-row > #passive-prev + #passive-dots') && cardEl.querySelector('.fb-head > .passive-play') && cardEl.querySelector('#passive-loop .passive-loop-lbl').dataset.gloss === 'ripetizioni',
+  ok(cardEl.querySelector('.fb-head > .passive-dots-row > #passive-prev + #passive-dots') && cardEl.querySelector('.fb-head > .passive-play') && cardEl.querySelector('#passive-loop .passive-loop-lbl').dataset.gloss === 'repeats',
      '⏮ and ⏭ either side of the dots, play on the rule, the loop in the corner');
   const noteOnly = el => { const c = el.cloneNode(true); c.querySelector('.feedback-example')?.remove(); return c.innerHTML.replace(/ $/, ''); };   // the example runs on at its end
-  ok(cardEl.querySelector('.fb-lines .feedback-note') && cardEl.querySelector('.fb-lines .fb-lbl').textContent === 'nota' && noteOnly(cardEl.querySelector('.feedback-note')) === pc.note
+  ok(cardEl.querySelector('.fb-lines .feedback-note') && cardEl.querySelector('.fb-lines .fb-lbl').textContent === 'note' && noteOnly(cardEl.querySelector('.feedback-note')) === pc.note
      && !!cardEl.querySelector('.origin') === !!B.ev('originHTML(passive.cards[passive.index])'), 'its journey and note, as after a typed answer');
   B.d.getElementById('passive-next').click(); await wait(B, 120);
   ok(noteOnly(cardEl.querySelector('.feedback-note')) === B.ev('passive.cards[passive.index].note') && B.d.querySelectorAll('#passive-body > .fb-head').length === 1 && B.d.querySelectorAll('#passive-body .fb-lines').length === 1,

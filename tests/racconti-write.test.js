@@ -123,9 +123,9 @@ ok(d.querySelectorAll('.rc-para [role="button"]').length === 57 && !d.querySelec
 ok(!prova() && score() === '0 of 57 paragraphs correct' && !!d.querySelector('.rc-eyebrow #rc-score') && ticked() === '', 'nothing saved before a paragraph is checked; one plain score, in the line over the title');
 pick(0);
 ok(d.querySelector('.container').dataset.writing === '1' && !!d.getElementById('rcw-input') && /^My name is Paolo/.test(nowText()) && d.querySelector('.rc-para.is-now .rc-p').getAttribute('aria-current') === 'true'
-   && strip().textContent.trim() === 'Controlla' && !strip().querySelector('.rcw-bar, .rcw-count'), 'a tap on a paragraph: that one highlighted, and a box for the Italian with nothing else in it');
+   && strip().textContent.trim() === 'Check' && !strip().querySelector('.rcw-bar, .rcw-count'), 'a tap on a paragraph: that one highlighted, and a box for the Italian with nothing else in it');
 type(para(0)); go();
-ok(/All 5 sentences right/.test(status()) && d.getElementById('rcw-go').textContent === 'Avanti →' && prova() && prova().paras[0].ok === 1
+ok(/All 5 sentences right/.test(status()) && d.getElementById('rcw-go').textContent === 'Next →' && prova() && prova().paras[0].ok === 1
    && score() === '1 of 57 paragraphs correct' && ticked() === '0',
    'all right: saved at once, 1 of 57 correct, and the paragraph gets its tick');
 ok(!/My name is Paolo/.test(strip().textContent) && /Mi chiamo Paolo/.test(d.querySelector('.rcw-marked').textContent) && /^(Correct\. )?My name is Paolo/.test(nowText()),
@@ -134,17 +134,17 @@ ok(d.querySelector('.rc-para[data-p="0"]').classList.contains('is-now') && /^Cor
    && d.querySelector('.rc-para[data-p="0"] .rc-p').lang === 'en' && !/Mi chiamo/.test(d.querySelector('.rc-text').textContent),
    'and the page stays in English — no Italian on it, neither the story\'s nor yours; the paragraph keeps its highlight');
 go();
-ok(ev('rcw.p') === 1 && /^Every morning/.test(nowText()) && prova().cur === 1, 'Avanti: the next paragraph');
+ok(ev('rcw.p') === 1 && /^Every morning/.test(nowText()) && prova().cur === 1, 'Next: the next paragraph');
 
 // No Sbircia, First letters or Salta (Dec 2026, Nassim: clutter — any paragraph can be chosen, so there's nothing to skip)
 ok(!d.getElementById('rcw-peek') && !d.getElementById('rcw-letters') && !d.getElementById('rcw-skip') && !d.querySelector('.rcw-hints')
-   && !/Sbircia|First letters|Salta/.test(strip().textContent), 'the strip: just where you are, the box and Controlla — no Sbircia, First letters or Salta');
+   && !/Sbircia|First letters|Skip/.test(strip().textContent), 'the strip: just where you are, the box and Check — no Sbircia, First letters or Skip');
 // Only the first sentence: the rest missed — and straight on (Dec 2026, Nassim: no typing the missed sentences again)
 type(firstSentence(1)); go();
 const of1 = prova().paras[1].of;
 ok(of1 > 2 && status() === `1 of ${of1} sentences right` && prova().paras[1].ok === 0 && score() === '1 of 57 paragraphs correct' && !d.querySelector('[data-rcw-mine]')
-   && !d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Avanti →',
-   'only the first sentence written: the rest missed, nothing to type again, Avanti — and no “mine was right” for a sentence not written at all');
+   && !d.getElementById('rcw-retype') && d.getElementById('rcw-go').textContent === 'Next →',
+   'only the first sentence written: the rest missed, nothing to type again, Next — and no “mine was right” for a sentence not written at all');
 ok(d.querySelectorAll('.rcw-marked .rcw-s.is-none').length === 1 && d.querySelectorAll('.rcw-s.is-none .rcw-miss').length === of1 - 1
    && d.querySelectorAll('.rcw-marked .rcw-s.is-right').length === 1,
    'the sentences not written gathered in one card, after the one you wrote');
@@ -153,7 +153,7 @@ go();
 // A slip: explained, with its pattern; the missed sentence typed again
 type('Ma oggi è sabato. Oggi lavoro.'); go();
 ok(status() === '1 of 2 sentences right' && /Oggi <s class="rcw-wrong">|<mark class="rcw-miss">non<\/mark>/.test(d.querySelector('.rcw-marked').innerHTML)
-   && !d.getElementById('rcw-retype') && !d.querySelector('.rcw-target') && d.getElementById('rcw-go').textContent === 'Avanti →'
+   && !d.getElementById('rcw-retype') && !d.querySelector('.rcw-target') && d.getElementById('rcw-go').textContent === 'Next →'
    && d.querySelectorAll('.rcw-marked [data-rcw-mine]').length === 1 && d.querySelector('[data-rcw-mine]').dataset.rcwMine === '1'
    && prova().paras[2].ok === 0 && JSON.stringify(prova().paras[2].m) === '[1]',
    'a slip: 1 of 2 right, the missing word marked in your sentence, a “mine was right” beside it — nothing to type again, saved as a slip in sentence 2');
@@ -174,15 +174,15 @@ ok(wrong.length === 2 && wrong.every(c => c.querySelector('[data-rcw-mine]') && 
    && cards.some(c => c.classList.contains('is-right')) && cards.map(c => c.className).join() !== wrong.map(c => c.className).join(),
    'sentence by sentence: a card for each wrong one, its “mine was right” and its whys inside it; the right ones between them');
 const tagText = [...d.querySelectorAll('.rcw-why .rcw-tag')].map(t => t.textContent);
-ok(tagText.some(t => /C’è \/ ci sono · first time/.test(t)) && tagText.some(t => /Il tempo con fare · first time/.test(t)), `each slip's pattern tagged: ${tagText.join(' | ')}`);
+ok(tagText.some(t => /C’è \/ ci sono · first time/.test(t)) && tagText.some(t => /The weather with fare · first time/.test(t)), `each slip's pattern tagged: ${tagText.join(' | ')}`);
 const pats = store('mazzo-patterns-v1');
 ok(pats.ce.t.slice(-1)[0][1] === 0 && pats['tempo-fare'].t.slice(-1)[0][1] === 0 && pats['tempo-fare'].ex[0].you === 'è caldo' && pats['tempo-fare'].ex[0].right === 'fa caldo',
    'each try kept, with what you wrote: è caldo for fa caldo');
 [...d.querySelectorAll('[data-rcw-sheet="tempo-fare"]')][0].click();
 const sheet = d.getElementById('rcw-sheet');
-ok(sheet && /Il tempo con fare/.test(sheet.querySelector('.rcw-sheet-title').textContent) && /Three kinds of hot/.test(sheet.textContent) && /ho caldo/.test(sheet.textContent)
+ok(sheet && /The weather with fare/.test(sheet.querySelector('.rcw-sheet-title').textContent) && /Three kinds of hot/.test(sheet.textContent) && /ho caldo/.test(sheet.textContent)
    && /Fuori fa freddo, ma la cucina è calda/.test(sheet.textContent) && /è caldo/.test(sheet.querySelector('.rcw-record + section, .rcw-sheet').textContent) && /Practise · 3 paragraphs/.test(sheet.textContent),
-   'Spiegami: the sheet — the trap, three kinds of hot, the story\'s own lines, your record, and Practise · 3 paragraphs');
+   'Explain: the sheet — the trap, three kinds of hot, the story\'s own lines, your record, and Practise · 3 paragraphs');
 sheet.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 ok(!d.getElementById('rcw-sheet'), 'Esc closes it');
 const hot = ev("rcw.res.sents.findIndex(x => /caldo/.test(x.it))");
@@ -248,7 +248,7 @@ d.querySelector('[data-rcw-p="2"]').click();
 type(para(2)); go();
 ok(prova().paras[2].goes.map(g => g[1]).join() === '0,1' && score() === '2 of 57 paragraphs correct' && ticked() === '0,2', 'one missed before, right this time: correct — 2 of 57');
 go();
-ok(ev('rcw.p') === 3, 'Avanti: the next paragraph not yet correct');
+ok(ev('rcw.p') === 3, 'Next: the next paragraph not yet correct');
 
 // Correct stays correct (Dec 22 2026, Nassim) — and can be done again
 d.querySelector('[data-rcw-p="2"]').click();
@@ -257,7 +257,7 @@ type('Ma oggi è sabato. Oggi lavoro.'); go();
 ok(status() === '1 of 2 sentences right' && score() === '2 of 57 paragraphs correct' && ticked() === '0,2' && prova().paras[2].goes.map(g => g[1]).join() === '0,1,0',
    'a slip the next time is shown and saved, but the paragraph stays correct: still 2 of 57');
 go();
-ok(ev('rcw.p') === 3 && prova().cur === 3, 'and Avanti goes on to the next one not yet correct');
+ok(ev('rcw.p') === 3 && prova().cur === 3, 'and Next goes on to the next one not yet correct');
 d.querySelector('[data-rcw-p="5"]').click();
 
 // A click off the paragraph puts it down (Dec 2026): no highlight, no strip, no keys; picked up again as it was
@@ -314,14 +314,14 @@ ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-racconti-write-v
   delete pr.paras[57]; localStorage.setItem('mazzo-racconti-write-v1', JSON.stringify(all)); rcwGoTo(57); })()`);
 type(firstSentence(57) + ' Ciao.'); go();
 const lastOne = ev('rcwText(RACCONTI[0]).length - rcwCorrect(RACCONTI[0]).size');
-if (lastOne) { go(); ok(ev('rcw.p') === 57 && ev('rcw.phase') === 'type', 'the only one left, missed: Avanti brings it back'); type(para(57)); go(); }
+if (lastOne) { go(); ok(ev('rcw.p') === 57 && ev('rcw.phase') === 'type', 'the only one left, missed: Next brings it back'); type(para(57)); go(); }
 go();
 ok(/All 57 paragraphs correct/.test(strip().textContent) && !!d.getElementById('rcw-again') && prova().cur === 0, 'the last one correct: All 57 paragraphs correct');
 d.getElementById('rcw-again').click();
 type('Ciao.'); go();
 ok(ev('rcw.p') === 0 && score() === '57 of 57 paragraphs correct' && ticked().split(',').length === 57 && !/correct/.test(status()), 'Write it again from the start: the first paragraph, and a miss takes nothing away');
 go();
-ok(ev('rcw.p') === 1 && ev('rcw.phase') === 'type', 'with all of them correct, Avanti simply goes through the story');
+ok(ev('rcw.p') === 1 && ev('rcw.phase') === 'type', 'with all of them correct, Next simply goes through the story');
 
 // a pattern that keeps slipping: its sheet says so
 ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-patterns-v1')); all.ce = { t: [[1, 0, 'x'], [2, 0, 'x'], [3, 1, 'x'], [4, 0, 'x']], ex: [] }; localStorage.setItem('mazzo-patterns-v1', JSON.stringify(all)); })()`);
