@@ -85,8 +85,7 @@ ok(d.querySelectorAll('.rt-strip .map-cell.in').length === 6 && !d.querySelector
 d.getElementById('back-to-setup').click();
 
 // ---- A round across sections names each ----
-ev(`startMixedSession([{ subj: 'nouns', n: SUBJECTS.nouns.items.find(i => i.noun === 'pane') }, { subj: 'avverbi', n: AVV_ITEMS[0] }],
-  { title: 'Ripasso del giorno', subtitle: 'Il Mazzo', doc: 'Ripasso' })`);
+ev("wordsRound({ nouns: ['pane'], avverbi: [AVV_ITEMS[0].noun] }, { title: 'Your palest words', subtitle: 'Il Mazzo', doc: 'Il Mazzo' })");
 ok(ev('reviewMode') || ev('deck.length') === 2, 'a mixed round of a noun and a little word');
 finish();
 const secs = [...d.querySelectorAll('.round-topics .rt-sec')].map(e => e.textContent);

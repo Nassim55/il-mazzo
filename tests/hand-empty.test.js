@@ -1,7 +1,7 @@
 // The empty hand (Dec 2026, Nassim chose B of the canvas "Il Mazzo — the empty hand": the fan of option 4 with the
 // button of option 6): with no cards, the dock holds a card you can press, two blank cards fanned behind it. A tap
 // goes up to where the section's topics come from, puts the focus on the first ＋ Add and makes each one not yet in
-// the deck glow once. Ripasso's plain slot (a message, not an action) is unchanged.
+// the deck glow once.
 const { boot, ok, done } = require('./harness');
 
 (async () => {
@@ -51,10 +51,6 @@ const { boot, ok, done } = require('./harness');
   const rc = [...R.d.querySelectorAll('[data-rc-toggle]:not(.in)')];
   ok(rc.length && rc.every(b => b.classList.contains('glow-once')), 'Racconti: a tap lights each story\'s ＋ Add');
   ok([P, M, R].every(x => x.errors.length === 0), 'no errors in the other sections');
-
-  // ---- Ripasso's slot is a message, not a button ----
-  const plain = ev("(() => { const f = document.createElement('div'); drawFan(f, [], 'All done for today ✓'); return f.innerHTML; })()");
-  ok(/hand-slot/.test(plain) && !/hand-empty|<button/.test(plain) && /All done for today ✓/.test(plain), 'a plain slot (Ripasso: All done for today) stays text');
 
   // ---- The styles: hover only where there is one; the glow; no transitions for reduced motion ----
   const css = d.querySelector('style').textContent;

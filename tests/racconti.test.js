@@ -2,7 +2,7 @@
 // marks it at once — saved there and then, no button, no wait — shows its meaning and makes it a card (its dictionary
 // form, the story's sentence as its example). Nov 25: a tap only shows the meaning; Segna, in the word's box, marks it.
 // A tap anywhere else closes the box. A mark is one pale wash (Dec 23 2026), gone once the card is known. A
-// marked deck word keeps the deck's key, so practising it anywhere counts (ripasso-anywhere tests that).
+// marked deck word keeps the deck's key, so practising it anywhere counts (twins tests that).
 const { boot, ok, done } = require('./harness');
 const B = boot({ 'flipcards-subject': 'racconti' });
 const { d, ev } = B;

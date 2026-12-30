@@ -13,7 +13,7 @@ ok(ev("FAMILIES[0].folds.find(g => g.name === 'Verbs').sections.join()") === 'pr
 // ---- The cards ----
 ok(ev('PP_ITEMS.length') === 250 && ev('[...verbData, ...irregularVerbData].every(v => PP_ITEMS.some(n => n.inf === v.it))'), 'every verb in the deck, once');
 ok(ev('new Set(PP_ITEMS.map(n => n.noun)).size') === 250 && ev('new Set(PP_ITEMS.map(n => n.phrase.en)).size') === 250, 'no key and no English prompt twice');
-ok(ev('PP_ITEMS.every(n => n.noun === `${n.inf}-pp`)'), 'keys are <infinitive>-pp, so Ripasso never twins them with the present tense');
+ok(ev('PP_ITEMS.every(n => n.noun === `${n.inf}-pp`)'), 'keys are <infinitive>-pp, so they are never twins of the present tense');
 const item = inf => ev(`(() => { const n = PP_ITEMS.find(x => x.inf === ${JSON.stringify(inf)}); return { it: n.it, en: n.phrase.en, alts: n.phrase.itAlts, enAlts: n.phrase.enAlts, note: n.note, pp: n.pp }; })()`);
 const fare = item('fare'), andare = item('andare'), piacere = item('piacere'), sembrare = item('sembrare'), cambiare = item('cambiare'), nascere = item('nascere');
 ok(fare.it === 'ho fatto' && fare.en === "I've done" && /the <em>-tto<\/em> family/.test(fare.note), "fare: I've done → ho fatto, irregular, the -tto family");
@@ -132,12 +132,13 @@ ok(saveP.split(',').length === 5 && saveP.includes('andare-pp|noi,andare-pp|loro
 ok(d.getElementById('prompt').textContent && d.getElementById('pronoun-hint').textContent === ev('deck[0].pp.inf'), 'the infinitive still beneath the English');
 ev('showSetup()');
 ok(JSON.parse(B.w.localStorage.getItem('mazzo-verb-persons-v1')).participi.join() === 'noi,loro', 'the persons are kept for Participi, beside the present tense\'s');
-ok(ev("(() => { ppMode = 'participio'; startMixedSession([{ subj: 'participi', n: PP_ITEMS.find(n => n.inf === 'prendere') }], { title: 'R', subtitle: '', doc: '' }); const c = deck[0]; const r = !!c.ppPerson && ppMode === 'participio'; showSetup(); return r; })()"),
-   'Ripasso deals one person of a participle, as it does a present-tense verb — and leaves the switch as it was');
+ok(ev("(() => { ppMode = 'coniugazioni'; wordsRound({ participi: ['prendere-pp', 'andare-pp'] }, { title: 'R', subtitle: '', doc: '' }); const r = deck.length === 2 && deck.every(c => ['noi', 'loro'].includes(c.ppPerson)) && ppMode === 'coniugazioni'; showSetup(); return r; })()")
+   && ev("(() => { ppMode = 'participio'; wordsRound({ participi: ['prendere-pp'] }, { title: 'R', subtitle: '', doc: '' }); const r = deck.length === 1 && !deck[0].ppPerson && ppMode === 'participio'; showSetup(); return r; })()"),
+   'your palest words deal a participle one card, any one of the persons you practise — or the participle itself, as the switch has it');
 ev("saveVerbPersons('participi', ['io', 'tu', 'lui', 'noi', 'voi', 'loro']); ppMode = 'participio';");
 
-// ---- Kept, and in Ripasso ----
-ok(ev("RIPASSO_SECTIONS.includes('participi')"), 'participles come back in Ripasso del giorno');
+// ---- Kept, and among your palest words ----
+ok(ev("WORD_SECTIONS.includes('participi')"), 'participles are among your palest and your most missed');
 const kept = (store, key) => ev(`(() => { try { return Object.prototype.hasOwnProperty.call(JSON.parse(localStorage.getItem('${store}') || '{}'), '${key}'); } catch (e) { return false; } })()`);
 ok(kept('participi-stats-v1', 'prendere-pp') && kept('participi-stats-v1:srs', 'prendere-pp') && !kept('verbi-regolari-stats', 'prendere-pp'), 'its progress has stores of its own');
 ok(ev("syncedKeys().has('participi-stats-v1:hist') && storageKeys().includes('participi-assoc-v1')"), 'backed up and synced');

@@ -15,17 +15,17 @@ ok(panel().querySelector('.prog-tiles + .prog-split') && panel().querySelector('
    'the known / learning / not tried bar sits right under the numbers it pictures, with its key');
 ok(Object.keys(hist()).length === 1 && hist()[t].k === 0 && /Your daily history starts/.test(panel().textContent), 'a first visit starts the history, today');
 
-// ---- The bar's key (Dec 2026): one item a line; known split into well known (Ripasso waits 8+ days) and newly known ----
+// ---- The bar's key (Dec 2026): one item a line; known split into well known (the schedule's box 4 and up) and newly known ----
 {
   const ks = B.ev('NOUN_FREQUENCY_ORDER.slice(0, 9)'), st = {}, srs = {};
-  ks.forEach((k, i) => { st[k] = { seen: 10, wrong: 0 }; srs[k] = { b: i < 5 ? 5 : 3, d: t + 3, l: t - 1, rl: t - 1, rd: 4, h: '1111111111' }; });   // 5 at a 16-day gap, 3 at 4 days
+  ks.forEach((k, i) => { st[k] = { seen: 10, wrong: 0 }; srs[k] = { b: i < 5 ? 5 : 3, d: t + 3, l: t - 1, rl: t - 1, rd: 4, h: '1111111111' }; });   // 5 in box 5, 3 in box 3
   st[ks[8]] = { seen: 3, wrong: 2 }; srs[ks[8]] = { b: 1, d: t + 1, l: t - 1, rl: t - 1, rd: 1, h: '010' };   // one still learning
   const K = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify(st), 'sostantivi-stats-v1:srs': JSON.stringify(srs) });
   const key = K.d.getElementById('map-panel').querySelector('.prog-split + .prog-split-key');
   const lines = key ? [...key.children].map(li => `${li.querySelector('span').textContent} ${li.querySelector('b').textContent}`) : [];
   const total = K.ev('SUBJECTS.nouns.items.length');
   ok(key && key.tagName === 'UL' && lines.join(' | ') === `well known 5 | newly known 3 | learning 1 | not tried ${total - 9}`, `the key, a line each: ${lines.join(' | ')}`);
-  ok(/8\+ days/.test(key.children[0].title) && /within a week/.test(key.children[1].title) && key.children[1].querySelector('i.s-k2'),
+  ok(/last time it came back/.test(key.children[0].title) && /another day makes it well known/.test(key.children[1].title) && key.children[1].querySelector('i.s-k2'),
      'well known and newly known say what they mean on hover; newly known has the light green swatch');
   ok(/5 well known, 3 newly known, 1 learning/.test(K.d.querySelector('#map-panel .prog-split').getAttribute('aria-label')), 'the bar\'s label names both greens');
 }
@@ -43,9 +43,9 @@ B.d.getElementById('answer').value = 'the hut'; B.d.getElementById('submit').cli
 B.d.querySelector('.override-btn').click();
 ok(hist('nouns', 'it-en')[t].n === 1 && hist('nouns', 'it-en')[t].r === 1, '"I was right": the day\'s wrong answer becomes a right one');
 B = boot({ 'flipcards-subject': 'nouns', 'aggettivi-stats-v1': JSON.stringify({ piccolo: { seen: 4, wrong: 2 } }) });
-B.ev('startRipasso()');
+B.ev('startMissed()');
 B.d.getElementById('answer').value = B.ev('deck[index].italian'); B.d.getElementById('submit').click();
-ok(hist('adjectives')[t] && hist('adjectives')[t].n === 1, 'a Ripasso answer counts in its own section\'s history');
+ok(hist('adjectives')[t] && hist('adjectives')[t].n === 1, 'in a round of your most missed, an answer counts in its own section\'s history');
 
 // ---- With a history: the numbers, the charts, the tooltips, the ranges ----
 const H = {};
@@ -89,7 +89,7 @@ B.ev("saveMapPrefs({ progRange: '90' }); showSetup()");
 ok(charts()[0].querySelectorAll('.prog-hit').length === 41 && panel().querySelector('[data-prog-range="all"]').classList.contains('active'), 'a range saved before (3 months) reads as all');
 const wk = B.ev(`(() => { const h = loadHist('nouns', 'en-it'); let n = 0, r = 0; for (let d = ${t} - 6; d <= ${t}; d++) if (h[d]) { n += h[d].n; r += h[d].r; } return Math.round(r / n * 100); })()`);
 ok(charts()[1].querySelector('svg').getAttribute('aria-label').includes(`${wk}% lately`), `getting it right: ${wk}% in the latest week (in the chart's label; no caption)`);
-ok(!/Ripasso|due today/.test(panel().textContent), 'no Ripasso chart: the bell says what\'s due');
+ok(!/Ripasso|due today/.test(panel().textContent), 'nothing in it is due');
 
 // ---- Sync, reset, the other sections ----
 const m = B.ev(`syncMergeHistory({ 5: { n: 10, r: 8, k: 3, p: 5 } }, { 5: { n: 14, r: 11, k: 4, p: 6 } }, { 5: { n: 13, r: 9, k: 5, p: 5 } })`);

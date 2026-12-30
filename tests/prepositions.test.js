@@ -1,6 +1,6 @@
 // Preposizioni: the old preposizioni game rebuilt inside Il Mazzo — fusion drills and usage
 // cards from the deck's own words, a rule for every kind of slip (Why), the fusion table,
-// La mappa in six groups with one Practise switch (Nov 30), Ripasso and sync.
+// La mappa in six groups with one Practise switch (Nov 30), and sync.
 const { boot, ok, done } = require('./harness');
 const { w, d, ev, errors, warns } = boot({ 'flipcards-subject': 'prepositions' });
 ok(errors.length === 0 && warns.length === 0, 'loads cleanly: every word of every card is in the deck, a small word or a name');
@@ -278,10 +278,10 @@ ok(cells.length === 35 && cells.includes('dello') && cells.includes("nell'") && 
 }
 d.getElementById('chart-close').click();
 
-// ---- In Ripasso, synced, and a round ends properly ----
-ev(`(() => { const s = loadSrs('prepositions', 'en-it'); s['parlo-del-libro'] = { b: 1, d: today(), l: today() - 1 }; saveSrs('prepositions', 'en-it', s); })()`);
-ok(ev("loadSrs('prepositions', 'en-it')['parlo-del-libro']") && !ev("dueList('en-it').some(x => x.subj === 'prepositions')"),
-   'answers still schedule the cards, but Ripasso del giorno is for single words: the phrases stay here');
+// ---- Synced, and a round ends properly ----
+ev(`(() => { const s = loadSrs('prepositions', 'en-it'); s['parlo-del-libro'] = { b: 1, d: today(), l: today() - 1, h: '000' }; saveSrs('prepositions', 'en-it', s); writeStats('prepositions', 'en-it', { ...readStats('prepositions', 'en-it'), 'parlo-del-libro': { seen: 3, wrong: 3 } }); })()`);
+ok(ev("sectionFigures('prepositions').missed.some(c => c.key === 'parlo-del-libro')") && !ev("mostMissed().some(c => c.s === 'prepositions')"),
+   'your palest and most missed are single words: a phrase you keep missing stays here');
 d.getElementById('change-btn').click();
 ok(ev("syncedKeys().has('preposizioni-stats-v1') && syncedKeys().has('preposizioni-stats-v1:srs') && storageKeys().includes('preposizioni-stats-v1')"), 'and their progress syncs and is backed up');
 const errs = [];

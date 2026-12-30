@@ -80,8 +80,9 @@ ok(phone.some(r => /#table \.hand-side > \.spasso-btn/.test(r.selectorText || ''
 // ---- The map's panel stays put (from 900px; jsdom applies no media queries, so read the rules) ----
 const wide = [...d.styleSheets].flatMap(sh => [...sh.cssRules]).filter(r => r.media && /min-width: 900px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
 const rule = sel => wide.find(r => r.selectorText && r.selectorText.replace(/\s+/g, ' ') === sel);
-const pr = rule('.container[data-view="setup"] #map-panel');
-ok(pr && pr.style.position === 'fixed' && /--band-h/.test(pr.style.top) && /--dock-reach/.test(pr.style.getPropertyValue('max-height')) && pr.style.getPropertyValue('overflow-y') === 'auto',
+const pr = rule('.container[data-view="setup"] :is(.map-side, .map-layout > #map-panel)'), inSide = rule('.container[data-view="setup"] .map-side > #map-panel');   // since Dec 30 2026 in a column with your palest words, on the maps
+ok(pr && pr.style.position === 'fixed' && /--band-h/.test(pr.style.top) && /--dock-reach/.test(pr.style.getPropertyValue('max-height')) && pr.style.getPropertyValue('overflow-y') === 'auto'
+   && inSide && inSide.style.position === 'static' && inSide.style.getPropertyValue('overflow-y') === 'auto',
    'a wide screen: the panel is fixed under the heading, stops short of the dock and its cards, and scrolls inside itself');
 // The cards on the right (Dec 2026): the fan sits in the panel's column, the count, direction and Start before it
 const fanR = rule('.container[data-view="setup"] #table .hand-fan'), sideR = rule('.container[data-view="setup"] #table .hand-side');
@@ -89,7 +90,7 @@ ok(fanR && /360px/.test(fanR.style.flex) && fanR.style.getPropertyValue('margin-
    'a wide screen: the cards sit at the dock\'s right, under the panel; the count, direction and Start at its left');
 ok(ev('dockReach()') === 0 && d.getElementById('table').style.getPropertyValue('--dock-reach') === '0px' && !d.documentElement.style.getPropertyValue('--dock-reach'),
    'jsdom: no layout, so the cards reach nothing (set on the dock, not the root: a new value there restyled the whole page)');
-ok(rule('.container[data-view="setup"] .map-layout:has(> #map-panel)') && wide.some(r => /:has\(#map-panel\) #game-area/.test(r.selectorText || '') && r.style.getPropertyValue('margin-right') === '382px'),
+ok(rule('.container[data-view="setup"] .map-layout:has(#map-panel)') && wide.some(r => /:has\(#map-panel\) #game-area/.test(r.selectorText || '') && r.style.getPropertyValue('margin-right') === '382px'),
    'the page beside it is one column, clear of it');
 // Its own scroll survives a redraw of the same topic; another topic starts at its top
 Object.defineProperty(w.HTMLElement.prototype, 'scrollTop', { configurable: true, get() { return this._st || 0; }, set(v) { this._st = v; } });

@@ -1,6 +1,6 @@
 // L'ultimo mazzo (Dec 2026, Nassim: the deck I'm playing saves itself, so I can always go back to it): every round
 // keeps a snapshot of itself as you play, in its own slot — never the saved deck's — and Da fare offers it back.
-// Ripasso and a quick round of the missed leave it alone; the saved deck and it stay apart.
+// A quick round of the missed leaves it alone; the saved deck and it stay apart.
 const { boot, ok, done } = require('./harness');
 
 const KEY = 'mazzo-last-deck-v1', SAVED = 'mazzo-saved-deck-v1';
@@ -48,16 +48,16 @@ B.ev('showSetup()');
 B.d.getElementById('last-restart').click();
 ok(B.ev('index') === 0 && B.ev('score') === 0, 'from the start, mid-way: back to card 1');
 
-// ---- A new deck takes its place; Ripasso and the quick round don't ----
+// ---- A new deck takes its place, your most missed too; the quick round doesn't ----
 start(['cane', 'gatto']);
 ok(snap().id !== id && snap().deck.length === 2, 'a new deck from the setup becomes the last deck');
 const two = B.w.localStorage.getItem(KEY);
 B.ev('showSetup()');
 B = boot({ 'flipcards-subject': 'nouns', [KEY]: two, 'sostantivi-stats-v1': JSON.stringify({ pane: { seen: 6, wrong: 3 }, casa: { seen: 4, wrong: 2 } }) });
-B.ev('startRipasso()');
+B.ev('startMissed()');
 play();
 B.ev('showSetup()');
-ok(B.w.localStorage.getItem(KEY) === two, 'Ripasso leaves it alone (it has its own row)');
+ok(snap().id !== JSON.parse(two).deck.id && snap().review && snap().index === 1 && /Your most missed · card 2 of 2 · 1 right so far/.test(B.d.getElementById('last-resume').textContent), 'a round of your most missed, left part-way: the last deck now, by its name (Ripasso del giorno kept out of here until Dec 30 2026)');
 start(['pane', 'casa', 'libro']);
 const round = B.ev('deck.map(c => c.key)');
 play(false); play(); play();

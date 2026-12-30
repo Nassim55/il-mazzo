@@ -1,5 +1,5 @@
 // Verbs: choosing which persons to practise (io, tu, lui/lei, noi, voi, loro), per
-// section — in rounds, in Ripasso del giorno, saved, backed up and synced. Presente (Dec 2026)
+// section — in rounds, among your palest words, saved, backed up and synced. Presente (Dec 2026)
 // has its own choice, starting from the regular verbs' old one until it has one.
 const { boot, ok, done } = require('./harness');
 const quiet = w => { w.confirm = () => true; w.alert = () => {}; };
@@ -59,10 +59,11 @@ P.d.querySelector('#person-picker .person-chip[data-person="loro"]').click();
 const pSaved = JSON.parse(P.ev("localStorage.getItem('mazzo-verb-persons-v1')"));
 ok(on(P.d) === 'noi,loro' && pSaved.presente.join() === 'noi,loro' && pSaved.verbs.join() === 'noi', 'changing it saves Presente\'s own and leaves the regular verbs\' alone');
 const t = ev('today()');
+const pale = { b: 5, d: t + 4, l: t - 20, rl: t - 20, rd: 4, h: '1111111111' }, forms = [`${v1}|noi`, `${v1}|io`, `${v2}|noi`];
 const R = boot({ 'flipcards-subject': 'nouns', 'mazzo-verb-persons-v1': JSON.stringify({ verbs: ['noi'] }),
-                 'verbi-regolari-stats:srs': JSON.stringify({ [v1]: { b: 1, d: t, l: null }, [v2]: { b: 1, d: t, l: null } }) }, quiet);
-R.d.getElementById('ripasso-start').click();
-ok(R.ev('deck.length') === 2 && R.ev('deck.every(c => c.person === "noi")'), 'Ripasso del giorno asks only the chosen persons too');
+                 'presente-forme-stats-v1': JSON.stringify(Object.fromEntries(forms.map(k => [k, { seen: 10, wrong: 0 }]))), 'presente-forme-stats-v1:srs': JSON.stringify(Object.fromEntries(forms.map(k => [k, pale]))) }, quiet);
+R.d.querySelector('#pale [data-pale="palest"]').click();
+ok(R.ev('deck.length') === 2 && R.ev('deck.every(c => c.person === "noi")'), 'your palest words ask only the chosen persons too');
 for (const bad of [{ verbs: [] }, { presente: 'nonsense' }]) {
   const X = boot({ 'flipcards-subject': 'presente', 'mazzo-verb-persons-v1': JSON.stringify(bad) }, quiet);
   ok(on(X.d) === 'io,tu,lui,noi,voi,loro' && X.errors.length === 0, `an empty or damaged saved choice falls back to all six (${JSON.stringify(bad)})`);

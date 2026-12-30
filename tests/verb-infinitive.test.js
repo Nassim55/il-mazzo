@@ -82,6 +82,6 @@ ok(onScreen(B).gate && onScreen(B).italian === 'essere', 'the irregular verbs st
 B = boot({ 'flipcards-subject': 'verbs', 'mazzo-verb-persons-v1': JSON.stringify({ infinitiveFirst: false }) }, on);
 B.ev("selectedNouns = new Set(['parlare']); updateReadout();"); el(B, 'start-btn').click();
 ok(!onScreen(B).gate && onScreen(B).person === 'io', "Prima l'infinito unticked: straight to the forms");
-ok(B.ev("wantsInfinitive({ noun: 'parlare', person: 'io', subject: 'verbs' })") === false, 'not in Ripasso\'s mixed rounds, where each verb comes as a single form');
+ok(B.ev("wantsInfinitive({ noun: 'parlare', person: 'io', subject: 'verbs' })") === false, 'not in a round across sections, where each verb comes as a single form');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

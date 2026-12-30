@@ -42,15 +42,21 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   ok(hash() === '#/oggi' && $('#container').dataset.tab === 'today' && text('.ph-h') === 'Today', 'a phone opens on Today (#/oggi)');
   ok($$('.map-row').length === 0, 'and never draws the computer’s map behind it');
   ok($$('#ph-tabs .ph-tab').map(b => b.textContent.trim()).join('|') === 'Today|Cards|Hand|Stories|Progress' && $('#ph-tabs [aria-current="page"]').dataset.phTab === 'today', 'four places along the foot, your hand between them');
-  ok(text('.ph-pale h2') === 'Your 5 palest words' && $$('.ph-pale-sq i').length === 5 && text('.ph-pale-words').startsWith('il giorno, l\'anno, il tempo'), `the words you know that are fading, the palest first (${text('.ph-pale-words')})`);
+  ok(text('.ph-pale h2') === 'Your 5 palest words' && $$('.ph-pale .pale-sq i').length === 5 && text('.ph-pale .pale-words').startsWith('il giorno, l\'anno, il tempo'), `the words you know that are fading, the palest first (${text('.ph-pale .pale-words')})`);
+  ok(text('.ph-pale .pale-more') === 'Your most missed word' && !/Ripasso|due/.test(text('#ph-page')), 'under them, the ones you keep missing — and no Ripasso del giorno (it went on Dec 30 2026)');
   ok(/La mia manoEmpty: choose a topic/.test(text('.ph-rows')) && /Il percorsoStage 1 · \d+ nouns to go/.test(text('.ph-rows')) && !/Paragraph/.test(text('.ph-rows')), `under them, what's waiting (${text('.ph-rows')})`);
   ok(/^\d+ words/.test(text('.ph-words')), `and how many words you can say (${text('.ph-words')})`);
   tap('[data-ph="palest"]');
   ok(B.ev('container.dataset.view') === 'game' && B.ev('deck.length') === 5 && B.ev("deck.every(c => c.subject === 'nouns')") && text('#app-title') === 'Your palest words' && B.ev('selectedNouns.size') === 0, 'Bring them back: a round of just those, your hand as it was');
   while (B.ev('container.dataset.view') === 'game') answer();
-  ok(!/RIPASSO/.test(text('.badge')) && !/today's review/.test(text('.card.complete')), `its end is a round's, not Ripasso's (${text('.badge')})`);
+  ok(!/RIPASSO/.test(text('.badge')) && !/today's review/.test(text('.card.complete')), `its end is a round's (${text('.badge')})`);
   await settle(() => tap('#back-to-setup'));
-  ok(hash() === '#/oggi' && text('.ph-pale h2') === 'Nothing is fading' && /Next to go: \S+.* and \d more|Next to go/.test(text('.ph-pale .ph-say')), `back on Today: nothing fading, and what's next to (${text('.ph-pale .ph-say')})`);
+  ok(hash() === '#/oggi' && text('.ph-pale h2') === 'Nothing is fading' && /Next to go: \S+.* and \d more|Next to go/.test(text('.ph-pale .pale-say')), `back on Today: nothing fading, and what's next to (${text('.ph-pale .pale-say')})`);
+  tap('[data-ph="missed"]');
+  ok(B.ev('container.dataset.view') === 'game' && B.ev("deck.map(c => c.key).join()") === 'nouns:casa' && text('#app-title') === 'Your most missed', 'Your most missed: a round of just those');
+  answer();
+  await settle(() => tap('#back-to-setup'));
+  ok(!$('.ph-pale .pale-more'), 'right first go, on another day: it’s no longer among them');
   quiet('Today');
 
   // ---- Cards ----
@@ -282,8 +288,8 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
 
   // ---- A first day ----
   B = boot({}, phone());
-  ok(text('.ph-pale h2') === 'Your first words' && !$('.ph-words') && /Empty: choose a topic/.test(text('.ph-rows')) && !/Ripasso/.test(text('.ph-rows')), `nothing practised yet: where to begin (${text('.ph-pale')})`);
-  tap('.ph-pale .ph-go');
+  ok(text('.ph-pale h2') === 'Your first words' && !$('.ph-words') && /Empty: choose a topic/.test(text('.ph-rows')) && !$('.pale-more'), `nothing practised yet: where to begin (${text('.ph-pale')})`);
+  tap('.ph-pale .pale-go');
   ok($('#pc-sheet') && hash() === '#/percorso', 'Begin: the path');
   quiet('a first day');
   done();

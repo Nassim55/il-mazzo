@@ -70,7 +70,10 @@ B.ev('setOwnKeyboard(true)');
 const key = k => B.d.querySelector(`#mz-kb .mz-row:not(.mz-digits) [data-k="${k}"]`);
 const tap = k => ['pointerdown', 'pointerup'].forEach(t => key(k).dispatchEvent(new B.w.Event(t, { bubbles: true, cancelable: true })));
 B.d.getElementById('answer').value = B.ev('deck[0].italian');
+const real = B.w.Date.now, at = real();
+B.w.Date.now = () => at;   // the two at one moment: on a busy machine the first took longer than the 300 ms that make it a double tap
 tap('go'); tap('go');
+B.w.Date.now = real;
 ok(B.ev('answered') && B.ev('index') === 0 && B.ev('score') === 1, 'a double tap: checked, the back of the card still there to read');
 B.ev('kbGoAt -= 400');
 tap('go');
@@ -159,7 +162,7 @@ B.ev(`{
 }`);
 const cells = B.ev("(() => { const sc = mapScope(), out = {}; for (const t of SUBJECTS.presente.themes) for (const c of scopeTopic(sc, t).cells) if (['parlare', 'amare'].includes(c.key)) out[c.key] = [c.known, c.age, c.fade]; return JSON.stringify(out); })()");
 const got = JSON.parse(cells);
-ok(got.parlare[0] && got.parlare[1] === 0 && got.parlare[2] === 0, 'a known verb whose noi was right today (Ripasso asks a form): fresh again');
+ok(got.parlare[0] && got.parlare[1] === 0 && got.parlare[2] === 0, 'a known verb whose noi was right today (Conjugations asks a form): fresh again');
 ok(got.amare[0] && got.amare[1] === 30 && got.amare[2] === 1, 'one whose form was missed: still faint');
 
 // ---- The association box, and the rules (jsdom applies no media queries: read them) ----

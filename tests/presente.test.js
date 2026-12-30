@@ -84,11 +84,12 @@ ok(hr.n === 1 && hi.n === 1 && ev(`loadHist('presente', 'en-it')[${t}].n`) === 2
 ok(ev("JSON.stringify(sumHist([{ 1: { n: 2, r: 1, k: 5, p: 9 }, 3: { n: 1, r: 1, k: 6, p: 9 } }, { 2: { n: 4, r: 4, k: 2, p: 3 } }]))")
    === JSON.stringify({ 1: { n: 2, r: 1, k: 5, p: 9 }, 2: { n: 4, r: 4, k: 7, p: 12 }, 3: { n: 1, r: 1, k: 8, p: 12 } }), "Presente's history: each part's known and practised as it last stood");
 
-// ---- Ripasso ----
-ok(ev("RIPASSO_SECTIONS.join()") === 'nouns,presente,participi,adjectives,numeri,avverbi,racconti', 'Ripasso: Presente in place of the two verb lists, and Participi');
-ev(`(() => { const t0 = today(); for (const [s, k] of [['verbs', 'cantare'], ['irregular', 'avere']]) { const x = loadSrs(s, 'en-it'); x[k] = { b: 1, d: t0, l: t0 - 1 }; saveSrs(s, 'en-it', x); } })()`);
-const due = ev("dueList('en-it').filter(x => x.subj === 'presente').map(x => x.n.noun).sort().join()");
-ok(/avere/.test(due) && /cantare/.test(due), `the verbs due come from both stores, as Presente's: ${due}`);
+// ---- Your palest words and your most missed ----
+ok(ev("WORD_SECTIONS.join()") === 'nouns,presente,participi,adjectives,numeri,avverbi,racconti', 'gathered from the sections of single words: Presente in place of the two verb lists, and Participi');
+ev(`(() => { const t0 = today(); verbMode = 'infinitives'; for (const [s, k] of [['verbs', 'cantare'], ['irregular', 'avere']]) { const x = loadSrs(s, 'en-it'); x[k] = { b: 1, d: t0, l: t0 - 1, h: '000' }; saveSrs(s, 'en-it', x); writeStats(s, 'en-it', { ...readStats(s, 'en-it'), [k]: { seen: 3, wrong: 3 } }); } })()`);
+const missed = ev("mostMissed().filter(c => c.s === 'presente').map(c => c.key).sort().join()");
+ok(/avere/.test(missed) && /cantare/.test(missed), `the verbs you keep missing come from both stores, as Presente's: ${missed}`);
+ev("verbMode = 'conjugations'");
 
 // ---- Restoring a backup made on Verbi irregolari ----
 ok(ev("(() => { localStorage.setItem(SUBJECT_KEY, 'irregular'); applySubject('irregular'); showSetup(); return subject; })()") === 'presente', 'a backup or a link to an old verb section opens Presente');

@@ -1,6 +1,6 @@
 // Avverbi e congiunzioni — the little words: when, where, how much, how; yes, no and maybe;
 // question words; and, but, or; the words that link two clauses. A word section like the
-// others: La mappa, the known score, Ripasso — with a chart of where they go and the traps.
+// others: La mappa, the known score, your most missed — with a chart of where they go and the traps.
 const { boot, ok, done } = require('./harness');
 
 let B = boot({ 'flipcards-subject': 'avverbi' });
@@ -31,9 +31,9 @@ d.getElementById('start-btn').click();
 d.getElementById('answer').value = 'finche'; d.getElementById('submit').click();
 ok(/aspetto finché non arrivi/i.test(d.getElementById('feedback').textContent), 'after answering, its note: where it comes from, and an example');
 
-// ---- Ripasso: small words; the right twins ----
+// ---- Your most missed: small words too; the right twins ----
 B = boot({ 'flipcards-subject': 'avverbi', 'avverbi-stats-v1': JSON.stringify({ sempre: { seen: 4, wrong: 2 } }) });
-ok(/1 small word/.test(B.d.getElementById('todo-items').textContent) && B.ev("dueList('en-it').some(x => x.subj === 'avverbi' && x.n.noun === 'sempre')"), 'a due word comes back in Ripasso: "1 small word"');
+ok(B.d.querySelector('#pale .pale-more').textContent === 'Your most missed word' && B.ev("mostMissed().map(c => `${c.s}:${c.key}`).join()") === 'avverbi:sempre', 'a small word you keep missing is among your most missed');
 B = boot({ 'flipcards-subject': 'avverbi', 'sostantivi-stats-v1': JSON.stringify({ piano: { seen: 3, wrong: 0 } }), 'racconto-stats-v1': JSON.stringify({ spesso: { seen: 2, wrong: 1 } }) });
 const pianoBefore = JSON.stringify(B.ev("seedSrs('nouns', 'en-it').piano"));
 B.ev("selectedNouns = new Set(['piano-avv', 'spesso']); updateReadout();");

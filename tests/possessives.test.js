@@ -72,7 +72,7 @@ ok(/^Don't drop the article: i loro cani — loro always takes it/.test(why('i l
    'loro: always the article, and never another ending');
 ok(/nella = in \+ la/.test(why('nella mia borsa', 'in la mia borsa')), 'with a preposition: in + la → nella');
 
-// ---- The notes, the words, sync, Ripasso ----
+// ---- The notes, the words, sync ----
 const note = it => B.ev(`(() => { const n = POSS_ITEMS.find(n => n.it === ${JSON.stringify(it)}); return n.note; })()`).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 ok(/^Agreement suo agrees with libro , masculine singular — not with the owner: his or hers, the same word/.test(note('il suo libro'))
    && /^Loro never changes — the article shows the gender and number: il loro cane/.test(note('il loro cane'))
@@ -80,7 +80,7 @@ ok(/^Agreement suo agrees with libro , masculine singular — not with the owner
    'each note says what the possessive agrees with — or why there\'s no article, or how the preposition joins');
 ok(['nostro', 'vostre', 'sua', 'tue'].every(w => B.ev(`sentWordInfo(${JSON.stringify(w)}, 'la').kind`) === 'poss') && B.ev("sentWordInfo('loro', 'il').owner") === 'loro' && B.ev("sentWordInfo('loro', 'a').kind") !== 'poss',
    'every form is known as a possessive — loro only after an article (a loro is "to them")');
-ok(B.ev("syncedKeys().get('possessivi-stats-v1')") === 'counters' && B.ev("syncedKeys().get('possessivi-assoc-v1')") === 'assoc' && B.ev("REVIEW_LABEL.possessives") === 'possessive',
-   'its progress syncs, and Ripasso counts it like any section');
+ok(B.ev("syncedKeys().get('possessivi-stats-v1')") === 'counters' && B.ev("syncedKeys().get('possessivi-assoc-v1')") === 'assoc',
+   'its progress syncs');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

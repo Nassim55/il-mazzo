@@ -60,7 +60,7 @@ const seven = ks('00000001111111111111', 40, 11);
 ok(!seven.known && seven.why === 'wrong 7 of your last 20 — 1 more right answer brings it to 1 in 3', '7 wrong in the last 20: not yet — 1 more right pushes the oldest mistake out');
 ok(ks('11111111111111111111', 80, 40).known, 'mistakes older than the last 20 answers are forgotten, however many');
 
-// ---- From before days were counted: an estimate, from Ripasso's box ----
+// ---- From before days were counted: an estimate, from the schedule's box ----
 ok(B.ev("knowState({ h: '1111111111', b: 4 }, { seen: 12, wrong: 0 }).known"), 'a word known by the old rule stays known');
 const est = B.ev("knowState({ h: '1111111111', b: 2 }, { seen: 20, wrong: 8 })");
 ok(!est.known && est.days === 1 && est.why === 'right on 1 day — needs 3 different days', 'one held back by the old rule: its box, less one for its mistakes — 1 day so far');
@@ -88,12 +88,12 @@ ok(B.ev("loadSrs('nouns', 'it-en').casa.h") === '0', '(a wrong Italian → Engli
 B.d.querySelector('.override-btn').click();
 ok(B.ev("loadSrs('nouns', 'it-en').casa.h") === '1', '"I was right": logged as right instead');
 
-// ---- The map uses it; Ripasso's schedule is its own ----
+// ---- The map uses it; the schedule is its own ----
 B = boot({ 'flipcards-subject': 'nouns' });
 B.ev(`(() => { const t0 = today(); for (let i = 0; i < 5; i++) srsAnswer('nouns', 'en-it', 'pane', true); today = () => t0 + 1; srsAnswer('nouns', 'en-it', 'pane', true); today = () => t0 + 2; srsAnswer('nouns', 'en-it', 'pane', true); today = () => t0; document.getElementById('noun-map').innerHTML = nounMapInner(); })()`);
 const topic = B.ev("NOUN_THEMES.find(t => t.nouns.includes('pane')).key");
 ok(B.d.querySelector(`.map-row[data-topic="${topic}"] .map-cell.known`) && B.d.querySelector(`.map-row[data-topic="${topic}"] .map-cell.known`).title.includes(B.ev("NOUN_ITEMS.find(n => n.noun === 'pane').it")),
    'on the map: il pane, right 5 times one day and once on each of the next two, is dotted and counts');
-ok(B.ev("loadSrs('nouns', 'en-it').pane.b") === 4, '— while Ripasso spaced it out, a box a day — and once known, 8 days away');
+ok(B.ev("loadSrs('nouns', 'en-it').pane.b") === 4, '— while its schedule went up a box a day — and once known, 8 days away');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

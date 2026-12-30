@@ -1,6 +1,6 @@
 // In a round, each section's chart on demand — the same chart as on its setup screen:
 // a button beside Focus…, a drawer (a sheet on a phone) over the card, Escape / × / a click
-// outside to close, back to the answer as you left it. In Ripasso it follows each card.
+// outside to close, back to the answer as you left it. In a round across sections it follows each card.
 const { boot, ok, done } = require('./harness');
 
 const startRound = (subj, keys) => {
@@ -81,14 +81,9 @@ ok(label('nouns', 'casa') === 'Chart: The plural → Il plurale', 'Sostantivi: I
   ok(sing.length >= 40 && notDeck.length === 0, `every example is a deck noun (${sing.length} examples${notDeck.length ? `; not in the deck: ${notDeck.join(', ')}` : ''})`);
 }
 
-// ---- Ripasso: the button follows each card's own section ----
+// ---- A round across sections: the button follows each card's own ----
 const R = boot({ 'flipcards-subject': 'nouns' });
-R.ev(`(() => {
-  for (const [subj, k] of [['adjectives', 'piccolo'], ['nouns', 'casa'], ['verbs', 'parlare'], ['irregular', 'essere']]) {   // the verbs' own stores: Presente's history
-    const s = loadSrs(subj, 'en-it'); s[k] = { b: 1, d: today(), l: today() - 1 }; saveSrs(subj, 'en-it', s);
-  }
-  startRipasso();
-})()`);
+R.ev("wordsRound({ adjectives: ['piccolo'], nouns: ['casa'], presente: ['parlare|io', 'essere|noi'] }, { title: 'Your most missed', subtitle: '', doc: '' })");
 const seen = [];
 for (let k = 0; k < R.ev('deck.length'); k++) {
   const b = R.d.getElementById('chart-btn'), subj = R.ev('subject');
@@ -97,7 +92,7 @@ for (let k = 0; k < R.ev('deck.length'); k++) {
   R.d.getElementById('submit').click();
   R.d.getElementById('submit').click();
 }
-ok(seen.includes('adjectives:Chart: Agreement') && seen.includes('presente:Chart: The endings') && seen.includes('presente:Chart: The irregulars') && seen.includes('nouns:Chart: The plural'), `in Ripasso it follows the card, each verb its own: ${seen.join(' · ')}`);
+ok(seen.includes('adjectives:Chart: Agreement') && seen.includes('presente:Chart: The endings') && seen.includes('presente:Chart: The irregulars') && seen.includes('nouns:Chart: The plural'), `it follows the card, each verb its own: ${seen.join(' · ')}`);
 
 // ---- Laid out for skimming (Dec 2026): a title, then each section a card that opens with its heading ----
 {

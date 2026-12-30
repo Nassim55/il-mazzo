@@ -6224,7 +6224,7 @@
   // right; enAlts — other English accepted. Each card's English names its senses, so the whole
   // prompt points to one Italian word; Italian → English accepts any sense. Keys ending -avv
   // share their word with another section (piano, the floor; solo, alone) but not its schedule;
-  // spesso, finalmente and cioè are the story's words too, and count together in Ripasso.
+  // spesso, finalmente and cioè are the story's words too, and count together (wordTwins).
   // 300 words since Nov 30, 2026 (112 before), in six frequency bands of 50.
   const AVV_DATA = [
     { key: "sempre", it: "sempre", en: "always", enAlts: ["all the time"], itAlts: [], reg: 'neutral', themes: ["tempo"],

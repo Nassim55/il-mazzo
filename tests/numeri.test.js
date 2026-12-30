@@ -91,9 +91,8 @@ ev('showSetup(); capValue = "30"; capMode = "random"; updateReadout();');
 d.getElementById('start-btn').click();
 ok(nums().length === 30 && rising(nums()), `a deck size of 30: thirty of them, picked at random, then in order (${nums().slice(0, 6).join(', ')}…)`);
 ev('showSetup(); capValue = "";');
-ev(`startMixedSession([...['n90', 'n5', 'n47', 'n12'].map(k => ({ subj: 'numeri', n: NUMERI_ITEMS.find(x => x.noun === k) })),
-  ...NOUN_ITEMS.slice(0, 4).map(n => ({ subj: 'nouns', n }))], { title: 'Ripasso del giorno', subtitle: 'test', doc: 'test' });`);
-ok(ev('deck.length') === 8 && ev('deck.filter(c => !c.num).length') === 4 && nums().join() === '5,12,47,90', 'a mixed round (Ripasso): the numbers rise in their places — 5, 12, 47, 90 — among the nouns');
+ev("wordsRound({ numeri: ['n90', 'n5', 'n47', 'n12'], nouns: NOUN_ITEMS.slice(0, 4).map(n => n.noun) }, { title: 'Your palest words', subtitle: 'test', doc: 'test' })");
+ok(ev('deck.length') === 8 && ev('deck.filter(c => !c.num).length') === 4 && nums().join() === '5,12,47,90', 'a round across sections: the numbers rise in their places — 5, 12, 47, 90 — among the nouns');
 ev('showSetup()');
 
 // ---- Elsewhere, Listen goes back to EN → IT ----

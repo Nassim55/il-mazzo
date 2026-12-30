@@ -1,7 +1,7 @@
 // After a miss, the right answer has to be typed before the next card: the box clears,
 // the button reads Riscrivi →, and only a right copy moves on (as leniently checked as
 // the answer itself). It's practice: score, history and review schedule stay as the miss
-// left them. Every section and Ripasso — but only where the answer is Italian: it's there
+// left them. Every section, and a round across them — but only where the answer is Italian: it's there
 // for the Italian spelling, so an English answer (Italian → English) is never typed out.
 const { boot, ok, done } = require('./harness');
 const key = (d, k) => d.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: k, bubbles: true }));
@@ -103,7 +103,7 @@ ok(d.getElementById('submit').textContent === 'Riscrivi →' && ev('mustRetype')
 d.getElementById('answer').value = 'Lo vedo.'; d.getElementById('submit').click();
 ok(!!d.querySelector('.complete'), 'and moves on once it is typed right');
 
-// ---- Verbs, sentences (Al contrario's, since Scrittura was removed in Dec 2026), prepositions, Ripasso ----
+// ---- Verbs, sentences (Al contrario's, since Scrittura was removed in Dec 2026), prepositions, your most missed ----
 ({ d, ev } = round('presente', ['parlare']));
 d.getElementById('answer').value = 'xyz'; d.getElementById('submit').click();
 d.getElementById('answer').value = ev('deck[index].italian'); d.getElementById('submit').click();
@@ -118,9 +118,9 @@ ok(d.getElementById('submit').textContent === 'Riscrivi →' && !!d.querySelecto
 d.getElementById('answer').value = 'Parlo del libro'; d.getElementById('submit').click();
 ok(ev('index') === 1 && ev('deck[index].italian') === 'Parlo dei libri.', 'and the plural follows once it is typed right');
 const R = boot({ 'flipcards-subject': 'nouns' });
-R.ev(`(() => { const s = loadSrs('nouns', 'en-it'); s.casa = { b: 1, d: today(), l: today() - 1 }; saveSrs('nouns', 'en-it', s); startRipasso(); })()`);
+R.ev(`(() => { const s = loadSrs('nouns', 'en-it'); s.casa = { b: 1, d: today(), l: today() - 1, h: '00' }; saveSrs('nouns', 'en-it', s); writeStats('nouns', 'en-it', { casa: { seen: 2, wrong: 2 } }); startMissed(); })()`);
 R.d.getElementById('answer').value = 'no'; R.d.getElementById('submit').click();
-ok(R.d.getElementById('submit').textContent === 'Riscrivi →', 'Ripasso del giorno asks for it too');
+ok(R.d.getElementById('submit').textContent === 'Riscrivi →', 'a round of your most missed asks for it too');
 R.d.getElementById('answer').value = R.ev('deck[index].italian'); R.d.getElementById('submit').click();
 ok(!!R.d.querySelector('.complete'), 'and moves on once it is typed right');
 done();

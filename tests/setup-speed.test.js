@@ -1,7 +1,7 @@
 // Quicker setup pages (Dec 2026, Nassim: the selection screens lagged). A tap on La mappa draws the map once (it was
 // drawn twice: in the tap and again on the next frame), and puts in only the rows and the panel that changed — every
 // other row stays the very same element, and the button you pressed keeps the focus. Whatever is patched must equal a
-// fresh drawing. Figures from your progress (Il mio italiano, the bell's Ripasso count) are kept while the stores they
+// fresh drawing. Figures from your progress (Il mio italiano, your palest words) are kept while the stores they
 // read hold the same, and worked out again when one changes or the day turns. progDate keeps its formatters.
 const { boot, ok, done } = require('./harness');
 
@@ -130,15 +130,19 @@ const sharing = t => new Set(B.ev(`(() => { const s = SUBJECTS[subject], words =
   ok(B.ev(`(() => { let n = 0; const f = keptWhileSame(k => { n++; return lsGet(k); }, k => k); f('kept-x'); f('kept-y'); f('kept-x'); return n === 3; })()`),
      'idOf: a different question is a different figure');
 
-  // ---- The bell's Ripasso count follows the schedules ----
-  B.ev(`localStorage.setItem(srsKey('nouns', 'en-it'), JSON.stringify(Object.assign(loadSrs('nouns', 'en-it'),
-    { tempo: { b: 1, d: today() - 1 }, uomo: { b: 1, d: today() - 2 } })));`);
-  const due = () => B.ev("ripassoBell('en-it').due"), list = () => B.ev("dueList('en-it').length");
-  const d1 = due();
-  ok(d1 === list() && d1 >= 2, `the bell counts what's due (${d1})`);
-  B.ev("srsAnswer('nouns', 'en-it', 'tempo', true);");
-  ok(due() === d1 - 1 && due() === list(), 'one answered: one fewer');
-  ok(B.ev("ripassoBell('en-it') === ripassoBell('en-it')"), 'asked twice: worked out once');
+  // ---- Your palest and your most missed follow your answers, a section at a time ----
+  B.ev(`{ const t = today(), st = readStats('nouns', 'en-it'), srs = loadSrs('nouns', 'en-it');
+    st.tempo = { seen: 10, wrong: 0 }; srs.tempo = { b: 5, d: t - 1, l: t - 30, rl: t - 30, rd: 4, h: '1111111111' };
+    st.uomo = { seen: 6, wrong: 5 }; srs.uomo = { b: 1, d: t - 2, l: t - 3, rl: t - 9, rd: 1, h: '000100' };
+    writeStats('nouns', 'en-it', st); saveSrs('nouns', 'en-it', srs); }`);
+  const keys = list => B.ev(`${list}().map(c => c.key)`);
+  ok(keys('palest').includes('tempo') && keys('mostMissed').includes('uomo'), `the palest (${keys('palest').join(', ')}) and the most missed (${keys('mostMissed').join(', ')})`);
+  ok(B.ev("sectionFigures('nouns', 'en-it') === sectionFigures('nouns', 'en-it')"), 'asked twice: worked out once');
+  B.ev("var adj = sectionFigures('adjectives', 'en-it'), nou = sectionFigures('nouns', 'en-it'); srsAnswer('nouns', 'en-it', 'tempo', true);");
+  ok(!keys('palest').includes('tempo') && B.ev("sectionFigures('nouns', 'en-it') !== nou && sectionFigures('adjectives', 'en-it') === adj"), 'one brought back: gone from them, and only its own section worked out again');
+  B.ev("srsAnswer('nouns', 'en-it', 'uomo', true); drawNounMap();");
+  ok(!keys('mostMissed').includes('uomo'), 'one right first go on another day: no longer among the missed');
+  same('the card over I progressi drawn again');
 
   // ---- progDate: the same words as before, from kept formatters ----
   const opts = [undefined, { day: 'numeric', month: 'short' }, { month: 'short' }, { weekday: 'long', day: 'numeric', month: 'long' }];

@@ -511,7 +511,7 @@
   // round ('section|key' → true or false), so the end card can ring the words that became known and give the % before.
   // In memory only; a quick round of the missed keeps its round's notes.
   let roundBefore = new Map();
-  // Ripasso del giorno: a mixed review of everything due today, across sections
+  // A round of cards from several sections: your hand's, your palest words, your most missed
   let reviewMode = false;
   let reviewReturn = null;      // the section to go back to afterwards
   // How the setup subset is chosen: 'random' or 'frequent' (the N most common).
@@ -635,13 +635,12 @@
   const SRS_INTERVALS = [0, 1, 2, 4, 8, 16, 32, 64];
   const SRS_MAX_BOX = 7;
 const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at the soonest
-const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog waits its turn over the coming days
   function today() {
     const now = Date.now();
     return Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / 86400000);
   }
   // Kept while what it read stays the same (Dec 2026, quicker setup pages): figures worked out from your progress — Il mio
-  // italiano, the bell's Ripasso count — were worked out afresh on every tap and every page. keptWhileSame(compute, idOf)
+  // italiano, your palest words — were worked out afresh on every tap and every page. keptWhileSame(compute, idOf)
   // works one out again only when a store it read through lsGet (loadSrs, readStats, loadHist) holds something else, or
   // it's another day, or idOf(...args) says otherwise. What it returns is shared: callers only read it.
   var lsReads = null;   // the stores read while one is worked out (var: nothing to trip over if read before this line runs)
@@ -752,7 +751,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // wrong no more than 1 time in 3 over the last 20 answers (applied once more than 10 are logged — below that the
   // last-10 rule already caps it); and right on at least 3 different days, so one long sitting doesn't make a word known.
   // Mistakes older than the last 20 answers are forgotten. Days are counted in r.rd (r.rl: the last day
-  // counted). Records from before that are estimated: the Ripasso box (up one a day with a right answer,
+  // counted). Records from before that are estimated: the schedule's box (up one a day with a right answer,
   // back to 1 after a mistake), less one if the word was ever missed — at least 3 if known by the old rule.
   const KNOW_WINDOW = 10, KNOW_LOG = 20, KNOW_MIN_RIGHT = 5, KNOW_AT = 0.7, KNOW_RUN = 3, KNOW_BACK = 3, KNOW_MAX_WRONG = 1 / 3, KNOW_DAYS = 3;
   const NEVER_TRIED = Object.freeze({ n: 0, right: 0, pct: 0, blocked: false, often: false, days: 0, known: false, why: '' });
@@ -791,99 +790,32 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     lastSrsChange = null;
     return true;
   }
-  // Everything due today (or overdue) in one direction, across the word sections —
-  // nouns, verbs and adjectives, and the words added from the story: mostly single words
-  // (Nov 2026: phrases and sentences stay in their own sections, which
-  // still keep their progress) — most overdue first, then the shakiest
-  const RIPASSO_SECTIONS = ['nouns', 'presente', 'participi', 'adjectives', 'numeri', 'avverbi', 'racconti'];   // Dec 2026: Presente reads verbs' and irregular's schedules
-  // Ripasso as a daily dose (Nov 2026). Today's order: words you're getting wrong (the last answer wrong,
-  // or back at the start of the schedule), then the most overdue, then the most common. Once a day, a
-  // backlog beyond the dose is spread over the coming days, weakest first, never more than a dose a day.
-  const ripassoRank = {};
-  const ripassoStruggling = r => r.b <= 1 || /0$/.test(r.h || '');
-  function ripassoOrder(a, b) {
-    const sa = ripassoStruggling(a.r), sb = ripassoStruggling(b.r);
-    if (sa !== sb) return sa ? -1 : 1;
-    if (a.r.d !== b.r.d) return a.r.d - b.r.d;
-    const rank = x => (ripassoRank[x.subj] || (ripassoRank[x.subj] = Object.fromEntries((SUBJECTS[x.subj].frequency || SUBJECTS[x.subj].items.map(i => i.noun)).map((k, i) => [k, i]))))[x.n.noun] ?? 1e9;
-    return (rank(a) - rank(b)) || a.n.noun.localeCompare(b.n.noun);
-  }
-  function spreadRipasso(dir) {
-    const t = today(), mark = `mazzo-ripasso-spread-${dir}`;
-    try { if (Number(localStorage.getItem(mark)) === t) return; } catch (e) { return; }
-    const maps = {}, due = [], load = {};
-    for (const subj of RIPASSO_SECTIONS) {
-      const srs = maps[subj] = seedSrs(subj, dir);
-      for (const n of SUBJECTS[subj].items) {
-        const r = srs[n.noun];
-        if (!r) continue;
-        if (r.d <= t) due.push({ subj, n, r }); else load[r.d] = (load[r.d] || 0) + 1;
-      }
-    }
-    if (due.length > RIPASSO_DOSE) {
-      due.sort(ripassoOrder);
-      const touched = new Set();
-      let day = t + 1;
-      for (const x of due.slice(RIPASSO_DOSE)) {
-        while ((load[day] || 0) >= RIPASSO_DOSE) day++;
-        x.r.d = day;
-        load[day] = (load[day] || 0) + 1;
-        touched.add(x.subj);
-      }
-      touched.forEach(subj => saveSrs(subj, dir, maps[subj]));
-    }
-    try { localStorage.setItem(mark, String(t)); } catch (e) { /* ignore */ }
-  }
-  function nextOnSchedule(dir, count) {   // done for today: the next ones due, for a dose more
-    const t = today(), out = [];
-    for (const subj of RIPASSO_SECTIONS) {
-      const srs = seedSrs(subj, dir);
-      for (const n of SUBJECTS[subj].items) {
-        const r = srs[n.noun];
-        if (r && r.d > t) out.push({ subj, n, r });
-      }
-    }
-    return out.sort((a, b) => (a.r.d - b.r.d) || ripassoOrder(a, b)).slice(0, count);
-  }
-  function dueList(dir) {
-    spreadRipasso(dir);
-    const t = today(), out = [];
-    for (const subj of RIPASSO_SECTIONS) {
-      const srs = seedSrs(subj, dir);
-      for (const n of SUBJECTS[subj].items) {
-        const r = srs[n.noun];
-        if (r && r.d <= t) out.push({ subj, n, r });
-      }
-    }
-    return out.sort(ripassoOrder);
-  }
-  function dueOnDay(dir, day) {
-    let n = 0;
-    for (const subj of RIPASSO_SECTIONS) for (const r of Object.values(seedSrs(subj, dir))) if (r.d === day) n++;
-    return n;
-  }
+  // The sections of single words (Nov 2026: phrases and sentences stay in their own): your palest words and your most missed
+  // are gathered from them, and the same word can live in two (wordTwins). Presente reads verbs' and irregular's schedules
+  // (Dec 2026). Until Dec 30 2026 they were Ripasso del giorno's, which dealt what was due, 30 a day. The schedule stays:
+  // its box and its days are how a word comes to be known, and fades (knowState, mapLastRight).
+  const WORD_SECTIONS = ['nouns', 'presente', 'participi', 'adjectives', 'numeri', 'avverbi', 'racconti'];
 
-  // Practising a word anywhere counts for Ripasso del giorno: every answer, in any round, moves
-  // the word's schedule just as Ripasso would (that's srsAnswer, below). And when the same word
-  // lives in two Ripasso sections — a story word that's also a noun or an adjective (buio,
-  // lontano…) — an answer to one counts for the other too, where it's already on the schedule.
-  let ripassoTwinMap = null;
-  function ripassoTwins(subj, key) {
-    if (!ripassoTwinMap) {
-      ripassoTwinMap = new Map();
-      for (const s of RIPASSO_SECTIONS) for (const n of SUBJECTS[s].items) {
+  // Practising a word anywhere counts for it everywhere: when the same word lives in two of the word sections — a story
+  // word that's also a noun or an adjective (buio, lontano…) — an answer to one counts for the other too, where it's
+  // already on that one's schedule.
+  let twinMap = null;
+  function wordTwins(subj, key) {
+    if (!twinMap) {
+      twinMap = new Map();
+      for (const s of WORD_SECTIONS) for (const n of SUBJECTS[s].items) {
         const k = n.noun.toLowerCase();
-        ripassoTwinMap.set(k, [...(ripassoTwinMap.get(k) || []), s]);
+        twinMap.set(k, [...(twinMap.get(k) || []), s]);
       }
     }
-    return (ripassoTwinMap.get(String(key).toLowerCase()) || []).filter(s => s !== subj);
+    return (twinMap.get(String(key).toLowerCase()) || []).filter(s => s !== subj);
   }
   let lastTwinChange = null;   // so "I was right" can put the twins right too
   function srsAnswerTwins(subj, dir, key, correct) {
     lastTwinChange = null;
-    if (!RIPASSO_SECTIONS.includes(subj)) return;
+    if (!WORD_SECTIONS.includes(subj)) return;
     const changed = [], keep = lastSrsChange;
-    for (const other of ripassoTwins(subj, key)) {
+    for (const other of wordTwins(subj, key)) {
       if (!loadSrs(other, dir)[key] && !((readStats(other, dir)[key] || {}).seen > 0)) continue;   // not on that section's schedule
       srsAnswer(other, dir, key, correct);
       changed.push(lastSrsChange);
@@ -916,9 +848,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     saveStats();
     histRecord(partOf(subject, nounKey), direction, isCorrect);
   }
-  // A conjugation's answer (Dec 2026): the form's stats, schedule and history (forme). The verb's review moves on too, as
-  // practising a word anywhere counts for Ripasso (which schedules the verb and asks one of its forms) — logIt false: it
-  // doesn't count towards knowing the verb, and the Racconti twins are left to the verb's own answers.
+  // A conjugation's answer (Dec 2026): the form's stats, schedule and history (forme). The verb's own schedule moves on too —
+  // logIt false: it doesn't count towards knowing the verb, and the Racconti twins are left to the verb's own answers.
   let lastFormChange = null;   // so "I was right" can put both back
   function recordForm(card, correct) {
     const fk = formKey(card.noun, card.person), dir = direction;
@@ -1185,7 +1116,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   window.addEventListener('scroll', () => { if (conjPopChip) hideConjPop(); }, { passive: true });
   // ===== Which persons to practise, per verb section =====
   // Saved per section and synced with progress, so every device drills the same ones.
-  // Conjugation cards — in a round, in Ripasso del giorno, in chapter practice — come
+  // Conjugation cards — in a round, among your palest words, in chapter practice — come
   // only from these persons; at least one always stays selected.
   const VERB_PERSONS_KEY = 'mazzo-verb-persons-v1';
   const PERSON_SETS = { all: personOrder, sing: ['io', 'tu', 'lui'], plur: ['noi', 'voi', 'loro'] };
@@ -1849,7 +1780,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const RACCONTO_PERSON = { io: 'io', tu: 'tu', lui: 'lui / lei', noi: 'noi', voi: 'voi', loro: 'loro' };
   const raccontoById = id => RACCONTI.find(s => s.id === id) || null;
   // A marked deck word keeps its deck's key (binario, prendere, come): practise it in either place and both count
-  // (ripassoTwins); the small words, phrases and the stories' own words keep their kind in front, so no key meets a deck's
+  // (wordTwins); the small words, phrases and the stories' own words keep their kind in front, so no key meets a deck's
   const RACCONTO_LINKED = new Set(['nouns', 'verbs', 'irregular', 'adjectives', 'avverbi']);
   const raccontoKey = ref => { const [k, key] = splitRef(ref); return RACCONTO_LINKED.has(k) ? key : ref.replace(':', '-'); };
   function raccontiLoad(key) {
@@ -4913,7 +4844,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       assocKey: 'verbi-irregolari-assoc-v1'
     },
     // Dec 2026: the present tense, regular and irregular together. Their history stays in verbs' and irregular's
-    // stores (parts): those two stay sections, for their data and for Ripasso cards saved before, but leave the menus
+    // stores (parts): those two stay sections, for their data and for the cards of rounds saved before, but leave the menus
     presente: {
       kind: 'verb', panel: 'presente', map: true, doneWord: 'verbs', chipOrder: 'frequency', conjPopout: true, parts: ['verbs', 'irregular'],
       themeGroups: [['regolari', 'Regolari', '-are, -ere, -ire'], ['irregolari', 'Irregolari', 'essere, avere, fare…']],
@@ -5073,7 +5004,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       items: EXPRESSION_ITEMS, themes: [...SIDICE_THEMES, ...PHRASE_THEMES.map(t => ({ ...t, group: 'frasi' }))], frequency: [...PHRASE_ORDER, ...SIDICE_ORDER.filter(k => !PHRASE_ORDER.includes(k))]
     },
     // The story: its setup screen is the map and the chapters; its items are the words
-    // the story teaches, drilled like phrases in Ripasso and chapter practice
+    // the story teaches, drilled like phrases, and among your palest and most missed words
     racconti: {
       kind: 'phrase', racconti: true, panel: null, doneWord: 'words', chipOrder: 'frequency',
       switchLabel: 'Stories', title: 'Stories', subtitle: 'Il Mazzo · Racconti brevi',
@@ -5089,8 +5020,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // under the key `<verb>|<person>`, and the map, I progressi and the hand read those; the verb's own record is its
   // meaning, and only the infinitive card counts for it from now on (its history from before keeps the old mix). The
   // forms' stores are a section of their own that no menu shows (`forme`), so the stores, backups and syncing need
-  // nothing new; the forms began fresh. Ripasso still schedules the verb (and asks one form): a form's answer, in any
-  // round, counts for that form and moves the verb's review on without counting towards knowing the verb.
+  // nothing new; the forms began fresh. A form's answer, in any round, counts for that form and moves the verb's own
+  // schedule on without counting towards knowing the verb.
   const FORM_ITEMS = PRESENTE_ITEMS.flatMap(n => personOrder.map(p => ({ noun: `${n.noun}|${p}`, of: n.noun, fp: p })));
   SUBJECTS.forme = {
     kind: 'forms', map: true, hidden: true, title: 'Present tense', itemWord: 'form', itemWords: 'forms', items: FORM_ITEMS,
@@ -5217,8 +5148,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const glossKey = t => String(t || '').split(' · ')[0].split(' — ')[0].replace(/’/g, "'").toLowerCase()
     .replace(/[^a-zàèéìíòóù' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const GLOSS = {
-    'da fare': ['to do', 'What’s waiting for you: the day’s review, and any deck you saved or left part-way.'],
-    'ripasso del giorno': ['the day’s review', 'Up to 30 words a day, from every section, each brought back just before you’d forget it.'],
+    'da fare': ['to do', 'What’s waiting for you: any deck you saved, or left part-way.'],
     'il mazzo salvato': ['the saved deck', 'A deck you kept with Save, waiting where you left it.'],
     "l'ultimo mazzo": ['the last deck', 'The deck you were last playing, kept by itself so you can go back to it.'],
     riprendi: ['pick it up again', 'Carry on from the card you’d reached.'],
@@ -5227,7 +5157,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     verbi: ['verbs', 'The words on what you’ve named. Hide them to see the picture as it is, or to test yourself again.'],
     ricomincia: ['start again', 'Takes every tag off this picture so you can do it all again. Your cards keep their reviews.'],
     'al primo colpo': ['at the first go', 'Right the first time.'],
-    'da ripassare': ['to go over again', 'Right only after a miss or Skip: those cards are back in tomorrow’s Ripasso.'],
+    'da ripassare': ['to go over again', 'Right only after a miss or Skip.'],
     'il percorso': ['the path', 'Stages to take you from your first nouns to the irregular verbs, one after another. A stage is passed when you know every card in it, English → Italian, and that opens the next.'],
     'tappa': ['stage', 'One stop on the path, passed when every card in it is known English → Italian. It opens when the one before it is passed.'],
     'la lezione': ['the lesson', 'A few short steps that explain the stage before its cards. Read it again any time.'],
@@ -5277,10 +5207,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const glossAttr = text => { const k = glossKey(text); return GLOSS[k] ? ` data-gloss="${escapeHTML(k)}"` : ''; };
   // The section's name in the header, and the short one a phone's round shows beside the round's circle (Dec 2026, F3 of the
   // canvas "Il Mazzo — where the round's menu button goes": Adverbs and conjunctions → Adverbs; La mia mano stays whole)
-  const TITLE_SHORT = { 'Ripasso del giorno': 'Ripasso' };
   function shortTitle(t) {
     const sect = Object.keys(SUBJECTS).find(k => SUBJECTS[k].title === t && SECTION_SHORT[k]);
-    return sect ? SECTION_SHORT[sect] : (TITLE_SHORT[t] || t);
+    return sect ? SECTION_SHORT[sect] : t;
   }
   function setAppTitle(t) {
     const el = document.getElementById('app-title'), short = document.getElementById('app-title-short');
@@ -5407,7 +5336,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       + f.sections.map(s => { const g = (f.folds || []).find(x => x.sections.includes(s)); return (!g ? item(s) : s === g.sections[0] ? foldHTML(g, item) : ''); }).join('')
       + `</div></div>`;
   }
-  const FAMILY_LAST_KEY = 'mazzo-family-last', TABLE_TAB_KEY = 'mazzo-table-tab';
+  const FAMILY_LAST_KEY = 'mazzo-family-last';
   function applySubject(s) {
     if (subject) {
       const keep = subjectState[subject].hidden || [];   // selected, but of a kind switched off
@@ -5443,13 +5372,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     } catch (e) { /* storage unavailable */ }
   }
 
-  // ===== Ripasso del giorno =====
-  const RIPASSO_DIR_KEY = 'mazzo-ripasso-dir';
-  const REVIEW_START = 30;   // cards in play at the start; Deck size reaches the rest
-  const REVIEW_LABEL = { nouns: 'noun', verbs: 'regular verb', irregular: 'irregular verb', presente: 'verb', participi: 'participle', adjectives: 'adjective', numeri: 'number', avverbi: 'small word', possessives: 'possessive', pronomi: 'pronoun', prepositions: 'preposition', sidice: 'expression', phrases: 'phrase', racconti: 'story word' };   // every RIPASSO_SECTIONS entry needs one (tests/ripasso.test.js)
-  let ripassoDir = 'en-it';
-  try { const d = localStorage.getItem(RIPASSO_DIR_KEY); if (DIR_LABELS[d] && d !== 'it-en') ripassoDir = d; } catch (e) { /* default */ }   // both ways (Dec 2026): no Italian → English Ripasso
-
+  // ===== Rounds across sections =====
   // Point the game at one section's items, progress and associations without
   // touching the setup screen — used card by card in the mixed review
   function setCardContext(subj) {
@@ -5463,14 +5386,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     stats = loadStats();
     associations = loadAssociations();
     container.dataset.kind = cfg.kind;
-    updateChartBtn();   // Ripasso: this card's own chart, if its section has one
+    updateChartBtn();   // this card's own chart, if its section has one
   }
 
   // Italian → English in a round (Dec 2026): chosen, it plays only the words whose topic is open (openKeys: 80% known
   // English → Italian); the rest play English → Italian, the card's corner saying why. render() points the game's one
   // direction at each card (setCardDir), as setCardContext points it at the card's section; flipBase keeps the round's
   // own direction meanwhile, and unflip() puts it back (setup, the end, a new round). English → Italian never turns round.
-  let flipBase = null, flipsOff = false;   // flipsOff: a Ripasso round
+  let flipBase = null;
   function cardDir(card) {
     const base = flipBase || direction;
     if (!card || base !== 'it-en') return base;
@@ -5492,20 +5415,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     stats = loadStats();
   }
 
-  function startRipassoMore() {   // today's dose done: the next ones on the schedule, one dose more
-    startMixedSession(nextOnSchedule(ripassoDir, RIPASSO_DOSE), { title: 'Ripasso del giorno', subtitle: 'Il Mazzo · A few more', doc: 'Il Mazzo · Ripasso del giorno' });
-  }
-  function startRipasso() {
-    startMixedSession(dueList(ripassoDir), { title: 'Ripasso del giorno', subtitle: 'Il Mazzo · Ripasso Quotidiano', doc: 'Il Mazzo · Ripasso del giorno' });
-  }
   function enterMixed(dir) {   // remember the section we came from, with its setup, to return to afterwards
     unflip();
-    flipsOff = false;
     Object.assign(subjectState[subject], { selected: selectedNouns, topics: deckTopics, capValue, capMode, direction });
     reviewReturn = subject;
     reviewMode = true;
     savedLive = false;
     direction = dir;
+    stats = loadStats();   // this section's in the round's direction: its first cards may be this section's own, and saving the page's Italian → English ones wrote over the English → Italian (Dec 30 2026)
   }
   function beginMixedRound(cards, labels, inPlay) {
     detour = null;
@@ -5520,72 +5437,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     document.getElementById('app-subtitle').textContent = labels.subtitle;
     document.title = labels.doc;
     startGame();   // the session is set, so this shuffles these cards and starts
-  }
-  function startMixedSession(list, labels) {
-    if (!list.length) return;
-    enterMixed(ripassoDir);
-    flipsOff = true;   // Ripasso reviews what's due English → Italian: nothing turns round
-    // One card per due item: a noun, a phrase, an adjective's dictionary form, or one
-    // conjugation of a verb (a different person each time)
-    const keepVerbMode = verbMode, keepAdjMode = adjMode, keepPpMode = ppMode;
-    verbMode = 'conjugations';
-    ppMode = 'coniugazioni';
-    adjMode = 'dictionary';
-    const cards = list.flatMap(({ subj, n }) => {
-      setCardContext(subj);
-      const options = cardsForItem(n);
-      const picked = SUBJECTS[subj].keepPairs ? options : [options[Math.floor(Math.random() * options.length)]];
-      return picked.map(c => ({ ...c, key: `${subj}:${c.key}`, subject: subj }));
-    });
-    verbMode = keepVerbMode;
-    adjMode = keepAdjMode;
-    ppMode = keepPpMode;
-    beginMixedRound(cards, labels, REVIEW_START);   // everything due; most overdue first in play
-  }
-
-  function renderRipasso() {
-    renderSavedDeck();   // the saved deck sits just below
-    const el = document.getElementById('ripasso');
-    if (!el) { renderTableTabs(); return; }   // the bell's list stands in for the old panel
-    el.title = 'A word counts as reviewed whichever deck you practise it in — Ripasso just gathers what\'s due, in the direction chosen here';
-    const list = dueList(ripassoDir);
-    const counts = {};
-    for (const { subj } of list) counts[subj] = (counts[subj] || 0) + 1;
-    const parts = RIPASSO_SECTIONS.filter(s => counts[s]).map(s => `${counts[s]} ${REVIEW_LABEL[s]}${counts[s] === 1 ? '' : 's'}`);
-    const anyHistory = RIPASSO_SECTIONS.some(s => Object.keys(loadSrs(s, ripassoDir)).length);
-    let text;
-    if (list.length) {
-      text = `<strong>${list.length}</strong> due today <span class="ripasso-parts">${parts.join(' · ')}</span>`;
-    } else if (anyHistory) {
-      const tomorrow = dueOnDay(ripassoDir, today() + 1);
-      text = `All done for today ✓${tomorrow ? ` <span class="ripasso-parts">${tomorrow} due tomorrow</span>` : ''}`;
-    } else {
-      text = `<span class="ripasso-parts">Practise some nouns, verbs or adjectives and they'll come back here just before you'd forget them.</span>`;
-    }
-    el.innerHTML = `
-      <div class="hand-fan" id="ripasso-fan"></div>
-      <div class="hand-side">
-        <div class="hand-head"><h2 class="hand-title">Ripasso del giorno</h2><div class="hand-sub">Every section — just before you'd forget</div></div>
-        ${list.length ? `<div class="deck-readout hand-count"><strong class="hand-big">${list.length}</strong> <span class="hand-unit">due today</span></div><p class="table-deck-line ripasso-parts">${parts.join(' · ')}</p>`
-          : `<p class="table-deck-line ripasso-text">${text}</p>`}
-        <div class="setup-options"><div class="opt"><span class="opt-label">Direction</span><div class="mode-toggle" role="group" aria-label="Review direction">
-          ${Object.entries(DIR_LABELS).map(([d, l]) => `<button type="button" class="mode-option${d === ripassoDir ? ' active' : ''}" data-ripasso-dir="${d}" aria-pressed="${d === ripassoDir}">${d === 'listen' ? '🔊' : l.short}</button>`).join('')}
-        </div></div></div>
-        ${list.length ? `<button type="button" class="submit start-btn" id="ripasso-start">▶ Start${list.length > REVIEW_START ? ` · ${REVIEW_START} of ${list.length}` : ''}</button>` : ''}
-      </div>
-    `;
-    drawFan(document.getElementById('ripasso-fan'),
-      RIPASSO_SECTIONS.filter(sec => counts[sec]).map(sec => ({ s: sec, label: SECTION_SHORT[sec] || SUBJECTS[sec].title, en: `${REVIEW_LABEL[sec]}s`, n: counts[sec], foot: ' due', attrs: ` data-ripasso-section="${sec}"` })).sort((a, b) => a.n - b.n),
-      list.length ? null : (anyHistory ? 'All done for today ✓' : 'Nothing to review yet'));
-    ripassoDue = list.length;
-    renderTableTabs();
-    el.querySelectorAll('[data-ripasso-dir]').forEach(b => b.addEventListener('click', () => {
-      ripassoDir = b.dataset.ripassoDir;
-      try { localStorage.setItem(RIPASSO_DIR_KEY, ripassoDir); } catch (e) { /* ignore */ }
-      renderRipasso();
-    }));
-    const start = document.getElementById('ripasso-start');
-    if (start) start.addEventListener('click', startRipasso);
   }
 
   // Returns 'full' | 'partial' | 'empty' for a given theme based on current selection
@@ -5777,8 +5628,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // The hand gathers every section's deck (each keeps its own, in subjectState); inSection reads or
   // changes another section's without opening it. Start and A spasso play one section as before, and
   // several as one mixed round — each section's cards built as its own Start would build them.
-  let otherSection = false, handSeq = [], tableTab = 'hand', ripassoDue = null;
-  try { const tt = localStorage.getItem(TABLE_TAB_KEY); if (['hand', 'ripasso', 'saved'].includes(tt)) tableTab = tt; } catch (e) { /* default */ }
+  let otherSection = false, handSeq = [];
   function inSection(s, fn) {
     if (s === subject) return fn();
     const keep = { subject, nounData, THEMES, FREQUENCY_ORDER, frequencyRank, stats, associations, selectedNouns, deckTopics, capValue, capMode, otherSection, kind: container.dataset.kind };
@@ -6240,7 +6090,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     const cfg = SUBJECTS[subject], items = handItems();
     // the hand sits at the window's foot (Dec 2026): what it's built from is above it. An empty hand is a card you
     // can press (The empty hand, Dec 2026): its label short, the longer hint its tooltip; handAddTap goes up there
-    const slotText = { add: true,
+    const slotText = {
       label: cfg.map ? 'Add a topic' : cfg.racconti ? 'Add a story' : cfg.themes && cfg.themes.length ? 'Add a group' : 'Add a topic',
       hint: cfg.map ? (mapPrefs().hidden ? 'Show the map above to add a topic' : 'Tap ＋ Add on a topic above') : cfg.racconti ? 'Tap ＋ Add in a story’s My words' : (cfg.themes && cfg.themes.length ? 'Tap a group above to add it' : 'Add topics in any section') };
     drawFan(fan, items.map(it => it.loose
@@ -6248,7 +6098,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       : { s: it.s, label: it.label, en: it.en, n: it.have < it.n ? `${it.have}/${it.n}` : it.n, pct: it.pct, cls: it.done ? 'hand-done' : '', stamp: it.done ? stampSVG(it.till, 'hand-stamp') : '',
           foot: it.done ? ' · completo' : ` · ${it.pct}% known${it.ways === 'open' ? ' · ⇄' : ''}`, remove: it.key, removeLabel: `Take ${it.label} out of your hand`, attrs: ` data-topic="${it.key}" data-section="${it.s}"` }), slotText);
   }
-  // ===== The table's fans (Nov 2026): La mia mano, Ripasso del giorno and Il mazzo salvato, all as cards =====
+  // ===== The table's fan (Nov 2026): La mia mano, as cards =====
   // items: { s (section), label, en, n (the number on the card), foot, pct (a known bar), stamp (completo's postmark) | loose | remove (✕) | attrs }
   // Past seven the oldest fold into a +N card; single-word cards go last; a slot card, if given, after them.
   function fanTag(s) {
@@ -6269,9 +6119,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       const ci = cards.indexOf(it);
       const rot = it.slot || count < 2 ? 0 : -spread / 2 + step * ci, lift = Math.round(Math.abs(rot) * 1.6);
       const pos = `style="--rot: ${rot.toFixed(1)}deg; --lift: ${lift}px; --ov: ${overlap}px; --z: ${it.slot ? 0 : ci + 1}"`;
-      if (it.slot && it.slot.add) return `<div class="hand-card hand-slot hand-empty" ${pos}><span class="hand-ghost" aria-hidden="true"></span><span class="hand-ghost" aria-hidden="true"></span>`
+      if (it.slot) return `<div class="hand-card hand-slot hand-empty" ${pos}><span class="hand-ghost" aria-hidden="true"></span><span class="hand-ghost" aria-hidden="true"></span>`
         + `<button type="button" class="hand-add" data-hand-add title="${escapeHTML(it.slot.hint)}"><span class="hand-plus" aria-hidden="true">＋</span><span>${escapeHTML(it.slot.label)}</span></button></div>`;
-      if (it.slot) return `<div class="hand-card hand-slot" ${pos}><span class="hand-plus" aria-hidden="true">＋</span><span>${it.slot}</span></div>`;
       if (it.more) return `<div class="hand-card hand-more" ${pos}><div class="hand-mid"><span class="hand-name">+${it.more}</span><span class="hand-en">more topic${it.more === 1 ? '' : 's'}</span></div></div>`;
       const x = it.remove ? `<button type="button" class="hand-x" data-hand-remove="${it.remove}" data-section="${it.s}" aria-label="${escapeHTML(it.removeLabel || 'Take it out')}">✕</button>` : '';
       const size = it.label.length > 13 ? ' longer' : it.label.length > 9 ? ' long' : '';
@@ -6281,77 +6130,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     }).join('');
     fitHandFan(fan);
   }
-  // The saved deck, gathered back into the topics it came from: in each section, the topic holding most
-  // of what's left, then the next — words in no topic of two or more share a Parole scelte card
-  function savedDeckItems(sv) {
-    const byKey = new Map((sv.cards || []).map(c => [c.key, c])), per = new Map();
-    for (const k of sv.deck || []) {
-      const c = byKey.get(k);
-      const sec = c && (c.subject || sv.subject);
-      if (!c || !sec || !SUBJECTS[sec]) continue;
-      if (!per.has(sec)) per.set(sec, new Map());
-      const m = per.get(sec);
-      m.set(c.noun, (m.get(c.noun) || 0) + 1);
-    }
-    const items = [], cardsOf = (m, keys) => keys.reduce((a, x) => a + m.get(x), 0);
-    for (const [sec, m] of per) {
-      const left = new Set(m.keys()), themes = SUBJECTS[sec].themes || [];
-      for (;;) {
-        let best = null, bestN = 0;
-        for (const th of themes) {
-          const k = th.nouns.reduce((a, x) => a + (left.has(x) ? 1 : 0), 0);
-          if (k > bestN || (k === bestN && k > 0 && best && th.nouns.length < best.nouns.length)) { best = th; bestN = k; }
-        }
-        if (!best || bestN < 2) break;
-        const inIt = best.nouns.filter(x => left.has(x)), n = cardsOf(m, inIt);
-        inIt.forEach(x => left.delete(x));
-        items.push({ s: sec, label: best.label, en: best.en, n, foot: ` card${n === 1 ? '' : 's'}`, attrs: ` data-saved-topic="${best.key}" data-section="${sec}"` });
-      }
-      if (left.size) {
-        const n = cardsOf(m, [...left]);
-        items.push({ s: sec, loose: true, label: 'Parole scelte', en: 'picked one by one', n, foot: ` card${n === 1 ? '' : 's'}`, attrs: ` data-section="${sec}"` });
-      }
-    }
-    return items.sort((a, b) => a.n - b.n);   // the biggest on top
-  }
-  // What the bell says about Ripasso (Dec 2026, kept while your schedules are the same: it was worked out on every tap):
-  // how many are due and from where, and — with none due — whether there's any history, tomorrow's count, and more to do
-  var ripassoBellKept = null;
-  function ripassoBell(dir) {
-    if (!ripassoBellKept) ripassoBellKept = keptWhileSame(d => {
-      const list = dueList(d), counts = {};
-      for (const { subj } of list) counts[subj] = (counts[subj] || 0) + 1;
-      const out = { due: list.length, counts, anyHistory: false, tomorrow: 0, more: false };
-      if (!list.length) {
-        out.anyHistory = RIPASSO_SECTIONS.some(x => Object.keys(loadSrs(x, d)).length);
-        out.tomorrow = out.anyHistory ? dueOnDay(d, today() + 1) : 0;
-        out.more = out.anyHistory && nextOnSchedule(d, 1).length > 0;
-      }
-      return out;
-    }, d => `${d}|${RACCONTI_ITEMS.map(n => n.noun).join(',')}`);   // a story's marked words come and go from Ripasso with their marks
-    return ripassoBellKept(dir);
-  }
-  function renderTableTabs() {   // the bell (Nov 2026): what's waiting — Ripasso del giorno and Il mazzo salvato — in Da fare
+  // What a kept round was of: its section, or the name it was dealt under (your hand, your palest words)
+  const deckWhat = d => (d.review ? (d.labels && d.labels.title) || 'A mixed round' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);
+  function renderTableTabs() {   // the bell (Nov 2026): what's waiting, the deck you saved and the one you were last playing, in Da fare
     const items = document.getElementById('todo-items');
     if (!items) return;
-    const rDir = direction === 'it-en' ? 'en-it' : direction;   // both ways (Dec 2026): Ripasso reviews English → Italian, even from Numeri's In cifre
-    if (ripassoDir !== rDir && DIR_LABELS[rDir]) {   // Ripasso follows the hand's direction: one switch for everything
-      ripassoDir = rDir;
-      try { localStorage.setItem(RIPASSO_DIR_KEY, ripassoDir); } catch (e) { /* ignore */ }
-    }
-    const rip = ripassoBell(ripassoDir), counts = rip.counts;
-    ripassoDue = rip.due;
-    const parts = RIPASSO_SECTIONS.filter(x => counts[x]).map(x => `${counts[x]} ${REVIEW_LABEL[x]}${counts[x] === 1 ? '' : 's'}`);
     const go = word => `<span class="todo-go"${glossAttr(word)}>${word}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
     const rows = [];
-    if (rip.due) {
-      rows.push(`<div class="todo-item"><button type="button" class="todo-main" id="ripasso-start">`
-        + `<span class="todo-icon review" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>`
-        + `<span class="todo-text"><span class="todo-name" data-gloss="ripasso del giorno">Ripasso del giorno</span><span class="todo-line">${rip.due} due today${parts.length ? ` — ${parts.join(' · ')}` : ''}</span></span>${go('Start')}</button></div>`);
-    }
-    const deckWhat = d => (d.review ? (d.labels && d.labels.title) || 'Ripasso del giorno' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject);
     const deckWhere = d => (d.done ? `finished · ${d.score} of ${d.deck.length} right` : d.index ? `card ${d.index + 1} of ${d.deck.length} · ${d.score} right so far` : `${d.deck.length} cards, not started`);
-    let waiting = rows.length;
+    let waiting = 0;
     const sv = savedDeck();
     if (sv) {
       const what = deckWhat(sv), where = deckWhere(sv);
@@ -6369,19 +6156,12 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         + `<span class="todo-text"><span class="todo-name" data-gloss="l'ultimo mazzo">L’ultimo mazzo</span><span class="todo-line">${escapeHTML(deckWhat(last))} · ${escapeHTML(deckWhere(last))}</span></span>${go(last.done ? 'Play it again' : 'Riprendi')}</button>`
         + `<div class="todo-more">${last.done || !last.index ? '' : '<button type="button" class="ghost" id="last-restart">from the start</button>'}<button type="button" class="ghost" id="last-forget">forget it</button></div></div>`);
     }
-    let note = '';
-    if (!rip.due) {   // nothing due: all done for today, or nothing to review yet
-      const { anyHistory, tomorrow, more } = rip;
-      note = anyHistory ? `<p class="todo-empty">Ripasso del giorno. All done for today ✓${tomorrow ? ` — ${tomorrow} due tomorrow` : ''}${more ? ` <button type="button" class="ghost" id="ripasso-more">${RIPASSO_DOSE} more</button>` : ''}</p>`
-        : `<p class="todo-empty">Nothing waiting yet. Practise some words and they'll come back here just before you'd forget them${sv ? '' : '; a deck you save mid-round waits here too'}.</p>`;
-    }
+    const note = rows.length ? '' : '<p class="todo-empty">Nothing waiting. A deck you save, or leave part-way, waits here.</p>';
     items.innerHTML = rows.join('') + note + accountLineHTML();
     const badge = document.getElementById('bell-count'), bell = document.getElementById('bell');
     if (badge) { badge.hidden = !waiting; badge.textContent = String(waiting); }
     if (bell) bell.setAttribute('aria-label', waiting ? `Da fare: ${waiting} waiting` : 'Da fare: nothing waiting');
     const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
-    on('ripasso-start', () => { closeTodo(); startRipasso(); });
-    on('ripasso-more', () => { closeTodo(); startRipassoMore(); });
     on('saved-resume', () => { closeTodo(); resumeSavedDeck(false); });
     on('saved-restart', () => { closeTodo(); resumeSavedDeck(true); });
     on('saved-forget', () => { forgetSavedDeck(); renderTableTabs(); });
@@ -7040,7 +6820,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     plurale: 'The plural', presente: 'The present', participi: 'The participle', numeri: 'How they’re built', pronomi: 'The pronouns', endings: 'The endings', irregular: 'The irregulars',
     agreement: 'Agreement', avverbi: 'The little words', possessives: 'The possessives', determinanti: 'This and that', prepositions: 'Joined with the article', sidice: 'Set expressions',
     phrases: 'In practice', mipiace: 'Verbs like piacere', determiners: 'My, this, some', pronouns: 'The pronouns', expressions: 'Expressions' };
-  // The chart for the card on screen (in Ripasso, the card's own section)
+  // The chart for the card on screen (in a round across sections, the card's own section)
   document.getElementById('rules-btn').addEventListener('click', openRules);
   // The heading's ⓘ (the whole key): a click anywhere else or Escape folds it away again
   document.addEventListener('click', e => {
@@ -7099,7 +6879,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function fillChart(ov, k, variant) {   // variant 'setup': the chart as a section's page wants it (Al contrario's leaves out the verbs the page lists)
     const id = variant ? `${k}|${variant}` : k;
-    if (ov.dataset.chart !== id) {   // only when the section changes (Ripasso), so a pinned chart doesn't jump
+    if (ov.dataset.chart !== id) {   // only when the section changes (a round across sections), so a pinned chart doesn't jump
       document.getElementById('chart-body').innerHTML = SECTION_CHARTS[k](variant);
       ov.dataset.chart = id;
     }
@@ -7193,7 +6973,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
 
   // ===== Section switch =====
   // The header (Nov 2026): each family opens its own menu of sections — on hover where there's a mouse, on a tap or
-  // a key everywhere; Esc or a click elsewhere closes it. The bell opens Da fare: Ripasso del giorno, Il mazzo salvato.
+  // a key everywhere; Esc or a click elsewhere closes it. The bell opens Da fare: Il mazzo salvato, L'ultimo mazzo.
   function setFamilyMenu(menu, on) {
     const btn = menu.querySelector('.family'), list = menu.querySelector('.family-list');
     menu.classList.toggle('open', on);
@@ -8162,8 +7942,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // A picture full of things (SCENES, in scenes.js, built by tools/scenes/build.js): click one and name it in Italian, with
   // its article; named, it keeps a little tag, so a finished picture reads like a picture dictionary. Every thing is a noun
   // of the deck, and naming it is a review of its card (English → Italian; sceneReview): right first time counts as right,
-  // a miss or Skip as wrong, and then the word is typed before going on and its tag is terracotta, back in tomorrow's
-  // Ripasso. Lenient as the deck is (accents, capitals) and strict on the article — but a missing article is a hint
+  // a miss or Skip as wrong, and then the word is typed before going on and its tag is terracotta, to go over
+  // again. Lenient as the deck is (accents, capitals) and strict on the article — but a missing article is a hint
   // (+ articolo), not a miss, as on the canvas; the picture's other names (il muro for la parete) and its plurals, where it
   // shows several, are right too. Le scene is a page in a section's place, like Il percorso (sceneOn); a picture is played
   // over it (view 'scena'). The address: #/scene, #/scene/<picture>.
@@ -8503,7 +8283,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     el.innerHTML = phase === 'ask' || (phase === 'again' && hint) ? `<span class="sc-q" lang="it">${s.verbs ? 'Che verbo è?' : 'Che cos’è?'}</span>${hint ? `<span class="sc-hint" id="sc-hint">${escapeHTML(hint)}</span>` : `<span class="sc-want" lang="it">+ ${s.verbs ? 'infinito' : 'articolo'}</span>`}`
       : phase === 'again' ? `<span class="sc-status">✗ Not quite${why ? ` · ${escapeHTML(why)}` : ''}</span>${english(`<s lang="it">${curl(wrote)}</s>`)}`   // its English, never its Italian
       : phase === 'retype' ? `<span class="sc-status">✗ Skipped</span>${word(' is-miss')}${english('')}${ear}`
-      : phase === 'done' ? `<span class="sc-stamp${missed ? ' is-miss' : ''}" aria-hidden="true">${missed ? '↻' : '✓'}</span>${word('')}${english(missed ? 'back in tomorrow’s Ripasso' : also ? `<span lang="it">${curl(also)}</span> is right too` : '')}${ear}`
+      : phase === 'done' ? `<span class="sc-stamp${missed ? ' is-miss' : ''}" aria-hidden="true">${missed ? '↻' : '✓'}</span>${word('')}${english(missed ? 'to go over again' : also ? `<span lang="it">${curl(also)}</span> is right too` : '')}${ear}`
       : left ? `<span class="sc-tip">${ownKb() ? 'Tap' : 'Click'} ${s.verbs ? 'anyone' : 'anything'} in the picture.</span>`
       : `<span class="sc-word" lang="it" data-gloss="completo">Completo</span><span class="sc-en">${c.ok} of ${c.total} first time</span>`;
     input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'again' ? 'try again…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type the italian with article…') : left ? 'or press Avanti…' : '';
@@ -8861,7 +8641,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     hideLockPop();
     hideSpassoPop();
     unflip();   // a round left on a card that came Italian → English: the round's own direction back
-    flipsOff = false;
     if (scrollObserver) { scrollObserver.disconnect(); scrollWatched = null; }
     delete container.dataset.round;
     hideConjPop();
@@ -8957,7 +8736,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (percorsoLesson) {   // a stage's lesson, where the section's page would be
       wireSubjectToggle();
       wireTable();
-      renderRipasso();
+      renderTableTabs();
       renderPathLesson();
       renderPhone();
       syncRoute();
@@ -8966,7 +8745,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (sceneOn) {   // Le scene (Dec 2026): the page of pictures, the same way
       wireSubjectToggle();
       wireTable();
-      renderRipasso();
+      renderTableTabs();
       renderSceneHome();
       renderPhone();
       syncRoute();
@@ -8975,7 +8754,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (cfg.racconti) {
       wireSubjectToggle();
       wireTable();
-      renderRipasso();
+      renderTableTabs();
       renderRaccontiHome();
       renderPhone();
       syncRoute();
@@ -9296,7 +9075,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function renderSetupMeta() {
     const el = document.getElementById('setup-meta');
     if (!el) return;
-    renderRipasso();
+    renderTableTabs();
     renderAudioRow();
     const entries = Object.values(stats);
     const practised = entries.filter(s => s.seen > 0).length;
@@ -9397,7 +9176,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // Fading (Nov 25, Nassim): a known word's square fades when you haven't got it right for a while — fresh for a
   // week, faint (never gone) by three weeks — so a finished topic shows when it wants a visit. Learning words don't
-  // fade: a pale square there already means few answers. Answering a word anywhere (any deck, Ripasso, its twin)
+  // fade: a pale square there already means few answers. Answering a word anywhere (any deck, its twin)
   // refreshes it. Per direction, as known is. Redrawn Dec 9 (Nassim chose A of the canvas "Il Mazzo — the fading,
   // redrawn", 4y59frVnujvpkuGgCkht1r, with a stronger fade): a known word is one green whatever its record — its
   // accuracy colour comes back only if it stops being known — and that green washes into the paper, its cream dot
@@ -9427,7 +9206,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const mapDir = (s, dir = direction) => bothWays(s) && dir === 'it-en' ? 'en-it' : dir;   // the direction a section's % reads
   // its Italian → English schedule and stats: for fading, and for completo (Dec 2026, Nassim: completo means known both ways)
   const mapBack = (s, dir = mapDir(s)) => bothWays(s) && dir === 'en-it' ? { srs: loadSrs(s, 'it-en'), st: readStats(s, 'it-en') } : null;
-  // A verb is asked by its forms in Ripasso and in Conjugations, and a form's right answer is dated on the form: its verb's own
+  // A verb is asked by its forms in Conjugations, and a form's right answer is dated on the form: its verb's own
   // square stayed pale (Dec 24 2026). So a verb is as fresh as the last of its forms got right, either way round.
   function formsLastRight() {
     const out = new Map();
@@ -9458,14 +9237,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // What a section's map reads (Dec 2026): its words — or, a verb section in Conjugations, each form of the persons you
   // practise (forme's records); scopeTopic is mapTopic over either. x.t stays the topic itself, its nouns the verbs.
-  function mapScope(s = subject) {
-    const dir = mapDir(s);
+  function mapScope(s = subject, way = direction) {
+    const dir = mapDir(s, way);
     if (formsOn(s)) {
       const pick = activePersons(s);
-      return { forms: true, s, byKey: formByKey(), srs: loadSrs('forme', dir), st: readStats('forme', dir), back: mapBack('forme'), s0: 'forme',
+      return { forms: true, s, byKey: formByKey(), srs: loadSrs('forme', dir), st: readStats('forme', dir), back: mapBack('forme', mapDir('forme', way)), s0: 'forme',
                keys: t => t.nouns.flatMap(v => pick.map(p => formKey(v, p))) };
     }
-    return { forms: false, s, byKey: new Map(SUBJECTS[s].items.map(n => [n.noun, n])), srs: loadSrs(s, dir), st: readStats(s, dir), back: mapBack(s), s0: s, keys: t => t.nouns,
+    return { forms: false, s, byKey: new Map(SUBJECTS[s].items.map(n => [n.noun, n])), srs: loadSrs(s, dir), st: readStats(s, dir), back: mapBack(s, dir), s0: s, keys: t => t.nouns,
              asked: SUBJECTS[s].kind === 'verb' ? formsLastRight() : null };
   }
   const scopeTopic = (sc, t) => mapTopic(t, sc.byKey, sc.srs, sc.st, sc.back, sc.s0, sc.keys(t), sc.asked);
@@ -9726,8 +9505,9 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   };
   const progShort = d => progDate(d, { day: 'numeric', month: 'short' });
   const progTip = s => escapeHTML(s).replace(/"/g, '&quot;');
-  // The known / learning / not tried bar splits known in two by Ripasso's gap (box 4 = 8 days): its key says which is which (Dec 2026, one item a line)
-  const PROG_WELL = 'Ripasso waits 8+ days between reviews', PROG_NEWLY = 'Ripasso brings it back within a week';
+  // The known / learning / not tried bar splits known in two by the schedule's box (4 and up): its key says which is which (Dec 2026, one item a line).
+  // A miss sends a known word's box back to 1, and a right answer on another day puts it back at 4 or more (srsAnswer)
+  const PROG_WELL = 'Right the last time it came back', PROG_NEWLY = 'One right answer on another day makes it well known';
   const progTicks = n => (n <= 1 ? [0] : n <= 16 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1]);
   const PROG_W = 316;
   // A chart: hit areas carry each point's tooltip; one dashed crosshair, moved on hover.
@@ -9982,7 +9762,76 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </details>
       </div>`;
   }
-  // The map in parts (Dec 2026, quicker setup pages): each row, and the panel, apart from the frame around them, so a
+  // ===== Your palest words, and your most missed (Dec 30 2026, in the place of Ripasso del giorno: Nassim chose 20B and 21B
+  // of the canvas "Il Mazzo — the phone, redesigned", 84063c85-8572-48f6-90ca-7ee230f13a7c) =====
+  // The words you know that have waited longest, whatever their section, and the ones you've missed most and not put right
+  // since. One card has both: on the phone's Today, and beside the computer's map, over I progressi (a topic you open takes
+  // the whole column). Each plays a round of just those words, English → Italian (known means that way), and leaves your hand
+  // as it was; bring them back, and the next take their place. Nothing is due and nothing is counted down.
+  // Tests: tests/palest.test.js, tests/phone-home.test.js.
+  const PALE_MOST = 26;   // two rows of thirteen
+  // A section's figures: its squares, what's known, what's fading, what's missed. Each kept while your progress is the same
+  const figuresKept = new Map();
+  function sectionFigures(s, way = direction) {
+    const dir = mapDir(s, way), id = `${s}|${dir}`;
+    if (!figuresKept.has(id)) figuresKept.set(id, keptWhileSame(() => {
+      if (WORD_SECTIONS.includes(s)) seedSrs(s, dir);   // progress from before the schedule gets a day to count from, so it fades like the rest
+      const sc = mapScope(s, way), cells = new Map();
+      for (const t of SUBJECTS[s].themes) for (const c of scopeTopic(sc, t).cells) if (!cells.has(c.key)) cells.set(c.key, { ...c, s, topic: t.key });   // a word in two topics counts once
+      const list = [...cells.values()], known = list.filter(c => c.known).length;
+      return { cells: list, known, total: list.length, pct: list.length ? Math.round(known / list.length * 100) : 0, fading: list.filter(c => c.fade > 0), missed: list.filter(c => !c.known && c.wrong > 0 && notPutRight(sc.srs[c.key])) };
+    }, () => `${verbMode}|${adjMode}|${ppMode}|${activePersons(s).join()}|${s === 'racconti' ? RACCONTI_ORDER.join() : ''}`));   // a story's marked words come and go with their marks
+    return figuresKept.get(id)();
+  }
+  const notPutRight = r => !!r && (r.b <= 1 || /0$/.test(r.h || ''));   // a miss sends a word's box back to 1: right first go on another day, it's up again
+  function wordCells(pick) {   // every word section's; a word marked in a story that's a deck's word too is the deck's
+    const out = [], have = new Set();
+    for (const s of WORD_SECTIONS) for (const c of pick(sectionFigures(s, 'en-it'))) {
+      const k = String(c.key).toLowerCase();
+      if (s === 'racconti' && have.has(k)) continue;
+      have.add(k);
+      out.push(c);
+    }
+    return out;
+  }
+  const itAZ = new Intl.Collator('it'), byName = (a, b) => itAZ.compare(a.it, b.it);   // one collator: localeCompare made Safari build one a comparison, 20 ms a draw
+  const palest = () => wordCells(f => f.fading).sort((a, b) => b.age - a.age || byName(a, b)).slice(0, PALE_MOST);
+  const mostMissed = () => wordCells(f => f.missed).sort((a, b) => b.wrong - a.wrong || b.rate - a.rate || byName(a, b)).slice(0, PALE_MOST);
+  function nextPale() {   // with nothing fading: what starts to, and when
+    const fresh = wordCells(f => f.cells).filter(c => c.known && c.last !== null);
+    if (!fresh.length) return null;
+    const first = Math.max(...fresh.map(c => c.age)), list = fresh.filter(c => c.age === first);
+    return { word: list[0].it, others: list.length - 1, day: today() + Math.max(1, MAP_FRESH - first + 1) };
+  }
+  // A round of words from any section, by { section: keys } (a verb's keys may be its forms), a card a word: any one of an
+  // adjective's forms or a participle's persons will do. Your hand stays as it was
+  function wordsRound(bySection, labels) {
+    const cards = Object.entries(bySection).flatMap(([s, keys]) => inSection(s, () => {
+      const hand = selectedNouns, topics = deckTopics, forms = formsOn(s) && keys.some(k => String(k).includes('|')), one = new Map();
+      selectedNouns = new Set(forms ? keys.map(formVerb) : keys);
+      if (forms) formPick = new Set(keys);
+      try { for (const c of shuffle(buildDeck())) { const k = isFormCard(c) ? formKey(c.noun, c.person) : c.noun; if (!one.has(k)) one.set(k, { ...c, key: `${s}:${c.key}`, subject: s }); } }
+      finally { selectedNouns = hand; deckTopics = topics; formPick = null; }
+      return [...one.values()];
+    }));
+    if (!cards.length) return;
+    enterMixed('en-it');
+    beginMixedRound(cards, labels, cards.length);
+  }
+  const bySection = cells => { const by = {}; for (const c of cells) (by[c.s] = by[c.s] || []).push(c.key); return by; };
+  const startPalest = () => wordsRound(bySection(palest()), { title: 'Your palest words', subtitle: 'Il Mazzo · the ones that have waited longest', doc: 'Il Mazzo · Your palest words' });
+  const startMissed = () => wordsRound(bySection(mostMissed()), { title: 'Your most missed', subtitle: 'Il Mazzo · the ones you miss most', doc: 'Il Mazzo · Your most missed' });
+  // What's on the card. act: the attribute its buttons carry; start: what to say before anything is known (the phone's)
+  function paleCardHTML(act, start = '') {
+    const pale = palest(), n = pale.length, missed = mostMissed(), m = missed.length, next = n ? null : nextPale();
+    return (n ? `<h2 class="pale-h">${n === 1 ? 'Your palest word' : `Your ${n} palest words`}</h2>
+        <div class="pale-sq" aria-hidden="true">${pale.map((c, i) => `<i style="background: ${mapFadeColor(0.94 - 0.6 * i / Math.max(1, n - 1))}"></i>`).join('')}</div>
+        <p class="pale-words" lang="it">${pale.slice(0, 6).map(c => escapeHTML(c.it)).join(', ')}</p>
+        <button type="button" class="pale-go" ${act}="palest">${phIcon('loop', 18, 2)}Bring ${n === 1 ? 'it' : 'them'} back</button>`
+      : next ? `<h2 class="pale-h">Nothing is fading</h2><p class="pale-say">Next to go: <em lang="it">${escapeHTML(next.word)}</em>${next.others ? ` and ${next.others} more` : ''}, ${mapDayLabel(next.day)}.</p>` : start)
+      + (m ? `<button type="button" class="pale-more" ${act}="missed"><span class="pale-mini" aria-hidden="true">${missed.slice(0, 4).map(c => `<i style="background: ${mapColor(c.rate)}"></i>`).join('')}</span><span>${m === 1 ? 'Your most missed word' : `Your ${m} most missed`}</span>${phIcon('right', 18)}</button>` : '');
+  }
+  // The map in parts (Dec 2026, quicker setup pages): each row, the panel and the palest words' card, apart from the frame around them, so a
   // redraw can put in just the rows that changed (drawNounMap) — a tap on ＋ Add rebuilt and laid out all ~3,000 squares.
   // nounMapInner is the whole of it, as one piece of HTML. Each part is trimmed: put in by outerHTML, its spaces would pile up.
   function nounMapInner() { return nounMapParts().html; }
@@ -10015,14 +9864,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         </div>`;
     };
     const parts = [], part = (id, html) => { parts.push([id, html.trim()]); return `<!--part:${id}-->`; }, rowPart = x => part(`row:${x.t.key}`, row(x));
+    const card = open ? '' : paleCardHTML('data-pale');   // the topic you open takes the whole column
     const frame = `
       <p class="vh map-dir">La mappa · ${SUBJECTS[subject].numeri ? (NUMERI_MODES[direction] || NUMERI_MODES['en-it']) : SUBJECTS[subject].pronomi ? (PRON_MODES[direction] || PRON_MODES['en-it']) : dir}</p>
       <div class="map-layout">
+        <div class="map-side">${part('pale', `<section class="pale" id="pale" aria-label="Your palest words"${card ? '' : ' hidden'}>${card}</section>`)}${part('panel', `<aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true, sc.forms) : mapProgressHTML()}</aside>`)}</div>
         <div class="map-rows${topics.some(x => x.ripassa) ? ' has-ripassa' : ''}">${cfg.themeGroups   // Possessivi (Nov 2026): Di chi? then Casi speciali, in teaching order — mio before loro
           ? cfg.themeGroups.map(([g, label, en]) => `<div class="map-group" data-group="${g}" data-label="${escapeHTML(label)}"><span class="map-group-name">${label}</span><span class="map-group-en">${en}</span></div>`
               + inOrder.filter(x => x.t.group === g).map(rowPart).join('')).join('')
           : topics.map(rowPart).join('')}${cfg.pronomi ? `<div class="map-group map-later"><span class="map-group-name">Più avanti</span><span class="map-group-en">later</span></div><p class="map-later-note"><em>Me lo, glielo</em> — the doubled forms come with the past tense: <em>gliel'ho detto</em>, I told him.</p>` : ''}</div>
-        ${part('panel', `<aside class="endings map-panel" id="map-panel" data-panel-of="${open ? escapeHTML(open.t.key) : ''}" aria-label="${open ? escapeHTML(open.t.label) : 'The topic you open'}">${open ? mapDetailHTML(open, true, sc.forms) : mapProgressHTML()}</aside>`)}
       </div>`;
     const byId = new Map(parts);
     return { html: frame.replace(/<!--part:([^>]*?)-->/g, (m, id) => byId.get(id)), frame, parts };
@@ -10055,13 +9905,15 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (!(here && mapDrawn.frame === m.frame && mapPatch(box, m.parts))) keepPanelScroll(() => { box.innerHTML = m.html; });
     mapDrawn = { box, html: m.html, frame: m.frame, parts: new Map(m.parts) };
     applyDockReach();
+    fitMapSide();
   }
   function mapPatch(box, parts) {   // the parts that changed, put in place of the old ones; false if one can't be found
     const changed = parts.filter(([id, html]) => mapDrawn.parts.get(id) !== html);
     const rows = box.querySelector('.map-rows'), live = new Map();
     if (rows) for (const el of rows.children) if (el.dataset && el.dataset.topic) live.set(`row:${el.dataset.topic}`, el);
-    const panel = box.querySelector('#map-panel');
+    const panel = box.querySelector('#map-panel'), pale = box.querySelector('#pale');
     if (panel) live.set('panel', panel);
+    if (pale) live.set('pale', pale);
     if (changed.some(([id]) => !live.has(id))) return false;
     const had = document.activeElement, keep = had && box.contains(had) ? mapFocusKey(had) : null;
     for (const [id, html] of changed) {
@@ -10073,8 +9925,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   function mapFocusKey(el) {   // the button the focus was on, found again in the redrawn row
     const q = (attr, v) => `[${attr}="${String(v).replace(/["\\]/g, m => `\\${m}`)}"]`;
-    const b = el.closest('[data-map-toggle], [data-map-ripassa], [data-map-noun], [data-map-pick], [data-prog-play], [data-prog-person], [data-prog-range], [data-map-close]');
-    if (b) for (const a of ['data-map-toggle', 'data-map-ripassa', 'data-map-noun', 'data-map-pick', 'data-prog-play', 'data-prog-person', 'data-prog-range']) if (b.hasAttribute(a)) return q(a, b.getAttribute(a));
+    const b = el.closest('[data-map-toggle], [data-map-ripassa], [data-map-noun], [data-map-pick], [data-prog-play], [data-prog-person], [data-prog-range], [data-pale], [data-map-close]');
+    if (b) for (const a of ['data-pale', 'data-map-toggle', 'data-map-ripassa', 'data-map-noun', 'data-map-pick', 'data-prog-play', 'data-prog-person', 'data-prog-range']) if (b.hasAttribute(a)) return q(a, b.getAttribute(a));
     if (b) return '[data-map-close]';
     const row = el.closest('.map-head') && el.closest('.map-row');
     return row ? `.map-row${q('data-topic', row.dataset.topic)} .map-head` : null;
@@ -10124,6 +9976,8 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       if (chart && !chart.contains(e.relatedTarget)) progHideTip(chart);
     });
     box.addEventListener('click', e => {
+      const pale = e.target.closest('[data-pale]');
+      if (pale) { if (pale.dataset.pale === 'missed') startMissed(); else startPalest(); return; }
       const rip = e.target.closest('[data-map-ripassa]');
       if (rip) {   // a topic's fading words (Nov 25)
         const th = themeByKey(rip.dataset.mapRipassa);
@@ -10958,6 +10812,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // associations and the last-used subject, so nothing is lost when the file is
   // renamed, moved or opened in another browser. Restoring replaces what's saved.
   const BACKUP_APP = 'il-mazzo';
+  const RIPASSO_DIR_KEY = 'mazzo-ripasso-dir';   // Ripasso del giorno's direction (until Dec 30 2026): nothing reads it now, but backups carry it and old ones bring it
 
   function storageKeys() {
     const keys = new Set([SUBJECT_KEY, AUDIO_KEY, RIPASSO_DIR_KEY, RACCONTI_WORDS_KEY, RACCONTI_READ_KEY, RACCONTI_WRITE_KEY, RACCONTI_LISTEN_KEY, PATTERNS_KEY, VERB_PERSONS_KEY, LAST_DECK_KEY, HAND_ROUND_KEY, HAND_KEY, FREE_LOOK_KEY, SCENE_KEY]);
@@ -11552,7 +11407,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       <div class="landing-hero-text">
         <div class="landing-eyebrow">Italian flashcards</div>
         <h1 id="landing-title" tabindex="-1">Italian,<br>one card<br>at a time.</h1>
-        <p class="landing-lede">Nouns with their articles, verbs in every person, numbers up to a million — and a daily review that brings each word back just before you’d forget it.</p>
+        <p class="landing-lede">Nouns with their articles, verbs in every person, numbers up to a million — and when a word you know starts to fade, one tap brings it back.</p>
         <div class="landing-cta">${google('signin-button')}<button type="button" class="landing-link" data-landing-how>See how it works</button></div>
         <p class="signin-msg" id="signin-msg" aria-live="polite"></p>
         <p class="landing-note">Private for now — sign in with an invited Google account.</p>
@@ -11581,11 +11436,11 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
           </div>
           <div class="landing-step">
             <div class="landing-step-art column" aria-hidden="true">
-              <span class="landing-chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span class="landing-chip-name">Ripasso del giorno</span><span class="landing-chip-count">30</span></span>
-              <span class="landing-squares row">${['var(--terracotta)', 'var(--terracotta)', '#c9a35a', '#c9a35a', '#c9a35a', '#8a9a5b', '#8a9a5b', 'var(--olive)', 'var(--olive)', 'var(--olive)'].map(c => `<span class="landing-sq big" style="background: ${c}"></span>`).join('')}</span>
+              <span class="landing-chip">${phIcon('loop', 18, 1.6)}<span class="landing-chip-name">Your palest words</span><span class="landing-chip-count">26</span></span>
+              <span class="landing-squares row">${Array.from({ length: 10 }, (_, i) => `<span class="landing-sq big" style="background: ${mapFadeColor(0.94 - 0.94 * i / 9)}"></span>`).join('')}</span>
             </div>
-            <div class="landing-step-title"><span class="landing-step-num">03</span><h3>Review every day</h3></div>
-            <p>Each day, Ripasso del giorno brings back up to thirty words — the ones you find hardest first — just before you’d forget them.</p>
+            <div class="landing-step-title"><span class="landing-step-num">03</span><h3>Bring them back</h3></div>
+            <p>A word you know fades when you haven’t met it for a week. One tap plays the palest, another the ones you miss most.</p>
           </div>
         </div>
       </section>
@@ -11845,7 +11700,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-24T20:26Z';
+  const BUILD = '2026-12-30T13:25Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12512,13 +12367,24 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   }
   // How far the cards reach goes on its two readers, the dock (its fade) and the map's panel (its foot), not on the root:
   // it changes as cards come and go, and a new value on the root restyled the whole page on every tap (Dec 2026).
-  // drawNounMap and renderRaccontiHome put it on the panel they draw.
+  // drawNounMap and renderRaccontiHome put it on the panel they draw (the map's, in its column with your palest words).
   let dockReachPx = '';
   function applyDockReach() {
     if (!dockReachPx) return;
-    for (const el of [document.getElementById('table'), document.getElementById('map-panel')]) {
+    for (const el of [document.getElementById('table'), document.querySelector('.map-side') || document.getElementById('map-panel')]) {
       if (el && el.style.getPropertyValue('--dock-reach') !== dockReachPx) el.style.setProperty('--dock-reach', dockReachPx);
     }
+  }
+  // Under your palest words there's seldom room for all of I progressi: it scrolls, and it ends after its last whole part, so
+  // nothing is cut through (the stylesheet closes it up a little in a laptop's window)
+  function fitMapSide() {
+    const pale = document.getElementById('pale'), panel = document.getElementById('map-panel');
+    if (!pale || !panel) return;
+    if (panel.style.maxHeight) panel.style.maxHeight = '';
+    if (pale.hidden || !pale.offsetHeight || panel.scrollHeight <= panel.clientHeight) return;   // no card over it, or all of it in view (jsdom: no heights at all)
+    const top = panel.getBoundingClientRect().top - panel.scrollTop, room = panel.offsetHeight;
+    const ends = [...panel.querySelectorAll('.prog-tiles, .prog-split, .prog-split-key, .prog-persons, .prog-full, .prog-chart, .prog-cap')].map(el => Math.ceil(el.getBoundingClientRect().bottom - top) + 10).filter(y => y <= room);
+    if (ends.length) panel.style.maxHeight = `${Math.max(...ends)}px`;
   }
   function syncDockRoom() {
     // Written only when they change (Dec 2026): a new value on the root restyles every element on the page
@@ -12530,6 +12396,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (fan) fitHandFan(fan);   // the count beside it may have grown: the cards share what room is left
     dockReachPx = `${dockReach(dock)}px`;
     applyDockReach();
+    fitMapSide();
     if (typeof ResizeObserver !== 'function') return;
     const w = syncDockRoom.w || (syncDockRoom.w = { ro: new ResizeObserver(() => { syncDockRoom(); fitSidebar(); }), band: null, table: null });
     const band = document.getElementById('setup-top'), table = document.getElementById('table');
@@ -12915,7 +12782,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function savedDeck() { return readDeck(SAVED_DECK_KEY); }
   // L'ultimo mazzo (Dec 2026, Nassim: the deck I'm playing saves itself, so I can always go back to it): the same
   // snapshot, kept as you go in a slot of its own — never the saved deck's. Every round writes it but the saved one
-  // (so the last deck stays the one before it), Ripasso (`flipsOff`: it has its own row and comes back by itself)
+  // (so the last deck stays the one before it)
   // and a quick round of the missed (the round it came from is the one to go back to). Each new deck gets a round
   // id: saving this round as Il mazzo salvato takes it out of here, so the two never show the same deck.
   const LAST_DECK_KEY = 'mazzo-last-deck-v1';
@@ -12943,7 +12810,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     } catch (e) { /* storage full: it isn't kept */ }
   }
   function lastDeck() { return readDeck(LAST_DECK_KEY); }
-  const lastDeckLive = () => !savedLive && !detour && !flipsOff && deck.length > 0 && container.dataset.view === 'game';
+  const lastDeckLive = () => !savedLive && !detour && deck.length > 0 && container.dataset.view === 'game';
   function saveLastDeck(fresh) {   // fresh: a new card has just come up; without it you're leaving the round, or the app
     const d = deckSnapshot(fresh);
     if (roundIsHand && (d.done || !fresh)) keepHandRound(d);
@@ -12964,7 +12831,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       v: 1, at: Date.now(), id: roundId,
       subject: reviewMode ? null : subject, review: reviewMode, ret: reviewMode ? reviewReturn : null,
       labels: reviewMode ? { title: document.getElementById('app-title').textContent, subtitle: document.getElementById('app-subtitle').textContent, doc: document.title } : null,
-      direction: flipBase || direction, verbMode, adjMode, ppMode, noFlips: flipsOff,
+      direction: flipBase || direction, verbMode, adjMode, ppMode,
       cards: [...cards.values()],
       pool: (sessionPool || []).map(c => c.key), max: (sessionMaxDeck || []).map(c => c.key), deck: deck.map(c => c.key),
       focused: sessionFocused, isReview: sessionIsReview, pickMode: sessionPickMode,
@@ -13004,8 +12871,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   function resumeDeck(s, fromStart, live) {   // live: the saved deck, which keeps its own snapshot current
     if (!s || !s.deck.length || (!s.review && !opens(s.subject))) return;
     unflip();
-    flipsOff = !!s.noFlips;
-    if (s.review) {   // a Ripasso round: as Ripasso starts one, remembering where we were
+    if (s.review) {   // a round across sections, remembering where we were
       Object.assign(subjectState[subject], { selected: selectedNouns, topics: deckTopics, capValue, capMode, direction });
       reviewReturn = subject;   // leaving goes back to where you are now
       reviewMode = true;
@@ -13017,7 +12883,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     verbMode = s.verbMode || verbMode;
     adjMode = s.adjMode || adjMode;
     ppMode = s.ppMode || ppMode;
-    if (!s.review) stats = loadStats();
+    stats = loadStats();   // in the round's direction, a round across sections too (as enterMixed)
     const byKey = new Map(s.cards.filter(c => !c.subject || opens(c.subject)).map(c => [c.key, savedCurrent(c, s)]));   // a section since deleted: its cards left out
     const pick = keys => (keys || []).map(k => byKey.get(k)).filter(Boolean);
     sessionPool = pick(s.pool);
@@ -13035,39 +12901,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     if (s.id) { roundId = s.id; roundIsHand = handStarting; } else newRoundId();
     startGame({ resumeRound: true, index: fromStart || s.done ? 0 : s.index, score: fromStart || s.done ? 0 : s.score,
                 streak: fromStart || s.done ? 0 : s.streak, best: fromStart || s.done ? 0 : s.best, missed: fromStart || s.done ? [] : pick(s.missed) });
-  }
-  function savedWhen(t) {
-    const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    if (d.toDateString() === now.toDateString()) return `today at ${hm}`;
-    const y = new Date(now); y.setDate(now.getDate() - 1);
-    if (d.toDateString() === y.toDateString()) return `yesterday at ${hm}`;
-    return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
-  }
-  // On the home page (every section's setup), under Ripasso del giorno
-  function renderSavedDeck() {
-    const el = document.getElementById('saved-deck');
-    if (!el) { renderTableTabs(); return; }
-    const s = savedDeck();
-    el.hidden = !s;
-    if (!s) { el.innerHTML = ''; renderTableTabs(); return; }
-    const what = s.review ? (s.labels && s.labels.title) || 'Ripasso del giorno' : SUBJECTS[s.subject] ? SUBJECTS[s.subject].title : s.subject;
-    const n = s.deck.length;
-    const where = s.done ? `finished · ${s.score} of ${n} right` : s.index ? `card ${s.index + 1} of ${n} · ${s.score} right so far` : `${n} cards, not started`;
-    el.innerHTML = `
-      <div class="hand-fan" id="saved-fan"></div>
-      <div class="hand-side">
-        <div class="hand-head"><h2 class="hand-title">Il mazzo salvato</h2><div class="hand-sub">${DIR_LABELS[s.direction] ? DIR_LABELS[s.direction].short : ''} · saved ${savedWhen(s.at)}</div></div>
-        <div class="deck-readout hand-count"><strong class="hand-big">${n}</strong> <span class="hand-unit">card${n === 1 ? '' : 's'}</span></div>
-        <p class="table-deck-line"><strong>${escapeHTML(what)}</strong> · ${escapeHTML(where)}</p>
-        <button type="button" class="submit start-btn" id="saved-resume">▶ ${s.done ? 'Play it again' : 'Riprendi'}</button>
-        <div class="saved-more">${s.done || !s.index ? '' : '<button type="button" class="ghost" id="saved-restart">from the start</button>'}<button type="button" class="ghost" id="saved-forget" title="Forget the saved deck">forget it</button></div>
-      </div>`;
-    drawFan(document.getElementById('saved-fan'), savedDeckItems(s), null);
-    document.getElementById('saved-resume').addEventListener('click', () => resumeSavedDeck(false));
-    const restart = document.getElementById('saved-restart');
-    if (restart) restart.addEventListener('click', () => resumeSavedDeck(true));
-    document.getElementById('saved-forget').addEventListener('click', () => { forgetSavedDeck(); renderSavedDeck(); });
-    renderTableTabs();
   }
   // Leaving the page mid-round: the saved round keeps its place
   window.addEventListener('pagehide', () => { if (savedLive && container.dataset.view === 'game') saveDeckNow(); else if (lastDeckLive()) saveLastDeck(); });
@@ -13130,6 +12963,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     container.dataset.view = 'game'; syncPinnedChart(); syncRoute();
     gameArea.innerHTML = cardHTML;
     showGameControls();
+    pageTop();   // begun from further down the page, its name was over the top edge
 
     document.getElementById('submit').addEventListener('click', handleSubmit);
     document.getElementById('skip-btn').addEventListener('click', () => handleSubmit(true));
@@ -13540,7 +13374,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // In a conjugation round (English → Italian, or Listen), each verb starts with its
   // infinitive: it must be typed right before the forms begin, and it counts for nothing
   // — no score, no record, no review. Then it stays on the card, above each form, until
-  // the next verb. Not in Ripasso's mixed rounds, where each verb comes as a single form.
+  // the next verb. Not in a round across sections, where each verb comes as a single form.
   let verbGate = null, gatedVerb = null;
   function wantsInfinitive(card) {
     return !!(card && card.person && !card.subject && isVerbSubject() && verbMode === 'conjugations' && infinitiveFirst()
@@ -14116,7 +13950,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   // I temi del giro: each topic the round's words come from, drawn as La mappa draws its row — a square a word in the
   // map's colours and order — with the round's own words outlined, those that became known in it ringed in gold, and the
   // % before → now. Most played first; at most ROUND_TOPICS_MAX rows, the rest counted. A round across sections (the
-  // hand, Ripasso) names each section over its rows. Nothing is saved: roundBefore holds the before, in memory.
+  // hand, your palest words) names each section over its rows. Nothing is saved: roundBefore holds the before, in memory.
   const ROUND_TOPICS_MAX = 6;
   function roundCell(card) {   // a card's square on its section's map: the section, and its key there (a form, in Conjugations)
     const s = (card && card.subject) || subject, cfg = SUBJECTS[s];
@@ -14194,11 +14028,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     // The cards missed this round, in the order they came up
     const missed = deck.filter(c => roundMissed.has(c.key));
     if (sessionIsReview && missed.length === 0) msg = 'Tutto giusto! Every card you missed is now right.';
-    const ripasso = reviewMode && flipsOff;   // Ripasso del giorno: a hand across sections, or your palest words, is a round like any other (Dec 24 2026)
-    if (ripasso && !sessionIsReview) {
-      msg = missed.length === 0 ? 'Fatto! Every card in today\'s review was right — they\'ll be back in a few days.'
-        : 'Fatto! The ones you missed will be back tomorrow; the rest are scheduled further out.';
-    }
     const missedLabel = c => c.person ? `${c.pronounLabel.split(' / ')[0]} ${c.italian}` : c.italian;
     const MAX_SHOWN = 20;
     const left = missed.filter(c => !missedFixed.has(c.key)), nowRight = missed.length - left.length;   // after quick rounds
@@ -14222,7 +14051,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     gameArea.innerHTML = `
       <div class="card complete">
         <button type="button" class="complete-close" id="back-to-setup" aria-label="${escapeHTML(back)}" title="${escapeHTML(back)}">×</button>
-        <div class="badge">${sessionIsReview || ripasso ? 'FINE DEL RIPASSO' : 'FINE DELLA SESSIONE'}</div>
+        <div class="badge">${sessionIsReview ? 'FINE DEL RIPASSO' : 'FINE DELLA SESSIONE'}</div>
         <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
         <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
         ${msg ? `<p class="msg">${msg}</p>` : ''}
@@ -14596,53 +14425,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const phWide = () => Math.max(240, (window.innerWidth || 390) - 32);   // the page's width, inside its margins
   const phDot = (c, size = 14) => `<span class="ph-dot${c.known ? ' is-known' : c.seen ? '' : ' is-new'}" style="--s: ${size}px${c.seen || c.known ? `; background: ${c.known ? mapFadeColor(c.fade || 0) : mapColor(c.rate)}` : ''}"></span>`;
 
-  // ---- Every section's figures: what's known, what's fading. Kept while your progress is the same ----
-  let phFiguresKept = null;
-  function phFigures() {
-    if (!phFiguresKept) phFiguresKept = keptWhileSame(() => {
-      const out = {};
-      for (const s of FAMILIES.flatMap(f => f.sections)) {
-        const cfg = SUBJECTS[s];
-        if (!cfg.map) continue;
-        const sc = mapScope(s), cells = new Map();
-        for (const t of cfg.themes) for (const c of scopeTopic(sc, t).cells) if (!cells.has(c.key)) cells.set(c.key, { ...c, s, topic: t.key });   // a word in two topics counts once
-        const list = [...cells.values()], known = list.filter(c => c.known).length;
-        out[s] = { cells: list, known, total: list.length, pct: list.length ? Math.round(known / list.length * 100) : 0, fading: list.filter(c => c.fade > 0) };
-      }
-      return out;
-    }, () => `${direction}|${verbMode}|${adjMode}|${ppMode}|${Object.keys(subjectState).map(s => activePersons(s).length).join()}|${JSON.stringify(verbPersonsSaved())}`);
-    return phFiguresKept();
-  }
-  const PH_PALE = 26;   // two rows of thirteen; bring them back and the next palest take their place
-  const PH_WORDS = FAMILIES[0].sections;   // Words: Grammar's phrases fade on their own pages, and in Ripasso
-  const phWordCells = pick => { const f = phFigures(); return PH_WORDS.flatMap(s => f[s] ? pick(f[s]) : []); };
-  function phPalest() {   // the words you know that have waited longest, whatever their section
-    return phWordCells(f => f.fading).sort((a, b) => b.age - a.age || a.it.localeCompare(b.it, 'it')).slice(0, PH_PALE);
-  }
-  function phNextPale() {   // with nothing fading: what starts to, and when
-    const fresh = phWordCells(f => f.cells).filter(c => c.known && c.last !== null);
-    if (!fresh.length) return null;
-    const first = Math.max(...fresh.map(c => c.age)), list = fresh.filter(c => c.age === first);
-    return { word: list[0].it, others: list.length - 1, day: today() + Math.max(1, MAP_FRESH - first + 1) };
-  }
-  // A round of words from any section, by { section: keys } (a verb's keys may be forms): your hand stays as it was
-  function phRound(bySection, labels) {
-    const cards = Object.entries(bySection).flatMap(([s, keys]) => inSection(s, () => {
-      const hand = selectedNouns, topics = deckTopics, forms = formsOn(s) && keys.some(k => String(k).includes('|'));
-      selectedNouns = new Set(forms ? keys.map(formVerb) : keys);
-      if (forms) formPick = new Set(keys);
-      try { return passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s })); }
-      finally { selectedNouns = hand; deckTopics = topics; formPick = null; }
-    }));
-    if (!cards.length) return;
-    enterMixed(direction === 'it-en' ? 'en-it' : direction);   // known means English → Italian, so that's how they come back
-    beginMixedRound(cards, labels, cards.length);
-  }
-  function phStartPalest() {
-    const by = {};
-    for (const c of phPalest()) (by[c.s] = by[c.s] || []).push(c.key);
-    phRound(by, { title: 'Your palest words', subtitle: 'Il Mazzo · the ones that have waited longest', doc: 'Il Mazzo · Your palest words' });
-  }
+  const phFigures = () => Object.fromEntries(FAMILIES.flatMap(f => f.sections).filter(s => SUBJECTS[s].map).map(s => [s, sectionFigures(s)]));   // every section's, for Sections and the word finder
 
   // ---- The bar at the top: the place's name, and what it can do. It gets smaller as the page goes under it ----
   function phBarHTML() {
@@ -14662,14 +14445,14 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
       + `${tab('stories', 'Stories', 'book')}${tab('me', 'Progress', 'up')}`;
   }
 
-  // ---- Today: your palest words, then what you left unfinished ----
+  // ---- Today: your palest words and your most missed, then what you left unfinished ----
   const phRow = (act, icon, name, sub, { gloss = '', more = '' } = {}) => `<div class="ph-row"><button type="button" class="ph-row-go" data-ph="${act}">${icon}<span class="ph-row-text"><span class="ph-row-name"${gloss ? ` data-gloss="${gloss}"` : ''}>${name}</span><span class="ph-row-sub">${sub}</span></span>${more ? '' : `<span class="ph-row-end">${phIcon('right', 18)}</span>`}</button>${more}</div>`;
   const phTic = icon => `<span class="ph-tic">${phIcon(icon, 20, 1.7)}</span>`;
   const phRing = p => { const r = 18, c = 2 * Math.PI * r; return `<svg class="ph-ring" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}"/>${p ? `<circle cx="20" cy="20" r="${r}" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>`; };
   const phLine = (vals, w, h, area) => `<svg class="ph-line" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${area ? `<path class="ph-area" d="${itSpark(vals, w, h)} L${w - 2} ${h} L2 ${h}Z"/>` : ''}<path d="${itSpark(vals, w, h)}" vector-effect="non-scaling-stroke"/></svg>`;
   let phDeckMore = null;   // the kept deck whose two smaller choices are open: 'saved' or 'last'
   function phDeckRow(id, d, icon, name, gloss) {   // Il mazzo salvato, L'ultimo mazzo: a tap goes on with it; ⋯ has the rest
-    const what = d.review ? (d.labels && d.labels.title) || 'Ripasso del giorno' : SUBJECTS[d.subject] ? SUBJECTS[d.subject].title : d.subject, n = d.deck.length;
+    const what = deckWhat(d), n = d.deck.length;
     const where = d.done ? `finished, ${d.score} of ${n} right` : d.index ? `card ${d.index + 1} of ${n}` : phCount(n, 'card');
     const open = phDeckMore === id;
     return phRow(`${id}-go`, phTic(icon), name, `${escapeHTML(String(what))} · ${escapeHTML(where)}`, { gloss,
@@ -14677,13 +14460,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
         + `${open ? `<div class="ph-row-more">${d.index && !d.done ? `<button type="button" class="ph-link" data-ph="${id}-restart">From the start</button>` : ''}<button type="button" class="ph-link" data-ph="${id}-forget">Forget it</button></div>` : ''}` });
   }
   function phTodayParts(h) {
-    const it = italianoStats(), pale = phPalest(), next = pale.length ? null : phNextPale();
-    const lead = pale.length ? `<section class="ph-card ph-pale" aria-label="Your palest words"><h2>${pale.length === 1 ? 'Your palest word' : `Your ${pale.length} palest words`}</h2>
-        <div class="ph-pale-sq" aria-hidden="true">${pale.map((c, i) => `<i style="background: ${mapFadeColor(0.94 - 0.6 * i / Math.max(1, pale.length - 1))}"></i>`).join('')}</div>
-        <p class="ph-pale-words" lang="it">${pale.slice(0, 6).map(c => escapeHTML(c.it)).join(', ')}</p>
-        <button type="button" class="ph-go" data-ph="palest">${phIcon('loop', 18, 2)}Bring ${pale.length === 1 ? 'it' : 'them'} back</button></section>`
-      : next ? `<section class="ph-card ph-pale"><h2>Nothing is fading</h2><p class="ph-say">Next to go: <em lang="it">${escapeHTML(next.word)}</em>${next.others ? ` and ${next.others} more` : ''}, ${mapDayLabel(next.day)}.</p></section>`
-      : `<section class="ph-card ph-pale"><h2>Your first words</h2><p class="ph-say">Il percorso starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="ph-go" data-ph="percorso">Begin</button></section>`;
+    const it = italianoStats(), lead = `<section class="ph-card ph-pale" aria-label="Your palest words">${paleCardHTML('data-ph', `<h2 class="pale-h">Your first words</h2><p class="pale-say">Il percorso starts with the 200 commonest nouns, fifty at a time. Or choose a topic of your own in Cards.</p><button type="button" class="pale-go" data-ph="percorso">Begin</button>`)}</section>`;
     const rows = [], left = handRound(h);
     rows.push(phRow(h.words ? 'hand-go' : 'tab-cards', phTic(h.words ? 'play' : 'plus'), 'La mia mano', left ? `Carry on from card ${left.index + 1} of ${left.deck.length}` : h.words ? `${phCount(h.cards, 'card')}, not begun` : 'Empty: choose a topic', { gloss: 'la mia mano' }));
     const saved = savedDeck(), last = lastDeck(), lastRow = last && !(saved && last.id && saved.id === last.id) && !(left && left.id === last.id) && !(last.done && sameHand(last, h));
@@ -14696,9 +14473,6 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
     } else rows.push(phRow('percorso', phRing(100), 'Il percorso', `All ${stages.length} stages passed`, { gloss: 'il percorso' }));
     const story = phStory();
     if (story) rows.push(phRow('story', phTic('book'), `<span lang="it">${storyEsc(story.s.title)}</span>`, story.write ? `Writing it back · ${story.right} of ${story.of} right` : `Paragraph ${story.n} of ${story.of}`));
-    const rDir = direction === 'it-en' ? 'en-it' : direction, rip = ripassoBell(rDir);
-    if (rip.due) rows.push(phRow('ripasso', phTic('loop'), 'Ripasso del giorno', `${rip.due} due`, { gloss: 'ripasso del giorno' }));
-    else if (rip.anyHistory) rows.push(`<div class="ph-row is-done"><div class="ph-row-go">${phTic('check')}<span class="ph-row-text"><span class="ph-row-name" data-gloss="ripasso del giorno">Ripasso del giorno</span><span class="ph-row-sub">Done for today${rip.tomorrow ? ` · ${rip.tomorrow} tomorrow` : ''}</span></span></div>${rip.more ? `<button type="button" class="ph-link" data-ph="ripasso-more">${RIPASSO_DOSE} more</button>` : ''}</div>`);
     if (lastRow && last.done) rows.push(phDeckRow('last', last, 'play', 'L’ultimo mazzo', "l'ultimo mazzo"));
     return [['lead', lead], ['rows', `<section class="ph-card ph-rows" aria-label="Where you left off">${rows.join('')}</section>`],
       ['words', it.say ? `<button type="button" class="ph-words" data-ph-tab="me"><span><b>${itFmt(it.say)} words</b>${it.weekSay ? ` <em>${itSigned(it.weekSay)} this week</em>` : ''}</span>${phLine(it.trend.map(x => x.s), 84, 28)}</button>` : '<div hidden></div>']];
@@ -15051,7 +14825,7 @@ const RIPASSO_DOSE = 30;   // a day's Ripasso (Nov 2026): the rest of a backlog 
   const phPress = sel => { const b = document.querySelector(sel); if (b) b.click(); };   // the computer page's own button does it
   const PH_DO = {
     close: () => phClose(), sezioni: () => phShow('sezioni'), mano: () => phShow('mano'), impostazioni: () => phShow('impostazioni'), cerca: () => phShow('cerca'),
-    regole: () => openRules(), palest: () => phStartPalest(), percorso: () => openPathSheet(), ripasso: () => startRipasso(), 'ripasso-more': () => startRipassoMore(),
+    regole: () => openRules(), palest: () => startPalest(), missed: () => startMissed(), percorso: () => openPathSheet(),
     story: () => { const st = phStory(); if (!st) return; if (subject !== 'racconti') applySubject('racconti'); raccontiOpen = st.s.id; openRacconto(st.s.id, st.p || 0, null, st.write ? 'en' : 'it'); },
     'tab-cards': () => { if (phTab === 'cards') phClose(); else { phSheet = null; phGo('cards'); } }, 'hand-go': () => phHandGo(), 'hand-restart': () => phHandGo(true), 'hand-clear': () => clearHand(), spasso: () => showSpassoPop(),
     'last-go': () => resumeLastDeck(false), 'last-restart': () => resumeLastDeck(true), 'last-forget': () => { forgetLastDeck(); phDeckMore = null; renderPhone(); }, 'last-more': () => { phDeckMore = phDeckMore === 'last' ? null : 'last'; renderPhone(); },

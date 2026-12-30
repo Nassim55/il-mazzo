@@ -1,7 +1,7 @@
 // Each conjugation scored on its own (Dec 2026, Nassim chose A of the canvas "Il Mazzo — scoring each conjugation"):
 // in Conjugations every form (parlo, parli…) keeps its own record, the map shows a square per form of the persons you
 // practise, each verb's side by side, and I progressi counts forms — with each person's share and the verbs fully
-// conjugated. The verb's own record is its meaning: only Infinitives counts for it. Ripasso still schedules the verb.
+// conjugated. The verb's own record is its meaning: only Infinitives counts for it.
 const { boot, ok, done } = require('./harness');
 
 const SIX = ['io', 'tu', 'lui', 'noi', 'voi', 'loro'];
@@ -65,11 +65,12 @@ ok(/0 ?known ?of 250 ·/.test(text(panel().querySelector('.prog-tile'))) && /Ver
 d.querySelector('#mode-toggle [data-mode="conjugations"]').click();
 ev("saveVerbPersons('presente', personOrder); drawNounMap()");
 
-// ---- Ripasso: the verb is scheduled, one form asked; the answer counts for the form ----
-ev(`(() => { const s = loadSrs('verbs', 'en-it'); s.ballare = { b: 2, d: today(), l: today() - 2, h: '11', rd: 1 }; saveSrs('verbs', 'en-it', s); startRipasso(); })()`);
-const rc = ev("deck.find(c => c.noun === 'ballare')");
-ok(!!rc && !!rc.person, `Ripasso: ballare due, asked as one form (${rc && rc.person})`);
-ev(`index = deck.findIndex(c => c.noun === 'ballare'); render();`);
+// ---- A form you keep missing comes back as itself; the answer counts for the form ----
+ev(`(() => { const s = loadSrs('verbs', 'en-it'); s.ballare = { b: 2, d: today(), l: today() - 2, h: '11', rd: 1 }; saveSrs('verbs', 'en-it', s);
+  writeStats('forme', 'en-it', { ...readStats('forme', 'en-it'), 'ballare|noi': { seen: 9, wrong: 8 } }); saveSrs('forme', 'en-it', { ...loadSrs('forme', 'en-it'), 'ballare|noi': { b: 1, d: today(), l: today() - 1, h: '000000001000', rd: 1 } }); startMissed(); })()`);
+const rc = ev("deck.find(c => c.noun === 'ballare' && c.person === 'noi')");
+ok(!!rc && ev("mostMissed()[0].key") === 'ballare|noi' && ev("deck.length === mostMissed().length && deck.every(c => mostMissed().some(m => m.key === `${c.noun}|${c.person}`))"), `your most missed, in Conjugations: forms, a card each, ballare’s noi the most (${ev("mostMissed().map(c => c.key).join(', ')")})`);
+ev(`index = deck.findIndex(c => c.noun === 'ballare' && c.person === 'noi'); render();`);
 const formBefore = (store('presente-forme-stats-v1')[`ballare|${rc.person}`] || { seen: 0 }).seen;
 d.getElementById('answer').value = ev('deck[index].italian'); d.getElementById('submit').click();
 const vs = store('verbi-regolari-stats:srs').ballare;

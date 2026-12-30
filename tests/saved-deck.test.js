@@ -23,7 +23,7 @@ ok(s.cards.every(c => !('note' in c)) && s.cards.length === 6, 'each card stored
 // ---- On the home page, and next visit ----
 B.ev('showSetup()');
 ok(!strip().hidden && /Il mazzo salvato/.test(strip().textContent) && /Nouns · card 3 of 6 · 1 right so far/.test(strip().textContent.replace(/\s+/g, ' ')) && B.d.getElementById('saved-resume'),
-   'the home page shows it under Ripasso del giorno: Sostantivi, card 3 of 6, 1 right — Riprendi');
+   'the bell shows it: Sostantivi, card 3 of 6, 1 right — Riprendi');
 const store = { 'flipcards-subject': 'adjectives', [KEY]: B.w.localStorage.getItem(KEY) };
 B = boot(store);
 ok(!strip().hidden && /Nouns/.test(strip().textContent), 'next visit, on another section: still there');
@@ -65,7 +65,7 @@ play();
 B.d.getElementById('practise-missed') && B.d.getElementById('practise-missed').click();
 ok(B.w.localStorage.getItem(KEY) === before, 'nor does practising the missed cards');
 
-// ---- The pool behind the deck, verbs, Ripasso ----
+// ---- The pool behind the deck, verbs, a round across sections ----
 B = boot({ 'flipcards-subject': 'presente' });
 B.ev("verbMode = 'conjugations'; selectedNouns = new Set(['essere','andare','fare']); updateReadout();");
 B.d.getElementById('start-btn').click();
@@ -82,15 +82,24 @@ const oldRound = B.ev('subject') === 'irregular' && B.ev('deck.length') === 7 &&
 B.d.getElementById('change-btn').click();
 ok(oldRound && B.ev('subject') === 'presente' && B.errors.length === 0, 'a deck saved in Verbi irregolari before Presente still resumes in its own section — and its setup is Presente');
 B = boot({ 'flipcards-subject': 'nouns', 'sostantivi-stats-v1': JSON.stringify({ pane: { seen: 6, wrong: 3 }, casa: { seen: 4, wrong: 2 } }) });
-B.ev('startRipasso()');
+B.ev('startMissed()');
 B.d.getElementById('save-deck-btn').click();
 const r = snap();
 B = boot({ 'flipcards-subject': 'adjectives', [KEY]: JSON.stringify({ deck: r }) });
-ok(/Ripasso del giorno/.test(strip().textContent), 'a Ripasso round can be saved too');
+ok(/Your most missed/.test(strip().textContent), 'a round of your most missed can be saved too');
 B.d.getElementById('saved-resume').click();
-ok(B.ev('reviewMode') && B.ev('deck.every(c => c.subject)') && B.d.getElementById('app-title').textContent === 'Ripasso del giorno', '…and comes back as one');
+ok(B.ev('reviewMode') && B.ev('deck.every(c => c.subject)') && B.d.getElementById('app-title').textContent === 'Your most missed', '…and comes back as one');
 B.ev('showSetup()');
 ok(B.ev('subject') === 'adjectives', 'and leaving it goes back where you were');
+// One saved from Ripasso del giorno, which went on Dec 30 2026
+B = boot({ 'flipcards-subject': 'adjectives', [KEY]: JSON.stringify({ deck: { ...r, noFlips: true, labels: { title: 'Ripasso del giorno', subtitle: 'Il Mazzo · Ripasso Quotidiano', doc: 'Il Mazzo · Ripasso del giorno' } } }) });
+ok(/Ripasso del giorno · 2 cards, not started/.test(strip().textContent), 'a Ripasso round saved before it went is still there, by its name');
+B.d.getElementById('saved-resume').click();
+while (B.ev('container.dataset.view') === 'game') play();
+ok(B.d.getElementById('app-title').textContent === 'Ripasso del giorno' && /FINE DELLA SESSIONE/.test(B.d.querySelector('.badge').textContent) && !B.d.querySelector('.complete .msg'), 'and plays to its end, which promises nothing for tomorrow');
+B.ev('showSetup()');
+B = boot({ 'flipcards-subject': 'adjectives', [KEY]: JSON.stringify({ deck: { ...r, labels: null } }) });
+ok(/A mixed round · 2 cards/.test(strip().textContent), 'one whose name was lost: a mixed round');
 
 // ---- Forget; sync ----
 B.d.getElementById('saved-forget').click();

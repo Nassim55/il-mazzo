@@ -65,6 +65,6 @@ ok(kept('pronomi-stats-sub-v1', 'ne-voglio-due') && !kept('pronomi-stats-v1', 'n
    'each way to play keeps its own progress');
 ok(ev("checkCard(\"L'apro.\", cardsForItem(PRON_ITEMS.find(n => n.it === 'La apro.'))[0], false).correct") && ev("checkCard('La apro', cardsForItem(PRON_ITEMS.find(n => n.it === 'La apro.'))[0], false).correct"),
    "before a vowel, both: la apro and l'apro");
-ok(!ev("RIPASSO_SECTIONS.includes('pronomi')"), 'like Possessivi, its phrases stay in the section — Ripasso del giorno is for words');
+ok(!ev("WORD_SECTIONS.includes('pronomi')"), 'like Possessivi, its phrases stay in the section — your palest and most missed are single words');
 ok(B.errors.length === 0, 'no errors along the way');
 done();

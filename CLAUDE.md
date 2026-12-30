@@ -67,6 +67,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - Syncing never runs while `container.dataset.view === 'game'`.
 - An empty answer is never checked; skipping is `handleSubmit(true)` (strictly `true`: as a click handler it gets the event).
 - After a miss, the right answer must be retyped before the next card: tests that simulate a miss must type it.
+- Setting `direction` without `stats = loadStats()` after it saves one direction's counts over the other's (Dec 30 2026).
 - The map draws in parts (`drawNounMap`, `mapPatch` against `mapDrawn`): never change a map row's markup from outside without redrawing. Figures kept by `keptWhileSame` must read their stores through `lsGet`.
 - `getComputedStyle` in jsdom re-matches the whole stylesheet (`:has()` rules scan subtrees): code that runs often must check layout first (`offsetHeight`, as `coverOf` does).
 - A custom property set on the root restyles every element: set it on the element that needs it, and only when it changes.
@@ -90,7 +91,8 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `SUBJECTS`, `FAMILIES`, `RETIRED` — the sections, the menu, retired section keys.
 - `cardsForItem`, `render`, `handleSubmit`, `shapeBack` — card building, display, checking, the card's back; checkers `checkAnswer` (nouns), `checkVerbAnswer`, `checkAdjAnswer`, `checkPhraseAnswer`.
 - `startGame`, `sessionPool`, `shuffleDeck`, `inPlayOrder` — rounds and deck order; `handCards`, `beginMixedRound` — the hand across sections.
-- `srsAnswer`, `knowState`, `dueList`, `RIPASSO_SECTIONS` — spaced repetition and what counts as known.
+- `srsAnswer`, `knowState`, `WORD_SECTIONS`, `wordTwins` — each word's schedule and what counts as known.
+- `palest`, `mostMissed`, `wordsRound`, `paleCardHTML`, `fitMapSide` — your palest words and your most missed (in Ripasso del giorno's place): the lists, their rounds, the card (the phone's Today, the computer's map column).
 - `nounMapParts`, `mapTopic`, `mapProgressHTML` — La mappa and I progressi.
 - `SECTION_CHARTS`, `CHART_TITLES` — Le regole.
 - `startPassive`, `spassoTrack`, `speechClip` — A spasso.

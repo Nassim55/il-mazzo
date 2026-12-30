@@ -65,7 +65,7 @@ ok(why('Ho bisogno di un caffè.', 'mi serve un caffè') === 'RIGHT' && why('Fa 
 ok(ev("(() => { setCardContext('mipiace'); const c = cardsForItem(MIPIACE_ITEMS[0])[0]; setCardContext('sidice'); return c.swapRule === null; })()"),
    "other sections' cards carry no swap line, so their Why is unchanged");
 
-ok(!ev("RIPASSO_SECTIONS.includes('sidice')"), 'like Pronomi, its phrases stay in the section — Ripasso del giorno is for words');
+ok(!ev("WORD_SECTIONS.includes('sidice')"), 'like Pronomi, its phrases stay in the section — your palest and most missed are single words');
 const kept = (store, key) => ev(`(() => { try { return Object.prototype.hasOwnProperty.call(JSON.parse(localStorage.getItem('${store}') || '{}'), '${key}'); } catch (e) { return false; } })()`);
 ok(kept('sidice-stats-v1', 'ho-fame') && ev("syncedKeys().has('sidice-stats-v1:hist') && storageKeys().includes('sidice-assoc-v1')"), 'its progress is kept, backed up and synced');
 ok(B.errors.length === 0, 'no errors along the way');

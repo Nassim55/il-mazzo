@@ -105,8 +105,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   type('orologio');
   ok(phase() === 'again' && /articolo:/.test(hint()) && !d.querySelector('.sc-word'), 'a hint still comes after a miss');
   type("l'orologio");
-  ok(phase() === 'done' && named().orologio[0] === 2 && count() === '1/0' && /l’orologio.*the clock.*tomorrow’s Ripasso/.test(say()) && stats('orologio').seen === 1 && go() === 'Avanti →',
-     'got it in the end: named, after a miss — back in tomorrow’s Ripasso, and not scored twice; Avanti goes on');
+  ok(phase() === 'done' && named().orologio[0] === 2 && count() === '1/0' && /l’orologio.*the clock.*to go over again/.test(say()) && stats('orologio').seen === 1 && go() === 'Avanti →',
+     'got it in the end: named, after a miss — to go over again, and not scored twice; Avanti goes on');
   ok(d.querySelector('.sc-tag[data-tag="orologio"].is-miss .sc-tag-text').textContent === 'l’orologio', 'a terracotta tag: l’orologio');
 
   tap('radio');

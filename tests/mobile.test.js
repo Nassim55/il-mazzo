@@ -27,8 +27,8 @@ ok(!exit.textContent.trim() && exit.querySelector('svg path[d="M6 6l12 12M18 6L6
 const shortName = d.getElementById('app-title-short');
 ok(shortName && shortName.getAttribute('aria-hidden') === 'true' && shortName.textContent === 'Nouns' && d.getElementById('app-title').textContent === 'Nouns',
    'the short name is there for a phone, out of a screen reader\'s way (the heading keeps the whole name)');
-ok(ev("shortTitle('Adverbs and conjunctions')") === 'Adverbs' && ev("shortTitle('Ripasso del giorno')") === 'Ripasso' && ev("shortTitle('La mia mano')") === 'La mia mano',
-   'short names: Adverbs and conjunctions → Adverbs, Ripasso del giorno → Ripasso; La mia mano stays whole');
+ok(ev("shortTitle('Adverbs and conjunctions')") === 'Adverbs' && ev("shortTitle('Your most missed')") === 'Your most missed' && ev("shortTitle('La mia mano')") === 'La mia mano',
+   'short names: Adverbs and conjunctions → Adverbs; La mia mano and Your most missed stay whole');
 ok([...extras.children].map(x => x.id || x.className).join() === 'accent-keys,round-tools,skip-btn' && extras.previousElementSibling.classList.contains('input-row'),
    'under the answer: the accents, the tools, then Skip');
 const buttons = [...tools.querySelectorAll('.tool:not([hidden])')];

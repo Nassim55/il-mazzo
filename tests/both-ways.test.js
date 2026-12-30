@@ -209,10 +209,10 @@ const sq = [...row('tempo').querySelectorAll('.map-cell')].find(c => c.title.sta
 ok(!sq.classList.contains('fading') && row('tempo').querySelectorAll('.map-cell.fading').length === tempo.length - 1 && !row('tempo').classList.contains('done'),
    'last right English → Italian a month ago, but Italian → English yesterday: fresh; the rest fade, and the laurel goes');
 
-// ---- Ripasso turns nothing round ----
-ev(`localStorage.setItem('sostantivi-stats-v1:srs', JSON.stringify(Object.fromEntries(${JSON.stringify(tempo)}.map(k => [k, { b: 5, d: ${T}, l: ${T - 2}, rl: ${T - 2}, rd: 4, h: '1111111111' }])))); showSetup();`);
-ev("direction = 'it-en'; showSetup(); startRipasso();");
-ok(ev('deck.length') > 0 && ev('direction') === 'en-it' && ev('deck.every(c => cardDir(c) === "en-it")'), 'Ripasso, even with IT → EN chosen: every card English → Italian');
+// ---- Your palest words turn nothing round ----
+ev(`localStorage.setItem('sostantivi-stats-v1:srs', JSON.stringify(Object.fromEntries(${JSON.stringify(tempo)}.map(k => [k, { b: 5, d: ${T}, l: ${T - 20}, rl: ${T - 20}, rd: 4, h: '1111111111' }])))); localStorage.removeItem('sostantivi-stats-iten-v1:srs'); showSetup();`);
+ev("direction = 'it-en'; showSetup(); startPalest();");
+ok(ev('deck.length') > 0 && ev('direction') === 'en-it' && ev('deck.every(c => cardDir(c) === "en-it")'), 'your palest words, even with IT → EN chosen: every card English → Italian, the way they’re known');
 
 // ---- Numeri keeps its own switch ----
 B = boot({ 'flipcards-subject': 'numeri' });
