@@ -3227,15 +3227,14 @@
     "gommapiuma", "autovelox", "apriscatole", "irrigatore", "tornante", "plastilina", "dosso", "michetta", "strettoia", "grattugia", "mattarello", "fruttiera", "battiscopa", "scolapiatti"
   ];
 
-  // Every noun in nounData should appear in exactly one theme. Validated
-  // at startup; mismatches log to console so you can fix the data.
+  // Every noun is in exactly one topic, the one its English meaning suits best (Dec 31 2026, Nassim; how each was
+  // chosen: docs/decisions.md). The start-up check warns about one in none, or in two.
   const NOUN_THEMES = [
     { key: 'tempo', label: 'Tempo', en: 'Time', nouns: [
       'anno', 'giorno', 'tempo', 'ora', 'mese', 'settimana', 'notte',
       'mattina', 'sera', 'momento', 'minuto', 'età',
       'secondo', 'secolo', 'futuro', 'passato', 'presente',
       'pomeriggio', 'mezzanotte', 'mezzogiorno', 'data', 'attimo', 'epoca',
-      // ===== Twenty-first tier additions — Tempo to 50 =====
       // Days of the week
       'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica',
       // Spans of time
@@ -3244,33 +3243,33 @@
       // Marking and planning time
       'calendario', 'sveglia', 'appuntamento',
       // Occasions
-      'compleanno', 'anniversario', 'vigilia', 'vacanza',
-      // Cross-tagged: the seasons (Natura) and inizio
+      'anniversario',
       'primavera', 'estate', 'autunno', 'inverno', 'inizio',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'volta', 'termine', 'evento', 'occasione',
+      'volta', 'termine',
       // Everyday nouns (Nov 2026)
-      'fretta', 'ritorno', 'attesa', 'weekend', 'anticipo', 'riposo', 'passeggiata', 'gita', 'merenda',
+      'fretta', 'weekend',
       // Dec 16, 2026: everyday nouns the deck lacked
-      'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'
+      'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
+      // From other topics (Dec 31 2026: each noun in one)
+      'fine'
     ]},
     { key: 'persone', label: 'Persone', en: 'People', nouns: [
       'uomo', 'donna', 'bambino', 'ragazzo', 'ragazza', 'amico', 'amica',
       'famiglia', 'madre', 'padre', 'figlio', 'figlia', 'fratello',
-      'sorella', 'gente', 'signora', 'signore', 'studente', 'zio', 'zia',
+      'sorella', 'gente', 'signora', 'signore', 'zio', 'zia',
       'persona', 'nonno', 'nonna', 'marito', 'moglie',
-      'medico', 'dottore', 'professore', 'attore', 'presidente',
-      'ministro', 'soldato', 'nemico', 'popolo',
-      're', 'regina', 'cliente', 'giornalista', 'cantante',
-      'scrittore', 'straniero', 'giovane', 'vicino',
-      'pilota', 'poeta', 'artista', 'avvocato', 'poliziotto',
-      'cuoco', 'cameriere', 'contadino', 'nipote', 'cugino',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'cittadino', 'autore', 'genitore', 'membro',
+      'dottore', 'presidente',
+      'ministro', 'nemico', 'popolo',
+      're', 'regina',
+      'straniero', 'giovane', 'vicino',
+      'nipote', 'cugino',
+      'cittadino', 'genitore', 'membro',
       // Everyday nouns (Nov 2026)
-      'incontro', 'compagnia', 'contatto', 'guida', 'coppia', 'fidanzato', 'fidanzata', 'conversazione', 'compagno', 'sposa', 'vicina', 'funerale', 'amicizia', 'ospite', 'divorzio', 'esperto', 'nascita', 'sposo', 'cognato', 'suocero', 'conoscente', 'abitante',
+      'incontro', 'compagnia', 'coppia', 'fidanzato', 'fidanzata', 'conversazione', 'compagno', 'vicina', 'amicizia', 'ospite', 'divorzio', 'nascita', 'cognato', 'suocero', 'conoscente', 'abitante',
       // Dec 16, 2026: everyday nouns the deck lacked
-      'mamma', 'papà', 'parente', 'signorina', 'neonato'
+      'mamma', 'papà', 'parente', 'signorina', 'neonato',
+      // From other topics (Dec 31 2026: each noun in one)
+      'turista'
     ]},
     { key: 'corpo', label: 'Corpo', en: 'Body', nouns: [
       'mano', 'occhio', 'piede', 'testa', 'cuore', 'corpo',
@@ -3283,39 +3282,34 @@
       'orecchio', 'fronte', 'mento', 'sopracciglio', 'barba',
       'viso', 'gomito', 'pugno', 'coscia', 'tallone',
       'polmone', 'fegato', 'lacrima', 'sorriso', 'respiro',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'vista', 'mente',
+      'vista',
       // Everyday nouns (Nov 2026)
-      'occhiata', 'fianco', 'sguardo', 'taglio', 'caduta', 'puzza', 'trucco', 'odore',
+      'occhiata', 'fianco', 'sguardo', 'taglio', 'puzza', 'trucco', 'odore',
       // Dec 16, 2026: everyday nouns the deck lacked
       'pollice', 'nervo', 'ciglio'
     ]},
     { key: 'luoghi', label: 'Luoghi', en: 'Places', nouns: [
-      'casa', 'mondo', 'paese', 'città', 'strada',
-      'scuola', 'ufficio', 'stazione', 'posto',
+      'casa', 'mondo', 'paese', 'città',
+      'posto',
       'albergo', 'chiesa',
-      'piazza', 'giardino', 'parco', 'ponte', 'cinema', 'teatro',
-      'ristorante', 'negozio', 'mercato', 'banca', 'ospedale',
-      'aeroporto', 'università', 'montagna', 'stato', 'regione',
-      'fabbrica',
-      'bar', 'posta', 'farmacia', 'biblioteca', 'museo',
-      'piscina', 'quartiere', 'centro', 'palazzo', 'villaggio',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'sito', 'luogo', 'via', 'zona', 'vista', 'comune', 'spazio', 'territorio', 'sede', 'provincia',
+      'parco', 'cinema', 'teatro',
+      'ristorante',
+      'aeroporto', 'stato', 'regione',
+      'bar', 'posta', 'biblioteca', 'museo',
+      'quartiere', 'centro', 'palazzo', 'villaggio',
+      'luogo', 'zona', 'spazio', 'territorio', 'provincia',
       // Everyday nouns (Nov 2026)
-      'porto', 'sala', 'sinistra', 'destra', 'nord', 'sud', 'est', 'ovest', 'passaggio', 'edificio', 'entrata', 'campagna', 'area', 'mostra', 'pensione', 'castello', 'vicolo', 'gita', 'municipio', 'turista', 'pizzeria', 'abitante', 'campanile', 'trattoria'
+      'porto', 'nord', 'sud', 'est', 'ovest', 'edificio', 'area', 'castello', 'trattoria'
     ]},
     { key: 'natura', label: 'Natura', en: 'Nature', nouns: [
       'acqua', 'sole', 'mare', 'cielo', 'terra', 'vento', 'fuoco',
-      'albero', 'fiore',
+      'albero',
       'pioggia', 'neve', 'nuvola', 'stella', 'luna', 'aria',
       'spiaggia', 'pianeta',
-      'primavera', 'estate', 'autunno', 'inverno',
       'lago', 'fiume', 'isola', 'oceano',
       'bosco', 'collina', 'valle',
-      'pianta', 'erba', 'foglia', 'ramo', 'pietra',
+      'erba', 'foglia', 'ramo',
       'sabbia', 'tempesta', 'ombra',
-      // ===== Eighteenth tier additions =====
       // Landscape
       'vulcano', 'deserto', 'prato', 'cascata', 'roccia', 'cima',
       // Weather
@@ -3324,22 +3318,19 @@
       // Times of day
       'alba', 'tramonto', 'crepuscolo', 'orizzonte',
       // Plants
-      'seme', 'radice', 'tronco', 'fungo',
+      'tronco', 'fungo',
       // Water & elements
       'ghiaccio', 'onda', 'fango',
-      // Cross-tag from Luoghi (montagna belongs here too)
       'montagna',
-      // ===== Nineteenth tier additions =====
       // Landscape features
       'grotta', 'foresta', 'sentiero', 'riva', 'stagno', 'ghiacciaio',
       'pianura', 'gola', 'vetta', 'pendio',
       // Iconic Italian plants
-      'olivo', 'cipresso', 'girasole', 'papavero',
+      'olivo', 'cipresso', 'papavero',
       // Plant parts
       'muschio', 'corteccia',
       // Weather & elements
       'brezza', 'buio', 'terreno', 'lava',
-      // ===== Twentieth tier additions — Natura to 100 =====
       // Coast & water
       'costa', 'baia', 'golfo', 'penisola', 'marea', 'palude',
       'torrente', 'ruscello', 'sorgente', 'oasi',
@@ -3348,24 +3339,26 @@
       // Natural events & climate
       'terremoto', 'valanga', 'uragano', 'clima',
       // Everyday nouns (Nov 2026)
-      'specie', 'energia', 'natura', 'campagna', 'fattoria', 'passeggiata', 'canale', 'vigna', 'vapore'
+      'specie', 'energia', 'natura', 'campagna', 'passeggiata', 'vigna', 'vapore'
     ]},
     { key: 'cibo', label: 'Cibo', en: 'Food & Drink', nouns: [
-      'cibo', 'pane', 'vino', 'caffè', 'latte', 'zucchero',
+      'cibo', 'vino', 'caffè', 'latte', 'zucchero',
       'pasta', 'pizza', 'carne', 'pesce', 'frutta', 'mela', 'formaggio',
-      'olio', 'sale', 'riso', 'gelato', 'piatto', 'bicchiere',
+      'olio', 'sale', 'riso', 'gelato',
       'uovo', 'patata', 'pomodoro', 'cipolla', 'aglio', 'limone',
       'arancia', 'pollo', 'prosciutto', 'burro', 'birra', 'tè',
-      'torta', 'panino', 'insalata',
+      'panino', 'insalata',
       'fame', 'sete',
-      'dolce', 'biscotto', 'cioccolato', 'miele', 'uva',
-      'cena', 'pranzo', 'colazione', 'cucchiaio', 'forchetta',
+      'dolce', 'cioccolato', 'miele', 'uva',
+      'cena', 'pranzo', 'colazione',
       // From the shop (Oct 2026)
-      'manzo', 'agnello', 'vitello', 'salsiccia', 'salame', 'pancetta', 'tacchino', 'bistecca', 'tonno', 'salmone', 'gambero', 'cozza', 'merluzzo', 'verdura', 'carota', 'lattuga', 'spinaci', 'peperone', 'zucchina', 'melanzana', 'cetriolo', 'cavolo', 'broccolo', 'sedano', 'mais', 'fagiolo', 'cece', 'lenticchia', 'pisello', 'oliva', 'basilico', 'prezzemolo', 'melone', 'fragola', 'pesca', 'pera', 'anguria', 'ananas', 'ciliegia', 'albicocca', 'lampone', 'noce', 'mandorla', 'yogurt', 'panna', 'mozzarella', 'parmigiano', 'farina', 'pepe', 'marmellata', 'maionese', 'senape',
+      'manzo', 'agnello', 'vitello', 'salsiccia', 'salame', 'pancetta', 'tacchino', 'bistecca', 'tonno', 'salmone', 'gambero', 'cozza', 'merluzzo', 'verdura', 'carota', 'lattuga', 'spinaci', 'peperone', 'zucchina', 'melanzana', 'cetriolo', 'cavolo', 'broccolo', 'sedano', 'mais', 'fagiolo', 'cece', 'lenticchia', 'pisello', 'oliva', 'basilico', 'prezzemolo', 'melone', 'fragola', 'pesca', 'pera', 'anguria', 'ananas', 'ciliegia', 'albicocca', 'lampone', 'noce', 'mandorla', 'yogurt', 'panna', 'mozzarella', 'parmigiano', 'pepe', 'marmellata', 'maionese', 'senape',
       // Everyday nouns (Nov 2026)
-      'spuntino', 'lattina', 'aperitivo', 'merenda', 'pizzeria', 'trattoria', 'mancia', 'peperoncino',
+      'spuntino', 'aperitivo', 'merenda', 'peperoncino',
       // Dec 16, 2026: everyday nouns the deck lacked
-      'pasto', 'sapore', 'sugo', 'zuppa', 'minestra', 'antipasto', 'contorno', 'menù', 'bevanda'
+      'pasto', 'sapore', 'sugo', 'zuppa', 'minestra', 'antipasto', 'contorno', 'menù', 'bevanda',
+      // From other topics (Dec 31 2026: each noun in one)
+      'carciofo', 'aceto', 'banana', 'succo', 'bibita', 'zafferano', 'alcol'
     ]},
     { key: 'animali', label: 'Animali', en: 'Animals', nouns: [
       'cane', 'gatto', 'animale',
@@ -3382,28 +3375,24 @@
       'macchina', 'viaggio',
       'moto', 'bicicletta', 'treno', 'aereo', 'nave',
       'autobus', 'taxi', 'camion', 'barca', 'volo',
-      'biglietto', 'valigia', 'zaino',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'via', 'mezzo',
+      'mezzo',
       // Everyday nouns (Nov 2026)
-      'porto', 'furgone', 'bordo', 'viaggiatore', 'turista'
+      'furgone',
+      // From other topics (Dec 31 2026: each noun in one)
+      'metropolitana', 'tram', 'pullman', 'motorino'
     ]},
     { key: 'stazione', label: 'Stazione', en: 'At the station', nouns: [
       // New station-specific nouns
       'binario', 'vagone', 'carrozza', 'locomotiva', 'rotaia', 'tunnel',
-      'marciapiede', 'tornello', 'ingresso', 'uscita', 'ascensore', 'finestrino',
+      'tornello', 'ingresso', 'uscita', 'ascensore', 'finestrino',
       'biglietteria', 'prenotazione', 'abbonamento',
       'orario', 'tabellone', 'edicola', 'annuncio', 'altoparlante', 'cartello',
       'partenza', 'arrivo', 'ritardo', 'fermata', 'coincidenza', 'destinazione',
       'passeggero', 'pendolare', 'capotreno', 'macchinista', 'controllore',
       'bagaglio', 'folla',
-      // Cross-tagged from existing themes
-      'stazione', 'treno', 'biglietto', 'viaggio', 'valigia', 'zaino',
-      'borsa', 'orologio', 'giornale', 'documento', 'posto', 'porta',
-      'scala', 'ponte', 'bagno', 'bar', 'ristorante', 'negozio', 'sedia',
-      'carrello', 'coda',
+      'stazione', 'biglietto', 'valigia', 'zaino',
       // Everyday nouns (Nov 2026)
-      'ritorno', 'entrata', 'fila', 'attesa', 'viaggiatore'
+      'ritorno', 'entrata', 'attesa', 'viaggiatore'
     ]},
     { key: 'vestiti', label: 'Vestiti', en: 'Clothing', nouns: [
       'vestito', 'scarpa', 'camicia', 'giacca',
@@ -3416,10 +3405,10 @@
       // Fifteenth tier additions
       'pantaloni', 'jeans', 'felpa', 'gilet', 'tuta',
       'mutande', 'slip', 'sandalo', 'ciabatta', 'laccio',
-      'occhiali', 'braccialetto', 'fazzoletto', 'berretto', 'portachiavi',
-      'lana', 'seta', 'pelle', 'moda', 'taglia',
+      'occhiali', 'braccialetto', 'fazzoletto', 'berretto',
+      'moda', 'taglia',
       // Everyday nouns (Nov 2026)
-      'stile', 'taglio', 'modello', 'filo'
+      'stile', 'modello'
     ]},
     { key: 'casa', label: 'Casa', en: 'Home & Rooms', nouns: [
       // Rooms
@@ -3429,65 +3418,60 @@
       'porta', 'finestra', 'tavolo', 'letto', 'sedia', 'divano',
       'armadio', 'lampada', 'candela', 'muro', 'tetto',
       'pavimento', 'piano', 'soffitto', 'scrivania',
-      // Kitchen
-      'forno', 'frigorifero', 'pentola', 'padella', 'tazza', 'bottiglia',
       // Bathroom
-      'doccia', 'vasca', 'asciugamano', 'sapone',
+      'doccia', 'vasca', 'asciugamano',
       // Bedroom & other
       'specchio', 'cuscino', 'coperta', 'materasso', 'chiave',
       // Sixteenth tier additions — kitchen tools & appliances
-      'coltello', 'microonde', 'lavatrice', 'lavastoviglie',
+      'lavatrice',
       // Electronics & media
-      'televisione', 'telecomando', 'tappeto',
+      'telecomando', 'tappeto',
       // Cleaning
-      'scopa', 'aspirapolvere', 'spugna',
+      'scopa', 'aspirapolvere',
       // Storage
       'cassetto', 'scaffale', 'appendino',
       // Fixtures & switches
       'interruttore', 'maniglia', 'serratura', 'rubinetto', 'campanello',
       // Comfort & bathroom
       'termosifone', 'accappatoio',
-      // Cross-tagged from Cibo (they belong here too)
-      'forchetta', 'cucchiaio', 'piatto', 'bicchiere',
       // From the renovation (Oct 2026)
       'parete', 'camino', 'soffitta', 'gradino', 'persiana', 'davanzale', 'caldaia', 'stufa', 'presa',
       // Everyday nouns (Nov 2026)
-      'sala', 'appartamento', 'energia', 'indirizzo', 'entrata', 'faccenda', 'vicina', 'puzza', 'fumo', 'polvere', 'proprietario', 'ospite', 'spazzatura', 'affitto', 'ferro', 'cestino', 'secchio', 'straccio', 'lampadina', 'lenzuolo', 'odore', 'battiscopa', 'tenda', 'zerbino', 'piastrella', 'mensola',
+      'sala', 'appartamento', 'faccenda', 'polvere', 'proprietario', 'spazzatura', 'cestino', 'secchio', 'straccio', 'lampadina', 'lenzuolo', 'tenda', 'zerbino', 'mensola',
       // Dec 16, 2026: everyday nouns the deck lacked
       'soggiorno', 'terrazzo', 'riscaldamento', 'televisore'
     ]},
     { key: 'ristrutturazione', label: 'Ristrutturazione', en: 'Renovation', nouns: [
-      // Renovating the house (Oct 2026): the new nouns, with the ones already in the deck
       // La casa — the house
-      'tetto', 'tegola', 'coppo', 'grondaia', 'trave', 'architrave', 'solaio', 'pavimento', 'soffitto', 'muro', 'parete', 'pietra', 'scala', 'gradino', 'porta', 'finestra', 'infisso', 'persiana', 'davanzale', 'camino', 'cantina', 'soffitta', 'fienile',
+      'tegola', 'coppo', 'grondaia', 'trave', 'architrave', 'solaio', 'infisso', 'fienile',
       // I materiali — materials
-      'calce', 'malta', 'intonaco', 'giunto', 'stilatura', 'sabbia', 'ghiaia', 'cemento', 'mattone', 'legno', 'legna', 'castagno', 'tarlo', 'vespaio', 'massetto',
+      'calce', 'malta', 'intonaco', 'giunto', 'stilatura', 'ghiaia', 'legna', 'tarlo', 'vespaio', 'massetto',
       // Gli impianti — wiring, plumbing and heating
-      'impianto', 'contatore', 'presa', 'interruttore', 'tubo', 'rubinetto', 'scarico', 'caldaia', 'stufa', 'bolletta', 'subentro',
+      'impianto', 'contatore', 'tubo', 'scarico', 'subentro',
       // I problemi — what goes wrong
       'umidità', 'muffa', 'crepa', 'perdita',
       // Chi lavora — who does the work
-      'muratore', 'idraulico', 'elettricista', 'falegname', 'geometra', 'impresa',
+      'impresa',
       // Le carte e il cantiere — the paperwork and the site
-      'preventivo', 'fattura', 'caparra', 'bonifico', 'permesso', 'pratica', 'dichiarazione', 'comune', 'imposta', 'catasto', 'planimetria', 'sopralluogo', 'cantiere', 'ponteggio',
+      'preventivo', 'caparra', 'dichiarazione', 'imposta', 'catasto', 'planimetria', 'sopralluogo', 'cantiere', 'ponteggio',
       // Everyday nouns (Nov 2026)
-      'edificio', 'buco', 'polvere', 'intervento', 'materiale', 'filo', 'ferro', 'secchio', 'colla', 'lampadina', 'battiscopa', 'piastrella'
-    ] },
+      'battiscopa', 'piastrella'
+    ]},
     { key: 'oggetti', label: 'Oggetti', en: 'Objects', nouns: [
-      'libro', 'telefono', 'lettera', 'penna', 'carta',
-      'giornale', 'regalo', 'foto', 'radio',
-      'quaderno', 'matita', 'computer', 'quadro',
-      'palla', 'giocattolo', 'chitarra',
+      'lettera',
+      'quadro',
+      'giocattolo', 'chitarra',
       // Everyday nouns (Nov 2026)
-      'roba', 'sacco', 'materiale', 'filo', 'busta', 'foglio', 'cestino', 'colla', 'accendino', 'disegno', 'calamita', 'tappo', 'cassetta',
+      'roba', 'sacco', 'filo', 'busta', 'colla', 'accendino', 'disegno', 'calamita', 'cassetta',
       // Dec 16, 2026: everyday nouns the deck lacked
-      'forbici', 'pettine', 'martello', 'chiodo', 'oggetto'
+      'forbici', 'pettine', 'martello', 'chiodo', 'oggetto',
+      // From other topics (Dec 31 2026: each noun in one)
+      'portachiavi'
     ]},
     { key: 'forme', label: 'Forme', en: 'Shapes', nouns: [
       'forma', 'cerchio', 'quadrato', 'triangolo', 'rettangolo',
       'ovale', 'sfera', 'cubo', 'cono', 'rombo', 'piramide',
       'angolo', 'lato',
-      // Overlap: geometric primitives already in Società
       'linea', 'punto',
       // Everyday nouns (Nov 2026)
       'bordo', 'buco'
@@ -3497,179 +3481,133 @@
       'grigio', 'marrone', 'rosa', 'viola', 'arancione', 'azzurro'
     ]},
     { key: 'sentimenti', label: 'Sentimenti', en: 'Feelings & Mind', nouns: [
-      'amore', 'paura', 'dolore', 'gioia', 'tristezza', 'rabbia',
+      'amore', 'paura', 'gioia', 'tristezza', 'rabbia',
       'sorpresa', 'pazienza', 'coraggio', 'piacere', 'pensiero',
-      'idea', 'sogno', 'voglia',
+      'sogno', 'voglia',
       'pace', 'felicità', 'speranza',
-      'sonno', 'salute', 'malattia',
+      'sonno',
       'ricordo', 'decisione', 'scelta',
       'noia', 'vergogna', 'orgoglio', 'curiosità', 'passione',
       'rispetto', 'dubbio', 'stanchezza',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'senso', 'favore', 'interesse', 'esperienza', 'cura', 'relazione', 'aiuto', 'mente', 'attenzione', 'colpa',
+      'favore', 'interesse', 'cura', 'relazione', 'mente', 'attenzione', 'colpa',
       // Everyday nouns (Nov 2026)
-      'fortuna', 'fretta', 'segreto', 'peccato', 'silenzio', 'calma', 'pena', 'scherzo', 'fiducia', 'sensazione', 'bacio', 'bellezza', 'sguardo', 'desiderio', 'amicizia', 'promessa', 'bugia', 'incubo', 'guaio', 'sentimento',
+      'peccato', 'silenzio', 'calma', 'pena', 'fiducia', 'sensazione', 'bacio', 'desiderio', 'promessa', 'incubo', 'sentimento',
       // Dec 16, 2026: everyday nouns the deck lacked
-      'fatica'
+      'fatica',
+      // From other topics (Dec 31 2026: each noun in one)
+      'memoria'
     ]},
     { key: 'lavoro', label: 'Lavoro', en: 'Work & Profession', nouns: [
       // Activities & concepts
-      'lavoro', 'studio', 'corso', 'esame', 'compito', 'voto',
-      'riunione', 'progetto', 'contratto', 'scadenza', 'pausa',
-      'colloquio', 'obiettivo', 'presentazione', 'documento',
-      'messaggio', 'firma', 'bilancio',
+      'lavoro',
+      'riunione', 'progetto', 'contratto', 'pausa',
+      'colloquio', 'obiettivo', 'presentazione',
+      'bilancio',
       // People at work
       'capo', 'collega',
       // Workplaces
-      'ufficio', 'scuola', 'università', 'azienda', 'fabbrica', 'banca',
-      // Tools you use
-      'scrivania', 'computer', 'telefono', 'penna', 'matita',
-      'quaderno', 'carta', 'libro', 'lettera',
+      'ufficio', 'azienda', 'fabbrica',
       // Money
-      'stipendio', 'prezzo', 'conto',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'società', 'servizio', 'livello', 'dato', 'titolo', 'accordo', 'ricerca', 'rapporto', 'programma', 'attività', 'posizione', 'controllo', 'esperienza', 'processo', 'relazione', 'ruolo', 'sviluppo', 'produzione', 'sede', 'codice',
-      // The building trades (Oct 2026)
-      'muratore', 'idraulico', 'elettricista', 'falegname', 'geometra',
+      'stipendio',
+      'servizio', 'accordo', 'ricerca', 'attività', 'controllo', 'esperienza', 'ruolo', 'sviluppo', 'produzione', 'sede',
       // Everyday nouns (Nov 2026)
-      'compagnia', 'direttore', 'affare', 'operazione', 'laboratorio', 'carriera', 'turno', 'furgone', 'assistente', 'paga', 'richiesta', 'proposta', 'agenzia', 'modello', 'pensione', 'esperto', 'opportunità', 'appunto', 'ditta',
+      'direttore', 'affare', 'carriera', 'turno', 'assistente', 'paga', 'proposta', 'agenzia', 'esperto', 'ditta',
       // Dec 16, 2026: everyday nouns the deck lacked
-      'ferie', 'sciopero'
+      'ferie', 'sciopero',
+      // From other topics (Dec 31 2026: each noun in one)
+      'riposo', 'magazzino'
     ]},
     { key: 'sport', label: 'Sport', en: 'Sports', nouns: [
       // New sports vocabulary
       'sport', 'partita', 'squadra', 'vittoria', 'sconfitta', 'pareggio',
-      'torneo', 'gol', 'allenamento', 'allenatore', 'giocatore', 'arbitro',
+      'torneo', 'gol', 'allenamento', 'giocatore', 'arbitro',
       'coppa', 'medaglia', 'campione', 'capitano', 'classifica',
       'calcio', 'pallone', 'portiere', 'fallo', 'rigore', 'cartellino',
       'corsa', 'maratona', 'salto', 'traguardo',
       'tennis', 'racchetta', 'rete', 'nuoto', 'sci', 'ciclismo',
-      'stadio', 'palestra', 'panchina', 'campo', 'forza',
-      // Cross-tagged from existing themes
-      'palla', 'bicicletta', 'muscolo', 'neve', 'piscina',
-      'cuore', 'corpo', 'gruppo', 'giocattolo',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'successo', 'prova', 'passo', 'giro',
+      'stadio', 'palestra', 'campo', 'forza',
+      'palla', 'piscina',
+      'passo', 'giro',
       // Everyday nouns (Nov 2026)
-      'colpo', 'ballo', 'gara', 'premio', 'divertimento', 'vantaggio', 'passeggiata'
+      'colpo', 'gara', 'premio'
     ]},
     { key: 'negozio', label: 'Negozio', en: 'Shopping', nouns: [
       // Shops
-      'negozio', 'mercato', 'supermercato', 'farmacia', 'banca', 'bar',
+      'negozio', 'mercato', 'supermercato',
       // Money & payment
-      'denaro', 'pagamento', 'sconto', 'resto', 'scontrino', 'moneta',
-      'fattura', 'prezzo', 'conto',
+      'pagamento', 'sconto', 'scontrino',
+      'prezzo',
       // Shopping act
       'spesa', 'offerta', 'lista', 'carrello', 'scatola', 'sacchetto',
-      'acquisto', 'prodotto', 'regalo',
+      'acquisto', 'prodotto',
       // Checkout
       'cassa', 'coda', 'cliente',
-      // Quantity & carriers
-      'chilo', 'taglia', 'borsa', 'portafoglio',
-      // ===== Seventeenth tier additions — shop items =====
       // New personal care
       'dentifricio', 'spazzolino', 'shampoo', 'bagnoschiuma',
-      'rasoio', 'profumo', 'crema', 'deodorante',
+      'rasoio', 'profumo', 'deodorante',
       // New cleaning
-      'detersivo', 'tovagliolo', 'strofinaccio',
-      // New beverages
-      'succo', 'bibita',
+      'detersivo', 'strofinaccio',
       // New packaging & misc
       'pacco',
-      // New pharmacy
-      'medicina', 'cerotto',
-      // New newsstand
-      'rivista',
       // New baby
       'pannolino',
-      // New food additions
-      'aceto', 'banana',
-      // Cross-tagged food items from Cibo (all things you see in the aisles)
-      'pane', 'latte', 'formaggio', 'uovo', 'pasta', 'olio',
-      'sale', 'pomodoro', 'mela', 'pesce', 'pollo', 'birra',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'servizio', 'soldi', 'occasione', 'euro', 'qualità',
-      // Meat and fish (Oct 2026)
-      'manzo', 'agnello', 'vitello', 'maiale', 'salsiccia', 'salame', 'pancetta', 'prosciutto', 'tacchino', 'bistecca', 'carne', 'tonno', 'salmone', 'gambero', 'cozza', 'merluzzo',
-      // Fruit and veg
-      'verdura', 'frutta', 'patata', 'cipolla', 'aglio', 'carota', 'lattuga', 'insalata', 'spinaci', 'peperone', 'zucchina', 'melanzana', 'cetriolo', 'cavolo', 'broccolo', 'sedano', 'mais', 'fungo', 'carciofo', 'fagiolo', 'cece', 'lenticchia', 'pisello', 'oliva', 'basilico', 'prezzemolo', 'melone', 'fragola', 'pesca', 'pera', 'anguria', 'ananas', 'ciliegia', 'albicocca', 'lampone', 'arancia', 'uva', 'limone', 'noce', 'mandorla',
-      // The larder and dairy
-      'yogurt', 'panna', 'mozzarella', 'parmigiano', 'burro', 'farina', 'zucchero', 'riso', 'pepe', 'marmellata', 'miele', 'cioccolato', 'biscotto', 'maionese', 'senape', 'vino',
       // Household
       'sapone', 'spugna',
       // Everyday nouns (Nov 2026)
-      'fila', 'agenzia', 'vendita', 'sigaretta', 'busta', 'accendino', 'lattina'
+      'fila', 'vendita', 'sigaretta', 'lattina'
     ]},
     { key: 'societa', label: 'Società', en: 'Society & Abstract', nouns: [
-      'lavoro', 'studio', 'corso', 'esame', 'compito', 'voto', 'classe',
-      'azienda', 'moda', 'sport', 'gioco',
-      'musica', 'canzone', 'prezzo', 'conto',
-      'governo', 'guerra', 'legge', 'libertà', 'verità',
-      'cosa', 'modo', 'parte', 'caso', 'fatto', 'punto', 'nome',
-      'vita', 'luce', 'storia', 'problema', 'sistema',
-      'risultato', 'domanda', 'risposta', 'ragione', 'fine',
-      'linea', 'inizio', 'numero', 'parola', 'gruppo',
-      'bisogno', 'diritto', 'pericolo', 'voce',
+      'gioco',
+      'governo', 'guerra', 'legge', 'libertà',
+      'fatto', 'nome',
+      'vita', 'luce', 'storia', 'sistema',
+      'risultato', 'domanda', 'risposta',
+      'parola', 'gruppo',
+      'bisogno', 'diritto', 'voce',
       'rumore',
-      // ===== Twenty-second tier additions (most common nouns) =====
-      'società', 'morte', 'opera', 'consiglio', 'politica', 'accordo', 'partito', 'potere', 'sicurezza', 'cultura', 'processo', 'arte', 'comune', 'cittadino', 'territorio', 'polizia', 'atto', 'provincia',
+      'società', 'morte', 'consiglio', 'politica', 'partito', 'potere', 'sicurezza', 'cultura', 'processo', 'arte',
       // Everyday nouns (Nov 2026)
-      'prigione', 'pena', 'pubblico', 'testimone', 'tribunale', 'sindaco', 'regola', 'crisi',
+      'prigione', 'testimone', 'tribunale', 'sindaco', 'regola', 'crisi',
       // Dec 16, 2026: everyday nouns the deck lacked
       'torto', 'dio'
     ]},
     { key: 'idee', label: 'Idee', en: 'Ideas & Concepts', nouns: [
       // The next most common nouns
-      'volta', 'tipo', 'esempio', 'base', 'senso', 'causa', 'livello', 'situazione', 'termine', 'genere', 'dato', 'mezzo', 'motivo', 'realtà', 'grado', 'effetto', 'rapporto', 'uso', 'condizione', 'questione', 'successo', 'posizione', 'prova', 'valore', 'interesse', 'fondo', 'azione', 'aspetto', 'ordine', 'possibilità', 'particolare', 'danno', 'tema', 'atto', 'confronto', 'movimento', 'soluzione', 'qualità',
-      // Cross-tagged from existing themes
+      'tipo', 'esempio', 'base', 'senso', 'causa', 'livello', 'situazione', 'genere', 'motivo', 'realtà', 'grado', 'effetto', 'rapporto', 'uso', 'condizione', 'questione', 'successo', 'posizione', 'prova', 'valore', 'fondo', 'azione', 'aspetto', 'ordine', 'possibilità', 'particolare', 'danno', 'tema', 'atto', 'confronto', 'movimento', 'soluzione', 'qualità',
       'modo', 'caso', 'cosa', 'parte', 'problema', 'verità', 'ragione', 'idea',
       // Everyday nouns (Nov 2026)
-      'fortuna', 'intenzione', 'segreto', 'specie', 'errore', 'peccato', 'differenza', 'segno', 'rischio', 'discorso', 'contrario', 'memoria', 'natura', 'sbaglio', 'stile', 'scopo', 'importanza', 'faccenda', 'bellezza', 'conoscenza', 'regola', 'opinione', 'battuta', 'versione', 'trucco', 'analisi', 'proposta', 'bugia', 'argomento', 'vantaggio', 'opportunità', 'conseguenza'
+      'fortuna', 'intenzione', 'segreto', 'errore', 'differenza', 'segno', 'discorso', 'contrario', 'sbaglio', 'scopo', 'importanza', 'bellezza', 'opinione', 'versione', 'bugia', 'argomento', 'vantaggio', 'opportunità', 'conseguenza',
+      // From other topics (Dec 31 2026: each noun in one)
+      'occasione'
     ]},
     { key: 'media', label: 'Media', en: 'Media & Information', nouns: [
       // The next most common nouns
-      'sito', 'video', 'serie', 'film', 'articolo', 'opera', 'titolo', 'informazione', 'notizia', 'programma', 'immagine', 'pagina', 'evento', 'testo', 'autore', 'commento', 'fonte',
-      // Cross-tagged from existing themes
-      'giornale', 'rivista', 'televisione', 'radio', 'foto', 'messaggio',
+      'video', 'serie', 'film', 'articolo', 'opera', 'titolo', 'informazione', 'notizia', 'programma', 'immagine', 'pagina', 'testo', 'autore', 'commento', 'fonte',
+      'giornale', 'rivista', 'televisione', 'radio', 'foto',
       // Everyday nouns (Nov 2026)
-      'traduzione', 'scena', 'pubblico', 'spettacolo', 'discorso', 'suono', 'mostra', 'opinione', 'battuta', 'versione', 'copia', 'nota', 'concerto', 'canale', 'racconto', 'pubblicità'
-    ]},
-    { key: 'arabo', label: 'Arabo', en: 'Arabic-origin', nouns: [
-      // Food & agriculture — many arrived via 9th-century Sicilian trade
-      'zucchero', 'arancia', 'limone', 'caffè',
-      'zafferano', 'carciofo', 'cotone', 'alcol',
-      // Household
-      'divano', 'materasso',
-      // Trade & commerce
-      'magazzino', 'dogana', 'tariffa',
-      // Science & maths
-      'zero', 'cifra', 'algebra',
-      // Kitchen / medicine
-      'sciroppo',
-      // From the shop (Oct 2026)
-      'spinaci', 'melanzana', 'albicocca',
-      // Everyday nouns (Nov 2026)
-      'gara'
+      'scena', 'pubblico', 'spettacolo', 'suono', 'mostra', 'battuta', 'concerto', 'canale', 'racconto', 'pubblicità',
+      // From other topics (Dec 31 2026: each noun in one)
+      'musica', 'canzone'
     ]},
     // ===== New topics, Nov 2026 =====
-    { key: 'strada-auto', label: 'Strada e auto', en: 'Driving', nouns: ["strada", "macchina", "patente", "benzina", "distributore", "parcheggio", "multa", "semaforo", "casello", "autostrada", "incrocio", "rotonda", "incidente", "targa", "volante", "freno", "motore", "meccanico", "traffico", "gomma", "uscita", "coda", "cantiere", "pericolo", "nebbia", "ghiaccio", "dogana", "direzione", "velocità", "limite", "confine", "accesso", "tratto", "curva", "galleria", "divieto", "catena", "transito", "corsia", "residente", "pedone", "deviazione", "precedenza", "sosta", "frana", "pendenza", "rimozione", "masso", "bivio", "sorpasso", "attraversamento", "pedaggio", "superstrada", "tangenziale", "varco", "svincolo", "parchimetro", "autovelox", "tornante", "dosso", "strettoia", "sinistra", "destra", "cambio", "guida", "passaggio", "segnale", "furgone", "distanza"] },
-    { key: 'misure', label: 'Misure', en: 'Measures & amounts', nouns: ["chilo", "metro", "litro", "grammo", "centimetro", "etto", "metà", "paio", "pezzo", "peso", "misura", "altezza", "larghezza", "lunghezza", "profondità", "chilometro", "quantità", "dozzina", "percentuale", "numero", "cifra", "sacco", "pressione", "milione", "distanza", "mucchio", "bilancia"] },
-    { key: 'salute', label: 'Salute', en: 'Health', nouns: ["salute", "malattia", "medico", "dottore", "medicina", "farmacia", "ospedale", "dolore", "febbre", "raffreddore", "tosse", "influenza", "ricetta", "farmaco", "pillola", "ferita", "allergia", "dentista", "infermiere", "visita", "sintomo", "termometro", "cerotto", "paziente", "operazione", "pressione", "attesa", "infermiera", "protezione", "disturbo", "terapia", "fumo", "analisi", "intervento", "riposo", "clinica"] },
-    { key: 'emergenze', label: 'Emergenze', en: 'Emergencies', nouns: ["emergenza", "incendio", "ambulanza", "soccorso", "pompiere", "polizia", "poliziotto", "furto", "ladro", "denuncia", "allarme", "incidente", "pericolo", "aiuto", "colpo", "rischio", "fuga", "caduta", "protezione", "fumo", "guaio"] },
-    { key: 'tecnologia', label: 'Tecnologia', en: 'Technology', nouns: ["computer", "telefono", "schermo", "tastiera", "password", "app", "batteria", "caricabatterie", "email", "stampante", "cavo", "file", "account", "aggiornamento", "rete", "sito", "messaggio", "dato", "video", "chiamata", "contatto", "cellulare", "segnale", "memoria", "telefonata", "telecamera", "internet"] },
-    { key: 'feste', label: 'Feste', en: 'Holidays & occasions', nouns: ["festa", "natale", "pasqua", "capodanno", "ferragosto", "epifania", "carnevale", "auguri", "sagra", "matrimonio", "battesimo", "brindisi", "compleanno", "regalo", "torta", "candela", "vigilia", "vacanza", "ponte", "ballo", "spettacolo", "scherzo", "testimone", "coppia", "fidanzato", "fidanzata", "bacio", "sposa", "mostra", "funerale", "premio", "ospite", "divertimento", "concerto", "sposo", "aperitivo"] },
-    { key: 'burocrazia', label: 'Burocrazia', en: 'Paperwork', nouns: ["documento", "passaporto", "residenza", "modulo", "ricevuta", "tassa", "anagrafe", "timbro", "certificato", "scadenza", "pratica", "firma", "permesso", "ufficio", "comune", "contratto", "codice", "bolletta", "fattura", "domanda", "appuntamento", "indirizzo", "tribunale", "sindaco", "richiesta", "proprietario", "divorzio", "copia", "nascita", "municipio", "sportello", "cognome"] },
-    { key: 'soldi', label: 'Banca e soldi', en: 'Money & banking', nouns: ["soldi", "banca", "conto", "carta", "bancomat", "prelievo", "mutuo", "banconota", "moneta", "dollaro", "risparmio", "debito", "tasso", "assegno", "prezzo", "sconto", "spesa", "stipendio", "interesse", "cassa", "cambio", "affare", "paga", "milione", "crisi", "credito", "prestito", "pensione", "affitto", "anticipo", "vendita", "sportello", "mancia", "costo"] },
-    { key: 'istruzione', label: 'Scuola', en: 'School & study', nouns: ["scuola", "lezione", "lavagna", "insegnante", "maestro", "professore", "studente", "classe", "compito", "esame", "voto", "pagella", "diploma", "laurea", "università", "corso", "studio", "libro", "quaderno", "penna", "matita", "gomma", "traduzione", "errore", "laboratorio", "conversazione", "conoscenza", "compagno", "liceo", "nota", "argomento", "scienza", "frase", "racconto", "foglio", "materia", "appunto"] },
-    { key: 'cucina-tavola', label: 'In cucina', en: 'Kitchen & table', nouns: ["pentola", "padella", "fornello", "forno", "frigorifero", "lavandino", "coltello", "forchetta", "cucchiaio", "piatto", "bicchiere", "tazza", "scodella", "bottiglia", "tovaglia", "grembiule", "teiera", "caffettiera", "ricetta", "tavola", "barattolo", "cappa", "peperoncino", "mortaio", "mestolo", "frusta", "grattugia", "manopola", "scolapiatti", "tagliere", "coperchio", "bilancia", "mattarello", "caraffa", "tappo", "fruttiera", "piattino", "ciotola", "cucchiaino"] },
-    { key: 'panetteria', label: 'In panetteria', en: 'At the bakery', nouns: ["panetteria", "pasticceria", "forno", "fornaio", "panettiere", "pasticciere", "pane", "pagnotta", "filone", "rosetta", "michetta", "panino", "ciabatta", "grissino", "focaccia", "schiacciata", "piadina", "pizza", "teglia", "crosta", "mollica", "fetta", "pangrattato", "farina", "lievito", "impasto", "burro", "zucchero", "cornetto", "brioche", "torta", "crostata", "biscotto", "pasticcino", "bignè", "cannolo", "sfogliatella", "bombolone", "ciambella", "panettone", "crema", "panna", "cioccolato", "marmellata", "ripieno", "vetrina", "bancone", "vassoio", "turno", "etto", "pezzo", "sacchetto", "scontrino", "resto"] },   // Nov 21, 2026: the bread, the pastries, the counter
-    { key: 'giardino-orto', label: 'Giardino e orto', en: 'Garden & vegetable plot', nouns: ["giardino", "orto", "prato", "aiuola", "siepe", "seme", "pianta", "fiore", "albero", "foglia", "radice", "ramo", "erba", "terra", "vaso", "zappa", "rastrello", "annaffiatoio", "secchio", "vanga", "pala", "carriola", "tosaerba", "irrigatore", "paletto", "serra", "capanno", "vialetto", "terriccio", "concime", "letame", "compost", "germoglio", "bulbo", "stelo", "petalo", "bocciolo", "spina", "talea", "rosmarino", "salvia", "menta", "lavanda", "tulipano", "edera", "zucca", "lumaca", "lombrico", "coccinella", "bruco", "geranio"] },
-    { key: 'eria', label: 'Pizzeria & co.', en: 'Words in -eria', nouns: ["pizzeria", "gelateria", "pasticceria", "panetteria", "macelleria", "pescheria", "salumeria", "latteria", "drogheria", "rosticceria", "osteria", "birreria", "caffetteria", "libreria", "cartoleria", "tabaccheria", "gioielleria", "oreficeria", "profumeria", "erboristeria", "orologeria", "bigiotteria", "pelletteria", "merceria", "lavanderia", "carrozzeria", "falegnameria", "tappezzeria", "segheria", "fonderia", "raffineria", "distilleria", "galleria", "segreteria", "portineria", "cancelleria", "infermeria", "scuderia", "masseria", "batteria", "lotteria", "biancheria", "argenteria", "ingegneria", "pirateria", "tifoseria", "cavalleria", "porcheria", "fesseria", "stregoneria"] },   // Nov 25, 2026: the commonest nouns in -erìa
+    { key: 'strada-auto', label: 'Strada e auto', en: 'Driving', nouns: ["strada", "patente", "benzina", "distributore", "parcheggio", "multa", "semaforo", "casello", "autostrada", "incrocio", "rotonda", "targa", "volante", "freno", "motore", "traffico", "dogana", "direzione", "velocità", "limite", "confine", "accesso", "tratto", "curva", "galleria", "divieto", "catena", "transito", "corsia", "residente", "pedone", "deviazione", "precedenza", "sosta", "frana", "pendenza", "rimozione", "masso", "bivio", "sorpasso", "attraversamento", "pedaggio", "superstrada", "tangenziale", "varco", "svincolo", "parchimetro", "autovelox", "tornante", "dosso", "strettoia", "sinistra", "destra", "guida", "passaggio", "segnale"] },
+    { key: 'misure', label: 'Misure', en: 'Measures & amounts', nouns: ["chilo", "metro", "litro", "grammo", "centimetro", "etto", "metà", "paio", "pezzo", "peso", "misura", "altezza", "larghezza", "lunghezza", "profondità", "chilometro", "quantità", "dozzina", "percentuale", "numero", "cifra", "milione", "distanza", "mucchio", "bilancia", "zero"] },
+    { key: 'salute', label: 'Salute', en: 'Health', nouns: ["salute", "malattia", "medicina", "farmacia", "ospedale", "dolore", "febbre", "raffreddore", "tosse", "influenza", "farmaco", "pillola", "ferita", "allergia", "visita", "sintomo", "termometro", "cerotto", "paziente", "operazione", "pressione", "disturbo", "terapia", "analisi", "intervento", "clinica", "sciroppo"] },
+    { key: 'emergenze', label: 'Emergenze', en: 'Emergencies', nouns: ["emergenza", "incendio", "ambulanza", "soccorso", "polizia", "furto", "ladro", "denuncia", "allarme", "incidente", "pericolo", "aiuto", "rischio", "fuga", "caduta", "protezione", "fumo", "guaio"] },
+    { key: 'tecnologia', label: 'Tecnologia', en: 'Technology', nouns: ["computer", "telefono", "schermo", "tastiera", "password", "app", "batteria", "caricabatterie", "email", "stampante", "cavo", "file", "account", "aggiornamento", "sito", "messaggio", "dato", "chiamata", "contatto", "cellulare", "telefonata", "telecamera", "internet"] },
+    { key: 'feste', label: 'Feste', en: 'Holidays & occasions', nouns: ["festa", "natale", "pasqua", "capodanno", "ferragosto", "epifania", "carnevale", "auguri", "sagra", "matrimonio", "battesimo", "brindisi", "compleanno", "regalo", "vigilia", "vacanza", "ballo", "scherzo", "sposa", "funerale", "divertimento", "sposo", "gita", "evento"] },
+    { key: 'burocrazia', label: 'Burocrazia', en: 'Paperwork', nouns: ["documento", "passaporto", "residenza", "modulo", "ricevuta", "tassa", "anagrafe", "timbro", "certificato", "scadenza", "pratica", "firma", "permesso", "comune", "codice", "bolletta", "fattura", "indirizzo", "richiesta", "copia", "municipio", "sportello", "cognome"] },
+    { key: 'soldi', label: 'Banca e soldi', en: 'Money & banking', nouns: ["soldi", "banca", "conto", "bancomat", "prelievo", "mutuo", "banconota", "moneta", "dollaro", "risparmio", "debito", "tasso", "assegno", "cambio", "credito", "prestito", "pensione", "affitto", "anticipo", "mancia", "costo", "resto", "denaro", "euro", "bonifico", "tariffa"] },
+    { key: 'istruzione', label: 'Scuola', en: 'School & study', nouns: ["scuola", "lezione", "lavagna", "studente", "classe", "compito", "esame", "voto", "pagella", "diploma", "laurea", "università", "corso", "studio", "libro", "quaderno", "penna", "matita", "traduzione", "laboratorio", "conoscenza", "liceo", "nota", "scienza", "frase", "foglio", "materia", "appunto", "algebra"] },
+    { key: 'cucina-tavola', label: 'In cucina', en: 'Kitchen & table', nouns: ["pentola", "padella", "fornello", "forno", "frigorifero", "lavandino", "coltello", "forchetta", "cucchiaio", "piatto", "bicchiere", "tazza", "scodella", "bottiglia", "tovaglia", "grembiule", "teiera", "caffettiera", "ricetta", "tavola", "barattolo", "cappa", "mortaio", "mestolo", "frusta", "grattugia", "manopola", "scolapiatti", "tagliere", "coperchio", "mattarello", "caraffa", "tappo", "fruttiera", "piattino", "ciotola", "cucchiaino", "lavastoviglie", "microonde", "tovagliolo"] },
+    { key: 'panetteria', label: 'In panetteria', en: 'At the bakery', nouns: ["pane", "pagnotta", "filone", "rosetta", "michetta", "grissino", "focaccia", "schiacciata", "piadina", "teglia", "crosta", "mollica", "fetta", "pangrattato", "farina", "lievito", "impasto", "cornetto", "brioche", "torta", "crostata", "biscotto", "pasticcino", "bignè", "cannolo", "sfogliatella", "bombolone", "ciambella", "panettone", "crema", "ripieno", "vetrina", "bancone", "vassoio"] },   // Nov 21, 2026: the bread, the pastries, the counter
+    { key: 'giardino-orto', label: 'Giardino e orto', en: 'Garden & vegetable plot', nouns: ["giardino", "orto", "aiuola", "siepe", "seme", "pianta", "fiore", "radice", "vaso", "zappa", "rastrello", "annaffiatoio", "vanga", "pala", "carriola", "tosaerba", "irrigatore", "paletto", "serra", "capanno", "vialetto", "terriccio", "concime", "letame", "compost", "germoglio", "bulbo", "stelo", "petalo", "bocciolo", "spina", "talea", "rosmarino", "salvia", "menta", "lavanda", "tulipano", "edera", "zucca", "lumaca", "lombrico", "coccinella", "bruco", "geranio", "girasole"] },
+    { key: 'eria', label: 'Pizzeria & co.', en: 'Words in -eria', nouns: ["pizzeria", "gelateria", "pasticceria", "panetteria", "macelleria", "pescheria", "salumeria", "latteria", "drogheria", "rosticceria", "osteria", "birreria", "caffetteria", "libreria", "cartoleria", "tabaccheria", "gioielleria", "oreficeria", "profumeria", "erboristeria", "orologeria", "bigiotteria", "pelletteria", "merceria", "lavanderia", "carrozzeria", "falegnameria", "tappezzeria", "segheria", "fonderia", "raffineria", "distilleria", "segreteria", "portineria", "cancelleria", "infermeria", "scuderia", "masseria", "lotteria", "biancheria", "argenteria", "ingegneria", "pirateria", "tifoseria", "cavalleria", "porcheria", "fesseria", "stregoneria"] },   // Nov 25, 2026: the commonest nouns in -erìa
     { key: 'chi-ci-lavora', label: 'Chi ci lavora', en: 'Shopkeepers & trades', nouns: ["pizzaiolo", "gelataio", "pasticciere", "panettiere", "fornaio", "macellaio", "pescivendolo", "salumiere", "droghiere", "oste", "barista", "cameriere", "cuoco", "libraio", "tabaccaio", "gioielliere", "orefice", "orologiaio", "fioraio", "giornalaio", "fruttivendolo", "commesso", "cassiere", "carrozziere", "meccanico", "benzinaio", "falegname", "muratore", "idraulico", "elettricista", "imbianchino", "vetraio", "fabbro", "calzolaio", "sarto", "parrucchiere", "barbiere", "estetista", "giardiniere", "postino", "corriere", "fattorino", "tassista", "autista", "camionista", "ferroviere", "magazziniere", "facchino", "portinaio", "custode", "bidello", "spazzino", "vigile", "carabiniere", "lavapiatti"] },   // Nov 25, 2026: who works there
-    { key: 'composte', label: 'Parole composte', en: 'Compound nouns', nouns: ["apriscatole", "cavatappi", "schiaccianoci", "scolapasta", "tritacarne", "tostapane", "lavastoviglie", "lavapiatti", "aspirapolvere", "asciugacapelli", "asciugamano", "scaldabagno", "copriletto", "attaccapanni", "guardaroba", "stuzzicadenti", "contagocce", "cacciavite", "giradischi", "portafoglio", "portachiavi", "portafortuna", "salvadanaio", "reggiseno", "passamontagna", "segnalibro", "passaporto", "parabrezza", "tergicristallo", "paraurti", "poggiatesta", "portabagagli", "spazzaneve", "grattacielo", "parafulmine", "parasole", "girasole", "paracadute", "salvagente", "portaerei", "portavoce", "portabandiera", "rompiscatole", "ficcanaso", "guastafeste", "passatempo", "passaparola", "rompicapo", "battibecco", "dormiveglia", "toccasana", "salvavita", "coprifuoco"] },   // Nov 25, 2026: verb + noun
-    { key: 'professioni', label: 'Professioni', en: 'Professions', nouns: ["medico", "infermiere", "chirurgo", "dentista", "farmacista", "psicologo", "psichiatra", "veterinario", "avvocato", "giudice", "notaio", "commercialista", "consulente", "professore", "maestro", "insegnante", "scienziato", "ricercatore", "segretario", "impiegato", "imprenditore", "commerciante", "venditore", "operaio", "ingegnere", "architetto", "programmatore", "artista", "attore", "cantante", "musicista", "ballerino", "regista", "pittore", "fotografo", "scrittore", "poeta", "giornalista", "editore", "traduttore", "interprete", "allenatore", "calciatore", "soldato", "poliziotto", "pompiere", "pilota", "marinaio", "contadino", "pescatore"] },   // Dec 2, 2026: the 50 commonest jobs beyond Chi ci lavora's shops and trades
-    { key: 'in-citta', label: 'In città', en: 'Around town', nouns: ["piazza", "viale", "piazzale", "traversa", "vicolo", "marciapiede", "lungomare", "salita", "discesa", "buca", "semaforo", "panchina", "lampione", "cassonetto", "insegna", "manifesto", "cartellone", "freccia", "mappa", "bandiera", "sirena", "condominio", "villa", "facciata", "portone", "citofono", "cancello", "cortile", "duomo", "campanile", "campana", "torre", "monumento", "statua", "fontana", "colonna", "arco", "cupola", "portico", "cimitero", "metropolitana", "tram", "pullman", "motorino", "ciclista", "passante", "borgo", "periferia", "asilo", "caserma", "officina", "bancarella", "chiosco", "fiera", "tavolino"] },   // Dec 8, 2026: the street, what's on it, buildings and doors, landmarks, getting about, around town
-    { key: 'materiali', label: 'Materiali', en: 'Materials', nouns: ["materiale", "legno", "carta", "cartone", "sughero", "paglia", "vimini", "bambù", "metallo", "ferro", "acciaio", "alluminio", "rame", "ottone", "bronzo", "piombo", "oro", "argento", "pietra", "marmo", "mattone", "cemento", "gesso", "argilla", "terracotta", "ceramica", "porcellana", "vetro", "cristallo", "tessuto", "stoffa", "tela", "cotone", "lana", "seta", "lino", "velluto", "feltro", "pizzo", "pelle", "cuoio", "pelliccia", "plastica", "gomma", "nylon", "silicone", "polistirolo", "gommapiuma", "peluche", "plastilina", "cera"] },   // Dec 16, 2026: what things are made of, for the home, clothes and toys
+    { key: 'composte', label: 'Parole composte', en: 'Compound nouns', nouns: ["apriscatole", "cavatappi", "schiaccianoci", "scolapasta", "tritacarne", "tostapane", "asciugacapelli", "scaldabagno", "copriletto", "attaccapanni", "guardaroba", "stuzzicadenti", "contagocce", "cacciavite", "giradischi", "portafortuna", "salvadanaio", "reggiseno", "passamontagna", "segnalibro", "parabrezza", "tergicristallo", "paraurti", "poggiatesta", "portabagagli", "spazzaneve", "grattacielo", "parafulmine", "parasole", "paracadute", "salvagente", "portaerei", "portavoce", "portabandiera", "rompiscatole", "ficcanaso", "guastafeste", "passatempo", "passaparola", "rompicapo", "battibecco", "dormiveglia", "toccasana", "salvavita", "coprifuoco"] },   // Nov 25, 2026: verb + noun
+    { key: 'professioni', label: 'Professioni', en: 'Professions', nouns: ["medico", "infermiere", "chirurgo", "dentista", "farmacista", "psicologo", "psichiatra", "veterinario", "avvocato", "giudice", "notaio", "commercialista", "consulente", "professore", "maestro", "insegnante", "scienziato", "ricercatore", "segretario", "impiegato", "imprenditore", "commerciante", "venditore", "operaio", "ingegnere", "architetto", "programmatore", "artista", "attore", "cantante", "musicista", "ballerino", "regista", "pittore", "fotografo", "scrittore", "poeta", "giornalista", "editore", "traduttore", "interprete", "allenatore", "calciatore", "soldato", "poliziotto", "pompiere", "pilota", "marinaio", "contadino", "pescatore", "geometra", "infermiera"] },   // Dec 2, 2026: the commonest jobs beyond Chi ci lavora's shops and trades
+    { key: 'in-citta', label: 'In città', en: 'Around town', nouns: ["piazza", "viale", "piazzale", "traversa", "vicolo", "marciapiede", "lungomare", "salita", "discesa", "buca", "panchina", "lampione", "cassonetto", "insegna", "manifesto", "cartellone", "freccia", "mappa", "bandiera", "sirena", "condominio", "villa", "facciata", "portone", "citofono", "cancello", "cortile", "duomo", "campanile", "campana", "torre", "monumento", "statua", "fontana", "colonna", "arco", "cupola", "portico", "cimitero", "ciclista", "passante", "borgo", "periferia", "asilo", "caserma", "officina", "bancarella", "chiosco", "fiera", "tavolino", "ponte", "via"] },   // Dec 8, 2026: the street, what's on it, buildings and doors, landmarks, getting about, around town
+    { key: 'materiali', label: 'Materiali', en: 'Materials', nouns: ["materiale", "legno", "carta", "cartone", "sughero", "paglia", "vimini", "bambù", "metallo", "ferro", "acciaio", "alluminio", "rame", "ottone", "bronzo", "piombo", "oro", "argento", "pietra", "marmo", "mattone", "cemento", "gesso", "argilla", "terracotta", "ceramica", "porcellana", "vetro", "cristallo", "tessuto", "stoffa", "tela", "cotone", "lana", "seta", "lino", "velluto", "feltro", "pizzo", "cuoio", "pelliccia", "plastica", "gomma", "nylon", "silicone", "polistirolo", "gommapiuma", "peluche", "plastilina", "cera"] },   // Dec 16, 2026: what things are made of, for the home, clothes and toys
   ];
 
   // Top 50 most common Italian REGULAR verbs by frequency, present tense (presente indicativo).

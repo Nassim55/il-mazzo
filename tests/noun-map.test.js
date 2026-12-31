@@ -12,7 +12,7 @@ const map = () => B.d.getElementById('noun-map');
 const panel = () => B.d.getElementById('map-panel');
 const row = k => map().querySelector(`.map-row[data-topic="${k}"]`);
 const redraw = () => B.ev("document.getElementById('noun-map').innerHTML = nounMapInner()");   // what the next frame does
-ok(B.errors.length === 0 && map() && map().querySelectorAll('.map-row').length === 41, 'the nouns page shows The map: a line for each of its 41 topics');
+ok(B.errors.length === 0 && map() && map().querySelectorAll('.map-row').length === 40, 'the nouns page shows The map: a line for each of its 40 topics');
 
 // ---- The page: the picks and Start first, then the map; no theme chips; the grid folded ----
 const parts = [...B.d.querySelectorAll('.setup-main > *')].map(e => e.id || e.className.split(' ')[0]);
@@ -56,7 +56,7 @@ const pctOf = key => B.ev(`(() => { const t = NOUN_THEMES.find(t => t.key === ${
 const shown = key => row(key).querySelector('.map-score').textContent;
 ok(shown(topicOf('casa')) === `${pctOf(topicOf('casa'))}%` && shown(topicOf('casa')) !== '0%' && shown(topicOf('cane')) === `${pctOf(topicOf('cane'))}%`,
    `the % is the share of the topic's nouns you know: casa's topic ${shown(topicOf('casa'))}, cane's ${shown(topicOf('cane'))} (gatto, right 1 of 2, doesn't count yet)`);
-ok(row('arabo').querySelector('.map-score').textContent === '0%' && row('arabo').querySelector('.map-score').classList.contains('untried'), 'a topic not started: 0%, faded');
+ok(row('forme').querySelector('.map-score').textContent === '0%' && row('forme').querySelector('.map-score').classList.contains('untried'), 'a topic not started: 0%, faded');
 const scores = [...map().querySelectorAll('.map-rows .map-row')].map(r => parseInt(r.querySelector('.map-score').textContent, 10));
 const keysNow = [...map().querySelectorAll('.map-rows .map-row')].map(r => r.dataset.topic);
 ok(scores.every((x, i) => i === 0 || scores[i - 1] >= x) && keysNow[0] === [topicOf('casa'), topicOf('libro')].sort((a, b) => pctOf(b) - pctOf(a))[0] && !map().querySelector('[data-map-sort]') && !map().querySelector('#map-hide'),
@@ -191,20 +191,20 @@ ok(B.ev(`(() => { const byKey = new Map(NOUN_ITEMS.map(n => [n.noun, n])); retur
 {
   const P = boot({ 'flipcards-subject': 'nouns' });
   const top = P.ev("(() => { const t = SUBJECTS.nouns.themes.find(t => t.key === 'panetteria'); return t ? { label: t.label, en: t.en, n: t.nouns.length, nouns: t.nouns } : null; })()");
-  ok(top && top.label === 'In panetteria' && top.en === 'At the bakery' && top.n === 54 && !!P.d.querySelector('#noun-map .map-row[data-topic="panetteria"]'),
-     'In panetteria: a row of its own on the map — 54 nouns, from la pagnotta to lo scontrino');
+  ok(top && top.label === 'In panetteria' && top.en === 'At the bakery' && top.n === 34 && !!P.d.querySelector('#noun-map .map-row[data-topic="panetteria"]'),
+     'In panetteria: a row of its own on the map — 34 nouns, from la pagnotta to il vassoio');
   const fresh = ['pagnotta', 'grissino', 'focaccia', 'cornetto', 'sfogliatella', 'mollica', 'vassoio', 'bignè'];
   ok(fresh.every(k => P.ev(`(() => { const n = SUBJECTS.nouns.items.find(n => n.noun === ${JSON.stringify(k)}); return !!n && !!n.note && Number.isFinite(rankOf(n.noun)); })()`)),
      'the new ones are full nouns: an article, a note on where the word comes from, and a place by frequency');
-  ok(['pane', 'torta', 'scontrino', 'resto'].every(k => top.nouns.includes(k)) && P.ev("SUBJECTS.nouns.themes.find(t => t.key === 'cibo').nouns.includes('pane')"),
-     'and the ones the app already had join it, staying in their own topics too');
+  ok(['pane', 'torta', 'biscotto', 'farina'].every(k => top.nouns.includes(k)) && !top.nouns.includes('scontrino') && !P.ev("SUBJECTS.nouns.themes.find(t => t.key === 'cibo').nouns.includes('pane')"),
+     'il pane and la torta, in the app before it, are here and no longer in Cibo (Dec 31 2026: one topic a noun); lo scontrino is back in Negozio');
   ok(P.errors.length === 0 && P.warns.length === 0, 'no errors or warnings');
 }
 // ---- Giardino e orto, to 50 (Nov 21, 2026): mostly words of its own ----
 {
   const G = boot({ 'flipcards-subject': 'nouns' });
   const g = G.ev("(() => { const th = SUBJECTS.nouns.themes, t = th.find(t => t.key === 'giardino-orto'); return { n: t.nouns.length, only: t.nouns.filter(n => !th.some(x => x.key !== t.key && x.nouns.includes(n))).length, has: ['vanga', 'carriola', 'serra', 'terriccio', 'rosmarino', 'lombrico', 'coccinella'].every(k => t.nouns.includes(k)) }; })()");
-  ok(g.n === 51 && g.only >= 38 && g.has, `Giardino e orto: 51 nouns (il geranio joined with Scenes, Dec 2026), ${g.only} of them found in no other topic — la vanga, la carriola, la serra, il terriccio, il rosmarino, il lombrico…`);
+  ok(g.n === 45 && g.only === 45 && g.has, `Giardino e orto: 45 nouns (il geranio joined with Scenes, Dec 2026), all ${g.only} of them found in no other topic — la vanga, la carriola, la serra, il terriccio, il rosmarino, il lombrico…`);
   ok(G.errors.length === 0 && G.warns.length === 0, 'no errors or warnings');
 }
 done();

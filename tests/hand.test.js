@@ -26,10 +26,13 @@ const card = B.d.querySelector('#hand-fan .hand-card[data-topic="tempo"]');
 ok(card.querySelector('.hand-n').textContent === String(nouns('tempo').length) && /% known/.test(card.querySelector('.hand-known').textContent) && card.querySelector('.hand-x'), 'a card: its size, how much of it you know, and ✕');
 B.d.querySelector('#hand-fan [data-hand-remove="tempo"]').click();
 ok(fan().join() === 'animali,slot' && !nouns('tempo').some(k => B.ev(`selectedNouns.has('${k}')`)), '✕ takes the topic out');
+// No noun is in two topics since Dec 31 2026, but other sections' words can be: Natura is lent one of Tempo's here
+B.ev("NOUN_THEMES.find(t => t.key === 'natura').nouns.push('primavera')");
 add('tempo'); add('natura');
 const shared = nouns('tempo').filter(k => nouns('natura').includes(k));
 B.d.querySelector('#hand-fan [data-hand-remove="tempo"]').click();
 ok(shared.length > 0 && shared.every(k => B.ev(`selectedNouns.has('${k}')`)) && fan().includes('natura'), `…keeping the words another topic in the hand also has (${shared.join(', ')}): Natura stays whole`);
+B.ev("NOUN_THEMES.find(t => t.key === 'natura').nouns.pop(); selectedNouns.delete('primavera'); updateReadout();");
 B.ev("selectedNouns.add('pane'); updateReadout();");
 ok(fan().join().includes('loose 1'), 'a word picked on its own: a card of its own, Chosen words');
 B.d.querySelector('#hand-fan [data-hand-remove="__loose"]').click();

@@ -30,6 +30,6 @@ ok(B.errors.length === 0, 'no errors along the way');
 const newOnes = ['patente', 'allarme', 'influenza', 'aggiornamento', 'lavagna', 'etto', 'mutuo', 'orto'];
 ok(newOnes.every(k => B.ev(`!!NOUN_ITEMS.find(n => n.noun === ${JSON.stringify(k)}).note`)) && /all'arme/.test(B.ev("NOUN_ITEMS.find(n => n.noun === 'allarme').note")),
    'the new topics\' nouns arrive with their notes: l\'allarme — from all\'arme!, to arms');
-ok(B.ev("NOUN_THEMES.length") === 41 && ['strada-auto', 'misure', 'salute', 'emergenze', 'tecnologia', 'feste', 'burocrazia', 'soldi', 'istruzione', 'cucina-tavola', 'giardino-orto', 'panetteria', 'eria', 'chi-ci-lavora', 'composte', 'professioni', 'in-citta', 'materiali'].every(k => B.ev(`NOUN_THEMES.some(t => t.key === ${JSON.stringify(k)} && t.nouns.every(n => NOUN_ITEMS.some(x => x.noun === n)))`)),
+ok(B.ev("NOUN_THEMES.length") === 40 && ['strada-auto', 'misure', 'salute', 'emergenze', 'tecnologia', 'feste', 'burocrazia', 'soldi', 'istruzione', 'cucina-tavola', 'giardino-orto', 'panetteria', 'eria', 'chi-ci-lavora', 'composte', 'professioni', 'in-citta', 'materiali'].every(k => B.ev(`NOUN_THEMES.some(t => t.key === ${JSON.stringify(k)} && t.nouns.every(n => NOUN_ITEMS.some(x => x.noun === n)))`)),
    'the newer topics, every noun in them a real one: driving, measures, health, emergencies, technology, holidays, paperwork, money, school, the kitchen, the garden, the bakery (Nov 21), Pizzeria & co. — who works there, and the compounds (Nov 25) — the professions (Dec 2), and around town (Dec 8)');
 done();

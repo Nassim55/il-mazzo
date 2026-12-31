@@ -11,7 +11,7 @@ The menu has three families.
 | Section | Size | What you practise |
 |---|---|---|
 | **Words** | | |
-| Nouns | 1,697 nouns · 41 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
+| Nouns | 1,697 nouns · 40 topics | the noun with its article (*il pane, lo zaino, l'acqua*) |
 | Scenes | 2 pictures · 133 things, 15 verbs | *La cucina*, a country kitchen: click anything in it and name it, with its article. *La strada*, a village street: click anyone and name what they're doing, in the infinitive |
 | Adjectives | 300 · six bands of 50 | the dictionary form, or every gender and number |
 | Present tense | 250 verbs (200 regular, 50 irregular) | infinitives only, or the present-tense conjugations |

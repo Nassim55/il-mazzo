@@ -55,10 +55,11 @@ const store = { 'sostantivi-assoc-v1': w.localStorage.getItem('sostantivi-assoc-
 ev("selectedNouns = new Set(['pane']); updateReadout();"); d.getElementById('start-btn').click();
 d.getElementById('answer').value = 'il pane'; d.getElementById('submit').click();
 ok(d.querySelector('.assoc-text')?.textContent === 'companion <shared bread>', 'association survives a reload');
-// ---- The shop (Oct 2026): 52 more nouns, and the food already in the deck filed there too ----
+// ---- The shop (Oct 2026): 52 more nouns. Its food was in Negozio as well as Cibo till each noun had one topic (Dec 31 2026) ----
+const topicsOf = k => ev(`NOUN_THEMES.filter(t => t.nouns.includes(${JSON.stringify(k)})).map(t => t.key).join()`);
 const shop = ev("NOUN_THEMES.find(t => t.key === 'negozio').nouns");
-ok(['manzo', 'agnello', 'maiale', 'fagiolo', 'melone', 'arancia', 'cece'].every(k => shop.includes(k)) && shop.length === 149 && ev("NOUN_ITEMS.find(n => n.noun === 'maiale').en") === 'the pig (as in pork too)',
-   `Negozio has beef, lamb, pork (il maiale), beans, melon, oranges and chickpeas — ${shop.length} nouns in all`);
+ok(['manzo', 'agnello', 'fagiolo', 'melone', 'arancia', 'cece'].every(k => topicsOf(k) === 'cibo') && topicsOf('maiale') === 'animali' && ['prezzo', 'cassa', 'scontrino', 'sconto', 'carrello', 'detersivo'].every(k => shop.includes(k)) && shop.length === 35 && ev("NOUN_ITEMS.find(n => n.noun === 'maiale').en") === 'the pig (as in pork too)',
+   `beef, lamb, beans, melon, oranges and chickpeas are in Cibo alone, il maiale with the animals; Negozio is the shopping itself — ${shop.length} nouns`);
 const SHOP_NEW = ['manzo', 'agnello', 'vitello', 'salsiccia', 'salame', 'pancetta', 'tacchino', 'tonno', 'salmone', 'gambero', 'cozza', 'merluzzo', 'bistecca', 'fagiolo', 'cece', 'lenticchia',
   'pisello', 'carota', 'lattuga', 'spinaci', 'peperone', 'zucchina', 'melanzana', 'cetriolo', 'cavolo', 'broccolo', 'sedano', 'mais', 'verdura', 'oliva', 'basilico', 'prezzemolo', 'melone',
   'fragola', 'pesca', 'pera', 'anguria', 'ananas', 'ciliegia', 'albicocca', 'lampone', 'noce', 'mandorla', 'yogurt', 'panna', 'mozzarella', 'parmigiano', 'farina', 'pepe', 'marmellata', 'maionese', 'senape'];
@@ -68,19 +69,20 @@ const wrongArticle = ev(`${JSON.stringify(SHOP_NEW)}.map(k => NOUN_ITEMS.find(n 
   const want = n.g === 'f' ? (plural ? 'le' : vowel ? "l'" : 'la') : plural ? (vowel || special ? 'gli' : 'i') : (vowel ? "l'" : special ? 'lo' : 'il');
   return art !== want;
 }).map(n => n.it)`);
-ok(wrongArticle.length === 0 && SHOP_NEW.every(k => ev(`NOUN_FREQUENCY_ORDER.includes(${JSON.stringify(k)})`) && ev(`NOUN_THEMES.find(t => t.key === 'cibo').nouns.includes(${JSON.stringify(k)})`)),
-   `the 52 new shop nouns: each article right for its gender and first letter (lo yogurt, l'ananas, gli spinaci), each ranked, each in Cibo too${wrongArticle.length ? ': ' + wrongArticle.join(', ') : ''}`);
-ok(['spinaci', 'melanzana', 'albicocca'].every(k => ev(`NOUN_THEMES.find(t => t.key === 'arabo').nouns.includes(${JSON.stringify(k)})`)), 'spinaci, melanzana and albicocca join the Arabic-origin words');
-// ---- Renovating the house (Oct 2026): 58 more nouns, and the house words already in the deck ----
+ok(wrongArticle.length === 0 && SHOP_NEW.every(k => ev(`NOUN_FREQUENCY_ORDER.includes(${JSON.stringify(k)})`) && topicsOf(k) === (k === 'farina' ? 'panetteria' : 'cibo')),
+   `the 52 new shop nouns: each article right for its gender and first letter (lo yogurt, l'ananas, gli spinaci), each ranked, each in Cibo (la farina at the bakery)${wrongArticle.length ? ': ' + wrongArticle.join(', ') : ''}`);
+ok(!ev("NOUN_THEMES.some(t => t.key === 'arabo')") && ['spinaci', 'melanzana', 'albicocca', 'zafferano', 'alcol'].every(k => topicsOf(k) === 'cibo') && topicsOf('zero') === 'misure' && topicsOf('algebra') === 'istruzione',
+   'no Arabic-origin topic since Dec 31 2026: its words are where their meaning puts them');
+// ---- Renovating the house (Oct 2026): 58 more nouns. The house's own words are in Casa, the trades with the jobs (Dec 31 2026) ----
 const reno = ev("NOUN_THEMES.find(t => t.key === 'ristrutturazione')");
 const RENO_NEW = ['trave', 'architrave', 'solaio', 'parete', 'tegola', 'coppo', 'grondaia', 'camino', 'gradino', 'infisso', 'persiana', 'davanzale', 'soffitta', 'fienile',
   'calce', 'malta', 'intonaco', 'giunto', 'stilatura', 'mattone', 'cemento', 'ghiaia', 'legno', 'legna', 'tarlo', 'vespaio', 'massetto', 'impianto', 'presa', 'contatore', 'tubo',
   'caldaia', 'stufa', 'scarico', 'bolletta', 'subentro', 'umidità', 'muffa', 'crepa', 'perdita', 'muratore', 'idraulico', 'elettricista', 'falegname', 'geometra', 'impresa',
   'preventivo', 'permesso', 'pratica', 'catasto', 'planimetria', 'caparra', 'bonifico', 'sopralluogo', 'cantiere', 'ponteggio', 'imposta', 'dichiarazione'];
 const RENO_OLD = ['tetto', 'muro', 'finestra', 'porta', 'pietra', 'scala', 'pavimento', 'soffitto', 'cantina', 'sabbia', 'castagno', 'interruttore', 'rubinetto', 'fattura', 'comune'];
-ok(reno.label === 'Ristrutturazione' && reno.en === 'Renovation' && reno.nouns.length === 85 && RENO_NEW.length === 58
-   && [...RENO_NEW, ...RENO_OLD, 'battiscopa', 'piastrella'].every(k => reno.nouns.includes(k)) && new Set(reno.nouns).size === 85,
-   'Ristrutturazione (Renovation): 85 nouns — 58 new, the 15 house words already in the deck (il tetto, la sabbia, il castagno…), 10 everyday ones added since (il buco, la colla…), and Scenes’s il battiscopa and la piastrella (Dec 2026)');
+ok(reno.label === 'Ristrutturazione' && reno.en === 'Renovation' && reno.nouns.length === 39 && RENO_NEW.length === 58
+   && ['tegola', 'trave', 'malta', 'massetto', 'preventivo', 'catasto', 'cantiere', 'battiscopa', 'piastrella'].every(k => topicsOf(k) === 'ristrutturazione') && RENO_OLD.every(k => !reno.nouns.includes(k)) && new Set(reno.nouns).size === 39,
+   'Ristrutturazione (Renovation): 39 nouns, the building work itself; the house words that were in the deck before it (il tetto, la sabbia, il castagno…) are in their own topics');
 const renoWrongArticle = ev(`${JSON.stringify(RENO_NEW)}.map(k => NOUN_ITEMS.find(n => n.noun === k)).filter(n => {
   const [art, word] = n.it.startsWith("l'") ? ["l'", n.it.slice(2)] : n.it.split(' ');
   const vowel = /^[aeiouàèéìòù]/.test(word), special = /^(s[^aeiou]|z|gn|ps|x|y)/.test(word);
@@ -95,9 +97,9 @@ ok(g('architrave') === 'm' && g('trave') === 'f' && g('geometra') === 'm' && g('
 const rank = k => ev(`NOUN_FREQUENCY_ORDER.indexOf(${JSON.stringify(k)})`);
 ok(rank('impresa') < rank('preventivo') && rank('preventivo') < rank('vespaio') && rank('vespaio') < rank('stilatura') && rank('casa') < rank('impresa'),
    'ranked by the same score as the rest: l\'impresa well up, il preventivo mid-deck, the trade words (il vespaio, la stilatura) at the end');
-ok(['muratore', 'idraulico', 'elettricista', 'falegname', 'geometra'].every(k => ev(`NOUN_THEMES.find(t => t.key === 'lavoro').nouns.includes(${JSON.stringify(k)})`))
-   && ['parete', 'camino', 'soffitta', 'caldaia', 'stufa'].every(k => ev(`NOUN_THEMES.find(t => t.key === 'casa').nouns.includes(${JSON.stringify(k)})`)),
-   'the trades join Lavoro, and the new parts of the house join Casa');
+ok(['muratore', 'idraulico', 'elettricista', 'falegname'].every(k => topicsOf(k) === 'chi-ci-lavora') && topicsOf('geometra') === 'professioni'
+   && ['parete', 'camino', 'soffitta', 'caldaia', 'stufa'].every(k => topicsOf(k) === 'casa'),
+   'the trades are in Chi ci lavora, the surveyor in Professioni, and the new parts of the house in Casa');
 ({ w, d, ev, errors } = boot());
 ev("selectedNouns = new Set(['architrave', 'scarico']); updateReadout();"); d.getElementById('start-btn').click();
 ev("index = deck.findIndex(c => c.noun === 'architrave'); render();");

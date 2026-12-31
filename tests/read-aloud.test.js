@@ -137,7 +137,8 @@ function open({ voices = ALICE, tap = true, setup = null } = {}) {
   ok(B.heard() === '[recording]', '…plays the recording');
   B.start('nouns', ['pane'], "direction = 'listen';"); await until(() => B.w.__heard.includes('[recording]') || B.w.__heard.includes('il pane'));
   ok(/\[recording\]$/.test(B.heard()), 'by ear: the recording');
-  B.ev("showSetup(); direction = 'en-it'; openScene('cucina')"); await wait(5);
+  B.ev("showSetup(); direction = 'en-it'"); await until(() => B.ev('routeBack === null'));   // the round's step back lands first: late, on a busy machine, it closed the scene
+  B.ev("openScene('cucina')"); await wait(5);
   const thing = B.ev('scenePlay.s.things.find(t => t.noun === "sedia") ? "sedia" : scenePlay.s.things[0].noun');
   B.ev(`scenePick(${JSON.stringify(thing)})`); await B.here(); B.heard();
   ok(B.net.files.includes(B.line(B.ev(`sceneIt(scenePlay.things.get(${JSON.stringify(thing)}))`))), 'Scenes: the word of the thing you pick is fetched');

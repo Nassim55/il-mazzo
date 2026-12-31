@@ -4710,6 +4710,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       if (stray.length) console.warn(`[${name}] ranked keys not in the data:`, stray);
     }
     check('nouns', NOUN_ITEMS, NOUN_THEMES, NOUN_FREQUENCY_ORDER);
+    { const at = new Map(), twice = [];   // each noun in one topic (Dec 31 2026)
+      for (const th of NOUN_THEMES) for (const k of th.nouns) { if (at.has(k) && at.get(k) !== th.key) twice.push(`${k}: ${at.get(k)}, ${th.key}`); at.set(k, th.key); }
+      if (twice.length) console.warn('[nouns] in more than one topic:', twice); }
     check('verbs', VERB_ITEMS, VERB_THEMES, VERB_FREQUENCY_ORDER);
     check('irregular', IRREG_ITEMS, IRREG_THEMES, IRREG_FREQUENCY_ORDER);
     // Participi: every verb in the deck once, its English prompt its own; the merged order holds every verb
@@ -11816,7 +11819,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-31T10:50Z';
+  const BUILD = '2026-12-31T12:24Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
