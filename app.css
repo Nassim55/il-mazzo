@@ -1101,10 +1101,7 @@
     font-size: 10px;
   }
 
-  .complete {
-    text-align: center;
-    padding: 40px 24px;
-  }
+  .complete { text-align: center; }
 
   .complete .badge {
     font-family: 'JetBrains Mono', monospace;
@@ -1195,6 +1192,74 @@
   .missed-deck:hover { background: rgba(28, 22, 17, 0.05); }
   .missed-quick:focus-visible, .missed-deck:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   @media (max-width: 600px) { .missed-quick, .missed-deck { flex: 1 1 100%; } }   /* on a phone, stacked full width */
+
+  /* ===== The end card's foot (Dec 31 2026, Nassim chose H of the canvas "Il Mazzo — the end of a round, what comes next",
+     5QuZQMiDhEjXQJpMRHMpsf) =====
+     The card fills the window and scrolls inside: the result with the missed words just under it, then the topics. Its buttons,
+     as they were, stay at its foot (.complete-foot, sticky); what scrolls blurs away above them, with an arrow, while there's more
+     below (.more: syncEndCard). In a window too short for that nothing is pinned and the page scrolls, as it did. */
+  .card.complete { padding: 0; }
+  .complete-scroll { width: 100%; padding: 40px 24px 0; }
+  .complete-scroll > .missed { margin-top: 16px; }
+  .complete-scroll > .complete-rule { margin: 22px 0 4px; }
+  .complete-foot { margin: 28px -24px 0; padding: 4px 24px 24px; }
+  .complete-foot > .missed-actions { margin-top: 0; }
+  .complete-foot > .complete-rule { margin: 16px 0; }
+  .complete-below { display: none; }
+  .complete-close { z-index: 3; background: radial-gradient(circle closest-side, #fcf8ef 78%, rgba(252, 248, 239, 0)); }   /* on its own bit of paper: the topics go under it */
+  @media (max-width: 600px) {
+    .complete-scroll { padding: 26px 18px 0; }
+    .complete-scroll > .missed { margin-top: 14px; }
+    .complete-scroll > .complete-rule { margin: 20px 0 2px; }
+    .complete-foot { margin: 24px -18px 0; padding: 4px 24px 18px; }
+    .complete-foot > .complete-rule { margin: 14px 0; }
+    /* the header's × is the way out, where it was in the round */
+    .complete-close { display: none; }
+    .container[data-view="complete"] .exit-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; align-self: center; position: relative; top: 2px; width: 36px; height: 36px; margin: 0; padding: 0;
+      border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+    .container[data-view="complete"] > header { justify-content: flex-start; min-height: 40px; }
+    .container[data-view="complete"] > header .stats { margin-left: 0; margin-right: auto; }
+  }
+  @media (min-width: 601px) and (min-height: 640px), (max-width: 600px) and (min-height: 620px) {
+    .container[data-view="complete"] { display: flex; flex-direction: column; }
+    .container[data-view="complete"] > * { flex: none; }
+    .container[data-view="complete"] > #game-area { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    .card.complete { flex: 0 1 auto; justify-content: flex-start; min-height: 0; margin-bottom: 0; }   /* as tall as what's in it, up to the window */
+    .complete-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .complete-foot { position: sticky; bottom: 0; z-index: 2; padding-top: 12px; background: #fcf8ef; }
+    .complete-below { position: absolute; left: 0; right: 0; bottom: 100%; height: clamp(56px, 100dvh - 572px, 118px); display: block; pointer-events: none; }   /* less of it in a short window: a row of missed words stays clear */
+    /* the blur grows towards the buttons: three of them, each starting lower, then the card's own paper. Each fades by itself: a
+       parent's opacity would leave a backdrop blur nothing to blur */
+    .complete-below > i { position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s; }
+    .complete-foot.more .complete-below > i { opacity: 1; }
+    .complete-below > i:nth-child(1) { -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%); mask-image: linear-gradient(to bottom, transparent, #000 35%); }
+    .complete-below > i:nth-child(2) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 65%); mask-image: linear-gradient(to bottom, transparent 25%, #000 65%); }
+    .complete-below > i:nth-child(3) { -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); -webkit-mask-image: linear-gradient(to bottom, transparent 55%, #000 90%); mask-image: linear-gradient(to bottom, transparent 55%, #000 90%); }
+    .complete-below > i:nth-child(4) { background: linear-gradient(to bottom, rgba(252, 248, 239, 0) 10%, rgba(252, 248, 239, 0.45) 60%, #fcf8ef); }
+    .complete-more { position: absolute; left: 50%; bottom: 2px; width: 38px; height: 38px; margin-left: -19px; padding: 0; display: grid; place-items: center; border: 1px solid rgba(28, 22, 17, 0.2); border-radius: 50%;
+      background: #fcf8ef; box-shadow: 0 4px 10px -4px rgba(28, 22, 17, 0.35); color: var(--ink); cursor: pointer; pointer-events: auto; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s, border-color 0.15s; }
+    .complete-more::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }   /* a finger's width to press */
+    .complete-foot.more .complete-more { opacity: 1; visibility: visible; }
+    @media (hover: hover) { .complete-more:hover { border-color: var(--ink); } }
+    .complete-more:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  }
+  /* the page is the window's height: 32px above the header as ever, 16px under the card, and nothing beyond it to scroll to (the page's own 48px foot is taken back) */
+  @media (min-width: 601px) and (min-height: 640px) {
+    .container[data-view="complete"] { height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin-bottom: -32px; }
+  }
+  @media (min-width: 601px) and (min-height: 640px) and (display-mode: standalone) and (orientation: portrait) {   /* an iPad's home-screen app: the page starts lower (see body) */
+    .container[data-view="complete"] { height: calc(100dvh - 16px - env(safe-area-inset-bottom) - max(calc(32px + env(safe-area-inset-top)), 62px)); }
+  }
+  @media (max-width: 600px) and (min-height: 620px) {   /* a phone: the screen, as the round has it */
+    html:has(.container[data-view="complete"]), body:has(> .container[data-view="complete"]) { height: 100%; overflow: hidden; }
+    html > body:has(> .container[data-view="complete"]) { padding: 0; }
+    .container[data-view="complete"] { position: fixed; inset: 0; z-index: 1; width: auto; max-width: none; height: 100dvh; margin: 0; overflow: hidden;
+      padding: var(--phone-top) 14px max(14px, calc(env(safe-area-inset-bottom, 0px) - 6px)); }
+    .container[data-view="complete"] > .progress-bar { margin-bottom: 8px; }
+    .complete-foot { padding-top: 10px; }
+    .complete-below { height: clamp(56px, 100dvh - 571px, 104px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .complete-below > i, .complete-more { transition: none; } }
 
   /* I temi del giro (Dec 2026, A of the canvas "Il Mazzo — the end of a round, richer"): La mappa's rows for the round's
      topics, under the score. The map's own squares (.map-cell), a little further apart so the outlines don't touch, the
@@ -2038,9 +2103,9 @@
   .title-short { display: none; }
   @media (max-width: 600px) {
     /* a phone's round: the short name (Avverbi); the whole name stays the page's heading for a screen reader */
-    .container[data-view="game"] > header .head-name { display: flex; align-items: center; min-width: 0; }
-    .container[data-view="game"] > header .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .container[data-view="game"] > header .title-short { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    .container:is([data-view="game"], [data-view="complete"]) > header .head-name { display: flex; align-items: center; min-width: 0; }
+    .container:is([data-view="game"], [data-view="complete"]) > header .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .container:is([data-view="game"], [data-view="complete"]) > header .title-short { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       font: italic 600 21px/1.1 'Cormorant Garamond', serif; letter-spacing: -0.01em; }
     .container[data-round="1"][data-view="game"] .exit-btn { top: 2px; width: 36px; height: 36px; margin-left: 0; }   /* on the short name's lowercase; the header's own gap beside it */
   }
@@ -2299,19 +2364,19 @@
   .start-bar .hand-bar-start { width: auto; margin: 0; padding: 14px 22px; white-space: nowrap; }
   @media (max-width: 600px) {
     /* the round: compact, so the card and the answer sit above the keyboard */
-    body:has(> .container[data-view="game"]) { padding-top: calc(10px + env(safe-area-inset-top)); }
-    .container[data-view="game"] header { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding-bottom: 10px; }
-    .container[data-view="game"] header > div:first-child { min-width: 0; }
-    .container[data-view="game"] .stats { margin-left: auto; width: auto; flex: none; }
-    .container[data-view="game"] .title { white-space: nowrap; }
+    body:has(> .container:is([data-view="game"], [data-view="complete"])) { padding-top: calc(10px + env(safe-area-inset-top)); }
+    .container:is([data-view="game"], [data-view="complete"]) header { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding-bottom: 10px; }
+    .container:is([data-view="game"], [data-view="complete"]) header > div:first-child { min-width: 0; }
+    .container:is([data-view="game"], [data-view="complete"]) .stats { margin-left: auto; width: auto; flex: none; }
+    .container:is([data-view="game"], [data-view="complete"]) .title { white-space: nowrap; }
     .container.kb-open[data-view="game"] .card .fb-line.ruled, .container.kb-open[data-view="game"] .card .origin, .container.kb-open[data-view="game"] .card .fb-line-add { display: none; }
     .container.kb-open[data-view="game"] .card .fb-line-assoc { padding-top: 5px; padding-bottom: 6px; }   /* a saved association stays, smaller */
     .container.kb-open[data-view="game"] .card .fb-lines > .fb-line { border-top: 0; }   /* the journey and the ruled lines are folded away */
     .container.kb-open[data-view="game"] .card .assoc-hook .assoc-text { font-size: 13px; }
-    .container[data-view="game"] .title { font-size: 26px; }
-    .container[data-view="game"] .subtitle, .container[data-view="game"] .stat-label { display: none; }
-    .container[data-view="game"] .stats { gap: 12px; align-items: center; }
-    .container[data-view="game"] .stat-value { font-size: 18px; }
+    .container:is([data-view="game"], [data-view="complete"]) .title { font-size: 26px; }
+    .container:is([data-view="game"], [data-view="complete"]) .subtitle, .container:is([data-view="game"], [data-view="complete"]) .stat-label { display: none; }
+    .container:is([data-view="game"], [data-view="complete"]) .stats { gap: 12px; align-items: center; }
+    .container:is([data-view="game"], [data-view="complete"]) .stat-value { font-size: 18px; }
     .container[data-view="game"] .card { min-height: 190px; padding: 38px 18px 24px; margin-bottom: 12px; }
     .container.kb-open[data-view="game"] .card { min-height: 0; padding: 30px 16px 16px; }
     .container.kb-open[data-view="game"] .progress-bar { margin-bottom: 8px; }
@@ -2350,9 +2415,9 @@
     body { padding-top: max(calc(32px + env(safe-area-inset-top)), 62px); }
   }
   @media (display-mode: standalone) and (orientation: portrait) and (max-width: 600px) {
-    body:has(> .container[data-view="game"]) { padding-top: max(calc(10px + env(safe-area-inset-top)), 54px); }
+    body:has(> .container:is([data-view="game"], [data-view="complete"])) { padding-top: max(calc(10px + env(safe-area-inset-top)), 54px); }
   }
-  @media (max-width: 600px) { .container[data-view="game"] #score::before { content: '✓ '; color: var(--olive); font-size: 0.8em; } }   /* the score, told apart from the card count */
+  @media (max-width: 600px) { .container:is([data-view="game"], [data-view="complete"]) #score::before { content: '✓ '; color: var(--olive); font-size: 0.8em; } }   /* the score, told apart from the card count */
   /* a newer version is ready (Nov 2026): a banner at the top offers to reload */
   .update-banner { position: fixed; z-index: 60; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
     max-width: calc(100% - 24px); padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font-family: 'DM Sans', sans-serif; font-size: 14px;
@@ -2570,11 +2635,11 @@
      the card takes the space. On a computer, nothing changes. */
   .skip-top { display: none; }
   @media (max-width: 600px) {
-    .container[data-view="game"] > header { align-items: center; gap: 10px; margin-bottom: 6px; padding-bottom: 0; border-bottom: 0; }
-    .container[data-view="game"] > header .title { font-size: 21px; }
-    .container[data-view="game"] > header .subtitle { display: none; }
-    .container[data-view="game"] > header .stats { gap: 12px; }
-    .container[data-view="game"] > header .stat-value { font-size: 17px; }
+    .container:is([data-view="game"], [data-view="complete"]) > header { align-items: center; gap: 10px; margin-bottom: 6px; padding-bottom: 0; border-bottom: 0; }
+    .container:is([data-view="game"], [data-view="complete"]) > header .title { font-size: 21px; }
+    .container:is([data-view="game"], [data-view="complete"]) > header .subtitle { display: none; }
+    .container:is([data-view="game"], [data-view="complete"]) > header .stats { gap: 12px; }
+    .container:is([data-view="game"], [data-view="complete"]) > header .stat-value { font-size: 17px; }
     .container[data-view="game"] #game-area > .card { margin-top: 6px; }
     .container.kb-open[data-view="game"] #game-area > .card { height: clamp(160px, calc(var(--vv-h, 510px) - 160px), 360px); }
   }
@@ -2610,13 +2675,13 @@
     padding: var(--phone-top) 14px 0; box-sizing: border-box; overflow: hidden;
   }
   .container.own-kb[data-view="game"] > * { flex: none; }
-  .container.own-kb[data-view="game"] > header { min-height: 40px; margin: 0; }
-  .container.own-kb[data-view="game"] > header { justify-content: flex-start; }
-  .container.own-kb[data-view="game"] > header .stats { margin-left: 0; margin-right: auto; }   /* the score and count on the left; Skip and × on the right */
-  .container.own-kb[data-view="game"] > .progress-bar { margin-bottom: 0; }
-  .container.own-kb[data-view="game"] > header > div:first-child { flex: 0 1 auto; }   /* the short name (Dec 2026); it was hidden before */
+  .container.own-kb:is([data-view="game"], [data-view="complete"]) > header { min-height: 40px; margin: 0; }
+  .container.own-kb:is([data-view="game"], [data-view="complete"]) > header { justify-content: flex-start; }
+  .container.own-kb:is([data-view="game"], [data-view="complete"]) > header .stats { margin-left: 0; margin-right: auto; }   /* the score and count on the left; Skip and × on the right */
+  .container.own-kb:is([data-view="game"], [data-view="complete"]) > .progress-bar { margin-bottom: 0; }
+  .container.own-kb:is([data-view="game"], [data-view="complete"]) > header > div:first-child { flex: 0 1 auto; }   /* the short name (Dec 2026); it was hidden before */
   @media (max-width: 360px) {   /* the narrowest phones: no name, so the score, Skip and × keep their room */
-    .container[data-view="game"] > header .title-short { display: none; }
+    .container:is([data-view="game"], [data-view="complete"]) > header .title-short { display: none; }
   }
   .container[data-view="game"] .skip-top { white-space: nowrap; }
   .container.own-kb[data-view="game"] #game-area { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 10px; }

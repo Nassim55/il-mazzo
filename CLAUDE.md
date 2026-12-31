@@ -91,6 +91,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `SUBJECTS`, `FAMILIES`, `RETIRED` — the sections, the menu, retired section keys.
 - `cardsForItem`, `render`, `handleSubmit`, `shapeBack` — card building, display, checking, the card's back; checkers `checkAnswer` (nouns), `checkVerbAnswer`, `checkAdjAnswer`, `checkPhraseAnswer`; `judge` adds the synonyms (`synonymTyped`, `askOther`).
 - `startGame`, `sessionPool`, `shuffleDeck`, `inPlayOrder` — rounds and deck order; `handCards`, `beginMixedRound` — the hand across sections.
+- `showComplete`, `syncEndCard` — the end of a round: the result and the missed words, the topics, and the buttons at the card's foot (`end-card` suite).
 - `srsAnswer`, `knowState`, `WORD_SECTIONS`, `wordTwins` — each word's schedule and what counts as known.
 - `palest`, `mostMissed`, `wordsRound`, `paleCardHTML` — your palest words and your most missed (in Ripasso del giorno's place): the lists, their rounds, the card.
 - `nounMapParts`, `mapTopic` — the map and the column beside it: the palest card, the tiles, the section's progress, or the topic you open.

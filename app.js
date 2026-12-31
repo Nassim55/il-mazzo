@@ -11819,7 +11819,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-31T12:24Z';
+  const BUILD = '2026-12-31T13:18Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -14014,7 +14014,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     ({ deck, score, streak, bestStreak, missed: roundMissed, fixed: missedFixed, log: roundLog, maxDeck: sessionMaxDeck, focused: sessionFocused, isReview: sessionIsReview, live: savedLive } = d);
     index = deck.length;
     scoreEl.textContent = String(score);
-    totalEl.textContent = deck.length;
+    currentEl.textContent = totalEl.textContent = deck.length;   // all of it played (the quick round's own count stayed there)
   }
 
   // Switch translation direction: same deck, reshuffled, from card one
@@ -14165,30 +14165,39 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const missedHTML = missed.length ? `
         <div class="missed" role="group" aria-label="Missed this round${nowRight ? ` · ${left.length ? `${nowRight} now right` : 'all now right'}` : ''}">
           <div class="missed-list">${missed.slice(0, MAX_SHOWN).map(c => `<span class="missed-item${missedFixed.has(c.key) ? ' fixed' : ''}">${escapeHTML(missedLabel(c))}</span>`).join('')}${missed.length > MAX_SHOWN ? `<span class="missed-more">+ ${missed.length - MAX_SHOWN} more</span>` : ''}</div>
-          ${left.length ? `<div class="missed-actions">
-            <button type="button" class="missed-quick" id="missed-quick" title="Then back to this summary">↻ Quick round of ${which}</button>
-            <button type="button" class="missed-deck" id="practise-missed" title="Replaces your ${deck.length}">⇄ Make ${which} my deck</button>
-          </div>` : ''}
         </div>` : '';
-    const middle = [roundTopicsHTML(), missedHTML].filter(h => h.trim()).join('<hr class="complete-rule">');   // a rule under the topics too (Dec 17 2026)
+    const topics = roundTopicsHTML();
     const back = pcBack ? `Back to ${sceneOn ? 'Scenes' : navLabel(pcBack.subject)}` : reviewMode ? 'Back to setup' : `Change ${SUBJECTS[subject].itemWords}`;
 
     container.dataset.view = 'complete'; syncPinnedChart(); syncRoute();
-    // The end card (Dec 17 2026, Nassim chose "A, cleaner" of the canvas "Il Mazzo — the end card, restructured"): the
-    // result; the round (its topics, the missed and their two buttons); the next round. Thin rules part them, no headings;
-    // the way out is a × in the corner.
+    // The end card (Dec 17 2026, Nassim chose "A, cleaner" of the canvas "Il Mazzo — the end card, restructured"): no headings,
+    // thin rules between its parts, the way out a × in the corner (on a phone, the header's). Since Dec 31 2026 (H of the canvas
+    // "Il Mazzo — the end of a round, what comes next", 5QuZQMiDhEjXQJpMRHMpsf) it fills the window and scrolls inside: the result
+    // with the missed words just under it, then the topics; its buttons, unchanged, stay at its foot, and what goes under them blurs
+    // away, with an arrow while there's more below (syncEndCard).
+    if (gameArea.contains(document.activeElement)) document.activeElement.blur();   // Safari scrolls the page to where a focused box was when it goes
     gameArea.innerHTML = `
       <div class="card complete">
         <button type="button" class="complete-close" id="back-to-setup" aria-label="${escapeHTML(back)}" title="${escapeHTML(back)}">×</button>
-        <div class="badge">${sessionIsReview ? 'END OF REVIEW' : 'END OF ROUND'}</div>
-        <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
-        <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
-        ${msg ? `<p class="msg">${msg}</p>` : ''}
-        ${middle.trim() ? `<hr class="complete-rule">${middle}` : ''}
-        <hr class="complete-rule">
-        <div class="complete-actions">
-          <div class="game-trim" id="game-trim"></div>
-          <button type="button" class="submit" id="play-again">↻ Play again · ${deck.length} card${deck.length === 1 ? '' : 's'}</button>
+        <div class="complete-scroll" id="complete-scroll" role="region" aria-label="How the round went">
+          <div class="badge">${sessionIsReview ? 'END OF REVIEW' : 'END OF ROUND'}</div>
+          <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
+          <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
+          ${msg ? `<p class="msg">${msg}</p>` : ''}
+          ${missedHTML}
+          ${topics.trim() ? `<hr class="complete-rule">${topics}` : ''}
+          <div class="complete-foot" id="complete-foot">
+            <div class="complete-below"><i></i><i></i><i></i><i></i><button type="button" class="complete-more" id="complete-more" aria-label="More below"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+            ${left.length ? `<div class="missed-actions">
+              <button type="button" class="missed-quick" id="missed-quick" title="Then back to this summary">↻ Quick round of ${which}</button>
+              <button type="button" class="missed-deck" id="practise-missed" title="Replaces your ${deck.length}">⇄ Make ${which} my deck</button>
+            </div>
+            <hr class="complete-rule">` : ''}
+            <div class="complete-actions">
+              <div class="game-trim" id="game-trim"></div>
+              <button type="button" class="submit" id="play-again">↻ Play again · ${deck.length} card${deck.length === 1 ? '' : 's'}</button>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -14200,7 +14209,37 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     }
     document.getElementById('play-again').addEventListener('click', startGame);
     document.getElementById('back-to-setup').addEventListener('click', showSetup);
+    const more = document.getElementById('complete-more');
+    more.addEventListener('mousedown', e => e.preventDefault());   // a click leaves the focus where it was: Enter still plays again
+    more.addEventListener('click', () => scrollEndCard(endCardPage(), true));
+    if (window.scrollY > 0) window.scrollTo(0, 0);   // a short window, where the page scrolls: the result first, not wherever the round had left it
+    syncEndCard();
   }
+  // The end card scrolls above its foot: the blur and the arrow over the buttons show only while there's more below
+  const endCard = () => { const s = document.getElementById('complete-scroll'); return s && container.dataset.view === 'complete' ? s : null; };
+  function syncEndCard() {
+    const s = endCard();
+    if (s) document.getElementById('complete-foot').classList.toggle('more', s.scrollHeight - s.scrollTop - s.clientHeight > 6);
+  }
+  const endCardPage = () => { const s = endCard(); return s ? Math.max(80, s.clientHeight - document.getElementById('complete-foot').offsetHeight - 60) : 0; };   // what shows above the foot, less a little
+  function scrollEndCard(by, smooth) {   // false when there's nothing to scroll: in a short window the page itself scrolls
+    const s = endCard();
+    if (!s || s.scrollHeight <= s.clientHeight + 1) return false;
+    const still = !smooth || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (typeof s.scrollBy === 'function') s.scrollBy({ top: by, behavior: still ? 'auto' : 'smooth' }); else s.scrollTop += by;
+    return true;
+  }
+  document.addEventListener('scroll', e => { if (e.target && e.target.id === 'complete-scroll') syncEndCard(); }, { capture: true, passive: true });
+  window.addEventListener('resize', syncEndCard);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncEndCard, () => {});
+  // It scrolls from anywhere, as the page did when the card was as tall as it liked: the wheel beside the card, and the keys
+  document.addEventListener('wheel', e => { const s = endCard(); if (s && !e.ctrlKey && e.deltaY && !s.contains(e.target)) scrollEndCard(e.deltaY * (e.deltaMode === 1 ? 16 : 1)); }, { passive: true });
+  document.addEventListener('keydown', e => {
+    const on = e.target && e.target.closest ? e.target : document.body;
+    if (!endCard() || e.ctrlKey || e.metaKey || e.altKey || on.closest('input, select, textarea') || (e.key === ' ' && on.closest('button, a'))) return;   // the slider's arrows are its own, a button's Space too
+    const page = endCardPage(), by = { ArrowDown: 60, ArrowUp: -60, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page, Home: -1e6, End: 1e6 }[e.key];
+    if (by && scrollEndCard(by, Math.abs(by) > 60 && !e.repeat)) e.preventDefault();
+  });
 
   // Global Enter handler — works whether input is focused, disabled, or focus is elsewhere
   document.addEventListener('keydown', (e) => {
