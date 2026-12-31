@@ -100,6 +100,116 @@ ok(same().join() === 'il farmaco,il medicinale', `the deck's own first, then the
 play('nouns', 'finestra', 'la finestra');
 ok(q('#feedback .origin.journey') && !q('#feedback .origin-same'), 'a word with no synonym has no row');
 
+// ---- typed for its card (Dec 31 2026: the back said Also il dono, and il dono was a miss) ----
+// One with no card of its own is right. One with its own card is right too, but the card asks again for its own word,
+// counting nothing. So no word of the Also row is ever a miss, in any form a card can ask for.
+const every = JSON.parse(ev(`(() => {
+  const out = { right: 0, again: 0, lost: [] }, secs = { n: 'nouns', v: 'presente', a: 'adjectives', d: 'avverbi' };
+  for (const [kind, m] of Object.entries(SYNONYM_OF)) {
+    applySubject(secs[kind]);
+    for (const key of m.keys()) for (const mode of kind === 'v' ? ['infinitives', 'conjugations'] : kind === 'a' ? ['dictionary', 'forms'] : ['']) {
+      if (kind === 'v') verbMode = mode; else if (kind === 'a') adjMode = mode;
+      for (const card of cardsForItem(SUBJECTS[secs[kind]].items.find(n => n.noun === key))) for (const s of synonymsOf(card)) {
+        const typed = kind === 'v' && card.person ? synonymVerbForms(s)[card.person] : kind === 'a' ? synonymAdjForms(s, card) : [s.word];
+        if (!typed.length) out.lost.push(card.key + ' ← ' + s.word);
+        for (const t of typed) {
+          const j = judge(t, card, false);
+          if (j.correct && (!j.also || s.key == null)) out.right++; else if (!j.correct && j.also && j.also.own && s.key != null) out.again++; else out.lost.push(card.key + ' ← ' + t);
+        }
+      }
+    }
+  }
+  verbMode = 'conjugations'; adjMode = 'dictionary';
+  return JSON.stringify(out);
+})()`));
+ok(every.lost.length === 0 && every.right > 400 && every.again > 250, `every word of every Also row, in each form its card can ask: ${every.right} right, ${every.again} asked again, none a miss${every.lost.length ? ` — not: ${every.lost.slice(0, 8).join('; ')}` : ''}`);
+const forms = ev('SYNONYM_FORMS').trim().split('\n').map(l => l.split('|'));
+ok(forms.every(f => f.length === 7 && f.every(x => x.trim())) && new Set(forms.map(f => f[0])).size === forms.length && !forms.some(f => exists('v', f[0])), `${forms.length} verbs with no card have their present tense, io to loro; a verb with a card has it there`);
+const bareAdj = lines.filter(l => l[0] === 'a').flatMap(l => l.slice(2)).filter(a => !exists('a', a) && !/[^cgi]o$|e$/.test(a));
+ok(bareAdj.length === 0, `the adjectives with no card are regular, so their forms follow from them${bareAdj.length ? ` — not: ${bareAdj.join(', ')}` : ''}`);
+
+const answer = v => { d.getElementById('answer').value = v; d.getElementById('submit').click(); };
+const start = (subj, key, before = '') => { ev(`showSetup(); applySubject(${JSON.stringify(subj)}); clearHand(); ${before} selectedNouns = new Set([${JSON.stringify(key)}]); updateReadout();`); d.getElementById('start-btn').click(); };
+const fb = () => q('#feedback'), hint = () => d.getElementById('also-hint').textContent, wrote = () => (q('#feedback .fb-wrote') || { textContent: '' }).textContent;
+const tally = key => ev(`JSON.stringify([stats[${JSON.stringify(key)}] || null, loadSrs(subject, direction)[${JSON.stringify(key)}] || null, score, streak, roundMissed.size])`);
+
+start('nouns', 'regalo');
+answer('il dono');
+ok(fb().classList.contains('correct') && q('.fb-answer').textContent === 'il regalo' && wrote() === 'il dono is right too' && ev('score') === 1 && ev("stats.regalo.seen") === 1 && ev("stats.regalo.wrong") === 0,
+   `il dono for the gift: right, counted, with the card's own word as the answer (${wrote()})`);
+
+start('nouns', 'faccia');
+let before = tally('faccia');
+answer('il viso');
+ok(fb().classList.contains('hidden') && hint() === 'il viso is right too. Here it’s another word: f…' && tally('faccia') === before && !ev('answered') && d.getElementById('answer').value === '' && !d.getElementById('skip-btn').hidden,
+   `il viso for the face has a card of its own: right too, asked again, nothing counted (${hint()})`);
+ok(q('#also-hint em').lang === 'it' && d.getElementById('also-hint').getAttribute('aria-live') === 'polite' && d.getElementById('pronoun-hint').style.display === 'none', 'its Italian marked as Italian, read out by a screen reader, in the place of + article');
+answer('viso');
+ok(/^il viso is right too/.test(hint()) && tally('faccia') === before, 'without its article too: nothing is counted here, and the line shows it with one');
+answer('la faccia');
+ok(fb().classList.contains('correct') && ev('stats.faccia.seen') === 1 && ev('stats.faccia.wrong') === 0 && !wrote(), 'then la faccia: right, once');
+start('nouns', 'faccia');
+ok(hint() === '' && d.getElementById('pronoun-hint').style.display === '', 'the next card starts without the line');
+answer('il viso'); answer('la mano');
+ok(fb().classList.contains('incorrect') && ev('stats.faccia.wrong') === 1 && ev('roundMissed.size') === 1, 'asked again and wrong: a miss, as ever');
+
+start('nouns', 'regalo');
+answer('dono');
+ok(fb().classList.contains('incorrect') && /Don't forget the article/.test(fb().textContent) && wrote() === 'you wrote dono · il dono is right too', `a noun still needs its article (${wrote()})`);
+answer('il dono');
+ok(ev('mustRetype') && /type it as shown/.test(d.getElementById('retype-hint').textContent), 'the retype is for the word as shown: il dono won\'t do');
+start('nouns', 'modo');
+answer('il maniera');
+ok(fb().classList.contains('incorrect') && /Wrong article/.test(fb().textContent) && !/masculine|feminine/.test(fb().textContent.split('note')[0]) && wrote() === 'you wrote il maniera · la maniera is right too' && !q('.fb-answer .lt'),
+   'the wrong article for it: said, with the right one, and nothing about il modo\'s gender');
+
+start('presente', 'aspettare', "verbMode = 'conjugations';");
+ev("index = deck.findIndex(c => c.person === 'noi'); render();");
+answer('noi attendiamo');
+ok(fb().classList.contains('correct') && q('.fb-answer').textContent === 'aspettiamo' && wrote() === 'attendiamo is right too', 'a verb in the card\'s person: attendiamo for aspettiamo, with its pronoun or without');
+start('presente', 'aspettare');
+ev("index = deck.findIndex(c => c.person === 'noi'); render();");
+answer('attendo');
+ok(fb().classList.contains('incorrect') && !wrote().includes('right too'), 'the wrong person is still wrong: attendo for we wait');
+start('presente', 'cominciare');
+ev("index = deck.findIndex(c => c.person === 'io'); render();");
+answer('inizio');
+ok(fb().classList.contains('hidden') && hint() === 'inizio is right too. Here it’s another word: c…' && d.getElementById('pronoun-hint').textContent === 'io' && d.getElementById('pronoun-hint').style.display !== 'none', `inizio for comincio: asked again, the person still there (${hint()})`);
+start('presente', 'aspettare', 'window.MAZZO_INFINITIVE_FIRST = true; gatedVerb = null;');
+answer('attendere');
+ok(ev('!!verbGate') && !ev('answered') && /^attendere is right too/.test(hint()), 'the infinitive first: another verb for it is asked again, since the forms to come are this one\'s');
+answer('aspettare'); d.getElementById('submit').click();
+answer(ev('synonymVerbForms({ word: "attendere", key: null })[deck[index].person][0]'));
+ok(!ev('answered') && /is right too/.test(hint()), '…and so are its forms, with aspettare written above them');
+ev('window.MAZZO_INFINITIVE_FIRST = false; verbGate = null; gatedVerb = null;');
+start('presente', 'sembrare', "verbMode = 'infinitives';");
+answer('parere');
+ok(ev("synonymEnglish('v', 'sembrare') === synonymEnglish('v', 'parere')") && hint() === 'parere is right too. Here it’s another word: s…', 'two cards that both ask to seem: the letter says which this one is');
+ev("verbMode = 'conjugations';");
+
+start('adjectives', 'malato', "adjMode = 'dictionary';");
+answer('ammalata');
+ok(fb().classList.contains('correct') && q('.fb-answer').textContent === 'malato' && wrote() === 'ammalata is right too', 'an adjective, masculine or feminine as its own card takes it');
+start('adjectives', 'malato', "adjMode = 'forms';");
+ev("index = deck.findIndex(c => c.key === 'malato|mpl'); render();");
+answer('ammalata');
+ok(fb().classList.contains('incorrect'), 'the wrong gender and number is still wrong: ammalata where the plural is asked');
+start('adjectives', 'veloce', "adjMode = 'forms';");
+ev("index = deck.findIndex(c => c.key === 'veloce|pl'); render();");
+answer('rapide');
+ok(hint() === 'rapide is right too. Here it’s another word: v…' && d.getElementById('pronoun-hint').textContent === 'plural' && d.getElementById('pronoun-hint').style.display !== 'none', 'rapide for veloci: asked again, still saying plural');
+ev("adjMode = 'dictionary';");
+start('avverbi', 'spesso');
+answer('sovente');
+ok(fb().classList.contains('correct') && q('.fb-answer').textContent === 'spesso' && wrote() === 'sovente is right too', 'a small word: sovente for spesso');
+
+start('nouns', 'regalo'); ev("setDirection('listen')");
+answer('il dono');
+ok(fb().classList.contains('incorrect') && !/is right too/.test(wrote()), 'heard, only what was said is right: il dono isn\'t il regalo');
+ev("setDirection('en-it')");
+ok(ev("sceneCheck('la scodella', { noun: 'ciotola' }).kind") === 'alt' && ev("sceneCheck('scodella', { noun: 'ciotola' }).reason") === 'missing' && ev("sceneCheck('attendere', { verb: 'aspettare' }).reason") === 'other',
+   'and in Scenes: la scodella names the bowl, and another verb that fits is never a miss');
+
 // ---- each chip's English, in the gloss slip (Nassim: hover a synonym for its translation) ----
 const en = () => [...d.querySelectorAll('#feedback .origin-same-chip')].map(c => c.dataset.gloss === 'own' ? c.dataset.glossEn : '?');
 play('presente', 'sembrare', null);

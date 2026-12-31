@@ -19,7 +19,7 @@ Italian flashcards for one learner (Nassim), served by GitHub Pages at https://n
 | `worker/` | The sync server (Cloudflare Worker + D1) |
 | `tools/billing-kill-switch/` | A Cloud Run function that unlinks the Text-to-Speech project's billing at its budget; Nassim deploys it from the console (its README). Not published |
 | `audio/` | The Racconti's recordings, two a story (`<id>.m4a`, and `<id>-slow.m4a` for the player's Slow), made by `node tools/narrate/record.js` with `RACCONTI_AUDIO` in `data.js` — never edit either by hand |
-| `audio/cards/` | What Hands-free says of every card, an MP3 a line, made by `node tools/narrate/cards.js` with `CARD_AUDIO` in `data.js` — never by hand either. All the app has to play: nothing asks Google while it runs |
+| `audio/cards/` | What Hands-free says of every card, and a round reads aloud, an MP3 a line, made by `node tools/narrate/cards.js` with `CARD_AUDIO` in `data.js` — never by hand either. All the app has to play: nothing asks Google while it runs |
 | `tools/narrate/` | `record.js` records the stories (and, with `words.js`, times each word: no key needed for that part), `cards.js` the cards' lines, `audition.js` a story's opening in other voices; Nassim runs them (they ask for his key). Not published |
 | `tests/` | jsdom suites; `tests/harness.js` boots the page |
 | `native/` | The iPhone app (trial): the site's files in a Capacitor shell, its own `package.json`; see `native/README.md`. Not published or tested by CI |
@@ -50,7 +50,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 
 - No regressions: existing features keep working exactly as before unless the user asks otherwise.
 - British English in UI text and notes ("practise" as the verb, "colour"). UI labels are in English (`english-labels` suite); Italian is what's being learnt, the names of topics, their groups, the pictures and the stories, and the app's own name. A label with a slip carries `data-gloss` and needs a `GLOSS` entry giving its Italian (`gloss` suite). `docs/decisions.md` before Dec 30 2026 uses the old Italian names.
-- Answers are lenient where it doesn't matter (accents, punctuation, capitals) and strict where it does (articles for nouns, *tu*/*Lei* in phrases, pronouns for verbs).
+- Answers are lenient where it doesn't matter (accents, punctuation, capitals) and strict where it does (articles for nouns, *tu*/*Lei* in phrases, pronouns for verbs). A word in the card's *Also* row is right (`judge`); one with a card of its own is asked again, uncounted. A new verb there with no card needs its line in `SYNONYM_FORMS` (`synonyms` suite).
 - Card notes: one to three short plain sentences — Italian and source words in `<em>`, English words cited as words in `<b>`, no quote marks, no colons inside sentences, no `<br>` (the sentences run on, the tip too); never repeat what the origin line shows. Facts only: the origin where established, *probably*/*perhaps* where disputed, false friends flagged, never folk etymology. Every noun has a note and an `ORIGINS_TEXT` line (`notes-style`, `noun-notes`, `origins` suites).
 - New nouns: note, `ORIGINS_TEXT` line, a place in `NOUN_FREQUENCY_ORDER` by the same score, at least one topic, an `IT_WEIGHTS` entry; English prompts unique (bracket to disambiguate). Adding words can change how story and sentence words resolve: compare every resolution before and after, and pin senses where needed.
 - Adding or changing a card's Italian or English: ask Nassim to run `node tools/narrate/cards.js` (it needs his Google key, and records only what's new) and commit the recordings with the change: `narrate-cards` fails on any line without one, so nothing is published unrecorded. The app and the Worker never ask Google for speech (it costs money; `spasso-recorded` checks). What a card says aloud is `sayText` and `spokenEnglish`: changing either can change thousands of lines (`--list` counts them).
@@ -89,7 +89,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 ## Code landmarks (search for these in `app.js` / `data.js`)
 
 - `SUBJECTS`, `FAMILIES`, `RETIRED` — the sections, the menu, retired section keys.
-- `cardsForItem`, `render`, `handleSubmit`, `shapeBack` — card building, display, checking, the card's back; checkers `checkAnswer` (nouns), `checkVerbAnswer`, `checkAdjAnswer`, `checkPhraseAnswer`.
+- `cardsForItem`, `render`, `handleSubmit`, `shapeBack` — card building, display, checking, the card's back; checkers `checkAnswer` (nouns), `checkVerbAnswer`, `checkAdjAnswer`, `checkPhraseAnswer`; `judge` adds the synonyms (`synonymTyped`, `askOther`).
 - `startGame`, `sessionPool`, `shuffleDeck`, `inPlayOrder` — rounds and deck order; `handCards`, `beginMixedRound` — the hand across sections.
 - `srsAnswer`, `knowState`, `WORD_SECTIONS`, `wordTwins` — each word's schedule and what counts as known.
 - `palest`, `mostMissed`, `wordsRound`, `paleCardHTML` — your palest words and your most missed (in Ripasso del giorno's place): the lists, their rounds, the card.
@@ -97,7 +97,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 - `tilesHTML`, `storyNow`, `DO` — Last hand, Saved hand, Learn and Read, and what every button of those cards and Settings does (`data-do` on the computer, `data-ph` on the phone).
 - `progCardHTML`, `sectionProgressHTML`, `allProgressHTML`, `progShow` — the progress card, the section's or every section's, and what its charts say when pointed at.
 - `SECTION_CHARTS`, `CHART_TITLES` — The rules.
-- `startPassive`, `spassoTrack`, `speechClip` — Hands-free.
+- `startPassive`, `spassoTrack`, `speechClip` — Hands-free. `say`, `clipsAhead` — a card read aloud: its recording, or the device's voice (`speak`) when it can't be had.
 - `renderRaccontiHome`, `rcwCheckPara` — Stories, read and written back.
 - `syncMergeAll`, `syncedKeys`, `storageKeys`, `buildBackup` — sync and backup.
 - `renderPhone`, `phoneOn`, `PH_DO`, `phDrawOver` — the phone's Home: its tabs, pages and sheets. The setup page's phone version is all here (the computer's header, dock and map aren't drawn on one), so a change to that page needs its counterpart (`phone-home` suite).

@@ -911,6 +911,10 @@
     color: var(--ink-faded);
     font-style: italic;
   }
+  /* The box's hint shows whole beside the microphone (Dec 31 2026: "type the italian with artic"): 26 letters at most, and smaller
+     on the narrowest phones. What's typed keeps its size */
+  @media (max-width: 380px) { input.answer::placeholder { font-size: 15px; } }
+  @media (max-width: 355px) { input.answer::placeholder { font-size: 13px; } }
 
   input.answer:focus {
     border-color: var(--ink);
@@ -1691,6 +1695,13 @@
   .sent-wrong { color: var(--terracotta); text-decoration-thickness: 1.5px; }
   .sent-missing { background: rgba(90, 107, 58, 0.18); color: var(--olive); font-weight: 600; padding: 0 3px; border-radius: 2px; }
 
+  /* A synonym typed for a card that wants its own word (askOther, Dec 31 2026): under the prompt, in the right answer's green. Its
+     second sentence keeps together, so a phone never leaves the letter alone on a line */
+  .also-hint { margin-top: 14px; max-width: 92%; text-align: center; font: 500 15px/1.45 'DM Sans', sans-serif; color: var(--olive); }
+  .also-hint:empty { display: none; }
+  .also-hint > span:last-child { display: inline-block; }
+  .also-hint em, .fb-wrote > em { font: italic 600 1.25em/1 'Cormorant Garamond', serif; }
+
   /* Scrittura: the natural English, under a word-for-word prompt */
   .natural-en { margin: 6px auto 2px; max-width: 90%; text-align: center; font-family: 'DM Sans', sans-serif; font-size: 14.5px; line-height: 1.4; color: var(--ink-faded); }
   .natural-en[hidden] { display: none; }
@@ -2047,7 +2058,7 @@
   .card:has(> .feedback.incorrect:not(.hidden)) { --fb-accent: var(--terracotta); }
   .card:has(> .feedback:not(.hidden))::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--fb-accent); }
   .card:has(> .feedback:not(.hidden)) .prompt { position: absolute; top: 20px; left: 26px; right: 120px; margin: 0; text-align: left; font-size: 16px !important; line-height: 1.3; color: var(--ink-soft); }
-  .card:has(> .feedback:not(.hidden)) .pronoun-hint, .card:has(> .feedback:not(.hidden)) .natural-en, .card:has(> .feedback:not(.hidden)) .verb-meta { display: none; }
+  .card:has(> .feedback:not(.hidden)) .pronoun-hint, .card:has(> .feedback:not(.hidden)) .natural-en, .card:has(> .feedback:not(.hidden)) .verb-meta, .card:has(> .feedback:not(.hidden)) .also-hint { display: none; }
   .card .feedback .feedback-body { display: block; font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.55; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
   .card .feedback .feedback-body strong { margin: 0; font-weight: 600; color: var(--ink); }
   /* the head, centred: the verdict a small eyebrow over the answer; anything else about it (what you wrote, I was right…) under it */
@@ -2244,7 +2255,8 @@
   @media (max-width: 600px) { .card .feedback { --fade-h: 80px; } }   /* a phone's card is shorter */
   /* constant-size cards (Nov 2026): the round's card keeps one height from front to back, so the answer box below never moves;
      a long note scrolls inside the card. The height changes only with the screen — or with the keyboard (--vv-h, the height still visible) */
-  .container[data-view="game"] #game-area > .card { height: clamp(428px, calc(100dvh - 322px), 618px); min-height: 0; }   /* 32px less than it was where the window sets it (Dec 24 2026), so the round's tools under the answer show without scrolling; taller for the back's index card (Dec 2026), as the window allows; 58px taller again for the synonyms' row (Dec 16 2026, Nassim: every card, synonyms or not), 40 of them where the window sets the height (the answer box stays clear of its foot) */
+  .container[data-view="game"] #game-area > .card { height: clamp(428px - var(--rail, 0px), 100dvh - 322px - var(--rail, 0px), 618px); min-height: 0; }   /* 32px less than it was where the window sets it (Dec 24 2026), so the round's tools under the answer show without scrolling; taller for the back's index card (Dec 2026), as the window allows; 58px taller again for the synonyms' row (Dec 16 2026, Nassim: every card, synonyms or not), 40 of them where the window sets the height (the answer box stays clear of its foot) */
+  :where(.progress-bar.over) ~ #game-area > .card { --rail: 24px; }   /* a long round's bar, under its dots: its height comes out of the card, not off the foot of the page (Dec 31 2026) */
   .container[data-view="game"] #game-area > .card > .feedback:not(.hidden) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   @media (max-width: 600px) {
     .container[data-view="game"] #game-area > .card { height: 388px; }   /* 330px, and the synonyms' row (Dec 16 2026); a phone with its own keyboard fills what's left instead (own-kb) */

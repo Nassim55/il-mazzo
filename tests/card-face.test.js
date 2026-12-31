@@ -35,6 +35,28 @@ ev(`showSetup(); applySubject('nouns'); clearHand(); selectedNouns = new Set(['f
 d.getElementById('start-btn').click();
 const card = d.querySelector('#game-area > .card');
 ok(card && card.querySelector('.card-corner.right #cardnum'), 'the round\'s card sits straight in the game area, its № in the top-right corner');
+// A long round's bar comes out of the card, not off the foot of the page (Dec 31 2026: the last 8px of the accents, tools and Skip)
+ok(/#game-area > \.card \{ height: clamp\(428px - var\(--rail, 0px\), 100dvh - 322px - var\(--rail, 0px\), 618px\)/.test(css) && /:where\(\.progress-bar\.over\) ~ #game-area > \.card \{ --rail: 24px; \}/.test(css)
+   && d.getElementById('dots-bar').compareDocumentPosition(d.getElementById('game-area')) === 4 && d.getElementById('dots-bar').parentElement === d.getElementById('game-area').parentElement,
+   'with the long round\'s bar the card is 24px shorter, the bar\'s height, so the row under the answer stays where it was');
+// The answer box's hint shows whole beside the microphone on a phone: 26 letters at most (it read "type the italian with artic")
+const hints = JSON.parse(ev(`(() => {
+  const seen = new Set(), box = () => document.getElementById('answer').placeholder;
+  for (const s of Object.keys(SUBJECTS)) {
+    if (!SUBJECTS[s].items.length || SUBJECTS[s].hidden) continue;
+    for (const mode of [0, 1]) for (const dir of ['en-it', 'it-en', 'listen']) {
+      showSetup(); applySubject(s); clearHand();
+      verbMode = mode ? 'infinitives' : 'conjugations'; adjMode = mode ? 'forms' : 'dictionary';
+      selectedNouns = new Set([SUBJECTS[s].items[0].noun]); updateReadout(); startGame();
+      if (container.dataset.view !== 'game') continue;
+      setDirection(dir); seen.add(box()); handleSubmit(); seen.add(box()); handleSubmit(true); seen.add(box());
+    }
+  }
+  return JSON.stringify([...seen]);
+})()`));
+ok(hints.length >= 10 && hints.every(h => [...h].length <= 26) && !hints.some(h => /italian|english/.test(h)), `every hint in the answer box fits, 26 letters at most, Italian and English with their capitals: ${hints.join(' ')}`);
+ok(/@media \(max-width: 380px\) \{ input\.answer::placeholder \{ font-size: 15px; \} \}\s*@media \(max-width: 355px\) \{ input\.answer::placeholder \{ font-size: 13px; \} \}/.test(css), 'and is set smaller on the narrowest phones');
+
 ok((card.textContent.match(/№/g) || []).length === 1 && card.querySelectorAll('.card-corner.right').length === 1, 'one number on the card: no second index at the foot');
 
 done();

@@ -4584,7 +4584,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // and a chip for each word that means the same in the card's sense. A chip names the word as the Italian stop does
   // (a noun with its article, the infinitive, the adjective's own form): the deck's own synonyms first, read both
   // ways, then those outside the deck. Which words count: see SYNONYMS.
-  // → data.js: SYNONYMS, SYNONYMS_ELSEWHERE
+  // → data.js: SYNONYMS, SYNONYMS_ELSEWHERE, SYNONYM_FORMS
   const SYNONYM_OF = (() => {
     const m = { n: new Map(), v: new Map(), a: new Map(), d: new Map() };
     const add = (kind, key, x) => { if (!m[kind].has(key)) m[kind].set(key, []); m[kind].get(key).push(x); };
@@ -4598,15 +4598,51 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // Each chip carries its English (Dec 2026, Nassim: hover a synonym for the translation the app already uses), shown
   // by the gloss slip (data-gloss="own"): a deck card's word, its card's English; a word outside the deck means
   // what this card means, so this card's English.
-  function synonymsOf(card) {   // [{ word, en }]: the words as the chips name them, and their English
+  function synonymsOf(card) {   // [{ word, en, key }]: the words as the chips name them, their English, and the key of the deck's card for each (null: it has none)
     const kind = card && ORIGIN_KIND[card.subject || subject];
     if (!kind || card.noun == null) return [];
     const here = synonymEnglish(kind, String(card.noun));
     return (SYNONYM_OF[kind].get(String(card.noun)) || []).map(x => {
-      if (typeof x !== 'string') return { word: synonymWord(kind, x.deck), en: synonymEnglish(kind, x.deck) };
-      const key = synonymKeyOf(kind, x);
-      return { word: x, en: key != null ? synonymEnglish(kind, key) : here };
+      const key = typeof x === 'string' ? synonymKeyOf(kind, x) ?? null : x.deck;
+      return { word: typeof x === 'string' ? x : synonymWord(kind, key), en: key != null ? synonymEnglish(kind, key) : here, key };
     });
+  }
+  // A synonym typed for its card (Dec 31 2026: the back said Also il dono, and il dono was a miss). One with no card of
+  // its own is right. One with its own card is right too, but it isn't the word this card is for: nothing is counted,
+  // and the card asks again (askOther). It's wanted as the card's own word is: a noun with its article, a verb in the card's
+  // person, an adjective in its gender and number. Gives { word, own, ok, reason }, or null when it's no synonym: the word as it
+  // should be written; own when it has a card, or when this card is about its verb (the infinitive first, or written above the
+  // forms); ok, or what's amiss with a noun's article.
+  function synonymTyped(raw, card) {
+    const kind = card && ORIGIN_KIND[card.subject || subject], pinned = !!card && (card.gate || (!!card.person && gatedVerb === card.noun && !card.subject));
+    for (const s of synonymsOf(card)) {
+      const own = s.key != null || pinned, said = word => ({ word, own, ok: true });
+      if (kind === 'n') {
+        const r = checkAnswer(raw, { italian: s.word });
+        if (r.correct) return said(s.word);
+        if (r.reason) return { word: s.word, own, ok: false, reason: r.reason };
+        continue;
+      }
+      const words = kind === 'v' ? (card.person ? synonymVerbForms(s)[card.person] : [s.word]) : kind === 'a' ? synonymAdjForms(s, card) : [s.word];
+      const hit = words.find(w => (kind === 'v' ? checkVerbAnswer(raw, { italian: w, person: card.person }, false)
+        : kind === 'a' ? checkAdjAnswer(raw, { accepted: [w] }, false) : checkPhraseAnswer(raw, { accepted: [w] }, false)).correct);
+      if (hit) return said(hit);
+    }
+    return null;
+  }
+  let synonymConj = null;   // the verbs with no card: infinitive → { io: [form, …], … }
+  function synonymVerbForms({ word, key }) {
+    const v = key != null && (verbData.find(x => x.it === key) || irregularVerbData.find(x => x.it === key));
+    if (v) return Object.fromEntries(personOrder.map(p => [p, [v.conj[p]]]));
+    if (!synonymConj) synonymConj = new Map(SYNONYM_FORMS.trim().split('\n').map(l => { const [inf, ...f] = l.split('|'); return [inf, Object.fromEntries(personOrder.map((p, i) => [p, f[i].split('/')]))]; }));
+    return synonymConj.get(word) || Object.fromEntries(personOrder.map(p => [p, []]));
+  }
+  // An adjective's forms for what the card asks: by its own data, or, with no card, regular (-o -a -i -e, or -e -i)
+  function synonymAdjForms({ word, key }, card) {
+    const f = (key != null && ADJ_FORMS[key]) || (word.endsWith('o') ? ['o', 'a', 'i', 'e'] : ['e', 'i']).map(e => word.slice(0, -1) + e);
+    const [ms, fs, mp, fp] = f.length === 4 ? f : f.length === 2 ? [f[0], f[0], f[1], f[1]] : [f[0], f[0], f[0], f[0]];
+    const at = { dict: [ms, fs], msg: [ms], fsg: [fs], mpl: [mp], fpl: [fp], sg: [ms, fs], pl: [mp, fp] };
+    return at[String(card.key).split('|')[1]] || [ms, fs, mp, fp];
   }
   function synonymWord(kind, key) {
     if (kind === 'n') { const n = NOUN_ITEMS.find(x => x.noun === key); return n ? n.it : key; }
@@ -6982,7 +7018,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // its buttons carry (see DO).
   function settingsHTML(act) {
     const meta = syncMeta(), on = meta.session && meta.email, row = (to, name, end = phIcon('right', 16, 2)) => `<li><button type="button" class="ph-set" ${act}="${to}"><span>${name}</span>${end}</button></li>`;
-    return `<ul>${speechAvailable() ? `<li><button type="button" class="ph-set" role="switch" aria-checked="${!!audioPrefs.auto}" ${act}="read-aloud"><span>Read answers aloud</span><i class="ph-switch-i"></i></button></li>` : ''}`
+    return `<ul>${speechAvailable() || speechReady() ? `<li><button type="button" class="ph-set" role="switch" aria-checked="${!!audioPrefs.auto}" ${act}="read-aloud"><span>Read answers aloud</span><i class="ph-switch-i"></i></button></li>` : ''}`
       + `${row('backup', 'Back up my progress')}${row('restore', 'Restore from a file')}${on ? `${row('signout', 'Sign out', '')}${row('signout-all', 'Sign out everywhere', '')}` : ''}</ul>${on ? `<p class="ph-who">Signed in as ${escapeHTML(meta.email)}</p>` : ''}`;
   }
   const settingsOpen = () => { const box = document.getElementById('settings'); return !!box && !box.hidden; };
@@ -7992,7 +8028,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const n = sceneNoun(t.noun);
     if (!n || !String(raw || '').trim()) return { ok: false, reason: null };
     let reason = null;
-    for (const [kind, list] of [['main', [n.it, ...(n.alts || [])]], ['alt', t.alts || []], ['pl', t.pl || []]]) {
+    for (const [kind, list] of [['main', [n.it, ...(n.alts || [])]], ['alt', [...(t.alts || []), ...synonymsOf({ subject: 'nouns', noun: t.noun }).map(x => x.word)]], ['pl', t.pl || []]]) {
       for (const it of list) {
         const r = checkAnswer(raw, { italian: it });
         if (r.correct) return { ok: true, kind };
@@ -8008,7 +8044,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (said === normalizeVerb(t.verb)) return { ok: true, kind: 'main' };
     const gerund = { fare: 'facendo', dire: 'dicendo' }[t.verb] || t.verb.replace(/are$/, 'ando').replace(/[ei]re$/, 'endo'), conj = PC_VERB.get(t.verb).verb.conj;
     if (bare.replace(/^(sta|stanno) /, '') === gerund || personOrder.some(p => normalizeVerb(conj[p]) === bare)) return { ok: false, reason: 'form' };
-    return { ok: false, reason: (t.alts || []).some(x => normalizeVerb(x) === said) ? 'other' : null };
+    return { ok: false, reason: [...(t.alts || []), ...synonymsOf({ subject: 'presente', noun: t.verb }).map(x => x.word)].some(x => normalizeVerb(x) === said) ? 'other' : null };
   }
   function sceneHintFor(reason, t) {   // not a miss yet: what's still wanted
     if (reason === 'missing') return '+ article: il, lo, la or l’?';
@@ -8247,7 +8283,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const { s, phase, sel, why, wrote, also } = scenePlay, t = sel ? scenePlay.things.get(sel) : null, named = sceneNamed(s.id), c = sceneCount(s, named), left = c.total - c.done;
     const curl = x => escapeHTML(String(x).replace(/'/g, '’')), missed = phase === 'done' && named[sel] === 2;
     const word = cls => `<span class="sc-word${cls}" lang="it">${curl(sceneIt(t))}</span>`, english = more => `<span class="sc-en">${escapeHTML(t.en)}${more ? `<span class="sc-more"> · ${more}</span>` : ''}</span>`;
-    const ear = t && chosenVoice() ? `<button type="button" class="speak-btn sc-ear" id="sc-ear" aria-label="Hear it" title="Hear it">${SPEAK_ICO}</button>` : '';
+    const ear = t && canSay() ? `<button type="button" class="speak-btn sc-ear" id="sc-ear" aria-label="Hear it" title="Hear it">${SPEAK_ICO}</button>` : '';
     play.dataset.phase = !t && !left ? 'all' : phase;
     play.classList.toggle('is-ok', phase === 'done' && !missed);
     play.classList.toggle('is-miss', phase === 'again' || phase === 'retype');
@@ -8257,16 +8293,17 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       : phase === 'done' ? `<span class="sc-stamp${missed ? ' is-miss' : ''}" aria-hidden="true">${missed ? '↻' : '✓'}</span>${word('')}${english(missed ? 'to go over again' : also ? `<span lang="it">${curl(also)}</span> is right too` : '')}${ear}`
       : left ? `<span class="sc-tip">${ownKb() ? 'Tap' : 'Click'} ${s.verbs ? 'anyone' : 'anything'} in the picture.</span>`
       : `<span class="sc-word" data-gloss="complete">Complete</span><span class="sc-en">${c.ok} of ${c.total} first time</span>`;
-    input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'again' ? 'try again…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type the italian with article…') : left ? 'or press Next…' : '';
+    input.placeholder = phase === 'retype' ? 'now type the right answer…' : phase === 'again' ? 'try again…' : phase === 'ask' ? (s.verbs ? 'type the infinitive…' : 'type it with its article…') : left ? 'or press Next…' : '';
     input.classList.toggle('retype', phase === 'again' || phase === 'retype');
     if (!ownKb()) input.toggleAttribute('readonly', phase === 'idle' || phase === 'done');   // nothing to type; Enter still goes on
     go.textContent = phase === 'ask' || phase === 'again' ? 'Check' : phase === 'retype' ? 'Write it again →' : left ? 'Next →' : 'Done →';
     const b = document.getElementById('sc-ear');
-    if (b) b.addEventListener('click', () => speak(sceneIt(t)));
+    if (b) b.addEventListener('click', () => say(sceneIt(t)));
   }
   function scenePick(k, fromKey) {   // a thing: asked, or, named already, its word again
     if (!scenePlay.things.has(k)) return;
     Object.assign(scenePlay, { sel: k, phase: sceneNamed(scenePlay.s.id)[k] ? 'done' : 'ask', why: '', wrote: '', also: '', fromKey: !!fromKey });
+    if (audioPrefs.auto) clipAhead(sceneIt(scenePlay.things.get(k)));
     sceneShow();
   }
   function sceneShow() {
@@ -8342,7 +8379,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     sceneName(k, after ? 2 : 1);
     scenePlay.phase = 'done';
     sceneShow();
-    if (audioPrefs.auto && !skipped) speak(sceneIt(t));   // Read answers aloud, as on a card
+    if (audioPrefs.auto && !skipped) say(sceneIt(t));   // Read answers aloud, as on a card
   }
   function sceneMissed(k) {   // a wrong answer or Skip: a wrong review, once a visit
     if (!scenePlay.missed.has(k)) { sceneReview(scenePlay.things.get(k), false); scenePlay.missed.add(k); }
@@ -8353,7 +8390,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     sceneMissed(scenePlay.sel);
     Object.assign(scenePlay, { phase: 'retype', wrote: '', why: '' });
     sceneShow();
-    if (audioPrefs.auto) speak(sceneIt(scenePlay.things.get(scenePlay.sel)));
+    if (audioPrefs.auto) say(sceneIt(scenePlay.things.get(scenePlay.sel)));
   }
   // A redraw that isn't yours — progress arriving from another device — waits while the section bar or Settings is
   // open (it would close them under your mouse), and happens as soon as they close, keeping the pill's focus.
@@ -10084,7 +10121,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   window.addEventListener('resize', fitSidebar);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSidebar);
 
-  // ===== Audio: Italian text-to-speech, using the browser's own voices =====
+  // ===== Audio: Italian text-to-speech, using the browser's own voices (a card's line: its recording, see say) =====
   // Speech must start straight from a click or keypress (Safari and iOS insist),
   // so every speak() call below happens synchronously inside an event handler.
   const AUDIO_KEY = 'mazzo-audio-v1';
@@ -10148,7 +10185,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   }
   // What a card says once its answer shows: the word — and, for a story's word, the sentence you met
   // it in. Avverbi's examples are shown, not read (Dec 2026, Nassim: the word only, like everywhere else)
-  function speakCard(card) { return speakSeq([sayText(card), card.example && (card.subject || subject) !== 'avverbi' ? card.example[0] : '']); }
+  function speakCard(card) { return say(sayText(card), card.example && (card.subject || subject) !== 'avverbi' ? card.example[0] : ''); }
   // The example, shown with the answer: the sentence with the word in bold, its English beneath
   function exampleHTML(card) {
     if (!card.example) return '';
@@ -10157,9 +10194,81 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     return `<div class="feedback-example"><span class="ex-it" lang="it">${marked}</span>${en ? ` <span class="ex-en">${escapeHTML(en)}</span>` : ''}</div>`;
   }
   // What a card says aloud: the Italian answer, with the pronoun for a conjugation
-  function sayText(card) {
-    const base = (isVerbSubject() && card.person) ? `${card.pronounLabel.split(' / ')[0]} ${card.italian}` : card.italian;
+  function sayText(card) {   // (a card with a person is a verb's wherever it's asked: a card further on in a mixed round too)
+    const base = card.person ? `${card.pronounLabel.split(' / ')[0]} ${card.italian}` : card.italian;
     return String(base).replace(/…/g, '').replace(/\s+\/\s+/g, ', ').trim();   // ci vuole, ci vogliono: no slash read out
+  }
+  // ===== A card's line, recorded (Dec 31 2026) =====
+  // Every card's Italian has been recorded since Dec 23 (audio/cards/), but only Hands-free played it: a round, Scenes and the
+  // phone's word search read it in the device's own voice. say() plays the recording. It's fetched as the card is dealt, the next
+  // two cards' with it (clipsAhead), so it starts the moment you answer. The device's voice still says what can't be had: offline
+  // and never heard, a speed that isn't recorded, a story's sentence. An <audio> element, as Hands-free uses, not Web Audio, which an
+  // iPhone on silent mutes.
+  const SAY_WAIT = 2000;   // ms a recording may take to start before the device's voice says it
+  const sayComing = new Map(), sayLost = new Set();   // by speechMem's keys: lines on their way, and those that couldn't be had last time
+  let saying = null, sayPlayer = null, sayURL = null, sayPrimed = false, voicePrimed = false;   // saying: the line playing, or about to ({ here: its recording has come, timer })
+  const canSay = () => speechReady() || !!chosenVoice();
+  const sayKey = text => `it|${audioPrefs.rate}|${text}`;
+  function sayClip(text) {   // a line's recording, asked for once
+    const key = sayKey(text), done = () => sayComing.delete(key);
+    if (!sayComing.has(key)) sayComing.set(key, speechClip('it', text, audioPrefs.rate).then(b => { done(); sayLost.delete(key); return b; }, e => { done(); sayLost.add(key); throw e; }));
+    return sayComing.get(key);
+  }
+  function clipAhead(text) { if (text && speechReady() && !speechMem.has(sayKey(text))) sayClip(text).catch(() => {}); }
+  function clipsAhead() {   // this card's line and the next two's, about 13 KB each; none when nothing will be read out unasked
+    if (!audioPrefs.auto && direction === 'en-it') return;
+    sayPrime();
+    for (const c of [verbGate, ...deck.slice(index, index + 3)]) if (c) clipAhead(sayText(c));
+  }
+  function say(text, more = '') {   // more: a story's sentence, after its word
+    const bytes = speechMem.get(sayKey(text));
+    if (!text || !speechReady() || (!bytes && sayLost.has(sayKey(text)))) return speakSeq([text, more]);
+    micMakeWay();
+    try { window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+    if (!bytes) sayPrime();
+    if (!bytes || more) primeVoice();
+    const me = saying = { here: !!bytes, timer: null }, a = sayAudio();
+    const lost = () => { if (saying === me) { hush(); speakSeq([text, more]); } };
+    const play = b => {
+      if (saying !== me) return;
+      me.here = true;
+      a.onplaying = () => clearTimeout(me.timer);
+      a.onended = () => { if (saying === me) { saying = null; if (more) speak(more); } };
+      a.onerror = lost;
+      if (sayURL) URL.revokeObjectURL(sayURL);
+      a.src = sayURL = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
+      const r = a.play();
+      if (r && r.then) r.then(() => { sayPrimed = true; }, e => { if (!e || e.name !== 'AbortError') lost(); });   // AbortError: another line has taken its place
+    };
+    me.timer = setTimeout(lost, SAY_WAIT);
+    if (bytes) play(bytes); else sayClip(text).then(play).catch(lost);
+    return true;
+  }
+  function hush() {   // the recording stops
+    if (!saying) return;
+    clearTimeout(saying.timer);
+    saying = null;
+    try { sayPlayer.pause(); } catch (e) { /* not playing */ }
+  }
+  function sayAudio() {
+    if (!sayPlayer) { sayPlayer = document.createElement('audio'); sayPlayer.preload = 'auto'; sayPlayer.setAttribute('playsinline', ''); }
+    return sayPlayer;
+  }
+  // From a tap: the player plays a moment of silence and the device's voice says nothing, so either may speak later with no tap of its
+  // own (an iPhone insists): a recording that comes late, an answer said aloud, a story's sentence. Hands-free starts the same way.
+  const quietURL = () => spassoPrimeURL || (spassoPrimeURL = URL.createObjectURL(new Blob([mp3Silence(MP3_QUIET_HEAD, 0.1).bytes], { type: 'audio/mpeg' })));
+  function sayPrime() {
+    if (sayPrimed || saying || !speechReady()) return;
+    const a = sayAudio();
+    a.onplaying = a.onended = a.onerror = null;
+    a.src = quietURL();
+    const r = a.play();
+    if (r && r.then) r.then(() => { sayPrimed = true; }, () => {});
+  }
+  function primeVoice(again) {
+    if ((voicePrimed && !again) || !chosenVoice()) return;
+    voicePrimed = true;
+    try { const u = new window.SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) { /* no speech */ }
   }
   // ===== A spasso: out and about — listen only (Oct 2026) =====
   // Each card is read aloud, the Italian and then the English, five times over (the
@@ -10362,14 +10471,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   function spassoPrime() {
     const a = spassoEl();
     a.loop = false;
-    try {
-      if (!spassoPrimeURL) spassoPrimeURL = URL.createObjectURL(new Blob([mp3Silence(MP3_QUIET_HEAD, 0.1).bytes], { type: 'audio/mpeg' }));
-      a.src = spassoPrimeURL;
-    } catch (e) { /* no blob */ }
+    try { a.src = quietURL(); } catch (e) { /* no blob */ }
     spassoPlay();
-    if (chosenVoice()) {
-      try { const u = new window.SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) { /* no speech */ }
-    }
+    primeVoice(true);
   }
   // Lock screen: what's playing, and its buttons
   function spassoMedia(on) {
@@ -10544,6 +10648,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       reviewMode = true;
     }
     stopListening();
+    hush();
     passive = { cards, index: 0, rep: 0, phase: 'it', playing: true, run: 0, pass: 1, timer: null, watchdog: null, current: null, hidden: false,
                 mode: rec ? 'rec' : 'voice', build: 0, track: null, loops: 0, lastT: 0, at: 0 };
     container.dataset.view = 'passive'; syncPinnedChart(); syncRoute();
@@ -10778,7 +10883,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
 
   const SPEAK_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
   function speakBtnHTML() {
-    return chosenVoice() ? `<button type="button" class="speak-btn" id="speak-btn" aria-label="Hear it again" title="Hear it again">${SPEAK_ICO}</button>` : '';
+    return canSay() ? `<button type="button" class="speak-btn" id="speak-btn" aria-label="Hear it again" title="Hear it again">${SPEAK_ICO}</button>` : '';
   }
   function wireSpeakBtn(card) {
     const b = document.getElementById('speak-btn');
@@ -11620,13 +11725,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       <div class="prompt" id="prompt"></div>
       <div class="natural-en" id="natural-en" hidden></div>
       <div class="pronoun-hint" id="pronoun-hint">+ article</div>
+      <div class="also-hint" id="also-hint" aria-live="polite"></div>
       <button type="button" class="card-speak" id="card-speak" aria-label="Hear the Italian" title="Hear the Italian" hidden>🔊</button>
       <span class="card-stamp" aria-hidden="true"></span>
       <div class="feedback hidden" id="feedback"></div>
     </div>
     <div class="input-row">
       <div class="answer-wrap" id="answer-wrap">
-        <input type="text" class="answer" id="answer" placeholder="type the italian with article…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" lang="it">
+        <input type="text" class="answer" id="answer" placeholder="type it with its article…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" lang="it">
         <button type="button" class="mic-btn" id="mic-btn" data-gloss="speak" aria-pressed="false" aria-label="Speak — say the answer in Italian" title="Speak — say it in Italian (⇧ Enter)" hidden><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-label">Speak</span></button>
         <div class="kb-mirror" id="kb-mirror" aria-hidden="true"><span class="kb-line"></span></div>
       </div>
@@ -11710,7 +11816,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-30T23:35Z';
+  const BUILD = '2026-12-31T10:50Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -13011,6 +13117,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (sectionEl) sectionEl.textContent = [card.subject ? SUBJECTS[card.subject].title : '', held && bothWays(card.subject || subject) ? 'EN → IT · under 80%' : ''].filter(Boolean).join(' · ');
     if (sectionEl) sectionEl.title = held && bothWays(card.subject || subject) ? 'Its topic opens Italian → English at 80% known English → Italian' : '';
     const hintEl = document.getElementById('pronoun-hint');
+    document.getElementById('also-hint').textContent = '';
     const setPrompt = text => { const h = !itToEn && enCardHTML(text); if (h) promptEl.innerHTML = h; else promptEl.textContent = text; };   // an English hint under its meaning
     const metaEl = document.getElementById('verb-meta');
     const ans = document.getElementById('answer');
@@ -13026,8 +13133,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       metaEl.style.display = showPerson ? '' : 'none';
       hintEl.textContent = showPerson ? card.pronounLabel : card.gate ? 'the infinitive' : '';
       hintEl.style.display = showPerson || card.gate ? '' : 'none';
-      ans.placeholder = itToEn ? 'type the english meaning…'
-        : (card.person ? 'type the italian conjugation…' : 'type the italian infinitive…');
+      ans.placeholder = itToEn ? 'type the English meaning…'
+        : (card.person ? 'type the conjugation…' : 'type the infinitive…');
     } else if (isPhraseSubject()) {
       const shown = itToEn ? card.italian : card.english;
       const inPlace = card.type === 'pron' && direction === 'it-en' && !!card.sub;   // Pronomi, Al posto del nome: the Italian, the words to replace underlined
@@ -13044,7 +13151,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       hintEl.textContent = card.num ? (itToEn ? 'in figures' : 'in words') : card.type === 'pron' ? (inPlace ? 'in place of the noun' : '+ pronoun')
         : card.pp && !itToEn ? card.pp.inf   // Participi: the verb beneath the English
         : itToEn ? '→ in English' : (card.mech ? '+ preposition and article' : card.type === 'poss' ? '+ possessive' : '+ phrase');   // a fusion drill: join them
-      ans.placeholder = card.num ? (itToEn ? 'type the digits…' : 'type it in words…') : card.type === 'pron' ? 'type the italian…' : card.pp && !itToEn ? 'ho or sono + the participle…' : itToEn ? 'type the english meaning…' : 'type the italian phrase…';
+      ans.placeholder = card.num ? (itToEn ? 'type the digits…' : 'type it in words…') : card.type === 'pron' ? 'type the Italian…' : card.pp && !itToEn ? 'ho or sono + participle…' : itToEn ? 'type the English meaning…' : 'type the Italian phrase…';
     } else if (isAdjSubject()) {
       // As in the adjectives game: the agreement type sits above the English, and
       // in All forms mode the hint names the gender and number to give
@@ -13054,31 +13161,33 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       metaEl.style.display = itToEn ? 'none' : '';
       hintEl.style.display = '';
       hintEl.textContent = itToEn ? '→ in English' : (card.cue || '+ adjective');
-      ans.placeholder = itToEn ? 'type the english meaning…' : 'type the italian adjective…';
+      ans.placeholder = itToEn ? 'type the English meaning…' : 'type the adjective…';
     } else {
       setPrompt(itToEn ? card.italian : card.english);
       promptEl.classList.remove('long');
       metaEl.style.display = 'none';
       hintEl.style.display = '';
       hintEl.textContent = itToEn ? '→ in English' : '+ article';
-      ans.placeholder = itToEn ? 'type the english meaning…' : 'type the italian with article…';
+      ans.placeholder = itToEn ? 'type the English meaning…' : 'type it with its article…';
     }
     document.getElementById('cardnum').textContent = String(index + 1).padStart(3, '0');
 
     // Hearing it: with an Italian prompt you can listen before answering; in
     // listening mode the Italian is only heard, never shown, until you answer
     const cardSpeak = document.getElementById('card-speak');
-    cardSpeak.hidden = !(direction === 'it-en' && chosenVoice());
-    cardSpeak.onclick = () => { speak(sayText(card)); ans.focus(); };
+    if (saying && !saying.here) hush();   // the last card's line, still on its way: too late now
+    clipsAhead();
+    cardSpeak.hidden = !(direction === 'it-en' && canSay());
+    cardSpeak.onclick = () => { say(sayText(card)); ans.focus(); };
     if (direction === 'listen') {
       promptEl.classList.remove('long');
       promptEl.innerHTML = '<button type="button" class="listen-btn" id="listen-btn" aria-label="Play the Italian again"><span class="listen-icon">🔊</span><span class="listen-label" data-gloss="listen again">listen again</span></button>';
       metaEl.style.display = 'none';
       hintEl.style.display = '';
       hintEl.textContent = card.num ? 'type the number you hear, in digits' : 'type what you hear';
-      ans.placeholder = card.num ? 'type the digits…' : 'type the italian you hear…';
-      document.getElementById('listen-btn').addEventListener('click', () => { speak(sayText(card)); ans.focus(); });
-      if (!speak(sayText(card))) hintEl.textContent = 'no Italian voice found on this device';
+      ans.placeholder = card.num ? 'type the digits…' : 'type the Italian you hear…';
+      document.getElementById('listen-btn').addEventListener('click', () => { say(sayText(card)); ans.focus(); });
+      if (!say(sayText(card))) hintEl.textContent = 'no Italian voice found on this device';
     }
 
     const sub = document.getElementById('submit');
@@ -13116,10 +13225,10 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   let micOn = false, micTimer = null, micShort = 0;
   let micText = '';     // what Parla last wrote in the box: anything else there was typed, and is never written over
   let voiceFrom = 0;    // when the app last began to speak
-  function micMakeWay() { voiceFrom = Date.now(); if (listening) stopListening(); }   // the app is about to speak: never hear itself
+  function micMakeWay() { hush(); voiceFrom = Date.now(); if (listening) stopListening(); }   // the app is about to speak: never over its last line, and never heard by itself
   function appSpeaking() {
     const s = window.speechSynthesis;
-    return !!s && (s.speaking || s.pending) && Date.now() - voiceFrom < 20000;   // (some browsers leave `speaking` set for good)
+    return (!!saying || (!!s && (s.speaking || s.pending))) && Date.now() - voiceFrom < 20000;   // (some browsers leave `speaking` set for good)
   }
   function micBusy() {
     const chart = document.getElementById('chart-overlay'), modal = document.getElementById('focus-modal'), at = document.activeElement;
@@ -13214,6 +13323,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     listenNow(localItalian === 'available', pressed === true);
   }
   function listenNow(onDevice, pressed) {
+    hush();
     try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }   // never hear itself
     const ans = document.getElementById('answer');
     const typed = () => !!ans.value.trim() && ans.value !== micText, from = Date.now();
@@ -13275,7 +13385,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const ans = document.getElementById('answer'), card = currentCard();
     if (!card) return;
     if (!alts.length) { speakHint("Didn't catch that — say it again."); return; }
-    const right = alts.find(a => checkCard(a, card, direction === 'it-en').correct);
+    const right = alts.find(a => checkCard(a, card, direction === 'it-en').correct) || (!mustRetype && alts.find(a => { const r = judge(a, card, direction === 'it-en'); return r.correct || (r.also && r.also.own); }));
     if (right) {
       ans.value = right;
       speakHint('');
@@ -13308,6 +13418,25 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       : isAdjSubject() ? checkAdjAnswer(raw, card, itToEn)
       : isPhraseSubject() ? checkPhraseAnswer(raw, card, itToEn)
       : (itToEn ? checkEnglish(raw, card) : checkAnswer(raw, card));
+  }
+  // An answer's verdict: checkCard's, or a synonym's (synonymTyped) — not when it's heard, where only what was said is right.
+  // The retype asks checkCard alone: it's there for the word as shown.
+  function judge(raw, card, itToEn) {
+    const result = checkCard(raw, card, itToEn);
+    if (result.correct || result.reason || itToEn || direction === 'listen') return result;
+    const also = synonymTyped(raw, card);
+    return also ? { ...result, also, correct: also.ok && !also.own, reason: also.reason } : result;
+  }
+  const alsoRightHTML = also => `<em lang="it">${escapeHTML(also.word)}</em> is right too`;
+  // A synonym that isn't this card's word: said to be right, not counted, and the card asks again, with a first letter (as
+  // Scenes do for another verb that fits), since two cards can show the same English (sembrare and parere, to seem)
+  function askOther(also, card) {
+    const ans = document.getElementById('answer'), el = document.getElementById('also-hint'), hint = document.getElementById('pronoun-hint');
+    const bare = card.italian.replace(/^(?:(?:il|lo|la|i|gli|le)\s+|l['’])/i, '');
+    el.innerHTML = `<span>${alsoRightHTML(also)}.</span> <span>Here it’s another word: <em lang="it">${escapeHTML([...(cardSection(card).kind === 'noun' ? bare : card.italian)][0])}…</em></span>`;
+    if (!card.person && !card.cue && !card.gate) hint.style.display = 'none';   // + article, + adjective: its line is wanted for this one; a person or a gender stays
+    ans.value = '';
+    ans.focus();
   }
   // After a miss, the right answer has to be typed before the next card — practice
   // only: it changes neither the score nor the card's history or review schedule
@@ -13379,7 +13508,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const currentCard = () => verbGate || deck[index];
   function infinitiveAnswered(skipped) {
     const ans = document.getElementById('answer'), sub = document.getElementById('submit'), fb = document.getElementById('feedback');
-    const card = verbGate, result = skipped ? { correct: false } : checkCard(ans.value, card, false);
+    const card = verbGate, result = skipped ? { correct: false } : judge(ans.value, card, false);
+    if (result.also) { askOther(result.also, card); return; }   // another verb for it: the forms to come are this one's
     showSkip(false);
     answered = true;
     lockAnswer(ans, true);
@@ -13391,7 +13521,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     shapeBack(fb);
     if (!result.correct && !skipped) markAnswer(fb, ans.value);
     wireSpeakBtn(card);
-    if (audioPrefs.auto) speak(sayText(card));
+    if (audioPrefs.auto) say(sayText(card));
     if (result.correct) gatedVerb = card.noun;
     else {   // type it right before the forms begin
       mustRetype = true;
@@ -13482,7 +13612,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const card = deck[index];
     const raw = skipped ? '' : ans.value;
     const itToEn = answersEnglish(deck[index]);
-    const result = skipped ? { correct: false } : checkCard(raw, card, itToEn);
+    const result = skipped ? { correct: false } : judge(raw, card, itToEn), also = result.also;
+    if (also && also.own) { askOther(also, card); return; }   // right, but another card's word: nothing counted, asked again
     const freeLook = skipped && cardFresh;   // a new word's one free skip
     showSkip(false);   // until the next card
     const prevStreak = streak;
@@ -13518,8 +13649,9 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       fb.className = 'feedback correct';
       const pronHTML = isVerbSubject() ? ` <span class="pron">${card.pron}</span>` : '';
       // Adjectives keep their own "Bravo" and echo the form you typed (piccolo or piccola)
-      const shown = isAdjSubject() && !itToEn ? result.match : (itToEn ? enShown(card.english) : card.italian);
-      fb.innerHTML = `<div class="feedback-body">${isAdjSubject() ? '✓ Bravo' : '✓ Correct'}<span class="fb-dash"> — </span><strong>${shown}</strong>${pronHTML}${speakBtnHTML()}${hookHTML}${meaningHTML}${noteHTML}${assocHTML}</div>`;
+      const shown = isAdjSubject() && !itToEn ? result.match || card.italian : (itToEn ? enShown(card.english) : card.italian);
+      const alsoHTML = also ? `<div class="fb-wrote">${alsoRightHTML(also)}</div>` : '';   // the card's own word is the answer shown and said
+      fb.innerHTML = `<div class="feedback-body">${isAdjSubject() ? '✓ Bravo' : '✓ Correct'}<span class="fb-dash"> — </span><strong>${shown}</strong>${pronHTML}${speakBtnHTML()}${hookHTML}${meaningHTML}${alsoHTML}${noteHTML}${assocHTML}</div>`;
     } else {
       if (!freeLook) streak = 0;
       fb.className = freeLook ? 'feedback fresh' : 'feedback incorrect';
@@ -13546,6 +13678,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         main = `✗ Not quite — <strong>${card.italian}</strong> means <strong>${enShown(card.english)}</strong>`;
       } else if (result.reason === 'missing-article') {
         main = `✗ Don't forget the article — <strong>${card.italian}</strong>`;
+      } else if (result.reason === 'wrong-article' && also) {   // a synonym's: its own gender isn't this noun's
+        main = `✗ Wrong article — the answer is <strong>${card.italian}</strong>`;
       } else if (result.reason === 'wrong-article') {
         const genderWord = card.gender === 'f' ? 'feminine' : 'masculine';
         main = `✗ Wrong article — <strong>${card.italian.replace(/^(?:(?:il|lo|la|i|gli|le)\s+|l['’])/, '')}</strong> is ${genderWord}: <strong>${card.italian}</strong>`;
@@ -13558,14 +13692,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       const overrideHTML = showOverride
         ? `<button type="button" class="ghost override-btn" id="override-btn">✓ I was right — count it</button>`
         : '';
-      const wroteHTML = !skipped && raw.trim() && !(cardSection(card).sentences && !itToEn) ? `<div class="fb-wrote">you wrote <s>${escapeHTML(raw.trim())}</s></div>` : '';
+      const wroteHTML = !skipped && raw.trim() && !(cardSection(card).sentences && !itToEn) ? `<div class="fb-wrote">you wrote <s>${escapeHTML(raw.trim())}</s>${also ? ` · ${alsoRightHTML(also)}` : ''}</div>` : '';
       fb.innerHTML = `<div class="feedback-body">${main}${speakBtnHTML()}${hookHTML}${meaningHTML}${wroteHTML}${overrideHTML}${whyHTML}${noteHTML}${assocHTML}</div>`;
       if (showOverride) {
         document.getElementById('override-btn').addEventListener('click', () => acceptOverride(card, prevStreak));
       }
     }
     shapeBack(fb);
-    if (!result.correct && !skipped && raw.trim() && !itToEn && !cardSection(card).sentences) markAnswer(fb, raw);   // your letters, inside the answer
+    if (!result.correct && !skipped && raw.trim() && !itToEn && !also && !cardSection(card).sentences) markAnswer(fb, raw);   // your letters, inside the answer
     renderAssociation(card);
     wireSpeakBtn(card);
     if (audioPrefs.auto) speakCard(card);
@@ -14813,7 +14947,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (d.phWords) { phWords = d.phWords; phWord = null; phDrawOver(); const list = document.querySelector('#ph-over .ph-sheet-body'); if (list) list.scrollTop = 0; return; }
     if (d.phWord) { phWord = phWord === d.phWord ? null : d.phWord; phDrawOver(); return; }
     if (d.phOne) { const k = d.phOne; edit(() => { if (selectedNouns.has(k)) selectedNouns.delete(k); else selectedNouns.add(k); }); return; }
-    if (d.phSay) { const n = SUBJECTS[subject].items.find(x => x.noun === d.phSay); if (n) speak(n.it); return; }
+    if (d.phSay) { const n = SUBJECTS[subject].items.find(x => x.noun === d.phSay); if (n) say(sayText({ italian: n.it })); return; }
     if (d.phPractise) {
       const t = themeByKey(mapOpen);
       if (!t) return;

@@ -259,6 +259,22 @@ const round = (subj, keys, dir = 'en-it', mic = true) => {
   await quiet();
   ok(recs.length === n + 4 && !btn().classList.contains('on') && /Couldn't listen just now/.test(B.d.getElementById('speak-hint').textContent), 'ending as soon as it starts, five times running: it gives up and says so, never a loop');
 
+  // A synonym said aloud (Dec 31 2026): an answer too; one with a card of its own, and it goes on listening for this card's
+  B = round('nouns', ['regalo']); await B.flush();
+  B.d.getElementById('mic-btn').click(); await B.flush();
+  say(['il tono', 'il dono']);
+  ok(B.d.getElementById('feedback').classList.contains('correct') && /il dono is right too/.test(B.d.getElementById('feedback').textContent) && /Said aloud/.test(B.d.getElementById('feedback').textContent), 'il dono, said for the gift: right');
+  B = round('nouns', ['faccia']); await B.flush();
+  B.d.getElementById('mic-btn').click(); await B.flush();
+  r = last(); say(['il viso']);
+  ok(!B.ev('answered') && /^il viso is right too/.test(B.d.getElementById('also-hint').textContent) && B.d.getElementById('answer').value === '' && await again(r), 'il viso, said for the face: the card asks for its own word, and listens for it');
+  say(['la mano']);
+  await again(last());
+  r = last(); B.d.getElementById('submit').click();   // checked by hand: a miss, and its retype
+  await again(r);
+  say(['il viso']);
+  ok(B.ev('mustRetype') && B.d.getElementById('answer').value === 'il viso', 'said again after a miss, it isn\'t the word shown: nothing goes on');
+
   // Never its own voice
   recs = [];
   B = boot({ 'flipcards-subject': 'nouns' }, w => {

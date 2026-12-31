@@ -28,7 +28,7 @@ The menu has three families.
 
 The menus, buttons and headings are in English; the cards, stories, topics and pictures keep their Italian names. Rest the pointer on a label, or hold it on a phone, to see its Italian and what it does.
 
-Answers are lenient where it doesn't matter (accents, capitals, punctuation) and strict where it does (a noun's article, *tu* or *Lei*, a verb's person). In the grammar sections a wrong answer gets a **Why** line worked out from the deck's own data: the agreement, the helper, the preposition's rule.
+Answers are lenient where it doesn't matter (accents, capitals, punctuation) and strict where it does (a noun's article, *tu* or *Lei*, a verb's person). A synonym the card lists under *Also* is right too; if it has a card of its own, the card says so and asks for its own word, counting nothing. In the grammar sections a wrong answer gets a **Why** line worked out from the deck's own data: the agreement, the helper, the preposition's rule.
 
 ## How it works
 
@@ -53,7 +53,7 @@ Known words fade when they go unanswered: fresh for a week, faint by three weeks
 - your own word association, if you've added one;
 - a short note: a false friend, a gender trap, a stress tip.
 
-After a miss you retype the right answer before moving on. A word you've never met can be skipped once for free (*Skip · free*). A row of dots under the header tracks the round: olive for right, red for missed, a ring for the card you're on. Tap a done dot to see that card's back again. A long round adds a thin bar showing the whole round; click or drag along it to move the dots there. At the end of a round you can replay the missed cards in a quick round. The deck you're playing saves itself (*Last hand*): leave a round part-way and, while your hand is the same, *Start* reads *Carry on · 6 of 396* and goes back to it. And *Save*, under the answer, keeps one deck to come back to. Both wait as tiles, *Last hand* and *Saved hand*, beside the map on a computer and on *Today* on a phone. The gear has Settings: reading answers aloud, backing up, your account.
+After a miss you retype the right answer before moving on. A word you've never met can be skipped once for free (*Skip · free*). A row of dots under the header tracks the round: olive for right, red for missed, a ring for the card you're on. Tap a done dot to see that card's back again. A long round adds a thin bar showing the whole round; click or drag along it to move the dots there. At the end of a round you can replay the missed cards in a quick round. The deck you're playing saves itself (*Last hand*): leave a round part-way and, while your hand is the same, *Start* reads *Carry on · 6 of 396* and goes back to it. And *Save*, under the answer, keeps one deck to come back to. Both wait as tiles, *Last hand* and *Saved hand*, beside the map on a computer and on *Today* on a phone. The gear has Settings: reading answers aloud (in Hands-free's recorded voice), backing up, your account.
 
 **Your palest words.** A word you know fades on the map when you haven't got it right for a week. One card gathers the 26 that have waited longest: nouns, verbs, past participles, adjectives, numbers, small words and the words you've marked in the stories. *Bring them back* plays just those, and the next take their place. The line under it plays the 26 you've missed most and not put right on a later day. An answer anywhere counts, and nothing is ever due. The card is beside the map on a computer, and on *Today* on a phone.
 

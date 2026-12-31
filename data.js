@@ -12065,6 +12065,36 @@ d|semmai|casomai
 d|gentilmente|cortesemente
 `;
 
+  // SYNONYM_FORMS (Dec 31 2026): the present tense of the verbs above that have no card of their own, io to loro, for a
+  // card that asks for a person (I wait: attendo is right for aspetto). A verb with a card has its forms there.
+  const SYNONYM_FORMS = `
+adoperare|adopero|adoperi|adopera|adoperiamo|adoperate|adoperano
+giungere|giungo|giungi|giunge|giungiamo|giungete|giungono
+attendere|attendo|attendi|attende|attendiamo|attendete|attendono
+rammentare|rammento|rammenti|rammenta|rammentiamo|rammentate|rammentano
+acquistare|acquisto|acquisti|acquista|acquistiamo|acquistate|acquistano
+risiedere|risiedo|risiedi|risiede|risiediamo|risiedete|risiedono
+inviare|invio|invii|invia|inviamo|inviate|inviano
+spedire|spedisco|spedisci|spedisce|spediamo|spedite|spediscono
+proseguire|proseguo|prosegui|prosegue|proseguiamo|proseguite|proseguono
+apprendere|apprendo|apprendi|apprende|apprendiamo|apprendete|apprendono
+terminare|termino|termini|termina|terminiamo|terminate|terminano
+scordare|scordo|scordi|scorda|scordiamo|scordate|scordano
+cascare|casco|caschi|casca|caschiamo|cascate|cascano
+rimpiazzare|rimpiazzo|rimpiazzi|rimpiazza|rimpiazziamo|rimpiazzate|rimpiazzano
+voler dire|voglio dire|vuoi dire|vuol dire/vuole dire|vogliamo dire|volete dire|vogliono dire
+detestare|detesto|detesti|detesta|detestiamo|detestate|detestano
+ammazzare|ammazzo|ammazzi|ammazza|ammazziamo|ammazzate|ammazzano
+consentire|consento|consenti|consente|consentiamo|consentite|consentono
+danzare|danzo|danzi|danza|danziamo|danzate|danzano
+fuggire|fuggo|fuggi|fugge|fuggiamo|fuggite|fuggono
+prendere parte|prendo parte|prendi parte|prende parte|prendiamo parte|prendete parte|prendono parte
+gettare|getto|getti|getta|gettiamo|gettate|gettano
+andare avanti|vado avanti|vai avanti|va avanti|andiamo avanti|andate avanti|vanno avanti
+levare|levo|levi|leva|leviamo|levate|levano
+concordare|concordo|concordi|concorda|concordiamo|concordate|concordano
+`;
+
   // A word counts once, however many sections teach it, as soon as it's known (knowState, the rule every map
   // uses) in any direction — "understood" — or English → Italian — "can say". Verbs count once (their forms are
   // grammar); Al contrario's 133 sentences count as their 20 verbs, each once half its cards are known; Numeri
