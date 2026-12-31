@@ -11824,7 +11824,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-31T14:41Z';
+  const BUILD = '2026-12-31T15:11Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -12371,7 +12371,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     dotsEl.addEventListener('scroll', hideDotTip, { passive: true });   // a phone's row slid away from it
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && peekAt >= 0) { e.preventDefault(); closePeek(true); } });
-  window.addEventListener('resize', () => { if (container.dataset.view === 'game' || container.dataset.view === 'complete') drawDots(); });
+  const redrawDots = () => { if (container.dataset.view === 'game' || container.dataset.view === 'complete') drawDots(); };
+  window.addEventListener('resize', redrawDots);
+  // An iPhone turned upright again says so before the page has its new width: once it has it, the dots and the end card are drawn to it
+  let widthWas = 0;
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => requestAnimationFrame(() => {
+    if (container.clientWidth !== widthWas) { widthWas = container.clientWidth; redrawDots(); }
+    fitEndCard();
+  })).observe(container);
 
   function dealAway(cardEl, dir = -1) {
     if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -14163,23 +14170,27 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const missed = deck.filter(c => roundMissed.has(c.key));
     if (sessionIsReview && missed.length === 0) msg = 'All correct! Every card you missed is now right.';
     const missedLabel = c => c.person ? `${c.pronounLabel.split(' / ')[0]} ${c.italian}` : c.italian;
-    const MAX_SHOWN = 20;
     const left = missed.filter(c => !missedFixed.has(c.key)), nowRight = missed.length - left.length;   // after quick rounds
     // no heading over the missed (the buttons say what they are); each button says what it does, its title the rest
     const which = nowRight ? (left.length === 1 ? 'the one left' : `the ${left.length} left`) : left.length === 1 ? 'the one I missed' : `the ${left.length}`;
     const missedHTML = missed.length ? `
         <div class="missed" role="group" aria-label="Missed this round${nowRight ? ` · ${left.length ? `${nowRight} now right` : 'all now right'}` : ''}">
-          <div class="missed-list">${missed.slice(0, MAX_SHOWN).map(c => `<span class="missed-item${missedFixed.has(c.key) ? ' fixed' : ''}">${escapeHTML(missedLabel(c))}</span>`).join('')}${missed.length > MAX_SHOWN ? `<span class="missed-more">+ ${missed.length - MAX_SHOWN} more</span>` : ''}</div>
-        </div>` : '';
+          <div class="missed-list" id="missed-list">${missed.map(c => `<span class="missed-item${missedFixed.has(c.key) ? ' fixed' : ''}">${escapeHTML(missedLabel(c))}</span>`).join('')}<button type="button" class="missed-more" id="missed-more" aria-expanded="false" hidden></button></div>
+          ${left.length ? `<div class="missed-actions">
+            <button type="button" class="missed-quick" id="missed-quick" title="Then back to this summary">↻ Quick round of ${which}</button>
+            <button type="button" class="missed-deck" id="practise-missed" title="Replaces your ${deck.length}">⇄ Make ${which} my deck</button>
+          </div>` : ''}
+        </div>
+        <hr class="complete-rule">` : '';
     const topics = roundTopicsHTML();
     const back = pcBack ? `Back to ${sceneOn ? 'Scenes' : navLabel(pcBack.subject)}` : reviewMode ? 'Back to setup' : `Change ${SUBJECTS[subject].itemWords}`;
 
     container.dataset.view = 'complete'; syncPinnedChart(); syncRoute();
     // The end card (Dec 17 2026, Nassim chose "A, cleaner" of the canvas "Il Mazzo — the end card, restructured"): no headings,
     // thin rules between its parts, the way out a × in the corner (on a phone, the header's). Since Dec 31 2026 (H of the canvas
-    // "Il Mazzo — the end of a round, what comes next", 5QuZQMiDhEjXQJpMRHMpsf) it fills the window and scrolls inside: the result
-    // with the missed words just under it, then the topics; its buttons, unchanged, stay at its foot, and what goes under them blurs
-    // away, with an arrow while there's more below (syncEndCard).
+    // "Il Mazzo — the end of a round, what comes next", 5QuZQMiDhEjXQJpMRHMpsf) it fills the window and scrolls inside: the result,
+    // then the topics; its buttons stay at its foot, and what goes under them blurs away, with an arrow while there's more below
+    // (syncEndCard). Then K of the same canvas: the missed words in the foot too, over their two buttons, a faint line above them.
     if (gameArea.contains(document.activeElement)) document.activeElement.blur();   // Safari scrolls the page to where a focused box was when it goes
     gameArea.innerHTML = `
       <div class="card complete">
@@ -14189,15 +14200,11 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
           <h2>${score}<span style="color: var(--ink-faded); font-weight: 400;">/${deck.length}</span></h2>
           <div class="pct">${pct}% &nbsp;·&nbsp; best streak ${bestStreak}</div>
           ${msg ? `<p class="msg">${msg}</p>` : ''}
-          ${missedHTML}
           ${topics.trim() ? `<hr class="complete-rule">${topics}` : ''}
-          <div class="complete-foot" id="complete-foot">
+          <div class="complete-foot still" id="complete-foot">
             <div class="complete-below"><i></i><i></i><i></i><i></i><button type="button" class="complete-more" id="complete-more" aria-label="More below"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
-            ${left.length ? `<div class="missed-actions">
-              <button type="button" class="missed-quick" id="missed-quick" title="Then back to this summary">↻ Quick round of ${which}</button>
-              <button type="button" class="missed-deck" id="practise-missed" title="Replaces your ${deck.length}">⇄ Make ${which} my deck</button>
-            </div>
-            <hr class="complete-rule">` : ''}
+            <hr class="complete-rule">
+            ${missedHTML}
             <div class="complete-actions">
               <div class="game-trim" id="game-trim"></div>
               <button type="button" class="submit" id="play-again">↻ Play again · ${deck.length} card${deck.length === 1 ? '' : 's'}</button>
@@ -14214,17 +14221,50 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     }
     document.getElementById('play-again').addEventListener('click', startGame);
     document.getElementById('back-to-setup').addEventListener('click', showSetup);
-    const more = document.getElementById('complete-more');
-    more.addEventListener('mousedown', e => e.preventDefault());   // a click leaves the focus where it was: Enter still plays again
-    more.addEventListener('click', () => scrollEndCard(endCardPage(), true));
+    const down = document.getElementById('complete-more'), rest = document.getElementById('missed-more');
+    for (const b of [down, rest]) if (b) b.addEventListener('mousedown', e => e.preventDefault());   // a click leaves the focus where it was: Enter still plays again
+    down.addEventListener('click', () => scrollEndCard(endCardPage(), true));
+    missedOpen = false;
+    if (rest) rest.addEventListener('click', () => { missedOpen = !missedOpen; rest.setAttribute('aria-expanded', String(missedOpen)); fitEndCard(); });
     if (window.scrollY > 0) window.scrollTo(0, 0);   // a short window, where the page scrolls: the result first, not wherever the round had left it
-    syncEndCard();
+    fitEndCard();
+    const foot = document.getElementById('complete-foot');
+    requestAnimationFrame(() => requestAnimationFrame(() => foot.classList.remove('still')));   // the blur and the arrow are there from the first frame, and fade only after that
   }
   // The end card scrolls above its foot: the blur and the arrow over the buttons show only while there's more below
   const endCard = () => { const s = document.getElementById('complete-scroll'); return s && container.dataset.view === 'complete' ? s : null; };
   function syncEndCard() {
     const s = endCard();
     if (s) document.getElementById('complete-foot').classList.toggle('more', s.scrollHeight - s.scrollTop - s.clientHeight > 6);
+  }
+  // What the foot has room for: every missed word if the whole card fits, else two rows of them on a phone and three on a computer (fewer in
+  // a low window, so the result stays in view), "+ 14 more" opening the rest; and how tall the blur is, clear of the result
+  let missedOpen = false;
+  function fitEndCard() {
+    const s = endCard();
+    if (!s) return;
+    if (!s.offsetHeight) { syncEndCard(); return; }   // nothing laid out yet to measure
+    const foot = document.getElementById('complete-foot'), list = document.getElementById('missed-list'), css = getComputedStyle(foot), pinned = css.position === 'sticky', most = parseInt(css.getPropertyValue('--rows'), 10) || 6, BLUR = 54;   // how many rows of words at most: the stylesheet's, by layout
+    const result = (s.querySelector('.msg') || s.querySelector('.pct')).getBoundingClientRect().bottom - s.getBoundingClientRect().top + s.scrollTop;
+    const spare = () => !pinned || s.scrollHeight <= s.clientHeight + 1 ? Infinity : s.clientHeight - foot.offsetHeight - result;   // between the result and the foot
+    if (list) {
+      const words = [...list.querySelectorAll('.missed-item')], more = document.getElementById('missed-more');
+      const show = n => { words.forEach((w, i) => { w.hidden = i >= n; }); more.hidden = !missedOpen && n >= words.length; more.textContent = missedOpen ? 'Show fewer' : `+ ${words.length - n} more`; };
+      list.style.maxHeight = ''; list.classList.remove('scrolls'); list.classList.toggle('open', missedOpen);
+      const rows = r => { more.hidden = true; words.forEach(w => { w.hidden = false; }); const tops = [...new Set(words.map(w => w.offsetTop))], over = tops[r];
+        if (over === undefined) return;
+        for (let n = words.findIndex(w => w.offsetTop === over); n > 0; n--) { show(n); if (more.offsetTop < over - 4) return; } };   // the last word gives its place to "+ N more" when they don't both fit
+      if (!missedOpen) { show(words.length); if (!pinned || spare() !== Infinity) for (let r = most; r > 0; r--) { rows(r); if (spare() >= BLUR) break; } }   // all of them if the whole card fits
+      else { show(words.length);
+        if (spare() < BLUR) {   // too many to show at once: they scroll in their own place, cut part-way through a row so it shows
+          const next = words.find(w => w.offsetTop > words[0].offsetTop), row = next ? next.offsetTop - words[0].offsetTop : 33, room = list.offsetHeight + spare() - BLUR;
+          list.classList.add('scrolls'); list.style.maxHeight = `${48 + row * Math.max(1, Math.floor((room - 48) / row))}px`;
+        } }
+    }
+    const room = spare(), blur = room < BLUR ? Math.max(0, room) : Math.max(BLUR, Math.min(104, room * 0.6));   // three fifths of that room at most: the first topic stays readable
+    foot.querySelector('.complete-below').style.height = pinned ? `${Math.round(blur)}px` : '';
+    document.getElementById('complete-more').hidden = pinned && room < 46;   // hardly any room, the list opened in a low window: no arrow over the result
+    syncEndCard();
   }
   const endCardPage = () => { const s = endCard(); return s ? Math.max(80, s.clientHeight - document.getElementById('complete-foot').offsetHeight - 60) : 0; };   // what shows above the foot, less a little
   function scrollEndCard(by, smooth) {   // false when there's nothing to scroll: in a short window the page itself scrolls
@@ -14235,15 +14275,16 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     return true;
   }
   document.addEventListener('scroll', e => { if (e.target && e.target.id === 'complete-scroll') syncEndCard(); }, { capture: true, passive: true });
-  window.addEventListener('resize', syncEndCard);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncEndCard, () => {});
+  window.addEventListener('resize', fitEndCard);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitEndCard, () => {});
   // It scrolls from anywhere, as the page did when the card was as tall as it liked: the wheel beside the card, and the keys
   document.addEventListener('wheel', e => { const s = endCard(); if (s && !e.ctrlKey && e.deltaY && !s.contains(e.target)) scrollEndCard(e.deltaY * (e.deltaMode === 1 ? 16 : 1)); }, { passive: true });
   document.addEventListener('keydown', e => {
     const on = e.target && e.target.closest ? e.target : document.body;
     if (!endCard() || e.ctrlKey || e.metaKey || e.altKey || on.closest('input, select, textarea') || (e.key === ' ' && on.closest('button, a'))) return;   // the slider's arrows are its own, a button's Space too
-    const page = endCardPage(), by = { ArrowDown: 60, ArrowUp: -60, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page, Home: -1e6, End: 1e6 }[e.key];
-    if (by && scrollEndCard(by, Math.abs(by) > 60 && !e.repeat)) e.preventDefault();
+    const list = on.closest('.missed-list.scrolls'), page = list ? 99 : endCardPage(), by = { ArrowDown: list ? 33 : 60, ArrowUp: list ? -33 : -60, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page, Home: -1e6, End: 1e6 }[e.key];
+    if (by && list) { list.scrollTop += by; e.preventDefault(); }   // on "Show fewer" under a long list: the list's own rows
+    else if (by && scrollEndCard(by, Math.abs(by) > 60 && !e.repeat)) e.preventDefault();
   });
 
   // Global Enter handler — works whether input is focused, disabled, or focus is elsewhere
