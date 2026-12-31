@@ -55,7 +55,7 @@ const { makeGoogle, CLIENT_ID, ME } = require('./google-fixture');
   // ---- Who gets in ----
   const S = device({ 'flipcards-subject': 'nouns' });
   await settle(S);
-  ok(await signIn(S, { email: 'stranger@example.com', sub: '900000000000000000009' }) === false && gate(S) && /private/.test(gateMsg(S)) && !S.ev('syncKey()'), "someone else's Google account is turned away: \"This Il Mazzo is private\"");
+  ok(await signIn(S, { email: 'stranger@example.com', sub: '900000000000000000009' }) === false && gate(S) && /private/.test(gateMsg(S)) && !S.ev('syncKey()'), "someone else's Google account is turned away: \"Memento Vocabula is private\"");
   ok(await signIn(S, {}, { impostor: true }) === false && gate(S) && !S.ev('syncKey()'), 'a forged token is turned away too');
   ok(await signIn(A) === true && !gate(A) && /^[A-Za-z0-9_-]{43}$/.test(A.ev('syncKey()')), 'your Google account gets in, and the screen goes');
   ok(serverSeen('casa') === 4, "this device's progress merges into your account");

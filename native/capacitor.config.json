@@ -1,6 +1,6 @@
 {
   "appId": "io.github.nassim55.ilmazzo",
-  "appName": "Il Mazzo",
+  "appName": "Memento Vocabula",
   "webDir": "www",
   "backgroundColor": "#f3ead8",
   "ios": { "contentInset": "never", "scrollEnabled": true }

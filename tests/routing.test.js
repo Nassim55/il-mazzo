@@ -22,7 +22,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
 (async () => {
   // ---- The names ----
   let B = boot({ 'flipcards-subject': 'nouns' });
-  ok(hash(B) === '#/sostantivi' && len(B) === 1 && B.w.history.state === null && B.d.title === 'Il Mazzo · Nouns',
+  ok(hash(B) === '#/sostantivi' && len(B) === 1 && B.w.history.state === null && B.d.title === 'Memento Vocabula · Nouns',
      `a plain start: the last section's page, written into the address (${hash(B)}), no step added`);
   const sections = B.ev('FAMILIES.flatMap(f => f.sections)'), slugs = sections.map(s => B.ev(`ROUTE_SLUG[${JSON.stringify(s)}]`));
   ok(slugs.every(Boolean) && new Set(slugs).size === slugs.length && slugs.every(x => /^[a-z-]+$/.test(x)),
@@ -113,7 +113,7 @@ const openTopic = (B, t) => B.d.querySelector(`.map-row[data-topic="${t}"] .map-
   const sceneTyped = popped(B);
   B.w.location.hash = '#/scene';   // its page has no place in the menu since Dec 19 2026: only its address (the path opens the picture itself)
   await sceneTyped;
-  ok(hash(B) === '#/scene' && B.d.title === 'Il Mazzo · Scenes', 'Scenes: #/scene');
+  ok(hash(B) === '#/scene' && B.d.title === 'Memento Vocabula · Scenes', 'Scenes: #/scene');
   B.d.querySelector('[data-scene-open="cucina"]').click();
   ok(view(B) === 'scena' && hash(B) === '#/scene/cucina' && parent(B) === '#/scene', 'a picture: a step over it (#/scene/cucina)');
   await back(B);

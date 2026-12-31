@@ -1,4 +1,4 @@
-# Il Mazzo for iPhone (trial)
+# Memento Vocabula for iPhone (trial)
 
 The website's own files in a Capacitor 9 shell, built with Swift Package Manager (no CocoaPods). Nothing here is published with the site; CI ignores this folder. The design and its reasons are in `docs/decisions.md` under *The iPhone app*.
 

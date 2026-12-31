@@ -18,7 +18,7 @@ const one = it => { const B0 = boot({ 'flipcards-subject': 'mipiace' }); const k
 let B = boot({ 'flipcards-subject': 'mipiace' });
 ok(B.warns.length === 0 && B.errors.length === 0, 'loads cleanly — every word of every accepted answer in the deck, nothing twice');
 const tabs = [...B.d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
-ok(tabs[7] === 'Pronouns' && tabs[8] === 'Prepositions' && !tabs.includes('Backwards verbs') && tabs[2] === 'Present tense' && B.ev('SUBJECTS.mipiace.subtitle') === 'Il Mazzo · Verbs that work backwards',
+ok(tabs[7] === 'Pronouns' && tabs[8] === 'Prepositions' && !tabs.includes('Backwards verbs') && tabs[2] === 'Present tense' && B.ev('SUBJECTS.mipiace.subtitle') === 'Memento Vocabula · Verbs that work backwards',
    'Al contrario — the verbs that work backwards — is in Pronouns, in Grammar, since Dec 22 2026 (the verbs themselves are in Parole, under Present tense)');
 ok(B.ev('MIPIACE_ITEMS.length') === 133 && B.ev('MP_BACKWARDS.length') === 20 && B.ev("MP_BACKWARDS.every(r => MIPIACE_ITEMS.some(n => n.it === r[3]) && MIPIACE_ITEMS.some(n => n.lemma === r[0]))"),
    '133 sentences across 20 backwards verbs — every verb has some, and its example is one of them');

@@ -10,7 +10,7 @@ ev("capValue = '7'; updateReadout();");
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
 ok(ev('handSections().join()') === 'nouns', 'the Casa selection comes along in the hand');
 setAside('nouns');
-ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Il Mazzo · Present tense', 'switch → Present tense title and page title (the regular verbs live there)');
+ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Memento Vocabula · Present tense', 'switch → Present tense title and page title (the regular verbs live there)');
 d.getElementById('rules-btn').click();
 ok(!!d.querySelector('#chart-overlay aside.endings .eg') && [...d.querySelectorAll('#chart-overlay .endings-title')].some(t => t.textContent === 'The endings'), 'The endings, from The rules by the title');
 d.getElementById('chart-close').click();

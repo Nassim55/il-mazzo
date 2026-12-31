@@ -202,7 +202,7 @@ const { boot, ok, done } = require('./harness');
   back = popped();
   d.getElementById('sc-exit').click();
   await back;
-  ok(view() === 'setup' && !ev('sceneOn') && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && /Stage 2 · 2\/133/.test(text(top())) && cta().textContent === 'Name the rest · 131 left' && d.title === `Il Mazzo · ${ev('SUBJECTS.adjectives.title')}`,
+  ok(view() === 'setup' && !ev('sceneOn') && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && /Stage 2 · 2\/133/.test(text(top())) && cta().textContent === 'Name the rest · 131 left' && d.title === `Memento Vocabula · ${ev('SUBJECTS.adjectives.title')}`,
      `Exit: back on Adjectives, not Scenes; two named, after a miss too (${w.location.hash})`);
   ev(`(() => { const all = JSON.parse(localStorage.getItem('mazzo-scene-v1')); for (const t of SCENES[0].things) all.cucina.n[t.noun] = [1, Date.now()]; localStorage.setItem('mazzo-scene-v1', JSON.stringify(all)); })()`);
   redraw();
@@ -215,7 +215,7 @@ const { boot, ok, done } = require('./harness');
   cta().click();
   ok(!!lesson() && d.querySelector('.container').dataset.page === 'percorso' && w.location.hash === '#/percorso/regolari/lezione' && /1 of 5/.test(text(lesson())) && /The infinitive/.test(text(lesson())),
      'the lesson in the section\'s place: the infinitive first');
-  ok(d.title === 'Il Mazzo · The lesson' && /read/.test(text(inDeck('.pc-g-lesson'))), 'its title, and the deck marks it read');
+  ok(d.title === 'Memento Vocabula · The lesson' && /read/.test(text(inDeck('.pc-g-lesson'))), 'its title, and the deck marks it read');
   ok(!!deck() && inDeck('.pc-g-lesson').getAttribute('aria-current') === 'page' && /read/.test(text(inDeck('.pc-g-lesson'))) && /Back to Adjectives/.test(text(lesson().querySelector('.pc-back'))),
      'the deck still beside it, its lesson row current; the way back names the section');
   const next = () => lesson().querySelector('.pc-lesson-nav .pc-cta');
@@ -232,7 +232,7 @@ const { boot, ok, done } = require('./harness');
   back = popped();
   lesson().querySelector('.pc-back').click();
   await back;
-  ok(!lesson() && view() === 'setup' && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && !d.querySelector('.container').dataset.page && d.title === `Il Mazzo · ${ev('SUBJECTS.adjectives.title')}`,
+  ok(!lesson() && view() === 'setup' && ev('subject') === 'adjectives' && w.location.hash === '#/aggettivi' && !d.querySelector('.container').dataset.page && d.title === `Memento Vocabula · ${ev('SUBJECTS.adjectives.title')}`,
      `back from the lesson to Adjectives, its title too (${w.location.hash}, ${d.title})`);
   ok(cta().textContent === 'Start · The infinitives', 'the lesson read: the button starts the infinitives');
 

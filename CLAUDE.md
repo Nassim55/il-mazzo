@@ -1,6 +1,6 @@
-# Il Mazzo — guide for Claude Code
+# Memento Vocabula — guide for Claude Code
 
-Italian flashcards for one learner (Nassim), served by GitHub Pages at https://nassim55.github.io/il-mazzo/. Read `README.md` for what the app does.
+Italian flashcards for one learner (Nassim), served by GitHub Pages at https://nassim55.github.io/il-mazzo/. Read `README.md` for what the app does. It was **Il Mazzo** until Dec 31 2026: older notes, comments and canvases say so, and so do the repository, the address, the server and the saved data (see *The name* in `docs/decisions.md`).
 
 **The design log is `docs/decisions.md`.** It holds how every feature works and why: what Nassim chose (and from which canvas), what was tried and dropped, the traps. Search it for the feature before changing anything, and add a dated entry there for each design decision (not here). This file keeps only the rules.
 
@@ -41,6 +41,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 ## Rules that protect the user's data
 
 - **Never rename saved-data keys.** Progress lives in each browser's localStorage under keys such as `sostantivi-stats-v1`, `mazzo-scene-v1` (Scenes), `verbi-regolari-stats` (old `{attempts, wrongs}` format — keep it), `aggettivi-stats-v1`, `frasi-stats-v1`, their `-iten` / `-listen` variants, the `:srs` review schedules, the `:hist` histories, the `*-assoc-v1` association keys, the Racconti's `racconti-stats-*` and `mazzo-racconti-*` keys, Participi's `participi-*`, `flipcards-subject`, `mazzo-audio-v1` and `mazzo-ripasso-dir`. Renaming any of them silently wipes the user's history. Presente has no stores of its own: it routes to `verbs`' and `irregular`'s (`partOf`), as `determiners`, `pronouns` and `expressions` do to the six grammar sections they joined; its conjugations' own records are `presente-forme-*` (the hidden `forme` section).
+- `BACKUP_APP` (`il-mazzo`) and the `il-mazzo-` in front of `CACHE` keep the app's old name: with a new one, old backups wouldn't restore and old offline copies wouldn't be cleared.
 - Keys are slugs of the Italian for sentence cards (`sentenceKey`): editing a sentence's Italian starts its history afresh.
 - New saved data goes in new keys, and must be added to `storageKeys()` so backups include it. New *progress* data must also be added to `syncedKeys()` with a merge rule (and a test in `sync-merge`). Any code that saves progress calls `syncTouched()` after writing. A new store or field also needs its rule in `CLEAN` (`cleanKind`), which must pass everything the app has ever written there: what fails it is deleted (`saved-data`).
 - `mazzo-sync-meta-v1` and `mazzo-sync-base-v1` are per-device sync bookkeeping: never in backups, never synced.
@@ -49,7 +50,7 @@ If a suite fails, fix the cause; never weaken a test to make it pass unless the 
 ## Conventions
 
 - No regressions: existing features keep working exactly as before unless the user asks otherwise.
-- British English in UI text and notes ("practise" as the verb, "colour"). UI labels are in English (`english-labels` suite); Italian is what's being learnt, the names of topics, their groups, the pictures and the stories, and the app's own name. A label with a slip carries `data-gloss` and needs a `GLOSS` entry giving its Italian (`gloss` suite). `docs/decisions.md` before Dec 30 2026 uses the old Italian names.
+- British English in UI text and notes ("practise" as the verb, "colour"). UI labels are in English (`english-labels` suite); Italian is what's being learnt, the names of topics, their groups, the pictures and the stories, and the app's own name is Latin (`APP_NAME` in `app.js`; `index.html` and the manifest have their own, and `app-name` checks they agree). A label with a slip carries `data-gloss` and needs a `GLOSS` entry giving its Italian (`gloss` suite). `docs/decisions.md` before Dec 30 2026 uses the old Italian names.
 - Answers are lenient where it doesn't matter (accents, punctuation, capitals) and strict where it does (articles for nouns, *tu*/*Lei* in phrases, pronouns for verbs). A word in the card's *Also* row is right (`judge`); one with a card of its own is asked again, uncounted. A new verb there with no card needs its line in `SYNONYM_FORMS` (`synonyms` suite).
 - Card notes: one to three short plain sentences — Italian and source words in `<em>`, English words cited as words in `<b>`, no quote marks, no colons inside sentences, no `<br>` (the sentences run on, the tip too); never repeat what the origin line shows. Facts only: the origin where established, *probably*/*perhaps* where disputed, false friends flagged, never folk etymology. Every noun has a note and an `ORIGINS_TEXT` line (`notes-style`, `noun-notes`, `origins` suites).
 - New nouns: note, `ORIGINS_TEXT` line, a place in `NOUN_FREQUENCY_ORDER` by the same score, exactly one topic (the one its English meaning suits best; the start-up check warns otherwise), an `IT_WEIGHTS` entry; English prompts unique (bracket to disambiguate). Adding words can change how story and sentence words resolve: compare every resolution before and after, and pin senses where needed.

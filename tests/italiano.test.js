@@ -91,7 +91,7 @@ ok(!!panel && panel.querySelector('.it-sheet').getAttribute('aria-modal') === 't
    'a tile opens the full view: a tab per tile, in the tiles\' own captions, and one view at a time');
 ok(shown() === 'en-it' && view().getAttribute('aria-labelledby') === 'it-tab-en-it' && d.getElementById('it-tab-en-it').tabIndex === 0,
    'English → Italian opens on English → Italian');
-ok(/^3\s*words you know English → Italian, of [\d,]+ in Il Mazzo/.test(viewText()) && view().querySelectorAll('.it-row').length === 5
+ok(/^3\s*words you know English → Italian, of [\d,]+ in Memento Vocabula/.test(viewText()) && view().querySelectorAll('.it-row').length === 5
    && /nouns\s*2 of [\d,]+/.test(viewText()) && /adjectives\s*0 of/.test(viewText()) && /number words\s*1 of \d+/.test(viewText())   // rosso is one word, of the kind it was first met as
    && /1 more you know Italian → English but not yet this way/.test(viewText()) && /used in a sentence you got right/.test(viewText()),
    `English → Italian in full: of every word, by kind, the one known only the other way, and the words used in sentences — ${viewText().slice(0, 120)}…`);

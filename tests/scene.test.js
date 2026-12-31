@@ -60,7 +60,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   w.location.hash = '#/scene';
   await typed;
   const C = d.getElementById('container');
-  ok(C.dataset.view === 'setup' && C.dataset.page === 'scene' && ev('sceneOn') && ev('subject') === 'nouns' && w.location.hash === '#/scene' && d.title === 'Il Mazzo · Scenes',
+  ok(C.dataset.view === 'setup' && C.dataset.page === 'scene' && ev('sceneOn') && ev('subject') === 'nouns' && w.location.hash === '#/scene' && d.title === 'Memento Vocabula · Scenes',
      'it opens Scenes in the section’s place, at #/scene');
   ok(d.querySelector('.pill-name').textContent === 'Scenes' && d.getElementById('gear') && d.getElementById('italiano-strip'), 'the pill says Scenes; the gear and My Italian stay');
   const pick = d.querySelector('[data-scene-open="cucina"]');
@@ -70,7 +70,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ---- Playing La cucina ----
   pick.click();
-  ok(C.dataset.view === 'scena' && w.location.hash === '#/scene/cucina' && d.title === 'Il Mazzo · La cucina' && d.querySelectorAll('#sc-svg [data-thing][tabindex="0"]').length === 133,
+  ok(C.dataset.view === 'scena' && w.location.hash === '#/scene/cucina' && d.title === 'Memento Vocabula · La cucina' && d.querySelectorAll('#sc-svg [data-thing][tabindex="0"]').length === 133,
      'the picture, full page, at #/scene/cucina: each of the 133 things a button you can reach from the keyboard');
   ok(marks().length === 0, 'every Italian label on it has its gloss');
   const input = () => d.getElementById('sc-answer'), hint = () => (d.getElementById('sc-hint') || { textContent: '' }).textContent;
@@ -191,7 +191,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const over = (el, type) => { const e = new sw.Event(type, { bubbles: true }); el.dispatchEvent(e); };
     const lit = () => [...sd.querySelectorAll('.sc-art .is-hover')].map(x => x.dataset.thing).join(), veiled = () => sd.getElementById('sc-svg').classList.contains('is-lit');
     const rec = (key, k) => (JSON.parse(sw.localStorage.getItem(key) || '{}')[k]) || null, kept = () => (JSON.parse(sw.localStorage.getItem('mazzo-scene-v1') || '{}').strada || { n: {} }).n;
-    ok(S.errors.length === 0 && S.warns.length === 0 && sw.document.title === 'Il Mazzo · La strada' && sd.querySelectorAll('[data-sc-dot].rd').length === 15 && !sd.querySelector('[data-sc-key]'), 'it opens at #/scene/strada: a dot a verb, as a round has a dot a card, and no accents to type');
+    ok(S.errors.length === 0 && S.warns.length === 0 && sw.document.title === 'Memento Vocabula · La strada' && sd.querySelectorAll('[data-sc-dot].rd').length === 15 && !sd.querySelector('[data-sc-key]'), 'it opens at #/scene/strada: a dot a verb, as a round has a dot a card, and no accents to type');
     const bare = [...sd.querySelectorAll('[data-gloss]')].map(e => e.dataset.gloss).filter(k => k !== 'auto' && k !== 'own' && !S.ev(`!!GLOSS[${JSON.stringify(k)}]`));
     ok(bare.length === 0, `every Italian label on it has its gloss${bare.length ? ` — not: ${bare.join(', ')}` : ''}`);
     over(sd.querySelector('#sc-svg [data-thing="portare"] image'), 'pointerover');

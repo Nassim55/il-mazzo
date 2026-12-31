@@ -1,4 +1,4 @@
-# Il Mazzo
+# Memento Vocabula
 
 Italian flashcards for one learner: nouns, verbs, adjectives, small words, numbers, grammar drills and five short stories. Every word card shows where the word comes from and a short note. Progress is tracked word by word, reviewed on a spaced schedule and synced between devices.
 
@@ -69,7 +69,7 @@ After a miss you retype the right answer before moving on. A word you've never m
 
 **Scenes.** Pictures to put into Italian, played on the same screen as a round. In *La cucina* you name things: click the clock, type *l'orologio*. In *La strada* you name what people are doing: the woman with the oranges lights up, type *portare*. *Next* goes to the next one, or click whoever you like. Each is a noun or a verb of the deck, and naming it counts as a review of its card (right first time, or a miss after a wrong answer or *Skip*, once you've typed it). A named thing keeps a little tag, gold or terracotta, so a finished picture reads like a picture dictionary; one button hides the tags, *Start again* takes them off. The picture's other names (*il muro* for *la parete*) and its plurals count too. On a phone the picture slides to whatever is asked, above Il Mazzo's keyboard.
 
-**On a phone.** A round fills the screen exactly: a slim header, the card, then Il Mazzo's own keyboard (accents, letters and a check key; a number pad for digits). The phone's keyboard never opens and nothing scrolls.
+**On a phone.** A round fills the screen exactly: a slim header, the card, then the app's own keyboard (accents, letters and a check key; a number pad for digits). The phone's keyboard never opens and nothing scrolls.
 
 **Speak.** The microphone in the answer box takes a spoken answer, using the browser's speech recognition in Italian (on-device where Chrome offers it). It stays on from card to card until you press it again; Shift+Enter turns it on and off too.
 

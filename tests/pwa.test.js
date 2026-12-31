@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const { boot, ok, done } = require('./harness');
 const root = path.join(__dirname, '..');
 const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
-ok(man.name === 'Il Mazzo' && man.display === 'standalone' && man.start_url === './' && man.scope === './' && man.background_color === '#f3ead8', 'the manifest: Il Mazzo, full-screen, at its own address, in its cream');
+ok(man.name === 'Memento Vocabula' && man.short_name === 'Memento' && man.display === 'standalone' && man.start_url === './' && man.scope === './' && man.background_color === '#f3ead8', 'the manifest: Memento Vocabula (Memento under its icon), full-screen, at its own address, in its cream');
 const png = f => { const b = fs.readFileSync(path.join(root, f)); return b.slice(1, 4).toString() === 'PNG' ? `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` : null; };
 ok(man.icons.every(i => png(i.src) === i.sizes) && man.icons.some(i => i.purpose === 'maskable'), `its icons are there, the sizes it says (${man.icons.map(i => i.sizes).join(', ')}), one maskable for Android`);
 ok(png('icons/apple-touch-icon.png') === '180x180', 'and the iPhone’s home-screen icon');

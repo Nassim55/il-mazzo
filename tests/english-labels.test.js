@@ -15,7 +15,7 @@ const italian = d => {
     for (const a of ['title', 'aria-label', 'placeholder']) check(el.getAttribute(a));
     for (const n of el.childNodes) if (n.nodeType === 3) check(n.data);
   }
-  check(d.title.replace('Il Mazzo', ''));
+  check(d.title.replace('Memento Vocabula', ''));
   return [...found];
 };
 const none = (d, what) => { const f = italian(d); ok(f.length === 0, `${what}: no Italian label${f.length ? ` — ${f.join(', ')}` : ''}`); };
@@ -67,7 +67,7 @@ while (ev('container.dataset.view') === 'game' && ev('index') < ev('deck.length'
 none(d, 'the results');
 
 // ---- a round kept before the change: its Italian name reads in English ----
-ok(ev("storedLabel('La mia mano')") === 'My hand' && ev("storedLabel('Il Mazzo · Sostantivi · Presente')") === 'Il Mazzo · Nouns · Present tense' && ev("storedLabel('Il Mazzo · Ripasso del giorno')") === 'Il Mazzo · Daily review', 'a title kept in Italian is read in English');
+ok(ev("storedLabel('La mia mano')") === 'My hand' && ev("storedLabel('Il Mazzo · Sostantivi · Presente')") === 'Memento Vocabula · Nouns · Present tense' && ev("storedLabel('Il Mazzo · Ripasso del giorno')") === 'Memento Vocabula · Daily review', 'a title kept in Italian, under the app\'s old name, is read in English under its new one');
 ok(ev("storedLabel('Your most missed')") === 'Your most missed' && ev('storedLabel(undefined)') === '' && ev("storedLabel('constructor')") === 'constructor', 'any other title is left as it is');
 
 // ---- the phone's Home: its tabs, and every sheet ----

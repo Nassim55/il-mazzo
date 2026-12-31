@@ -2,7 +2,7 @@
   "name": "il-mazzo",
   "version": "1.0.0",
   "private": true,
-  "description": "Il Mazzo — Italian flashcards (nouns, verbs, adjectives, everyday phrases) in a single HTML file",
+  "description": "Memento Vocabula — Italian flashcards (nouns, verbs, adjectives, everyday phrases) in a single HTML file",
   "scripts": {
     "test": "node tests/run-all.js"
   },

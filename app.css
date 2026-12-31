@@ -2780,7 +2780,7 @@
   .landing-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: calc(22px + env(safe-area-inset-top, 0px)); padding-bottom: 22px; }
   .landing-brand { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .landing-brand .landing-mono { font-size: 10px; }
-  .landing-wordmark { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1; }
+  .landing-wordmark { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: clamp(26px, calc(9vw - 3px), 34px); line-height: 1; }   /* on one line beside Sign in, down to 320px */
   .landing-signin-top { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 22px; background: transparent; color: var(--ink); font: 500 14px 'DM Sans', sans-serif; cursor: pointer; }
   .landing-signin-top:hover { background: var(--ink); color: var(--cream); }
   .landing-hero { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 5vw, 72px); padding-top: clamp(24px, 5vw, 64px); padding-bottom: clamp(56px, 7vw, 104px); }
@@ -3694,7 +3694,15 @@
   #setup-top .gear-wrap::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: rgba(28, 22, 17, 0.15); }
   #setup-top .gear { width: 50px; height: 42px; border: 0; border-radius: 0 21px 21px 0; background: transparent; }
   #setup-top .gear[aria-expanded="true"] { background: rgba(28, 22, 17, 0.08); }
-  @media (max-width: 760px) { #setup-top .mast-sub { display: none; } }
+  /* Memento Vocabula is twice as long as Il Mazzo was (Dec 31 2026): the motto goes sooner (at 760px before), the name shrinks
+     as the window does so the capsule stays beside it, and in a phone's width it's Memento alone, as under the icon */
+  @media (max-width: 899px) { #setup-top .mast-sub { display: none; } }
+  @media (min-width: 601px) and (max-width: 760px) { #setup-top .mast-title { font-size: clamp(30px, calc(7.5vw - 15px), 42px); } }
+  @media (max-width: 600px) { #setup-top .mast-more { display: none; } }
+  /* the families open beside it, and need the room */
+  @media (max-width: 999px) { #setup-top .masthead:has(.sections.open) .mast-sub { display: none; } }
+  @media (max-width: 899px) { #setup-top .masthead:has(.sections.open) .mast-more { display: none; } }
+  @media (min-width: 601px) and (max-width: 760px) { #setup-top .masthead:has(.sections.open) .mast-title { font-size: 30px; } }
   @media (min-width: 601px) {
     #setup-top .section-bar { height: 42px; padding: 0 2px 0 3px; border: 0; border-radius: 21px 0 0 21px; background: transparent; box-shadow: none; }
     #setup-top .masthead .section-bar .family { height: 36px; min-height: 36px; border-radius: 18px; }

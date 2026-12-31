@@ -10,6 +10,15 @@ CLAUDE.md; it moved here so CLAUDE.md can stay short. Search it before changing 
 - New entries: under the heading they belong to, dated (Mon YYYY), saying what Nassim chose and why,
   and naming the canvas or mock-up when there was one.
 
+## The name (Dec 31 2026)
+
+- **Memento Vocabula**, "remember the vocabulary", in the place of *Il Mazzo* (Nassim wanted a name that isn't Italian, says what the app is for, and still fits if other languages are added). Turned down on the way: plays on cards and words (Handful, Parlour, Lexicards), jokes, and plain ones (Language Flashcards was the closest). He liked *Memento*; alone it's used by dozens of apps, several of them flashcards. *Memento Verba* sounded too much like "verb".
+- *Memento* alone where the whole name would be cut off: under the icon (`short_name`, `apple-mobile-web-app-title`, the iPhone app's `CFBundleDisplayName`), and at the top of the page in a window under 601px, or under 900px while the menu is open beside it. The motto goes under 900px (760px before). The page's top stays one row, as it was with the short name.
+- `APP_NAME` in `app.js` is the name everywhere the code says it; `index.html` and `manifest.webmanifest` have their own copies. A round kept under the old name is shown under the new one (`OLD_LABELS`). A backup downloads as `memento-vocabula-backup-<date>.json`.
+- **Kept as they were**, as changing them would lose something: every saved-data key, `BACKUP_APP` (the mark in each backup), the `il-mazzo-` in front of the service worker's `CACHE`. The titles of canvases and older notes stay as written.
+- **Not changed yet**, each needing Nassim: the repository and so the address (`/il-mazzo/`), the Worker and its database (`il-mazzo-sync`), the name on Google's sign-in, the iPhone app's bundle id, the motto.
+- Tests: `app-name` (new).
+
 ## Behaviour conventions
 
 - No regressions: existing features keep working exactly as before unless the user asks otherwise.

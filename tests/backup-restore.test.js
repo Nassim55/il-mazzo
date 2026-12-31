@@ -7,7 +7,7 @@ const A = boot({
   'verbi-regolari-assoc-v1': JSON.stringify({ capire: 'grasp' }),
   'flipcards-subject': 'verbs'
 });
-ok(A.d.title === 'Il Mazzo · Present tense' && A.d.getElementById('app-subtitle').textContent === 'Il Mazzo · Regular and irregular verbs', `the regular verbs open as Present tense: tab "${A.d.title}", subtitle "${A.d.getElementById('app-subtitle').textContent}"`);
+ok(A.d.title === 'Memento Vocabula · Present tense' && A.d.getElementById('app-subtitle').textContent === 'Memento Vocabula · Regular and irregular verbs', `the regular verbs open as Present tense: tab "${A.d.title}", subtitle "${A.d.getElementById('app-subtitle').textContent}"`);
 const meta = A.d.getElementById('setup-meta').textContent.replace(/\s+/g, ' ').trim();
 ok(/back up · restore ·\s?reset progress/.test(meta), `strip shows back up · restore · reset ("${meta}")`);
 const backup = A.ev('buildBackup()');
@@ -19,7 +19,7 @@ let downloaded = null;
 A.w.URL.createObjectURL = () => 'blob:test'; A.w.URL.revokeObjectURL = () => {};
 A.w.HTMLAnchorElement.prototype.click = function () { downloaded = this.download; };
 A.d.getElementById('backup-progress').click();
-ok(/^il-mazzo-backup-\d{4}-\d{2}-\d{2}\.json$/.test(downloaded || ''), `"back up" downloads ${downloaded}`);
+ok(/^memento-vocabula-backup-\d{4}-\d{2}-\d{2}\.json$/.test(downloaded || ''), `"back up" downloads ${downloaded}`);
 
 // ---- Session B: a renamed file in a browser with separate storage (starts empty) ----
 const B = boot();
@@ -31,7 +31,7 @@ B.w.alert = () => {};
 B.w.confirm = () => false;
 ok(B.ev(`restoreFromText(${JSON.stringify(text)})`) === false && ['sostantivi-stats-v1','sostantivi-assoc-v1','verbi-regolari-stats','verbi-regolari-assoc-v1'].every(k => B.w.localStorage.getItem(k) === null) && B.ev('subject') === 'nouns', 'cancelling the confirmation changes nothing');
 let alerted = ''; B.w.alert = m => { alerted = m; };
-ok(B.ev(`restoreFromText('{"hello": 1}')`) === false && /isn't an Il Mazzo backup/.test(alerted), 'a non-backup file is refused with a clear message');
+ok(B.ev(`restoreFromText('{"hello": 1}')`) === false && /isn't a Memento Vocabula backup/.test(alerted), 'a non-backup file is refused with a clear message');
 B.w.confirm = () => true;
 const tampered = JSON.parse(text); tampered.data['some-other-site'] = '{"x":1}'; tampered.data['sostantivi-assoc-v1'] = JSON.stringify({ pane: 'companion' });
 tampered.data['flipcards-subject'] = 'verbs';   // as a backup from before Presente (Dec 2026) has it

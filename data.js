@@ -1,4 +1,4 @@
-// Il Mazzo's data: the word lists, notes, origins, stories and frequency tables — everything app.js
+// Memento Vocabula's data: the word lists, notes, origins, stories and frequency tables — everything app.js
 // reads but nothing it runs. index.html loads this file first, then app.js; as classic scripts they share
 // one global scope, so app.js uses these names as if they were its own. Only self-contained data belongs
 // here: plain arrays, objects and strings, no functions and no reference to a name from app.js (this

@@ -223,7 +223,7 @@ const quiet = l => ok(B.errors.length === 0 && B.warns.length === 0, `no errors 
   type('citta'); ok(hits().includes('la città'), 'without its accent');
   type('gutter'); ok(hits().includes('la grondaia'), 'by its English');
   type('tempo'); ok($$('.ph-hit').some(b => /^TempoTimeNouns$/.test(b.textContent)), 'and a topic, by its name');
-  type('zzqq'); ok(hits().length === 0 && /Nothing in Il Mazzo/.test(text('.ph-find-list')), 'or says there is none');
+  type('zzqq'); ok(hits().length === 0 && /Nothing in Memento Vocabula/.test(text('.ph-find-list')), 'or says there is none');
   type('<img src=x>'); ok(!$('.ph-find img') && /<img src=x>/.test(text('.ph-find-text')), 'what you type is only text');
   B.ev("kbType('del')");
   ok(text('.ph-find-text').startsWith('<img src=x') && !text('.ph-find-text').startsWith('<img src=x>'), '⌫ takes a letter back');

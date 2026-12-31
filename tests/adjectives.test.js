@@ -5,7 +5,7 @@ ok(warns.length === 0 && errors.length === 0, 'loads with no validator warnings 
 const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-toggle .family-go')].map(b => (b.querySelector('.section-name') || b.querySelector('.family-name') || b).textContent.trim());
 ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present tense', 'Past participles', 'Adverbs and conjunctions', 'Numbers', 'My, this, some', 'Pronouns', 'Prepositions', 'Expressions', 'Stories']   /* the header's menus, family by family: Parole, Grammar, Stories (Dec 2026) */), `section switch: ${labels.join(' | ')}`);
 d.querySelector('#subject-toggle [data-subject="adjectives"]').click();
-ok(ev('subject') === 'adjectives' && d.getElementById('app-title').textContent === 'Adjectives' && d.title === 'Il Mazzo · Adjectives', 'title and tab');
+ok(ev('subject') === 'adjectives' && d.getElementById('app-title').textContent === 'Adjectives' && d.title === 'Memento Vocabula · Adjectives', 'title and tab');
 ok(ev('selectedNouns.size') === 0, 'adjectives start empty — the hand is shared by every section');
 ev("nounData.forEach(n => selectedNouns.add(n.noun)); deckTopics = null; updateReadout();");
 ok(ev('selectedNouns.size') === 300 && d.querySelector('.deck-readout').textContent.replace(/\s+/g, ' ').includes('300 adjectives · 300 cards'), 'All: every adjective (now 300 · 300 cards)');

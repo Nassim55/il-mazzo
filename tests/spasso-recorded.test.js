@@ -126,7 +126,7 @@ const VOICES = [{ name: 'Alice', lang: 'it-IT', voiceURI: 'alice', localService:
   ok(marks.length === 8 && marks[0].t === 0 && Math.abs(marks[1].t - (framesFor(cards[0].it) + 2) * MS / 1000) < 1e-9 && marks[1].phase === 'en' && marks[4].i === 1 && marks[4].rep === 0,
      'and where each line starts in it');
   const ms = B.w.navigator.mediaSession;
-  ok(['play', 'pause', 'previoustrack', 'nexttrack'].every(a => typeof ms.handlers[a] === 'function') && ms.metadata && ms.metadata.title === cards[0].it && ms.metadata.album === 'Hands-free · Il Mazzo' && /icons\/icon-512\.png$/.test(ms.metadata.artwork[0].src),
+  ok(['play', 'pause', 'previoustrack', 'nexttrack'].every(a => typeof ms.handlers[a] === 'function') && ms.metadata && ms.metadata.title === cards[0].it && ms.metadata.album === 'Hands-free · Memento Vocabula' && /icons\/icon-512\.png$/.test(ms.metadata.artwork[0].src),
      'the lock screen: the card\'s Italian as the title, with play, pause, previous and next');
 
   // ---- Following the track ----

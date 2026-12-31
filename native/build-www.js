@@ -1,4 +1,4 @@
-// Il Mazzo as an iPhone app (trial, Dec 2026): the website's own files, exactly those the deploy publishes
+// Memento Vocabula as an iPhone app (trial, Dec 2026): the website's own files, exactly those the deploy publishes
 // (site-files.txt), copied into www/ for Capacitor, with native.js loaded first. The site itself is untouched.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), out = path.join(__dirname, 'www');

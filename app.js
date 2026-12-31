@@ -1,12 +1,16 @@
-// Il Mazzo's code. index.html loads data.js first (the word data, notes, origins and stories), then this
+// Memento Vocabula's code (Il Mazzo until Dec 31 2026: older notes and the canvases they name say so). index.html loads data.js first (the word data, notes, origins and stories), then this
 // file; a "→ data.js: NAME" line marks where a block of data sat before the split (Dec 2026).
+
+  // The app's name, wherever this file says it (index.html and manifest.webmanifest have their own; tests/app-name.test.js keeps
+  // them the same). Saved-data keys, the backup's mark and the server's address keep the old one: changing them would lose data.
+  const APP_NAME = 'Memento Vocabula';
 
   // Never inside another site's page (Dec 2026, the security review): a frame could lay its own buttons over these.
   // GitHub Pages sends no headers of ours, and a page can't say frame-ancestors for itself, so the app doesn't start.
   if (window.top !== window.self) {
     let own = false;
     try { own = window.top.location.origin === window.location.origin; } catch (e) { /* another site's */ }
-    if (!own) { document.documentElement.textContent = ''; throw new Error('Il Mazzo only opens in a window of its own.'); }
+    if (!own) { document.documentElement.textContent = ''; throw new Error(`${APP_NAME} only opens in a window of its own.`); }
   }
 
   // → data.js: NOUN_ITEMS
@@ -2488,7 +2492,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     set('previoustrack', () => tapeSkip(-1));
     set('nexttrack', () => tapeSkip(1));
     try {
-      ms.metadata = on && typeof window.MediaMetadata === 'function' ? new window.MediaMetadata({ title: tape.s.title, artist: `Story ${tape.s.n}`, album: 'Stories · Il Mazzo',
+      ms.metadata = on && typeof window.MediaMetadata === 'function' ? new window.MediaMetadata({ title: tape.s.title, artist: `Story ${tape.s.n}`, album: `Stories · ${APP_NAME}`,
         artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] }) : null;
     } catch (e) { /* no lock-screen card */ }
   }
@@ -4851,7 +4855,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const SUBJECTS = {
     nouns: {
       kind: 'noun', panel: 'plurale', map: true,   // Le regole: Il plurale (Dec 2026)
-      switchLabel: 'Nouns', title: 'Nouns', subtitle: 'Il Mazzo · The definite article',
+      switchLabel: 'Nouns', title: 'Nouns', subtitle: `${APP_NAME} · The definite article`,
       setupTitle: 'Choose your nouns',
       setupSub: 'Pick from the map below — tap a topic for its nouns, weakest first, and put any of them in your deck — or use the quick picks. Each noun adds 1 card. The answer must include the article — <em>la stazione</em>, not just <em>stazione</em>.',
       itemWord: 'noun', itemWords: 'nouns',
@@ -4861,7 +4865,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     verbs: {
       kind: 'verb', panel: 'endings', map: true, doneWord: 'regulars', chipOrder: 'frequency',
-      switchLabel: 'Regular verbs', title: 'Regular verbs', subtitle: 'Il Mazzo · The present tense',
+      switchLabel: 'Regular verbs', title: 'Regular verbs', subtitle: `${APP_NAME} · The present tense`,
       setupTitle: 'Choose your regular verbs',
       setupSub: 'Verbs that follow the -are, -ere and -ire patterns in the present tense (a few, like <em>vivere</em> and <em>correre</em>, turn irregular in other tenses). Pick a practice mode — full conjugations or just the infinitive — then tap verbs, choose a group, or use the quick picks.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4873,7 +4877,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     irregular: {
       kind: 'verb', panel: 'irregular', map: true, doneWord: 'irregulars', chipOrder: 'frequency', conjPopout: true,
-      switchLabel: 'Irregular verbs', title: 'Irregular verbs', subtitle: 'Il Mazzo · The present tense',
+      switchLabel: 'Irregular verbs', title: 'Irregular verbs', subtitle: `${APP_NAME} · The present tense`,
       setupTitle: 'Choose your irregular verbs',
       setupSub: 'The 50 most common verbs whose present tense breaks the regular patterns. Pick a practice mode — full conjugations or just the infinitive — then tap verbs, choose a pattern or topic, or use the quick picks.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4886,7 +4890,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     presente: {
       kind: 'verb', panel: 'presente', map: true, doneWord: 'verbs', chipOrder: 'frequency', conjPopout: true, parts: ['verbs', 'irregular'],
       themeGroups: [['regolari', 'Regolari', 'regular · -are, -ere, -ire'], ['irregolari', 'Irregolari', 'irregular · essere, avere, fare…']],
-      switchLabel: 'Present tense', title: 'Present tense', subtitle: 'Il Mazzo · Regular and irregular verbs',
+      switchLabel: 'Present tense', title: 'Present tense', subtitle: `${APP_NAME} · Regular and irregular verbs`,
       setupTitle: 'Choose your verbs',
       setupSub: 'The present tense: the regular verbs, which follow <em>-are</em>, <em>-ere</em> and <em>-ire</em>, and the irregular ones. Pick a practice mode — full conjugations or just the infinitive — then add verbs from the map.',
       itemWord: 'verb', itemWords: 'verbs',
@@ -4895,7 +4899,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     // Dec 2026: the past participle with its helper (ho preso, sono andato) — the passato prossimo's first step
     participi: {
       kind: 'phrase', panel: 'participi', map: true, participi: true, doneWord: 'participles', chipOrder: 'frequency', themeGroups: PP_GROUPS,
-      switchLabel: 'Past participles', title: 'Past participles', subtitle: 'Il Mazzo · With ho or sono',
+      switchLabel: 'Past participles', title: 'Past participles', subtitle: `${APP_NAME} · With ho or sono`,
       setupTitle: 'Choose your verbs',
       setupSub: "The past participle with its helper: <em>I've taken</em> is <em>ho preso</em>, <em>I've gone</em> is <em>sono andato</em>. The map groups the verbs by how the participle is made — the regular endings, the irregular families — and the ones that take <em>essere</em>.",
       itemWord: 'verb', itemWords: 'verbs',
@@ -4907,7 +4911,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     // word for word after); Why explains a slip. Sentence cards, like Scrittura's.
     mipiace: {
       kind: 'phrase', sentences: true, panel: 'mipiace', map: true, doneWord: 'sentences', chipOrder: 'level',
-      switchLabel: 'Backwards verbs', title: 'Backwards verbs', subtitle: 'Il Mazzo · Verbs that work backwards',
+      switchLabel: 'Backwards verbs', title: 'Backwards verbs', subtitle: `${APP_NAME} · Verbs that work backwards`,
       setupTitle: 'Choose your sentences',
       setupSub: 'In English the person does the verb — <em>I like coffee</em>. With these verbs the thing does it, and the person goes in the pronoun: <em>mi piace il caffè</em>, the coffee pleases me. Each card gives the natural English; you write the Italian the other way round. The word for word shows after you answer, and <em>Why</em> explains any slip.',
       itemWord: 'sentence', itemWords: 'sentences',
@@ -4917,7 +4921,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     adjectives: {
       kind: 'adjective', panel: 'agreement', map: true, doneWord: 'adjectives',
-      switchLabel: 'Adjectives', title: 'Adjectives', subtitle: 'Il Mazzo · Gender and number',
+      switchLabel: 'Adjectives', title: 'Adjectives', subtitle: `${APP_NAME} · Gender and number`,
       setupTitle: 'Choose your adjectives',
       setupSub: 'Tap any adjective to toggle it — or click and drag to paint a selection. In <em>Dictionary form</em>, type the masculine <em>or</em> feminine singular (<em>piccolo</em> and <em>piccola</em> both count); <em>All forms</em> asks for every gender and number.',
       itemWord: 'adjective', itemWords: 'adjectives',
@@ -4928,7 +4932,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     numeri: {
       kind: 'phrase', panel: 'numeri', map: true, numeri: true, doneWord: 'numbers', chipOrder: 'frequency',
-      switchLabel: 'Numbers', title: 'Numbers', subtitle: 'Il Mazzo · From zero to a million',
+      switchLabel: 'Numbers', title: 'Numbers', subtitle: `${APP_NAME} · From zero to a million`,
       setupTitle: 'Choose your numbers',
       setupSub: 'Counting: every number to a hundred, every hundred to ten thousand, every ten thousand to a million. <em>In words</em>: see the digits, write the Italian. <em>In figures</em>: the other way. <em>By ear</em>: hear it, type the digits. Accents and spaces don\'t count; the card always shows the right spelling, and the number in its parts.',
       itemWord: 'number', itemWords: 'numbers',
@@ -4938,7 +4942,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     avverbi: {
       kind: 'phrase', panel: 'avverbi', map: true, doneWord: 'words', chipOrder: 'frequency',
-      switchLabel: 'Adverbs and conjunctions', title: 'Adverbs and conjunctions', subtitle: 'Il Mazzo · The little words',
+      switchLabel: 'Adverbs and conjunctions', title: 'Adverbs and conjunctions', subtitle: `${APP_NAME} · The little words`,
       setupTitle: 'Choose your little words',
       setupSub: 'The small words in every sentence — when, where, how much, yes and no, and the ones that join two thoughts together. Type the Italian: accents and punctuation don\'t count, and where two words mean the same (<em>adesso</em> or <em>ora</em>) either is right. After each answer, a note: where the word comes from, and an example.',
       itemWord: 'word', itemWords: 'words',
@@ -4949,7 +4953,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     possessives: {
       kind: 'phrase', sentences: true, panel: 'possessives', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: POSS_GROUPS, keepPairs: true,   // chosen like the other sections (Nov 2026): La mappa, one Practise switch
       numberKey: 'possessivi',
-      switchLabel: 'Possessives', title: 'Possessives', subtitle: 'Il Mazzo · My, your, his, her',
+      switchLabel: 'Possessives', title: 'Possessives', subtitle: `${APP_NAME} · My, your, his, her`,
       setupTitle: 'Choose your possessives',
       setupSub: 'In Italian the possessive agrees with the thing owned, not with the owner — <em>la sua casa</em> is his house or her house — and it takes the article: <em>il mio libro</em>, <em>la tua borsa</em>. One family member goes without (<em>mia madre</em>), and <em>loro</em> never changes. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4960,7 +4964,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     determinanti: {
       kind: 'phrase', sentences: true, panel: 'determinanti', map: true, numberSwitch: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: DET_GROUPS, keepPairs: true,   // Dec 2026: built like Possessivi
       numberKey: 'determinanti',
-      switchLabel: 'This and that', title: 'This and that', subtitle: 'Il Mazzo · Dimostrativi e indefiniti',
+      switchLabel: 'This and that', title: 'This and that', subtitle: `${APP_NAME} · Dimostrativi e indefiniti`,
       setupTitle: 'Choose your words',
       setupSub: 'This, that, all, every, some, none. <em>Quello</em> changes like the article (<em>quel libro</em>, <em>quello zaino</em>), <em>ogni</em> and <em>qualche</em> take a singular noun, and after the verb <em>niente</em> and <em>nessuno</em> keep <em>non</em>. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4970,7 +4974,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     pronomi: {
       kind: 'phrase', sentences: true, panel: 'pronomi', map: true, pronomi: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PRON_GROUPS,   // Nov 2026: two ways to play on the switch
-      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: 'Il Mazzo · Me, him, there, some',
+      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: `${APP_NAME} · Me, him, there, some`,
       setupTitle: 'Choose your pronouns',
       setupSub: "Me, him, there, some: <em>lo vedo</em>, <em>gli scrivo</em>, <em>ci vado</em>, <em>ne voglio due</em>. <b>From the English</b>: see the English, write the Italian. <b>In place of the noun</b>: put a pronoun in place of the underlined words.",
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4980,7 +4984,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     prepositions: {
       kind: 'phrase', sentences: true, panel: 'prepositions', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: PREP_GROUPS, keepPairs: true,   // chosen like Possessivi (Nov 30): La mappa; no Practise switch (Dec 2026): each articolata's plural is its own item and square
-      switchLabel: 'Prepositions', title: 'Prepositions', subtitle: 'Il Mazzo · Di, a, da, in',
+      switchLabel: 'Prepositions', title: 'Prepositions', subtitle: `${APP_NAME} · Di, a, da, in`,
       setupTitle: 'Choose your prepositions',
       setupSub: 'Italian prepositions rarely map onto one English word — <em>a</em> alone can be to, at or in. The fusion drills come in pairs, each with one easy verb: <em>I talk about the book</em> — the preposition joined to the article (<em>parlo del libro</em>) — then straight after, its plural (<em>parlo dei libri</em>). Everywhere else you write the Italian for the English, and after each answer you see it word for word. Every noun is from your deck; where Italian has more than one good way, any of them counts.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -4991,7 +4995,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     // Dec 2026: where Italian uses another verb than English — ho fame, fa caldo, sto bene. A map section like Pronomi
     sidice: {
       kind: 'phrase', sentences: true, panel: 'sidice', map: true, doneWord: 'phrases', chipOrder: 'level', themeGroups: SIDICE_GROUPS,
-      switchLabel: 'Set expressions', title: 'Set expressions', subtitle: 'Il Mazzo · Avere, fare, stare',
+      switchLabel: 'Set expressions', title: 'Set expressions', subtitle: `${APP_NAME} · Avere, fare, stare`,
       setupTitle: 'Choose your phrases',
       setupSub: "Where English and Italian pick a different verb: <em>I'm hungry</em> is <em>ho fame</em>, I have hunger; <em>it's hot</em> is <em>fa caldo</em>, it makes heat. Each card gives the natural English; write the Italian. The word for word shows after you answer, and <em>Why</em> explains any slip.",
       itemWord: 'phrase', itemWords: 'phrases',
@@ -5001,7 +5005,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     },
     phrases: {
       kind: 'phrase', panel: 'phrases', map: true, doneWord: 'phrases', chipOrder: 'frequency',
-      switchLabel: 'Phrases', title: 'Phrases', subtitle: 'Il Mazzo · Everyday phrases',
+      switchLabel: 'Phrases', title: 'Phrases', subtitle: `${APP_NAME} · Everyday phrases`,
       setupTitle: 'Choose your phrases',
       setupSub: 'Fifty phrases Italians use every day, chosen by cross-checking native teachers\' and language publishers\' lists with research on spoken Italian. Type the Italian — punctuation and accents don\'t matter, and other correct Italian counts too.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -5015,7 +5019,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     determiners: {
       kind: 'phrase', sentences: true, panel: 'determiners', map: true, numberSwitch: true, numberKey: 'determiners', doneWord: 'phrases', chipOrder: 'level', keepPairs: true,
       parts: ['possessives', 'determinanti'], themeGroups: [...POSS_GROUPS, ...DET_GROUPS],
-      switchLabel: 'My, this, some', title: 'My, this, some', subtitle: 'Il Mazzo · The small words before a noun',
+      switchLabel: 'My, this, some', title: 'My, this, some', subtitle: `${APP_NAME} · The small words before a noun`,
       setupTitle: 'Choose your words',
       setupSub: 'The small words before a noun, which change to match it: <em>il mio libro</em>, <em>quel libro</em>, <em>ogni libro</em>. Each card gives the English; write the Italian. <em>Why</em> explains any slip.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -5025,7 +5029,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       kind: 'phrase', sentences: true, panel: 'pronouns', map: true, pronomi: true, doneWord: 'phrases', chipOrder: 'level',
       parts: ['pronomi', 'mipiace'], partWays: { mipiace: 'en-it' }, headNote: 'Backwards verbs are always asked from the English.',
       themeGroups: PRONOUN_GROUPS,
-      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: 'Il Mazzo · Me, him, there, some',
+      switchLabel: 'Pronouns', title: 'Pronouns', subtitle: `${APP_NAME} · Me, him, there, some`,
       setupTitle: 'Choose your pronouns',
       setupSub: "Me, him, there, some, and the verbs built on them: <em>lo vedo</em>, <em>gli scrivo</em>, <em>ci vado</em>, <em>mi piace il caffè</em>. <b>From the English</b>: see the English, write the Italian. <b>In place of the noun</b>: put a pronoun in place of the underlined words.",
       itemWord: 'phrase', itemWords: 'phrases',
@@ -5035,7 +5039,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     expressions: {
       kind: 'phrase', sentences: true, panel: 'expressions', map: true, doneWord: 'phrases', chipOrder: 'level',
       parts: ['sidice', 'phrases'], themeGroups: [...SIDICE_GROUPS, ['frasi', 'Frasi', 'everyday phrases']],
-      switchLabel: 'Expressions', title: 'Expressions', subtitle: 'Il Mazzo · What Italians say',
+      switchLabel: 'Expressions', title: 'Expressions', subtitle: `${APP_NAME} · What Italians say`,
       setupTitle: 'Choose your phrases',
       setupSub: 'What Italians say, where the English would lead you wrong: <em>ho fame</em>, <em>fa caldo</em>, <em>in bocca al lupo</em>. Each card gives the natural English; write the Italian.',
       itemWord: 'phrase', itemWords: 'phrases',
@@ -5045,7 +5049,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     // the story teaches, drilled like phrases, and among your palest and most missed words
     racconti: {
       kind: 'phrase', racconti: true, panel: null, doneWord: 'words', chipOrder: 'frequency',
-      switchLabel: 'Stories', title: 'Stories', subtitle: 'Il Mazzo · Short stories',
+      switchLabel: 'Stories', title: 'Stories', subtitle: `${APP_NAME} · Short stories`,
       setupTitle: 'The stories', setupSub: '',
       itemWord: 'word', itemWords: 'words',
       items: RACCONTI_ITEMS, themes: RACCONTI_THEMES, frequency: RACCONTI_ORDER,
@@ -5207,7 +5211,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     'my italian': ['il mio italiano', 'How much you know so far: the words you know English → Italian and Italian → English, how much of everyday Italian they cover, and this week. Each tile opens the details.', 'my Italian'],
     'the rules': ['le regole', 'How this section’s words work, in tables and short notes.'],
     'my hand': ['la mia mano', 'The topics you’ve picked, held as cards. Start plays them together, from any section.'],
-    'hands free': ['a spasso', 'Il Mazzo reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.', 'hands-free'],
+    'hands free': ['a spasso', `${APP_NAME} reads your hand aloud, the Italian then the English, on a loop. Nothing to type: for a walk or the washing-up.`, 'hands-free'],
     exit: ['esci', 'Back to your cards.'],
     repeats: ['ripetizioni', 'How many times each card is said, the Italian then the English. Tap for one more; after 10, back to 1.'],
     shuffle: ['mescola', 'Deal this deck again, in a new order.'],
@@ -5396,7 +5400,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     mapOpen = null;   // topics are per section
     setAppTitle(cfg.title);
     document.getElementById('app-subtitle').textContent = cfg.subtitle;
-    document.title = `Il Mazzo · ${cfg.title}`;
+    document.title = `${APP_NAME} · ${cfg.title}`;
     totalEl.textContent = nounData.length;
     try { localStorage.setItem(SUBJECT_KEY, s); } catch (e) { /* storage unavailable */ }
     try {   // the banner opens each family at the section you last used in it
@@ -5865,7 +5869,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     return handSections().flatMap(s => inSection(s, () => passiveDeck().map(c => ({ ...c, key: `${s}:${c.key}`, subject: s }))));
   }
   function handLabels(parts) {
-    return { title: 'My hand', subtitle: `Il Mazzo · ${parts.map(s => SECTION_SHORT[s] || SUBJECTS[s].title).join(' · ')}`, doc: 'Il Mazzo · My hand' };
+    return { title: 'My hand', subtitle: `${APP_NAME} · ${parts.map(s => SECTION_SHORT[s] || SUBJECTS[s].title).join(' · ')}`, doc: `${APP_NAME} · My hand` };
   }
   // Start carries on (Dec 24 2026: it dealt the hand afresh, and the round you'd left at card 6 of 396 was gone). Left part-way,
   // and made of just this hand's cards, the same way round: Start goes back to it, and says so. Mescola on its card begins it
@@ -7269,7 +7273,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       : tile(`it-words${s.say >= 1000 ? ' it-long' : ''}`, 'en-it', 'En<span class="it-cap-more">glish</span> → It<span class="it-cap-more">alian</span>', total(s.say, 's'))
         + tile(`it-words${s.itEn >= 1000 ? ' it-long' : ''}`, 'it-en', 'It<span class="it-cap-more">alian</span> → En<span class="it-cap-more">glish</span>', total(s.itEn, 'ie'))
         + tile('it-cover', 'cover', 'Everyday<span class="it-cap-more"> Italian</span>', `<span class="it-num">${itPct(s.cover)}</span><span class="it-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>`,
-          `Every word in Il Mazzo would take you to ${itPct(s.ceiling)}`)
+          `Every word in ${APP_NAME} would take you to ${itPct(s.ceiling)}`)
         + tile('it-week', 'week', 'This week', `<span class="it-num it-up">${s.week >= 0 ? '+' : ''}${s.week}</span><svg class="it-spark" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true"><path d="${itSpark(spark, 64, 24)}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`)
         + tile('it-gram', 'gram', 'Grammar<span class="it-cap-more"> patterns</span>', `<span class="it-num">${s.solid}<span class="it-of">/${s.patterns.length}</span></span><span class="it-dots" aria-hidden="true">${dots}</span>`,
           `${count('solid')} solid · ${count('learning')} learning · ${count('new')} not yet`));
@@ -7292,14 +7296,14 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   const IT_VIEW_HTML = {
     __proto__: null,   // looked up with an address's words
     'en-it': s => `
-      <div class="it-big"><span class="it-num">${itFmt(s.say)}</span><span>words you know English → Italian, of ${itFmt(s.total)} in Il Mazzo</span></div>
+      <div class="it-big"><span class="it-num">${itFmt(s.say)}</span><span>words you know English → Italian, of ${itFmt(s.total)} in ${APP_NAME}</span></div>
       <p class="it-line">Given the English, you bring the Italian yourself — the harder way round. A word counts once, however many sections teach it.</p>
       <h3>By kind</h3>
       <div class="it-rows">${itKindRows(s.kinds, 'say')}</div>
       <p class="it-line">${s.onlyItEn ? `<span class="it-strong">${itFmt(s.onlyItEn)}</span> more you know Italian → English but not yet this way — practise them English → Italian.` : 'Every word you know Italian → English, you know this way too.'}</p>
       <p class="it-line"><span class="it-strong">${itFmt(s.used)}</span> used in a sentence you got right.</p>`,
     'it-en': s => `
-      <div class="it-big"><span class="it-num">${itFmt(s.itEn)}</span><span>words you know Italian → English, of ${itFmt(s.total)} in Il Mazzo</span></div>
+      <div class="it-big"><span class="it-num">${itFmt(s.itEn)}</span><span>words you know Italian → English, of ${itFmt(s.total)} in ${APP_NAME}</span></div>
       <p class="it-line">Given the Italian, you know what it means: the words you'd understand when you meet them. A word counts once, however many sections teach it.</p>
       <h3>By kind</h3>
       <div class="it-rows">${itKindRows(s.kinds, 'itEn')}</div>
@@ -7307,7 +7311,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     cover: s => `
       <div class="it-big"><span class="it-num">${itPct(s.cover)}</span><span>of everyday Italian</span></div>
       <span class="it-bar it-cover-bar" aria-hidden="true"><span style="width: ${(s.cover * 100).toFixed(1)}%"></span><i style="left: ${(s.ceiling * 100).toFixed(1)}%"></i></span>
-      <p class="it-line">The words you understand, weighted by how often Italians use them — <em>essere</em> counts for far more than <em>pangrattato</em>. Little words like <em>il</em>, <em>di</em> and <em>che</em> belong to grammar, so they're left out, and so are phrases like <em>anche se</em>, as word counts can't say how often a phrase is used. Every word in Il Mazzo would take you to ${itPct(s.ceiling)} (the tick).</p>
+      <p class="it-line">The words you understand, weighted by how often Italians use them — <em>essere</em> counts for far more than <em>pangrattato</em>. Little words like <em>il</em>, <em>di</em> and <em>che</em> belong to grammar, so they're left out, and so are phrases like <em>anche se</em>, as word counts can't say how often a phrase is used. Every word in ${APP_NAME} would take you to ${itPct(s.ceiling)} (the tick).</p>
       <h3>The most common words</h3>
       <div class="it-rows">${s.milestones.map(m => itRow(`The ${itFmt(m.n)} most common`, m.known / m.n, `${itFmt(m.known)} of ${itFmt(m.n)}`)).join('')}</div>
       ${s.next.length ? `<h3>Worth learning next</h3>
@@ -7852,7 +7856,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const y = window.scrollY || 0, i = PC_STAGES.findIndex(s => s.key === percorsoLesson);
     gameArea.innerHTML = pcLessonPageHTML({ ...PC_STAGES[i], n: i + 1 });
     gameArea.querySelector('#percorso-page').addEventListener('click', pcLessonClick);
-    document.title = 'Il Mazzo · The lesson';
+    document.title = `${APP_NAME} · The lesson`;
     if (keep) window.scrollTo(0, y);
   }
   // What a button plays: the stage's cards not yet known, a batch at a time (all of a batch once it's known)
@@ -8096,7 +8100,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         <div class="sc-picks">${cards}</div>
       </div>`;
     gameArea.querySelectorAll('[data-scene-open]').forEach(b => b.addEventListener('click', () => { sceneFromPath = false; openScene(b.dataset.sceneOpen); }));
-    document.title = 'Il Mazzo · Scenes';
+    document.title = `${APP_NAME} · Scenes`;
   }
   function leaveScenes() { sceneOn = false; sceneFromPath = false; }
 
@@ -8170,7 +8174,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const stage = document.getElementById('sc-stage');   // a phone: the middle of the picture in view
     if (stage && stage.scrollWidth > stage.clientWidth) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
     sceneFocus();
-    document.title = `Il Mazzo · ${s.title}`;
+    document.title = `${APP_NAME} · ${s.title}`;
     syncRoute();
   }
   function sceneFocus() {   // the answer box, ready for typing or Enter; a phone's own keyboard stays shut
@@ -8674,7 +8678,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     sceneDetach();   // a picture left (Esci, the Back button, the menu)
     if (percorsoLesson && !PC_LESSONS[percorsoLesson]) percorsoLesson = null;
     if (percorsoLesson) container.dataset.page = 'percorso'; else if (sceneOn) container.dataset.page = 'scene'; else delete container.dataset.page;   // a lesson or Le scene, in the section's place
-    if (wasAway && !percorsoLesson && !sceneOn) document.title = `Il Mazzo · ${SUBJECTS[subject].title}`;   // a lesson or a picture closed: the page's own title back (Le scene's page sets its own)
+    if (wasAway && !percorsoLesson && !sceneOn) document.title = `${APP_NAME} · ${SUBJECTS[subject].title}`;   // a lesson or a picture closed: the page's own title back (Le scene's page sets its own)
     sessionPool = null;    // returning to setup resets the session layers
     sessionMaxDeck = null;
     sessionIsReview = false;
@@ -8696,7 +8700,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     document.getElementById('setup-top').innerHTML = `
       <div class="setup-top-inner">
         <header class="masthead">
-          <div class="mast-brand"><div class="mast-title">Il Mazzo</div><div class="mast-sub">Italian, one card at a time</div></div>
+          <div class="mast-brand"><div class="mast-title">${APP_NAME.replace(/ .+/, '<span class="mast-more">$&</span>')}</div><div class="mast-sub">Italian, one card at a time</div></div>
           <div class="mast-tools">
             <nav class="sections" aria-label="Sections">
               <button type="button" class="section-pill" id="section-pill" aria-haspopup="true" aria-expanded="false" aria-controls="section-bar" aria-label="Section: ${sceneOn ? 'Scenes' : navLabel(subject)} — open the sections"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">${sceneOn ? 'Scenes' : navLabel(subject)}</span><svg class="family-chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -9812,8 +9816,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     beginMixedRound(cards, labels, cards.length);
   }
   const bySection = cells => { const by = {}; for (const c of cells) (by[c.s] = by[c.s] || []).push(c.key); return by; };
-  const startPalest = () => wordsRound(bySection(palest()), { title: 'Your palest words', subtitle: 'Il Mazzo · the ones that have waited longest', doc: 'Il Mazzo · Your palest words' });
-  const startMissed = () => wordsRound(bySection(mostMissed()), { title: 'Your most missed', subtitle: 'Il Mazzo · the ones you miss most', doc: 'Il Mazzo · Your most missed' });
+  const startPalest = () => wordsRound(bySection(palest()), { title: 'Your palest words', subtitle: `${APP_NAME} · the ones that have waited longest`, doc: `${APP_NAME} · Your palest words` });
+  const startMissed = () => wordsRound(bySection(mostMissed()), { title: 'Your most missed', subtitle: `${APP_NAME} · the ones you miss most`, doc: `${APP_NAME} · Your most missed` });
   // What's on the card. act: the attribute its buttons carry; start: what to say before anything is known (the phone's)
   function paleCardHTML(act, start = '') {
     const pale = palest(), n = pale.length, missed = mostMissed(), m = missed.length, next = n ? null : nextPale();
@@ -9831,7 +9835,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   let tileMore = null;   // the hand whose ⋯ is open: 'last' or 'saved'
   // A round of mixed cards is kept with its name. One kept before the labels turned English (Dec 30 2026) holds it in Italian:
   // it's read in English.
-  const OLD_LABELS = { __proto__: null, 'La mia mano': 'My hand', 'La tua mano': 'My hand', Sostantivi: 'Nouns', Aggettivi: 'Adjectives', Avverbi: 'Adverbs', 'Avverbi e congiunzioni': 'Adverbs', Numeri: 'Numbers', Presente: 'Present tense', Participi: 'Past participles',
+  // The app's old name (until Dec 31 2026) reads as the new one.
+  const OLD_LABELS = { __proto__: null, 'Il Mazzo': APP_NAME, 'La mia mano': 'My hand', 'La tua mano': 'My hand', Sostantivi: 'Nouns', Aggettivi: 'Adjectives', Avverbi: 'Adverbs', 'Avverbi e congiunzioni': 'Adverbs', Numeri: 'Numbers', Presente: 'Present tense', Participi: 'Past participles',
     'Verbi regolari': 'Regular verbs', 'Verbi irregolari': 'Irregular verbs', Possessivi: 'Possessives', 'Questo e quello': 'This and that', Pronomi: 'Pronouns', Preposizioni: 'Prepositions', 'Al contrario': 'Backwards verbs', 'Si dice così': 'Set expressions', Frasi: 'Phrases', Racconti: 'Stories',
     'Ripasso del giorno': 'Daily review', 'Ripasso Quotidiano': 'What was due' };
   const storedLabel = t => String(t || '').split(' · ').map(x => OLD_LABELS[x] || x).join(' · ');
@@ -10496,7 +10501,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     if (!ms || typeof window.MediaMetadata !== 'function' || !passive || passive.metaOf === card) return;
     passive.metaOf = card;
     try {
-      ms.metadata = new window.MediaMetadata({ title: sayText(card), artist: card.english, album: 'Hands-free · Il Mazzo',
+      ms.metadata = new window.MediaMetadata({ title: sayText(card), artist: card.english, album: `Hands-free · ${APP_NAME}`,
         artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
     } catch (e) { /* no lock-screen card */ }
   }
@@ -10936,7 +10941,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // One JSON file holds every subject's progress (both directions), all word
   // associations and the last-used subject, so nothing is lost when the file is
   // renamed, moved or opened in another browser. Restoring replaces what's saved.
-  const BACKUP_APP = 'il-mazzo';
+  const BACKUP_APP = 'il-mazzo';   // the mark in every backup ever made: never the new name, or the old ones couldn't be restored
   const RIPASSO_DIR_KEY = 'mazzo-ripasso-dir';   // Ripasso del giorno's direction (until Dec 30 2026): nothing reads it now, but backups carry it and old ones bring it
 
   function storageKeys() {
@@ -10965,7 +10970,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `il-mazzo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `memento-vocabula-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -11518,7 +11523,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const google = id => `<div class="landing-google" id="${id}"></div>`;
     return `
     <div class="landing-wrap landing-head">
-      <div class="landing-brand"><span class="landing-wordmark">Il Mazzo</span><span class="landing-mono">Italian, one card at a time</span></div>
+      <div class="landing-brand"><span class="landing-wordmark">${APP_NAME}</span><span class="landing-mono">Italian, one card at a time</span></div>
       <button type="button" class="landing-signin-top" data-landing-signin>Sign in</button>
     </div>
     <section class="landing-wrap landing-hero">
@@ -11586,8 +11591,8 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
       <div class="landing-head-block"><div class="landing-eyebrow">Wherever you are</div><h2>In your pocket, at your desk, on a walk.</h2></div>
       <div class="landing-features">
         <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="9" rx="1.5"></rect><path d="M1 17.5h15"></path><rect x="17" y="8" width="6" height="12" rx="1.5"></rect><path d="M19.5 17.5h1"></path></svg><h3>Phone and computer</h3><p>Sign in once on each, and your progress follows you from one to the other.</p></div>
-        <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M5.8 8.6A5.5 5.5 0 0 0 7 19.5h10.5"></path><path d="M10.4 5.1A5.5 5.5 0 0 1 17 9.5h.6a3.9 3.9 0 0 1 3.1 6.3"></path></svg><h3>No connection needed</h3><p>Once opened, Il Mazzo keeps working on the train or the plane, and catches up when you’re back online.</p></div>
-        <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"></path><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"></path></svg><h3>Hands-free</h3><p>Il Mazzo reads each card aloud, then its answer — for a walk, or the washing-up.</p></div>
+        <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M5.8 8.6A5.5 5.5 0 0 0 7 19.5h10.5"></path><path d="M10.4 5.1A5.5 5.5 0 0 1 17 9.5h.6a3.9 3.9 0 0 1 3.1 6.3"></path></svg><h3>No connection needed</h3><p>Once opened, ${APP_NAME} keeps working on the train or the plane, and catches up when you’re back online.</p></div>
+        <div class="landing-feature"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"></path><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"></path></svg><h3>Hands-free</h3><p>${APP_NAME} reads each card aloud, then its answer — for a walk, or the washing-up.</p></div>
       </div>
     </section>
     <div class="landing-end">
@@ -11598,7 +11603,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
         <p class="landing-note">Private for now — sign in with an invited Google account.</p>
       </section>
     </div>
-    <div class="landing-wrap landing-foot"><span class="landing-mono">Il Mazzo · Italian, one card at a time</span><span>Your progress lives in your Google account. Signing out clears the device.</span></div>`;
+    <div class="landing-wrap landing-foot"><span class="landing-mono">${APP_NAME} · Italian, one card at a time</span><span>Your progress lives in your Google account. Signing out clears the device.</span></div>`;
   }
   function renderSigninGate(clientId, message = '') {
     let gate = document.getElementById('signin-gate');
@@ -11652,7 +11657,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     let r = null;
     try { r = await syncRequest('POST', '/v1/session', null, { credential: response && response.credential }); } catch (e) { /* offline */ }
     if (!r) { signinMessage("Couldn't reach the server — check your connection and try again."); return false; }
-    if (r.status === 403) { signinMessage('This Il Mazzo is private.'); return false; }
+    if (r.status === 403) { signinMessage(`${APP_NAME} is private.`); return false; }
     if (r.status !== 200 || !r.data || !r.data.token) { signinMessage("Sign-in didn't work — please try again."); return false; }
     // A first sign-in on this device: its progress is merged in (keeping the larger
     // counts, so a shared backup isn't counted twice), and earlier resets don't count
@@ -11674,7 +11679,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     let payload = null;
     try { payload = JSON.parse(text); } catch (e) { /* not JSON */ }
     if (!payload || payload.app !== BACKUP_APP || !payload.data || typeof payload.data !== 'object') {
-      alert("That file isn't an Il Mazzo backup.");
+      alert(`That file isn't a ${APP_NAME} backup.`);
       return false;
     }
     const known = new Set(storageKeys());
@@ -11819,7 +11824,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
   // caches; when they differ, a banner offers to reload. Checked a few seconds after opening, whenever the
   // page comes back into view, and every ten minutes while in view (where there's a service worker — a real
   // browser; the tests call checkForUpdate themselves).
-  const BUILD = '2026-12-31T13:18Z';
+  const BUILD = '2026-12-31T14:41Z';
   let updateDismissed = false;
   async function checkForUpdate() {
     if (updateDismissed || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
@@ -14758,7 +14763,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const cell = x => { if (!cellOf.has(x.s)) cellOf.set(x.s, new Map(f[x.s].cells.map(c => [formsOn(x.s) ? formVerb(c.key) : c.key, c]))); return cellOf.get(x.s).get(x.key) || { seen: 0, known: false }; };
     const row = (x, i) => `<li><button type="button" class="ph-hit" data-ph-hit="${i}">${x.key ? phDot(cell(x), 16) : `<span class="ph-hit-topic">${phIcon('map', 18, 1.7)}</span>`}<span class="ph-row-text"><span class="ph-row-name" lang="it">${x.key ? escapeHTML(x.name) : x.name}</span><span class="ph-row-sub">${x.key ? escapeHTML(x.en) : x.en}</span></span><small>${x.key ? x.where : escapeHTML(navLabel(x.s))}</small></button></li>`;
     return `<section class="ph-find" role="dialog" aria-modal="true" tabindex="-1" aria-label="Find a word"><div class="ph-find-bar"><button type="button" class="ph-find-box" data-ph="find-keys" aria-label="${phFound ? `Looking for ${escapeHTML(phFound)}` : 'A word in Italian or English'}">${phIcon('search', 20, 1.9)}<span class="ph-find-text">${escapeHTML(phFound)}<i class="kb-caret"></i>${phFound ? '' : '<em>Italian or English</em>'}</span></button>${phFound ? phBtn('x', 'find-clear', 'Clear', 18) : ''}<button type="button" class="ph-link" data-ph="close">Cancel</button></div>
-      <p class="vh" role="status">${phFound.trim() ? phCount(list.length, 'word') : ''}</p><div class="ph-find-list">${list.length ? `<ul>${list.map(row).join('')}</ul>` : phFound.trim() ? '<p class="ph-empty">Nothing in Il Mazzo by that name.</p>' : ''}</div></section>`;
+      <p class="vh" role="status">${phFound.trim() ? phCount(list.length, 'word') : ''}</p><div class="ph-find-list">${list.length ? `<ul>${list.map(row).join('')}</ul>` : phFound.trim() ? `<p class="ph-empty">Nothing in ${APP_NAME} by that name.</p>` : ''}</div></section>`;
   }
   function phFindType(ch) {   // Il Mazzo's keys, and a real keyboard's
     phFound = ch === 'del' ? phFound.slice(0, -1) : ch === 'delword' ? phFound.replace(/\S+\s*$|\s+$/, '') : (phFound + ch).slice(0, 40);
@@ -14856,7 +14861,7 @@ const SRS_KNOWN_BOX = 4;   // a known word, right again, comes back in 8 days at
     const ph = document.createElement('div'), tabs = document.createElement('nav'), over = document.createElement('div');
     ph.id = 'ph'; ph.className = 'ph';
     ph.innerHTML = '<div class="ph-bar" id="ph-bar"></div><div class="ph-page" id="ph-page"></div>';
-    tabs.id = 'ph-tabs'; tabs.className = 'ph-tabs'; tabs.setAttribute('aria-label', 'Il Mazzo');
+    tabs.id = 'ph-tabs'; tabs.className = 'ph-tabs'; tabs.setAttribute('aria-label', APP_NAME);
     over.id = 'ph-over'; over.className = 'ph-over';
     container.insertBefore(ph, container.querySelector(':scope > header'));
     container.append(tabs, over);

@@ -1,4 +1,4 @@
-// Il Mazzo in the iPhone app (trial, Dec 2026). Loaded before data.js, in the app only (build-www.js adds it):
+// Memento Vocabula in the iPhone app (trial, Dec 2026). Loaded before data.js, in the app only (build-www.js adds it):
 // the website never sees this file. On the web it does nothing.
 //  - Haptics: the app already asks for a buzz through navigator.vibrate (8 ms a key, 35 ms a miss), which an
 //    iPhone's browser lacks. Here it becomes the Taptic Engine: a light tap per key, the error pattern for a

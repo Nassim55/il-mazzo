@@ -7,7 +7,7 @@ ok(JSON.stringify(labels) === JSON.stringify(['Nouns', 'Adjectives', 'Present te
 ok(!d.querySelector('#subject-toggle [data-subject="irregular"]') && !d.querySelector('#subject-toggle [data-subject="verbs"]'), 'no separate regular or irregular page in the menu');
 // Presente: the irregular verbs share a page with the regular ones (Dec 2026)
 d.querySelector('#subject-toggle [data-subject="presente"]').click();
-ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Il Mazzo · Present tense', 'Present tense: title and tab');
+ok(ev('subject') === 'presente' && d.getElementById('app-title').textContent === 'Present tense' && d.title === 'Memento Vocabula · Present tense', 'Present tense: title and tab');
 d.getElementById('rules-btn').click();
 ok(!!d.querySelector('#chart-overlay .irregular-panel') && d.querySelector('#chart-overlay .irregular-panel .endings-title').textContent === 'The irregulars' && [...d.querySelectorAll('#chart-overlay .endings-title')].some(h => h.textContent === 'The endings'), 'The rules opens the irregular reference panel beside The endings');
 d.getElementById('chart-close').click();

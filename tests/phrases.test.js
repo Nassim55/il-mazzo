@@ -5,7 +5,7 @@ const labels = [...d.querySelectorAll('#subject-toggle .mode-option, #subject-to
 ok(labels.length === 11 && labels[9] === 'Expressions' && labels[10] === 'Stories' && ev("familyOf('expressions').key") === 'grammatica'
    && !labels.includes('Scrittura') && !labels.includes('Dialoghi'), `section switch: the phrases are in Expressions, which closes Grammar (with Si dice così, Dec 22 2026); no Scrittura or Dialoghi (${labels.join(' | ')})`);
 d.querySelector('#subject-toggle [data-subject="expressions"]').click();
-ok(d.getElementById('app-title').textContent === 'Expressions' && d.title === 'Il Mazzo · Expressions' && ev('selectedNouns.size') === 0, 'title, tab, empty selection');
+ok(d.getElementById('app-title').textContent === 'Expressions' && d.title === 'Memento Vocabula · Expressions' && ev('selectedNouns.size') === 0, 'title, tab, empty selection');
 d.getElementById('rules-btn').click();
 ok([...d.querySelectorAll('#chart-overlay .phrases-panel .endings-title')].map(x => x.textContent).join() === 'Set expressions,In practice', 'The rules, by the title, opens both charts');
 d.getElementById('chart-close').click();
